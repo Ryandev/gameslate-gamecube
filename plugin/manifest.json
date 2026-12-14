@@ -33,6 +33,22 @@
         "tww",
         "ww"
       ],
+      "inputs": [
+        {
+          "label": "The Wind Waker (US disc, GZLE01, first revision) as a plain disc image: .iso or .gcm",
+          "folders": [
+            "~/.local/share/chimera/content/ngc",
+            "~/Emulation/roms/gc",
+            "~/ROMs/gc",
+            "~/roms/gc",
+            "~/Games/GameCube"
+          ],
+          "extensions": [
+            ".iso",
+            ".gcm"
+          ]
+        }
+      ],
       "builds": [
         {
           "id": "GZLE01.00",

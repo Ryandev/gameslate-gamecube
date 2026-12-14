@@ -280,7 +280,7 @@ export function twwState(
 export const twwSource: GamePlugin = {
     gameId: TWW_GAME_ID,
     stateSchemaVersion: 2,
-    capabilities: ['location', 'stats', 'inventory'],
+    capabilities: ['location', 'stats', 'inventory', 'map_2d'],
     supportedBuildIds: new Map([[TWW_US_BUILD, { region: 'The Wind Waker (US, GZLE01, rev 0)' }]]),
     executableHints: [],
     createSession: memory => ({

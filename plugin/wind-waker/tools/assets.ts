@@ -1,0 +1,151 @@
+import { isCoreInput, type AssetList, type AssetOutput, type InputFile } from '@gameslate/sdk';
+import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
+import { readArchive } from '../../gamecube/rarc.js';
+import { getPlace, placeId, TWW_SEA_LOADING, TWW_SEA_STAGE } from '../places.js';
+import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
+import { parseDzb } from './dzb.js';
+import { parseExits, type ExitDestination } from './dzx.js';
+import { greatSeaMap, sectorMap, stageMap, type BuiltMap, type RoomData } from './maps.js';
+
+/*
+ * The Wind Waker's maps, built in the core's sandbox from the player's own disc image (the US
+ * disc's first revision, the build the pack reads): each stage's rooms and each Great Sea
+ * sector's island from their collision, and the sea chart. Nothing here is committed: the
+ * floorplans, their affines and the exits' positions are the disc's (data-licensing.md).
+ */
+
+export const TWW_DISC_BUILD = 'GZLE01.00';
+const STAGE_DIR = 'res/Stage/';
+const ROOM_ARC = /^Room(\d+)\.arc$/i;
+const MAP = 'map.';
+const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
+
+/** The build id of a file that's a GameCube disc image; undefined for any other file the player's
+ * folder holds (a save, another console's image, Dolphin's compressed RVZ). */
+function discBuildId(file: InputFile): string | undefined {
+    if (isCoreInput(file.name) || !DISC_EXTENSIONS.test(file.name)) return undefined;
+    return findBuildId(file);
+}
+
+export function findDisc(inputs: readonly InputFile[]): InputFile | undefined {
+    return inputs.find(f => discBuildId(f) === TWW_DISC_BUILD);
+}
+
+/* Where an exit leads, by place name: a sea exit with no sector (-1) lands on the Great Sea. */
+export function placeOfExit(dest: ExitDestination): string {
+    if (dest.stage === TWW_SEA_STAGE && (dest.room < 1 || dest.room > TWW_SEA_ROOMS.length)) {
+        return TWW_SEA_LOADING.name;
+    }
+    return getPlace(dest.stage, dest.room).name;
+}
+
+/** Each map the disc can build, by location id: a stage alone in its place, or a sea sector. */
+type MapSpec =
+    | { kind: 'stage'; locationId: string; name: string; stage: string }
+    | { kind: 'sector'; locationId: string; name: string; room: number }
+    | { kind: 'sea'; locationId: string; name: string };
+
+function stageRooms(disc: GcDisc, stage: string): Array<{ room: number; path: string }> {
+    const dir = `${STAGE_DIR}${stage}/`;
+    const rooms: Array<{ room: number; path: string }> = [];
+    for (const path of disc.files.keys()) {
+        if (!path.startsWith(dir)) continue;
+        const m = ROOM_ARC.exec(path.slice(dir.length));
+        if (m?.[1] !== undefined) rooms.push({ room: Number(m[1]), path });
+    }
+    return rooms.sort((a, b) => a.room - b.room);
+}
+
+/** The maps to list: every stage whose place is its own (the Savage Labyrinth's three stages share
+ * one place, so none draws it) that the disc has rooms for, every sector, and the whole sea. */
+export function mapSpecs(disc: GcDisc): { specs: MapSpec[]; notes: string[] } {
+    const byPlace = new Map<string, string[]>();
+    for (const [stage, name] of Object.entries(TWW_STAGES)) {
+        const id = placeId(name);
+        byPlace.set(id, [...(byPlace.get(id) ?? []), stage]);
+    }
+    const specs: MapSpec[] = [];
+    const notes: string[] = [];
+    for (const [locationId, stages] of byPlace) {
+        const [stage] = stages;
+        if (stage === undefined || !stageRooms(disc, stage).length) continue;
+        if (stages.length > 1) {
+            notes.push(`${TWW_STAGES[stage] ?? stage}: ${stages.length} stages share the place, so no map draws it yet`);
+            continue;
+        }
+        specs.push({ kind: 'stage', locationId, name: TWW_STAGES[stage] ?? stage, stage });
+    }
+    const seaRooms = new Set(stageRooms(disc, TWW_SEA_STAGE).map(r => r.room));
+    TWW_SEA_ROOMS.forEach((name, i) => {
+        if (seaRooms.has(i + 1)) specs.push({ kind: 'sector', locationId: placeId(name), name, room: i + 1 });
+    });
+    if (seaRooms.size) specs.push({ kind: 'sea', locationId: TWW_SEA_LOADING.id, name: TWW_SEA_LOADING.name });
+    return { specs, notes };
+}
+
+function readRoom(disc: GcDisc, { room, path }: { room: number; path: string }): RoomData {
+    const files = readArchive(disc.read(path));
+    const dzb = files.get('dzb/room.dzb');
+    const dzr = files.get('dzr/room.dzr');
+    /* a room with no collision (a cutscene's backdrop) has no ground to draw, and no dzr no exits */
+    return { room, tris: dzb ? parseDzb(dzb) : [], exits: dzr ? parseExits(dzr) : [] };
+}
+
+function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
+    if (spec.kind === 'stage') {
+        const rooms = stageRooms(disc, spec.stage).map(r => readRoom(disc, r));
+        return stageMap(spec.locationId, spec.name, rooms, placeOfExit);
+    }
+    const seaRooms = stageRooms(disc, TWW_SEA_STAGE);
+    if (spec.kind === 'sector') {
+        const room = seaRooms.find(r => r.room === spec.room);
+        if (!room) throw new Error(`the disc has no sea room ${spec.room}`);
+        return sectorMap(spec.locationId, spec.name, readRoom(disc, room), placeOfExit);
+    }
+    const sectors = seaRooms.flatMap(r => {
+        const name = TWW_SEA_ROOMS[r.room - 1];
+        return r.room >= 1 && name !== undefined ? [{ room: readRoom(disc, r), name }] : [];
+    });
+    return greatSeaMap(spec.locationId, spec.name, sectors);
+}
+
+const outputsOf = (built: BuiltMap, locationId: string): AssetOutput[] => [
+    ...built.floorplans.map((f): AssetOutput => ({ kind: 'floorplan', id: f.id, drawing: f.drawing })),
+    { kind: 'location', id: locationId, location: built.location },
+];
+
+export function twwExtractor(): AssetExtractor {
+    /* one run's disc, its file table read once */
+    let opened: { file: InputFile; disc: GcDisc } | null = null;
+    const discOf = (inputs: readonly InputFile[]): GcDisc | undefined => {
+        const file = findDisc(inputs);
+        if (!file) return undefined;
+        if (opened?.file !== file) opened = { file, disc: openGcDisc(file) };
+        return opened.disc;
+    };
+    const noDisc = (inputs: readonly InputFile[]): string => {
+        const others = inputs.map(discBuildId).filter(id => id?.startsWith('GZLE01'));
+        return others.length
+            ? `The Wind Waker ${others.join(', ')} isn't the disc GameSlate reads: only ${TWW_DISC_BUILD} (the US disc's first revision)`
+            : `no ${TWW_DISC_BUILD} disc image (.iso or .gcm) in these files`;
+    };
+    return {
+        listAssets(inputs: readonly InputFile[]): AssetList {
+            const disc = discOf(inputs);
+            if (!disc) return { assets: [], notes: [noDisc(inputs)] };
+            const { specs, notes } = mapSpecs(disc);
+            return { assets: specs.map(s => ({ id: `${MAP}${s.locationId}`, label: `Map: ${s.name}` })), notes };
+        },
+        buildAsset(id: string, inputs: readonly InputFile[]): AssetOutput[] {
+            const disc = discOf(inputs);
+            if (!disc) throw new Error(noDisc(inputs));
+            const spec = id.startsWith(MAP)
+                ? mapSpecs(disc).specs.find(s => s.locationId === id.slice(MAP.length))
+                : undefined;
+            if (!spec) throw new Error(`no asset ${id}`);
+            const built = buildMap(disc, spec);
+            return built ? outputsOf(built, spec.locationId) : [];
+        },
+    };
+}

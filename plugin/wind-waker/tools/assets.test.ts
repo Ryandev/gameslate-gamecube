@@ -1,0 +1,81 @@
+import { isValidAssetOutput } from '@gameslate/sdk';
+import { describe, expect, it } from 'vitest';
+import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
+import { buildStageDisc, square, wall } from '../fixtures/fake-stage.js';
+import { placeOfExit, twwExtractor } from './assets.js';
+
+/* islands stand above the sea's surface (y = 1), which the maps leave as sea */
+const ISLAND_Y = 200;
+
+/* a hand-made disc: Link's House (one room, its door out to Outset's sector), two of the Savage
+ * Labyrinth's stages, and three sea rooms: the open sea (0), Windfall (11) and Outset (44) */
+const disc = buildStageDisc('GZLE01.00', {
+    LinkRM: { 0: { tris: [...square(0, 0, 500, 500), wall(500, 200, 0)], exits: [{ stage: 'sea', room: 44 }] } },
+    Cave09: { 0: { tris: square(0, 0, 100, 100) } },
+    Cave10: { 0: { tris: square(0, 0, 100, 100) } },
+    sea: {
+        0: { tris: square(-1000, -1000, 1000, 1000, -500) },
+        11: { tris: square(-1000, -201000, 1000, -199000, ISLAND_Y), exits: [] },
+        44: {
+            tris: [...square(-205000, 295000, -195000, 305000, ISLAND_Y), wall(-200000, 296000, 0), wall(-199000, 296000, 1)],
+            exits: [{ stage: 'LinkRM', room: 0 }, { stage: 'sea', room: -1 }],
+        },
+    },
+});
+const inputs = [inputFile('notes.txt', new Uint8Array(4)), inputFile('Wind Waker.iso', disc)];
+
+describe('The Wind Waker extractor', () => {
+    it('lists a map for each stage alone in its place, each sector with an island and the whole sea', () => {
+        const list = twwExtractor().listAssets(inputs, 'folder');
+        expect(list.assets.map(a => a.id).sort()).toEqual([
+            'map.links-house',
+            'map.outset-island',
+            'map.the-great-sea',
+            'map.windfall-island',
+        ]);
+        expect(list.assets.find(a => a.id === 'map.links-house')?.label).toBe("Map: Link's House");
+        expect(list.notes).toEqual(['Savage Labyrinth: 3 stages share the place, so no map draws it yet']);
+    });
+
+    it("builds a sector's island and chart, its exits named for the places they lead to", () => {
+        const outputs = twwExtractor().buildAsset('map.outset-island', inputs);
+        expect(outputs.map(o => `${o.kind}:${o.id}`)).toEqual([
+            'floorplan:outset-island',
+            'floorplan:outset-island.chart',
+            'location:outset-island',
+        ]);
+        expect(outputs.every(isValidAssetOutput)).toBe(true);
+        const location = outputs.find(o => o.kind === 'location');
+        const labels = location?.kind === 'location' ? location.location.map?.layers[0]?.landmarks.filter(l => l.kind === 'exit').map(l => l.label) : [];
+        expect(labels).toEqual(["To Link's House", 'To The Great Sea']);
+    });
+
+    it('builds a stage and the whole chart the core takes', () => {
+        const extractor = twwExtractor();
+        for (const id of ['map.links-house', 'map.the-great-sea']) {
+            const outputs = extractor.buildAsset(id, inputs);
+            expect(outputs.length).toBeGreaterThan(1);
+            expect(outputs.every(isValidAssetOutput)).toBe(true);
+        }
+    });
+
+    it('says why it builds nothing without the US first-revision disc, and refuses an unknown asset', () => {
+        const rev2 = buildStageDisc('GZLE01.02', { LinkRM: { 0: { tris: square(0, 0, 1, 1) } } });
+        expect(twwExtractor().listAssets([inputFile('ww.iso', rev2)], 'folder').notes).toEqual([
+            "The Wind Waker GZLE01.02 isn't the disc GameSlate reads: only GZLE01.00 (the US disc's first revision)",
+        ]);
+        expect(twwExtractor().listAssets([inputFile('ww.rvz', disc)], 'folder')).toEqual({
+            assets: [],
+            notes: ['no GZLE01.00 disc image (.iso or .gcm) in these files'],
+        });
+        expect(() => twwExtractor().buildAsset('map.nowhere', inputs)).toThrow(/no asset map.nowhere/);
+        expect(() => twwExtractor().buildAsset('map.outset-island', [])).toThrow(/no GZLE01.00 disc image/);
+    });
+
+    it('names an exit by its place, a sea exit without a sector as the Great Sea', () => {
+        expect(placeOfExit({ stage: 'sea', room: 11 })).toBe('Windfall Island');
+        expect(placeOfExit({ stage: 'sea', room: -1 })).toBe('The Great Sea');
+        expect(placeOfExit({ stage: 'Obshop', room: 0 })).toBe("Beedle's Shop Ship");
+        expect(() => placeOfExit({ stage: 'Nowhere', room: 0 })).toThrow(/stage "Nowhere" is in no place/);
+    });
+});

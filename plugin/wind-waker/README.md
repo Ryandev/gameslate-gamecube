@@ -6,13 +6,13 @@ builds:
     label: US disc, first revision (GZLE01)
     verification: shared_save
 map:
-  status: open
-  assetSource: none
-  geometry: none
-  layers: none
+  status: partial
+  assetSource: local_rom
+  geometry: vector_surfaces
+  layers: single
   controls:
-    panZoom: false
-    rotate2d: false
+    panZoom: true
+    rotate2d: true
     tilt3d: false
   player:
     position: false
@@ -23,10 +23,10 @@ map:
     npcs: none
     rivalsOrPlayers: none
   pins:
-    exits: false
+    exits: true
     collectiblesOrItems: false
     objectives: false
-    pointsOfInterest: false
+    pointsOfInterest: true
     autoHideCollected: false
     customNotes: false
     wayfinding: false
@@ -67,15 +67,32 @@ on the PC (2026-12-14), but no
 build was recorded, so the addresses are leads, each confirmed on the game's screen before its
 value ships (Verification). Stage and island names are LagoLunatic/wwrando's (MIT).
 
-There is no asset code yet: no icons or map are built from the disc.
+The maps are built from the player's own disc image (a plain `.iso` or `.gcm` of `GZLE01.00`;
+Dolphin's compressed RVZ, GCZ and WIA aren't read) when they press Build in the cog: nothing
+traced from the disc is committed (Map).
 
 Decomp search (2026-12-14): zeldaret/tww decompiles The Wind Waker (GZLE01, GZLJ01, GZLP01) and
 its GZLE01 target hashes match the maintainer's disc; this pack reads its addresses.
 
 ## Map
 
-No map yet (`status: open`): the pack reads the stage and the Great Sea sector Link is in, and
-the location list names each place, but nothing draws it.
+Built on the player's PC from their disc (`plugin/wind-waker/tools/`, `plugin/gamecube/`): the
+disc's file table, each stage's Yaz0-packed RARC room archives, and in each room its collision
+(`room.dzb`) and exit list (`room.dzr`'s SCLS). The place the pack reads picks the map:
+
+- **A stage** (a house, a cave, a dungeon): every room's ground on one layer, each room
+  outlined, water and lava drawn apart, and a pin on each exit named for where it leads
+  ("To Outset Island").
+- **A Great Sea sector**: its island, framed on its ground, with the exits to its houses and
+  caves; and a second layer, "Sea chart", the 7 × 7 grid with the sector marked.
+- **The Great Sea** (while the sea loads): the chart with every sector's island and a pin naming
+  each sector.
+
+Ground is what the game itself stands Link on: collision facing up at least half way
+(`cBgW_CheckBGround`), less voids, falls that restart the room (ground code 4) and surfaces Link
+passes through; on the sea, less the ground at or under the sea's surface (the sea's own plane,
+the shallows and the seabed). Link isn't shown on the map yet: his position stays untracked
+(Untracked).
 
 ## Vitals, Inventory, Missions & Reference
 
@@ -95,6 +112,7 @@ The AI is told the place, the hearts, the shards and the arrows.
 | Arrows | the Vitals strip, Link's counters (with the bow) | read live |
 | Bombs | Link's counters (with the bombs) | read live |
 | Where Link is | the location, all tabs | read live |
+| The place's map | the Map tab, after Build in the cog | built from the disc |
 | Rupees, magic | Link's counters | not tracked yet |
 | Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | not tracked yet |
 
@@ -104,15 +122,17 @@ The AI is told the place, the hearts, the shards and the arrows.
   has shown either change), the quiver's and bomb bag's sizes (no screen shows them), and the
   item, equipment, song and quest grids (each matched its own save's pause menu, but none changed
   in a run): the Untracked table. The app shows them as not tracked rather than as 0 or missing.
-- **Not shown:** a map, Link's position on it, missions and the reference guide; what's in the
+- **Not shown:** Link's position on the map; a map for the Savage Labyrinth (three stages, one
+  place); a floor picker (a stage's rooms share one layer); missions and the reference guide; what's in the
   three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
   cutscenes and the pause menu read as play.
 - **Can be wrong:** hearts count heart pieces only once they make a container, as the HUD does; a
   stage change reads as loading until Link's actor stands in the new stage's room; which shard,
   pearl and song is which rests on the decomp's bit order, since the runs' saves held none or all
   of them; the bow upgraded with Light Arrows also lists the Light Arrows, and a save with
-  them never says whether it has the Fire and Ice Arrows.
-- **Not supported:** the Japanese and European discs, the Korean revision, the HD remake.
+  them never says whether it has the Fire and Ice Arrows; a room's floors at different heights
+  are drawn as one map (Link's House's loft over its ground floor).
+- **Not supported:** Dolphin's compressed disc images (RVZ, GCZ, WIA) for the maps; the Japanese and European discs, the Korean revision, the HD remake.
 
 ## Verification
 
@@ -209,7 +229,18 @@ The AI is told the place, the hearts, the shards and the arrows.
   read throw rather than guess.
 - The probe (2026-12-14): `addresses.test.ts` against zeldaret/tww `ebb9a6cc` with clang 18 passed;
   with `life` changed to `0x3` in `addresses.ts` it failed (`life: expected 2 to be 3`).
-- Unit tests: `source.test.ts` (the decoder on hand-made memory), `places.test.ts` (the place
+- **Maps (2026-12-14):** on the gaming PC, `gameslate extract-assets wind-waker` with this
+  plugin's build built every map it listed from the maintainer's disc image, none failing, and
+  `tools/disc.test.ts` passed there with `TWW_DISC` set (the build id; Outset's and Windfall's
+  islands each well inside its sector, exits named; Link's House's door to Outset Island; every
+  listed map one the core takes). With the sea rule taken out, its Outset and Windfall test
+  failed. The renders of Outset, Windfall, Dragon Roost Cavern and Link's House were looked at
+  after the sea and fall rules went in: before them each island map was its sector's whole square
+  and the cavern sat in a ring of its depths. The disc and what's built from it stayed on the PC
+  (the renders were viewed on the dev machine, then deleted).
+- Unit tests: `source.test.ts` (the decoder on hand-made memory), `tools/*.test.ts` and
+  `../gamecube/*.test.ts` (the disc, RARC, Yaz0, collision, exit and map code on hand-made
+  files, and the extractor in the sandbox: `plugin/assets.sandbox.test.ts`), `places.test.ts` (the place
   table and the registry agree), `addresses.test.ts` (reruns the probe when `TWW_DECOMP` and
   `TWW_CLANG` are set).
 

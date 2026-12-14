@@ -26,7 +26,7 @@ date; `yarn gameslate-plugin support plugin --built dist/gamecube --write` rewri
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [The Legend of Zelda: The Wind Waker](plugin/wind-waker/README.md) | `GZLE01.00` (shared saves) | _open_ | — | — | — | counters; missions (collectibles) | — |
+| [The Legend of Zelda: The Wind Waker](plugin/wind-waker/README.md) | `GZLE01.00` (shared saves) | 2D surfaces · single | pan/zoom, 2D rotate | — | exits, POIs | counters; missions (collectibles) | — |
 
 <!-- gameslate:support-table:end -->
 
@@ -39,8 +39,9 @@ accent out of the done green, and every two games apart.
 ## Maps and assets from the player's files
 
 Nothing derived from a game is committed: maps, icons and text are built on the player's PC from
-their own files, when they press Build in GameSlate's settings (the cog). No game here builds any
-yet.
+their own files, when they press Build in GameSlate's settings (the cog). The Wind Waker's maps
+come from the player's own disc image (`plugin/assets.ts`; the GameCube's disc, RARC and Yaz0
+readers are in `plugin/gamecube/`).
 What may be committed is in `.claude/rules/data-licensing.md`. Code ported from another project
 is named in `THIRD_PARTY_NOTICES.md`.
 

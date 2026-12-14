@@ -20,6 +20,16 @@ ids:
 - `plugin/wind-waker/source.ts`: what each field means (`d_save.h`, `d_com_inf_game.h`).
 - `plugin/wind-waker/items.ts`: the item ids (`d_item_data.h`), inventory slots, and the menu's equipment choice (`d_menu_collect.cpp`).
 - `plugin/wind-waker/stages.ts`: the Great Sea's room numbering (`dIslandRoomNo_e`, `d_save.h`).
+- `plugin/gamecube/rarc.ts`: the RARC archive layout (`JKRArchive.h`: `SArcHeader`,
+  `SArcDataInfo`, `SDIDirEntry`, `SDIFileEntry`).
+- `plugin/wind-waker/tools/dzb.ts`: a room's collision (`cBgD_t` in `c_bg_w.h`), the ground test
+  (`cBgW_CheckBGround`), and the poly-info bits for exits, surfaces, falls and what Link passes
+  through (`dBgS::GetExitId`, `GetAttributeCodeDirect`, `GetGroundCode` in `d_bg_s.cpp`,
+  `dBgW::GetPolyLinkThrough`, `daPy_lk_c::checkFallCode`).
+- `plugin/wind-waker/tools/dzx.ts`: the stage and room chunk files (`dStage_fileHeader`,
+  `dStage_nodeHeader`) and their exit lists (`stage_scls_info_class`, `d_stage.h`).
+- `plugin/wind-waker/tools/maps.ts`: the Great Sea's 7 × 7 sectors of 100000 units
+  (`dComIfGd_getMeshSceneList`) and the sea's surface (`daSea_packet_c::BASE_HEIGHT`).
 - `tools/probes/tww-probe.cpp`: names the decomp's structs and fields to probe; it includes the
   decomp's headers from a checkout and copies none of them.
 
