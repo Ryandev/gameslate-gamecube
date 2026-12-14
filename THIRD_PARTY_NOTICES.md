@@ -25,9 +25,11 @@ ids:
 - `plugin/wind-waker/tools/dzb.ts`: a room's collision (`cBgD_t` in `c_bg_w.h`), the ground test
   (`cBgW_CheckBGround`), and the poly-info bits for exits, surfaces, falls and what Link passes
   through (`dBgS::GetExitId`, `GetAttributeCodeDirect`, `GetGroundCode` in `d_bg_s.cpp`,
-  `dBgW::GetPolyLinkThrough`, `daPy_lk_c::checkFallCode`).
+  `dBgW::GetPolyLinkThrough`, `daPy_lk_c::checkFallCode`), the plane normal (`cM3d_CalcPla`), the
+  special exits (`dStage_changeSceneExitId`) and the collision's world-space load (`d_a_bg.cpp`).
 - `plugin/wind-waker/tools/dzx.ts`: the stage and room chunk files (`dStage_fileHeader`,
-  `dStage_nodeHeader`) and their exit lists (`stage_scls_info_class`, `d_stage.h`).
+  `dStage_nodeHeader`) and their exit lists (`stage_scls_info_class`, `d_stage.h`), indexed by an
+  exit id as `dStage_changeScene` does.
 - `plugin/wind-waker/tools/maps.ts`: the Great Sea's 7 × 7 sectors of 100000 units
   (`dComIfGd_getMeshSceneList`) and the sea's surface (`daSea_packet_c::BASE_HEIGHT`).
 - `tools/probes/tww-probe.cpp`: names the decomp's structs and fields to probe; it includes the

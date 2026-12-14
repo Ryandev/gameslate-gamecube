@@ -1,8 +1,9 @@
-import { isValidAssetOutput, LocationMetaSchema, worldToMapPoint, type MapLayer } from '@gameslate/sdk';
+import { isValidAssetOutput, LocationMetaSchema, selectMapLayer, worldToMapPoint, type MapLayer } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { buildDzb, square, wall, type FakeTri } from '../fixtures/fake-stage.js';
+import { COLOURS } from './drawing.js';
 import { ATTRIBUTE, parseDzb } from './dzb.js';
-import { greatSeaMap, sectorMap, sectorSquare, stageMap, exitPins, type RoomData } from './maps.js';
+import { greatSeaMap, sectorMap, sectorSquare, stageMap, exitPins, withoutSea, type RoomData } from './maps.js';
 
 /* islands stand above the sea's surface (y = 1), which the maps leave as sea */
 const ISLAND_Y = 200;
@@ -47,7 +48,7 @@ describe('a stage map', () => {
         expect(built?.floorplans.every(f => isValidAssetOutput({ kind: 'floorplan', id: f.id, drawing: f.drawing }))).toBe(true);
     });
 
-    it('pins each exit where its triangles are, named for where it leads', () => {
+    it('TWW-08: pins each exit where its triangles are, named for where it leads', () => {
         const exits = layer?.landmarks.filter(l => l.kind === 'exit');
         expect(exits).toEqual([
             { id: 'exit_0_0', label: 'To sea#44', world: [1000, 33.3, 433.3], kind: 'exit' },
@@ -59,10 +60,25 @@ describe('a stage map', () => {
         expect(() => exitPins(room(2, [wall(0, 0, 3)]), placeOf)).toThrow(/exit 3 has no destination/);
     });
 
+    it("pins no special exit (0x3b up: a shop's or a submarine's), and still fails on 0x3a", () => {
+        expect(exitPins(room(2, [wall(0, 0, 0x3b), wall(10, 0, 0x3e)]), placeOf)).toEqual([]);
+        expect(() => exitPins(room(2, [wall(0, 0, 0x3a)]), placeOf)).toThrow(/exit 58 has no destination/);
+    });
+
     it('draws water apart from ground, and nothing for rooms without ground', () => {
         const wet = stageMap('w', 'W', [room(0, [...square(0, 0, 100, 100), ...square(100, 0, 200, 100, -50, { attribute: ATTRIBUTE.WATER })])], placeOf);
         expect(wet?.floorplans[0]?.drawing.layers.filter(l => l.fill)).toHaveLength(2);
         expect(stageMap('x', 'X', [room(0, [wall(0, 0, NO_EXIT)])], placeOf)).toBeUndefined();
+    });
+
+    it('draws lava apart from ground, never as ground', () => {
+        const hot = stageMap('l', 'L', [room(0, [...square(0, 0, 100, 100), ...square(100, 0, 200, 100, 0, { attribute: ATTRIBUTE.LAVA })])], placeOf);
+        expect(hot?.floorplans[0]?.drawing.layers.filter(l => l.fill)).toHaveLength(2);
+        /* framed and drawn as the ground alone would be: the lava takes no part in the ground */
+        const dry = stageMap('l', 'L', [room(0, square(0, 0, 100, 100))], placeOf);
+        expect(hot?.location.map?.layers[0]?.affine).toEqual(dry?.location.map?.layers[0]?.affine);
+        const groundOf = (b: typeof hot) => b?.floorplans[0]?.drawing.layers.find(l => l.fill === COLOURS.floor)?.paths;
+        expect(groundOf(hot)).toEqual(groundOf(dry));
     });
 });
 
@@ -89,6 +105,21 @@ describe('the Great Sea', () => {
         expect(marked?.paths).toEqual(['M217.9,757.2L330.7,757.2L330.7,870L217.9,870Z']);
     });
 
+    it("TWW-09: puts Link on his sector's island, facing his way", () => {
+        const built = sectorMap('outset-island', 'Outset Island', room(44, square(-205000, 295000, -195000, 305000, ISLAND_Y)), placeOf);
+        const map = built.location.map;
+        if (!map) throw new Error('no map');
+        /* yaw 0x4000 faces +x: right on the page */
+        const link = { x: -200000, y: ISLAND_Y, z: 300000, headingDeg: 90, roomId: 44 };
+        const layer = map.layers.find(l => l.id === selectMapLayer(map, link, null, 0).layerId);
+        expect(layer?.id).toBe('outset-island');
+        if (!layer) throw new Error('no layer');
+        const pin = worldToMapPoint(layer, link);
+        expect([Math.round(pin.u), Math.round(pin.v), pin.screenHeadingDeg]).toEqual([500, 475, 90]);
+        /* yaw 0 faces +z: down the page */
+        expect(worldToMapPoint(layer, { ...link, headingDeg: 0 }).screenHeadingDeg).toBe(180);
+    });
+
     it("leaves as sea the ground at or under the sea's surface: its own plane, shallows and seabed", () => {
         const built = sectorMap(
             'outset-island',
@@ -103,6 +134,13 @@ describe('the Great Sea', () => {
         const [island] = built.location.map?.layers ?? [];
         /* framed on the island alone: its 10000 units fill the canvas's 790 of height */
         expect(island?.affine[0]).toBeCloseTo(790 / 10000, 6);
+    });
+
+    it("drops ground lying at the surface's own height, keeps a slope rising from it", () => {
+        const flat = withoutSea(room(44, square(0, 0, 100, 100, 1)));
+        expect(flat.tris).toEqual([]);
+        const slope = withoutSea(room(44, [{ points: [[0, 0, 0], [0, 0, 100], [100, 50, 100]] }]));
+        expect(slope.tris).toHaveLength(1);
     });
 
     it('keeps the chart for a sector with no ground', () => {

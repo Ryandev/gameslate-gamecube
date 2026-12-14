@@ -43,7 +43,7 @@ function layoutOf(data: Uint8Array): Layout {
     if (bytes.readUInt32BE(4) !== data.length) {
         throw new Error(`RARC says ${bytes.readUInt32BE(4)} bytes, has ${data.length}`);
     }
-    return {
+    const l = {
         bytes,
         nodes: bytes.readUInt32BE(INFO_START),
         nodeAt: INFO_START + bytes.readUInt32BE(INFO_START + 0x4),
@@ -52,6 +52,14 @@ function layoutOf(data: Uint8Array): Layout {
         namesAt: INFO_START + bytes.readUInt32BE(INFO_START + 0x14),
         dataAt: INFO_START + bytes.readUInt32BE(0xc),
     };
+    const within = (what: string, end: number) => {
+        if (end > data.length) throw new Error(`RARC ${what} run off the end (${end} of ${data.length} bytes)`);
+    };
+    within('nodes', l.nodeAt + l.nodes * NODE_BYTES);
+    within('entries', l.entryAt + l.entries * ENTRY_BYTES);
+    within('names', l.namesAt);
+    within('file data', l.dataAt);
+    return l;
 }
 
 function nameAt(l: Layout, offset: number): string {
@@ -61,7 +69,7 @@ function nameAt(l: Layout, offset: number): string {
     return l.bytes.toString('latin1', start, end);
 }
 
-/* a file the archive marks compressed: Yaz0 here (JSystem's other, Yay0, no stage file uses) */
+/* a file the archive marks compressed: Yaz0 (JSystem's other, Yay0, isn't decoded here) */
 function unpack(name: string, raw: Uint8Array): Uint8Array {
     if (new Bytes(raw).toString('latin1', 0, 4) !== 'Yaz0') {
         throw new Error(`RARC file ${name} is compressed, but not with Yaz0`);

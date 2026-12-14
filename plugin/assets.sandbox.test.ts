@@ -33,7 +33,7 @@ it(
                 sea: {
                     44: {
                         tris: [...square(-205000, 295000, -195000, 305000, ISLAND_Y), wall(-200000, 296000, 0)],
-                        exits: [{ stage: 'LinkRM', room: 0 }],
+                        exits: [{ stage: 'Obshop', room: 0 }],
                     },
                 },
             }),

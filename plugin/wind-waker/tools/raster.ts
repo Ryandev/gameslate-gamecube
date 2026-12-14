@@ -7,12 +7,14 @@ import type { Vec3 } from './dzb.js';
  * gameslate-shipofharkinian's plugin/zelda/tools/map/raster.ts (this project's own MIT code).
  */
 
-/* (i, j) packed into one number: cells stay within ±OFFSET (the sea spans ±350000 units, so a
- * grid of at least 10 units) */
-const OFFSET = 40_000;
+/* (i, j) packed into one number, exact while SPAN² stays under 2^53: ±2^25 cells reach past the
+ * sea's ±350000 units even on a 1-unit grid. A cell outside is refused (addTriangleCells), never
+ * wrapped into another column. */
+const OFFSET = 2 ** 25;
 const SPAN = 2 * OFFSET;
 const cellKey = (i: number, j: number): number => (i + OFFSET) * SPAN + (j + OFFSET);
 const cellOf = (key: number): [number, number] => [Math.floor(key / SPAN) - OFFSET, (key % SPAN) - OFFSET];
+const inGrid = (n: number): boolean => Number.isFinite(n) && Math.abs(n) < OFFSET - 1;
 
 export type Cells = Set<number>;
 export type Point = [number, number];
@@ -31,6 +33,8 @@ export function addTriangleCells([a, b, c]: Triangle, g: number, out: Cells): vo
     const i1 = Math.ceil(Math.max(a.x, b.x, c.x) / g - 0.5);
     const j0 = Math.floor(Math.min(a.z, b.z, c.z) / g - 0.5);
     const j1 = Math.ceil(Math.max(a.z, b.z, c.z) / g - 0.5);
+    if (![i0, i1, j0, j1].every(inGrid))
+        throw new Error(`a triangle at cells ${i0}..${i1}, ${j0}..${j1} is outside a ${g}-unit grid`);
     for (let i = i0; i <= i1; i++) {
         const px = (i + 0.5) * g;
         for (let j = j0; j <= j1; j++) {

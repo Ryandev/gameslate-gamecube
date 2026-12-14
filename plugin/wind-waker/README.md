@@ -15,8 +15,8 @@ map:
     rotate2d: true
     tilt3d: false
   player:
-    position: false
-    heading: false
+    position: true
+    heading: true
     roomOrFloor: false
   actors:
     enemies: none
@@ -91,8 +91,8 @@ disc's file table, each stage's Yaz0-packed RARC room archives, and in each room
 Ground is what the game itself stands Link on: collision facing up at least half way
 (`cBgW_CheckBGround`), less voids, falls that restart the room (ground code 4) and surfaces Link
 passes through; on the sea, less the ground at or under the sea's surface (the sea's own plane,
-the shallows and the seabed). Link isn't shown on the map yet: his position stays untracked
-(Untracked).
+the shallows and the seabed). Link is the map's pin, facing his way, read from his actor (his
+position, heading and room): a sector's island while he's in its room.
 
 ## Vitals, Inventory, Missions & Reference
 
@@ -113,6 +113,7 @@ The AI is told the place, the hearts, the shards and the arrows.
 | Bombs | Link's counters (with the bombs) | read live |
 | Where Link is | the location, all tabs | read live |
 | The place's map | the Map tab, after Build in the cog | built from the disc |
+| Link on the map | the Map tab: his pin, turned the way he faces | read live |
 | Rupees, magic | Link's counters | not tracked yet |
 | Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | not tracked yet |
 
@@ -122,8 +123,8 @@ The AI is told the place, the hearts, the shards and the arrows.
   has shown either change), the quiver's and bomb bag's sizes (no screen shows them), and the
   item, equipment, song and quest grids (each matched its own save's pause menu, but none changed
   in a run): the Untracked table. The app shows them as not tracked rather than as 0 or missing.
-- **Not shown:** Link's position on the map; a map for the Savage Labyrinth (three stages, one
-  place); a floor picker (a stage's rooms share one layer); missions and the reference guide; what's in the
+- **Not shown:** a map for the Savage Labyrinth (three stages, one
+  place) or for the pirate ship's ride (a cutscene's stage, no ground); a floor picker (a stage's rooms share one layer); missions and the reference guide; what's in the
   three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
   cutscenes and the pause menu read as play.
 - **Can be wrong:** hearts count heart pieces only once they make a container, as the HUD does; a
@@ -232,12 +233,27 @@ The AI is told the place, the hearts, the shards and the arrows.
 - **Maps (2026-12-14):** on the gaming PC, `gameslate extract-assets wind-waker` with this
   plugin's build built every map it listed from the maintainer's disc image, none failing, and
   `tools/disc.test.ts` passed there with `TWW_DISC` set (the build id; Outset's and Windfall's
-  islands each well inside its sector, exits named; Link's House's door to Outset Island; every
-  listed map one the core takes). With the sea rule taken out, its Outset and Windfall test
+  islands each well inside its sector, with exits; every listed map built, one the core takes,
+  each exit named for a place the pack knows). With the sea rule taken out, its Outset and Windfall test
   failed. The renders of Outset, Windfall, Dragon Roost Cavern and Link's House were looked at
   after the sea and fall rules went in: before them each island map was its sector's whole square
   and the cavern sat in a ring of its depths. The disc and what's built from it stayed on the PC
   (the renders were viewed on the dev machine, then deleted).
+- **Link's position (2026-12-14, `position` shipped):** two runs on the gaming PC with a scratch
+  daemon serving the maps built above and an evidence build tracking `position`, the state read
+  from its WebSocket as each screen was taken, and Link's read position put on the built map for
+  each screen:
+  - **ww24** (`20261214-221623`), gcsaves QL2, `wind-waker-walk-tower-2.steps`, Ganon's Tower's
+    Phantom Ganon room: loaded, the pin stood on the room's centre, where the screen showed Link
+    on the warp pad the game had put him on; a walk ahead moved it up the page, the way he faced;
+    a curving walk left turned it to face the room's lower doorway, as the screen's camera did;
+    and 8 s of the stick put it in the doorway to the side room, the screen showing Link at that
+    door. Each walk's direction on the map matched the heading read at its end.
+  - **ww26** (`20261214-222240`), `01-Outset…` QL3, `wind-waker-walk-windfall-3.steps`, Windfall
+    Island: the walk left took Link into the shallows of the island's west shore, and the pin stood
+    on the map's west shore beside the drawn water, where the game's own mini-map put its marker;
+    the walks ahead and back moved it the way the heading read. (ww25, the same recipe, never got
+    past the title: the emulator drew no screen, the run gave up.)
 - Unit tests: `source.test.ts` (the decoder on hand-made memory), `tools/*.test.ts` and
   `../gamecube/*.test.ts` (the disc, RARC, Yaz0, collision, exit and map code on hand-made
   files, and the extractor in the sandbox: `plugin/assets.sandbox.test.ts`), `places.test.ts` (the place
@@ -260,4 +276,3 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 | `songs` | the six songs | Seen all (ww14, ww17) or none, never changed: which song is which rests on the decomp | A save holding some songs, and a run that learns one |
 | `quest` | shards, pearls | Seen all or none (8 or 0 shards, 3 or 0 pearls), never changed | A save holding some, and a run that picks one up |
 | `capacities` | `arrowsMax`, `bombsMax` | No screen in the runs shows a quiver's or bag's size | A screen that shows them, across saves |
-| `position` | `position` | No screen shows coordinates, and there's no map to check them on | A map, then Link's marker against the screen over a walk |

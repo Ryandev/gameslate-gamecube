@@ -20,6 +20,9 @@ const STAGE_DIR = 'res/Stage/';
 const ROOM_ARC = /^Room(\d+)\.arc$/i;
 const MAP = 'map.';
 const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
+/* stages only a cutscene shows, whose rooms have no ground to draw: the ride on the pirate ship
+ * (found when the whole disc's build refused it, 2026-12-14) */
+const CUTSCENE_STAGES: ReadonlySet<string> = new Set(['A_umikz']);
 
 /** The build id of a file that's a GameCube disc image; undefined for any other file the player's
  * folder holds (a save, another console's image, Dolphin's compressed RVZ). */
@@ -32,9 +35,13 @@ export function findDisc(inputs: readonly InputFile[]): InputFile | undefined {
     return inputs.find(f => discBuildId(f) === TWW_DISC_BUILD);
 }
 
-/* Where an exit leads, by place name: a sea exit with no sector (-1) lands on the Great Sea. */
+/* the sea's rooms that are no sector: -1 keeps the room Link left from, 0 is the open sea */
+const SEA_KEEP_ROOM = -1;
+const SEA_OPEN_ROOM = 0;
+
+/* Where an exit leads, by place name: a sea exit with no sector lands on the Great Sea. */
 export function placeOfExit(dest: ExitDestination): string {
-    if (dest.stage === TWW_SEA_STAGE && (dest.room < 1 || dest.room > TWW_SEA_ROOMS.length)) {
+    if (dest.stage === TWW_SEA_STAGE && (dest.room === SEA_KEEP_ROOM || dest.room === SEA_OPEN_ROOM)) {
         return TWW_SEA_LOADING.name;
     }
     return getPlace(dest.stage, dest.room).name;
@@ -52,7 +59,11 @@ function stageRooms(disc: GcDisc, stage: string): Array<{ room: number; path: st
     for (const path of disc.files.keys()) {
         if (!path.startsWith(dir)) continue;
         const m = ROOM_ARC.exec(path.slice(dir.length));
-        if (m?.[1] !== undefined) rooms.push({ room: Number(m[1]), path });
+        if (m?.[1] === undefined) continue;
+        const room = Number(m[1]);
+        const twin = rooms.find(r => r.room === room);
+        if (twin) throw new Error(`${stage} has room ${room} twice (${twin.path}, ${path})`);
+        rooms.push({ room, path });
     }
     return rooms.sort((a, b) => a.room - b.room);
 }
@@ -60,21 +71,25 @@ function stageRooms(disc: GcDisc, stage: string): Array<{ room: number; path: st
 /** The maps to list: every stage whose place is its own (the Savage Labyrinth's three stages share
  * one place, so none draws it) that the disc has rooms for, every sector, and the whole sea. */
 export function mapSpecs(disc: GcDisc): { specs: MapSpec[]; notes: string[] } {
-    const byPlace = new Map<string, string[]>();
+    const byPlace = new Map<string, { name: string; stages: string[] }>();
     for (const [stage, name] of Object.entries(TWW_STAGES)) {
         const id = placeId(name);
-        byPlace.set(id, [...(byPlace.get(id) ?? []), stage]);
+        const place = byPlace.get(id) ?? { name, stages: [] };
+        place.stages.push(stage);
+        byPlace.set(id, place);
     }
     const specs: MapSpec[] = [];
     const notes: string[] = [];
-    for (const [locationId, stages] of byPlace) {
+    for (const [locationId, { name, stages }] of byPlace) {
         const [stage] = stages;
-        if (stage === undefined || !stageRooms(disc, stage).length) continue;
+        if (stage === undefined) continue;
         if (stages.length > 1) {
-            notes.push(`${TWW_STAGES[stage] ?? stage}: ${stages.length} stages share the place, so no map draws it yet`);
+            notes.push(`${name}: ${stages.length} stages share the place, so no map draws it yet`);
             continue;
         }
-        specs.push({ kind: 'stage', locationId, name: TWW_STAGES[stage] ?? stage, stage });
+        if (CUTSCENE_STAGES.has(stage)) notes.push(`${name}: a cutscene's stage, no ground to draw`);
+        else if (!stageRooms(disc, stage).length) notes.push(`${name}: no rooms on the disc, so no map`);
+        else specs.push({ kind: 'stage', locationId, name, stage });
     }
     const seaRooms = new Set(stageRooms(disc, TWW_SEA_STAGE).map(r => r.room));
     TWW_SEA_ROOMS.forEach((name, i) => {
@@ -93,21 +108,26 @@ function readRoom(disc: GcDisc, { room, path }: { room: number; path: string }):
 }
 
 function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
-    if (spec.kind === 'stage') {
-        const rooms = stageRooms(disc, spec.stage).map(r => readRoom(disc, r));
-        return stageMap(spec.locationId, spec.name, rooms, placeOfExit);
+    switch (spec.kind) {
+        case 'stage': {
+            const rooms = stageRooms(disc, spec.stage).map(r => readRoom(disc, r));
+            return stageMap(spec.locationId, spec.name, rooms, placeOfExit);
+        }
+        case 'sector': {
+            const room = stageRooms(disc, TWW_SEA_STAGE).find(r => r.room === spec.room);
+            if (!room) throw new Error(`the disc has no sea room ${spec.room}`);
+            return sectorMap(spec.locationId, spec.name, readRoom(disc, room), placeOfExit);
+        }
+        case 'sea': {
+            const sectors = stageRooms(disc, TWW_SEA_STAGE).flatMap(r => {
+                if (r.room === SEA_OPEN_ROOM) return [];
+                const name = TWW_SEA_ROOMS[r.room - 1];
+                if (name === undefined) throw new Error(`the sea's room ${r.room} is no sector`);
+                return [{ room: readRoom(disc, r), name }];
+            });
+            return greatSeaMap(spec.locationId, spec.name, sectors);
+        }
     }
-    const seaRooms = stageRooms(disc, TWW_SEA_STAGE);
-    if (spec.kind === 'sector') {
-        const room = seaRooms.find(r => r.room === spec.room);
-        if (!room) throw new Error(`the disc has no sea room ${spec.room}`);
-        return sectorMap(spec.locationId, spec.name, readRoom(disc, room), placeOfExit);
-    }
-    const sectors = seaRooms.flatMap(r => {
-        const name = TWW_SEA_ROOMS[r.room - 1];
-        return r.room >= 1 && name !== undefined ? [{ room: readRoom(disc, r), name }] : [];
-    });
-    return greatSeaMap(spec.locationId, spec.name, sectors);
 }
 
 const outputsOf = (built: BuiltMap, locationId: string): AssetOutput[] => [
@@ -145,7 +165,8 @@ export function twwExtractor(): AssetExtractor {
                 : undefined;
             if (!spec) throw new Error(`no asset ${id}`);
             const built = buildMap(disc, spec);
-            return built ? outputsOf(built, spec.locationId) : [];
+            if (!built) throw new Error(`${spec.name}: its rooms have nothing to draw`);
+            return outputsOf(built, spec.locationId);
         },
     };
 }

@@ -3,7 +3,7 @@ import { isValidAssetOutput, type InputFile, type MapLayer } from '@gameslate/sd
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { readBuildId } from '../../gamecube/disc.js';
-import { TWW_SEA_ROOMS } from '../stages.js';
+import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { SECTOR_SPAN } from './maps.js';
 
@@ -62,21 +62,20 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         }
     });
 
-    it("draws Link's House, its door leading out to Outset Island", () => {
-        const layers = layersOf(extractor.buildAsset('map.links-house', [disc()]));
-        expect(layers.flatMap(l => l.landmarks).filter(l => l.kind === 'exit').map(l => l.label)).toContain(
-            'To Outset Island',
-        );
-    });
-
     it(
-        'builds every map it lists, each one the core takes',
+        'TWW-07, TWW-08: builds every map it lists, each one the core takes, its exits named for places',
         () => {
             const list = extractor.listAssets([disc()], 'files');
             expect(list.assets.length).toBeGreaterThan(TWW_SEA_ROOMS.length);
+            const places = new Set(['The Great Sea', ...Object.values(TWW_STAGES), ...TWW_SEA_ROOMS].map(p => `To ${p}`));
             for (const asset of list.assets) {
                 const outputs = extractor.buildAsset(asset.id, [disc()]);
+                expect(outputs.length, asset.id).toBeGreaterThan(0);
                 expect(outputs.every(isValidAssetOutput), asset.id).toBe(true);
+                /* every exit leads to a place the pack names */
+                for (const pin of layersOf(outputs).flatMap(l => l.landmarks).filter(l => l.kind === 'exit')) {
+                    expect(places.has(pin.label), `${asset.id}: ${pin.label}`).toBe(true);
+                }
             }
         },
         WHOLE_DISC_TIMEOUT_MS,

@@ -62,6 +62,14 @@ export default tseslint.config(
         },
     },
     {
+        /* the console's readers (disc, archives) serve every GameCube game: none imports a game's
+         * folder (architecture.md's platform boundary, inside this repo) */
+        files: ['plugin/gamecube/**'],
+        rules: {
+            'no-restricted-imports': ['warn', { patterns: [{ group: ['../*/**', '!../gamecube/**'], message: 'plugin/gamecube/ is the console: it imports no game' }] }],
+        },
+    },
+    {
         /* tools are CLIs: stdout is their output */
         files: ['tools/**', 'scripts/**'],
         rules: { 'no-console': 'off' },

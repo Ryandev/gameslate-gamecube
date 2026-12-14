@@ -1,4 +1,4 @@
-/*! Derived from zeldaret/tww (CC0-1.0): cBgD_t's layout (c_bg_w.h), the ground test cBgW_CheckBGround, and the poly-info bits dBgS::GetExitId, GetAttributeCodeDirect, GetGroundCode (d_bg_s.cpp), daPy_lk_c::checkFallCode and dBgW::GetPolyLinkThrough read */
+/*! Derived from zeldaret/tww (CC0-1.0): cBgD_t's layout (c_bg_w.h), the ground test cBgW_CheckBGround, and the poly-info bits dBgS::GetExitId, GetAttributeCodeDirect, GetGroundCode (d_bg_s.cpp), daPy_lk_c::checkFallCode and dBgW::GetPolyLinkThrough read, the plane normal of cM3d_CalcPla, the special exits of dStage_changeSceneExitId, and d_a_bg.cpp's GLOBAL load */
 import { Bytes } from '@gameslate/sdk';
 
 /*
@@ -55,7 +55,9 @@ export interface CollisionTri {
 }
 
 function vertexAt(bytes: Bytes, at: number): Vec3 {
-    return { x: bytes.readFloatBE(at), y: bytes.readFloatBE(at + 4), z: bytes.readFloatBE(at + 8) };
+    const v = { x: bytes.readFloatBE(at), y: bytes.readFloatBE(at + 4), z: bytes.readFloatBE(at + 8) };
+    if (![v.x, v.y, v.z].every(Number.isFinite)) throw new Error(`room.dzb: the vertex at ${at} is not a number`);
+    return v;
 }
 
 /* cM3d_CalcPla: a normal shorter than 0.02 is no plane at all */

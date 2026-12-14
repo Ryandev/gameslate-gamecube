@@ -1,0 +1,27 @@
+# The Wind Waker (GameCube), headless profile, the gc-saves.com save's Quest Log 2, in Ganon's
+# Tower's Phantom Ganon room facing its far doorway (run ww17): two short walks of the stick, a
+# screen after each, then on through the doorway into the stairway, so Link's read position can
+# be put on each room's map beside where the screen shows him. Written before run ww23
+# (2026-12-14), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+Stick Down      # Quest Log 2
+wait 1s
+A               # Quest Log 2
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+wait 2s
+Stick Up 1.5s   # a walk ahead
+wait 2s
+shot walked-ahead
+Stick Left 1s   # a walk to the left
+wait 2s
+shot walked-left
+Stick Up 8s     # on through the doorway
+wait 4s
+shot stairway
+wait 6s
+shot stairway-later

@@ -16,3 +16,11 @@ confirmed on the game's screen shipped as not tracked.
   the pearls (the lead's brief for v0.2.0, 2026-12-14, after the maintainer's "still a lot to
   add").
 - **TWW-06** Bombs show the count beside the bombs, and no count until the bombs are in their slot (the lead's brief for v0.2.0, 2026-12-14; the review of v0.2.0).
+- **TWW-07** The Map tab draws the place Link is in, built from the player's own disc by Build in
+  the cog: a stage's rooms, or a sector's island with the sea chart as a second layer, and the
+  whole chart while the sea loads (the maintainer, 2026-12-14: "go further on wind waker with
+  floorplans").
+- **TWW-08** A map's exits are pinned where Link walks through them, each named for the place it
+  leads to (the lead's brief for v0.3.0, 2026-12-14).
+- **TWW-09** Link shows on the map where the game has him, facing his way, once a run backs the
+  read (the lead's brief for v0.3.0, 2026-12-14).

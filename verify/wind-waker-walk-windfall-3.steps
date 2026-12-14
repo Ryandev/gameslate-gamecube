@@ -1,0 +1,26 @@
+# The Wind Waker (GameCube), headless profile, save 01-Outset-AfterMSS-Windfall (CryZe/
+# WindWakerSaves) Quest Log 3, on Windfall Island: three short walks of the stick, a screen
+# after each, so Link's read position can be put on Windfall's map beside where the screen
+# shows him. Written before run ww23 (2026-12-14), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+Stick Down      # Quest Log 2
+wait 1s
+Stick Down      # Quest Log 3
+wait 1s
+A               # Quest Log 3
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+wait 2s
+Stick Up 1.5s   # a walk ahead
+wait 2s
+shot walked-ahead
+Stick Left 1.5s # a walk to the left
+wait 2s
+shot walked-left
+Stick Down 1.5s # a walk back
+wait 2s
+shot walked-back

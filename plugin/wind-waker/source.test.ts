@@ -206,7 +206,7 @@ describe('position', () => {
 
 describe('evidence groups', () => {
     it('TWW-04: ships the groups the runs confirmed, and nothing else', () => {
-        expect([...TWW_TRACKED].sort()).toEqual(['arrows', 'bombs', 'hearts']);
+        expect([...TWW_TRACKED].sort()).toEqual(['arrows', 'bombs', 'hearts', 'position']);
         const state = decode(
             {
                 maxLife: 12,
@@ -225,8 +225,18 @@ describe('evidence groups', () => {
         expect(state.counters).toEqual({ hearts: 2.75, heartsMax: 3, arrows: 39, bombs: 28 });
         expect(state.inventory).toBeUndefined();
         expect(state.flagSets).toBeUndefined();
-        expect(state.position).toBeNull();
     });
+
+    /* runs ww24 and ww26 (2026-12-14): Link's pin on the built map stood where each screen, and
+     * Windfall's mini-map, had him, in two saves */
+    it("TWW-09: ships Link's position, heading and room", () =>
+        expect(decode({ pos: [1.5, 2, -3], angleY: 0x4000, stayNo: 3 }, TWW_TRACKED).position).toEqual({
+            x: 1.5,
+            y: 2,
+            z: -3,
+            headingDeg: 90,
+            roomId: 3,
+        }));
 
     /* runs ww9 and ww15 (2026-12-14): a bomb held up went off, the count beside it 28 to 27 and
      * 27 to 26 in two saves */
@@ -250,8 +260,18 @@ describe('evidence groups', () => {
         expect(state.counters).toEqual({ rupees: 57, walletCapacity: 200 });
         expect(state.inventory).toBeUndefined();
         expect(state.flagSets).toBeUndefined();
-        expect(state.position).toBeNull();
     });
+
+    /* runs ww24 and ww26 (2026-12-14): Link's pin on the built map stood where each screen, and
+     * Windfall's mini-map, had him, in two saves */
+    it("TWW-09: ships Link's position, heading and room", () =>
+        expect(decode({ pos: [1.5, 2, -3], angleY: 0x4000, stayNo: 3 }, TWW_TRACKED).position).toEqual({
+            x: 1.5,
+            y: 2,
+            z: -3,
+            headingDeg: 90,
+            roomId: 3,
+        }));
 
     it('does not read an untracked group, so its bad value cannot throw', () =>
         expect(() => decode({ walletSize: 9 }, new Set<TwwEvidenceGroup>(['hearts']))).not.toThrow());

@@ -1,4 +1,4 @@
-/*! Derived from zeldaret/tww (CC0-1.0): the chunk list of d_stage.h (dStage_fileHeader, dStage_nodeHeader) and its SCLS entries (stage_scls_info_class) */
+/*! Derived from zeldaret/tww (CC0-1.0): the chunk list of d_stage.h (dStage_fileHeader, dStage_nodeHeader) and its SCLS entries (stage_scls_info_class), indexed by an exit id as dStage_changeScene does */
 import { Bytes } from '@gameslate/sdk';
 
 /*

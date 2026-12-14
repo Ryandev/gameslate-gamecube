@@ -56,7 +56,12 @@ export function yaz0Literal(data: Uint8Array): Uint8Array {
 }
 
 /** A RARC archive with one root folder and subfolders, files given by `dir/name` paths. */
-export function buildRarc(root: string, files: ReadonlyMap<string, Uint8Array>): Uint8Array {
+/** `compressed`: paths stored Yaz0 and flagged so; `rawFlagged`: paths flagged compressed but stored as they are. */
+export function buildRarc(
+    root: string,
+    files: ReadonlyMap<string, Uint8Array>,
+    opts: { compressed?: ReadonlySet<string>; rawFlagged?: ReadonlySet<string> } = {},
+): Uint8Array {
     const dirs = [...new Set([...files.keys()].map(p => p.split('/').slice(0, -1).join('/')))];
     const nodes = ['', ...dirs.filter(d => d !== '')];
     const names = writer();
@@ -75,8 +80,10 @@ export function buildRarc(root: string, files: ReadonlyMap<string, Uint8Array>):
         const children = nodes.filter(n => n !== '' && n !== node && parentOf(n) === node);
         for (const [path, bytes] of files) {
             if (parentOf(path) !== node) continue;
-            entries.push([0, nameOffset(path.split('/').pop() ?? ''), 0x01, data.length, bytes.length]);
-            data.raw(bytes).pad(Math.ceil(data.length / 32) * 32);
+            const packed = opts.compressed?.has(path) ? yaz0Literal(bytes) : bytes;
+            const flagged = opts.compressed?.has(path) || opts.rawFlagged?.has(path);
+            entries.push([0, nameOffset(path.split('/').pop() ?? ''), flagged ? 0x05 : 0x01, data.length, packed.length]);
+            data.raw(packed).pad(Math.ceil(data.length / 32) * 32);
         }
         for (const child of children) {
             entries.push([0xffff, nameOffset(child.split('/').pop() ?? ''), 0x02, nodes.indexOf(child), 0x10]);

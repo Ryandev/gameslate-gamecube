@@ -28,4 +28,13 @@ describe('yaz0Decode', () => {
         expect(() => yaz0Decode(new Uint8Array(16))).toThrow(/not a Yaz0 block/);
         expect(() => yaz0Decode(block(4, [0b1110_0000, 1, 2, 3]))).toThrow(/ends at 3 of 4/);
     });
+
+    it('refuses a header shorter than 16 bytes, or a size its bytes cannot hold', () => {
+        expect(() => yaz0Decode(new Uint8Array([0x59, 0x61, 0x7a, 0x30, 0, 0, 0, 0]))).toThrow(/shorter than its 16-byte header/);
+        /* 3 bytes after the header hold at most one 0x111-byte run */
+        expect(() => yaz0Decode(block(0xff, [0, 0, 0]))).not.toThrow(/says it holds/);
+        const huge = block(0, [0, 0, 0]);
+        huge.set([0xff, 0xff, 0xff, 0xff], 4);
+        expect(() => yaz0Decode(huge)).toThrow(/a Yaz0 block of 19 bytes says it holds 4294967295/);
+    });
 });

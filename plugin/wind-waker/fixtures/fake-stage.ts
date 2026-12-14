@@ -56,13 +56,15 @@ export function buildDzr(exits: ReadonlyArray<{ stage: string; room: number }>):
 }
 
 export interface FakeRoom {
-    tris: readonly FakeTri[];
+    /** left out: a room with no collision file, as a cutscene's backdrop has */
+    tris?: readonly FakeTri[];
     exits?: ReadonlyArray<{ stage: string; room: number }>;
 }
 
 /** Room<n>.arc, Yaz0-compressed as the disc stores it. */
 export function buildRoomArc(room: FakeRoom): Uint8Array {
-    const files = new Map([['dzb/room.dzb', buildDzb(room.tris)]]);
+    const files = new Map<string, Uint8Array>();
+    if (room.tris) files.set('dzb/room.dzb', buildDzb(room.tris));
     if (room.exits) files.set('dzr/room.dzr', buildDzr(room.exits));
     return yaz0Literal(buildRarc('room', files));
 }

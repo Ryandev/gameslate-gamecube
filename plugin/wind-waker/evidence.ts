@@ -30,7 +30,7 @@ export const TWW_EVIDENCE_GROUPS = [
     'bombs',
     /* the quiver's and the bomb bag's capacity (mItemMax2): only the menu shows them */
     'capacities',
-    /* Link's position, heading and room (his actor's current.pos, shape_angle): no map yet */
+    /* Link's position, heading and room (his actor's current.pos, shape_angle): the map's pin */
     'position',
 ] as const;
 
@@ -40,6 +40,7 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     'hearts',
     'arrows',
     'bombs',
+    'position',
 ]);
 
 /** Every group on: for decoder tests, and for the evidence runs that will lift them. */

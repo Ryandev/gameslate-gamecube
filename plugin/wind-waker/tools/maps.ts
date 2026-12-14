@@ -85,7 +85,9 @@ function extentOfTris(tris: readonly Triangle[]): Extent | undefined {
 
 function medianY(tris: readonly Triangle[]): number {
     const ys = tris.flatMap(t => t.map(p => p.y)).sort((a, b) => a - b);
-    return ys[Math.floor(ys.length / 2)] ?? 0;
+    const median = ys[Math.floor(ys.length / 2)];
+    if (median === undefined) throw new Error('no ground to take a height from');
+    return median;
 }
 
 const roundWorld = (p: Vec3): [number, number, number] => [
