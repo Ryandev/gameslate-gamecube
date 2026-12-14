@@ -38,6 +38,7 @@ export type TwwEvidenceGroup = (typeof TWW_EVIDENCE_GROUPS)[number];
 
 export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGroup>([
     'hearts',
+    'magic',
     'arrows',
     'bombs',
     'position',

@@ -1,0 +1,39 @@
+# The Wind Waker (GameCube), headless profile, the gc-saves.com save's Quest Log 1 (Ganon's Tower,
+# 16 of 16 hearts, 17 of 32 magic, two blue potions and two fairies in the bottles): the item
+# menu's cursor starts on the telescope (run ww14's screen), two pushes down put it on the first
+# bottle, Y sets it to Y; out of the menu, Y drinks the blue potion, which fills the magic meter
+# and empties the bottle (d_a_player_bottle.inc, procBottleDrink). Written before run ww28
+# (2026-12-14), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+A               # Quest Log 1 (the cursor starts on it)
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+Start           # the pause menu: Items
+wait 3s
+shot menu
+Stick Down      # the Tingle Tuner's row
+wait 1s
+Stick Down      # the bottles' row: the first bottle
+wait 1s
+shot on-bottle
+Y               # set it to Y
+wait 2s
+shot set
+Start           # close the menu
+wait 3s
+shot closed
+Y               # drink the blue potion
+wait 3s
+shot drinking
+wait 6s
+shot drunk
+Start           # the pause menu again
+wait 3s
+shot menu-after
+Start
+wait 3s
+shot closed-after

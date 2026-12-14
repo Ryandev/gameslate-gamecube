@@ -24,3 +24,6 @@ confirmed on the game's screen shipped as not tracked.
   leads to (the lead's brief for v0.3.0, 2026-12-14).
 - **TWW-09** Link shows on the map where the game has him, facing his way, once a run backs the
   read (the lead's brief for v0.3.0, 2026-12-14).
+- **TWW-10** Magic shows as the HUD's meter: the magic left of a meter of 0, 16 or 32, once a
+  run backs the read. Before Link has a meter it reads 0 of 0, the save's own values, not left
+  out (the lead's brief for v0.4.0, 2026-12-14).

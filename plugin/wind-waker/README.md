@@ -97,8 +97,8 @@ position, heading and room): a sector's island while he's in its room.
 ## Vitals, Inventory, Missions & Reference
 
 Read live: hearts (as the HUD draws them: whole containers, and the hearts left in quarters),
-arrows (while the bow is in its slot) and bombs (while the bombs are in theirs). Rupees, the
-magic meter, the quiver's and bomb bag's sizes, the item grid, the equipment (one sword and one
+arrows (while the bow is in its slot), bombs (while the bombs are in theirs) and the magic meter
+(the magic left of a meter of 0, 16 or 32). Rupees, the quiver's and bomb bag's sizes, the item grid, the equipment (one sword and one
 shield, the best held, as Quest Status draws them; the bracelets and the charms), the six songs,
 the three pearls and the Triforce shards are declared but not tracked yet (Untracked below). The place is one of the stages and the Great Sea's 49 sectors (named for
 their islands), the Great Sea while the sea loads, or Menus at the title and the file select.
@@ -114,13 +114,14 @@ The AI is told the place, the hearts, the shards and the arrows.
 | Where Link is | the location, all tabs | read live |
 | The place's map | the Map tab, after Build in the cog | built from the disc |
 | Link on the map | the Map tab: his pin, turned the way he faces | read live |
-| Rupees, magic | Link's counters | not tracked yet |
+| Magic | Link's counters: the magic left of the meter | read live |
+| Rupees | Link's counters | not tracked yet |
 | Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | not tracked yet |
 
 ## Limitations
 
-- **Not tracked:** rupees and the magic meter (they matched the screen in every run, but no run
-  has shown either change), the quiver's and bomb bag's sizes (no screen shows them), and the
+- **Not tracked:** rupees (they matched the screen in every run, but no run has shown them
+  change), the quiver's and bomb bag's sizes (no screen shows them), and the
   item, equipment, song and quest grids (each matched its own save's pause menu, but none changed
   in a run): the Untracked table. The app shows them as not tracked rather than as 0 or missing.
 - **Not shown:** a map for the Savage Labyrinth (three stages, one
@@ -254,6 +255,27 @@ The AI is told the place, the hearts, the shards and the arrows.
     on the map's west shore beside the drawn water, where the game's own mini-map put its marker;
     the walks ahead and back moved it the way the heading read. (ww25, the same recipe, never got
     past the title: the emulator drew no screen, the run gave up.)
+- **Magic (2026-12-14, `magic` shipped):** one run on the gaming PC with the scratch daemon and an
+  evidence build tracking every group, the state read from its WebSocket as each screen was taken:
+  - **ww28** (`20261214-232950`), gcsaves QL1, `wind-waker-potion-1.steps`, Ganon's Tower's
+    Phantom Ganon room: loaded, the HUD showed 0820 rupees, a doubled magic bar half full and a
+    blue potion on Y; the state read magic 17 of 32 (the screen matches the bar's fill; the exact
+    17 is the RAM dump's byte below). The pause menu's first bottle was set to Y
+    and Link drank it: the screen showed the bar full and an empty bottle on Y, and Items the first
+    bottle empty beside a blue potion and two fairies. The state went to magic 32 of 32 at
+    23:31:28.8 and listed an empty bottle 0.8 s later. RAM dumps taken before and after with
+    `gameslate drive ram` (kept on the PC) hold the meter's two bytes `20 11` then `20 20` and the
+    first bottle's item `53` then `50`, the decomp's blue potion and empty bottle.
+  - With ww8 (`02-GFCS…` QL1: no meter on the HUD, the state 0 of 0) and ww14 (gcsaves QL1: the
+    doubled bar half full, the state 17 of 32), that is the GameCube row: three snapshots from two
+    saves, one a change the game made (ww28's drink). ww7, ww15 and ww17 logged magic too, but
+    their entries don't record the bar on screen, so they aren't counted.
+  - Rupees were tried the same night and not lifted: ww29 and ww31 (`01-Outset…`, aiming for the
+    green rupee by the house on the hill) walked Link off the bridge he loads on, ww27 loaded a
+    Japanese save the headless card couldn't take (no evidence), and ww32 to ww34 (`02-GFCS…`
+    QL3, `wind-waker-pot-windfall-2.steps`, aiming for the pot up Windfall's south dock) never
+    reached it. The recipe's comments keep the corrections
+    made between runs.
 - Unit tests: `source.test.ts` (the decoder on hand-made memory), `tools/*.test.ts` and
   `../gamecube/*.test.ts` (the disc, RARC, Yaz0, collision, exit and map code on hand-made
   files, and the extractor in the sandbox: `plugin/assets.sandbox.test.ts`), `places.test.ts` (the place
@@ -269,8 +291,7 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 
 | Group | Fields left out | Why | What would lift it |
 |---|---|---|---|
-| `rupees` | `rupees`, `walletCapacity` | Matched in ww7, ww8, ww9, ww14 to ww18 (five saves: 4, 32, 60, 200 and 820), but never changed: ww22's pot held nothing | A save beside a rupee, a chest or a shop, in a recipe that takes it |
-| `magic` | `magic`, `magicMax` | Matched in ww7 to ww9, ww14, ww15 (16 of 16) and ww17, never changed: Z took the Deku Leaf out but no press swung it (ww10, ww11, ww15, ww19) | A gust or a glide of the leaf, or a magic arrow, in a recipe that does it |
+| `rupees` | `rupees`, `walletCapacity` | Matched in ww7, ww8, ww9, ww14 to ww18 and ww28 (five saves: 4, 32, 60, 200 and 820), but never changed: ww22's pot held nothing, and ww29 to ww34 never reached a rupee | A route from `02-GFCS…` QL3's dock to the pot up it, or a save beside a rupee, a chest or a shop |
 | `items` | the item grid | Matched Items in ww14 to ww18 (five Quest Logs), never changed: no save sits beside a pickup | A save beside a chest or a shop, in a recipe that takes the item |
 | `equipment` | sword, shield, bracelets, charms | Matched Quest Status in ww14 to ww18 through the decoder before `TWW-05`'s fix, never changed | A pickup run, read through the shipped decoder |
 | `songs` | the six songs | Seen all (ww14, ww17) or none, never changed: which song is which rests on the decomp | A save holding some songs, and a run that learns one |

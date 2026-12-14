@@ -206,12 +206,13 @@ describe('position', () => {
 
 describe('evidence groups', () => {
     it('TWW-04: ships the groups the runs confirmed, and nothing else', () => {
-        expect([...TWW_TRACKED].sort()).toEqual(['arrows', 'bombs', 'hearts', 'position']);
+        expect([...TWW_TRACKED].sort()).toEqual(['arrows', 'bombs', 'hearts', 'magic', 'position']);
         const state = decode(
             {
                 maxLife: 12,
                 life: 11,
                 rupee: 32,
+                maxMagic: 16,
                 magic: 8,
                 arrows: 39,
                 arrowsMax: 60,
@@ -222,7 +223,14 @@ describe('evidence groups', () => {
             },
             TWW_TRACKED,
         );
-        expect(state.counters).toEqual({ hearts: 2.75, heartsMax: 3, arrows: 39, bombs: 28 });
+        expect(state.counters).toEqual({
+            hearts: 2.75,
+            heartsMax: 3,
+            magic: 8,
+            magicMax: 16,
+            arrows: 39,
+            bombs: 28,
+        });
         expect(state.inventory).toBeUndefined();
         expect(state.flagSets).toBeUndefined();
     });
@@ -244,6 +252,18 @@ describe('evidence groups', () => {
         expect(decode({ bombs: 27, bombsMax: 30, items: { 13: 0x31 } }, TWW_TRACKED).counters?.['bombs']).toBe(27));
     it('TWW-06: reads no bombs before the bombs are in their slot (a count no screen shows)', () =>
         expect(decode({ bombs: 27, bombsMax: 30 }, TWW_TRACKED).counters).not.toHaveProperty('bombs'));
+
+    /* run ww28 (2026-12-14): a blue potion drunk in Ganon's Tower filled the HUD's doubled meter
+     * from half (17 of 32) to full, and emptied the bottle the menu showed */
+    it.each<[string, FakeTww, Record<string, number>]>([
+        ['a doubled meter, half full', { maxMagic: 32, magic: 17 }, { magic: 17, magicMax: 32 }],
+        ['a doubled meter, full', { maxMagic: 32, magic: 32 }, { magic: 32, magicMax: 32 }],
+        ['a single meter', { maxMagic: 16, magic: 8 }, { magic: 8, magicMax: 16 }],
+        ['no meter yet', { maxMagic: 0, magic: 0 }, { magic: 0, magicMax: 0 }],
+    ])('TWW-10: reads the magic meter: %s', (_, f, magic) =>
+        expect(decode(f, TWW_TRACKED).counters).toMatchObject(magic));
+    it('TWW-10: throws on magic past its meter in the shipped set', () =>
+        expect(() => decode({ maxMagic: 16, magic: 17 }, TWW_TRACKED)).toThrow(/magic 17/));
 
     it("the README's Untracked table lists exactly the groups still off", () => {
         const readme = fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8');

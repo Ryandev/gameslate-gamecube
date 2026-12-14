@@ -1,0 +1,50 @@
+# The Wind Waker (GameCube), headless profile, save 02-GFCS-PasswordSkip-SwimToFH (CryZe/
+# WindWakerSaves, Any%/NTSC) Quest Log 3: Windfall's south dock at night, 4 rupees, facing the
+# sea (run ww30: the stick turns Link the camera's way, Left a quarter turn one way, Right the
+# other). Right turns him up the dock, L puts the camera behind him; the dock and the ground
+# beyond it run that way, then a quarter turn right faces the pot that stands where the dock's
+# ground meets the town. A spin of the sword breaks it, and short walks pick the rupees up. Written before run
+# ww32 (2026-12-14), followed blind; screens read after. ww32's 0.15 s turns only turned Link a
+# third of the way (the state's heading), so Link left the dock: 0.35 s here. Run ww33 ran the
+# dock at a heading of 231 and the second leg at 153, which passed the pot on its west: the first
+# leg is cut to where a 153 line meets the pot (the read positions), for run ww34.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+Stick Down      # Quest Log 2
+wait 1s
+Stick Down      # Quest Log 3
+wait 1s
+A
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+Stick Right 0.35s # face up the dock
+wait 1s
+L               # the camera behind him
+wait 1.5s
+shot dock
+Stick Up 1.85s  # up the dock and on
+wait 1s
+shot landed
+Stick Right 0.35s # a quarter turn, toward the pot
+wait 1s
+L
+wait 1.5s
+shot facing-pot
+Stick Up 4.2s   # to the pot
+wait 1s
+shot at-pot
+B 1.5s          # a spin attack
+wait 2s
+shot spun
+Stick Up 0.4s   # over where it stood
+wait 1s
+Stick Left 0.3s
+wait 1s
+Stick Down 0.4s
+wait 1s
+Stick Right 0.4s
+wait 2s
+shot after
