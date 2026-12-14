@@ -132,7 +132,7 @@ describe('counters', () => {
 });
 
 describe('inventory', () => {
-    it('lists the slots, equipment, songs and pearls held', () => {
+    it('TWW-05: lists the slots, equipment, songs and pearls held', () => {
         const state = decode({
             items: { 0: 0x20, 8: 0x26, 12: 0x36, 14: 0x50, 15: 0x57, 16: 0x50 },
             collect: [0x03, 0x01, 0x00, 0x01],
@@ -147,7 +147,6 @@ describe('inventory', () => {
             'light-arrows',
             'empty-bottle',
             'fairy',
-            'heros-sword',
             'master-sword',
             'heros-shield',
             'pirates-charm',
@@ -155,6 +154,16 @@ describe('inventory', () => {
             'farores-pearl',
         ]);
     });
+
+    /* run ww14 (2026-12-14): the gcsaves Quest Log 1's collect bytes 0f 03 drew one sword and one
+     * shield on Quest Status, the full-power Master Sword and the Mirror Shield */
+    it.each([
+        [[0x01, 0x01], ['heros-sword', 'heros-shield']],
+        [[0x03, 0x03], ['master-sword', 'mirror-shield']],
+        [[0x0f, 0x03], ['master-sword', 'mirror-shield']],
+        [[0x08, 0x02], ['master-sword', 'mirror-shield']],
+    ])('TWW-05: lists only the sword and shield the menu draws, for collect bytes %j', (collect, held) =>
+        expect(decode({ collect }).inventory).toEqual(held));
 
     it('throws on an item in a slot that cannot hold it', () =>
         expect(() => decode({ items: { 0: 0x22 } })).toThrow(/slot 0 holds 0x22/));
@@ -185,17 +194,49 @@ describe('position', () => {
 });
 
 describe('evidence groups', () => {
-    it('TWW-04: ships hearts and arrows, the groups the runs confirmed, and nothing else', () => {
-        expect([...TWW_TRACKED].sort()).toEqual(['arrows', 'hearts']);
+    it('TWW-04: ships the groups the runs confirmed, and nothing else', () => {
+        expect([...TWW_TRACKED].sort()).toEqual([
+            'arrows',
+            'bombs',
+            'equipment',
+            'hearts',
+            'items',
+            'quest',
+            'songs',
+        ]);
         const state = decode(
-            { maxLife: 12, life: 11, arrows: 39, arrowsMax: 60, triforce: 1, items: { 0: 0x20, 12: 0x27 } },
+            {
+                maxLife: 12,
+                life: 11,
+                rupee: 32,
+                magic: 8,
+                arrows: 39,
+                arrowsMax: 60,
+                bombs: 28,
+                bombsMax: 30,
+                triforce: 1,
+                items: { 0: 0x20, 12: 0x27 },
+            },
             TWW_TRACKED,
         );
-        expect(state.counters).toEqual({ hearts: 2.75, heartsMax: 3, arrows: 39 });
-        expect(state.inventory).toBeUndefined();
-        expect(state.flagSets).toBeUndefined();
+        expect(state.counters).toEqual({
+            hearts: 2.75,
+            heartsMax: 3,
+            arrows: 39,
+            bombs: 28,
+            triforceShards: 1,
+            pearls: 0,
+            songs: 0,
+        });
+        expect(state.inventory).toEqual(['telescope', 'bow']);
+        expect(state.flagSets).toEqual({ triforce: [1] });
         expect(state.position).toBeNull();
     });
+
+    /* runs ww9 and ww15 (2026-12-14): a bomb held up went off, the count beside it 28 to 27 and
+     * 27 to 26 in two saves */
+    it('TWW-06: reads the bombs held, as the count beside them', () =>
+        expect(decode({ bombs: 27, bombsMax: 30 }, TWW_TRACKED).counters?.['bombs']).toBe(27));
 
     it("the README's Untracked table lists exactly the groups still off", () => {
         const readme = fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8');

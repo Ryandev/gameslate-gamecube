@@ -1,0 +1,29 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 2, the pause menu's Items and
+# Quest Status screens, then 8 s of the stick up: on through the way ahead of the save's spot,
+# for a place change. Written before run ww17 (2026-12-14), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+Stick Down      # Quest Log 2
+wait 1s
+A               # Quest Log 2
+wait 3s
+shot quest-log
+A               # Start
+wait 25s
+shot loaded
+Start           # the pause menu: Items
+wait 3s
+shot items
+R               # Quest Status
+wait 3s
+shot quest-status
+Start           # close it
+wait 3s
+shot closed
+Stick Up 8s     # on through the way ahead
+wait 2s
+shot ahead
+wait 8s
+shot ahead-later

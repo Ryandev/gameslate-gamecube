@@ -11,8 +11,8 @@ import {
 } from './addresses.js';
 import { TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
 import {
+    equipmentHeld,
     getSlotItem,
-    TWW_EQUIPMENT,
     TWW_ITEM_NONE,
     TWW_PEARLS,
     TWW_SLOT_COUNT,
@@ -220,8 +220,8 @@ export function twwInventory(p: Bytes): string[] {
             held.push(getSlotItem(slot, base).id);
         held.push(getSlotItem(slot, itemNo).id);
     }
-    for (const [index, bit, item] of TWW_EQUIPMENT)
-        if (p.readUInt8(O.collect + O.collectBits + index) & (1 << bit)) held.push(item.id);
+    for (const item of equipmentHeld(i => p.readUInt8(O.collect + O.collectBits + i)))
+        held.push(item.id);
     const songs = p.readUInt8(O.collect + O.tact);
     TWW_SONGS.forEach((song, i) => songs & (1 << i) && held.push(song.id));
     const pearls = p.readUInt8(O.collect + O.symbol);

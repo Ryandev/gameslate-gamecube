@@ -4,7 +4,7 @@ title: 'The Legend of Zelda: The Wind Waker'
 builds:
   - id: GZLE01.00
     label: US disc, first revision (GZLE01)
-    verification: attract_only
+    verification: shared_save
 map:
   status: open
   assetSource: none
@@ -33,8 +33,8 @@ map:
 panels:
   vitals: [hearts, heartsMax, rupees, walletCapacity, magic, magicMax, arrows, arrowsMax, bombs, bombsMax, triforceShards, pearls, songs]
   inventory:
-    items: none
-    equipment: false
+    items: partial
+    equipment: true
     counters: true
     icons: none
   missions:
@@ -79,56 +79,66 @@ the location list names each place, but nothing draws it.
 
 ## Vitals, Inventory, Missions & Reference
 
-Hearts (as the HUD draws them: whole containers, and the hearts left in quarters) and arrows are
-read live. Rupees, the magic meter, bombs, the quiver's and the bomb bag's sizes, Triforce shards,
-pearls and songs are declared but not tracked yet (Untracked below), and so are the item, equipment,
-song and pearl grids and the Triforce shard checklist. The place is one of the stages and the
-Great Sea's 49 sectors (named for their islands), the Great Sea while the sea loads, or Menus at
-the title and the file select. Arrows show only while the bow is in its slot.
-The AI is told the place, the hearts and what else the state holds.
+Read live: hearts (as the HUD draws them: whole containers, and the hearts left in quarters),
+arrows (while the bow is in its slot) and bombs, the item grid, the equipment (one sword and one
+shield, the best held, as Quest Status draws them; the bracelets and the charms), the six songs,
+the three pearls and the Triforce shards (a count in the top row and an eight-shard checklist).
+Rupees, the magic meter and the quiver's and bomb bag's sizes are declared but not tracked yet
+(Untracked below). The place is one of the stages and the Great Sea's 49 sectors (named for
+their islands), the Great Sea while the sea loads, or Menus at the title and the file select.
+The AI is told the place, the hearts, the shards and the arrows.
 
 ### Feature checks
 
 | Feature | Where | State |
 |---|---|---|
 | Hearts | the Vitals strip, Link's counters | read live |
-| Arrows | the Vitals strip, Link's counters | read live |
+| Arrows | the Vitals strip, Link's counters (with the bow) | read live |
+| Bombs | Link's counters | read live |
 | Where Link is | the location, all tabs | read live |
-| Rupees, magic, bombs | Link's counters | not tracked yet |
-| Items, equipment, songs, pearls | the Inventory grids | not tracked yet |
-| Triforce shards | the collectibles checklist | not tracked yet |
+| Items | the Inventory tab's Items grid | read live |
+| Sword, shield, bracelets, charms | the Equipment grid | read live |
+| Songs, pearls | the Songs and Pearls grids | read live |
+| Triforce shards, pearls | the top row's counts; the Triforce Shards checklist | read live |
+| Rupees, magic | Link's counters | not tracked yet |
 
 ## Limitations
 
-- **Not tracked:** rupees, the magic meter, bombs, the quiver's and bomb bag's sizes, the
-  Triforce shards and pearls, the songs, and every item and equipment slot: the pack reads them,
-  but no run has shown each change on screen yet (the Untracked table), so the app shows them as
-  not tracked rather than as 0 or missing.
-- **Not shown:** a map, Link's position on it, missions and the reference guide; cutscenes and
-  the pause menu read as play.
-- **Can be wrong:** hearts count heart pieces only once they make a container, as the HUD does;
-  a stage change reads as loading until Link's actor stands in the new stage's room.
+- **Not tracked:** rupees, the magic meter, and the quiver's and bomb bag's sizes: the pack reads
+  them, and they matched the screen in every run, but no run has shown each change (the
+  Untracked table), so the app shows them as not tracked rather than as 0 or missing.
+- **Not shown:** a map, Link's position on it, missions and the reference guide; what's in the
+  three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
+  cutscenes and the pause menu read as play.
+- **Can be wrong:** hearts count heart pieces only once they make a container, as the HUD does; a
+  stage change reads as loading until Link's actor stands in the new stage's room; which shard
+  and which pearl is which rests on the decomp's bit order, since the runs' saves held none or all
+  of them; the bow upgraded with Light Arrows also lists the Light Arrows, and a save with
+  them never says whether it has the Fire and Ice Arrows.
 - **Not supported:** the Japanese and European discs, the Korean revision, the HD remake.
 
 ## Verification
 
-- **Shared saves on the gaming PC (2026-12-14, `GZLE01.00`).** `verification: attract_only` is
-  the nearest label: no attract run was made, and `memory-offsets.md` doesn't yet name the label
-  shared-save runs earn (asked of the maintainer). No
+- **Shared saves on the gaming PC (2026-12-14, `GZLE01.00`), `verification: shared_save`.** No
   TAS movie and no `verify/*.json` route exists for the build; the runs are shared saves loaded
   on the headless RetroArch profile's own memory card (`gs-game save-import`, never the player's
   card) and followed by the boot recipes in `verify/` (timed presses from power-on to the save,
   written before each run, screens read after). The wrapper attached to each run by the pinned
-  build (its image sha1 is the one above). Runs ww6 to ww11 ran an evidence build of this source
-  with every group on and `heartsMax` as `maxLife / 4`; ww12 and ww13 ran the decoder as it ships
-  (only `TWW_TRACKED` swapped for every group). Each state from ww7 on was read from a scratch daemon's WebSocket
-  as the screenshots were taken. The saves stay in the scratchpad, never committed:
+  build; the image sha1 it hashed on the PC (`baef7b91…`, its image-hash cache) is the pin's.
+  Runs ww6 to ww11 ran an evidence build of this source with every group on and `heartsMax` as
+  `maxLife / 4`; ww12 and ww13 the v0.1.0 decoder; ww14 to ww22 the v0.2.0 decoder before its
+  equipment fix (the sword and shield read in ww14 is what led to it), each with every group on
+  (only `TWW_TRACKED` swapped). Each state was read from a scratch daemon's WebSocket as the
+  screenshots were taken. The saves stay in the scratchpad, never committed (each `.gci` holds
+  three Quest Logs, QL1 to QL3):
   - `gcsaves-usa.gci` (gc-saves.com, `the_legend_of_zelda_the_wind_waker_usa.gci`, sha1
-    `d46efe2e519c4f10cd0085615b1b46a0b31f9b07`): three Quest Logs.
-  - `02-GFCS-PasswordSkip-SwimToFH.gci` and `05-PotLidBurn-MorthHover-Ganondorf.gci`
-    (github.com/CryZe/WindWakerSaves at `e8b4aa6e`, `Any%/NTSC`, sha1
-    `a0d8b4aef74cb6421bb2cc89556aa49eea069715` and `df967e666fe2a42d2ef9c0f4589f0bf811f455ad`).
-- Runs (the gaming PC's `~/.local/share/gameslate-dev/runs/headless/20261214-*-3629939604`):
+    `d46efe2e519c4f10cd0085615b1b46a0b31f9b07`).
+  - From github.com/CryZe/WindWakerSaves at `e8b4aa6e`, `Any%/NTSC`:
+    `01-Outset-AfterMSS-Windfall.gci` (sha1 `a4567d51f42d45053e96a764fbf6f746080ab189`),
+    `02-GFCS-PasswordSkip-SwimToFH.gci` (`a0d8b4aef74cb6421bb2cc89556aa49eea069715`),
+    `03-DTCS-SwimtoFF2-Helmaroc.gci` (`138d499c9321c0fd432f9311c6e010a1bb2180d8`) and
+    `05-PotLidBurn-MorthHover-Ganondorf.gci` (`df967e666fe2a42d2ef9c0f4589f0bf811f455ad`).
+- v0.1.0's runs (the gaming PC's `~/.local/share/gameslate-dev/runs/headless/20261214-*-3629939604`):
   - **ww6** (`191340`), gcsaves Quest Log 1, `wind-waker-load-1.steps`: the file select shows 16
     hearts, the whole Triforce and three pearls; loaded, the HUD shows 16 hearts, 820 rupees in
     four digits and a doubled magic meter about half full. No state log was kept for this run
@@ -151,19 +161,56 @@ The AI is told the place, the hearts and what else the state holds.
     the Deku Leaf out (no gust, magic unchanged).
   - **ww11** (`192553`), the same save, `wind-waker-gust.steps`: a second Z didn't swing the
     leaf either; magic stayed 8.
-  - **ww12** (`194204`), `02-GFCS…`, `wind-waker-load-1.steps`, the shipped decoder: hearts 3 of
+  - **ww12** (`194204`), `02-GFCS…`, `wind-waker-load-1.steps`, v0.1.0's decoder: hearts 3 of
     3, no arrows (no bow), `windfall-island`. The load read `outset-island` for a moment first
     (the sea stage named while its room was still the title's, 44); a loading sea now reads only
     as `the-great-sea`, pinned by a unit test.
-  - **ww13** (`194340`), `05-PotLidBurn…`, `wind-waker-leaf-bow.steps`, the shipped decoder:
+  - **ww13** (`194340`), `05-PotLidBurn…`, `wind-waker-leaf-bow.steps`, v0.1.0's decoder:
     hearts 3 of 3, arrows 39 then 38 as the bow fired.
-- Shipped from these: the phase and the place (every logged run; the game itself moved them from
-  the title through the file select into play), **hearts** (ww7, ww8, ww9, ww12, ww13; the change
-  in ww9) and **arrows** (ww7, ww9, ww10, ww13; the change in ww10 and ww13).
-- What the place rests on is thin: play showed two places, the sea's room 11 (Windfall, on the
-  mini-map) and the stage `GanonM`, which the decoder names Ganon's Tower's Phantom Ganon room
-  and no screen in these runs could confirm. No run had Link cross into another place in play.
-  The stage table is wwrando's; a stage it lacks makes the read throw rather than guess.
+- v0.2.0's runs (2026-12-14, the same folder; the pause menu is Start, then R for Quest Status):
+  - **ww14** (`204753`), gcsaves QL1, `wind-waker-menus-1.steps`: Items shows the telescope,
+    sail, Wind Waker, grappling hook, Tingle Tuner, Deluxe Picto Box, Iron Boots, Magic Armor,
+    two blue potions and two fairies, the three bags, the boomerang, the bow (98), the hookshot,
+    the Deku Leaf, bombs (58) and the Skull Hammer; Quest Status shows six songs, the whole
+    Triforce, three pearls, the Master Sword, the Mirror Shield, the bracelets and both charms.
+    The state: the same items, `bombs` 58, `arrows` 98, `triforceShards` 8, `pearls` 3, `songs`
+    6, the HUD's 16 hearts, 820 rupees and magic 17 of 32 (half of the doubled bar). It listed
+    the Hero's Sword and Shield beside the Master Sword and Mirror Shield, which the screen
+    doesn't: the equipment now lists the best of each (`TWW-05`).
+  - **ww15** (`205119`), `03-DTCS…` QL2, `wind-waker-menus-2.steps`, Forest Haven: Items shows
+    the sail, the Wind Waker, the Deku Leaf and bombs (27); Quest Status only the Hero's Sword,
+    no songs, shards or pearls; the state matched. X held a bomb up and it went off: the count
+    went 27 to 26 on X and in the state, and the third heart lost a quarter (3 to 2.75). Z took
+    the leaf out; Z again didn't swing it (magic stayed 16).
+  - **ww16** (`205327`), `01-Outset…` QL3, `wind-waker-look-3.steps`, Windfall: Items shows only
+    the Wind Waker, Quest Status only the Hero's Sword; 60 rupees on the HUD; the state matched.
+  - **ww17** (`205522`), gcsaves QL2, `wind-waker-walk-2.steps`: Items as ww14 less the Magic
+    Armor, the bait bag and three of the bottles (a fairy left), the bow at 25 and bombs at 60; Quest Status
+    as ww14 less the Hero's Charm. Then 8 s of the stick up took Link from the Phantom Ganon room
+    through its far doorway: the state went `in_stage` → `loading` → `in_stage` at
+    `ganons-tower-stairs-to-puppet-ganon`, the screen a lit stairway between pots.
+  - **ww18** (`205726`), `05-PotLidBurn…` QL3, `wind-waker-menus-3.steps`: Items shows the sail,
+    the Wind Waker, the bow (37), the hookshot, the Deku Leaf and bombs (27); Quest Status the
+    Master Sword and Mirror Shield only; the state matched.
+  - **ww19** (`210013`), `03-DTCS…` QL2, `wind-waker-glide-2.steps`: a 0.6 s Z didn't swing the
+    leaf either, and the stick walked Link into the sea rather than off a ledge: magic stayed 16.
+  - **ww20** to **ww22** (`210203`, `210434`, `210658`), gcsaves QL1, `wind-waker-pots-1/2/3`:
+    the walk into the stairway again (the same place change, a second save), then the sword at a
+    pot. ww22 broke it, but nothing came out to pick up: rupees stayed 820.
+- Shipped from these: the phase and the place (every logged run; the game moved them itself from
+  the title through the file select into play, and in ww17 and ww20 to ww22 from one stage to the
+  next), **hearts** (ww7, ww8, ww9, ww12 to ww18; changes in ww9 and ww15), **arrows** (ww7, ww9,
+  ww10, ww13, ww14, ww17, ww18; the change in ww10 and ww13), **bombs** (ww9, ww14, ww15, ww17,
+  ww18; changes in ww9 and ww15, two saves), and the **items**, **equipment**, **songs** and
+  **quest** groups (Quest Status and Items in ww14, ww15, ww16, ww17 and ww18: four saves, five
+  Quest Logs at different progress, each grid matching its own save's screen). The grids and the
+  shard and pearl counts change only at a pickup none of these saves sits beside, so no run
+  showed one change: they ship on the menus of saves at different progress (the lead's brief,
+  2026-12-14), and a run that picks one up is still owed.
+- What the place rests on: play showed Windfall's sector (room 11), Forest Haven's (41), the
+  stage `GanonM`, named Ganon's Tower's Phantom Ganon room (its screen a warp pad before a
+  doorway), and the stairway beyond it. The stage table is wwrando's; a stage it lacks makes the
+  read throw rather than guess.
 - The probe (2026-12-14): `addresses.test.ts` against zeldaret/tww `ebb9a6cc` with clang 18 passed;
   with `life` changed to `0x3` in `addresses.ts` it failed (`life: expected 2 to be 3`).
 - Unit tests: `source.test.ts` (the decoder on hand-made memory), `places.test.ts` (the place
@@ -179,12 +226,7 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 
 | Group | Fields left out | Why | What would lift it |
 |---|---|---|---|
-| `rupees` | `rupees`, `walletCapacity` | Matched in ww7, ww8 and ww9 (three saves), but never changed | A pot broken or a rupee picked up in a recipe |
-| `magic` | `magic`, `magicMax` | Matched in ww7 to ww9, never changed (the leaf wasn't swung) | A gust of the Deku Leaf, or a light arrow, in a recipe that does it |
-| `bombs` | `bombs` | One save shows it (ww9, ww10), with its change | A second save with bombs on a button |
-| `capacities` | `arrowsMax`, `bombsMax` | Only the menu shows them | Quiver and bomb bag sizes on the menu across saves |
-| `quest` | `triforceShards`, `pearls`, `flagSets.triforce` | The file select matched them (full in the gcsaves logs, none in the Any% saves), but none changed | A save before a shard or pearl, and its pickup |
-| `songs` | `songs` | Only the menu shows them | The song list on the menu across saves, one learned |
-| `items` | the item slots in the inventory | Only the buttons' three show outside the menu | The item menu across saves, one item gained |
-| `equipment` | sword, shield, bracelets and charms in the inventory | The sword and shield on Link match, but no change | The equipment menu across saves, one gained |
+| `rupees` | `rupees`, `walletCapacity` | Matched in ww7, ww8, ww9, ww14 to ww18 (five saves: 4, 32, 60, 200 and 820), but never changed: ww22's pot held nothing | A save beside a rupee, a chest or a shop, in a recipe that takes it |
+| `magic` | `magic`, `magicMax` | Matched in ww7 to ww9, ww14, ww15 (16 of 16) and ww17, never changed: Z took the Deku Leaf out but no press swung it (ww10, ww11, ww15, ww19) | A gust or a glide of the leaf, or a magic arrow, in a recipe that does it |
+| `capacities` | `arrowsMax`, `bombsMax` | No screen in the runs shows a quiver's or bag's size | A screen that shows them, across saves |
 | `position` | `position` | No screen shows coordinates, and there's no map to check them on | A map, then Link's marker against the screen over a walk |

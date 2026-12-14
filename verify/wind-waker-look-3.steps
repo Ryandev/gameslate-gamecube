@@ -1,0 +1,35 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 3, the pause menu's Items and
+# Quest Status screens, then turn around and swing the sword twice: a look at what's behind the
+# save's spot (grass, pots). Written before run ww16 (2026-12-14), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+Stick Down      # Quest Log 2
+wait 1s
+Stick Down      # Quest Log 3
+wait 1s
+A               # Quest Log 3
+wait 3s
+shot quest-log
+A               # Start
+wait 25s
+shot loaded
+Start           # the pause menu: Items
+wait 3s
+shot items
+R               # Quest Status
+wait 3s
+shot quest-status
+Start           # close it
+wait 3s
+shot closed
+Stick Down 0.5s # turn around
+wait 2s
+shot behind
+B               # a sword swing
+wait 2s
+shot swing
+B
+wait 3s
+shot swing-again

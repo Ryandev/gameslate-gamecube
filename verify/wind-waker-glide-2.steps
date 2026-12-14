@@ -1,0 +1,30 @@
+# The Wind Waker (GameCube), headless profile, save 03-DTCS-SwimtoFF2-Helmaroc (CryZe/
+# WindWakerSaves) Quest Log 2, at Forest Haven with the Deku Leaf on Z and a full meter: Z takes
+# the leaf out, a longer Z tries the gust run ww15's short one didn't make, then the stick
+# right carries Link off the ledge run ww15's screens showed on his right, leaf in hand, where
+# the leaf opens and glides on magic. Written before run ww19 (2026-12-14), followed blind;
+# screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+Stick Down      # Quest Log 2
+wait 1s
+A
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+Z               # the Deku Leaf out
+wait 3s
+shot leaf
+Z 0.6s          # a gust
+wait 3s
+shot gust
+Stick Right 2s  # off the ledge
+shot ledge
+wait 1s
+shot glide
+wait 2s
+shot glide-later
+wait 6s
+shot after

@@ -11,3 +11,8 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-03** Arrows show the count beside the bow (the maintainer, 2026-12-14).
 - **TWW-04** A value no run has confirmed on screen shows as not tracked, never as 0 or missing
   (the maintainer, 2026-12-14).
+- **TWW-05** The inventory shows what the pause menu draws: the item grid's items, one sword and
+  one shield (the best held, as Quest Status draws them), the bracelets and charms, the songs and
+  the pearls (the lead's brief for v0.2.0, 2026-12-14, after the maintainer's "still a lot to
+  add").
+- **TWW-06** Bombs show the count beside the bombs (the lead's brief for v0.2.0, 2026-12-14).

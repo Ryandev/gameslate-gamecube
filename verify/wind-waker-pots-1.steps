@@ -1,0 +1,34 @@
+# The Wind Waker (GameCube), headless profile, the gc-saves.com save's Quest Log 1 (820 rupees
+# in the big wallet): 8 s of the stick up carries Link from the Phantom Ganon room into the
+# stairs to Puppet Ganon (run ww17 did it from Quest Log 2), where a pot stands on either side
+# of the entrance; then left to the left pot, two sword swings to break it, and a few steps over
+# where it stood, for the rupees a pot can hold. Written before run ww20 (2026-12-14), followed
+# blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+A               # Quest Log 1 (the cursor starts on it)
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+Stick Up 8s     # into the stairs room
+wait 3s
+shot stairs
+Stick Left 0.8s # toward the left pot
+wait 1s
+shot left
+B               # a swing
+wait 1s
+B               # another
+wait 2s
+shot swung
+Stick Left 0.4s # over where it stood
+wait 1s
+Stick Up 0.3s
+wait 1s
+Stick Down 0.5s
+wait 3s
+shot after
+wait 4s
+shot after-later

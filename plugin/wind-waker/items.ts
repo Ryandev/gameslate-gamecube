@@ -117,16 +117,29 @@ export const TWW_PEARLS: readonly CatalogueItem[] = [
     { id: 'farores-pearl', label: "Farore's Pearl", short: 'Far', category: 'pearl' },
 ];
 
-/** Equipment from mCollect: [byte index, bit, item]. */
+/**
+ * Equipment from mCollect: [byte index, the bits that show it, item]. The menu draws one sword
+ * and one shield, the best held (d_menu_collect.cpp's itemSet): the Master Sword for any of
+ * bits 1-3 (its three powers), else the Hero's Sword for bit 0; the Mirror Shield for bit 1, else
+ * the Hero's Shield for bit 0. A sword or shield is held when one of its bits is set and no
+ * later entry of the same byte is.
+ */
 export const TWW_EQUIPMENT: readonly (readonly [number, number, CatalogueItem])[] = [
-    [0, 0, { id: 'heros-sword', label: "Hero's Sword", short: 'Swd', category: 'equipment' }],
-    [0, 1, { id: 'master-sword', label: 'Master Sword', short: 'MS', category: 'equipment' }],
-    [1, 0, { id: 'heros-shield', label: "Hero's Shield", short: 'Shd', category: 'equipment' }],
-    [1, 1, { id: 'mirror-shield', label: 'Mirror Shield', short: 'Mir', category: 'equipment' }],
-    [2, 0, { id: 'power-bracelets', label: 'Power Bracelets', short: 'Brc', category: 'equipment' }],
-    [3, 0, { id: 'pirates-charm', label: "Pirate's Charm", short: 'PC', category: 'equipment' }],
-    [4, 0, { id: 'heros-charm', label: "Hero's Charm", short: 'HC', category: 'equipment' }],
+    [0, 0x01, { id: 'heros-sword', label: "Hero's Sword", short: 'Swd', category: 'equipment' }],
+    [0, 0x0e, { id: 'master-sword', label: 'Master Sword', short: 'MS', category: 'equipment' }],
+    [1, 0x01, { id: 'heros-shield', label: "Hero's Shield", short: 'Shd', category: 'equipment' }],
+    [1, 0x02, { id: 'mirror-shield', label: 'Mirror Shield', short: 'Mir', category: 'equipment' }],
+    [2, 0x01, { id: 'power-bracelets', label: 'Power Bracelets', short: 'Brc', category: 'equipment' }],
+    [3, 0x01, { id: 'pirates-charm', label: "Pirate's Charm", short: 'PC', category: 'equipment' }],
+    [4, 0x01, { id: 'heros-charm', label: "Hero's Charm", short: 'HC', category: 'equipment' }],
 ];
+
+/** The equipment the menu shows for the collect bytes: per byte, the last entry whose bits hold. */
+export function equipmentHeld(collect: (index: number) => number): CatalogueItem[] {
+    const best = new Map<number, CatalogueItem>();
+    for (const [index, bits, item] of TWW_EQUIPMENT) if (collect(index) & bits) best.set(index, item);
+    return [...best.values()];
+}
 
 /** The Triforce shards: bit i of mTriforce is shard i + 1. */
 export const TWW_TRIFORCE_SHARDS = 8;

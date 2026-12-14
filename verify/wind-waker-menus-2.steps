@@ -1,0 +1,39 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 2, open the pause menu and page
+# through it (Start, then R twice), close it, then press Z twice and X: the items the save
+# holds there. Written before run ww15 (2026-12-14), followed blind; screens
+# read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+Stick Down      # Quest Log 2
+wait 1s
+A
+wait 3s
+shot quest-log
+A               # Start
+wait 25s
+shot loaded
+Start           # the pause menu
+wait 3s
+shot menu
+R
+wait 3s
+shot menu-r
+R
+wait 3s
+shot menu-rr
+Start           # close it
+wait 3s
+shot closed
+Z               # the item on Z (the Deku Leaf, where the save has it there)
+wait 3s
+shot z
+Z               # again: a gust, where it's the leaf
+wait 4s
+shot z-again
+X               # the item on X (bombs, where the save has them there)
+wait 2s
+shot x
+wait 8s
+shot x-later

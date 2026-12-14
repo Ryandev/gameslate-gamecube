@@ -1,0 +1,44 @@
+# The Wind Waker (GameCube), headless profile, the gc-saves.com save's Quest Log 1: as
+# wind-waker-pots-2 (run ww21), whose swings landed with the left pot behind Link and to the
+# camera's right: then a short turn right toward it, swings, a step in, swings, and a step over
+# where it stood. Written before run ww22 (2026-12-14), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+A               # Quest Log 1 (the cursor starts on it)
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+Stick Up 8s     # into the stairs room
+wait 3s
+shot stairs
+Stick Up 1s     # past the entrance's walls
+wait 1s
+Stick Left 0.8s # toward the left pot
+wait 1s
+shot left
+B               # a swing
+wait 1s
+B               # another
+wait 2s
+shot swung
+Stick Right 0.35s # toward the pot
+wait 1s
+B
+wait 1s
+B
+wait 2s
+shot swung-right
+Stick Up 0.2s
+wait 1s
+B
+wait 2s
+shot swung-in
+Stick Right 0.3s # over where it stood
+wait 1s
+Stick Up 0.3s
+wait 3s
+shot after
+wait 4s
+shot after-later

@@ -1,0 +1,33 @@
+# The Wind Waker (GameCube), headless profile, the gc-saves.com save's Quest Log 1: as
+# wind-waker-pots-1 (run ww20), but the pots stand past the entrance's walls: run ww20's
+# positions put a wall 250 units to the left of the doorway, so Link first goes 1 s on up the
+# room, then left to the pot, and swings. Written before run ww21 (2026-12-14), followed blind;
+# screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+A               # Quest Log 1 (the cursor starts on it)
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+Stick Up 8s     # into the stairs room
+wait 3s
+shot stairs
+Stick Up 1s     # past the entrance's walls
+wait 1s
+Stick Left 0.8s # toward the left pot
+wait 1s
+shot left
+B               # a swing
+wait 1s
+B               # another
+wait 2s
+shot swung
+Stick Left 0.4s # over where it stood
+wait 1s
+Stick Right 0.4s
+wait 3s
+shot after
+wait 4s
+shot after-later
