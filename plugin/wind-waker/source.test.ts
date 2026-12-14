@@ -1,0 +1,262 @@
+import fs from 'node:fs';
+import { GameStateSchema } from '@gameslate/sdk';
+import { describe, expect, it } from 'vitest';
+import { TWW_ALL_GROUPS, TWW_EVIDENCE_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
+import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
+import { MEM1_START, TWW_SYMBOLS } from './addresses.js';
+import { readTwwRaw, twwPhase, twwSource, twwState } from './source.js';
+
+function decode(f: FakeTww = {}, tracked: ReadonlySet<TwwEvidenceGroup> = TWW_ALL_GROUPS) {
+    const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1(f)));
+    if (!raw) throw new Error('no read');
+    const state = twwState(raw, 1, tracked);
+    GameStateSchema.parse(state);
+    return state;
+}
+
+describe('phase', () => {
+    it.each([
+        ['', 0x80800000, 'loading'],
+        ['sea_T', 0x80800000, 'title'],
+        ['Name', 0, 'menu'],
+        ['sea', 0, 'loading'],
+        ['sea', 0x80800000, 'in_stage'],
+        ['M_NewD2', 0x80800000, 'in_stage'],
+    ] as const)('stage "%s", Link at %s: %s', (stage, linkPtr, phase) => {
+        const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1({ stage, linkPtr })));
+        expect(raw && twwPhase(raw)).toBe(phase);
+    });
+
+    it('outside play names no place and reads nothing from the save', () => {
+        const state = decode({ stage: 'sea_T', maxLife: 0 });
+        expect(state).toMatchObject({ phase: 'title', locationId: 'menus', position: null });
+        expect(state.counters).toBeUndefined();
+    });
+});
+
+describe('place', () => {
+    it.each([
+        [{ stage: 'sea', stayNo: 44 }, 'outset-island'],
+        [{ stage: 'sea', stayNo: 11 }, 'windfall-island'],
+        [{ stage: 'M_NewD2' }, 'dragon-roost-cavern'],
+        [{ stage: 'Cave10' }, 'savage-labyrinth'],
+        [{ stage: 'LinkRM' }, 'links-house'],
+    ])('%o is %s', (f, id) => expect(decode(f).locationId).toBe(id));
+
+    it.each([0, 50])('throws on sea room %s in play: the sea is sectors 1 to 49', room =>
+        expect(() => decode({ stage: 'sea', stayNo: room })).toThrow(`no room ${room}`));
+
+    /* run ww12: the load onto Windfall read the title's room 44 (Outset) first */
+    it.each([-1, 44])('names only the Great Sea while the sea loads, its room %s not yet set', room =>
+        expect(decode({ stage: 'sea', stayNo: room, linkPtr: 0 })).toMatchObject({
+            phase: 'loading',
+            locationId: 'the-great-sea',
+        }));
+
+    it("names the place, not Menus, while a play stage loads Link's actor", () =>
+        expect(decode({ stage: 'M_NewD2', linkPtr: 0 })).toMatchObject({
+            phase: 'loading',
+            locationId: 'dragon-roost-cavern',
+            position: null,
+        }));
+    it('throws on a stage the table lacks (an unused one)', () =>
+        expect(() => decode({ stage: 'K_Test2' })).toThrow(/K_Test2.*no place/));
+    it('throws on a stage name with no end in 8 bytes', () =>
+        expect(() => decode({ stage: 'ABCDEFGH' })).toThrow(/no end/));
+});
+
+describe('counters', () => {
+    it('reads hearts in quarters, rupees against the wallet, magic', () => {
+        const c = decode({ maxLife: 38, life: 35, rupee: 820, walletSize: 1, maxMagic: 32, magic: 17 })
+            .counters;
+        expect(c).toMatchObject({
+            hearts: 8.75,
+            /* 9 containers and 2 pieces: the HUD draws 9 */
+            heartsMax: 9,
+            rupees: 820,
+            walletCapacity: 1000,
+            magic: 17,
+            magicMax: 32,
+        });
+    });
+
+    it.each<[string, FakeTww, RegExp]>([
+        ['life over max', { maxLife: 12, life: 13 }, /life 13/],
+        /* the game caps life at whole containers (d_meter.cpp, dMeter_LifeMove) */
+        ['life into the pieces past the containers', { maxLife: 38, life: 37 }, /life 37 is outside 0..36/],
+        ['max life under 3 hearts', { maxLife: 8, life: 8 }, /max life 8/],
+        ['max life over 20 hearts', { maxLife: 84, life: 1 }, /max life 84/],
+        ['rupees over the wallet', { rupee: 201, walletSize: 0 }, /rupees 201/],
+        ['an unknown wallet', { walletSize: 3 }, /wallet size 3/],
+        ['magic meter of 20', { maxMagic: 20, magic: 1 }, /max magic 20/],
+        ['magic over max', { maxMagic: 16, magic: 17 }, /magic 17/],
+        ['arrows over 99', { items: { 12: 0x27 }, arrows: 100, arrowsMax: 99 }, /arrows 100/],
+        ['a quiver over 99 with the bow', { items: { 12: 0x27 }, arrows: 1, arrowsMax: 100 }, /quiver 100/],
+        ['bombs over 99', { bombs: 100 }, /bombs 100/],
+        ['arrows over the quiver', { items: { 12: 0x27 }, arrows: 31, arrowsMax: 30 }, /arrows 31/],
+        ['a quiver over 99', { arrowsMax: 100 }, /quiver 100/],
+        ['a bomb bag over 99', { bombsMax: 100 }, /bomb bag 100/],
+        ['a seventh song bit', { tact: 0x40 }, /song bits/],
+        ['a fourth pearl bit', { symbol: 0x08 }, /pearl bits/],
+    ])('throws on %s', (_, f, err) => expect(() => decode(f)).toThrow(err));
+
+    it.each<[string, FakeTww]>([
+        ['20 hearts, full', { maxLife: 80, life: 80 }],
+        ['a full quiver and bag', { items: { 12: 0x27 }, arrows: 99, arrowsMax: 99, bombs: 99, bombsMax: 99 }],
+        ['a full big wallet', { walletSize: 2, rupee: 5000 }],
+        ['no magic meter', { maxMagic: 0, magic: 0 }],
+    ])('accepts the top of the range: %s', (_, f) => expect(() => decode(f)).not.toThrow());
+
+    it('counts shards, pearls and songs from their bits', () => {
+        const state = decode({
+            triforce: 0xff,
+            symbol: 0x05,
+            tact: 0x3f,
+            items: { 12: 0x27 },
+            arrows: 20,
+            arrowsMax: 30,
+            bombs: 7,
+            bombsMax: 60,
+        });
+        expect(state.counters).toMatchObject({
+            triforceShards: 8,
+            pearls: 2,
+            songs: 6,
+            arrows: 20,
+            arrowsMax: 30,
+            bombs: 7,
+            bombsMax: 60,
+        });
+        expect(state.flagSets).toEqual({ triforce: [0xff] });
+    });
+});
+
+describe('inventory', () => {
+    it('lists the slots, equipment, songs and pearls held', () => {
+        const state = decode({
+            items: { 0: 0x20, 8: 0x26, 12: 0x36, 14: 0x50, 15: 0x57, 16: 0x50 },
+            collect: [0x03, 0x01, 0x00, 0x01],
+            tact: 0x01,
+            symbol: 0x04,
+        });
+        expect(state.inventory).toEqual([
+            'telescope',
+            'picto-box',
+            'deluxe-picto-box',
+            'bow',
+            'light-arrows',
+            'empty-bottle',
+            'fairy',
+            'heros-sword',
+            'master-sword',
+            'heros-shield',
+            'pirates-charm',
+            'winds-requiem',
+            'farores-pearl',
+        ]);
+    });
+
+    it('throws on an item in a slot that cannot hold it', () =>
+        expect(() => decode({ items: { 0: 0x22 } })).toThrow(/slot 0 holds 0x22/));
+    it('throws on an id no slot holds', () =>
+        expect(() => decode({ items: { 14: 0x5a } })).toThrow(/slot 14 holds 0x5a/));
+});
+
+describe('position', () => {
+    it("reads Link's actor: position, heading, room", () =>
+        expect(decode({ pos: [1.5, 2, -3], angleY: -0x4000, stayNo: 3 }).position).toEqual({
+            x: 1.5,
+            y: 2,
+            z: -3,
+            headingDeg: 270,
+            roomId: 3,
+        }));
+    /* d_s_play.cpp: a new stage's name is set frames before Link's new actor; the pointer is
+     * still the old one */
+    it.each<[string, FakeTww]>([
+        ['another process', { procName: 0x10 }],
+        ['a room the stage has left', { stayNo: 11, roomNo: 0 }],
+        ['no room yet', { stage: 'M_NewD2', stayNo: -1 }],
+        ['no sea sector yet', { stage: 'sea', stayNo: -1 }],
+    ])("reads loading while Link's actor is stale: %s", (_, f) =>
+        expect(decode(f)).toMatchObject({ phase: 'loading', position: null }));
+    it('throws on a pointer outside MEM1', () =>
+        expect(() => decode({ linkPtr: 0x90000000 })).toThrow(/outside MEM1/));
+});
+
+describe('evidence groups', () => {
+    it('TWW-04: ships hearts and arrows, the groups the runs confirmed, and nothing else', () => {
+        expect([...TWW_TRACKED].sort()).toEqual(['arrows', 'hearts']);
+        const state = decode(
+            { maxLife: 12, life: 11, arrows: 39, arrowsMax: 60, triforce: 1, items: { 0: 0x20, 12: 0x27 } },
+            TWW_TRACKED,
+        );
+        expect(state.counters).toEqual({ hearts: 2.75, heartsMax: 3, arrows: 39 });
+        expect(state.inventory).toBeUndefined();
+        expect(state.flagSets).toBeUndefined();
+        expect(state.position).toBeNull();
+    });
+
+    it("the README's Untracked table lists exactly the groups still off", () => {
+        const readme = fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+        const table = readme.slice(readme.indexOf('### Untracked'));
+        const listed = [...table.matchAll(/^\| `([a-z]+)` \|/gm)].map(m => m[1]);
+        expect(listed.sort()).toEqual(TWW_EVIDENCE_GROUPS.filter(g => !TWW_TRACKED.has(g)).sort());
+    });
+
+    it('TWW-04: reads no arrows without the bow (a count no screen shows)', () =>
+        expect(decode({ arrows: 60, arrowsMax: 60 }, TWW_TRACKED).counters?.['arrows']).toBeUndefined());
+
+    it('TWW-04: leaves out an untracked group rather than reading it as zero', () => {
+        const state = decode({ maxLife: 12, life: 12 }, new Set<TwwEvidenceGroup>(['rupees']));
+        expect(state.counters).toEqual({ rupees: 57, walletCapacity: 200 });
+        expect(state.inventory).toBeUndefined();
+        expect(state.flagSets).toBeUndefined();
+        expect(state.position).toBeNull();
+    });
+
+    it('does not read an untracked group, so its bad value cannot throw', () =>
+        expect(() => decode({ walletSize: 9 }, new Set<TwwEvidenceGroup>(['hearts']))).not.toThrow());
+
+    it('ships the inventory only when every group it draws on is tracked', () => {
+        const all = new Set(TWW_ALL_GROUPS);
+        all.delete('songs');
+        expect(decode({ items: { 0: 0x20 } }, all).inventory).toBeUndefined();
+    });
+});
+
+describe('the read', () => {
+    it('gives no state while the frame counter moves under every read', () => {
+        const mem = fakeTwwMem1();
+        const base = fakeTwwMemory(mem);
+        const counterAt = TWW_SYMBOLS.g_Counter - MEM1_START;
+        let frame = 0;
+        const memory = {
+            ...base,
+            read: (address: bigint, length: number) => {
+                if (Number(address) === TWW_SYMBOLS.g_Counter)
+                    new DataView(mem.buffer).setUint32(counterAt, ++frame);
+                return base.read(address, length);
+            },
+        };
+        expect(readTwwRaw(memory)).toBeNull();
+    });
+
+    it("gives no state while Link's actor can't be read (its pointer in MEM1, its bytes past it)", () =>
+        expect(readTwwRaw(fakeTwwMemory(fakeTwwMem1({ linkPtr: 0x817fff00 })))).toBeNull());
+});
+
+describe('the source', () => {
+    it('is pinned to the US disc, rev 0', () =>
+        expect([...twwSource.supportedBuildIds.keys()]).toEqual(['GZLE01.00']));
+    it('polls a state from memory', () => {
+        const session = twwSource.createSession(fakeTwwMemory(fakeTwwMem1({ stage: 'sea', stayNo: 13 })));
+        expect(session?.poll()).toMatchObject({ phase: 'in_stage', locationId: 'dragon-roost-island' });
+    });
+    it('returns no state while memory is unreadable', () => {
+        const session = twwSource.createSession({
+            ...fakeTwwMemory(new Uint8Array(0)),
+        });
+        expect(session?.poll()).toBeNull();
+    });
+});

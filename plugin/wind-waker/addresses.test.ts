@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { findLocalEnv } from '../../tools/local-env.mjs';
+import { parseDtkSymbols, parseProbeLongs, runProbe } from '../../tools/probes/tww-probe.mjs';
+import { TWW_CONSTANTS, TWW_OFFSETS, TWW_SIZES, TWW_SYMBOLS } from './addresses.js';
+
+/* the probe's names for addresses.ts's entries: `size_<type>`, `off_<field>`, `const_<name>` */
+const SYMBOL_NAMES: Record<keyof typeof TWW_SYMBOLS, string> = {
+    g_dComIfG_gameInfo: 'g_dComIfG_gameInfo',
+    g_Counter: 'g_Counter',
+    mStayNo: 'mStayNo__20dStage_roomControl_c',
+};
+const CONSTANT_NAMES: Record<keyof typeof TWW_CONSTANTS, string> = {
+    fpcNm_PLAYER_e: 'const_PLAYER',
+};
+
+describe('the probe runner', () => {
+    it('reads a dtk symbols.txt line, with and without a size', () => {
+        const symbols = parseDtkSymbols(
+            [
+                'g_dComIfG_gameInfo = .bss:0x803C4C08; // type:object size:0x1D1C8 scope:global align:8',
+                'lbl_80001234 = .text:0x80001234; // type:label',
+                'not a symbol line',
+            ].join('\n'),
+        );
+        expect(symbols.get('g_dComIfG_gameInfo')).toEqual({ address: 0x803c4c08, size: 0x1d1c8 });
+        expect(symbols.get('lbl_80001234')).toEqual({ address: 0x80001234, size: null });
+        expect(symbols.size).toBe(2);
+    });
+
+    it("reads the probe's own constants and skips the headers'", () =>
+        expect(
+            parseProbeLongs(
+                [
+                    'OS_SYSTEM_TIME:',
+                    '\t.long\t0',
+                    'size_dSv_info_c:',
+                    '\t.long\t4768',
+                    '.Lfunc_end0:',
+                    '\t.long\t99',
+                    'off_life:',
+                    '\t.long\t2',
+                ].join('\n'),
+            ),
+        ).toEqual({ size_dSv_info_c: 4768, off_life: 2 }));
+});
+
+/* Needs zeldaret/tww and a PowerPC clang (TWW_DECOMP, TWW_CLANG in .env.local): run it before a
+ * change to addresses.ts. The probe compiles in a few seconds; the room is for a loaded machine. */
+const PROBE_TIMEOUT_MS = 60_000;
+describe.runIf(findLocalEnv('TWW_DECOMP') && findLocalEnv('TWW_CLANG'))('against the decomp', () => {
+    it(
+        'addresses.ts says what the probe and symbols.txt say',
+        () => {
+            const { globals, probed } = runProbe();
+            for (const [name, at] of Object.entries(TWW_SYMBOLS))
+                expect(globals[SYMBOL_NAMES[name as keyof typeof TWW_SYMBOLS]]?.address, name).toBe(at);
+            for (const [type, size] of Object.entries(TWW_SIZES))
+                expect(probed[`size_${type}`], type).toBe(size);
+            for (const [field, off] of Object.entries(TWW_OFFSETS))
+                expect(probed[`off_${field}`], field).toBe(off);
+            for (const [name, value] of Object.entries(TWW_CONSTANTS))
+                expect(probed[CONSTANT_NAMES[name as keyof typeof TWW_CONSTANTS]], name).toBe(value);
+            /* the game's struct is as big as the decomp's: the probe packed it as the game does */
+            expect(globals['g_dComIfG_gameInfo']?.size).toBe(TWW_SIZES.dComIfG_inf_c);
+        },
+        PROBE_TIMEOUT_MS,
+    );
+});

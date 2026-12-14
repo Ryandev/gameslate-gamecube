@@ -1,0 +1,12 @@
+# The Wind Waker (GameCube), headless profile: boot, file select, load Quest Log 1.
+# Written before run ww6 (2026-12-14), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+A               # Quest Log 1 (the cursor starts on it)
+wait 3s
+shot quest-log-1
+A               # its first choice: start the game
+wait 25s
+shot loaded

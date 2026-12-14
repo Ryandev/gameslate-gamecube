@@ -1,0 +1,494 @@
+{
+  "schemaVersion": 1,
+  "gameId": "wind-waker",
+  "requiresStateSchema": 2,
+  "title": "The Legend of Zelda: The Wind Waker",
+  "capabilities": [
+    "location",
+    "stats",
+    "inventory"
+  ],
+  "items": {},
+  "locations": {
+    "menus": {
+      "name": "Menus"
+    },
+    "the-great-sea": {
+      "name": "The Great Sea"
+    },
+    "cabana-interior": {
+      "name": "Cabana Interior"
+    },
+    "submarines": {
+      "name": "Submarines"
+    },
+    "dragon-roost-cavern-entrance": {
+      "name": "Dragon Roost Cavern Entrance"
+    },
+    "tower-of-the-gods-raising-and-bell-ringing-cutscenes": {
+      "name": "Tower of the Gods Raising and Bell Ringing Cutscenes"
+    },
+    "pirate-ship-interior": {
+      "name": "Pirate Ship Interior"
+    },
+    "rito-aerie": {
+      "name": "Rito Aerie"
+    },
+    "outset-island-fairy-woods": {
+      "name": "Outset Island Fairy Woods"
+    },
+    "sea-during-pirate-ship-ride-to-forsaken-fortress": {
+      "name": "Sea During Pirate Ship Ride To Forsaken Fortress"
+    },
+    "bomb-island-cave": {
+      "name": "Bomb Island Cave"
+    },
+    "star-island-cave": {
+      "name": "Star Island Cave"
+    },
+    "cliff-plateau-isles-cave": {
+      "name": "Cliff Plateau Isles Cave"
+    },
+    "rock-spire-isle-cave": {
+      "name": "Rock Spire Isle Cave"
+    },
+    "horseshoe-island-cave": {
+      "name": "Horseshoe Island Cave"
+    },
+    "pawprint-isle-wizzrobe-cave": {
+      "name": "Pawprint Isle Wizzrobe Cave"
+    },
+    "savage-labyrinth": {
+      "name": "Savage Labyrinth"
+    },
+    "komalis-room": {
+      "name": "Komali's Room"
+    },
+    "earth-temple-entrance": {
+      "name": "Earth Temple Entrance"
+    },
+    "wind-temple-entrance": {
+      "name": "Wind Temple Entrance"
+    },
+    "ending": {
+      "name": "Ending"
+    },
+    "northern-fairy-island-fairy-fountain": {
+      "name": "Northern Fairy Island Fairy Fountain"
+    },
+    "eastern-fairy-island-fairy-fountain": {
+      "name": "Eastern Fairy Island Fairy Fountain"
+    },
+    "western-fairy-island-fairy-fountain": {
+      "name": "Western Fairy Island Fairy Fountain"
+    },
+    "outset-island-fairy-fountain": {
+      "name": "Outset Island Fairy Fountain"
+    },
+    "thorned-fairy-island-fairy-fountain": {
+      "name": "Thorned Fairy Island Fairy Fountain"
+    },
+    "southern-fairy-island-fairy-fountain": {
+      "name": "Southern Fairy Island Fairy Fountain"
+    },
+    "nintendo-gallery-hall-a": {
+      "name": "Nintendo Gallery Hall A"
+    },
+    "nintendo-gallery-hall-b": {
+      "name": "Nintendo Gallery Hall B"
+    },
+    "nintendo-gallery-hall-c": {
+      "name": "Nintendo Gallery Hall C"
+    },
+    "nintendo-gallery-hall-d": {
+      "name": "Nintendo Gallery Hall D"
+    },
+    "nintendo-gallery-hall-e": {
+      "name": "Nintendo Gallery Hall E"
+    },
+    "nintendo-gallery-hall-f": {
+      "name": "Nintendo Gallery Hall F"
+    },
+    "nintendo-gallery-hall-g": {
+      "name": "Nintendo Gallery Hall G"
+    },
+    "ganons-tower-entrance": {
+      "name": "Ganon's Tower Entrance"
+    },
+    "ganons-tower-before-gohma-rematch": {
+      "name": "Ganon's Tower Before Gohma Rematch"
+    },
+    "ganons-tower-before-molgera-rematch": {
+      "name": "Ganon's Tower Before Molgera Rematch"
+    },
+    "ganons-tower-before-kalle-demos-rematch": {
+      "name": "Ganon's Tower Before Kalle Demos Rematch"
+    },
+    "ganons-tower-before-jalhalla-rematch": {
+      "name": "Ganon's Tower Before Jalhalla Rematch"
+    },
+    "ganons-tower-maze": {
+      "name": "Ganon's Tower Maze"
+    },
+    "ganons-tower-puppet-ganon": {
+      "name": "Ganon's Tower Puppet Ganon"
+    },
+    "ganons-tower-stairs-to-puppet-ganon": {
+      "name": "Ganon's Tower Stairs To Puppet Ganon"
+    },
+    "ganons-tower-phantom-ganon": {
+      "name": "Ganon's Tower Phantom Ganon"
+    },
+    "ganons-tower-stairs-to-phantom-ganon": {
+      "name": "Ganon's Tower Stairs To Phantom Ganon"
+    },
+    "ganons-tower-rooftop": {
+      "name": "Ganon's Tower - Rooftop"
+    },
+    "hyrule-castle-interior": {
+      "name": "Hyrule Castle Interior"
+    },
+    "hyrule-castle": {
+      "name": "Hyrule Castle"
+    },
+    "ice-ring-isle-inner-cave": {
+      "name": "Ice Ring Isle Inner Cave"
+    },
+    "shark-island-cave": {
+      "name": "Shark Island Cave"
+    },
+    "squid-hunt-minigame": {
+      "name": "Squid Hunt Minigame"
+    },
+    "wind-temple": {
+      "name": "Wind Temple"
+    },
+    "wind-temple-molgera-boss-room": {
+      "name": "Wind Temple Molgera Boss Room"
+    },
+    "wind-temple-wizzrobe-miniboss-room": {
+      "name": "Wind Temple Wizzrobe Miniboss Room"
+    },
+    "master-sword-chamber": {
+      "name": "Master Sword Chamber"
+    },
+    "forbidden-woods-kalle-demos-boss-room": {
+      "name": "Forbidden Woods Kalle Demos Boss Room"
+    },
+    "forbidden-woods": {
+      "name": "Forbidden Woods"
+    },
+    "forbidden-woods-mothula-miniboss-room": {
+      "name": "Forbidden Woods Mothula Miniboss Room"
+    },
+    "links-house": {
+      "name": "Link's House"
+    },
+    "underneath-links-house": {
+      "name": "Underneath Link's House"
+    },
+    "forsaken-fortress-ganons-room-2nd-visit": {
+      "name": "Forsaken Fortress Ganon's Room (2nd visit)"
+    },
+    "forsaken-fortress-tower-2nd-visit": {
+      "name": "Forsaken Fortress Tower (2nd visit)"
+    },
+    "forsaken-fortress-interior-2nd-visit": {
+      "name": "Forsaken Fortress Interior (2nd visit)"
+    },
+    "forsaken-fortress-interior-3rd-visit": {
+      "name": "Forsaken Fortress Interior (3rd visit)"
+    },
+    "forsaken-fortress-interior-1st-visit": {
+      "name": "Forsaken Fortress Interior (1st visit)"
+    },
+    "forsaken-fortress-exterior-1st-visit": {
+      "name": "Forsaken Fortress Exterior (1st visit)"
+    },
+    "ice-ring-isle-cave": {
+      "name": "Ice Ring Isle Cave"
+    },
+    "fire-mountain-cave": {
+      "name": "Fire Mountain Cave"
+    },
+    "forsaken-fortress-tower-1st-visit": {
+      "name": "Forsaken Fortress Tower (1st visit)"
+    },
+    "earth-temple": {
+      "name": "Earth Temple"
+    },
+    "earth-temple-jalhalla-boss-room": {
+      "name": "Earth Temple Jalhalla Boss Room"
+    },
+    "earth-temple-stalfos-miniboss-room": {
+      "name": "Earth Temple Stalfos Miniboss Room"
+    },
+    "dragon-roost-cavern-moblin-miniboss-room": {
+      "name": "Dragon Roost Cavern Moblin Miniboss Room"
+    },
+    "dragon-roost-cavern-gohma-boss-room": {
+      "name": "Dragon Roost Cavern Gohma Boss Room"
+    },
+    "dragon-roost-cavern": {
+      "name": "Dragon Roost Cavern"
+    },
+    "mrs-maries-school": {
+      "name": "Mrs. Marie's School"
+    },
+    "windfall-island-bomb-shop": {
+      "name": "Windfall Island Bomb Shop"
+    },
+    "beedles-shop-ship": {
+      "name": "Beedle's Shop Ship"
+    },
+    "boating-course-minigame": {
+      "name": "Boating Course Minigame"
+    },
+    "lenzos-house": {
+      "name": "Lenzo's House"
+    },
+    "hollos-forest-potion-shop": {
+      "name": "Hollo's Forest Potion Shop"
+    },
+    "orcas-room": {
+      "name": "Orca's Room"
+    },
+    "sturgeons-room": {
+      "name": "Sturgeon's Room"
+    },
+    "mesa-the-grasscutters-house": {
+      "name": "Mesa the Grasscutter's House"
+    },
+    "forest-haven-interior": {
+      "name": "Forest Haven Interior"
+    },
+    "roses-house": {
+      "name": "Rose's House"
+    },
+    "windfall-island-cafe-bar": {
+      "name": "Windfall Island Cafe Bar"
+    },
+    "house-of-wealth": {
+      "name": "House of Wealth"
+    },
+    "cave-behind-forest-haven-waterfall": {
+      "name": "Cave Behind Forest Haven Waterfall"
+    },
+    "chu-jelly-juice-shop": {
+      "name": "Chu Jelly Juice Shop"
+    },
+    "nintendo-gallery-main-room": {
+      "name": "Nintendo Gallery Main Room"
+    },
+    "jabuns-cave": {
+      "name": "Jabun's Cave"
+    },
+    "windfall-town-jail": {
+      "name": "Windfall Town Jail"
+    },
+    "ghost-ship": {
+      "name": "Ghost Ship"
+    },
+    "islet-of-steel-interior": {
+      "name": "Islet of Steel Interior"
+    },
+    "tower-of-the-gods": {
+      "name": "Tower of the Gods"
+    },
+    "tower-of-the-gods-gohdan-boss-room": {
+      "name": "Tower of the Gods Gohdan Boss Room"
+    },
+    "tower-of-the-gods-darknut-miniboss-room": {
+      "name": "Tower of the Gods Darknut Miniboss Room"
+    },
+    "needle-rock-isle-cave": {
+      "name": "Needle Rock Isle Cave"
+    },
+    "angular-isles-cave": {
+      "name": "Angular Isles Cave"
+    },
+    "boating-course-cave": {
+      "name": "Boating Course Cave"
+    },
+    "stone-watcher-island-cave": {
+      "name": "Stone Watcher Island Cave"
+    },
+    "overlook-island-cave": {
+      "name": "Overlook Island Cave"
+    },
+    "birds-peak-rock-cave": {
+      "name": "Bird's Peak Rock Cave"
+    },
+    "cabana-labyrinth": {
+      "name": "Cabana Labyrinth"
+    },
+    "dragon-roost-island-secret-cave": {
+      "name": "Dragon Roost Island Secret Cave"
+    },
+    "pawprint-isle-chuchu-cave": {
+      "name": "Pawprint Isle Chuchu Cave"
+    },
+    "diamond-steppe-island-warp-maze": {
+      "name": "Diamond Steppe Island Warp Maze"
+    },
+    "gohma-rematch": {
+      "name": "Gohma Rematch"
+    },
+    "kalle-demos-rematch": {
+      "name": "Kalle Demos Rematch"
+    },
+    "jalhalla-rematch": {
+      "name": "Jalhalla Rematch"
+    },
+    "molgera-rematch": {
+      "name": "Molgera Rematch"
+    },
+    "forsaken-fortress-sector": {
+      "name": "Forsaken Fortress Sector"
+    },
+    "star-island": {
+      "name": "Star Island"
+    },
+    "northern-fairy-island": {
+      "name": "Northern Fairy Island"
+    },
+    "gale-isle": {
+      "name": "Gale Isle"
+    },
+    "crescent-moon-island": {
+      "name": "Crescent Moon Island"
+    },
+    "seven-star-isles": {
+      "name": "Seven-Star Isles"
+    },
+    "overlook-island": {
+      "name": "Overlook Island"
+    },
+    "four-eye-reef": {
+      "name": "Four-Eye Reef"
+    },
+    "mother-and-child-isles": {
+      "name": "Mother and Child Isles"
+    },
+    "spectacle-island": {
+      "name": "Spectacle Island"
+    },
+    "windfall-island": {
+      "name": "Windfall Island"
+    },
+    "pawprint-isle": {
+      "name": "Pawprint Isle"
+    },
+    "dragon-roost-island": {
+      "name": "Dragon Roost Island"
+    },
+    "flight-control-platform": {
+      "name": "Flight Control Platform"
+    },
+    "western-fairy-island": {
+      "name": "Western Fairy Island"
+    },
+    "rock-spire-isle": {
+      "name": "Rock Spire Isle"
+    },
+    "tingle-island": {
+      "name": "Tingle Island"
+    },
+    "northern-triangle-island": {
+      "name": "Northern Triangle Island"
+    },
+    "eastern-fairy-island": {
+      "name": "Eastern Fairy Island"
+    },
+    "fire-mountain": {
+      "name": "Fire Mountain"
+    },
+    "star-belt-archipelago": {
+      "name": "Star Belt Archipelago"
+    },
+    "three-eye-reef": {
+      "name": "Three-Eye Reef"
+    },
+    "greatfish-isle": {
+      "name": "Greatfish Isle"
+    },
+    "cyclops-reef": {
+      "name": "Cyclops Reef"
+    },
+    "six-eye-reef": {
+      "name": "Six-Eye Reef"
+    },
+    "tower-of-the-gods-sector": {
+      "name": "Tower of the Gods Sector"
+    },
+    "eastern-triangle-island": {
+      "name": "Eastern Triangle Island"
+    },
+    "thorned-fairy-island": {
+      "name": "Thorned Fairy Island"
+    },
+    "needle-rock-isle": {
+      "name": "Needle Rock Isle"
+    },
+    "islet-of-steel": {
+      "name": "Islet of Steel"
+    },
+    "stone-watcher-island": {
+      "name": "Stone Watcher Island"
+    },
+    "southern-triangle-island": {
+      "name": "Southern Triangle Island"
+    },
+    "private-oasis": {
+      "name": "Private Oasis"
+    },
+    "bomb-island": {
+      "name": "Bomb Island"
+    },
+    "birds-peak-rock": {
+      "name": "Bird's Peak Rock"
+    },
+    "diamond-steppe-island": {
+      "name": "Diamond Steppe Island"
+    },
+    "five-eye-reef": {
+      "name": "Five-Eye Reef"
+    },
+    "shark-island": {
+      "name": "Shark Island"
+    },
+    "southern-fairy-island": {
+      "name": "Southern Fairy Island"
+    },
+    "ice-ring-isle": {
+      "name": "Ice Ring Isle"
+    },
+    "forest-haven": {
+      "name": "Forest Haven"
+    },
+    "cliff-plateau-isles": {
+      "name": "Cliff Plateau Isles"
+    },
+    "horseshoe-island": {
+      "name": "Horseshoe Island"
+    },
+    "outset-island": {
+      "name": "Outset Island"
+    },
+    "headstone-island": {
+      "name": "Headstone Island"
+    },
+    "two-eye-reef": {
+      "name": "Two-Eye Reef"
+    },
+    "angular-isles": {
+      "name": "Angular Isles"
+    },
+    "boating-course": {
+      "name": "Boating Course"
+    },
+    "five-star-isles": {
+      "name": "Five-Star Isles"
+    }
+  }
+}

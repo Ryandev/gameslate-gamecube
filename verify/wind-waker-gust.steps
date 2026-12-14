@@ -1,0 +1,16 @@
+# The Wind Waker (GameCube), headless profile, save 05-PotLidBurn-MorthHover-Ganondorf (CryZe/
+# WindWakerSaves): load Quest Log 1; Z takes the Deku Leaf out (run ww10 showed it), Z again
+# swings it: a gust, which costs magic. Written before run ww11 (2026-12-14), followed blind.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+A               # Quest Log 1
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+Z               # the Deku Leaf out
+wait 2s
+Z               # swing it
+wait 4s
+shot gust

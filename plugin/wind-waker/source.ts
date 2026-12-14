@@ -1,0 +1,289 @@
+/*! Derived from zeldaret/tww (CC0-1.0): field meanings from its d_save.h and d_com_inf_game.h */
+import type { Bytes, GameState, Position3D } from '@gameslate/sdk';
+import { seqlockSample, type GameMemory, type GamePlugin } from '@gameslate/sdk/plugin';
+import {
+    MEM1_END,
+    MEM1_START,
+    TWW_CONSTANTS,
+    TWW_OFFSETS as O,
+    TWW_SIZES,
+    TWW_SYMBOLS,
+} from './addresses.js';
+import { TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
+import {
+    getSlotItem,
+    TWW_EQUIPMENT,
+    TWW_ITEM_NONE,
+    TWW_PEARLS,
+    TWW_SLOT_COUNT,
+    TWW_SLOT_HOLDS,
+    TWW_SONGS,
+} from './items.js';
+import { getLoadingPlace, getPlace, TWW_MENUS } from './places.js';
+
+export const TWW_GAME_ID = 'wind-waker';
+/** The US disc's first revision: its header's id and revision, as the core reads them. */
+export const TWW_US_BUILD = 'GZLE01.00';
+
+/* the stage the title screen runs in (d_meter.cpp compares the start stage with it) */
+const TITLE_STAGE = 'sea_T';
+/* the file select's stage */
+const FILE_SELECT_STAGE = 'Name';
+const STAGE_NAME_BYTES = 8;
+/* mWalletSize → the rupees it holds (d_meter.cpp's wallet limits) */
+const WALLET_CAPACITY: readonly number[] = [200, 1000, 5000];
+/* the magic meter is off (0), single (16) or doubled (32) */
+const MAGIC_SIZES: readonly number[] = [0, 16, 32];
+/* hearts are counted in quarters: 3 hearts to start, 20 at most */
+const QUARTERS = 4;
+const MAX_LIFE_MIN = 3 * QUARTERS;
+const MAX_LIFE_MAX = 20 * QUARTERS;
+/* s16 angle units to a full turn */
+const ANGLE_UNITS = 0x10000;
+const SONG_BITS = 0x3f;
+const AMMO_MAX = 99;
+/* dInvSlot_BOW_e */
+const BOW_SLOT = 12;
+/* dInvSlot_CAMERA_e and the bow's: slots whose later items are upgrades of the first */
+const UPGRADED_SLOTS: ReadonlySet<number> = new Set([8, BOW_SLOT]);
+const PEARL_BITS = 0x07;
+
+export interface TwwLink {
+    readonly procName: number;
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
+    readonly angleY: number;
+    readonly roomNo: number;
+}
+
+export interface TwwRaw {
+    readonly stage: string;
+    readonly stayNo: number;
+    /** mpPlayerPtr[0]: Link's actor, 0 while none is loaded */
+    readonly linkPtr: number;
+    /** dSv_player_c, as the game holds it */
+    readonly player: Bytes;
+    /** Link's actor, when linkPtr points into MEM1 */
+    readonly link: TwwLink | null;
+}
+
+const hex = (n: number) => `0x${n.toString(16)}`;
+
+/** A NUL-terminated name of at most 8 bytes; throws on one without its NUL (not a stage name). */
+export function readStageName(bytes: Bytes): string {
+    const end = bytes.indexOf(0);
+    if (end < 0 || end >= STAGE_NAME_BYTES)
+        throw new Error('wind-waker: the stage name has no end within its 8 bytes');
+    return bytes.toString('latin1', 0, end);
+}
+
+function readLink(memory: GameMemory, at: number): TwwLink | null {
+    const actor = memory.read(BigInt(at), TWW_SIZES.fopAc_ac_c);
+    if (!actor) return null;
+    return {
+        procName: actor.readInt16BE(O.procName),
+        x: actor.readFloatBE(O.pos),
+        y: actor.readFloatBE(O.pos + 4),
+        z: actor.readFloatBE(O.pos + 8),
+        angleY: actor.readInt16BE(O.shapeAngle + 2),
+        roomNo: actor.readInt8(O.roomNo),
+    };
+}
+
+const inMem1 = (at: number) => at >= MEM1_START && at < MEM1_END;
+
+/** One consistent read of everything the pack decodes, or null while memory can't be read. */
+export function readTwwRaw(memory: GameMemory): TwwRaw | null {
+    const info = TWW_SYMBOLS.g_dComIfG_gameInfo;
+    const play = info + O.play;
+    const frame = () => memory.read(BigInt(TWW_SYMBOLS.g_Counter), 4)?.readUInt32BE(0) ?? null;
+    const sampled = seqlockSample(frame, () => {
+        const stage = memory.read(BigInt(play + O.curStage + O.stageName), STAGE_NAME_BYTES);
+        const stay = memory.read(BigInt(TWW_SYMBOLS.mStayNo), 1);
+        const ptr = memory.read(BigInt(play + O.playerPtr), 4);
+        const player = memory.read(BigInt(info + O.info_player), TWW_SIZES.dSv_player_c);
+        if (!stage || !stay || !ptr || !player) return null;
+        const linkPtr = ptr.readUInt32BE(0);
+        if (linkPtr !== 0 && !inMem1(linkPtr))
+            throw new Error(`wind-waker: Link's actor pointer ${hex(linkPtr)} is outside MEM1`);
+        const link = linkPtr === 0 ? null : readLink(memory, linkPtr);
+        if (linkPtr !== 0 && !link) return null;
+        return { stage: readStageName(stage), stayNo: stay.readInt8(0), linkPtr, player, link };
+    });
+    return sampled?.value ?? null;
+}
+
+/** Where the game is: a stage that isn't play, or Link not there yet, isn't `in_stage`. */
+export function twwPhase(raw: TwwRaw): GameState['phase'] {
+    if (raw.stage === '') return 'loading';
+    if (raw.stage === TITLE_STAGE) return 'title';
+    if (raw.stage === FILE_SELECT_STAGE) return 'menu';
+    if (raw.linkPtr === 0 || !raw.link) return 'loading';
+    /* between a stage change's first phase and Link's new actor, the pointer is the old actor's
+     * (d_s_play.cpp): play only once Link's actor is the player's, in the room the stage keeps */
+    if (raw.stayNo < 0 || raw.link.procName !== TWW_CONSTANTS.fpcNm_PLAYER_e) return 'loading';
+    if (raw.link.roomNo !== raw.stayNo) return 'loading';
+    return 'in_stage';
+}
+
+/** A field read within the range the game holds it in, or a throw naming the field. */
+function bounded(name: string, value: number, min: number, max: number): number {
+    if (value < min || value > max)
+        throw new Error(`wind-waker: ${name} ${value} is outside ${min}..${max}`);
+    return value;
+}
+
+function oneOf(name: string, value: number, allowed: readonly number[]): number {
+    if (!allowed.includes(value))
+        throw new Error(`wind-waker: ${name} ${value} is none of ${allowed.join(', ')}`);
+    return value;
+}
+
+const popcount = (byte: number) => {
+    let n = 0;
+    for (let b = byte; b; b &= b - 1) n++;
+    return n;
+};
+
+function statusCounters(
+    p: Bytes,
+    tracked: ReadonlySet<TwwEvidenceGroup>,
+): Record<string, number> {
+    const out: Record<string, number> = {};
+    const s = O.statusA;
+    if (tracked.has('hearts')) {
+        const maxLife = bounded('max life', p.readUInt16BE(s + O.maxLife), MAX_LIFE_MIN, MAX_LIFE_MAX);
+        /* whole containers, as the HUD draws them: pieces short of a container add a quarter
+         * each to mMaxLife, and the game caps life at the containers (dMeter_LifeMove) */
+        const containers = Math.floor(maxLife / QUARTERS);
+        out['hearts'] = bounded('life', p.readUInt16BE(s + O.life), 0, containers * QUARTERS) / QUARTERS;
+        out['heartsMax'] = containers;
+    }
+    if (tracked.has('rupees')) {
+        const wallet = WALLET_CAPACITY[p.readUInt8(s + O.walletSize)];
+        if (wallet === undefined)
+            throw new Error(`wind-waker: wallet size ${p.readUInt8(s + O.walletSize)} is not 0..2`);
+        out['rupees'] = bounded('rupees', p.readUInt16BE(s + O.rupee), 0, wallet);
+        out['walletCapacity'] = wallet;
+    }
+    if (tracked.has('magic')) {
+        const maxMagic = oneOf('max magic', p.readUInt8(s + O.maxMagic), MAGIC_SIZES);
+        out['magic'] = bounded('magic', p.readUInt8(s + O.magic), 0, maxMagic);
+        out['magicMax'] = maxMagic;
+    }
+    return out;
+}
+
+function collectCounters(
+    p: Bytes,
+    tracked: ReadonlySet<TwwEvidenceGroup>,
+): Record<string, number> {
+    const out: Record<string, number> = {};
+    const c = O.collect;
+    if (tracked.has('quest')) {
+        out['triforceShards'] = popcount(p.readUInt8(c + O.triforce));
+        const pearls = p.readUInt8(c + O.symbol);
+        if (pearls & ~PEARL_BITS) throw new Error(`wind-waker: pearl bits ${hex(pearls)}`);
+        out['pearls'] = popcount(pearls);
+    }
+    if (tracked.has('songs')) {
+        const songs = p.readUInt8(c + O.tact);
+        if (songs & ~SONG_BITS) throw new Error(`wind-waker: song bits ${hex(songs)}`);
+        out['songs'] = popcount(songs);
+    }
+    /* the quiver and the bomb bag hold 99 at most (their largest upgrades) */
+    /* only with the bow in its slot: a save without one can hold a count (60 in a speedrun save,
+     * run ww8) that no screen shows */
+    if (tracked.has('arrows') && p.readUInt8(O.items + BOW_SLOT) !== TWW_ITEM_NONE) {
+        const quiver = bounded('quiver', p.readUInt8(O.itemMax + O.arrowMax), 0, AMMO_MAX);
+        out['arrows'] = bounded('arrows', p.readUInt8(O.itemRecord + O.arrowNum), 0, quiver);
+    }
+    if (tracked.has('bombs'))
+        out['bombs'] = bounded('bombs', p.readUInt8(O.itemRecord + O.bombNum), 0, AMMO_MAX);
+    if (tracked.has('capacities')) {
+        out['arrowsMax'] = bounded('quiver', p.readUInt8(O.itemMax + O.arrowMax), 0, AMMO_MAX);
+        out['bombsMax'] = bounded('bomb bag', p.readUInt8(O.itemMax + O.bombMax), 0, AMMO_MAX);
+    }
+    return out;
+}
+
+/** Everything in the item slots and the collection: one list, all of it read or none. */
+export function twwInventory(p: Bytes): string[] {
+    const held: string[] = [];
+    for (let slot = 0; slot < TWW_SLOT_COUNT; slot++) {
+        const itemNo = p.readUInt8(O.items + slot);
+        if (itemNo === TWW_ITEM_NONE) continue;
+        /* an upgrade is still the item it upgrades: the bow with magic arrows is a bow */
+        const base = TWW_SLOT_HOLDS[slot]?.[0];
+        if (UPGRADED_SLOTS.has(slot) && base !== undefined && base !== itemNo)
+            held.push(getSlotItem(slot, base).id);
+        held.push(getSlotItem(slot, itemNo).id);
+    }
+    for (const [index, bit, item] of TWW_EQUIPMENT)
+        if (p.readUInt8(O.collect + O.collectBits + index) & (1 << bit)) held.push(item.id);
+    const songs = p.readUInt8(O.collect + O.tact);
+    TWW_SONGS.forEach((song, i) => songs & (1 << i) && held.push(song.id));
+    const pearls = p.readUInt8(O.collect + O.symbol);
+    TWW_PEARLS.forEach((pearl, i) => pearls & (1 << i) && held.push(pearl.id));
+    return [...new Set(held)];
+}
+
+/* the inventory is one list: an item left off it reads as not held, so it ships only when every
+ * group it draws on is tracked */
+const INVENTORY_GROUPS: readonly TwwEvidenceGroup[] = ['items', 'equipment', 'songs', 'quest'];
+
+function twwPosition(raw: TwwRaw): Position3D {
+    const { link } = raw;
+    if (!link) throw new Error('wind-waker: in play with no actor for Link');
+    if (link.procName !== TWW_CONSTANTS.fpcNm_PLAYER_e)
+        throw new Error(`wind-waker: Link's actor is process ${hex(link.procName)}, not the player`);
+    const turn = (link.angleY & 0xffff) / ANGLE_UNITS;
+    return { x: link.x, y: link.y, z: link.z, headingDeg: turn * 360, roomId: link.roomNo };
+}
+
+/** The state for one read: the groups `tracked` leaves out aren't in it (unknown, not 0). */
+export function twwState(
+    raw: TwwRaw,
+    asOf: number,
+    tracked: ReadonlySet<TwwEvidenceGroup> = TWW_TRACKED,
+): GameState {
+    const phase = twwPhase(raw);
+    const provenance = { source: 'ram' as const, asOf };
+    if (phase !== 'in_stage') {
+        /* a play stage whose Link isn't loaded yet is still that place */
+        const inPlay = phase === 'loading' && raw.stage !== '';
+        const locationId = inPlay ? getLoadingPlace(raw.stage, raw.stayNo).id : TWW_MENUS.id;
+        return { phase, provenance, locationId, position: null, objectives: {}, flags: {} };
+    }
+    const p = raw.player;
+    const inventory = INVENTORY_GROUPS.every(g => tracked.has(g));
+    return {
+        phase,
+        provenance,
+        locationId: getPlace(raw.stage, raw.stayNo).id,
+        position: tracked.has('position') ? twwPosition(raw) : null,
+        ...(inventory ? { inventory: twwInventory(p) } : {}),
+        counters: { ...statusCounters(p, tracked), ...collectCounters(p, tracked) },
+        ...(tracked.has('quest')
+            ? { flagSets: { triforce: [p.readUInt8(O.collect + O.triforce)] } }
+            : {}),
+        objectives: {},
+        flags: {},
+    };
+}
+
+export const twwSource: GamePlugin = {
+    gameId: TWW_GAME_ID,
+    stateSchemaVersion: 2,
+    capabilities: ['location', 'stats', 'inventory'],
+    supportedBuildIds: new Map([[TWW_US_BUILD, { region: 'The Wind Waker (US, GZLE01, rev 0)' }]]),
+    executableHints: [],
+    createSession: memory => ({
+        poll: () => {
+            const raw = readTwwRaw(memory);
+            return raw ? twwState(raw, Date.now()) : null;
+        },
+        close: () => undefined,
+    }),
+};

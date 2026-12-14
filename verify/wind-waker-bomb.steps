@@ -1,0 +1,19 @@
+# The Wind Waker (GameCube), headless profile, save 05-PotLidBurn-MorthHover-Ganondorf (CryZe/
+# WindWakerSaves): load Quest Log 1, then one press for a change the game makes itself: X holds
+# a bomb up (Bombs are on X in this save), and it goes off in Link's hands, so the HUD's hearts
+# and the bomb count drop. Written before run ww9 (2026-12-14), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+A               # Quest Log 1
+wait 3s
+shot quest-log-1
+A               # Start
+wait 25s
+shot loaded
+X               # a bomb
+wait 2s
+shot holding
+wait 8s
+shot after

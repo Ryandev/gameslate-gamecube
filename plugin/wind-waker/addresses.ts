@@ -1,0 +1,93 @@
+/*! Derived from zeldaret/tww (CC0-1.0): probed offsets and sizes, GZLE01 symbols.txt globals */
+
+/*
+ * Where The Wind Waker (GZLE01.00, the US disc's first revision) keeps what the pack reads.
+ *
+ * Source: zeldaret/tww at ebb9a6cca231f82e3f9addea9b058f2d1b68b88e. Its GZLE01 target `main.dol`
+ * sha1 (8d28bab68bb5078c38e43f29206f0bd01f7e7a67, config.yml) matches the DOL read from the
+ * maintainer's disc on the PC (2026-12-14, sha1 of the disc's boot DOL), but no build was recorded, so these
+ * are leads (memory-offsets.md, "Target hashes are not a build"), each confirmed on the game's
+ * own screen before its group ships (evidence.ts, the README's Verification).
+ *
+ * Offsets and sizes: tools/probes/tww-probe.cpp, compiled with clang for powerpc-eabi against the
+ * decomp's headers (tools/probes/tww-probe.mjs). Every size below but dStage_startStage_c's
+ * equals the decomp's STATIC_ASSERT (read by hand: under clang the macro is empty); that one and
+ * dComIfG_play_c are bounded only by dComIfG_inf_c's, which equals g_dComIfG_gameInfo's size in symbols.txt (0x1D1C8),
+ * so the probe packed the structs as the game does. plugin/wind-waker/addresses.test.ts reruns
+ * the probe when TWW_DECOMP and TWW_CLANG are set and fails on any difference.
+ */
+
+/** Globals, from config/GZLE01/symbols.txt. */
+export const TWW_SYMBOLS = {
+    /* dComIfG_inf_c: the save (dSv_info_c) first, then the play state */
+    g_dComIfG_gameInfo: 0x803c4c08,
+    /* counter_class: mCounter0 (u32, offset 0) counts game frames (cCt_Counter, every frame) */
+    g_Counter: 0x803e8140,
+    /* dStage_roomControl_c::mStayNo, s8: the room Link is in (on the sea, the island's) */
+    mStayNo: 0x803f6a78,
+} as const;
+
+/** sizeof, as probed. */
+export const TWW_SIZES = {
+    dComIfG_inf_c: 0x1d1c8,
+    dSv_info_c: 0x12a0,
+    dSv_save_c: 0x778,
+    dSv_player_c: 0x380,
+    dSv_player_status_a_c: 0x18,
+    dSv_player_collect_c: 0xd,
+    dStage_startStage_c: 0xc,
+    fopAc_ac_c: 0x290,
+} as const;
+
+/** offsetof, as probed; each named by its struct and field. */
+export const TWW_OFFSETS = {
+    /* dComIfG_inf_c */
+    info_player: 0x0 /* save.mSavedata.mPlayer: dSv_player_c */,
+    play: 0x12a0 /* play: dComIfG_play_c */,
+    /* dSv_player_c */
+    statusA: 0x0 /* mPlayerStatusA */,
+    items: 0x3c /* mPlayerItem.mItems[21] */,
+    itemRecord: 0x66 /* mItemRecord */,
+    itemMax: 0x6e /* mItemMax */,
+    collect: 0xb4 /* mCollect */,
+    /* dSv_player_status_a_c */
+    maxLife: 0x0 /* mMaxLife, u16, quarter hearts */,
+    life: 0x2 /* mLife, u16, quarter hearts */,
+    rupee: 0x4 /* mRupee, u16 */,
+    selectItem: 0x9 /* mSelectItem[5]: the X, Y, Z buttons' item slots */,
+    walletSize: 0x12 /* mWalletSize, u8: 0 → 200, 1 → 1000, 2 → 5000 */,
+    maxMagic: 0x13 /* mMaxMagic, u8 */,
+    magic: 0x14 /* mMagic, u8 */,
+    /* dSv_player_item_record_c, dSv_player_item_max_c */
+    arrowNum: 0x3 /* mItemRecord2.mArrowNum */,
+    bombNum: 0x4 /* mItemRecord2.mBombNum */,
+    arrowMax: 0x1 /* mItemMax2.mArrowNum */,
+    bombMax: 0x2 /* mItemMax2.mBombNum */,
+    /* dSv_player_collect_c */
+    collectBits: 0x0 /* mCollect[8]: sword, shield, bracelets, pirate's charm, hero's charm … */,
+    tact: 0x9 /* mTact: songs, bit i = item 0x6D + i */,
+    triforce: 0xa /* mTriforce: shards, bit i = shard i + 1 */,
+    symbol: 0xb /* mSymbol: pearls, bit 0 Nayru's, 1 Din's, 2 Farore's */,
+    /* dComIfG_play_c */
+    curStage: 0x3e94 /* mCurStage: dStage_startStage_c */,
+    playerPtr: 0x48ac /* mpPlayerPtr[3]: 0 Link, 1 partner, 2 the ship */,
+    /* dStage_startStage_c */
+    stageName: 0x0 /* mName[8] */,
+    stageRoom: 0xa /* mRoomNo, s8 */,
+    stageLayer: 0xb /* mLayer, s8 */,
+    /* fopAc_ac_c */
+    procName: 0x8 /* base.base.mProcName, s16 */,
+    pos: 0x1f8 /* current.pos: cXyz, three f32 */,
+    roomNo: 0x20a /* current.roomNo, s8 */,
+    shapeAngle: 0x20c /* shape_angle: csXyz, s16 x, y, z */,
+} as const;
+
+/** Constants, as probed. */
+export const TWW_CONSTANTS = {
+    /* f_pc_name.h: the process name Link's actor carries */
+    fpcNm_PLAYER_e: 0xa9,
+} as const;
+
+/** MEM1, where the GameCube's cached addresses point (the core reads only this). */
+export const MEM1_START = 0x80000000;
+export const MEM1_END = 0x81800000;

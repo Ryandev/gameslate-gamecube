@@ -1,0 +1,64 @@
+/*
+ * offsetof / sizeof probe for The Wind Waker (GZLE01.00), compiled against zeldaret/tww's own
+ * headers for PowerPC big-endian (tools/probes/tww-probe.mjs runs it). Each constant becomes a
+ * `.long` in the assembly; the runner reads them back by name. Only names from the decomp's
+ * headers appear here, no decomp code.
+ */
+#include "d/d_com_inf_game.h"
+#include "f_op/f_op_actor.h"
+#include "f_pc/f_pc_name.h"
+
+#define O(n, t, m) extern "C" const unsigned long n = __builtin_offsetof(t, m);
+#define Z(n, t) extern "C" const unsigned long n = sizeof(t);
+#define K(n, v) extern "C" const long n = (long)(v);
+
+/* the sizes the decomp states (STATIC_ASSERT and the symbol's size): a probe that disagrees was
+ * compiled with other packing rules than the game's */
+Z(size_dComIfG_inf_c, dComIfG_inf_c)
+Z(size_dSv_info_c, dSv_info_c)
+Z(size_dSv_save_c, dSv_save_c)
+Z(size_dSv_player_c, dSv_player_c)
+Z(size_dSv_player_status_a_c, dSv_player_status_a_c)
+Z(size_dSv_player_collect_c, dSv_player_collect_c)
+Z(size_dStage_startStage_c, dStage_startStage_c)
+Z(size_fopAc_ac_c, fopAc_ac_c)
+
+O(off_info_player, dComIfG_inf_c, save.mSavedata.mPlayer)
+O(off_play, dComIfG_inf_c, play)
+
+O(off_statusA, dSv_player_c, mPlayerStatusA)
+O(off_items, dSv_player_c, mPlayerItem.mItems)
+O(off_itemRecord, dSv_player_c, mItemRecord)
+O(off_itemMax, dSv_player_c, mItemMax)
+O(off_collect, dSv_player_c, mCollect)
+
+O(off_maxLife, dSv_player_status_a_c, mMaxLife)
+O(off_life, dSv_player_status_a_c, mLife)
+O(off_rupee, dSv_player_status_a_c, mRupee)
+O(off_selectItem, dSv_player_status_a_c, mSelectItem)
+O(off_walletSize, dSv_player_status_a_c, mWalletSize)
+O(off_maxMagic, dSv_player_status_a_c, mMaxMagic)
+O(off_magic, dSv_player_status_a_c, mMagic)
+
+O(off_arrowNum, dSv_player_item_record_c, mItemRecord2.mArrowNum)
+O(off_bombNum, dSv_player_item_record_c, mItemRecord2.mBombNum)
+O(off_arrowMax, dSv_player_item_max_c, mItemMax2.mArrowNum)
+O(off_bombMax, dSv_player_item_max_c, mItemMax2.mBombNum)
+
+O(off_collectBits, dSv_player_collect_c, mCollect)
+O(off_tact, dSv_player_collect_c, mTact)
+O(off_triforce, dSv_player_collect_c, mTriforce)
+O(off_symbol, dSv_player_collect_c, mSymbol)
+
+O(off_curStage, dComIfG_play_c, mCurStage)
+O(off_playerPtr, dComIfG_play_c, mpPlayerPtr)
+O(off_stageName, dStage_startStage_c, mName)
+O(off_stageRoom, dStage_startStage_c, mRoomNo)
+O(off_stageLayer, dStage_startStage_c, mLayer)
+
+O(off_procName, fopAc_ac_c, base.base.mProcName)
+O(off_pos, fopAc_ac_c, current.pos)
+O(off_roomNo, fopAc_ac_c, current.roomNo)
+O(off_shapeAngle, fopAc_ac_c, shape_angle)
+
+K(const_PLAYER, fpcNm_PLAYER_e)

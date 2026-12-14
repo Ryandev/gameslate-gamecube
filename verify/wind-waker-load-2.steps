@@ -1,0 +1,17 @@
+# The Wind Waker (GameCube), headless profile: boot, file select, load Quest Log 2.
+# Written before run ww7 (2026-12-14), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+shot title
+Start
+wait 8s
+shot file-select
+Stick Down      # Quest Log 2
+wait 1s
+A
+wait 3s
+shot quest-log-2
+A               # Start
+wait 25s
+shot loaded
+wait 10s
+shot loaded-later

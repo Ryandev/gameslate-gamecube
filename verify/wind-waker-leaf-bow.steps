@@ -1,0 +1,18 @@
+# The Wind Waker (GameCube), headless profile, save 05-PotLidBurn-MorthHover-Ganondorf (CryZe/
+# WindWakerSaves): load Quest Log 1, then presses for changes the game makes itself: Z swings the
+# Deku Leaf (on Z in this save; a gust costs magic), and Y held then let go fires the bow (on Y;
+# one arrow). Written before run ww10 (2026-12-14), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+A               # Quest Log 1
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+Z               # the Deku Leaf
+wait 4s
+shot leaf
+Y 2s            # draw the bow, then fire
+wait 4s
+shot bow

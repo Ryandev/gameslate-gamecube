@@ -1,0 +1,132 @@
+/*! Derived from zeldaret/tww (CC0-1.0): item ids (d_item_data.h) and inventory slots */
+import type { CatalogueItem } from '@gameslate/sdk';
+
+/*
+ * The Wind Waker's items, by the ids the save holds (zeldaret/tww's d_item_data.h, dItemNo_*_e)
+ * and the slots it holds them in (d_com_inf_game.h, dInventorySlot_e). Labels are the items'
+ * names; no game text.
+ */
+
+export interface TwwItem extends CatalogueItem {
+    /** the dItemNo_*_e the save holds for it */
+    readonly itemNo: number;
+}
+
+const item = (itemNo: number, id: string, label: string, short: string): TwwItem => ({
+    itemNo,
+    id,
+    label,
+    short,
+    category: 'item',
+});
+
+/** The item slots' contents, by dItemNo. */
+export const TWW_ITEMS: readonly TwwItem[] = [
+    item(0x20, 'telescope', 'Telescope', 'Tel'),
+    item(0x21, 'tingle-tuner', 'Tingle Tuner', 'TT'),
+    item(0x22, 'wind-waker', 'Wind Waker', 'WW'),
+    item(0x23, 'picto-box', 'Picto Box', 'Pic'),
+    item(0x24, 'spoils-bag', 'Spoils Bag', 'Spl'),
+    item(0x25, 'grappling-hook', 'Grappling Hook', 'Grp'),
+    item(0x26, 'deluxe-picto-box', 'Deluxe Picto Box', 'DPic'),
+    item(0x27, 'bow', "Hero's Bow", 'Bow'),
+    item(0x29, 'iron-boots', 'Iron Boots', 'Iron'),
+    item(0x2a, 'magic-armor', 'Magic Armor', 'Arm'),
+    item(0x2c, 'bait-bag', 'Bait Bag', 'Bait'),
+    item(0x2d, 'boomerang', 'Boomerang', 'Boo'),
+    item(0x2f, 'hookshot', 'Hookshot', 'Hook'),
+    item(0x30, 'delivery-bag', 'Delivery Bag', 'Dlv'),
+    item(0x31, 'bombs', 'Bombs', 'Bmb'),
+    item(0x33, 'skull-hammer', 'Skull Hammer', 'Ham'),
+    item(0x34, 'deku-leaf', 'Deku Leaf', 'Leaf'),
+    item(0x35, 'magic-arrows', 'Fire and Ice Arrows', 'F&I'),
+    item(0x36, 'light-arrows', 'Light Arrows', 'Lgt'),
+    item(0x50, 'empty-bottle', 'Empty Bottle', 'Btl'),
+    item(0x51, 'red-potion', 'Red Potion', 'Red'),
+    item(0x52, 'green-potion', 'Green Potion', 'Grn'),
+    item(0x53, 'blue-potion', 'Blue Potion', 'Blu'),
+    item(0x54, 'half-soup', "Elixir Soup (half)", 'Sp½'),
+    item(0x55, 'soup', 'Elixir Soup', 'Soup'),
+    item(0x56, 'water', 'Water', 'Wtr'),
+    item(0x57, 'fairy', 'Fairy', 'Fry'),
+    item(0x58, 'firefly', 'Firefly', 'Fly'),
+    item(0x59, 'forest-water', 'Forest Water', 'FWtr'),
+    item(0x78, 'sail', 'Sail', 'Sail'),
+];
+
+/* dInventorySlot_e: the 21 slots of the item screen, in order */
+export const TWW_SLOT_COUNT = 21;
+/** The slots that hold bottles (dInvSlot_BOTTLE0_e … BOTTLE3_e). */
+export const TWW_BOTTLE_SLOTS: readonly number[] = [14, 15, 16, 17];
+/* dItemNo_NONE_e: an empty slot */
+export const TWW_ITEM_NONE = 0xff;
+
+/** What each slot may hold: its own item, its upgrades, or (a bottle slot) a bottle's contents. */
+const BOTTLE_CONTENTS = TWW_ITEMS.filter(i => i.itemNo >= 0x50 && i.itemNo <= 0x59).map(
+    i => i.itemNo,
+);
+export const TWW_SLOT_HOLDS: readonly (readonly number[])[] = [
+    [0x20] /* telescope */,
+    [0x78] /* sail */,
+    [0x22] /* wind waker */,
+    [0x25] /* grappling hook */,
+    [0x24] /* spoils bag */,
+    [0x2d] /* boomerang */,
+    [0x34] /* deku leaf */,
+    [0x21] /* tingle tuner */,
+    [0x23, 0x26] /* picto box, deluxe */,
+    [0x29] /* iron boots */,
+    [0x2a] /* magic armor */,
+    [0x2c] /* bait bag */,
+    [0x27, 0x35, 0x36] /* bow, with fire and ice, with light arrows */,
+    [0x31] /* bombs */,
+    BOTTLE_CONTENTS,
+    BOTTLE_CONTENTS,
+    BOTTLE_CONTENTS,
+    BOTTLE_CONTENTS,
+    [0x30] /* delivery bag */,
+    [0x2f] /* hookshot */,
+    [0x33] /* skull hammer */,
+];
+
+const ITEM_BY_NO = new Map(TWW_ITEMS.map(i => [i.itemNo, i]));
+
+/** The item a slot holds; throws on an id the slot can't hold (the read or the table is wrong). */
+export function getSlotItem(slot: number, itemNo: number): TwwItem {
+    const holds = TWW_SLOT_HOLDS[slot];
+    const found = ITEM_BY_NO.get(itemNo);
+    if (!holds || !found || !holds.includes(itemNo))
+        throw new Error(`wind-waker: item slot ${slot} holds 0x${itemNo.toString(16)}, which it can't`);
+    return found;
+}
+
+/** The Wind Waker's songs: bit i of mTact is item 0x6D + i. */
+export const TWW_SONGS: readonly CatalogueItem[] = [
+    { id: 'winds-requiem', label: "Wind's Requiem", short: 'WR', category: 'song' },
+    { id: 'ballad-of-gales', label: 'Ballad of Gales', short: 'BG', category: 'song' },
+    { id: 'command-melody', label: 'Command Melody', short: 'CM', category: 'song' },
+    { id: 'earth-gods-lyric', label: "Earth God's Lyric", short: 'EGL', category: 'song' },
+    { id: 'wind-gods-aria', label: "Wind God's Aria", short: 'WGA', category: 'song' },
+    { id: 'song-of-passing', label: 'Song of Passing', short: 'SoP', category: 'song' },
+];
+
+/** The goddess pearls: bit 0 Nayru's, 1 Din's, 2 Farore's (mSymbol). */
+export const TWW_PEARLS: readonly CatalogueItem[] = [
+    { id: 'nayrus-pearl', label: "Nayru's Pearl", short: 'Nay', category: 'pearl' },
+    { id: 'dins-pearl', label: "Din's Pearl", short: 'Din', category: 'pearl' },
+    { id: 'farores-pearl', label: "Farore's Pearl", short: 'Far', category: 'pearl' },
+];
+
+/** Equipment from mCollect: [byte index, bit, item]. */
+export const TWW_EQUIPMENT: readonly (readonly [number, number, CatalogueItem])[] = [
+    [0, 0, { id: 'heros-sword', label: "Hero's Sword", short: 'Swd', category: 'equipment' }],
+    [0, 1, { id: 'master-sword', label: 'Master Sword', short: 'MS', category: 'equipment' }],
+    [1, 0, { id: 'heros-shield', label: "Hero's Shield", short: 'Shd', category: 'equipment' }],
+    [1, 1, { id: 'mirror-shield', label: 'Mirror Shield', short: 'Mir', category: 'equipment' }],
+    [2, 0, { id: 'power-bracelets', label: 'Power Bracelets', short: 'Brc', category: 'equipment' }],
+    [3, 0, { id: 'pirates-charm', label: "Pirate's Charm", short: 'PC', category: 'equipment' }],
+    [4, 0, { id: 'heros-charm', label: "Hero's Charm", short: 'HC', category: 'equipment' }],
+];
+
+/** The Triforce shards: bit i of mTriforce is shard i + 1. */
+export const TWW_TRIFORCE_SHARDS = 8;
