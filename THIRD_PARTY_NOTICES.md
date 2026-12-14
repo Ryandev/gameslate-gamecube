@@ -18,7 +18,7 @@ ids:
 - `plugin/wind-waker/addresses.ts`: the globals from `config/GZLE01/symbols.txt`, the offsets
   and sizes the probe printed.
 - `plugin/wind-waker/source.ts`: what each field means (`d_save.h`, `d_com_inf_game.h`).
-- `plugin/wind-waker/items.ts`: the item ids (`d_item_data.h`) and inventory slots.
+- `plugin/wind-waker/items.ts`: the item ids (`d_item_data.h`), inventory slots, and the menu's equipment choice (`d_menu_collect.cpp`).
 - `plugin/wind-waker/stages.ts`: the Great Sea's room numbering (`dIslandRoomNo_e`, `d_save.h`).
 - `tools/probes/tww-probe.cpp`: names the decomp's structs and fields to probe; it includes the
   decomp's headers from a checkout and copies none of them.

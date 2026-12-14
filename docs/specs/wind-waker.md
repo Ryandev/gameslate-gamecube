@@ -15,4 +15,4 @@ confirmed on the game's screen shipped as not tracked.
   one shield (the best held, as Quest Status draws them), the bracelets and charms, the songs and
   the pearls (the lead's brief for v0.2.0, 2026-12-14, after the maintainer's "still a lot to
   add").
-- **TWW-06** Bombs show the count beside the bombs (the lead's brief for v0.2.0, 2026-12-14).
+- **TWW-06** Bombs show the count beside the bombs, and no count until the bombs are in their slot (the lead's brief for v0.2.0, 2026-12-14; the review of v0.2.0).

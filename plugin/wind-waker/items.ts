@@ -1,4 +1,4 @@
-/*! Derived from zeldaret/tww (CC0-1.0): item ids (d_item_data.h) and inventory slots */
+/*! Derived from zeldaret/tww (CC0-1.0): item ids (d_item_data.h), inventory slots, and the menu's equipment choice (d_menu_collect.cpp) */
 import type { CatalogueItem } from '@gameslate/sdk';
 
 /*
@@ -134,8 +134,17 @@ export const TWW_EQUIPMENT: readonly (readonly [number, number, CatalogueItem])[
     [4, 0x01, { id: 'heros-charm', label: "Hero's Charm", short: 'HC', category: 'equipment' }],
 ];
 
+/* Every bit the game sets in those bytes: the items above, and bit 1 of the charm bytes, a charm
+ * worn (d_menu_collect.cpp sets it, d_meter.cpp reads it). Any other bit is a wrong read. */
+const TWW_EQUIPMENT_BITS: readonly number[] = [0x0f, 0x03, 0x01, 0x03, 0x03];
+
 /** The equipment the menu shows for the collect bytes: per byte, the last entry whose bits hold. */
 export function equipmentHeld(collect: (index: number) => number): CatalogueItem[] {
+    TWW_EQUIPMENT_BITS.forEach((known, index) => {
+        const value = collect(index);
+        if (value & ~known)
+            throw new Error(`wind-waker: equipment byte ${index} bits 0x${value.toString(16).padStart(2, '0')}`);
+    });
     const best = new Map<number, CatalogueItem>();
     for (const [index, bits, item] of TWW_EQUIPMENT) if (collect(index) & bits) best.set(index, item);
     return [...best.values()];

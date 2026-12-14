@@ -40,10 +40,6 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     'hearts',
     'arrows',
     'bombs',
-    'items',
-    'equipment',
-    'songs',
-    'quest',
 ]);
 
 /** Every group on: for decoder tests, and for the evidence runs that will lift them. */

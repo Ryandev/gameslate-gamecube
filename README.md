@@ -26,7 +26,7 @@ date; `yarn gameslate-plugin support plugin --built dist/gamecube --write` rewri
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [The Legend of Zelda: The Wind Waker](plugin/wind-waker/README.md) | `GZLE01.00` (shared saves) | _open_ | — | — | — | items (partial)+gear; missions (collectibles) | — |
+| [The Legend of Zelda: The Wind Waker](plugin/wind-waker/README.md) | `GZLE01.00` (shared saves) | _open_ | — | — | — | counters; missions (collectibles) | — |
 
 <!-- gameslate:support-table:end -->
 

@@ -44,6 +44,7 @@ const SONG_BITS = 0x3f;
 const AMMO_MAX = 99;
 /* dInvSlot_BOW_e */
 const BOW_SLOT = 12;
+const BOMB_SLOT = 13;
 /* dInvSlot_CAMERA_e and the bow's: slots whose later items are upgrades of the first */
 const UPGRADED_SLOTS: ReadonlySet<number> = new Set([8, BOW_SLOT]);
 const PEARL_BITS = 0x07;
@@ -199,8 +200,11 @@ function collectCounters(
         const quiver = bounded('quiver', p.readUInt8(O.itemMax + O.arrowMax), 0, AMMO_MAX);
         out['arrows'] = bounded('arrows', p.readUInt8(O.itemRecord + O.arrowNum), 0, quiver);
     }
-    if (tracked.has('bombs'))
-        out['bombs'] = bounded('bombs', p.readUInt8(O.itemRecord + O.bombNum), 0, AMMO_MAX);
+    /* only with the bombs in their slot, like the arrows */
+    if (tracked.has('bombs') && p.readUInt8(O.items + BOMB_SLOT) !== TWW_ITEM_NONE) {
+        const bag = bounded('bomb bag', p.readUInt8(O.itemMax + O.bombMax), 0, AMMO_MAX);
+        out['bombs'] = bounded('bombs', p.readUInt8(O.itemRecord + O.bombNum), 0, bag);
+    }
     if (tracked.has('capacities')) {
         out['arrowsMax'] = bounded('quiver', p.readUInt8(O.itemMax + O.arrowMax), 0, AMMO_MAX);
         out['bombsMax'] = bounded('bomb bag', p.readUInt8(O.itemMax + O.bombMax), 0, AMMO_MAX);

@@ -33,8 +33,8 @@ map:
 panels:
   vitals: [hearts, heartsMax, rupees, walletCapacity, magic, magicMax, arrows, arrowsMax, bombs, bombsMax, triforceShards, pearls, songs]
   inventory:
-    items: partial
-    equipment: true
+    items: none
+    equipment: false
     counters: true
     icons: none
   missions:
@@ -80,11 +80,10 @@ the location list names each place, but nothing draws it.
 ## Vitals, Inventory, Missions & Reference
 
 Read live: hearts (as the HUD draws them: whole containers, and the hearts left in quarters),
-arrows (while the bow is in its slot) and bombs, the item grid, the equipment (one sword and one
+arrows (while the bow is in its slot) and bombs (while the bombs are in theirs). Rupees, the
+magic meter, the quiver's and bomb bag's sizes, the item grid, the equipment (one sword and one
 shield, the best held, as Quest Status draws them; the bracelets and the charms), the six songs,
-the three pearls and the Triforce shards (a count in the top row and an eight-shard checklist).
-Rupees, the magic meter and the quiver's and bomb bag's sizes are declared but not tracked yet
-(Untracked below). The place is one of the stages and the Great Sea's 49 sectors (named for
+the three pearls and the Triforce shards are declared but not tracked yet (Untracked below). The place is one of the stages and the Great Sea's 49 sectors (named for
 their islands), the Great Sea while the sea loads, or Menus at the title and the file select.
 The AI is told the place, the hearts, the shards and the arrows.
 
@@ -94,25 +93,23 @@ The AI is told the place, the hearts, the shards and the arrows.
 |---|---|---|
 | Hearts | the Vitals strip, Link's counters | read live |
 | Arrows | the Vitals strip, Link's counters (with the bow) | read live |
-| Bombs | Link's counters | read live |
+| Bombs | Link's counters (with the bombs) | read live |
 | Where Link is | the location, all tabs | read live |
-| Items | the Inventory tab's Items grid | read live |
-| Sword, shield, bracelets, charms | the Equipment grid | read live |
-| Songs, pearls | the Songs and Pearls grids | read live |
-| Triforce shards, pearls | the top row's counts; the Triforce Shards checklist | read live |
 | Rupees, magic | Link's counters | not tracked yet |
+| Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | not tracked yet |
 
 ## Limitations
 
-- **Not tracked:** rupees, the magic meter, and the quiver's and bomb bag's sizes: the pack reads
-  them, and they matched the screen in every run, but no run has shown each change (the
-  Untracked table), so the app shows them as not tracked rather than as 0 or missing.
+- **Not tracked:** rupees and the magic meter (they matched the screen in every run, but no run
+  has shown either change), the quiver's and bomb bag's sizes (no screen shows them), and the
+  item, equipment, song and quest grids (each matched its own save's pause menu, but none changed
+  in a run): the Untracked table. The app shows them as not tracked rather than as 0 or missing.
 - **Not shown:** a map, Link's position on it, missions and the reference guide; what's in the
   three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
   cutscenes and the pause menu read as play.
 - **Can be wrong:** hearts count heart pieces only once they make a container, as the HUD does; a
-  stage change reads as loading until Link's actor stands in the new stage's room; which shard
-  and which pearl is which rests on the decomp's bit order, since the runs' saves held none or all
+  stage change reads as loading until Link's actor stands in the new stage's room; which shard,
+  pearl and song is which rests on the decomp's bit order, since the runs' saves held none or all
   of them; the bow upgraded with Light Arrows also lists the Light Arrows, and a save with
   them never says whether it has the Fire and Ice Arrows.
 - **Not supported:** the Japanese and European discs, the Korean revision, the HD remake.
@@ -128,7 +125,8 @@ The AI is told the place, the hearts, the shards and the arrows.
   Runs ww6 to ww11 ran an evidence build of this source with every group on and `heartsMax` as
   `maxLife / 4`; ww12 and ww13 the v0.1.0 decoder; ww14 to ww22 the v0.2.0 decoder before its
   equipment fix (the sword and shield read in ww14 is what led to it), each with every group on
-  (only `TWW_TRACKED` swapped). Each state was read from a scratch daemon's WebSocket as the
+  (only `TWW_TRACKED` swapped); the shipped equipment choice (`TWW-05`) is held by unit tests
+  only, no run has drawn Quest Status through it. Each state was read from a scratch daemon's WebSocket as the
   screenshots were taken. The saves stay in the scratchpad, never committed (each `.gci` holds
   three Quest Logs, QL1 to QL3):
   - `gcsaves-usa.gci` (gc-saves.com, `the_legend_of_zelda_the_wind_waker_usa.gci`, sha1
@@ -200,13 +198,11 @@ The AI is told the place, the hearts, the shards and the arrows.
 - Shipped from these: the phase and the place (every logged run; the game moved them itself from
   the title through the file select into play, and in ww17 and ww20 to ww22 from one stage to the
   next), **hearts** (ww7, ww8, ww9, ww12 to ww18; changes in ww9 and ww15), **arrows** (ww7, ww9,
-  ww10, ww13, ww14, ww17, ww18; the change in ww10 and ww13), **bombs** (ww9, ww14, ww15, ww17,
-  ww18; changes in ww9 and ww15, two saves), and the **items**, **equipment**, **songs** and
-  **quest** groups (Quest Status and Items in ww14, ww15, ww16, ww17 and ww18: four saves, five
-  Quest Logs at different progress, each grid matching its own save's screen). The grids and the
-  shard and pearl counts change only at a pickup none of these saves sits beside, so no run
-  showed one change: they ship on the menus of saves at different progress (the lead's brief,
-  2026-12-14), and a run that picks one up is still owed.
+  ww10, ww13, ww14, ww17, ww18; the change in ww10 and ww13) and **bombs** (ww9, ww14, ww15,
+  ww17, ww18; changes in ww9 and ww15, two saves). The item, equipment, song and quest grids
+  matched Items and Quest Status in ww14 to ww18 (four saves, five Quest Logs at different
+  progress), but they change only at a pickup none of these saves sits beside, so no run showed
+  one change and they stay untracked (the GameCube row needs one).
 - What the place rests on: play showed Windfall's sector (room 11), Forest Haven's (41), the
   stage `GanonM`, named Ganon's Tower's Phantom Ganon room (its screen a warp pad before a
   doorway), and the stairway beyond it. The stage table is wwrando's; a stage it lacks makes the
@@ -228,5 +224,9 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 |---|---|---|---|
 | `rupees` | `rupees`, `walletCapacity` | Matched in ww7, ww8, ww9, ww14 to ww18 (five saves: 4, 32, 60, 200 and 820), but never changed: ww22's pot held nothing | A save beside a rupee, a chest or a shop, in a recipe that takes it |
 | `magic` | `magic`, `magicMax` | Matched in ww7 to ww9, ww14, ww15 (16 of 16) and ww17, never changed: Z took the Deku Leaf out but no press swung it (ww10, ww11, ww15, ww19) | A gust or a glide of the leaf, or a magic arrow, in a recipe that does it |
+| `items` | the item grid | Matched Items in ww14 to ww18 (five Quest Logs), never changed: no save sits beside a pickup | A save beside a chest or a shop, in a recipe that takes the item |
+| `equipment` | sword, shield, bracelets, charms | Matched Quest Status in ww14 to ww18 through the decoder before `TWW-05`'s fix, never changed | A pickup run, read through the shipped decoder |
+| `songs` | the six songs | Seen all (ww14, ww17) or none, never changed: which song is which rests on the decomp | A save holding some songs, and a run that learns one |
+| `quest` | shards, pearls | Seen all or none (8 or 0 shards, 3 or 0 pearls), never changed | A save holding some, and a run that picks one up |
 | `capacities` | `arrowsMax`, `bombsMax` | No screen in the runs shows a quiver's or bag's size | A screen that shows them, across saves |
 | `position` | `position` | No screen shows coordinates, and there's no map to check them on | A map, then Link's marker against the screen over a walk |

@@ -92,7 +92,8 @@ describe('counters', () => {
         ['magic over max', { maxMagic: 16, magic: 17 }, /magic 17/],
         ['arrows over 99', { items: { 12: 0x27 }, arrows: 100, arrowsMax: 99 }, /arrows 100/],
         ['a quiver over 99 with the bow', { items: { 12: 0x27 }, arrows: 1, arrowsMax: 100 }, /quiver 100/],
-        ['bombs over 99', { bombs: 100 }, /bombs 100/],
+        ['bombs over 99', { items: { 13: 0x31 }, bombs: 100, bombsMax: 99 }, /bombs 100/],
+        ['bombs over the bag', { items: { 13: 0x31 }, bombs: 31, bombsMax: 30 }, /bombs 31/],
         ['arrows over the quiver', { items: { 12: 0x27 }, arrows: 31, arrowsMax: 30 }, /arrows 31/],
         ['a quiver over 99', { arrowsMax: 100 }, /quiver 100/],
         ['a bomb bag over 99', { bombsMax: 100 }, /bomb bag 100/],
@@ -102,7 +103,7 @@ describe('counters', () => {
 
     it.each<[string, FakeTww]>([
         ['20 hearts, full', { maxLife: 80, life: 80 }],
-        ['a full quiver and bag', { items: { 12: 0x27 }, arrows: 99, arrowsMax: 99, bombs: 99, bombsMax: 99 }],
+        ['a full quiver and bag', { items: { 12: 0x27, 13: 0x31 }, arrows: 99, arrowsMax: 99, bombs: 99, bombsMax: 99 }],
         ['a full big wallet', { walletSize: 2, rupee: 5000 }],
         ['no magic meter', { maxMagic: 0, magic: 0 }],
     ])('accepts the top of the range: %s', (_, f) => expect(() => decode(f)).not.toThrow());
@@ -112,7 +113,7 @@ describe('counters', () => {
             triforce: 0xff,
             symbol: 0x05,
             tact: 0x3f,
-            items: { 12: 0x27 },
+            items: { 12: 0x27, 13: 0x31 },
             arrows: 20,
             arrowsMax: 30,
             bombs: 7,
@@ -162,8 +163,18 @@ describe('inventory', () => {
         [[0x03, 0x03], ['master-sword', 'mirror-shield']],
         [[0x0f, 0x03], ['master-sword', 'mirror-shield']],
         [[0x08, 0x02], ['master-sword', 'mirror-shield']],
+        [[0x04, 0x00], ['master-sword']],
+        [[0x00, 0x01], ['heros-shield']],
+        [[0x00, 0x00, 0x00, 0x03, 0x03], ['pirates-charm', 'heros-charm']],
     ])('TWW-05: lists only the sword and shield the menu draws, for collect bytes %j', (collect, held) =>
         expect(decode({ collect }).inventory).toEqual(held));
+
+    it.each([
+        [[0x10], /equipment byte 0 bits 0x10/],
+        [[0x00, 0x04], /equipment byte 1 bits 0x04/],
+        [[0x00, 0x00, 0x02], /equipment byte 2 bits 0x02/],
+    ])('throws on an equipment bit the game never sets, for collect bytes %j', (collect, error) =>
+        expect(() => decode({ collect })).toThrow(error));
 
     it('throws on an item in a slot that cannot hold it', () =>
         expect(() => decode({ items: { 0: 0x22 } })).toThrow(/slot 0 holds 0x22/));
@@ -195,15 +206,7 @@ describe('position', () => {
 
 describe('evidence groups', () => {
     it('TWW-04: ships the groups the runs confirmed, and nothing else', () => {
-        expect([...TWW_TRACKED].sort()).toEqual([
-            'arrows',
-            'bombs',
-            'equipment',
-            'hearts',
-            'items',
-            'quest',
-            'songs',
-        ]);
+        expect([...TWW_TRACKED].sort()).toEqual(['arrows', 'bombs', 'hearts']);
         const state = decode(
             {
                 maxLife: 12,
@@ -215,28 +218,22 @@ describe('evidence groups', () => {
                 bombs: 28,
                 bombsMax: 30,
                 triforce: 1,
-                items: { 0: 0x20, 12: 0x27 },
+                items: { 0: 0x20, 12: 0x27, 13: 0x31 },
             },
             TWW_TRACKED,
         );
-        expect(state.counters).toEqual({
-            hearts: 2.75,
-            heartsMax: 3,
-            arrows: 39,
-            bombs: 28,
-            triforceShards: 1,
-            pearls: 0,
-            songs: 0,
-        });
-        expect(state.inventory).toEqual(['telescope', 'bow']);
-        expect(state.flagSets).toEqual({ triforce: [1] });
+        expect(state.counters).toEqual({ hearts: 2.75, heartsMax: 3, arrows: 39, bombs: 28 });
+        expect(state.inventory).toBeUndefined();
+        expect(state.flagSets).toBeUndefined();
         expect(state.position).toBeNull();
     });
 
     /* runs ww9 and ww15 (2026-12-14): a bomb held up went off, the count beside it 28 to 27 and
      * 27 to 26 in two saves */
     it('TWW-06: reads the bombs held, as the count beside them', () =>
-        expect(decode({ bombs: 27, bombsMax: 30 }, TWW_TRACKED).counters?.['bombs']).toBe(27));
+        expect(decode({ bombs: 27, bombsMax: 30, items: { 13: 0x31 } }, TWW_TRACKED).counters?.['bombs']).toBe(27));
+    it('TWW-06: reads no bombs before the bombs are in their slot (a count no screen shows)', () =>
+        expect(decode({ bombs: 27, bombsMax: 30 }, TWW_TRACKED).counters).not.toHaveProperty('bombs'));
 
     it("the README's Untracked table lists exactly the groups still off", () => {
         const readme = fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8');
