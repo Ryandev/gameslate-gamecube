@@ -39,6 +39,7 @@ O(off_danStageNo, dComIfG_inf_c, save.mDan.mStageNo)
 
 O(off_tbox, dSv_memBit_c, mTbox)
 O(off_itemBits, dSv_memBit_c, mItem)
+O(off_dungeonItem, dSv_memBit_c, mDungeonItem)
 
 O(off_statusA, dSv_player_c, mPlayerStatusA)
 O(off_items, dSv_player_c, mPlayerItem.mItems)

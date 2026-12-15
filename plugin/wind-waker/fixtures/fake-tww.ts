@@ -54,6 +54,7 @@ export interface FakeTww {
 export interface FakeMemBit {
     tbox?: number;
     item?: readonly [number, number];
+    dungeonItem?: number;
 }
 
 export interface FakeActor {
@@ -123,6 +124,7 @@ function writeMemBit(v: DataView, base: number, m: FakeMemBit): void {
     v.setUint32(base + O.tbox, m.tbox ?? 0);
     v.setUint32(base + O.itemBits, m.item?.[0] ?? 0);
     v.setUint32(base + O.itemBits + 4, m.item?.[1] ?? 0);
+    v.setUint8(base + O.dungeonItem, m.dungeonItem ?? 0);
 }
 
 function writeSaveBits(v: DataView, at: (addr: number) => number, f: FakeTww): void {

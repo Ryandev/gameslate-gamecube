@@ -3,6 +3,7 @@ import { TWW_TRIFORCE_SHARDS } from '../items.js';
 import {
     ALL_PEARLS,
     ALL_SHARDS,
+    BOSS_BEATEN,
     FIRE_AND_ICE_HELD,
     SAGES_DONE,
     SWORD_HALF_POWER_OR_MORE,
@@ -10,8 +11,8 @@ import {
 
 /*
  * The main quest and the side quests, each done by what the save holds: an item, a song, a pearl,
- * a count, or the sword's power. A quest whose end leaves no mark the pack reads isn't here as a
- * mission (a boss, Ganondorf): the walkthrough carries it, untracked. Our own words.
+ * a count, a boss beaten, or the sword's power. A quest whose end leaves no mark the pack reads
+ * isn't here as a mission (Ganondorf): the walkthrough carries it, untracked. Our own words.
  */
 
 const pearl = (id: string, title: string, where: string, steps: CatalogueMission['steps']) => ({
@@ -39,10 +40,12 @@ export const missions: CatalogueMission[] = [
         step('wind-waker', 'Wind Waker'),
         step('winds-requiem', 'Wind’s Requiem'),
         step('grappling-hook', 'Grappling Hook (Dragon Roost Cavern)'),
+        { id: 'gohma', label: 'Defeat Gohma', done: BOSS_BEATEN.gohma },
     ]),
     pearl('farores-pearl', 'Farore’s Pearl', 'Forest Haven', [
         step('deku-leaf', 'Deku Leaf'),
         step('boomerang', 'Boomerang (Forbidden Woods)'),
+        { id: 'kalle-demos', label: 'Defeat Kalle Demos', done: BOSS_BEATEN.kalleDemos },
     ]),
     pearl('nayrus-pearl', 'Nayru’s Pearl', 'Outset Island', [
         step('bombs', 'Bombs (Tetra’s ship)'),
@@ -59,6 +62,7 @@ export const missions: CatalogueMission[] = [
             { id: 'pearls', label: 'All three pearls', done: ALL_PEARLS },
             step('command-melody', 'Command Melody'),
             { id: 'bow', label: 'Hero’s Bow', done: { has: 'bow' } },
+            { id: 'gohdan', label: 'Defeat Gohdan', done: BOSS_BEATEN.gohdan },
             step('master-sword', 'Draw the sword in Hyrule'),
         ],
         ask: 'How do I clear the Tower of the Gods, then reach the Master Sword from here?',
@@ -74,9 +78,11 @@ export const missions: CatalogueMission[] = [
             step('power-bracelets', 'Power Bracelets (Fire Mountain)'),
             step('earth-gods-lyric', 'Earth God’s Lyric'),
             step('mirror-shield', 'Mirror Shield (Earth Temple)'),
+            { id: 'jalhalla', label: 'Defeat Jalhalla', done: BOSS_BEATEN.jalhalla },
             step('iron-boots', 'Iron Boots (Ice Ring Isle)'),
             step('wind-gods-aria', 'Wind God’s Aria'),
             step('hookshot', 'Hookshot (Wind Temple)'),
+            { id: 'molgera', label: 'Defeat Molgera', done: BOSS_BEATEN.molgera },
             { id: 'one-sage', label: 'One sage awake', done: SWORD_HALF_POWER_OR_MORE },
         ],
         ask: 'Which of the Earth and Wind Temples should I do next, and how do I reach it from here?',

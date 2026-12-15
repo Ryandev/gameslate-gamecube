@@ -58,6 +58,7 @@ export const TWW_OFFSETS = {
     /* dSv_memBit_c */
     tbox: 0x0 /* mTbox, u32: chest i opened is bit i */,
     itemBits: 0x14 /* mItem: field item i taken is bit i of word i >> 5 (isItem) */,
+    dungeonItem: 0x21 /* mDungeonItem, u8: bit STAGE_BOSS_ENEMY (3) the stage's boss beaten (isStageBossEnemy) */,
     /* dSv_player_c */
     statusA: 0x0 /* mPlayerStatusA */,
     items: 0x3c /* mPlayerItem.mItems[21] */,

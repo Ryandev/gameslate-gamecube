@@ -1,4 +1,5 @@
 import type { Condition } from '@gameslate/sdk';
+import { bossBeatenBy, TWW_BOSS_TABLES } from '../save-flags.js';
 
 /*
  * Conditions the guide shares. The inventory lists an upgraded slot's base item too (twwInventory:
@@ -29,3 +30,14 @@ export const SWORD_HALF_POWER_OR_MORE: Condition = { any: [swordBit(0x04), SWORD
 
 export const ALL_PEARLS: Condition = { counter: 'pearls', gte: 3 };
 export const ALL_SHARDS: Condition = { counter: 'triforceShards', gte: 8 };
+
+/* each dungeon boss beaten, from its save table's boss bit (save-flags.ts); without the `bosses`
+ * group these read not tracked. Puppet Ganon and Ganondorf leave no such bit */
+export const BOSS_BEATEN = {
+    gohma: bossBeatenBy(TWW_BOSS_TABLES.gohma),
+    kalleDemos: bossBeatenBy(TWW_BOSS_TABLES.kalleDemos),
+    gohdan: bossBeatenBy(TWW_BOSS_TABLES.gohdan),
+    helmarocKing: bossBeatenBy(TWW_BOSS_TABLES.helmarocKing),
+    jalhalla: bossBeatenBy(TWW_BOSS_TABLES.jalhalla),
+    molgera: bossBeatenBy(TWW_BOSS_TABLES.molgera),
+} as const satisfies Record<keyof typeof TWW_BOSS_TABLES, Condition>;

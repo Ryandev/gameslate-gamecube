@@ -42,6 +42,9 @@ export const TWW_EVIDENCE_GROUPS = [
     'fieldItems',
     /* sunken treasure salvaged (dSv_ocean_c): the sea's treasure pins */
     'salvage',
+    /* each dungeon's boss beaten (its save table's mDungeonItem, STAGE_BOSS_ENEMY): the boss
+     * steps in Missions */
+    'bosses',
     /* the enemies and characters loaded (g_fopAcTg_Queue's actors): their live tokens */
     'actors',
     /* the Nintendo Gallery's figurines (dSv_event_c's figurine registers, figurines.ts): the
@@ -81,6 +84,10 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     /* runs fd2-A-even to fd2-G-odd (README, Verification): only TWW_VERIFIED_FIGURINES read
      * their bit; the count waits for all 134 */
     'figurines',
+    /* runs <boss>-set and <boss>-clear (README, Verification): each boss's room empty with its
+     * warp on the save's own bit, the boss there and fighting with only its bit cleared, for all
+     * six dungeon bosses */
+    'bosses',
 ]);
 
 /**

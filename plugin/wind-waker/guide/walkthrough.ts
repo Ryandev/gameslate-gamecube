@@ -1,6 +1,7 @@
 import type { Walkthrough } from '@gameslate/sdk';
 import {
     ALL_SHARDS,
+    BOSS_BEATEN,
     FIRE_AND_ICE_HELD,
     SHIELD_HELD,
     SAGES_DONE,
@@ -10,9 +11,9 @@ import {
 /*
  * The story in chapters: enough to get unstuck, not a full route. Our own words, cut from the
  * master in the git-ignored private/wind-waker/master.md and checked with `gameslate-plugin
- * overlap`. A step ticks from an item, a song, a pearl or a count the save holds; a boss the
- * save keeps no mark of has no `done`, so it reads not tracked and the next-step card passes
- * over it. Chapter places are TWW_PLACES ids (guide.test.ts).
+ * overlap`. A step ticks from an item, a song, a pearl, a count or a boss bit the save holds; a
+ * boss the save keeps no mark of (Puppet Ganon, Ganondorf) has no `done`, so it reads not tracked
+ * and the next-step card passes over it. Chapter places are TWW_PLACES ids (guide.test.ts).
  */
 export const walkthrough: Walkthrough = {
     chapters: [
@@ -117,6 +118,7 @@ export const walkthrough: Walkthrough = {
                     id: 'gohma',
                     title: 'Defeat Gohma',
                     text: 'Grab the dragon’s tail on the ceiling with the hook and swing off it: falling rock cracks Gohma’s shell. Repeat until it breaks, then hook its eye and slash it.',
+                    done: BOSS_BEATEN.gohma,
                 },
                 {
                     id: 'dins_pearl',
@@ -154,6 +156,7 @@ export const walkthrough: Walkthrough = {
                     id: 'kalle_demos',
                     title: 'Defeat Kalle Demos',
                     text: 'With the Boomerang, cut the thin vines that hold the plant up. When it falls and opens, slash its core before it shuts. Makar, the lost Korok, is freed.',
+                    done: BOSS_BEATEN.kalleDemos,
                 },
                 {
                     id: 'farores_pearl',
@@ -216,6 +219,7 @@ export const walkthrough: Walkthrough = {
                     id: 'gohdan',
                     title: 'Defeat Gohdan',
                     text: 'Shoot the eyes in its hands, then the eyes in its face. When the head drops, throw bombs into its mouth. After the fight, climb to the top and swing on the bell with your hook.',
+                    done: BOSS_BEATEN.gohdan,
                 },
             ],
         },
@@ -247,6 +251,7 @@ export const walkthrough: Walkthrough = {
                     id: 'helmaroc',
                     title: 'Defeat the Helmaroc King',
                     text: 'Run up the tower as the path breaks behind you. At the top, hit the bird’s mask with the hammer until it cracks, then cut at its head.',
+                    done: BOSS_BEATEN.helmarocKing,
                 },
             ],
         },
@@ -305,6 +310,7 @@ export const walkthrough: Walkthrough = {
                     id: 'jalhalla',
                     title: 'Defeat Jalhalla',
                     text: 'Bounce light at the huge Poe until it goes solid. Lift it and hurl it into a spiked pillar, then cut down the small Poes it splits into.',
+                    done: BOSS_BEATEN.jalhalla,
                 },
             ],
         },
@@ -330,6 +336,7 @@ export const walkthrough: Walkthrough = {
                     id: 'molgera',
                     title: 'Defeat Molgera',
                     text: 'Hookshot its tongue when it rises from the sand and slash as you are pulled in. Pull its small followers out of the sand the same way.',
+                    done: BOSS_BEATEN.molgera,
                 },
                 {
                     id: 'sword_woken',

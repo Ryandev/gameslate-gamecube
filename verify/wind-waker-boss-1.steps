@@ -1,0 +1,36 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 1 of a save whose return place was
+# moved into a boss's room (its plain spawn point, facing the arena), once with the save's own boss
+# bit (set) and once with it cleared, then only look: ahead, round the room in four steps, and
+# ahead again after a wait (a boss may rise or drop in late). Whether the boss is there, or the
+# room stands empty with its warp, is what the frames show. Written before run boss-gohma-set
+# (2026-12-15), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+A               # Quest Log 1 (the cursor starts on it)
+wait 3s
+shot quest-log
+A               # its first choice: start the game
+wait 20s
+shot loaded
+L               # the camera behind Link, looking the way he spawned facing
+wait 2s
+shot ahead
+Right Stick Left 0.4s # the camera round, about a quarter
+wait 2s
+shot turn-1
+Right Stick Left 0.4s
+wait 2s
+shot turn-2
+Right Stick Left 0.4s
+wait 2s
+shot turn-3
+Right Stick Left 0.4s
+wait 2s
+shot turn-4
+L               # behind him again
+wait 6s
+shot ahead-late
+wait 8s
+shot ahead-later

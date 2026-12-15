@@ -177,13 +177,17 @@ The AI is told the place, the hearts, the rupees and the arrows.
   Lenzo's colour Picto Box, the Magic Armor, the Hero's Charm), each with the items it takes as
   steps. A quest is done by what the save holds: an item, a song, a pearl, the shard count, or the
   Master Sword's power for the temples, read from the save since the pause-menu reads shipped
-  (TWW-22). A step on an item the decoder leaves off (`unseen`: the Wind Waker, the Fire and Ice
+  (TWW-22). The pearls', the Master Sword's and the temples' quests list their dungeon's boss as
+  a step, ticked from the save's own mark of it (TWW-36). A step on an item the decoder leaves off (`unseen`: the Wind Waker, the Fire and Ice
   and Light Arrows) reads not tracked, never not done: the decoder lists it in
   the state's `inventoryUnread` (sdk 0.5.12) unless a read rules it out (no bow, for the arrows; a bottle empty or
   holding a content the menus showed, for its contents).
 - **Walkthrough** (top of Missions, `guide/walkthrough.ts`): seventeen chapters from Outset Island
-  to Ganondorf, in our own words. A step ticks from an item, a song, a pearl or a count; a boss the
-  save keeps no mark of has no tick, and the next-step card passes over it.
+  to Ganondorf, in our own words. A step ticks from an item, a song, a pearl or a count. Each
+  dungeon boss (Gohma, Kalle Demos, Gohdan, the Helmaroc King, Jalhalla, Molgera) ticks from the
+  bit the game sets in its dungeon's save table as the boss dies, read from the dungeon's own copy
+  while Link is in it (TWW-36). Puppet Ganon and Ganondorf leave no such mark: they have no tick,
+  and the next-step card passes over them.
 - **Item guide** (`guide/item-guide.ts`): tapping an Items or Equipment slot shows what the item
   does and where to find it. An upgraded item counts as held through its upgrade (the bow with
   Fire and Ice or Light Arrows, the Deluxe Picto Box, the Master Sword or Mirror Shield).
@@ -235,6 +239,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | The pause menu's layout | the Inventory tab: Items in the item screen's order, six to a row (44 px touch areas on a phone), the Triforce shards four to a row, each bottle showing its content, an upgrade one slot at the stage held; Quest Status's grids | from the pack |
 | Item pictures | every slot, and the hearts', arrows' and bombs' counters, after Build in the cog | built from the disc |
 | Missions and walkthrough | the Missions tab | written; ticked from the save |
+| Bosses beaten | the Missions tab: the walkthrough's "Defeat Gohma" … "Defeat Molgera" steps, and the boss step in Din's Pearl, Farore's Pearl, The Master Sword and The Earth and Wind Temples | read from the save; Puppet Ganon and Ganondorf not tracked |
 | Item guide | tap a slot in the Inventory tab's Items or Equipment grid | written |
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |
@@ -670,6 +675,52 @@ The AI is told the place, the hearts, the rupees and the arrows.
     change the game makes. The lead's brief (2026-12-15) allows exactly that: presses to load a
     save and to make the change being verified (walk to and take a ground item, sail to and
     salvage a spot), nothing else.
+
+- **Bosses beaten on the gaming PC (2026-12-15, `GZLE01.00`, disc sha1
+  `baef7b91023a42336cb1e16677a205986fe54e34`, `TWW-36`; `bosses` shipped).** The bit: each save
+  table's `dSv_memBit_c::mDungeonItem` (`+0x21`, probed; the probe passed with `TWW_DECOMP` and
+  `TWW_CLANG` set, 2026-12-15), bit 3 (`STAGE_BOSS_ENEMY`), which each boss's actor sets in the
+  stage's own copy as it dies (`d_a_btd`, `d_a_bmd`, `d_a_bst`, `d_a_bdk`, `d_a_bpw`, `d_a_bwd`).
+  Each boss's table is the save table its boss room's stage file names (STAG, read from the
+  player's disc on the PC): 3, 4, 5, 2, 6 and 7, d_save.h's `STAGE_DRC`, `STAGE_FW`, `STAGE_TOTG`,
+  `STAGE_FF`, `STAGE_ET` and `STAGE_WT` (`save-flags.test.ts` checks the numbers against the
+  decomp with `TWW_DECOMP` set). In the decomp only those six actors set the bit; the Forsaken
+  Fortress's two visits share table 2, and the Helmaroc King's first visit, where he only carries
+  Link off, sets nothing: CryZe's `03-DTCS-SwimtoFF2-Helmaroc.gci` (above), Quest Log 3, saved
+  on the tower after the first visit, holds table 2's bit clear. Puppet Ganon and Ganondorf set
+  no such bit, so their steps stay not tracked. The save is the maintainer's own: Quest Log 1 of `GZLE01 gczelda` copied off their
+  card (`MemoryCardA.USA.raw` read, never written; the file's sha1 as copied
+  `672108e3df192d61245676d1fe817b1ea2bc6ec4`). It is `gcsaves-usa.gci` (above), which went on their
+  card on 2026-12-15: its save data is byte for byte that file's, its bits set in its owner's play.
+  The scratch editor (`edit-bits.mjs`, as for the chests, kept in the scratchpad) made two copies
+  per boss, in both card copies with each sum fixed: **set** moved only Quest Log 1's return place
+  into the boss's room (its plain spawn point, facing the arena: `M_DragB` 1, `kinBOSS` 1,
+  `SirenB` 1, `M2tower` 30 at the tower's top, `M_DaiB` 1, `kazeB` 1; 20 to 28 bytes changed), so
+  the bit is the save's own; **clear** also cleared that table's bit 3 (file bytes `0x2449`,
+  `0x246D`, `0x2491`, `0x2425`, `0x24B5`, `0x24D9`, and the same `+0x2000` in the second copy).
+  sha1s after, set then clear: Gohma `e5d9aa63…`, `050f4ef4…`; Kalle Demos `6a4aa32a…`,
+  `c909b5ad…`; Gohdan `1f5d0eaa…`, `be0a8437…`; the Helmaroc King `815c5288…`, `60ac0477…`;
+  Jalhalla `1088ab5a…`, `b653fe17…`; Molgera `60d5d7f5…`, `379ba2ae…`. Recipe
+  `verify/wind-waker-boss-1.steps` (load, then only look: ahead, round in four steps, ahead
+  again after 6 s and 14 s), written before the runs, followed blind, the same for all twelve;
+  an evidence build with every group on, its state logged from a scratch daemon's WebSocket;
+  screens in `~/.local/share/gameslate-dev/runs/headless/20261215-1649*` to `…-171012-3629939604`,
+  state logs in `~/.cache/gameslate-dev/ww-boss/<boss>-set|clear/` on the PC:
+  - **set** (`gohma-set` `164949`, `kalle-set` `165332`, `gohdan-set` `165714`,
+    `helmaroc-set` `170057`, `jalhalla-set` `170439`, `molgera-set` `170821`): each room
+    empty, its fight over: Dragon Roost Cavern's lava pit cooled dark with the warp's sparkle,
+    the Forbidden Woods' arena bare, Gohdan's room with its blue warp pillar, the tower's top
+    bare under the searchlights, the Earth and Wind Temples' arenas with the Triforce light on
+    the floor. The state's `bosses` read `[252, 0]` in each, tables 2 to 7 beaten; in the boss
+    room the stage's table came from its own copy (`mDan.mStageNo` naming it).
+  - **clear** (`…-165141`, `…-165523`, `…-165905`, `…-170248`, `…-170630`, `…-171012`): each boss
+    there and fighting: Gohma in the hot lava pit, Kalle Demos hanging over Link, Gohdan's eye
+    hands firing at him, the Helmaroc King on the tower's top, Jalhalla's flames around him, and
+    Molgera's sand pit, then Molgera rising from it. Each lost Link hearts. The state read only
+    that table's bit clear: `[244, 0]`, `[236, 0]`, `[220, 0]`, `[248, 0]`, `[188, 0]`,
+    `[124, 0]`.
+  - No run beat a boss: no blind recipe can win a fight. The set side is the save's own value,
+    set by the game in its owner's play, as the chests' was (the lead's brief, 2026-12-15).
 
 - **The pins on the player's disc** (`TWW-25`): `tools/disc.test.ts` passed on the PC with
   `TWW_DISC` set (2026-12-15): every listed map built with its pins one per id on each layer,

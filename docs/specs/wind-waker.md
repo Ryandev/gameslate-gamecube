@@ -121,6 +121,11 @@ confirmed on the game's screen shipped as not tracked.
   disagree on, or barely cover, still gets its hall and when it can be taken, never "No
   requirement data" (the maintainer, 2026-12-15: "its not very helpful 'NO requirement data for
   this one' is under most of these, can we do better here?").
+- **TWW-36** Each dungeon boss's step in Missions (Gohma, Kalle Demos, Gohdan, the Helmaroc King,
+  Jalhalla, Molgera), in the walkthrough and in the mission it ends, ticks once the save marks
+  that boss beaten, read from the save, or from the dungeon's own copy while Link is in it.
+  Puppet Ganon and Ganondorf, which the save never marks, stay not tracked (the maintainer,
+  2026-12-15: "bosses under missions still not marked").
 - **TWW-37** The Pieces of Heart card opens a checklist of all 44 pieces, as Ocarina of Time's
   does: each grouped by its island or place, saying where it is and how to get it, with the items
   it takes shown held or not, and the map pin where the disc places one. A piece in a chest or

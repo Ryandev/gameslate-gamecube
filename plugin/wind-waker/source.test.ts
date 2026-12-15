@@ -135,7 +135,7 @@ describe('counters', () => {
         });
         expect(state.flagSets?.['triforce']).toEqual([0xff]);
         expect(state.flagSets?.['collect']).toEqual([0]);
-        expect(Object.keys(state.flagSets ?? {}).sort()).toEqual(['collect', 'fieldItems', 'figurines', 'salvage', 'tbox', 'triforce']);
+        expect(Object.keys(state.flagSets ?? {}).sort()).toEqual(['bosses', 'collect', 'fieldItems', 'figurines', 'salvage', 'tbox', 'triforce']);
     });
 
     it.each([
@@ -348,6 +348,7 @@ describe('evidence groups', () => {
             'actors',
             'arrows',
             'bombs',
+            'bosses',
             'chests',
             'equipment',
             'fieldItems',
@@ -397,6 +398,7 @@ describe('evidence groups', () => {
             tbox: Array(16 * 4).fill(0),
             fieldItems: Array(16 * 8).fill(0),
             figurines: Array(17).fill(0),
+            bosses: [0, 0],
         });
         expect(state.enemies).toEqual([]);
         expect(state.npcs).toEqual([]);
@@ -571,10 +573,16 @@ describe('collectibles and creatures', () => {
         ['chests', 'tbox'],
         ['fieldItems', 'fieldItems'],
         ['salvage', 'salvage'],
+        ['bosses', 'bosses'],
     ] as const)('TWW-26: leaves out only the %s set when its group alone is off', (group, set) => {
         const state = decode({ stayNo: 3 }, new Set([...TWW_ALL_GROUPS].filter(g => g !== group)));
         expect(state.flagSets).not.toHaveProperty(set);
-        for (const other of ['tbox', 'fieldItems', 'salvage'].filter(s => s !== set)) expect(state.flagSets).toHaveProperty(other);
+        for (const other of ['tbox', 'fieldItems', 'salvage', 'bosses'].filter(s => s !== set)) expect(state.flagSets).toHaveProperty(other);
+    });
+
+    it('TWW-36: streams the bosses with their group alone on, and no other save set', () => {
+        const state = decode({ stayNo: 3, savedTables: { 6: { dungeonItem: 0x08 } } }, new Set<TwwEvidenceGroup>(['bosses']));
+        expect(state.flagSets).toEqual({ bosses: [0x40, 0] });
     });
 
     it('TWW-27: lists the loaded enemies and characters, each in its own room, not Link\'s, with actors on', () => {

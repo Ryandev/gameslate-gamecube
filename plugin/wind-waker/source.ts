@@ -344,6 +344,9 @@ function twwPosition(raw: TwwRaw): Position3D {
  * (d_menu_collect.cpp's itemSet draws sword_00 to sword_03 for them) */
 const SWORD_BITS = 0x0f;
 
+/* the groups streamed from the save tables (save-flags.ts) */
+const SAVE_BIT_GROUPS: readonly TwwEvidenceGroup[] = ['chests', 'fieldItems', 'salvage', 'bosses'];
+
 /**
  * The bit sets conditions read: the shards with the quest group, and the sword's byte with the
  * equipment group (the byte equipmentHeld reads; the guide reads the Master Sword's power from
@@ -358,11 +361,12 @@ function flagSetsOf(raw: TwwRaw, tracked: ReadonlySet<TwwEvidenceGroup>): Pick<G
         if (sword & ~SWORD_BITS) throw new Error(`wind-waker: sword bits ${hex(sword)}`);
         sets['collect'] = [sword];
     }
-    if (tracked.has('chests') || tracked.has('fieldItems') || tracked.has('salvage')) {
+    if (SAVE_BIT_GROUPS.some(g => tracked.has(g))) {
         const saved = saveFlagSets(raw.saveBits);
         if (tracked.has('chests')) sets['tbox'] = saved.tbox;
         if (tracked.has('fieldItems')) sets['fieldItems'] = saved.fieldItems;
         if (tracked.has('salvage')) sets['salvage'] = saved.salvage;
+        if (tracked.has('bosses')) sets['bosses'] = saved.bosses;
     }
     if (tracked.has('figurines')) sets[FIGURINE_SET] = figurineFlagSet(raw.saveBits);
     return Object.keys(sets).length ? { flagSets: sets } : {};

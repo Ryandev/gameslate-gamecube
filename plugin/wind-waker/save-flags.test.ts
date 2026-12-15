@@ -1,10 +1,13 @@
 import { evaluate, type GameState } from '@gameslate/sdk';
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { findLocalEnv } from '../../tools/local-env.mjs';
 import { TWW_SYMBOLS } from './addresses.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
 import { readTwwRaw, twwState } from './source.js';
-import { chestCollectedBy, fieldItemCollectedBy, salvageCollectedBy, SAVE_BITS_AT, SAVE_BITS_BYTES, saveFlagSets } from './save-flags.js';
+import { bossBeatenBy, chestCollectedBy, fieldItemCollectedBy, salvageCollectedBy, SAVE_BITS_AT, SAVE_BITS_BYTES, saveFlagSets, STAGE_BOSS_ENEMY, TWW_BOSS_TABLES } from './save-flags.js';
 
 function setsOf(f: FakeTww) {
     const bytes = fakeTwwMemory(fakeTwwMem1(f)).read(BigInt(TWW_SYMBOLS.g_dComIfG_gameInfo + SAVE_BITS_AT), SAVE_BITS_BYTES);
@@ -66,6 +69,34 @@ describe('the save bits as flag sets', () => {
         expect(evaluate(fieldItemCollectedBy(11, 8), state)).toBe('unmet');
     });
 
+    it("reads a table's boss bit (mDungeonItem's bit 3) alone, as table t's bit t", () => {
+        /* table 6's map, compass, boss key, heart and boss demo bits, but not the boss beaten */
+        const sets = setsOf({ savedTables: { 6: { dungeonItem: 0x37 }, 7: { dungeonItem: 0x08 }, 2: { dungeonItem: 0x3b } } });
+        expect(sets.bosses).toEqual([0x84, 0x00]);
+        const state = stateWith({ bosses: sets.bosses });
+        expect(evaluate(bossBeatenBy(7), state)).toBe('met');
+        expect(evaluate(bossBeatenBy(2), state)).toBe('met');
+        expect(evaluate(bossBeatenBy(6), state)).toBe('unmet');
+        expect(evaluate(bossBeatenBy(3), state)).toBe('unmet');
+        expect(setsOf({ savedTables: { 15: { dungeonItem: 0x08 } } }).bosses).toEqual([0, 0x80]);
+    });
+
+    it("reads the boss of the stage Link is in from the stage's own copy", () => {
+        /* beaten in the copy, not yet in the save: the copy is put back only when the stage ends */
+        const f: FakeTww = { savedTables: { 3: { dungeonItem: 0x37 }, 4: { dungeonItem: 0x08 } }, currentTable: { dungeonItem: 0x3f }, danStageNo: 3 };
+        const state = stateWith({ bosses: setsOf(f).bosses });
+        expect(evaluate(bossBeatenBy(3), state)).toBe('met');
+        expect(evaluate(bossBeatenBy(4), state)).toBe('met');
+        /* and the save's bit doesn't stand in for a copy that lacks it */
+        const copyClear = stateWith({ bosses: setsOf({ ...f, savedTables: { 3: { dungeonItem: 0x08 } }, currentTable: { dungeonItem: 0 } }).bosses });
+        expect(evaluate(bossBeatenBy(3), copyClear)).toBe('unmet');
+    });
+
+    it('refuses dungeon bits past the six the game has, in the save or in the copy', () => {
+        expect(() => setsOf({ savedTables: { 5: { dungeonItem: 0x48 } } })).toThrow(/save table 5's dungeon bits 0x48/);
+        expect(() => setsOf({ currentTable: { dungeonItem: 0x80 }, danStageNo: 9 })).toThrow(/save table 9's dungeon bits 0x80/);
+    });
+
     it("reads a sector's salvage bits from its own word", () => {
         const sets = setsOf({ ocean: { 23: (1 << 9) | 1 } });
         expect(sets.salvage).toHaveLength(100);
@@ -91,5 +122,30 @@ describe('the save bits as flag sets', () => {
         expect(evaluate(salvageCollectedBy(23, 9), shipped)).toBe('unknown');
         const streamed = twwState(readOrThrow(f, TWW_ALL_GROUPS), 1, TWW_ALL_GROUPS);
         expect(evaluate(salvageCollectedBy(23, 9), streamed)).toBe('met');
+    });
+});
+
+/* Needs zeldaret/tww (TWW_DECOMP in .env.local): each boss's table is the stage number d_save.h
+ * names for its dungeon (dSv_save_c's STAGE_* list) */
+const DECOMP = findLocalEnv('TWW_DECOMP');
+describe.runIf(DECOMP)('the boss tables against the decomp', () => {
+    it("are dSv_save_c's stage numbers for each boss's dungeon", () => {
+        if (!DECOMP) throw new Error('TWW_DECOMP is not set');
+        const header = fs.readFileSync(path.join(DECOMP, 'include/d/d_save.h'), 'utf8');
+        const stageNo = (name: string): number => {
+            const m = new RegExp(`/\\* 0x([0-9A-Fa-f]+) \\*/ ${name},`).exec(header);
+            if (!m?.[1]) throw new Error(`d_save.h names no ${name}`);
+            return parseInt(m[1], 16);
+        };
+        expect(TWW_BOSS_TABLES).toEqual({
+            gohma: stageNo('STAGE_DRC'),
+            kalleDemos: stageNo('STAGE_FW'),
+            gohdan: stageNo('STAGE_TOTG'),
+            helmarocKing: stageNo('STAGE_FF'),
+            jalhalla: stageNo('STAGE_ET'),
+            molgera: stageNo('STAGE_WT'),
+        });
+        /* and the bit a dying boss sets is dSv_memBit_c's STAGE_BOSS_ENEMY, not STAGE_LIFE beside it */
+        expect(STAGE_BOSS_ENEMY).toBe(stageNo('STAGE_BOSS_ENEMY'));
     });
 });

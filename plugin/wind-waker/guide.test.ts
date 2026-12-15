@@ -31,6 +31,7 @@ import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.j
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { placeId, TWW_PLACES } from './places.js';
 import { readTwwRaw, twwState } from './source.js';
+import { bossBeatenBy, TWW_BOSS_TABLES } from './save-flags.js';
 import { TWW_SEA_ROOMS } from './stages.js';
 
 const base = (over: Partial<GameState>): GameState => ({
@@ -57,7 +58,8 @@ const seaRoom = (name: string) => TWW_SEA_ROOMS.indexOf(name) + 1;
 /*
  * A save after the Tower of the Gods, the Forsaken Fortress and Fire Mountain, at Headstone
  * Island: the bow upgraded with Fire and Ice Arrows, the Master Sword asleep over the Hero's
- * Sword, the Hero's Shield, the bracelets and the Pirate's Charm, three songs and three pearls.
+ * Sword, the Hero's Shield, the bracelets and the Pirate's Charm, three songs and three pearls,
+ * and the first four dungeons' bosses beaten (beside each table's other dungeon bits).
  */
 const MID_GAME: FakeTww = {
     stayNo: seaRoom('Headstone Island'),
@@ -81,6 +83,14 @@ const MID_GAME: FakeTww = {
     tact: 0x07,
     symbol: 0x07,
     triforce: 0,
+    savedTables: {
+        [TWW_BOSS_TABLES.helmarocKing]: { dungeonItem: 0x3b },
+        [TWW_BOSS_TABLES.gohma]: { dungeonItem: 0x3f },
+        [TWW_BOSS_TABLES.kalleDemos]: { dungeonItem: 0x3f },
+        [TWW_BOSS_TABLES.gohdan]: { dungeonItem: 0x3f },
+        /* the Earth Temple's map and compass, its boss not yet beaten */
+        [TWW_BOSS_TABLES.jalhalla]: { dungeonItem: 0x03 },
+    },
 };
 
 /* the groups the pack ships less the inventory's: no inventory, pearls, shards or sword byte, as
@@ -237,11 +247,18 @@ describe('the walkthrough', () => {
         expect(walkthrough.chapters.at(-1)?.steps.at(-1)?.id).toBe('ganondorf');
     });
 
-    it('TWW-16: with the inventory unread every step reads not tracked, and no next step is offered', () => {
+    it('TWW-16: with the inventory unread every step but the bosses reads not tracked', () => {
         const ctx = ctxOf(today);
         for (const c of walkthrough.chapters)
-            for (const s of c.steps) expect(getStepStatus(s, today, ctx)).toBe('untracked');
-        expect(findNextStep(walkthrough, today, ctx)).toBeNull();
+            for (const s of c.steps)
+                if (!BOSS_STEPS.some(([chapter, step]) => chapter === c.id && step === s.id))
+                    expect(getStepStatus(s, today, ctx)).toBe('untracked');
+        /* the bosses read from their own bits, which need no inventory */
+        for (const [chapter, step, table] of BOSS_STEPS)
+            expect(getStepStatus(getStep(chapter, step), today, ctx)).toBe(table === TWW_BOSS_TABLES.jalhalla || table === TWW_BOSS_TABLES.molgera ? 'not_done' : 'done');
+        /* the first boss the save hasn't marked is the only step left to offer */
+        const next = findNextStep(walkthrough, today, ctx);
+        expect([next?.chapter.id, next?.step.id]).toEqual(['earth_temple', 'jalhalla']);
     });
 
     it('TWW-16: with every read on but no sword byte, passes over the sword steps rather than counting them', () => {
@@ -300,6 +317,7 @@ describe('the walkthrough', () => {
                 tact: 0x1f,
                 triforce: 0xff,
                 walletSize: 1,
+                savedTables: Object.fromEntries(Object.values(TWW_BOSS_TABLES).map(t => [t, { dungeonItem: 0x3f }])),
             },
             TWW_ALL_GROUPS,
         );
@@ -309,6 +327,59 @@ describe('the walkthrough', () => {
             'puppet_ganon',
             false,
         ]);
+    });
+});
+
+/* each boss step, by chapter and step id, with the table its bit is in */
+const BOSS_STEPS: ReadonlyArray<readonly [string, string, number]> = [
+    ['dragon_roost_cavern', 'gohma', TWW_BOSS_TABLES.gohma],
+    ['forbidden_woods', 'kalle_demos', TWW_BOSS_TABLES.kalleDemos],
+    ['tower_of_the_gods', 'gohdan', TWW_BOSS_TABLES.gohdan],
+    ['forsaken_fortress_2', 'helmaroc', TWW_BOSS_TABLES.helmarocKing],
+    ['earth_temple', 'jalhalla', TWW_BOSS_TABLES.jalhalla],
+    ['wind_temple', 'molgera', TWW_BOSS_TABLES.molgera],
+];
+/* each mission's boss step, with the table its bit is in */
+const MISSION_BOSSES: ReadonlyArray<readonly [string, string, number]> = [
+    ['dins-pearl', 'gohma', TWW_BOSS_TABLES.gohma],
+    ['farores-pearl', 'kalle-demos', TWW_BOSS_TABLES.kalleDemos],
+    ['master-sword', 'gohdan', TWW_BOSS_TABLES.gohdan],
+    ['sages', 'jalhalla', TWW_BOSS_TABLES.jalhalla],
+    ['sages', 'molgera', TWW_BOSS_TABLES.molgera],
+];
+
+describe('the bosses', () => {
+    /* the mid-game save with the shipped groups: four bosses beaten, Jalhalla and Molgera not */
+    const beaten = new Set<number>([TWW_BOSS_TABLES.helmarocKing, TWW_BOSS_TABLES.gohma, TWW_BOSS_TABLES.kalleDemos, TWW_BOSS_TABLES.gohdan]);
+    const noBosses = decode(MID_GAME, new Set([...TWW_TRACKED].filter(g => g !== 'bosses')));
+
+    it.each(BOSS_STEPS)('TWW-36: the walkthrough step %s/%s ticks from its own table\'s boss bit', (chapter, step, table) => {
+        const s = getStep(chapter, step);
+        expect(s.done).toEqual(bossBeatenBy(table));
+        expect(getStepStatus(s, shipped, ctxOf(shipped))).toBe(beaten.has(table) ? 'done' : 'not_done');
+        expect(getStepStatus(s, noBosses, ctxOf(noBosses))).toBe('untracked');
+    });
+
+    it.each(MISSION_BOSSES)('TWW-36: the %s mission\'s %s step ticks from its own table\'s boss bit', (id, stepId, table) => {
+        const m = missions.find(x => x.id === id);
+        const step = m?.steps?.find(st => st.id === stepId);
+        if (!step?.done) throw new Error(`no ${id}/${stepId} step`);
+        expect(step.done).toEqual(bossBeatenBy(table));
+        expect(evaluate(step.done, shipped, ctxOf(shipped))).toBe(beaten.has(table) ? 'met' : 'unmet');
+        expect(evaluate(step.done, noBosses, ctxOf(noBosses))).toBe('unknown');
+    });
+
+    it('TWW-36: a boss beaten in the dungeon Link is in ticks before the save has it', () => {
+        const inTemple = decode({ ...MID_GAME, currentTable: { dungeonItem: 0x0b }, danStageNo: TWW_BOSS_TABLES.jalhalla }, TWW_TRACKED);
+        expect(getStepStatus(getStep('earth_temple', 'jalhalla'), inTemple, ctxOf(inTemple))).toBe('done');
+        expect(getStepStatus(getStep('wind_temple', 'molgera'), inTemple, ctxOf(inTemple))).toBe('not_done');
+    });
+
+    it('TWW-36: Puppet Ganon and Ganondorf, which the save never marks, stay not tracked', () => {
+        for (const step of ['puppet_ganon', 'ganondorf']) {
+            expect(getStep('ganons_tower', step).done).toBeUndefined();
+            expect(getStepStatus(getStep('ganons_tower', step), shipped, ctxOf(shipped))).toBe('untracked');
+        }
     });
 });
 
