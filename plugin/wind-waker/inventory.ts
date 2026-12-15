@@ -17,7 +17,7 @@ import {
 
 /*
  * The Inventory tab as the pause menu lays it out (TWW-23): Items, the 21 slots of the item
- * screen in its three rows of seven, and Quest Status's equipment, songs, pearls and shards; then
+ * screen in its order (six to a row, for 44 px touch areas on a phone), and Quest Status's equipment, songs, pearls and shards; then
  * the capacities as upgrades. An upgrade chain (the Picto Box, the bow's arrows, the sword, the
  * shield, a bottle's contents, the wallet, quiver and bomb bag) takes one slot, showing the
  * stage held, as the menu draws one picture in its place.
@@ -143,11 +143,11 @@ export function twwLayouts(tracked: ReadonlySet<TwwEvidenceGroup>): CatalogueLay
     const upgrades = Object.values(TWW_UPGRADES).flatMap(u => (tracked.has('capacities') ? chain(u.ids) : unreadChain(u.ids)));
     return [
         { kind: 'counters', id: 'link', title: 'Link', counters: ['hearts', 'rupees', 'magic', 'arrows', 'bombs'] },
-        { kind: 'slotGrid', id: 'items', title: 'Items', columns: 7, slots: items },
+        { kind: 'slotGrid', id: 'items', title: 'Items', columns: 6, slots: items },
         { kind: 'slotGrid', id: 'equipment', title: 'Equipment', columns: 5, slots: equipment },
         { kind: 'slotGrid', id: 'songs', title: 'Songs', columns: 6, slots: TWW_SONGS.map(s => s.id) },
         { kind: 'slotGrid', id: 'pearls', title: 'Pearls', columns: 3, slots: TWW_PEARLS.map(p => p.id) },
-        { kind: 'slotGrid', id: 'triforce', title: 'Triforce', columns: 8, slots: TWW_SHARD_ITEMS.map(s => s.id) },
+        { kind: 'slotGrid', id: 'triforce', title: 'Triforce', columns: 4, slots: TWW_SHARD_ITEMS.map(s => s.id) },
         { kind: 'slotGrid', id: 'upgrades', title: 'Upgrades', columns: 3, slots: upgrades },
     ];
 }

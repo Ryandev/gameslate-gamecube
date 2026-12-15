@@ -64,8 +64,10 @@ confirmed on the game's screen shipped as not tracked.
   the save holds them, each slot and bit matched on the pause menus of two shared saves, held in
   one and not in the other; an item no two menus showed both ways is drawn not tracked, never as
   missing (the maintainer, 2026-12-15: "pause menu alone is enough").
-- **TWW-23** The Inventory tab is laid out as the pause menu: Items as the item screen's three
-  rows of seven, the four bottles each showing what it holds, and Quest Status's sword and
+- **TWW-23** The Inventory tab is laid out as the pause menu: Items in the item screen's order,
+  six to a row and the Triforce shards four to a row so each slot is a 44 px touch area on a phone
+  (corrected 2026-12-15: three rows of seven came out at 39 px and the eight shards at 33 px in
+  `yarn ui:demo`), the four bottles each showing what it holds, and Quest Status's sword and
   shield, bracelets and charms, songs, pearls and Triforce shards; an upgrade (the Picto Box, the
   bow's arrows, the sword, the shield, the wallet, the quiver, the bomb bag) takes one slot showing
   the stage held (the maintainer, 2026-12-15: "use OOT as the goal reference").

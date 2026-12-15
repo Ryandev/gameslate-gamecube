@@ -42,14 +42,15 @@ const FULL = [
 ];
 
 describe('TWW-23: the pause menu as the Inventory tab', () => {
-    it('lays Items out as the item screen: three rows of seven, a chain one slot', () => {
+    it('lays Items out in the item screen\'s order, six to a row for 44 px touch areas on a phone, a chain one slot', () => {
         expect(drawn(TWW_TRACKED, 'items', state(FULL))).toEqual([
             'telescope', 'sail', 'wind-waker?', 'grappling-hook', 'spoils-bag', 'boomerang', 'deku-leaf',
             /* the bow held may be the Light Arrows, which the decoder leaves off: not tracked */
             'tingle-tuner', 'deluxe-picto-box', 'iron-boots', 'magic-armor', 'bait-bag', 'bow?', 'bombs',
             'bottle-1-blue-potion', 'bottle-2-blue-potion', 'bottle-3-fairy', 'bottle-4-fairy', 'delivery-bag', 'hookshot', 'skull-hammer',
         ]);
-        expect(grid(twwPack.catalogue.inventoryLayouts, 'items').columns).toBe(7);
+        expect(grid(twwPack.catalogue.inventoryLayouts, 'items').columns).toBe(6);
+        expect(grid(twwPack.catalogue.inventoryLayouts, 'triforce').columns).toBe(4);
     });
 
     it('shows each chain at the stage held, its first while none is', () => {

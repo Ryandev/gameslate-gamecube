@@ -201,7 +201,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Rupees | Link's counters (no wallet size beside them) | read live |
 | Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | read from the save (the pause menus) |
 | The Wind Waker, the arrows' upgrades, the Hero's Shield, six bottle contents | their slots in the grids | not tracked yet |
-| The pause menu's layout | the Inventory tab: Items in three rows of seven, each bottle showing its content, an upgrade one slot at the stage held; Quest Status's grids | from the pack |
+| The pause menu's layout | the Inventory tab: Items in the item screen's order, six to a row (44 px touch areas on a phone), the Triforce shards four to a row, each bottle showing its content, an upgrade one slot at the stage held; Quest Status's grids | from the pack |
 | Item pictures | every slot, and the hearts', arrows' and bombs' counters, after Build in the cog | built from the disc |
 | Missions and walkthrough | the Missions tab | written; ticked from the save |
 | Item guide | tap a slot in the Inventory tab's Items or Equipment grid | written |
