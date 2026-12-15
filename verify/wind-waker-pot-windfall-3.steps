@@ -1,0 +1,59 @@
+# The Wind Waker (GameCube), headless profile, save 02-GFCS-PasswordSkip-SwimToFH (CryZe/
+# WindWakerSaves, Any%/NTSC) Quest Log 3: Windfall's south dock at night, 4 rupees, Link at the
+# dock's end facing the sea with the camera behind him. The pot where the dock's ground meets the
+# town (its drop table gives green rupees; the disc's own pot list and table, read on the PC) is
+# reached by steering with the camera: the C-stick turns it, then a held Stick Up runs Link the
+# camera's way in a straight line (a sideways push curves as the camera swings after him, and the
+# shoulder L the earlier recipe pressed didn't put the camera behind him the same way twice).
+# Leg 1: the camera turned left (0.43 s: heading 217), run down the dock onto the town's ground.
+# Leg 2: the camera turned left again (0.214 s: heading 161), run until the pot stops Link beside
+# it. Up and left walks him into it, facing it; a slash, then B held for a spin attack breaks it,
+# and short walks round the spot pick up what falls.
+# Runs ww39 to ww42 (2026-12-15) measured the turns and legs from the state's position log, one
+# number per run: ww39's 0.53 s turn ran 193, off the dock's side; ww40's legs ran 217 and 153,
+# stopping 143 short of the pot; ww41's 0.214 s ran 161 and stopped with the pot beside Link,
+# where a slash missed it; ww42 (the presses below, sent by a scratch driver at 307, 217, 127 and
+# 37 on the stick where this file has its diagonals) broke it and took a rupee: 004 to 005; ww43
+# (this file's own steps, through the same driver) ran 209 and 153, still broke it, and took
+# three: 004 to 007.
+# Written before the run, followed blind; screens and the state read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+Stick Down      # Quest Log 2
+wait 1s
+Stick Down      # Quest Log 3
+wait 1s
+A
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+wait 2s
+Right Stick Left 0.43s # the camera, and so the run, to 217: down the dock
+wait 1s
+Stick Up 1.6s   # down the dock onto the ground
+wait 2s
+shot leg1
+Right Stick Left 0.214s # to 161: at the pot
+wait 1s
+Stick Up 3.6s   # until the pot stops him
+wait 1.5s
+shot at-pot
+Stick Up Left 0.35s # into the pot, facing it
+wait 0.7s
+shot facing
+B               # a slash
+wait 1s
+B 2.5s          # held: a spin attack
+wait 1.5s
+shot spun
+Stick Up Left 0.3s # round where the pot stood
+wait 0.8s
+Stick Down Left 0.3s
+wait 0.8s
+Stick Down Right 0.3s
+wait 0.8s
+Stick Up Right 0.3s
+wait 2s
+shot after

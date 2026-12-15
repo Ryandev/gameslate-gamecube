@@ -106,12 +106,12 @@ position, heading and room): a sector's island while he's in its room.
 ## Vitals, Inventory, Missions & Reference
 
 Read live: hearts (as the HUD draws them: whole containers, and the hearts left in quarters),
-arrows (while the bow is in its slot), bombs (while the bombs are in theirs) and the magic meter
-(the magic left of a meter of 0, 16 or 32). Rupees, the quiver's and bomb bag's sizes, the item grid, the equipment (one sword and one
+rupees (the HUD's counter), arrows (while the bow is in its slot), bombs (while the bombs are in
+theirs) and the magic meter (the magic left of a meter of 0, 16 or 32). The wallet's, the quiver's and the bomb bag's sizes, the item grid, the equipment (one sword and one
 shield, the best held, as Quest Status draws them; the bracelets and the charms), the six songs,
 the three pearls and the Triforce shards are declared but not tracked yet (Untracked below). The place is one of the stages and the Great Sea's 49 sectors (named for
 their islands), the Great Sea while the sea loads, or Menus at the title and the file select.
-The AI is told the place, the hearts, the shards and the arrows.
+The AI is told the place, the hearts, the rupees and the arrows.
 
 ### Feature checks
 
@@ -124,13 +124,13 @@ The AI is told the place, the hearts, the shards and the arrows.
 | The place's map | the Map tab, after Build in the cog | built from the disc |
 | Link on the map | the Map tab: his pin, turned the way he faces | read live |
 | Magic | Link's counters: the magic left of the meter | read live |
-| Rupees | Link's counters | not tracked yet |
+| Rupees | Link's counters (no wallet size beside them) | read live |
 | Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | not tracked yet |
 
 ## Limitations
 
-- **Not tracked:** rupees (they matched the screen in every run, but no run has shown them
-  change), the quiver's and bomb bag's sizes (no screen shows them), and the
+- **Not tracked:** the wallet's size (no run changed it, and the HUD's digits tell only the
+  smallest wallet from the others), the quiver's and bomb bag's sizes (no screen shows them), and the
   item, equipment, song and quest grids (each matched its own save's pause menu, but none changed
   in a run): the Untracked table. The app shows them as not tracked rather than as 0 or missing.
 - **Not shown:** a map for the Savage Labyrinth (its three stages repeat the same room numbers,
@@ -289,6 +289,34 @@ The AI is told the place, the hearts, the shards and the arrows.
     QL3, `wind-waker-pot-windfall-2.steps`, aiming for the pot up Windfall's south dock) never
     reached it. The recipe's comments keep the corrections
     made between runs.
+- **Rupees (2026-12-15, `rupees` shipped; the wallet's size moved to `capacities`):** runs on the
+  gaming PC with the scratch daemon and an evidence build of v0.5.0's source tracking every group,
+  `02-GFCS…` QL3 (Windfall's south dock at night, 004 on the HUD, the state 4), the state read
+  from its WebSocket as each screen was taken. The pot where the dock's ground meets the town was
+  reached by steering with the camera (`verify/wind-waker-pot-windfall-3.steps`; the presses were
+  sent by a scratch driver over the same network pad, the stick at 307, 217, 127 and 37 where the
+  recipe has its diagonals, and C-stick turns the recipe names `Right Stick Left`):
+  - The run folders are the PC's scratch `runs17/ww35` to `runs17/ww43`, beside each run's state
+    log. ww35 (calibration) found the shoulder button the scratch driver pressed
+    wasn't the GameCube's L (the core's map puts that on the RetroPad's L2), and a sideways push
+    curving after the camera; ww36 died at its first step (no state); ww37 (ww33's presses with a
+    106 turn) ran 271, into the sea; ww38 and ww39 measured the C-stick's turn (ww39: 0.53 s, 112).
+  - ww40 ran 217 down the dock and 153 on the ground, stopping 143 short of the pot; ww41 ran 217
+    and 161 and stopped with the pot beside Link, where a slash missed it.
+  - **ww42**: the same legs, then up and left into the pot, a slash and a
+    spin attack. The pot broke, a green rupee came out, and the HUD's counter went 004 to 005 (a
+    second green rupee lay by Link's feet in the last screen); the state's rupees went 4 to 5 at
+    04:06:08.9. RAM dumps before and after (`gameslate drive ram`, kept on the PC) hold `mRupee`
+    (`0x803C4C0C`) as `00 04` then `00 05`.
+  - **ww43**: the recipe as committed, its diagonals pushed as written (the scratch driver
+    sending the recipe's own steps). The legs ran 209 and 153, the turn into the pot still found
+    it, and the spin broke it: three green rupees on the screen, the HUD 004 to 007, the state 4
+    to 5 to 7 (04:12:00.8 and 04:12:01.0, as Link walked over them), the RAM dumps `00 04` then
+    `00 07`.
+  - With the counters matched before (ww7: 200, ww8: 4, ww9: 32, ww16: 60, ww14 and ww28: 820,
+    five saves), that is the GameCube row for the rupees: a change the game made (ww42, again in
+    ww43), across saves. The wallet's size never changed in a run, and the HUD shows it only as three digits or
+    four, so `walletCapacity` stays untracked (the Untracked table).
 - Unit tests: `source.test.ts` (the decoder on hand-made memory), `tools/*.test.ts` and
   `../gamecube/*.test.ts` (the disc, RARC, Yaz0, collision, exit and map code on hand-made
   files, and the extractor in the sandbox: `plugin/assets.sandbox.test.ts`), `places.test.ts` (the place
@@ -304,9 +332,8 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 
 | Group | Fields left out | Why | What would lift it |
 |---|---|---|---|
-| `rupees` | `rupees`, `walletCapacity` | Matched in ww7, ww8, ww9, ww14 to ww18 and ww28 (five saves: 4, 32, 60, 200 and 820), but never changed: ww22's pot held nothing, and ww29 to ww34 never reached a rupee | A route from `02-GFCS…` QL3's dock to the pot up it, or a save beside a rupee, a chest or a shop |
 | `items` | the item grid | Matched Items in ww14 to ww18 (five Quest Logs), never changed: no save sits beside a pickup | A save beside a chest or a shop, in a recipe that takes the item |
 | `equipment` | sword, shield, bracelets, charms | Matched Quest Status in ww14 to ww18 through the decoder before `TWW-05`'s fix, never changed | A pickup run, read through the shipped decoder |
 | `songs` | the six songs | Seen all (ww14, ww17) or none, never changed: which song is which rests on the decomp | A save holding some songs, and a run that learns one |
 | `quest` | shards, pearls | Seen all or none (8 or 0 shards, 3 or 0 pearls), never changed | A save holding some, and a run that picks one up |
-| `capacities` | `arrowsMax`, `bombsMax` | No screen in the runs shows a quiver's or bag's size | A screen that shows them, across saves |
+| `capacities` | `arrowsMax`, `bombsMax`, `walletCapacity` | No screen in the runs shows a quiver's or bag's size; the HUD's rupee counter has three digits in the smallest wallet and four in both others, and no run changed a wallet | A screen that shows them, across saves, and a run that changes one |

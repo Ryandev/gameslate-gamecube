@@ -206,7 +206,7 @@ describe('position', () => {
 
 describe('evidence groups', () => {
     it('TWW-04: ships the groups the runs confirmed, and nothing else', () => {
-        expect([...TWW_TRACKED].sort()).toEqual(['arrows', 'bombs', 'hearts', 'magic', 'position']);
+        expect([...TWW_TRACKED].sort()).toEqual(['arrows', 'bombs', 'hearts', 'magic', 'position', 'rupees']);
         const state = decode(
             {
                 maxLife: 12,
@@ -226,6 +226,7 @@ describe('evidence groups', () => {
         expect(state.counters).toEqual({
             hearts: 2.75,
             heartsMax: 3,
+            rupees: 32,
             magic: 8,
             magicMax: 16,
             arrows: 39,
@@ -265,6 +266,22 @@ describe('evidence groups', () => {
     it('TWW-10: throws on magic past its meter in the shipped set', () =>
         expect(() => decode({ maxMagic: 16, magic: 17 }, TWW_TRACKED)).toThrow(/magic 17/));
 
+    /* run ww42 (2026-12-15): a pot broken on Windfall gave a green rupee, the HUD's counter 004
+     * to 005; the saves' counters matched it at 4, 32, 60, 200 and 820 in runs ww7 to ww28 */
+    it.each<[string, FakeTww, number]>([
+        ['before the pot', { rupee: 4, walletSize: 0 }, 4],
+        ['after it', { rupee: 5, walletSize: 0 }, 5],
+        ['a full small wallet', { rupee: 200, walletSize: 0 }, 200],
+        ['in the biggest wallet', { rupee: 820, walletSize: 2 }, 820],
+    ])('TWW-13: reads the rupees as the HUD counts them: %s', (_, f, rupees) =>
+        expect(decode(f, TWW_TRACKED).counters?.['rupees']).toBe(rupees));
+    it('TWW-13: leaves the wallet out (no run changed it, and the HUD tells only the smallest apart)', () =>
+        expect(decode({ rupee: 4, walletSize: 0 }, TWW_TRACKED).counters).not.toHaveProperty('walletCapacity'));
+    it('TWW-13: throws on rupees past the wallet, or a wallet the game has no size for, in the shipped set', () => {
+        expect(() => decode({ rupee: 201, walletSize: 0 }, TWW_TRACKED)).toThrow(/rupees 201/);
+        expect(() => decode({ rupee: 4, walletSize: 3 }, TWW_TRACKED)).toThrow(/wallet size 3/);
+    });
+
     it("the README's Untracked table lists exactly the groups still off", () => {
         const readme = fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8');
         const table = readme.slice(readme.indexOf('### Untracked'));
@@ -277,7 +294,7 @@ describe('evidence groups', () => {
 
     it('TWW-04: leaves out an untracked group rather than reading it as zero', () => {
         const state = decode({ maxLife: 12, life: 12 }, new Set<TwwEvidenceGroup>(['rupees']));
-        expect(state.counters).toEqual({ rupees: 57, walletCapacity: 200 });
+        expect(state.counters).toEqual({ rupees: 57 });
         expect(state.inventory).toBeUndefined();
         expect(state.flagSets).toBeUndefined();
     });

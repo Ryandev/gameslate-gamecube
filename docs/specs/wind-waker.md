@@ -33,3 +33,6 @@ confirmed on the game's screen shipped as not tracked.
   v0.5.0, 2026-12-15).
 - **TWW-12** Two doorways that share one exit each get their own pin (the review of v0.3.0, left
   open as low; the lead's brief for v0.5.0, 2026-12-15).
+- **TWW-13** Rupees show as the HUD counts them, once a run sees the counter change; the wallet's
+  size waits for a screen that shows it and a run that changes it (the lead's brief for v0.6.0,
+  2026-12-15).

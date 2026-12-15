@@ -161,12 +161,13 @@ function statusCounters(
         out['hearts'] = bounded('life', p.readUInt16BE(s + O.life), 0, containers * QUARTERS) / QUARTERS;
         out['heartsMax'] = containers;
     }
-    if (tracked.has('rupees')) {
+    if (tracked.has('rupees') || tracked.has('capacities')) {
         const wallet = WALLET_CAPACITY[p.readUInt8(s + O.walletSize)];
         if (wallet === undefined)
             throw new Error(`wind-waker: wallet size ${p.readUInt8(s + O.walletSize)} is not 0..2`);
-        out['rupees'] = bounded('rupees', p.readUInt16BE(s + O.rupee), 0, wallet);
-        out['walletCapacity'] = wallet;
+        /* the wallet bounds the rupees read; it ships only with the other capacities */
+        if (tracked.has('rupees')) out['rupees'] = bounded('rupees', p.readUInt16BE(s + O.rupee), 0, wallet);
+        if (tracked.has('capacities')) out['walletCapacity'] = wallet;
     }
     if (tracked.has('magic')) {
         const maxMagic = oneOf('max magic', p.readUInt8(s + O.maxMagic), MAGIC_SIZES);
