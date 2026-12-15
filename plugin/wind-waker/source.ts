@@ -9,7 +9,8 @@ import {
     TWW_SIZES,
     TWW_SYMBOLS,
 } from './addresses.js';
-import { TWW_TRACKED, TWW_UNSEEN_ITEMS, type TwwEvidenceGroup } from './evidence.js';
+import { TWW_TRACKED, TWW_UNSEEN_ITEMS, TWW_VERIFIED_FIGURINES, type TwwEvidenceGroup } from './evidence.js';
+import { FIGURINE_SET, figurineFlagSet, figurinesMade, TWW_FIGURINES } from './figurines.js';
 import {
     bottleContentId,
     bottleSlotId,
@@ -320,7 +321,19 @@ function flagSetsOf(raw: TwwRaw, tracked: ReadonlySet<TwwEvidenceGroup>): Pick<G
         if (tracked.has('fieldItems')) sets['fieldItems'] = saved.fieldItems;
         if (tracked.has('salvage')) sets['salvage'] = saved.salvage;
     }
+    if (tracked.has('figurines')) sets[FIGURINE_SET] = figurineFlagSet(raw.saveBits);
     return Object.keys(sets).length ? { flagSets: sets } : {};
+}
+
+/** How many figurines are made: only once every figurine's bit is verified, as the count reads
+ * them all. */
+function figurineCounter(
+    raw: TwwRaw,
+    tracked: ReadonlySet<TwwEvidenceGroup>,
+    verified: ReadonlySet<number>,
+): Record<string, number> {
+    if (!tracked.has('figurines') || !TWW_FIGURINES.every(f => verified.has(f.no))) return {};
+    return { figurines: figurinesMade(figurineFlagSet(raw.saveBits)) };
 }
 
 /** The loaded enemies and characters, when the actor queue was read. */
@@ -335,6 +348,7 @@ export function twwState(
     raw: TwwRaw,
     asOf: number,
     tracked: ReadonlySet<TwwEvidenceGroup> = TWW_TRACKED,
+    verifiedFigurines: ReadonlySet<number> = TWW_VERIFIED_FIGURINES,
 ): GameState {
     const phase = twwPhase(raw);
     const provenance = { source: 'ram' as const, asOf };
@@ -346,7 +360,11 @@ export function twwState(
     }
     const p = raw.player;
     const inventory = INVENTORY_GROUPS.every(g => tracked.has(g));
-    const counters = { ...statusCounters(p, tracked), ...collectCounters(p, tracked) };
+    const counters = {
+        ...statusCounters(p, tracked),
+        ...collectCounters(p, tracked),
+        ...figurineCounter(raw, tracked, verifiedFigurines),
+    };
     return {
         phase,
         provenance,

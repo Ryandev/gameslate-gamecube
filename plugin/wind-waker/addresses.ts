@@ -41,6 +41,7 @@ export const TWW_SIZES = {
     fopAc_ac_c: 0x290,
     dSv_memBit_c: 0x24,
     dSv_ocean_c: 0x64,
+    dSv_event_c: 0x100,
     create_tag_class: 0x14,
 } as const;
 
@@ -51,6 +52,7 @@ export const TWW_OFFSETS = {
     play: 0x12a0 /* play: dComIfG_play_c */,
     savedMemory: 0x380 /* save.mSavedata.mMemory[16]: each save table's dSv_memBit_c */,
     ocean: 0x5c0 /* save.mSavedata.mOcean: u16 a sea sector, its salvage bits */,
+    event: 0x624 /* save.mSavedata.mEvent: dSv_event_c mFlags[0x100], the event bits and registers */,
     memory: 0x778 /* save.mMemory: the stage's own table while Link is in it (getSave, putSave) */,
     danStageNo: 0x79c /* save.mDan.mStageNo, s8: the save table mMemory was taken from */,
     /* dSv_memBit_c */

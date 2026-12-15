@@ -1,0 +1,45 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 1 of a save whose quest logs were moved
+# to start in one of the Nintendo Gallery's halls, then go to the hall's centre and turn the
+# camera round in eight steps, a screenshot at each: which figurines stand on their stands. Written before run
+# fig-4 (2026-12-15), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+A               # Quest Log 1
+wait 3s
+shot quest-log
+A               # its first choice: start the game
+wait 25s
+shot hall-door
+Stick Down 0.6s # turn round: Link spawns facing the door, the hall behind the camera
+wait 1s
+L               # the camera behind him, looking down the hall
+wait 2s
+shot hall-0
+Stick Up 2s     # to the middle of the hall
+wait 2s
+L               # the camera behind him again
+wait 2s
+shot turn-0
+Right Stick Left 0.25s # the camera round, a sixth or so
+wait 2s
+shot turn-1
+Right Stick Left 0.25s # the camera round, a sixth or so
+wait 2s
+shot turn-2
+Right Stick Left 0.25s # the camera round, a sixth or so
+wait 2s
+shot turn-3
+Right Stick Left 0.25s # the camera round, a sixth or so
+wait 2s
+shot turn-4
+Right Stick Left 0.25s # the camera round, a sixth or so
+wait 2s
+shot turn-5
+Right Stick Left 0.25s # the camera round, a sixth or so
+wait 2s
+shot turn-6
+Right Stick Left 0.25s # the camera round, a sixth or so
+wait 2s
+shot turn-7

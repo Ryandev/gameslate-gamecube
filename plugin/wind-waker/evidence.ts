@@ -44,6 +44,9 @@ export const TWW_EVIDENCE_GROUPS = [
     'salvage',
     /* the enemies and characters loaded (g_fopAcTg_Queue's actors): their live tokens */
     'actors',
+    /* the Nintendo Gallery's figurines (dSv_event_c's figurine registers, figurines.ts): the
+     * gallery's halls show each one made; only TWW_VERIFIED_FIGURINES read from it */
+    'figurines',
 ] as const;
 
 export type TwwEvidenceGroup = (typeof TWW_EVIDENCE_GROUPS)[number];
@@ -91,3 +94,10 @@ export const TWW_UNSEEN_ITEMS: ReadonlySet<string> = new Set([
 
 /** Every group on: for decoder tests, and for the evidence runs that will lift them. */
 export const TWW_ALL_GROUPS: ReadonlySet<TwwEvidenceGroup> = new Set(TWW_EVIDENCE_GROUPS);
+
+/**
+ * The figurines whose bit a run has seen set and clear against the gallery's own halls (README,
+ * Verification). The rest read not tracked even with `figurines` on: the checklist gives them no
+ * condition, and the count of figurines made is streamed only once every one is here.
+ */
+export const TWW_VERIFIED_FIGURINES: ReadonlySet<number> = new Set<number>([]);

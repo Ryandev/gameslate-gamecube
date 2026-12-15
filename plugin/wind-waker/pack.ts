@@ -1,9 +1,11 @@
-import { themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@gameslate/sdk';
-import { TWW_TRACKED } from './evidence.js';
+import { themeFromSeeds, type Catalogue, type CollectibleSet, type GamePack, type GameState } from '@gameslate/sdk';
+import { TWW_TRACKED, TWW_VERIFIED_FIGURINES } from './evidence.js';
+import { FIGURINE_SET, figurineCollectedBy, figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_HALL_NAMES } from './figurines.js';
 import { twwItems, twwLayouts } from './inventory.js';
 import { TWW_PEARLS, TWW_SONGS, TWW_TRIFORCE_SHARDS } from './items.js';
 import { chips } from './guide/chips.js';
 import { COLLECT_SET } from './guide/conditions.js';
+import { FIGURINE_NOTES } from './guide/figurines.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
 import { missions, missionSections } from './guide/missions.js';
 import { REFERENCE } from './guide/reference.js';
@@ -11,6 +13,29 @@ import { walkthrough } from './guide/walkthrough.js';
 import { TWW_PLACES } from './places.js';
 import { TWW_FLAG_SETS } from './save-flags.js';
 import { TWW_GAME_ID } from './source.js';
+
+/** The gallery's checklist, grouped by hall: a figurine whose bit no run verified has no
+ * condition, so it reads not tracked (TWW-34). */
+export function figurineChecklist(verified: ReadonlySet<number>): CollectibleSet {
+    const stray = [...verified].filter(no => !TWW_FIGURINES.some(f => f.no === no));
+    if (stray.length > 0) throw new Error(`wind-waker: verified figurines ${stray.join(', ')} aren't figurines`);
+    return {
+        id: 'figurines',
+        title: 'Nintendo Gallery figurines',
+        noun: 'figurine',
+        counter: 'figurines',
+        entries: TWW_FIGURINES.map(f => {
+            const notes = FIGURINE_NOTES.get(f.no);
+            return {
+                id: figurineId(f.no),
+                name: f.name,
+                locationName: TWW_HALL_NAMES[f.hall],
+                ...(verified.has(f.no) ? { collectedBy: figurineCollectedBy(f.no) } : {}),
+                ...(notes ? { needs: [[...notes]] } : {}),
+            };
+        }),
+    };
+}
 
 const ordinal = (n: number) => ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'][n] ?? `${n + 1}th`;
 
@@ -31,9 +56,10 @@ export const catalogue: Catalogue = {
         { id: 'arrowsMax', label: 'Quiver' },
         { id: 'bombs', label: 'Bombs', max: 'bombsMax', icon: 'bombs' },
         { id: 'bombsMax', label: 'Bomb Bag' },
+        { id: 'figurines', label: 'Figurines', max: TWW_FIGURINE_COUNT },
     ],
     /* collect: the sword's power bits the guide reads (guide/conditions.ts); not streamed yet */
-    flagSets: ['triforce', COLLECT_SET, ...TWW_FLAG_SETS],
+    flagSets: ['triforce', COLLECT_SET, ...TWW_FLAG_SETS, FIGURINE_SET],
     /* no counterRow: the Triforce and Pearls grids show the same counts (TWW-23) */
     inventoryLayouts: twwLayouts(TWW_TRACKED),
     missions,
@@ -50,6 +76,7 @@ export const catalogue: Catalogue = {
                 collectedBy: { bit: { set: 'triforce', index: 0, mask: 1 << i } },
             })),
         },
+        figurineChecklist(TWW_VERIFIED_FIGURINES),
     ],
     reference: REFERENCE,
     itemGuide: ITEM_GUIDE,

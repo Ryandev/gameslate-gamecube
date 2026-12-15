@@ -109,3 +109,12 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-32** A creature gets a picture only when every kind the pack names under its label loads
   the same one model and that model is the whole creature; the rest keep the plain marker, so no
   creature shows someone else's picture or part of its own (the lead's brief, 2026-12-15).
+- **TWW-33** The Inventory tab's Nintendo Gallery card opens a checklist of the 134 figurines,
+  each named by its subject and grouped by the gallery hall it stands in, as the game names and
+  places them (the maintainer, 2026-12-15, gameslate-gamecube#2).
+- **TWW-34** A figurine reads made or not made from its own save bit, and the card counts them,
+  only once that bit has been seen set and clear on the gallery's own screen across two saves;
+  until then it reads not tracked, never missing (the maintainer, 2026-12-15).
+- **TWW-35** A figurine whose subject the guides agree on has a short note in our own words: where
+  and when to take its pictograph, and a warning where it can be missed. One the guides disagree
+  on, or don't cover, has no note (the maintainer, 2026-12-15).

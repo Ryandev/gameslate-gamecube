@@ -24,6 +24,11 @@ and texture file names:
 - `plugin/wind-waker/icons.ts`: the icon texture file names in `res/Msg/itemicon.arc`
   (`item_texture_tbl` and `item_resource` in `d_item_data.cpp`; `triTex`, `symTex` and `wepTex`
   in `d_menu_collect.cpp`).
+- `plugin/gamecube/bmg.ts`: the BMG message file layout (`mesg_header`, `mesg_info` and
+  `mesg_data` in `f_op_msg_mng.cpp`; `JMSMesgEntry_c`).
+- `plugin/wind-waker/figurines.ts`: the figurines' event registers, count and halls
+  (`l_figure_comp`, `TOTAL_FIGURE_COUNT` and `isFigureGet` in `d_a_obj_figure.cpp`; `l_CharaData`'s
+  figRoom in `d_snap.cpp`; `l_figure_room_name` in `d_a_npc_mt.cpp`).
 - `plugin/gamecube/rarc.ts`: the RARC archive layout (`JKRArchive.h`: `SArcHeader`,
   `SArcDataInfo`, `SDIDirEntry`, `SDIFileEntry`).
 - `plugin/wind-waker/tools/dzb.ts`: a room's collision (`cBgD_t` in `c_bg_w.h`), the ground test

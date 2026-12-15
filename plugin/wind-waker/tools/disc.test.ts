@@ -9,6 +9,10 @@ import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { TWW_ICON_TEXTURES } from '../icons.js';
 import { ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { tokenSpecs } from './token-models.js';
+import { parseActors } from './actors.js';
+import { readBmg } from '../../gamecube/bmg.js';
+import { readArchive } from '../../gamecube/rarc.js';
+import { TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_GALLERY_HALLS } from '../figurines.js';
 import { SECTOR_SPAN } from './maps.js';
 
 /*
@@ -81,6 +85,45 @@ describe.runIf(discPath)('on the player’s disc image', () => {
 
     it('is the build the pack reads', () => {
         expect(readBuildId(disc())).toBe(TWW_DISC_BUILD);
+    });
+
+    /* The two Darknuts (0x76, 0x77) and the two Wizzrobes (0x7B, 0x7C) carry the same title, so
+     * their order rests on the decomp's snap names (TN_NO_SHIELD, TN_SHIELD), not on this test. */
+    /* d_a_obj_figure.cpp's getMsg: figurine n's message is 0x37DD + n; its first line names it. The
+     * names compared stay in this test's memory: the game's text is never written out. */
+    const FIGURINE_MESSAGE = 0x37dd;
+    /* daObjFigure_c::getPrmFigureNo: the actor's parameter's low byte */
+    const FIGURE_NO_MASK = 0xff;
+
+    it('TWW-33: names each figurine as the game titles it', () => {
+        const gc = openGcDisc(disc());
+        const bmg = readArchive(gc.read('res/Msg/bmgres.arc')).get('zel_00.bmg');
+        if (!bmg) throw new Error('no zel_00.bmg in bmgres.arc');
+        const messages = readBmg(bmg);
+        const titleOf = (no: number): string => {
+            const title = messages.get(FIGURINE_MESSAGE + no)?.[0];
+            if (title === undefined) throw new Error(`no message for figurine ${no}`);
+            return title;
+        };
+        const misnamed = TWW_FIGURINES.filter(f => !titleOf(f.no).includes(f.gameName ?? f.name));
+        expect(misnamed.map(f => f.no)).toEqual([]);
+    });
+
+    it("TWW-33: puts each figurine in the hall whose stands hold it, every figurine on one stand", () => {
+        const gc = openGcDisc(disc());
+        const standing = new Map<number, string>();
+        for (const { stage } of TWW_GALLERY_HALLS) {
+            const room = readArchive(gc.read(`res/Stage/${stage}/Room0.arc`)).get('dzr/room.dzr');
+            if (!room) throw new Error(`no room.dzr in ${stage}`);
+            /* a stand may sit in several of the room's layers: count each figurine once a hall */
+            const here = new Set(parseActors(room).filter(e => e.name === 'Figure').map(a => a.params & FIGURE_NO_MASK));
+            for (const no of here) {
+                expect(standing.get(no), `figurine ${no} in two halls`).toBeUndefined();
+                standing.set(no, stage);
+            }
+        }
+        expect(standing.size).toBe(TWW_FIGURINE_COUNT);
+        for (const f of TWW_FIGURINES) expect(standing.get(f.no), `figurine ${f.no}`).toBe(f.hall);
     });
 
     it("draws Outset's and Windfall's islands, each well inside its sector, with their exits named", () => {

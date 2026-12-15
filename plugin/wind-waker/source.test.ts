@@ -6,6 +6,7 @@ import { FAKE_ACTORS_AT, fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixt
 import { MEM1_START, TWW_SYMBOLS } from './addresses.js';
 import { readTwwRaw, twwPhase, twwSource, twwState } from './source.js';
 import { SAVE_BITS_AT } from './save-flags.js';
+import { TWW_FIGURINE_COUNT } from './figurines.js';
 import { TWW_INVENTORY_READ_FLAG, TWW_UNSEEN_READ_FLAG, TWW_PEARLS, TWW_SHARD_ITEMS, TWW_SONGS } from './items.js';
 
 function decode(f: FakeTww = {}, tracked: ReadonlySet<TwwEvidenceGroup> = TWW_ALL_GROUPS) {
@@ -133,7 +134,7 @@ describe('counters', () => {
         });
         expect(state.flagSets?.['triforce']).toEqual([0xff]);
         expect(state.flagSets?.['collect']).toEqual([0]);
-        expect(Object.keys(state.flagSets ?? {}).sort()).toEqual(['collect', 'fieldItems', 'salvage', 'tbox', 'triforce']);
+        expect(Object.keys(state.flagSets ?? {}).sort()).toEqual(['collect', 'fieldItems', 'figurines', 'salvage', 'tbox', 'triforce']);
     });
 
     it.each([
@@ -539,6 +540,46 @@ describe('collectibles and creatures', () => {
         const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1({ stayNo: 3 })), actorsOff);
         if (!raw) throw new Error('no read');
         expect(() => twwState(raw, 1, TWW_ALL_GROUPS)).toThrow(/actors are tracked but the queue was not read/);
+    });
+});
+
+describe('the Nintendo Gallery', () => {
+    /* each figurine register its own value, so the set's order shows: figurines 0-7 in mFlags[0x95],
+     * 80-87 in mFlags[0xB1], 128-133 in mFlags[0x80] (l_figure_comp); 0x96 and 0x7F, beside them, full */
+    const event = {
+        0x95: 0x01, 0x94: 0x02, 0x93: 0x03, 0x92: 0x04, 0x91: 0x05, 0x90: 0x06, 0x8f: 0x07, 0x8e: 0x08,
+        0x8d: 0x09, 0x8c: 0x0a, 0xb1: 0x0b, 0x9c: 0x0c, 0x84: 0x0d, 0x83: 0x0e, 0x82: 0x0f, 0x81: 0x10,
+        0x80: 0xff, 0x96: 0xff, 0x7f: 0xff,
+    };
+    const all = new Set(Array.from({ length: TWW_FIGURINE_COUNT }, (_, i) => i));
+
+    it('TWW-34: streams the figurine registers in l_figure_comp\'s order, and nothing beside them', () => {
+        const set = decode({ stayNo: 3, event }).flagSets?.['figurines'];
+        expect(set).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 0xff]);
+    });
+
+    it('TWW-34: counts the figurines made only once every one is verified, and not the bits past the last', () => {
+        const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1({ stayNo: 3, event })), TWW_ALL_GROUPS);
+        if (!raw) throw new Error('no read');
+        /* the bits set in 1 to 16 (33), and 6 of mFlags[0x80]'s 8 bits */
+        expect(twwState(raw, 1, TWW_ALL_GROUPS, all).counters?.['figurines']).toBe(39);
+        const short = new Set(all);
+        short.delete(0x85);
+        expect(twwState(raw, 1, TWW_ALL_GROUPS, short).counters).not.toBeUndefined();
+        expect(twwState(raw, 1, TWW_ALL_GROUPS, short).counters).not.toHaveProperty('figurines');
+        /* as many numbers as figurines, one of them no figurine: still one unverified */
+        short.add(TWW_FIGURINE_COUNT);
+        expect(twwState(raw, 1, TWW_ALL_GROUPS, short).counters).not.toHaveProperty('figurines');
+    });
+
+    it('TWW-34: streams neither the set nor the count with figurines off', () => {
+        const off = new Set([...TWW_ALL_GROUPS].filter(g => g !== 'figurines'));
+        const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1({ stayNo: 3, event })), off);
+        if (!raw) throw new Error('no read');
+        const state = twwState(raw, 1, off, all);
+        expect(state.flagSets).not.toBeUndefined();
+        expect(state.flagSets).not.toHaveProperty('figurines');
+        expect(state.counters).not.toHaveProperty('figurines');
     });
 });
 

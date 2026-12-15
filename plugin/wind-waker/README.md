@@ -192,6 +192,13 @@ The AI is told the place, the hearts, the rupees and the arrows.
   Island takes it.
 - **Secrets** (Ref): the Great Fairies, the Fairy Queen, the eight Triforce Charts, the Savage
   Labyrinth, Joy Pendants and the Nintendo Gallery.
+- **Nintendo Gallery** (the Inventory tab's Nintendo Gallery card, `figurines.ts`,
+  `guide/figurines.ts`): a tap opens the checklist of the 134 figurines, each named for its
+  subject and grouped by the gallery hall it stands in (TWW-33). A figurine reads made or not
+  made from its save bit once a run has seen that bit set and clear on the gallery's own stands;
+  until then it reads not tracked (TWW-34), and the card counts the made only once every bit is
+  verified. A figurine whose pictograph the guides agree on carries a short note: where and when
+  to take it, and a warning where it can be missed (TWW-35).
 - **AI**: chips for where next, a nudge in a dungeon, the island passed at sea, low hearts, no
   magic, the next pearl, raising the tower and the next shard (`guide/chips.ts`); a chip whose
   state isn't tracked stays hidden. Curated three-tier hints for the main quest's places
@@ -218,6 +225,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Item guide | tap a slot in the Inventory tab's Items or Equipment grid | written |
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |
+| Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, with notes | listed and written; made or not is not tracked yet |
 | AI chips | the Chat tab: in a dungeon, at sea, with low hearts or no magic | read live |
 
 ## Limitations
@@ -229,6 +237,9 @@ The AI is told the place, the hearts, the rupees and the arrows.
   the arrows' upgrade), and so is a bottle holding one of those contents. The AI, though, isn't told an item is not
   tracked: an `unseen` item is left off the inventory, which the prompt reads as not held (the sdk
   has no unknown for one item of an inventory, reported to the core).
+- **Not tracked:** the Nintendo Gallery's figurines. The checklist lists all 134 by hall, with
+  notes, but every row reads not tracked and the card has no count until a run ties each
+  figurine's stand to its bit (Untracked below).
 - **Not tracked:** the tower's rise from the sea is never ticked (the save keeps the pearls once
   they're set), and no step marks a boss (the save keeps none). The Earth and Wind Temples'
   mission and the walkthrough's sword step read the Master Sword's power from the `collect` flag
@@ -596,6 +607,24 @@ The AI is told the place, the hearts, the rupees and the arrows.
   and lit as in the game, in their rest pose; those that didn't read (Limitations) were left
   out. No number traced from the disc is in the tests.
 
+- **The Nintendo Gallery's figurines on the gaming PC (2026-12-15, `GZLE01.00`, TWW-34): not
+  verified yet.** Edited copies of `gcsaves-usa.gci` (above), made by a scratch save editor that
+  checks the original's checksums, rewrites both card copies and fixes each Quest Log's two sums,
+  moved each Quest Log's return place into one of the seven halls and set Quest Log 3's figurine
+  registers to every even figurine (`hallA` to `hallG`) or every odd one (`hallA-odd`, `hallF-odd`,
+  `hallG-odd`); each file's sha1 before (`d46efe2e…`) and after, and the 62 to 66 bytes changed
+  (the return place and the registers, in both copies, and the sums), are in the scratchpad's edit
+  log, never committed. Runs fig-1 to fig-3 and fig-A-1 to fig-A-odd
+  (`~/.local/share/gameslate-dev/runs/headless/20261215-12*-3629939604`,
+  `verify/wind-waker-gallery-{1,2,3}.steps`, an evidence build with `figurines` on) loaded each in
+  its hall: the state's `figurines` set read exactly the bits each Quest Log holds (all 134; the
+  six of Quest Log 2; the even or the odd ones), and the halls agreed in sum (Quest Log 2 showed
+  the King of Hyrule, Zelda and Salvatore in the Great Sea hall and an empty Windfall hall; the
+  even and odd saves filled different stands). No figurine was named to its stand on both a set
+  and a clear screen: each Quest Log, and each edit, left Link facing another way, so the same
+  recipe's frames don't line up across saves. What would lift it: a recipe that stops Link at
+  each stand (its plaque, or a camera fixed on one row), run on the even and the odd save.
+
 ### Untracked
 
 `plugin/wind-waker/evidence.ts` lists these groups; `TWW_TRACKED` turns one on once its evidence
@@ -609,4 +638,5 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 | `chests` | the `tbox` flag set (each save table's chests opened) | No run opened a chest | A run that opens a chest and sees its bit change, beside a save showing others open |
 | `fieldItems` | the `fieldItems` flag set (Pieces of Heart taken from the ground) | No run took one | A run that picks one up |
 | `salvage` | the `salvage` flag set (each sea sector's treasure salvaged) | No run salvaged one | A run that salvages one |
+| `figurines` | the `figurines` flag set and the `figurines` count (the Nintendo Gallery's figurines made); the checklist's rows read not tracked | The runs read every bit as the saves hold it, but no screen tied a figurine to its stand both made and not (Verification) | Each figurine's stand seen filled in one save and empty in another, named from the hall's plan |
 | `capacities` | `arrowsMax`, `bombsMax`, `walletCapacity` | No screen in the runs shows a quiver's or bag's size; the HUD's rupee counter has three digits in the smallest wallet and four in both others, and no run changed a wallet | A screen that shows them, across saves, and a run that changes one |

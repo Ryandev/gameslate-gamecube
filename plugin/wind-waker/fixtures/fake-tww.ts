@@ -43,6 +43,8 @@ export interface FakeTww {
     danStageNo?: number;
     /** a sea sector's salvage word, by sector */
     ocean?: Readonly<Record<number, number>>;
+    /** the save's event bytes (dSv_event_c mFlags), by index */
+    event?: Readonly<Record<number, number>>;
     /** the actor queue, in order (none: an empty queue) */
     actors?: readonly FakeActor[];
     /** the queue's own count, when a test wants it to disagree with the list */
@@ -130,6 +132,7 @@ function writeSaveBits(v: DataView, at: (addr: number) => number, f: FakeTww): v
     if (f.currentTable) writeMemBit(v, at(info + O.memory), f.currentTable);
     v.setInt8(at(info + O.danStageNo), f.danStageNo ?? -1);
     for (const [sector, word] of Object.entries(f.ocean ?? {})) v.setUint16(at(info + O.ocean + Number(sector) * 2), word);
+    for (const [i, byte] of Object.entries(f.event ?? {})) v.setUint8(at(info + O.event + Number(i)), byte);
 }
 
 function writeActorQueue(v: DataView, at: (addr: number) => number, f: FakeTww): void {

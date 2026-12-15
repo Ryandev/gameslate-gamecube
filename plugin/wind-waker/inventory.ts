@@ -149,5 +149,7 @@ export function twwLayouts(tracked: ReadonlySet<TwwEvidenceGroup>): CatalogueLay
         { kind: 'slotGrid', id: 'pearls', title: 'Pearls', columns: 3, slots: TWW_PEARLS.map(p => p.id) },
         { kind: 'slotGrid', id: 'triforce', title: 'Triforce', columns: 4, slots: TWW_SHARD_ITEMS.map(s => s.id) },
         { kind: 'slotGrid', id: 'upgrades', title: 'Upgrades', columns: 3, slots: upgrades },
+        /* its card opens the figurines' checklist, counted or not */
+        { kind: 'counters', id: 'gallery', title: 'Nintendo Gallery', counters: ['figurines'] },
     ];
 }
