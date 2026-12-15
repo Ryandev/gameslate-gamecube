@@ -337,6 +337,7 @@ describe('evidence groups', () => {
             'actors',
             'arrows',
             'bombs',
+            'chests',
             'equipment',
             'hearts',
             'items',
@@ -377,7 +378,11 @@ describe('evidence groups', () => {
             bombs: 28,
         });
         expect(state.inventory).toEqual(['telescope', 'bow', 'bombs', 'triforce-shard-1']);
-        expect(state.flagSets).toEqual({ triforce: [1], collect: [0] });
+        expect(state.flagSets).toEqual({
+            triforce: [1],
+            collect: [0],
+            tbox: Array(16 * 4).fill(0),
+        });
         expect(state.enemies).toEqual([]);
         expect(state.npcs).toEqual([]);
     });
@@ -546,12 +551,6 @@ describe('collectibles and creatures', () => {
         expect(state.flagSets?.['tbox']?.slice(8, 12)).toEqual([1, 0, 0, 0]);
         expect(state.flagSets?.['fieldItems']).toHaveLength(128);
         expect(state.flagSets?.['salvage']?.slice(2, 4)).toEqual([2, 0]);
-    });
-
-    it('TWW-26: streams none of them while their groups are off: a pin reads not tracked, never unopened', () => {
-        const state = decode({ stayNo: 3, savedTables: { 2: { tbox: 1 } } }, TWW_TRACKED);
-        expect(state.flagSets).not.toBeUndefined();
-        for (const set of ['tbox', 'fieldItems', 'salvage']) expect(state.flagSets).not.toHaveProperty(set);
     });
 
     it.each([

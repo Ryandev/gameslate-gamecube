@@ -68,6 +68,10 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     /* runs pins-6 and pins-7 (README, Verification): Tetra beside Link and following him, the
      * Helmaroc King's head lunging at him in the water, each where the queue had them */
     'actors',
+    /* runs col-chest2A, col-chest2B and col-open1 (README, Verification): a chest open with its
+     * bit set and shut with it clear in one save edited two ways, then opened by Link, its bit
+     * going 0 to 1 */
+    'chests',
 ]);
 
 /**

@@ -75,11 +75,22 @@ describe('the save bits as flag sets', () => {
         expect(evaluate(salvageCollectedBy(22, 9), state)).toBe('unmet');
     });
 
-    it('TWW-26: is unknown, not unopened, when the set is not streamed, and unopened when it is', () => {
-        const shipped = twwState(readOrThrow({ stayNo: 3 }, TWW_TRACKED), 1, TWW_TRACKED);
-        expect(shipped.flagSets).toBeDefined();
-        expect(evaluate(chestCollectedBy(3, 10), shipped)).toBe('unknown');
-        const streamed = twwState(readOrThrow({ stayNo: 3 }, TWW_ALL_GROUPS), 1, TWW_ALL_GROUPS);
-        expect(evaluate(chestCollectedBy(3, 10), streamed)).toBe('unmet');
+    it('TWW-26: ships the chests, verified on screen, the stage Link is in read from its own copy; field items and salvage stay unknown', () => {
+        const f: FakeTww = {
+            savedTables: { 3: { tbox: 1 << 9 } },
+            currentTable: { tbox: 1 << 10, item: [1 << 5, 0] },
+            danStageNo: 3,
+            ocean: { 23: 1 << 9 },
+        };
+        const shipped = twwState(readOrThrow(f, TWW_TRACKED), 1, TWW_TRACKED);
+        expect(evaluate(chestCollectedBy(3, 10), shipped)).toBe('met');
+        expect(evaluate(chestCollectedBy(3, 9), shipped)).toBe('unmet');
+        expect(shipped.flagSets).not.toHaveProperty('fieldItems');
+        expect(evaluate(fieldItemCollectedBy(3, 5), shipped)).toBe('unknown');
+        expect(shipped.flagSets).not.toHaveProperty('salvage');
+        expect(evaluate(salvageCollectedBy(23, 9), shipped)).toBe('unknown');
+        const streamed = twwState(readOrThrow(f, TWW_ALL_GROUPS), 1, TWW_ALL_GROUPS);
+        expect(evaluate(fieldItemCollectedBy(3, 5), streamed)).toBe('met');
+        expect(evaluate(salvageCollectedBy(23, 9), streamed)).toBe('met');
     });
 });

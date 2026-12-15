@@ -1,0 +1,46 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 1 of a save edited to start at one spawn
+# point and to hold a save bit set in one copy and clear in the other (chests, field items, salvage),
+# then look ahead, round in eight steps, and ahead again a step on: whether the chest is open, the
+# item lies there, the salvage light shows. Written before run col-chestA (2026-12-15), followed blind;
+# screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+A               # Quest Log 1 (the cursor starts on it)
+wait 3s
+shot quest-log
+A               # its first choice: start the game
+wait 25s
+shot loaded
+L               # the camera behind Link, looking the way he spawned facing
+wait 2s
+shot ahead
+Right Stick Left 0.25s # the camera round, a sixth or so
+wait 2s
+shot turn-1
+Right Stick Left 0.25s
+wait 2s
+shot turn-2
+Right Stick Left 0.25s
+wait 2s
+shot turn-3
+Right Stick Left 0.25s
+wait 2s
+shot turn-4
+Right Stick Left 0.25s
+wait 2s
+shot turn-5
+Right Stick Left 0.25s
+wait 2s
+shot turn-6
+Right Stick Left 0.25s
+wait 2s
+shot turn-7
+L               # the camera behind him again
+wait 2s
+Stick Up 0.6s   # a few steps the way he faces
+wait 2s
+L
+wait 2s
+shot closer

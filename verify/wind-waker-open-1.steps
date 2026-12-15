@@ -1,0 +1,29 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 1 of a save edited to start facing a
+# shut chest (Dragon Roost Island Secret Cave, room 6, spawn 6: the chest straight ahead), run into
+# it and open it, so the game sets the chest's bit itself. Written before run col-open1 (2026-12-15),
+# followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+A               # Quest Log 1 (the cursor starts on it)
+wait 3s
+shot quest-log
+A               # its first choice: start the game
+wait 25s
+shot loaded
+L               # the camera behind Link, looking the way he spawned facing
+wait 2s
+shot ahead
+Stick Up 3s     # straight on until the chest stops him, facing it
+wait 1s
+shot at-chest
+A               # open it
+wait 6s
+shot opening
+A               # the item's text
+wait 3s
+shot text
+A
+wait 3s
+shot after

@@ -27,7 +27,7 @@ map:
     collectiblesOrItems: true
     objectives: false
     pointsOfInterest: true
-    autoHideCollected: false
+    autoHideCollected: true
     customNotes: false
     wayfinding: false
 panels:
@@ -227,6 +227,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |
 | Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, with notes | listed and written; made or not is not tracked yet |
+| Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |
 | AI chips | the Chat tab: in a dungeon, at sea, with low hearts or no magic | read live |
 
 ## Limitations
@@ -246,11 +247,11 @@ The AI is told the place, the hearts, the rupees and the arrows.
   they're set), and no step marks a boss (the save keeps none). The Earth and Wind Temples'
   mission and the walkthrough's sword step read the Master Sword's power from the `collect` flag
   set (byte 0 of the collect bytes, bits 2 and 3), streamed with the `equipment` group.
-- **Not tracked:** whether a chest is opened, a Piece of Heart on the ground taken or a sunken
-  treasure salvaged (the Untracked table's `chests`, `fieldItems`, `salvage`): the pins show, but
-  read not tracked, never unopened, until a run opens one. A Treasure Chart's spots never tick:
-  the game keeps them on the chart, not the sea. A Heart Container on the ground in a boss's room
-  has no bit that outlasts the room.
+- **Not tracked:** whether a Piece of Heart on the ground is taken or a sunken treasure salvaged
+  (the Untracked table's `fieldItems` and `salvage`): their pins read not tracked, never untaken.
+  A Treasure Chart's spots never tick (the game keeps them on the chart, not the sea); a Heart
+  Container on the ground in a boss's room and a field item with no bit or one in a room's zone
+  have no bit that outlasts the room, so their pins carry no opened state.
 - **Not shown:** a picture for most creatures (TWW-32): one whose code the decomp hasn't matched (every
   Korok, most of Windfall's people, Komali, the Great Fairy, Ganondorf, Zelda, the Wizzrobe,
   Peahat, Poe, Boko Baba, Octorok, Miniblin and more: their model can't be read off their code);
@@ -302,6 +303,10 @@ The AI is told the place, the hearts, the rupees and the arrows.
   and the vector map stays. The gated disc test holds that it's the only such place, so a wrong
   read of the light chunks can't drop others quietly. A sector whose island an actor draws, with no model in its room (the Tower of the Gods'),
   lists no textured map and keeps its vector map.
+- **Can be wrong:** a chest ticks from its save bit (Verification, 2026-12-15), seen on the
+  game's own screen through one chest, not every pin. A chest kept in the sea's second table
+  (function types 7 and 8, the decomp's `checkOpen`) was never seen, so such a pin may read
+  unopened when it's open.
 - **Not supported:** Dolphin's compressed disc images (RVZ, GCZ, WIA) for the maps; the Japanese and European discs, the Korean revision, the HD remake.
 
 ## Verification
@@ -571,12 +576,54 @@ The AI is told the place, the hearts, the rupees and the arrows.
     rain), pins-5 (`01-…` QL1, Outset) and pins-8 (`01-…` QL3, Windfall by day), each list moving
     as the creatures walk. pins-2 and pins-4 (`02-…` QL3, Windfall at night) read no characters,
     then townsfolk once the table named their process (the pins-4 dump showed it missing).
-- **Chests, field items and sunken treasure** (`TWW-26`): not tracked. The bits are read (the
-  save's stage memories at `g_dComIfG_gameInfo + 0x380`, each `dSv_memBit_c` `0x24` long; the
-  sea's at `+0x5C0`; the stage Link is in kept apart at `+0x778`, its table at `+0x79C`), but no
-  shared save loads by an unopened chest a blind recipe can reach (the nearest, the Forbidden
-  Woods' map chest, is in CryZe's casual and 100% saves, all of them `GZLJ`, the Japanese disc's),
-  so no run has opened one.
+- **Chests, field items and sunken treasure on the gaming PC (2026-12-15, `GZLE01.00`, disc
+  sha1 `baef7b91023a42336cb1e16677a205986fe54e34`, `TWW-26`; `chests` shipped, `fieldItems` and
+  `salvage` not).** The bits: each save table's `dSv_memBit_c` (`0x24` long) at
+  `g_dComIfG_gameInfo + 0x380`, the sea's salvage words at `+0x5C0`, the stage Link is in kept
+  apart at `+0x778`, its table at `+0x79C` (the probe passed with `TWW_DECOMP` and `TWW_CLANG`
+  set, 2026-12-15). No shared save loads beside a chest a blind recipe can reach, so the shared
+  save `gcsaves-usa.gci` (above, sha1 `d46efe2e519c4f10cd0085615b1b46a0b31f9b07`) was edited
+  two ways, as the figurines' was (the lead's brief, 2026-12-15). The tool is a scratch script
+  (`edit-bits.mjs`, kept in the scratchpad, never committed): it checks the original's checksums,
+  then in both card copies rewrites Quest Log 1's return place (its packed bytes at `+0x30`, file
+  bytes `0x2078`-`0x2081`), the bits named (stage tables at `+0x374`, the sea's at `+0x5B4`:
+  `dSv_info_c::memory_to_card` packs them `0xC` before RAM's) and every sum it covers (file
+  bytes `0x27B2`-`0x27B7` and `0x403C`-`0x403F`, and the same in the second copy). The spawn
+  points and the things in view were found from the player's own disc (the room's actor lists),
+  on the PC. An evidence build with every group on logged the state from a scratch daemon's
+  WebSocket; recipes `verify/wind-waker-look-1.steps` (load, look ahead, turn the camera round, a
+  step on) and `verify/wind-waker-open-1.steps`, written before the runs, followed blind; screens
+  in `~/.local/share/gameslate-dev/runs/headless/20261215-14*-3629939604`, state logs in
+  `~/.cache/gameslate-dev/ww-col/` on the PC:
+  - **Chests: col-chest2A, col-chest2B, col-open1** (`20261215-142311`, `…-142511`,
+    `…-142730`), the Dragon Roost Island Secret Cave's chest straight ahead of spawn point 6
+    (save table 13, chest 0, the pin `chest_13_0`). chest2A (sha1 after
+    `2cbb07c695f6ad539a44de2ea822b9921bc40bcd`) moved only the return
+    place: the bit is the player's own, set in play, and the chest stood open, lid up, the
+    state's `tbox` bit 1. chest2B (`d47802d642fd65db7b365f424c9db0ae8374421c`) cleared it too
+    (file bytes `0x2593` and `0x4593`): the chest stood shut, the bit 0. col-open1 loaded
+    chest2B: Link ran to the chest and opened it, a Purple Rupee came out (the pin's name), the
+    rupees went 820 to 870, and the bit went 0 to 1 as he opened it, a change the game made.
+    (col-chestA and col-chestB, Tower of the Gods' room 1, showed no chest clearly: a Red Bubble
+    burned over the dais; they count for nothing.)
+  - **Field items, seen but not shipped: col-itemA, col-itemB** (`…-142920`, `…-143120`; sha1s
+    after `a602c3d0f342fd6f2920ff7c7485c0f44842f3fc`, `b1b7c6c34bd6c6d982bf47d3555d66088ce4bace`),
+    the Forsaken Fortress's courtyard from spawn point 15: two red rupees saved under save table
+    2's bits 0 and 1, each lying there with its bit clear and gone with it set, the state's
+    `fieldItems` bits matching. Both values were written by the edit, so nothing yet shows the
+    bits follow play: col-playA and col-playB (`…-144339`, `…-144539`), the Chu Jelly Juice
+    Shop with a rupee the player had taken (table 11, bit 27, set in their save), read the bit 1
+    then 0 but the camera, close behind Link, never showed the rupee's spot.
+  - **Sunken treasure, seen but not shipped: col-salvA, col-salvB** (`…-143359`, `…-143600`;
+    `69d2e5893dfbf45ea29ecdb180c562c4ab910ee7`, `b2bda3f4aadf1c5ffa06d990c2153c9e8f3d7f7a`),
+    Two-Eye Reef from spawn point 0 at midnight (the night lights show only then): with sector
+    46's bit 7 clear a salvage light shone a third of the way right of ahead, where the disc
+    places that spot; with it set, none. Again both values came from the edit, and no run
+    salvaged a spot.
+  - The GameCube row asks for presses only to load a save; col-open1 also walked Link three
+    seconds and pressed A to open the chest, because the open chest is the change the game makes.
+    It is noted here for the maintainer to rule on.
+
 - **The pins on the player's disc** (`TWW-25`): `tools/disc.test.ts` passed on the PC with
   `TWW_DISC` set (2026-12-15): every listed map built with its pins one per id on each layer,
   each under a toggle the pack declares, and every toggle with pins somewhere on the disc.
@@ -637,8 +684,7 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 | Group | Fields left out | Why | What would lift it |
 |---|---|---|---|
 | `unseen` | the Wind Waker, the Fire and Ice and Light Arrows, the Hero's Shield, and red and green potions, soups, water, fireflies and forest water in a bottle (`TWW_UNSEEN_ITEMS`) | No two saves' menus showed each held in one and not in the other | A save whose menu shows each one held, beside one that hasn't it (the Wind Waker: a save from before Link is given it) |
-| `chests` | the `tbox` flag set (each save table's chests opened) | No run opened a chest | A run that opens a chest and sees its bit change, beside a save showing others open |
-| `fieldItems` | the `fieldItems` flag set (Pieces of Heart taken from the ground) | No run took one | A run that picks one up |
-| `salvage` | the `salvage` flag set (each sea sector's treasure salvaged) | No run salvaged one | A run that salvages one |
+| `fieldItems` | the `fieldItems` flag set (Pieces of Heart taken from the ground) | The runs saw two rupees there and gone with their bits, but both values came from an edited save; no run showed a bit the game set (Verification) | A run that picks one up and sees its bit change, or the player's own taken item's spot on screen |
+| `salvage` | the `salvage` flag set (each sea sector's treasure salvaged) | One night light seen there and gone with its bit, both values from an edited save; no run salvaged one | A run that salvages one, or a salvaged spot of the player's own seen dark |
 | `figurines` | the `figurines` flag set and the `figurines` count (the Nintendo Gallery's figurines made); the checklist's rows read not tracked | The runs read every bit as the saves hold it, but no screen tied a figurine to its stand both made and not (Verification) | Each figurine's stand seen filled in one save and empty in another, named from the hall's plan |
 | `capacities` | `arrowsMax`, `bombsMax`, `walletCapacity` | No screen in the runs shows a quiver's or bag's size; the HUD's rupee counter has three digits in the smallest wallet and four in both others, and no run changed a wallet | A screen that shows them, across saves, and a run that changes one |

@@ -50,13 +50,24 @@ describe('field items', () => {
         ]);
     });
 
+    it('gives the last bit the save keeps (63) its bit, and the first zone bit (64) none', () => {
+        const [last, zone] = actorPins([entry('item', (63 << 8) | 0x07), entry('item', (64 << 8) | 0x07)], ctx);
+        expect(last?.collectedBy).toEqual({ bit: { set: 'fieldItems', index: 3 * 8 + 7, mask: 0x80 } });
+        expect(zone).not.toHaveProperty('collectedBy');
+    });
+
+    it('reads the bit as the game does, from the low 7 bits of its byte', () => {
+        const [pin] = actorPins([entry('item', (0x85 << 8) | 0x07)], ctx);
+        expect(pin?.collectedBy).toEqual({ bit: { set: 'fieldItems', index: 3 * 8 + 0, mask: 1 << 5 } });
+    });
+
     it("pins a zone's Heart Container with no save bit: the game forgets the zone", () => {
         const [pin] = actorPins([entry('itemFLY', (0x45 << 8) | 0x08)], ctx);
         expect(pin).toMatchObject({ id: 'item_5_69', label: 'Heart Container' });
         expect(pin).not.toHaveProperty('collectedBy');
     });
 
-    it("gives an item saved under no bit (isItem's -1 and 127) an id of its spot, and no save bit: two in a room stay two", () => {
+    it("gives an item saved under no bit (0xFF and 127) an id of its spot, and no save bit: two in a room stay two", () => {
         const pins = actorPins([entry('item', (0xff << 8) | 0x07), entry('item', (0x7f << 8) | 0x07, 0, [300, 0, 300])], ctx);
         expect(pins.map(p => [p.id, 'collectedBy' in p])).toEqual([
             ['item_5_100_-200', false],
@@ -117,6 +128,12 @@ describe('sunken treasure', () => {
 
     it("pins a spot holding an item the table lacks as sunken treasure, never a guess", () =>
         expect(actorPins([salvage(3, 1, 0, 0x99)], ctx).map(p => p.label)).toEqual(['Sunken treasure']));
+
+    it("gives the sector word's last bit (15) its bit, and save number 16 none", () => {
+        const [last, past] = actorPins([salvage(3, 15, 0, 0x07), salvage(3, 16, 0, 0x07, 1)], { saveTable: 0, room: 23 });
+        expect(last?.collectedBy).toEqual({ bit: { set: 'salvage', index: 23 * 2 + 1, mask: 0x80 } });
+        expect(past).not.toHaveProperty('collectedBy');
+    });
 
     it('pins a spot saved past the sector word (save number 16 to 30) without a bit', () =>
         expect(actorPins([salvage(3, 20, 0, 0x07)], ctx)[0]).not.toHaveProperty('collectedBy'));

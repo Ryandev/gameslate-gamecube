@@ -19,8 +19,9 @@ const ITEM_NONE = 0xff;
 /* a field item's bit at or past this one is the room's zone, which the game forgets on leaving */
 const MEMORY_ITEM_BITS = 0x40;
 const ZONE_ITEM_BITS = 0x10;
-const ITEM_NO_BIT = 0xff;
-const ITEM_NO_BIT_ALT = 0x7f;
+/* daItem_c masks the bit byte to 7 bits (d_a_item.cpp's mItemBitNo &= 0x7F), so 0xFF arrives as 0x7F */
+const ITEM_BIT_MASK = 0x7f;
+const ITEM_NO_BIT = 0x7f;
 /* daSalvage_prm's fields and kinds (dSalvage_control_c::entry) */
 const SALVAGE_KIND_CHART = 0;
 const SALVAGE_SAVED_KINDS: ReadonlySet<number> = new Set([2, 3, 4]);
@@ -64,10 +65,10 @@ function chestPin(a: ActorEntry, ctx: PinContext): MapLandmark {
 function fieldItemPin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
     const itemNo = a.params & 0xff;
     if (!isHeart(itemNo)) return undefined;
-    const bit = (a.params >> 8) & 0xff;
+    const bit = (a.params >> 8) & ITEM_BIT_MASK;
     const common: Pick<MapLandmark, 'label' | 'world' | 'kind' | 'category'> = { label: getTreasureName(itemNo), world: worldOf(a), kind: 'poi', category: 'heart-pieces' };
-    /* no bit (dSv_info_c::isItem's -1 and 127): the item comes back each visit */
-    if (bit === ITEM_NO_BIT || bit === ITEM_NO_BIT_ALT)
+    /* no bit (127): the item comes back each visit */
+    if (bit === ITEM_NO_BIT)
         return { id: `item_${ctx.room}_${Math.round(a.x)}_${Math.round(a.z)}`, ...common };
     if (bit >= MEMORY_ITEM_BITS + ZONE_ITEM_BITS)
         throw new Error(`wind-waker: a ${common.label} in room ${ctx.room} is saved under bit ${bit}, which the game has none of`);
