@@ -142,7 +142,7 @@ export function twwLayouts(tracked: ReadonlySet<TwwEvidenceGroup>): CatalogueLay
     ];
     const upgrades = Object.values(TWW_UPGRADES).flatMap(u => (tracked.has('capacities') ? chain(u.ids) : unreadChain(u.ids)));
     return [
-        { kind: 'counters', id: 'link', title: 'Link', counters: ['hearts', 'rupees', 'magic', 'arrows', 'bombs'] },
+        { kind: 'counters', id: 'link', title: 'Link', counters: ['hearts', 'heartPieces', 'rupees', 'magic', 'arrows', 'bombs'] },
         { kind: 'slotGrid', id: 'items', title: 'Items', columns: 6, slots: items },
         { kind: 'slotGrid', id: 'equipment', title: 'Equipment', columns: 5, slots: equipment },
         { kind: 'slotGrid', id: 'songs', title: 'Songs', columns: 6, slots: TWW_SONGS.map(s => s.id) },

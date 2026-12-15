@@ -73,8 +73,9 @@ describe('counters', () => {
             .counters;
         expect(c).toMatchObject({
             hearts: 8.75,
-            /* 9 containers and 2 pieces: the HUD draws 9 */
+            /* 9 containers and 2 pieces: the HUD draws 9, Quest Status the 2 pieces */
             heartsMax: 9,
+            heartPieces: 2,
             rupees: 820,
             walletCapacity: 1000,
             magic: 17,
@@ -319,6 +320,7 @@ describe('evidence groups', () => {
         expect(state.counters).toEqual({
             hearts: 2.75,
             heartsMax: 3,
+            heartPieces: 0,
             rupees: 32,
             magic: 8,
             magicMax: 16,

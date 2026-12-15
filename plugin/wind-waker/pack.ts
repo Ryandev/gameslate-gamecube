@@ -19,6 +19,7 @@ export const catalogue: Catalogue = {
     counters: [
         { id: 'hearts', label: 'Hearts', role: 'health', max: 'heartsMax', icon: 'heart-container' },
         { id: 'heartsMax', label: 'Heart Containers', icon: 'heart-container' },
+        { id: 'heartPieces', label: 'Pieces of Heart', max: 4, icon: 'heart-container' },
         { id: 'rupees', label: 'Rupees', max: 'walletCapacity' },
         { id: 'walletCapacity', label: 'Wallet' },
         { id: 'magic', label: 'Magic', role: 'magic', max: 'magicMax' },

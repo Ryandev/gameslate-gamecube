@@ -129,7 +129,13 @@ describe('TWW-24: the pictures the menus draw', () => {
         expect(new Set(items.filter(i => i.category === 'song').map(i => i.icon))).toEqual(new Set(['wind-waker']));
         expect(items.find(i => i.id === 'bottle-3-fairy')?.icon).toBe('fairy');
         const counters = Object.fromEntries(twwPack.catalogue.counters.filter(c => c.icon).map(c => [c.id, c.icon]));
-        expect(counters).toEqual({ hearts: 'heart-container', heartsMax: 'heart-container', arrows: 'bow', bombs: 'bombs' });
+        expect(counters).toEqual({
+            hearts: 'heart-container',
+            heartsMax: 'heart-container',
+            heartPieces: 'heart-container',
+            arrows: 'bow',
+            bombs: 'bombs',
+        });
         for (const icon of Object.values(counters)) expect(TWW_ICON_TEXTURES).toHaveProperty(String(icon));
     });
 });

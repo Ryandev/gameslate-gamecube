@@ -31,7 +31,7 @@ map:
     customNotes: false
     wayfinding: false
 panels:
-  vitals: [hearts, heartsMax, rupees, walletCapacity, magic, magicMax, arrows, arrowsMax, bombs, bombsMax, triforceShards, pearls, songs]
+  vitals: [hearts, heartsMax, heartPieces, rupees, walletCapacity, magic, magicMax, arrows, arrowsMax, bombs, bombsMax, triforceShards, pearls, songs]
   inventory:
     items: partial
     equipment: true
@@ -251,7 +251,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
   (arms out), not a stance, and take no colour animation.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
   a sea sector's own floors (only the Forsaken Fortress's sector has any); what's in the
-  three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
+  three bags (spoils, bait, delivery), the Tingle Statues, the charts, and which pieces of heart are found (the pieces toward the next container are, as Quest Status draws them: max life's quarters past the last whole heart);
   cutscenes and the pause menu read as play; a picture for the rupees (the game's is a grey shape
   it tints as it draws it) and of its own for the starting wallet, quiver and bomb bag (the game has none: they borrow the bow's, the bombs' and the Big Wallet's dimmed, gameslate-gamecube#3); a picture of its own for each Master Sword stage, each song,
   and forest water (the game draws the Master Sword with its first picture, every song with the

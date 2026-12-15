@@ -177,6 +177,9 @@ function statusCounters(
         const containers = Math.floor(maxLife / QUARTERS);
         out['hearts'] = bounded('life', p.readUInt16BE(s + O.life), 0, containers * QUARTERS) / QUARTERS;
         out['heartsMax'] = containers;
+        /* the pieces toward the next container, as Quest Status draws them (d_menu_collect.cpp:
+         * a piece shown while i < dComIfGs_getMaxLife() % 4) */
+        out['heartPieces'] = maxLife % QUARTERS;
     }
     if (tracked.has('rupees') || tracked.has('capacities')) {
         const wallet = WALLET_CAPACITY[p.readUInt8(s + O.walletSize)];
