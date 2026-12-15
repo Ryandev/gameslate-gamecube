@@ -25,6 +25,8 @@ export const TWW_SYMBOLS = {
     g_Counter: 0x803e8140,
     /* dStage_roomControl_c::mStayNo, s8: the room Link is in (on the sea, the island's) */
     mStayNo: 0x803f6a78,
+    /* node_list_class: every actor's actor_tag, in the order they were created (f_op_actor_tag.cpp) */
+    g_fopAcTg_Queue: 0x80372028,
 } as const;
 
 /** sizeof, as probed. */
@@ -37,6 +39,9 @@ export const TWW_SIZES = {
     dSv_player_collect_c: 0xd,
     dStage_startStage_c: 0xc,
     fopAc_ac_c: 0x290,
+    dSv_memBit_c: 0x24,
+    dSv_ocean_c: 0x64,
+    create_tag_class: 0x14,
 } as const;
 
 /** offsetof, as probed; each named by its struct and field. */
@@ -44,6 +49,13 @@ export const TWW_OFFSETS = {
     /* dComIfG_inf_c */
     info_player: 0x0 /* save.mSavedata.mPlayer: dSv_player_c */,
     play: 0x12a0 /* play: dComIfG_play_c */,
+    savedMemory: 0x380 /* save.mSavedata.mMemory[16]: each save table's dSv_memBit_c */,
+    ocean: 0x5c0 /* save.mSavedata.mOcean: u16 a sea sector, its salvage bits */,
+    memory: 0x778 /* save.mMemory: the stage's own table while Link is in it (getSave, putSave) */,
+    danStageNo: 0x79c /* save.mDan.mStageNo, s8: the save table mMemory was taken from */,
+    /* dSv_memBit_c */
+    tbox: 0x0 /* mTbox, u32: chest i opened is bit i */,
+    itemBits: 0x14 /* mItem: field item i taken is bit i of word i >> 5 (isItem) */,
     /* dSv_player_c */
     statusA: 0x0 /* mPlayerStatusA */,
     items: 0x3c /* mPlayerItem.mItems[21] */,
@@ -76,10 +88,17 @@ export const TWW_OFFSETS = {
     stageRoom: 0xa /* mRoomNo, s8 */,
     stageLayer: 0xb /* mLayer, s8 */,
     /* fopAc_ac_c */
+    procId: 0x4 /* base.base.mBsPcId: the process's own id */,
     procName: 0x8 /* base.base.mProcName, s16 */,
+    actorTag: 0xc4 /* actor_tag: create_tag_class, its node in g_fopAcTg_Queue */,
     pos: 0x1f8 /* current.pos: cXyz, three f32 */,
     roomNo: 0x20a /* current.roomNo, s8 */,
     shapeAngle: 0x20c /* shape_angle: csXyz, s16 x, y, z */,
+    /* node_list_class, create_tag_class (its node_class first) */
+    listHead: 0x0 /* mpHead */,
+    listSize: 0x8 /* mSize */,
+    nodeNext: 0x8 /* mNode.mpNextNode */,
+    tagData: 0xc /* mpTagData: the actor the tag is part of */,
 } as const;
 
 /** Constants, as probed. */

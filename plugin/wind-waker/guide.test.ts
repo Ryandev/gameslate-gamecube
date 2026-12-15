@@ -40,7 +40,7 @@ const base = (over: Partial<GameState>): GameState => ({
 
 /* a state as the decoder sends it, from hand-made memory, with the groups given */
 function decode(f: FakeTww, tracked: ReadonlySet<TwwEvidenceGroup>): GameState {
-    const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1(f)));
+    const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1(f)), tracked);
     if (!raw) throw new Error('no read');
     return twwState(raw, 0, tracked);
 }

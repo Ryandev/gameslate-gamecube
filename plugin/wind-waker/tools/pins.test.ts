@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import type { ActorEntry } from './actors.js';
+import { actorPins } from './pins.js';
+
+const entry = (name: string, params = 0, angleZ = 0, at: [number, number, number] = [100, 50, -200]): ActorEntry => ({
+    name,
+    chunk: 'ACTR',
+    params,
+    x: at[0],
+    y: at[1],
+    z: at[2],
+    angleX: 0,
+    angleY: 0,
+    angleZ,
+});
+const ctx = { saveTable: 3, room: 5 };
+/* a chest's params: its number in bits 7..11, its function in 0..6; its item in angle z's high byte */
+const chest = (no: number, func: number, itemNo: number) => entry('takara', (no << 7) | func, itemNo << 8);
+
+describe('TWW-25: chests', () => {
+    it.each([
+        ['a Piece of Heart', chest(10, 0, 0x07), { id: 'chest_3_10', label: 'Piece of Heart Chest', category: 'heart-pieces', collectedBy: { bit: { set: 'tbox', index: 3 * 4 + 1, mask: 1 << 2 } } }],
+        ['a Heart Container', chest(0, 0, 0x08), { id: 'chest_3_0', label: 'Heart Container Chest', category: 'heart-pieces', collectedBy: { bit: { set: 'tbox', index: 12, mask: 1 } } }],
+        ['a dungeon map', chest(31, 1, 0x4c), { id: 'chest_3_31', label: 'Dungeon Map Chest', category: 'chests', collectedBy: { bit: { set: 'tbox', index: 15, mask: 0x80 } } }],
+        ['an item the table lacks', chest(4, 0, 0x99), { id: 'chest_3_4', label: 'Chest', category: 'chests', collectedBy: { bit: { set: 'tbox', index: 12, mask: 0x10 } } }],
+        ['a treasure chart, saved in the second sea table (function 7)', chest(6, 7, 0xd0), { id: 'chest_1_6', label: 'Treasure Chart Chest', category: 'chests', collectedBy: { bit: { set: 'tbox', index: 4, mask: 0x40 } } }],
+        ['one that spawns, saved in the second sea table (function 8)', chest(9, 8, 0x01), { id: 'chest_1_9', label: 'Green Rupee Chest', category: 'chests', collectedBy: { bit: { set: 'tbox', index: 5, mask: 0x02 } } }],
+    ])('names %s and says which bit opens it', (_, actor, pin) => {
+        expect(actorPins([actor], ctx)).toEqual([{ ...pin, kind: 'poi', world: [100, 50, -200] }]);
+    });
+
+    it('is one pin however many story layers place it', () => {
+        const pins = actorPins([chest(2, 0, 0x01), { ...chest(2, 0, 0x01), layer: '3' }, chest(3, 0, 0x01)], ctx);
+        expect(pins.map(p => p.id)).toEqual(['chest_3_2', 'chest_3_3']);
+    });
+});
+
+describe('field items', () => {
+    /* daItem_prm: the item in the low byte, its bit in the next */
+    it('pins a Piece of Heart on the ground with its save bit, as isItem reads it', () => {
+        expect(actorPins([entry('item', (40 << 8) | 0x07)], ctx)).toEqual([
+            {
+                id: 'item_3_40',
+                label: 'Piece of Heart',
+                world: [100, 50, -200],
+                kind: 'poi',
+                category: 'heart-pieces',
+                collectedBy: { bit: { set: 'fieldItems', index: 3 * 8 + 5, mask: 1 } },
+            },
+        ]);
+    });
+
+    it("pins a zone's Heart Container with no save bit: the game forgets the zone", () => {
+        const [pin] = actorPins([entry('itemFLY', (0x45 << 8) | 0x08)], ctx);
+        expect(pin).toMatchObject({ id: 'item_5_69', label: 'Heart Container' });
+        expect(pin).not.toHaveProperty('collectedBy');
+    });
+
+    it('leaves out rupees and the rest lying about', () => {
+        expect(actorPins([entry('item', (2 << 8) | 0x01), entry('item', 0x15)], ctx)).toEqual([]);
+    });
+});
+
+describe('sunken treasure', () => {
+    /* daSalvage_prm: kind in the top nibble, save number in the next byte, room in the next, item
+     * in the next, type in the low nibble */
+    const salvage = (kind: number, saveNo: number, roomNo: number, itemNo: number, angleZ = 0) =>
+        entry('Salvag2', ((kind << 28) | (saveNo << 20) | (roomNo << 12) | (itemNo << 4)) >>> 0, angleZ);
+
+    it("pins a saved spot with its sector's bit: the room's own sector", () => {
+        expect(actorPins([salvage(3, 9, 0, 0x07)], { saveTable: 0, room: 23 })).toEqual([
+            {
+                id: 'salvage_23_9_100_-200',
+                label: 'Sunken Piece of Heart',
+                world: [100, 50, -200],
+                kind: 'poi',
+                category: 'sunken-treasure',
+                collectedBy: { bit: { set: 'salvage', index: 23 * 2 + 1, mask: 0x02 } },
+            },
+        ]);
+    });
+
+    it("takes the sector from the params for a spot the sea's own file places (room 0)", () => {
+        const [pin] = actorPins([salvage(2, 4, 17, 0x05)], { saveTable: 0, room: 0 });
+        expect(pin?.collectedBy).toEqual({ bit: { set: 'salvage', index: 17 * 2, mask: 0x10 } });
+    });
+
+    it('pins a spot saved under no bit (31) without one, and a night spot (kind 4) with one', () => {
+        const [never, night] = actorPins([salvage(3, 31, 0, 0x04), salvage(4, 0, 0, 0x0f)], { saveTable: 0, room: 8 });
+        expect(never).not.toHaveProperty('collectedBy');
+        expect(night?.collectedBy).toEqual({ bit: { set: 'salvage', index: 16, mask: 1 } });
+    });
+
+    it("pins each of a chart's spots without a bit: the game picks one of them, and the chart says if it's found", () => {
+        const pins = actorPins([salvage(0, 12, 0, 0x61, 0), salvage(0, 12, 0, 0x61, 1)], { saveTable: 0, room: 30 });
+        expect(pins.map(p => [p.id, p.label, 'collectedBy' in p])).toEqual([
+            ['chart_30_12_0', 'Sunken Triforce Shard', false],
+            ['chart_30_12_1', 'Sunken Triforce Shard', false],
+        ]);
+        expect(pins[0]?.context).toMatch(/picks one of them/);
+    });
+
+    it('leaves out a spot holding nothing, an item the table lacks, and the kinds the pack does not read', () => {
+        expect(actorPins([salvage(3, 1, 0, 0xff), salvage(3, 1, 0, 0x99), salvage(5, 1, 0, 0x07), salvage(6, 1, 0, 0x07)], ctx)).toEqual([]);
+    });
+});
+
+describe('enemies and characters', () => {
+    it('TWW-25: pins each by its object name, enemies hostile and characters friendly', () => {
+        expect(actorPins([entry('Bk'), entry('Ko1', 0, 0, [900, 0, 900]), entry('kusax7')], ctx)).toEqual([
+            { id: 'enemy_5_0', label: 'Bokoblin', world: [100, 50, -200], kind: 'enemy', category: 'enemies' },
+            { id: 'npc_5_1', label: 'Joel or Zill', world: [900, 0, 900], kind: 'npc', category: 'npcs', spoilerFree: true },
+        ]);
+    });
+
+    it('keeps one pin for one creature placed at one spot by several layers, and both of two apart', () => {
+        const pins = actorPins([entry('Bk'), { ...entry('Bk', 0, 0, [150, 50, -200]), layer: '2' }, entry('Bk', 0, 0, [400, 50, -200])], ctx);
+        expect(pins.map(p => p.world[0])).toEqual([100, 400]);
+    });
+});

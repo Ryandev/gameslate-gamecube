@@ -2,13 +2,13 @@ import fs from 'node:fs';
 import { GameStateSchema } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_EVIDENCE_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
-import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
+import { FAKE_ACTORS_AT, fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { MEM1_START, TWW_SYMBOLS } from './addresses.js';
 import { readTwwRaw, twwPhase, twwSource, twwState } from './source.js';
 import { TWW_INVENTORY_READ_FLAG, TWW_UNSEEN_READ_FLAG, TWW_PEARLS, TWW_SHARD_ITEMS, TWW_SONGS } from './items.js';
 
 function decode(f: FakeTww = {}, tracked: ReadonlySet<TwwEvidenceGroup> = TWW_ALL_GROUPS) {
-    const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1(f)));
+    const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1(f)), tracked);
     if (!raw) throw new Error('no read');
     const state = twwState(raw, 1, tracked);
     GameStateSchema.parse(state);
@@ -129,7 +129,8 @@ describe('counters', () => {
             bombs: 7,
             bombsMax: 60,
         });
-        expect(state.flagSets).toEqual({ triforce: [0xff], collect: [0] });
+        expect(state.flagSets?.['triforce']).toEqual([0xff]);
+        expect(state.flagSets?.['collect']).toEqual([0]);
     });
 
     it.each([
@@ -284,6 +285,7 @@ describe('position', () => {
 describe('evidence groups', () => {
     it('TWW-04: ships the groups the runs confirmed, and nothing else', () => {
         expect([...TWW_TRACKED].sort()).toEqual([
+            'actors',
             'arrows',
             'bombs',
             'equipment',
@@ -326,6 +328,8 @@ describe('evidence groups', () => {
         });
         expect(state.inventory).toEqual(['telescope', 'bow', 'bombs', 'triforce-shard-1']);
         expect(state.flagSets).toEqual({ triforce: [1], collect: [0] });
+        expect(state.enemies).toEqual([]);
+        expect(state.npcs).toEqual([]);
     });
 
     /* runs ww14 to ww18 and ww28 (2026-12-14): the pause menus of the gcsaves file and the CryZe
@@ -444,7 +448,7 @@ describe('evidence groups', () => {
     it("the README's Untracked table lists exactly the groups still off", () => {
         const readme = fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8');
         const table = readme.slice(readme.indexOf('### Untracked'));
-        const listed = [...table.matchAll(/^\| `([a-z]+)` \|/gm)].map(m => m[1]);
+        const listed = [...table.matchAll(/^\| `([a-zA-Z]+)` \|/gm)].map(m => m[1]);
         expect(listed.sort()).toEqual(TWW_EVIDENCE_GROUPS.filter(g => !TWW_TRACKED.has(g)).sort());
     });
 
@@ -476,6 +480,51 @@ describe('evidence groups', () => {
         const all = new Set(TWW_ALL_GROUPS);
         all.delete('songs');
         expect(decode({ items: { 0: 0x20 } }, all).inventory).toBeUndefined();
+    });
+});
+
+describe('collectibles and creatures', () => {
+    const BOKOBLIN = 0x00be;
+    const ARYLL = 0x0143;
+    const queue: FakeTww['actors'] = [
+        { at: FAKE_ACTORS_AT, procId: 7, procName: BOKOBLIN, pos: [10, 0, 20], roomNo: 3 },
+        { at: FAKE_ACTORS_AT + 0x1000, procId: 8, procName: ARYLL, pos: [30, 0, 40], roomNo: 3 },
+    ];
+
+    it('TWW-26: streams the save tables, field items and salvage once their groups are on', () => {
+        const state = decode({ stayNo: 3, savedTables: { 2: { tbox: 1 } }, ocean: { 1: 2 } });
+        expect(state.flagSets?.['tbox']?.slice(8, 12)).toEqual([1, 0, 0, 0]);
+        expect(state.flagSets?.['fieldItems']).toHaveLength(128);
+        expect(state.flagSets?.['salvage']?.slice(2, 4)).toEqual([2, 0]);
+    });
+
+    it('TWW-26: streams none of them while their groups are off: a pin reads not tracked, never unopened', () => {
+        const state = decode({ stayNo: 3, savedTables: { 2: { tbox: 1 } } }, TWW_TRACKED);
+        expect(state.flagSets).not.toBeUndefined();
+        for (const set of ['tbox', 'fieldItems', 'salvage']) expect(state.flagSets).not.toHaveProperty(set);
+    });
+
+    it('TWW-27: lists the loaded enemies and characters, each in its room, with actors on', () => {
+        const state = decode({ stayNo: 3, actors: queue });
+        expect(state.enemies).toEqual([{ id: 'actor-7', label: 'Bokoblin', x: 10, y: 0, z: 20, headingDeg: 0, roomId: 3 }]);
+        expect(state.npcs).toEqual([{ id: 'actor-8', label: 'Aryll', x: 30, y: 0, z: 40, headingDeg: 0, roomId: 3 }]);
+    });
+
+    it('TWW-27: numbers a creature in the Savage Labyrinth by its part, as the map does', () =>
+        expect(decode({ stage: 'Cave10', stayNo: 3, actors: queue }).enemies?.[0]?.roomId).toBe(203));
+
+    const actorsOff = new Set([...TWW_ALL_GROUPS].filter(g => g !== 'actors'));
+
+    it('TWW-27: leaves the lists out (not empty) with actors off, and never walks the queue', () => {
+        const state = decode({ stayNo: 3, actors: queue, queueSize: 99 }, actorsOff);
+        expect(state).not.toHaveProperty('enemies');
+        expect(state).not.toHaveProperty('npcs');
+    });
+
+    it('throws when the state is asked for actors the read did not walk', () => {
+        const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1({ stayNo: 3 })), actorsOff);
+        if (!raw) throw new Error('no read');
+        expect(() => twwState(raw, 1, TWW_ALL_GROUPS)).toThrow(/actors are tracked but the queue was not read/);
     });
 });
 

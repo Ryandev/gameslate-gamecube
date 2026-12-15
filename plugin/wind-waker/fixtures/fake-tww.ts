@@ -36,7 +36,38 @@ export interface FakeTww {
     bombs?: number;
     bombsMax?: number;
     frame?: number;
+    /** each save table's mTbox and mItem words (dSv_save_c's mMemory), by table */
+    savedTables?: Readonly<Record<number, FakeMemBit>>;
+    /** the stage's own copy (dSv_info_c's mMemory), and the table it was taken from (mDan) */
+    currentTable?: FakeMemBit;
+    danStageNo?: number;
+    /** a sea sector's salvage word, by sector */
+    ocean?: Readonly<Record<number, number>>;
+    /** the actor queue, in order (none: an empty queue) */
+    actors?: readonly FakeActor[];
+    /** the queue's own count, when a test wants it to disagree with the list */
+    queueSize?: number;
 }
+
+export interface FakeMemBit {
+    tbox?: number;
+    item?: readonly [number, number];
+}
+
+export interface FakeActor {
+    /** where the actor is in MEM1 */
+    at: number;
+    procId: number;
+    procName: number;
+    pos: readonly [number, number, number];
+    angleY?: number;
+    roomNo?: number;
+    /** what its tag says it belongs to, when a test wants a queue that doesn't hold together */
+    tagData?: number;
+}
+
+/** The queue's actors from here, apart from Link's. */
+export const FAKE_ACTORS_AT = 0x80900000;
 
 /** A link at this address unless a test says otherwise. */
 export const FAKE_LINK_PTR = 0x80800000;
@@ -81,7 +112,46 @@ export function fakeTwwMem1(f: FakeTww = {}): Uint8Array {
     v.setUint8(p + O.itemMax + O.arrowMax, f.arrowsMax ?? 0);
     v.setUint8(p + O.itemRecord + O.bombNum, f.bombs ?? 0);
     v.setUint8(p + O.itemMax + O.bombMax, f.bombsMax ?? 0);
+    writeSaveBits(v, at, f);
+    writeActorQueue(v, at, f);
     return mem;
+}
+
+function writeMemBit(v: DataView, base: number, m: FakeMemBit): void {
+    v.setUint32(base + O.tbox, m.tbox ?? 0);
+    v.setUint32(base + O.itemBits, m.item?.[0] ?? 0);
+    v.setUint32(base + O.itemBits + 4, m.item?.[1] ?? 0);
+}
+
+function writeSaveBits(v: DataView, at: (addr: number) => number, f: FakeTww): void {
+    const info = TWW_SYMBOLS.g_dComIfG_gameInfo;
+    for (const [t, m] of Object.entries(f.savedTables ?? {}))
+        writeMemBit(v, at(info + O.savedMemory + Number(t) * TWW_SIZES.dSv_memBit_c), m);
+    if (f.currentTable) writeMemBit(v, at(info + O.memory), f.currentTable);
+    v.setInt8(at(info + O.danStageNo), f.danStageNo ?? -1);
+    for (const [sector, word] of Object.entries(f.ocean ?? {})) v.setUint16(at(info + O.ocean + Number(sector) * 2), word);
+}
+
+function writeActorQueue(v: DataView, at: (addr: number) => number, f: FakeTww): void {
+    const actors = f.actors ?? [];
+    const queue = at(TWW_SYMBOLS.g_fopAcTg_Queue);
+    const nodeOf = (a: FakeActor) => a.at + O.actorTag;
+    const first = actors[0];
+    v.setUint32(queue + O.listHead, first ? nodeOf(first) : 0);
+    v.setInt32(queue + O.listSize, f.queueSize ?? actors.length);
+    actors.forEach((a, i) => {
+        const base = at(a.at);
+        const next = actors[i + 1];
+        v.setUint32(base + O.procId, a.procId);
+        v.setInt16(base + O.procName, a.procName);
+        v.setFloat32(base + O.pos, a.pos[0]);
+        v.setFloat32(base + O.pos + 4, a.pos[1]);
+        v.setFloat32(base + O.pos + 8, a.pos[2]);
+        v.setInt16(base + O.shapeAngle + 2, a.angleY ?? 0);
+        v.setInt8(base + O.roomNo, a.roomNo ?? 0);
+        v.setUint32(base + O.actorTag + O.nodeNext, next ? nodeOf(next) : 0);
+        v.setUint32(base + O.actorTag + O.tagData, a.tagData ?? a.at);
+    });
 }
 
 /** GameMemory over a fake MEM1, reading guest addresses as the core's GameCube platform does. */

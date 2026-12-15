@@ -36,6 +36,14 @@ export const TWW_EVIDENCE_GROUPS = [
     /* the items no two saves' menus showed both held and not (TWW_UNSEEN_ITEMS): with the rest
      * of the inventory tracked, these ids are left off it and their slots drawn not tracked */
     'unseen',
+    /* chests opened (each save table's dSv_memBit_c mTbox): the chests' pins */
+    'chests',
+    /* field items taken (mItem): the pins of Pieces of Heart lying on the ground */
+    'fieldItems',
+    /* sunken treasure salvaged (dSv_ocean_c): the sea's treasure pins */
+    'salvage',
+    /* the enemies and characters loaded (g_fopAcTg_Queue's actors): their live tokens */
+    'actors',
 ] as const;
 
 export type TwwEvidenceGroup = (typeof TWW_EVIDENCE_GROUPS)[number];
@@ -54,6 +62,9 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     'equipment',
     'songs',
     'quest',
+    /* runs pins-6 and pins-7 (README, Verification): Tetra beside Link and following him, the
+     * Helmaroc King's head lunging at him in the water, each where the queue had them */
+    'actors',
 ]);
 
 /**

@@ -1,0 +1,27 @@
+# The Wind Waker (GameCube), headless profile, save 01-Outset-AfterMSS-Windfall (CryZe/
+# WindWakerSaves, Any%) Quest Log 1: Outset Island, point 128, where the disc places Aryll, Rose,
+# Mesa, Sturgeon and the pigs. A still look first, then a turn round in quarter steps. Each shot is
+# compared after the run with the characters logged at its time. Written before run pins-5
+# (2026-12-15), followed blind.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+A               # Quest Log 1
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+wait 5s
+shot loaded-5s
+Stick Left 0.3s
+wait 2s
+shot turn-1
+Stick Left 0.3s
+wait 2s
+shot turn-2
+Stick Left 0.3s
+wait 2s
+shot turn-3
+Stick Left 0.3s
+wait 2s
+shot turn-4

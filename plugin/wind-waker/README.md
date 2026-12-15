@@ -19,12 +19,12 @@ map:
     heading: true
     roomOrFloor: true
   actors:
-    enemies: none
-    npcs: none
+    enemies: tokens
+    npcs: tokens
     rivalsOrPlayers: none
   pins:
     exits: true
-    collectiblesOrItems: false
+    collectiblesOrItems: true
     objectives: false
     pointsOfInterest: true
     autoHideCollected: false
@@ -112,6 +112,22 @@ passes through; on the sea, less the ground at or under the sea's surface (the s
 the shallows and the seabed). Link is the map's pin, facing his way, read from his actor (his
 position, heading and room): a sector's island while he's in its room.
 
+**Pins from the disc** (`tools/actors.ts`, `tools/pins.ts`): each room's actor lists (`room.dzr`'s
+ACTR, TRES and SCOB and their story layers, and the chests a stage's own `stage.dzs` places in
+it) give a pin for every chest, named for what it holds ("Piece of Heart Chest", "Dungeon Map
+Chest"), the Pieces of Heart and Heart Containers lying on the ground, the sea's sunken treasure
+(a salvage spot, and each of the spots a Treasure Chart may send Link to: the game picks one),
+and each enemy and character where it spawns. They sit under Chests, Pieces of Heart, Sunken
+treasure (off by default), Enemies (off by default) and Characters. A pin falling off its map's
+canvas is left out (a sector's ships far out at sea), and in a dungeon a pin goes on the floor
+its height is in. The names of enemies and characters are ours (`actors.ts`), keyed by the
+game's process ids and object names; nothing of the game's text is used.
+
+**Live enemies and characters** (`live-actors.ts`): every actor the game has loaded is on one
+list (`g_fopAcTg_Queue`), each with its process id, position, heading and room; those
+`actors.ts` names show as tokens on the map, enemies apart from characters, moving as the game
+moves them.
+
 ## Vitals, Inventory, Missions & Reference
 
 Read live: hearts (as the HUD draws them: whole containers, and the hearts left in quarters),
@@ -187,12 +203,16 @@ The AI is told the place, the hearts, the rupees and the arrows.
   they're set), and no step marks a boss (the save keeps none). The Earth and Wind Temples'
   mission and the walkthrough's sword step read the Master Sword's power from the `collect` flag
   set (byte 0 of the collect bytes, bits 2 and 3), streamed with the `equipment` group.
+- **Not tracked:** whether a chest is opened, a Piece of Heart on the ground taken or a sunken
+  treasure salvaged (the Untracked table's `chests`, `fieldItems`, `salvage`): the pins show, but
+  read not tracked, never unopened, until a run opens one. A Treasure Chart's spots never tick:
+  the game keeps them on the chart, not the sea. A Heart Container on the ground in a boss's room
+  has no bit that outlasts the room.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
   a sea sector's own floors (only the Forsaken Fortress's sector has any); what's in the
   three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
   cutscenes and the pause menu read as play; a picture for the rupees (the game's is a grey shape
-  it tints as it draws it) and for the base wallet, quiver and bomb bag (the game has none); no
-  tokens for enemies and NPCs yet; a picture of its own for each Master Sword stage, each song,
+  it tints as it draws it) and for the base wallet, quiver and bomb bag (the game has none); a picture of its own for each Master Sword stage, each song,
   and forest water (the game draws the Master Sword with its first picture, every song with the
   Wind Waker's baton, and water and forest water with one picture in two files).
 - **Can be wrong:** hearts count heart pieces only once they make a container, as the HUD does; a
@@ -207,6 +227,11 @@ The AI is told the place, the hearts, the rupees and the arrows.
   no screen there has been matched to its layer; with no position yet its map opens on the first
   part's first room. Between two of its parts the load is read as other stage changes are (play
   once Link's actor stands in the new stage's room); no run has watched that switch.
+- **Can be wrong:** a creature the story adds or takes away (a story layer) is pinned at every
+  spawn the disc lists for its room, whichever layer the save is on; the live tokens show only
+  what the game has loaded. Characters the game draws with one process for several people (the
+  townsfolk, the auction's bidders, the Killer Bees) share one name, as do the Rito and the
+  Koroks. Bosses that are several actors show only their main one.
 - **Can be wrong:** the walkthrough and the guide follow the GameCube game, not the HD remake
   (its Triforce Charts and Swift Sail differ).
 - **Not supported:** Dolphin's compressed disc images (RVZ, GCZ, WIA) for the maps; the Japanese and European discs, the Korean revision, the HD remake.
@@ -448,6 +473,42 @@ The AI is told the place, the hearts, the rupees and the arrows.
     list: `tools/disc.test.ts` passed on the PC with `TWW_DISC` set (2026-12-15; each of the three
     stages has rooms on the map, a layer a room, each room numbered as the state reports it; every
     listed map built).
+- **The live enemies and characters (2026-12-15, `TWW-27`):** the actor queue
+  (`g_fopAcTg_Queue`, `0x80372028`; each actor's tag at `+0xC4`, its process id at `+0x4`, its
+  name at `+0x8`, position `+0x1F8`, room `+0x20A` and heading `+0x20C`, by the probe against the
+  decomp) read by an evidence build of this source with every group on, its state logged from a
+  scratch daemon's WebSocket, a RAM dump taken after each recipe's last shot (`gameslate drive
+  ram`, by the emulator's PID), walked again offline by `readActorQueue` (48 to 187 actors, every
+  node's tag naming its actor, the count matching the queue's). Recipes
+  `verify/wind-waker-actors-*.steps`, written before each run; the wrapper attached by the pinned
+  build. Screens in `~/.local/share/gameslate-dev/runs/headless/20261215-*-3629939604`, state
+  logs and dumps in `~/.cache/gameslate-dev/ww-pins/`:
+  - **pins-6**, `04-BarrierSkip-TrialSkip-PuppetGanon.gci` (CryZe/WindWakerSaves `e8b4aa6e`,
+    `Any%/NTSC`, sha1 `201969d3d5202da205ebb8fb7d9039d0f671a918`) QL1,
+    `wind-waker-actors-hyrule-1.steps`: Hyrule Castle's hall, Tetra beside Link in the turn shots
+    (`091115`, `16-turn-2`, `22-turn-4`), the state's one character Tetra, 100 to 230 units from
+    him, following each step he took (a change the game made); no enemy read, none on screen.
+  - **pins-7**, `03-DTCS-SwimtoFF2-Helmaroc.gci` QL3, `wind-waker-actors-helmaroc-1.steps`: the
+    Forsaken Fortress's flooded tower, the Helmaroc King's head beside Link in the water
+    (`091513`, `19-turn-1`), the state's Helmaroc King at his height about 950 units off, its head
+    lunging to 200 units and back between samples (a change the game made); four Bokoblins read
+    on the ledges 1000 to 4000 units above, off screen.
+  - Runs that back the lists without a screen to match: pins-3 (`03-…` QL1, Forest Haven's
+    sector: the Peahats, Boko Babas, Octoroks, Koroks and Manny the disc places there, 2000 to
+    20000 units off in the rain, the Octoroks bobbing), pins-5 (`01-…` QL1, Outset: Aryll, the
+    pigs, Rose, Mesa, Sturgeon, Sue-Belle walking their rounds) and pins-8 (`01-…` QL3, Windfall
+    by day: 30 characters, the Killer Bees and Ivan walking together). pins-2 and pins-4 (`02-…`
+    QL3, Windfall at night) read none, then two townsfolk once the table named their process
+    (the dump showed it missing): the table's other characters and enemies are checked against the
+    decomp by `actors.test.ts`.
+- **Chests, field items and sunken treasure** (`TWW-26`): not tracked. The bits are read (the
+  save's stage memories at `g_dComIfG_gameInfo + 0x380`, each `dSv_memBit_c` `0x24` long; the
+  sea's at `+0x5C0`; the stage Link is in kept apart at `+0x778`, its table at `+0x79C`), but no
+  shared save loads by an unopened chest a blind recipe can reach (the nearest, the Forbidden
+  Woods' map chest, is in Japanese saves only), so no run has opened one.
+- **The pins on the player's disc** (`TWW-25`): `tools/disc.test.ts` passed on the PC with
+  `TWW_DISC` set (2026-12-15): every listed map built with its pins one per id on each layer,
+  each under a toggle the pack declares, and every toggle with pins somewhere on the disc.
 - Unit tests: `source.test.ts` (the decoder on hand-made memory), `tools/*.test.ts` and
   `../gamecube/*.test.ts` (the disc, RARC, Yaz0, collision, exit and map code on hand-made
   files, and the extractor in the sandbox: `plugin/assets.sandbox.test.ts`), `places.test.ts` (the place
@@ -464,4 +525,7 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 | Group | Fields left out | Why | What would lift it |
 |---|---|---|---|
 | `unseen` | the Wind Waker, the Fire and Ice and Light Arrows, the Hero's Shield, and red and green potions, soups, water, fireflies and forest water in a bottle (`TWW_UNSEEN_ITEMS`) | No two saves' menus showed each held in one and not in the other | A save whose menu shows each one held, beside one that hasn't it (the Wind Waker: a save from before Link is given it) |
+| `chests` | the `tbox` flag set (each save table's chests opened) | No run opened a chest | A run that opens a chest and sees its bit change, beside a save showing others open |
+| `fieldItems` | the `fieldItems` flag set (Pieces of Heart taken from the ground) | No run took one | A run that picks one up |
+| `salvage` | the `salvage` flag set (each sea sector's treasure salvaged) | No run salvaged one | A run that salvages one |
 | `capacities` | `arrowsMax`, `bombsMax`, `walletCapacity` | No screen in the runs shows a quiver's or bag's size; the HUD's rupee counter has three digits in the smallest wallet and four in both others, and no run changed a wallet | A screen that shows them, across saves, and a run that changes one |

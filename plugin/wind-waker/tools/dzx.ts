@@ -1,4 +1,4 @@
-/*! Derived from zeldaret/tww (CC0-1.0): the chunk list of d_stage.h (dStage_fileHeader, dStage_nodeHeader), its SCLS entries (stage_scls_info_class), indexed by an exit id as dStage_changeScene does, its FLOR entries (dStage_FloorInfo_dt_c), banded by height as dMap_GetFloorInfoDtP reads them, and its STAG's stage type (stage_stag_info_class, dStage_stagInfo_GetSTType, StageType) */
+/*! Derived from zeldaret/tww (CC0-1.0): the chunk list of d_stage.h (dStage_fileHeader, dStage_nodeHeader), its SCLS entries (stage_scls_info_class), indexed by an exit id as dStage_changeScene does, its FLOR entries (dStage_FloorInfo_dt_c), banded by height as dMap_GetFloorInfoDtP reads them, and its STAG's stage type and save table (stage_stag_info_class, dStage_stagInfo_GetSTType, dStage_stagInfo_GetSaveTbl, StageType) */
 import { Bytes } from '@gameslate/sdk';
 
 /*
@@ -98,6 +98,21 @@ export function parseStageType(data: Uint8Array): number {
     const chunk = entriesOf(bytes, 'STAG', STAG_BYTES);
     if (!chunk || chunk.count < 1) throw new Error('stage.dzs has no STAG');
     return (bytes.readUInt32BE(chunk.at + STAG_TYPE_AT) >>> STAG_TYPE_SHIFT) & STAG_TYPE_MASK;
+}
+
+const STAG_PROP_AT = 0x09;
+/** dStage_stagInfo_GetSaveTbl: the save table (dSv_save_c's 16) the stage keeps its bits in */
+const SAVE_TABLES = 16;
+
+/** stage.dzs's save table (STAG's mProp >> 1); refuses a file with no STAG, or a table the save
+ * hasn't. */
+export function parseStageSaveTable(data: Uint8Array): number {
+    const bytes = new Bytes(data);
+    const chunk = entriesOf(bytes, 'STAG', STAG_BYTES);
+    if (!chunk || chunk.count < 1) throw new Error('stage.dzs has no STAG');
+    const table = (bytes.readUInt8(chunk.at + STAG_PROP_AT) >> 1) & 0x7f;
+    if (table >= SAVE_TABLES) throw new Error(`STAG: save table ${table} is not 0..${SAVE_TABLES - 1}`);
+    return table;
 }
 
 /** The SCLS list in order; empty when the file has none (a room no exit leaves). */

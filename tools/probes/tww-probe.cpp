@@ -7,6 +7,8 @@
 #include "d/d_com_inf_game.h"
 #include "f_op/f_op_actor.h"
 #include "f_pc/f_pc_name.h"
+#include "SSystem/SComponent/c_list.h"
+#include "SSystem/SComponent/c_tag.h"
 
 #define O(n, t, m) extern "C" const unsigned long n = __builtin_offsetof(t, m);
 #define Z(n, t) extern "C" const unsigned long n = sizeof(t);
@@ -22,9 +24,19 @@ Z(size_dSv_player_status_a_c, dSv_player_status_a_c)
 Z(size_dSv_player_collect_c, dSv_player_collect_c)
 Z(size_dStage_startStage_c, dStage_startStage_c)
 Z(size_fopAc_ac_c, fopAc_ac_c)
+Z(size_dSv_memBit_c, dSv_memBit_c)
+Z(size_dSv_ocean_c, dSv_ocean_c)
+Z(size_create_tag_class, create_tag_class)
 
 O(off_info_player, dComIfG_inf_c, save.mSavedata.mPlayer)
 O(off_play, dComIfG_inf_c, play)
+O(off_savedMemory, dComIfG_inf_c, save.mSavedata.mMemory)
+O(off_ocean, dComIfG_inf_c, save.mSavedata.mOcean)
+O(off_memory, dComIfG_inf_c, save.mMemory)
+O(off_danStageNo, dComIfG_inf_c, save.mDan.mStageNo)
+
+O(off_tbox, dSv_memBit_c, mTbox)
+O(off_itemBits, dSv_memBit_c, mItem)
 
 O(off_statusA, dSv_player_c, mPlayerStatusA)
 O(off_items, dSv_player_c, mPlayerItem.mItems)
@@ -56,9 +68,16 @@ O(off_stageName, dStage_startStage_c, mName)
 O(off_stageRoom, dStage_startStage_c, mRoomNo)
 O(off_stageLayer, dStage_startStage_c, mLayer)
 
+O(off_procId, fopAc_ac_c, base.base.mBsPcId)
 O(off_procName, fopAc_ac_c, base.base.mProcName)
+O(off_actorTag, fopAc_ac_c, actor_tag)
 O(off_pos, fopAc_ac_c, current.pos)
 O(off_roomNo, fopAc_ac_c, current.roomNo)
 O(off_shapeAngle, fopAc_ac_c, shape_angle)
+
+O(off_listHead, node_list_class, mpHead)
+O(off_listSize, node_list_class, mSize)
+O(off_nodeNext, create_tag_class, mNode.mpNextNode)
+O(off_tagData, create_tag_class, mpTagData)
 
 K(const_PLAYER, fpcNm_PLAYER_e)

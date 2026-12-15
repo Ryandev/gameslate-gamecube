@@ -72,3 +72,12 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-24** Every item, Quest Status entry and counter the game draws a picture of shows that
   picture, built from the player's own disc by Build in the cog (the maintainer, 2026-12-15:
   "assets loaded in like it too").
+- **TWW-25** The Map tab pins what the player's disc places in each room: chests, named for what
+  they hold, Pieces of Heart and Heart Containers (in a chest or on the ground), the sea's sunken
+  treasure, and the enemies and characters where they spawn, each kind under its own toggle (the
+  lead's brief, 2026-12-15: "map support akin to OOT or MM").
+- **TWW-26** A collectible's pin reads opened or taken from the save's own bit once a run backs
+  the read; until then, and while its set isn't streamed, it reads not tracked, never unopened
+  (the lead's brief, 2026-12-15; TWW-04).
+- **TWW-27** The enemies and characters loaded around Link show live on the map, each where the
+  game has it, facing its way, enemies apart from characters (the lead's brief, 2026-12-15).

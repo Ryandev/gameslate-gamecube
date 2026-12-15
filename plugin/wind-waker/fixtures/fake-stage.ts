@@ -54,6 +54,17 @@ export interface FakeFloor {
     rooms: number[];
 }
 
+/** One entry of an actor chunk (ACTR, TRES, SCOB or a layer's): angles as u16 (x, y, z). */
+export interface FakeActorEntry {
+    name: string;
+    params?: number;
+    pos: P;
+    angle?: [number, number, number];
+}
+
+/** Actor chunks by tag, in the order they're written. */
+export type FakeActorChunks = Readonly<Record<string, readonly FakeActorEntry[]>>;
+
 /** room.dzr or stage.dzs: an SCLS chunk (and a chunk before it the reader skips), a FLOR chunk
  * when floors are given, and a STAG when a stage type is (`rawRooms` writes a floor's 14 room
  * bytes as given). */
@@ -61,14 +72,22 @@ export function buildDzr(
     exits: ReadonlyArray<{ stage: string; room: number }>,
     floors: ReadonlyArray<FakeFloor & { rawRooms?: number[] }> = [],
     stageType?: number,
+    actors: FakeActorChunks = {},
+    saveTable = 0,
 ): Uint8Array {
-    const chunks = 2 + (floors.length ? 1 : 0) + (stageType === undefined ? 0 : 1);
+    const actorChunks = Object.entries(actors);
+    const chunks = 2 + (floors.length ? 1 : 0) + (stageType === undefined ? 0 : 1) + actorChunks.length;
     const sclsAt = 4 + chunks * 12;
     const florAt = sclsAt + exits.length * 12;
     const stagAt = florAt + floors.length * 0x14;
+    let actorsAt = stagAt + (stageType === undefined ? 0 : 0x20);
     const w = writer().u32(chunks).ascii('RTBL').u32(0).u32(sclsAt).ascii('SCLS').u32(exits.length).u32(sclsAt);
     if (floors.length) w.ascii('FLOR').u32(floors.length).u32(florAt);
     if (stageType !== undefined) w.ascii('STAG').u32(1).u32(stagAt);
+    for (const [tag, list] of actorChunks) {
+        w.ascii(tag).u32(list.length).u32(actorsAt);
+        actorsAt += list.length * (tag.startsWith('SCO') ? 0x24 : 0x20);
+    }
     for (const e of exits) w.ascii(e.stage, 8).u8(0).u8(e.room & 0xff).u8(0).u8(0);
     for (const f of floors) {
         w.f32(f.lowerY).u8(f.floorNo);
@@ -76,7 +95,15 @@ export function buildDzr(
         w.u8(0);
     }
     /* the type in the high half of the word at 0x0C, the rest of the 0x20 bytes zero */
-    if (stageType !== undefined) w.u32(0).u32(0).u32(0).u32(stageType << 16).u32(0).u32(0).u32(0).u32(0);
+    /* the save table in mProp's upper seven bits (byte 0x09) */
+    if (stageType !== undefined) w.u32(0).u32(0).u8(0).u8(saveTable << 1).u16(0).u32(stageType << 16).u32(0).u32(0).u32(0).u32(0);
+    for (const [tag, list] of actorChunks) {
+        for (const a of list) {
+            w.ascii(a.name, 8).u32(a.params ?? 0).f32(a.pos[0]).f32(a.pos[1]).f32(a.pos[2]);
+            w.u16(a.angle?.[0] ?? 0).u16(a.angle?.[1] ?? 0).u16(a.angle?.[2] ?? 0).u16(0xffff);
+            if (tag.startsWith('SCO')) w.u8(10).u8(10).u8(10).u8(0);
+        }
+    }
     return w.done();
 }
 
@@ -86,6 +113,10 @@ export interface FakeStageInfo {
     floors?: readonly FakeFloor[];
     type?: number;
     without?: 'archive' | 'dzs';
+    /** the stage's save table (STAG) */
+    saveTable?: number;
+    /** actor chunks the stage's own file holds (its chests' TRES) */
+    actors?: FakeActorChunks;
 }
 
 export interface FakeRoom {
@@ -94,13 +125,14 @@ export interface FakeRoom {
     exits?: ReadonlyArray<{ stage: string; room: number }>;
     /** a FLOR of the room's own, which only a sea sector has on the US disc */
     floors?: readonly FakeFloor[];
+    actors?: FakeActorChunks;
 }
 
 /** Room<n>.arc, Yaz0-compressed as the disc stores it. */
 export function buildRoomArc(room: FakeRoom): Uint8Array {
     const files = new Map<string, Uint8Array>();
     if (room.tris) files.set('dzb/room.dzb', buildDzb(room.tris));
-    if (room.exits || room.floors) files.set('dzr/room.dzr', buildDzr(room.exits ?? [], room.floors));
+    if (room.exits || room.floors || room.actors) files.set('dzr/room.dzr', buildDzr(room.exits ?? [], room.floors, undefined, room.actors));
     return yaz0Literal(buildRarc('room', files));
 }
 
@@ -114,7 +146,7 @@ export function buildStageDisc(
     const files = new Map<string, Uint8Array>();
     for (const [stage, rooms] of Object.entries(stages)) {
         const own = info[stage] ?? {};
-        const dzs = buildDzr([], own.floors, own.type ?? 2);
+        const dzs = buildDzr([], own.floors, own.type ?? 2, own.actors, own.saveTable);
         const arc = new Map(own.without === 'dzs' ? [['dzs/other.dzs', dzs]] : [['dzs/stage.dzs', dzs]]);
         if (own.without !== 'archive') files.set(`res/Stage/${stage}/Stage.arc`, yaz0Literal(buildRarc('stage', arc)));
         for (const [n, room] of Object.entries(rooms)) files.set(`res/Stage/${stage}/Room${n}.arc`, buildRoomArc(room));

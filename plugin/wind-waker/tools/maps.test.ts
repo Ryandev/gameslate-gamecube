@@ -1,4 +1,4 @@
-import { isValidAssetOutput, LocationMetaSchema, selectMapLayer, worldToMapPoint, type MapLayer } from '@gameslate/sdk';
+import { isValidAssetOutput, LocationMetaSchema, selectMapLayer, worldToMapPoint, type MapLandmark, type MapLayer } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { buildDzb, square, wall, type FakeTri } from '../fixtures/fake-stage.js';
 import { COLOURS } from './drawing.js';
@@ -8,10 +8,11 @@ import { floorAt, floorLabel, greatSeaMap, sectorMap, sectorSquare, stageMap, ex
 /* islands stand above the sea's surface (y = 1), which the maps leave as sea */
 const ISLAND_Y = 200;
 
-const room = (n: number, tris: FakeTri[], exits: RoomData['exits'] = []): RoomData => ({
+const room = (n: number, tris: FakeTri[], exits: RoomData['exits'] = [], pins: RoomData['pins'] = []): RoomData => ({
     room: n,
     tris: parseDzb(buildDzb(tris)),
     exits,
+    pins,
 });
 const NO_EXIT = 0x3f;
 /* a stage of no floors, of the type most interiors are (MISC) */
@@ -95,6 +96,33 @@ describe('a stage map', () => {
         expect(hot?.location.map?.layers[0]?.affine).toEqual(dry?.location.map?.layers[0]?.affine);
         const groundOf = (b: typeof hot) => b?.floorplans[0]?.drawing.layers.find(l => l.fill === COLOURS.floor)?.paths;
         expect(groundOf(hot)).toEqual(groundOf(dry));
+    });
+});
+
+describe("the pins a room's actors place", () => {
+    const pin = (id: string, x: number, y: number, z: number): MapLandmark => ({ id, label: id, world: [x, y, z], kind: 'poi', category: 'chests' });
+
+    it('TWW-25: puts each room\'s pins on its layer, beside its exits', () => {
+        const built = stageMap('x', 'X', [room(0, square(0, 0, 1000, 1000), [], [pin('chest_2_1', 500, 0, 500)]), room(1, square(1000, 0, 2000, 1000), [], [pin('chest_2_2', 1500, 0, 500)])], NO_FLOORS, placeOf);
+        expect(built?.location.map?.layers[0]?.landmarks.filter(l => l.kind === 'poi').map(l => l.id)).toEqual(['chest_2_1', 'chest_2_2']);
+    });
+
+    it("TWW-25: leaves off a pin that would fall outside the canvas (a ship out at sea round an island's map)", () => {
+        const built = sectorMap('outset-island', 'Outset Island', room(44, square(-205000, 295000, -195000, 305000, ISLAND_Y), [], [pin('on', -200000, 0, 300000), pin('off', -150000, 0, 300000)]), placeOf);
+        expect(built.location.map?.layers[0]?.landmarks.filter(l => l.kind === 'poi').map(l => l.id)).toEqual(['on']);
+    });
+
+    it("TWW-25: puts a pin on a dungeon's floor by its height", () => {
+        const fl = [
+            { lowerY: -1000, floorNo: 128, rooms: [0] },
+            { lowerY: 500, floorNo: 129, rooms: [0] },
+        ];
+        const tower = room(0, [...square(0, 0, 1000, 1000, 0), ...square(0, 0, 1000, 1000, 1000)], [], [pin('low', 100, 10, 100), pin('high', 100, 1010, 100)]);
+        const layers = stageMap('t', 'T', [tower], { floors: fl, type: 1 }, placeOf)?.location.map?.layers ?? [];
+        expect(layers.map(l => [l.id, l.landmarks.filter(p => p.kind === 'poi').map(p => p.id)])).toEqual([
+            ['t.2f', ['high']],
+            ['t.1f', ['low']],
+        ]);
     });
 });
 

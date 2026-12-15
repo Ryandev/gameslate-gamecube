@@ -23,11 +23,13 @@ import { cellLoops, gridSize, trianglesToCells, type Loop, type Triangle } from 
  * the sea chart beside it, and the whole chart.
  */
 
-/** One room's collision and its exits' destinations (the room's SCLS list). */
+/** One room's collision, its exits' destinations (the room's SCLS list) and the pins its actor
+ * lists place (tools/pins.ts). */
 export interface RoomData {
     readonly room: number;
     readonly tris: readonly CollisionTri[];
     readonly exits: readonly ExitDestination[];
+    readonly pins: readonly MapLandmark[];
 }
 
 export interface BuiltMap {
@@ -196,6 +198,14 @@ const locationOf = (name: string, layers: MapLayer[]): LocationMeta => ({
     map: { viewBox: [VIEW_W, VIEW_H], hysteresisMs: HYSTERESIS_MS, layers },
 });
 
+/** The pins that land on the canvas: an island's map frames its ground, and the sea's ships and
+ * treasure around it fall outside. */
+const framed = (a: Affine, pins: readonly MapLandmark[]): MapLandmark[] =>
+    pins.filter(p => {
+        const [u, v] = [a.scale * p.world[0] + a.tx, a.scale * p.world[2] + a.ty];
+        return u >= 0 && u <= VIEW_W && v >= 0 && v <= VIEW_H;
+    });
+
 interface Frame {
     affine: Affine;
     /** grid cells per world unit */
@@ -250,7 +260,7 @@ export function roomsLayer(
         rooms: rooms.map(r => r.room),
         affine: frame.affine,
         refY: medianY(rooms.flatMap(r => drawnOf(r.tris))),
-        pins: rooms.flatMap(r => exitPins(r, placeOf)),
+        pins: rooms.flatMap(r => [...exitPins(r, placeOf), ...framed(frame.affine, r.pins)]),
     });
     return { layer, drawing: drawRooms(frame, rooms) };
 }
@@ -322,6 +332,11 @@ function floorsMap(
     const pinsByFloor = new Map<number, MapLandmark[]>();
     for (const { pin, sillY } of rooms.flatMap(r => doorways(r, placeOf))) {
         const j = floorAt(bands, sillY);
+        pinsByFloor.set(j, [...(pinsByFloor.get(j) ?? []), pin]);
+    }
+    /* an actor's pin goes on the floor its height is in, as the game's own map would show it */
+    for (const pin of rooms.flatMap(r => framed(frame.affine, r.pins))) {
+        const j = floorAt(bands, pin.world[1]);
         pinsByFloor.set(j, [...(pinsByFloor.get(j) ?? []), pin]);
     }
     /* a room with ground on two floors is on each floor between them too: there the game goes by

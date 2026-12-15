@@ -9,6 +9,7 @@ import { missions, missionSections } from './guide/missions.js';
 import { REFERENCE } from './guide/reference.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { TWW_PLACES } from './places.js';
+import { TWW_FLAG_SETS } from './save-flags.js';
 import { TWW_GAME_ID } from './source.js';
 
 const ordinal = (n: number) => ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'][n] ?? `${n + 1}th`;
@@ -31,7 +32,7 @@ export const catalogue: Catalogue = {
         { id: 'bombsMax', label: 'Bomb Bag' },
     ],
     /* collect: the sword's power bits the guide reads (guide/conditions.ts); not streamed yet */
-    flagSets: ['triforce', COLLECT_SET],
+    flagSets: ['triforce', COLLECT_SET, ...TWW_FLAG_SETS],
     counterRow: [
         { kind: 'count', counter: 'triforceShards', label: 'Triforce' },
         { kind: 'count', counter: 'pearls', label: 'Pearls' },
@@ -57,6 +58,14 @@ export const catalogue: Catalogue = {
     walkthrough,
     chips,
     pinRules: [],
+    /* the map's pins from the actor lists (tools/pins.ts) */
+    pinCategories: [
+        { id: 'chests', label: 'Chests', shownByDefault: true, icon: 'item' },
+        { id: 'heart-pieces', label: 'Pieces of Heart', shownByDefault: true, icon: 'health' },
+        { id: 'sunken-treasure', label: 'Sunken treasure', shownByDefault: false, icon: 'secret' },
+        { id: 'enemies', label: 'Enemies', shownByDefault: false, icon: 'enemy' },
+        { id: 'npcs', label: 'Characters', shownByDefault: true, icon: 'npc' },
+    ],
 };
 
 /** Where Link is, for the AI: the place, then what the state holds. */

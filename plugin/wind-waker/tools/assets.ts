@@ -5,9 +5,11 @@ import { readArchive } from '../../gamecube/rarc.js';
 import { getPlace, mapRoomId, placeId, TWW_SEA_LOADING, TWW_SEA_STAGE } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { parseDzb } from './dzb.js';
-import { parseExits, parseFloors, parseStageType, type ExitDestination, type FloorEntry } from './dzx.js';
+import { parseActors, stageChestRoom, type ActorEntry } from './actors.js';
+import { parseExits, parseFloors, parseStageSaveTable, parseStageType, type ExitDestination, type FloorEntry } from './dzx.js';
 import { buildIcons } from './icons.js';
 import { greatSeaMap, partsMap, sectorMap, stageFloors, stageMap, type BuiltMap, type RoomData } from './maps.js';
+import { actorPins } from './pins.js';
 
 /*
  * The Wind Waker's maps, built in the core's sandbox from the player's own disc image (the US
@@ -105,39 +107,59 @@ export function mapSpecs(disc: GcDisc): { specs: MapSpec[]; notes: string[] } {
     return { specs, notes };
 }
 
-/** A stage's floors (stage.dzs's FLOR; none for a stage of one floor) and its type (STAG). */
-function stageInfo(disc: GcDisc, stage: string): { floors: FloorEntry[]; type: number } {
+/** A stage's floors (stage.dzs's FLOR; none for a stage of one floor), its type and save table
+ * (STAG), and the actors its own file places (its chests are in TRES, each naming its room). */
+interface StageInfo {
+    floors: FloorEntry[];
+    type: number;
+    saveTable: number;
+    actors: ActorEntry[];
+}
+
+function stageInfo(disc: GcDisc, stage: string): StageInfo {
     const dir = `${STAGE_DIR}${stage}/`;
     const path = [...disc.files.keys()].find(p => p.startsWith(dir) && STAGE_ARC.test(p.slice(dir.length)));
     if (path === undefined) throw new Error(`${stage} has no stage archive`);
     const dzs = readArchive(disc.read(path)).get('dzs/stage.dzs');
     if (!dzs) throw new Error(`${stage}'s stage archive has no stage.dzs`);
-    return { floors: parseFloors(dzs), type: parseStageType(dzs) };
+    return { floors: parseFloors(dzs), type: parseStageType(dzs), saveTable: parseStageSaveTable(dzs), actors: parseActors(dzs) };
 }
 
-/** A room's collision and exits; `ofFloors`: its stage's FLOR gives the floors. */
-function readRoom(disc: GcDisc, { room, path }: { room: number; path: string }, ofFloors = false): RoomData {
+/** A room's collision, exits and pins (its own actors, and the chests its stage's file places in
+ * it); `ofFloors`: its stage's FLOR gives the floors. */
+function readRoom(disc: GcDisc, { room, path }: { room: number; path: string }, stage: StageInfo, ofFloors = false): RoomData {
     const files = readArchive(disc.read(path));
     const dzb = files.get('dzb/room.dzb');
     const dzr = files.get('dzr/room.dzr');
     /* a room's own FLOR overrides its stage's (getFloorInfo_WithRoom); on the US disc only a sea
      * sector has one (2026-12-15), and the floors a stage map reads are its stage's */
     if (ofFloors && dzr && parseFloors(dzr).length) throw new Error(`${path}: the room has floors of its own, which the map doesn't read`);
+    const stageChests = stage.actors.filter(a => a.chunk === 'TRES' && stageChestRoom(a) === room);
+    const actors = [...(dzr ? parseActors(dzr) : []), ...stageChests];
     /* a room with no collision (a cutscene's backdrop) has no ground to draw, and no dzr no exits */
-    return { room, tris: dzb ? parseDzb(dzb) : [], exits: dzr ? parseExits(dzr) : [] };
+    return {
+        room,
+        tris: dzb ? parseDzb(dzb) : [],
+        exits: dzr ? parseExits(dzr) : [],
+        pins: actorPins(actors, { saveTable: stage.saveTable, room }),
+    };
 }
 
 function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
     switch (spec.kind) {
         case 'stage': {
-            const rooms = stageRooms(disc, spec.stage).map(r => readRoom(disc, r, true));
-            return stageMap(spec.locationId, spec.name, rooms, stageInfo(disc, spec.stage), placeOfExit);
+            const info = stageInfo(disc, spec.stage);
+            const rooms = stageRooms(disc, spec.stage).map(r => readRoom(disc, r, info, true));
+            return stageMap(spec.locationId, spec.name, rooms, info, placeOfExit);
         }
         case 'parts': {
-            const parts = spec.stages.map(stage => ({ stage, rooms: stageRooms(disc, stage).map(r => readRoom(disc, r, true)) }));
             /* the parts are numbered by the table's order, the state's too: a missing one is a wrong table or disc */
-            const empty = parts.find(p => !p.rooms.length);
-            if (empty) throw new Error(`${spec.name}: ${empty.stage} has no rooms on the disc`);
+            const empty = spec.stages.find(stage => !stageRooms(disc, stage).length);
+            if (empty) throw new Error(`${spec.name}: ${empty} has no rooms on the disc`);
+            const parts = spec.stages.map(stage => {
+                const info = stageInfo(disc, stage);
+                return { stage, rooms: stageRooms(disc, stage).map(r => readRoom(disc, r, info, true)) };
+            });
             /* a layer per room: a part's own floors would be drawn by no layer */
             const floored = parts.find(p => {
                 const info = stageInfo(disc, p.stage);
@@ -149,14 +171,15 @@ function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
         case 'sector': {
             const room = stageRooms(disc, TWW_SEA_STAGE).find(r => r.room === spec.room);
             if (!room) throw new Error(`the disc has no sea room ${spec.room}`);
-            return sectorMap(spec.locationId, spec.name, readRoom(disc, room), placeOfExit);
+            return sectorMap(spec.locationId, spec.name, readRoom(disc, room, stageInfo(disc, TWW_SEA_STAGE)), placeOfExit);
         }
         case 'sea': {
+            const sea = stageInfo(disc, TWW_SEA_STAGE);
             const sectors = stageRooms(disc, TWW_SEA_STAGE).flatMap(r => {
                 if (r.room === SEA_OPEN_ROOM) return [];
                 const name = TWW_SEA_ROOMS[r.room - 1];
                 if (name === undefined) throw new Error(`the sea's room ${r.room} is no sector`);
-                return [{ room: readRoom(disc, r), name }];
+                return [{ room: readRoom(disc, r, sea), name }];
             });
             return greatSeaMap(spec.locationId, spec.name, sectors);
         }

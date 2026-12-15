@@ -39,6 +39,21 @@ and texture file names:
 - `plugin/wind-waker/tools/maps.ts`: the Great Sea's 7 × 7 sectors of 100000 units
   (`dComIfGd_getMeshSceneList`) and the sea's surface (`daSea_packet_c::BASE_HEIGHT`); a
   dungeon's floor by height (`dMap_GetFloorNo`, `dMap_GetFloorInfoDtP`).
+- `plugin/wind-waker/actors.ts`: the process names (`f_pc_name.h`), the object names that
+  spawn them (`l_objectName`, `d_stage.cpp`) and which actors are enemies and characters (each
+  actor file's heading); the labels are ours.
+- `plugin/wind-waker/live-actors.ts`: the actor queue (`g_fopAcTg_Queue`, `f_op_actor_tag.cpp`;
+  `node_list_class`, `create_tag_class`) and the actor's fields (`fopAc_ac_c`).
+- `plugin/wind-waker/save-flags.ts`: the save's stage memories (`dSv_memBit_c`, `dSv_ocean_c`,
+  `dSv_info_c`), where the stage Link is in keeps its own (`dStage_stagInfoInit`, `getSave`,
+  `putSave`) and how a bit is read (`isTbox`, `isItem`, `isOceanSvBit`).
+- `plugin/wind-waker/treasure.ts`: the item numbers a chest or a salvage spot holds
+  (`d_item_data.h`); the names are ours.
+- `plugin/wind-waker/tools/actors.ts`: the actor chunks and their layers (`ACTR`, `TRES`, `SCOB`,
+  `ACT0` to `ACTb`), their entries (`stage_actor_data_class`, `stage_tgsc_data_class`) and a
+  stage chest's room (`daTbox_c`).
+- `plugin/wind-waker/tools/pins.ts`: a chest's parameters and save table (`d_a_tbox.cpp`), a field
+  item's (`daItem_prm`) and a salvage spot's (`daSalvage_prm`, `dSalvage_control_c::entry`).
 - `tools/probes/tww-probe.cpp`: names the decomp's structs and fields to probe; it includes the
   decomp's headers from a checkout and copies none of them.
 

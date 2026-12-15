@@ -8,6 +8,7 @@ const SYMBOL_NAMES: Record<keyof typeof TWW_SYMBOLS, string> = {
     g_dComIfG_gameInfo: 'g_dComIfG_gameInfo',
     g_Counter: 'g_Counter',
     mStayNo: 'mStayNo__20dStage_roomControl_c',
+    g_fopAcTg_Queue: 'g_fopAcTg_Queue',
 };
 const CONSTANT_NAMES: Record<keyof typeof TWW_CONSTANTS, string> = {
     fpcNm_PLAYER_e: 'const_PLAYER',

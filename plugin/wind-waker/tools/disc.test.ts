@@ -139,11 +139,13 @@ describe.runIf(discPath)('on the player’s disc image', () => {
     });
 
     it(
-        'TWW-07, TWW-08: builds every map it lists, each one the core takes, its exits named for places',
+        'TWW-07, TWW-08, TWW-25: builds every map it lists, each one the core takes, its exits named for places, its pins one per id under declared toggles',
         () => {
             const list = extractor.listAssets([disc()], 'files');
             expect(list.assets.length).toBeGreaterThan(TWW_SEA_ROOMS.length);
             const places = new Set(['The Great Sea', ...Object.values(TWW_STAGES), ...TWW_SEA_ROOMS].map(p => `To ${p}`));
+            const categories = new Set(twwPack.catalogue.pinCategories?.map(c => c.id));
+            const pinned = new Set<string>();
             for (const asset of list.assets) {
                 const outputs = extractor.buildAsset(asset.id, [disc()]);
                 expect(outputs.length, asset.id).toBeGreaterThan(0);
@@ -153,6 +155,14 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                 for (const pin of exits) {
                     expect(places.has(pin.label), `${asset.id}: ${pin.label}`).toBe(true);
                 }
+                /* TWW-25: each layer's pins are one per id, each under a toggle the pack declares */
+                for (const layer of layersOf(outputs)) {
+                    const ids = layer.landmarks.map(l => l.id);
+                    expect(ids.filter((id, i) => ids.indexOf(id) !== i), layer.id).toEqual([]);
+                    for (const pin of layer.landmarks)
+                        if (pin.category !== undefined) expect(categories.has(pin.category), `${layer.id}: ${pin.id}`).toBe(true);
+                }
+                for (const pin of layersOf(outputs).flatMap(l => l.landmarks)) if (pin.category) pinned.add(pin.category);
                 /* TWW-12: an exit's doorways are far apart, never one doorway split by its triangles */
                 const byExit = new Map<string, typeof exits>();
                 for (const p of exits) {
@@ -168,6 +178,8 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                     );
                 }
             }
+            /* every toggle the pack offers has pins somewhere on the disc */
+            expect([...pinned].sort()).toEqual([...categories].sort());
         },
         WHOLE_DISC_TIMEOUT_MS,
     );

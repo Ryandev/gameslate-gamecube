@@ -1,0 +1,24 @@
+# The Wind Waker (GameCube), headless profile, save 03-DTCS-SwimtoFF2-Helmaroc (CryZe/
+# WindWakerSaves, Any%) Quest Log 1: Forest Haven's sector (sea room 41), point 0, where the disc
+# places Peahats, Boko Babas and Octoroks, and Koroks. No movement first, then a look round. Each
+# shot is compared after the run with the creatures logged at its time. Written before run pins-3
+# (2026-12-15), followed blind.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+A               # Quest Log 1
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+wait 5s
+shot loaded-5s
+wait 5s
+shot loaded-10s
+Stick Left 0.4s
+wait 2s
+shot left
+Stick Right 0.8s
+wait 2s
+shot right

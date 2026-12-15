@@ -8,7 +8,7 @@ import { readTwwRaw, twwSource, twwState } from '../source.js';
 import { placeOfExit, TWW_DISC_BUILD, twwExtractor } from './assets.js';
 
 const readTwwRawOrThrow = (memory: Parameters<typeof readTwwRaw>[0]) => {
-    const raw = readTwwRaw(memory);
+    const raw = readTwwRaw(memory, TWW_ALL_GROUPS);
     if (!raw) throw new Error('no read');
     return raw;
 };
@@ -103,6 +103,49 @@ describe('The Wind Waker extractor', () => {
         });
         expect(() => twwExtractor().buildAsset('map.nowhere', inputs)).toThrow(/no asset map.nowhere/);
         expect(() => twwExtractor().buildAsset('map.outset-island', [])).toThrow(/no GZLE01.00 disc image/);
+    });
+
+    it("TWW-25, TWW-26: pins a room's chests (its own and those its stage's file places in it), enemies and characters, each chest under its stage's save table", () => {
+        const withActors = buildStageDisc(
+            'GZLE01.00',
+            {
+                LinkRM: {
+                    0: {
+                        tris: square(0, 0, 1000, 1000),
+                        actors: {
+                            ACTR: [{ name: 'Ls1', pos: [100, 0, 100] }, { name: 'kusax7', pos: [200, 0, 200] }],
+                            ACT2: [{ name: 'Bk', pos: [900, 0, 900] }],
+                            TRES: [{ name: 'takara', params: 3 << 7, pos: [500, 0, 500], angle: [0, 0, 0x0700] }],
+                        },
+                    },
+                    1: { tris: square(1000, 0, 2000, 1000) },
+                },
+            },
+            {
+                /* the stage file's chests name their rooms in the x angle: one here, one in room 1, one in a room 7 the stage hasn't */
+                LinkRM: {
+                    saveTable: 11,
+                    actors: {
+                        TRES: [
+                            { name: 'takara2', params: 4 << 7, pos: [300, 0, 700], angle: [0, 0, 0x4c00] },
+                            { name: 'takara2', params: 5 << 7, pos: [1500, 0, 500], angle: [1, 0, 0x0100] },
+                            /* in a room the stage hasn't: on no map */
+                            { name: 'takara2', params: 6 << 7, pos: [700, 0, 700], angle: [7, 0, 0x0100] },
+                        ],
+                    },
+                },
+            },
+        );
+        const outputs = twwExtractor().buildAsset('map.links-house', [inputFile('ww.iso', withActors)]);
+        expect(outputs.every(isValidAssetOutput)).toBe(true);
+        const landmarks = outputs.flatMap(o => (o.kind === 'location' ? (o.location.map?.layers[0]?.landmarks ?? []) : []));
+        expect(landmarks.filter(l => l.kind !== 'calibration').map(l => [l.id, l.label, l.category, l.collectedBy])).toEqual([
+            ['npc_0_0', 'Aryll', 'npcs', undefined],
+            ['enemy_0_2', 'Bokoblin', 'enemies', undefined],
+            ['chest_11_3', 'Piece of Heart Chest', 'heart-pieces', { bit: { set: 'tbox', index: 44, mask: 0x08 } }],
+            ['chest_11_4', 'Dungeon Map Chest', 'chests', { bit: { set: 'tbox', index: 44, mask: 0x10 } }],
+            ['chest_11_5', 'Green Rupee Chest', 'chests', { bit: { set: 'tbox', index: 44, mask: 0x20 } }],
+        ]);
     });
 
     it("TWW-11: splits a dungeon into its stage's floors, and refuses a stage room with floors of its own", () => {

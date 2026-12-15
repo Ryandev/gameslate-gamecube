@@ -26,7 +26,9 @@ import {
     TWW_SLOT_HOLDS,
     TWW_SONGS,
 } from './items.js';
+import { queuedCreatures, readActorQueue, type QueuedActor } from './live-actors.js';
 import { getLoadingPlace, getPlace, mapRoomId, TWW_MENUS } from './places.js';
+import { SAVE_BITS_AT, SAVE_BITS_BYTES, saveFlagSets } from './save-flags.js';
 
 export const TWW_GAME_ID = 'wind-waker';
 /** The US disc's first revision: its header's id and revision, as the core reads them. */
@@ -74,6 +76,10 @@ export interface TwwRaw {
     readonly player: Bytes;
     /** Link's actor, when linkPtr points into MEM1 */
     readonly link: TwwLink | null;
+    /** the save's stage memories, sea salvage and current table (save-flags.ts) */
+    readonly saveBits: Bytes;
+    /** every queued actor, or null when the read wasn't asked for (`actors` untracked) */
+    readonly actors: readonly QueuedActor[] | null;
 }
 
 const hex = (n: number) => `0x${n.toString(16)}`;
@@ -101,8 +107,9 @@ function readLink(memory: GameMemory, at: number): TwwLink | null {
 
 const inMem1 = (at: number) => at >= MEM1_START && at < MEM1_END;
 
-/** One consistent read of everything the pack decodes, or null while memory can't be read. */
-export function readTwwRaw(memory: GameMemory): TwwRaw | null {
+/** One consistent read of everything the pack decodes, or null while memory can't be read. The
+ * actor queue is walked only when `actors` is tracked: it is a read per actor. */
+export function readTwwRaw(memory: GameMemory, tracked: ReadonlySet<TwwEvidenceGroup> = TWW_TRACKED): TwwRaw | null {
     const info = TWW_SYMBOLS.g_dComIfG_gameInfo;
     const play = info + O.play;
     const frame = () => memory.read(BigInt(TWW_SYMBOLS.g_Counter), 4)?.readUInt32BE(0) ?? null;
@@ -111,13 +118,16 @@ export function readTwwRaw(memory: GameMemory): TwwRaw | null {
         const stay = memory.read(BigInt(TWW_SYMBOLS.mStayNo), 1);
         const ptr = memory.read(BigInt(play + O.playerPtr), 4);
         const player = memory.read(BigInt(info + O.info_player), TWW_SIZES.dSv_player_c);
-        if (!stage || !stay || !ptr || !player) return null;
+        const saveBits = memory.read(BigInt(info + SAVE_BITS_AT), SAVE_BITS_BYTES);
+        if (!stage || !stay || !ptr || !player || !saveBits) return null;
         const linkPtr = ptr.readUInt32BE(0);
         if (linkPtr !== 0 && !inMem1(linkPtr))
             throw new Error(`wind-waker: Link's actor pointer ${hex(linkPtr)} is outside MEM1`);
         const link = linkPtr === 0 ? null : readLink(memory, linkPtr);
         if (linkPtr !== 0 && !link) return null;
-        return { stage: readStageName(stage), stayNo: stay.readInt8(0), linkPtr, player, link };
+        const actors = tracked.has('actors') ? readActorQueue(memory) : null;
+        if (tracked.has('actors') && !actors) return null;
+        return { stage: readStageName(stage), stayNo: stay.readInt8(0), linkPtr, player, link, saveBits, actors };
     });
     return sampled?.value ?? null;
 }
@@ -292,7 +302,8 @@ const SWORD_BITS = 0x0f;
  * equipment group (the byte equipmentHeld reads; the guide reads the Master Sword's power from
  * it). A set whose group is off is left out, so its conditions read not tracked.
  */
-function flagSetsOf(p: Bytes, tracked: ReadonlySet<TwwEvidenceGroup>): Pick<GameState, 'flagSets'> {
+function flagSetsOf(raw: TwwRaw, tracked: ReadonlySet<TwwEvidenceGroup>): Pick<GameState, 'flagSets'> {
+    const p = raw.player;
     const sets: Record<string, number[]> = {};
     if (tracked.has('quest')) sets['triforce'] = [p.readUInt8(O.collect + O.triforce)];
     if (tracked.has('equipment')) {
@@ -300,7 +311,20 @@ function flagSetsOf(p: Bytes, tracked: ReadonlySet<TwwEvidenceGroup>): Pick<Game
         if (sword & ~SWORD_BITS) throw new Error(`wind-waker: sword bits ${hex(sword)}`);
         sets['collect'] = [sword];
     }
+    if (tracked.has('chests') || tracked.has('fieldItems') || tracked.has('salvage')) {
+        const saved = saveFlagSets(raw.saveBits);
+        if (tracked.has('chests')) sets['tbox'] = saved.tbox;
+        if (tracked.has('fieldItems')) sets['fieldItems'] = saved.fieldItems;
+        if (tracked.has('salvage')) sets['salvage'] = saved.salvage;
+    }
     return Object.keys(sets).length ? { flagSets: sets } : {};
+}
+
+/** The loaded enemies and characters, when the actor queue was read. */
+function twwCreatures(raw: TwwRaw, tracked: ReadonlySet<TwwEvidenceGroup>): Pick<GameState, 'enemies' | 'npcs'> {
+    if (!tracked.has('actors')) return {};
+    if (!raw.actors) throw new Error('wind-waker: actors are tracked but the queue was not read');
+    return queuedCreatures(raw.actors, room => mapRoomId(raw.stage, room));
 }
 
 /** The state for one read: the groups `tracked` leaves out aren't in it (unknown, not 0). */
@@ -334,7 +358,8 @@ export function twwState(
               }
             : {}),
         counters,
-        ...flagSetsOf(p, tracked),
+        ...flagSetsOf(raw, tracked),
+        ...twwCreatures(raw, tracked),
         objectives: {},
         flags: { [TWW_INVENTORY_READ_FLAG]: inventory, [TWW_UNSEEN_READ_FLAG]: inventory && tracked.has('unseen') },
     };

@@ -1,0 +1,30 @@
+# The Wind Waker (GameCube), headless profile, save 03-DTCS-SwimtoFF2-Helmaroc (CryZe/
+# WindWakerSaves, Any%) Quest Log 3: the Forsaken Fortress's tower top (M2tower), point 20, the
+# Helmaroc King's arena. Still shots first, then a turn round in quarter steps. Each shot is
+# compared after the run with the enemies logged at its time. Written before run pins-7
+# (2026-12-15), followed blind.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+Stick Down      # Quest Log 2
+wait 1s
+Stick Down      # Quest Log 3
+wait 1s
+A
+wait 3s
+A               # Start
+wait 25s
+shot loaded
+wait 5s
+shot loaded-5s
+wait 5s
+shot loaded-10s
+Stick Left 0.3s
+wait 2s
+shot turn-1
+Stick Left 0.3s
+wait 2s
+shot turn-2
+Stick Left 0.3s
+wait 2s
+shot turn-3
