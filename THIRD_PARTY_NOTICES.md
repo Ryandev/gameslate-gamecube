@@ -13,7 +13,7 @@ with no licence, is never ported (`.claude/rules/data-licensing.md`).
 
 https://github.com/zeldaret/tww (CC0 1.0 Universal), the decompilation of The Legend of Zelda:
 The Wind Waker. Followed for RAM addresses, struct offsets and sizes, item, slot and stage ids,
-and texture file names:
+texture file names, and object archive and model file names:
 
 - `plugin/wind-waker/addresses.ts`: the globals from `config/GZLE01/symbols.txt`, the offsets
   and sizes the probe printed.
@@ -30,6 +30,9 @@ and texture file names:
 - `plugin/wind-waker/figurines.ts`: the figurines' event registers, count and halls
   (`l_figure_comp`, `TOTAL_FIGURE_COUNT` and `isFigureGet` in `d_a_obj_figure.cpp`; `l_CharaData`'s
   figRoom in `d_snap.cpp`; `l_figure_room_name` in `d_a_npc_mt.cpp`).
+- `plugin/wind-waker/figurine-models.ts`: the archive and model each figurine stands as
+  (`l_arcname_tbl`, `l_figure_dat_tbl` and `getFigureBmd` in `d_a_obj_figure.cpp`; the resource
+  ids in `assets/GZLE01/res/Object/Figure*.h`).
 - `plugin/gamecube/rarc.ts`: the RARC archive layout (`JKRArchive.h`: `SArcHeader`,
   `SArcDataInfo`, `SDIDirEntry`, `SDIFileEntry`).
 - `plugin/wind-waker/tools/dzb.ts`: a room's collision (`cBgD_t` in `c_bg_w.h`), the ground test

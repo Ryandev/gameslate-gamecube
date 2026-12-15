@@ -137,3 +137,9 @@ confirmed on the game's screen shipped as not tracked.
   checklist names each shard for where it lies and says the same (the maintainer, 2026-12-15:
   "include more context under the inventory instead of just dumping it under Ref ... list if
   they have the items at a stage to collect it, like MM does").
+- **TWW-39** Each figurine's checklist row shows a picture of the figurine itself, in colour once
+  it reads made and greyed otherwise (a figurine not yet tracked, TWW-34, stays greyed): its own
+  model from the gallery's archives on the player's disc, built by Build in the cog and drawn as
+  the map's creature pictures are. A figurine whose model alone doesn't read as it has no
+  picture, never another's (the maintainer, 2026-12-15: "could we have the enemy grayed out, and
+  then in colour after completing it?").

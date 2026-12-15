@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { inputFile, writer } from '../../gamecube/fixtures/fake-disc.js';
 import { buildStageDisc, floorModel, lightChunks, multEntry, paleEntry, square, wall } from '../fixtures/fake-stage.js';
 import { TWW_ALL_GROUPS } from '../evidence.js';
+import { TWW_GALLERY_HALLS } from '../figurines.js';
 import { fakeTwwMem1, fakeTwwMemory } from '../fixtures/fake-tww.js';
 import { readTwwRaw, twwSource, twwState } from '../source.js';
 import { placeOfExit, TWW_DISC_BUILD, twwExtractor } from './assets.js';
@@ -41,7 +42,7 @@ const inputs = [inputFile('notes.txt', new Uint8Array(4)), inputFile('Wind Waker
 describe('The Wind Waker extractor', () => {
     it('TWW-07, TWW-14: lists a map for each place with rooms, each sector with an island and the whole sea', () => {
         const list = twwExtractor().listAssets(inputs, 'folder');
-        expect(list.assets.map(a => a.id).filter(id => !id.startsWith('render.') && !id.startsWith('actor.')).sort()).toEqual([
+        expect(list.assets.map(a => a.id).filter(id => !id.startsWith('render.') && !id.startsWith('actor.') && !id.startsWith('figurines.')).sort()).toEqual([
             'icons',
             'map.cabana-interior',
             'map.links-house',
@@ -236,7 +237,9 @@ describe('The Wind Waker extractor', () => {
     it('lists no Labyrinth map for a disc without its rooms, and says so', () => {
         const none = buildStageDisc('GZLE01.00', { LinkRM: { 0: { tris: square(0, 0, 100, 100) } } });
         const list = twwExtractor().listAssets([inputFile('ww.iso', none)], 'folder');
-        expect(list.assets.map(a => a.id).filter(id => !id.startsWith('actor.'))).toEqual(['icons', 'map.links-house', 'render.links-house']);
+        expect(list.assets.map(a => a.id).filter(id => !id.startsWith('actor.') && !id.startsWith('figurines.'))).toEqual(['icons', 'map.links-house', 'render.links-house']);
+        /* as the icons, the figurines' assets are listed on any disc of the game: one without the gallery's archives throws at build */
+        expect(list.assets.filter(a => a.id.startsWith('figurines.'))).toHaveLength(TWW_GALLERY_HALLS.length);
         expect(list.notes).toContain('Savage Labyrinth: no rooms on the disc, so no map');
     });
 

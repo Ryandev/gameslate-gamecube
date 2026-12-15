@@ -216,6 +216,11 @@ The AI is told the place, the hearts, the rupees and the arrows.
   says where its chart is, who deciphers it, where the shard is sunk, and the items the way takes,
   each shown held or not; the Triforce checklist names each shard for where it lies and says the
   same (TWW-38).
+- **Figurine pictures** (`figurine-models.ts`, `tools/assets.ts`, TWW-39): Build in the cog
+  (an asset a gallery hall) draws each figurine from its own model in the gallery's archives on the player's disc (the one
+  `d_a_obj_figure.cpp` stands it as), as the map's creature pictures are drawn; its checklist row
+  shows the picture in colour once it reads made, greyed otherwise. 129 of the 134 have one
+  (Limitations).
 - **AI**: chips for where next, a nudge in a dungeon, the island passed at sea, low hearts, no
   magic, the next pearl, raising the tower and the next shard (`guide/chips.ts`); a chip whose
   state isn't tracked stays hidden. Curated three-tier hints for the main quest's places
@@ -244,6 +249,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |
 | Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, each row with where to take it and the items it needs | listed and written; 73 of 134 read made or not from the save, the rest not tracked, and no count yet |
+| Figurine pictures | the Nintendo Gallery checklist's rows, after Build in the cog: each figurine's picture, greyed until it's made | built from the disc; 129 of 134 |
 | Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |
 | Pieces of Heart checklist | the Inventory tab: tap Pieces of Heart in the Link card; rows by island, each with where and the items it needs | written; 10 of 44 read taken from the save (chests and the one on the ground), the rest not tracked |
 | Triforce Shards' guide | the Inventory tab: tap a shard in the Triforce grid, or the Triforce checklist | written; each shard read from the save |
@@ -277,6 +283,14 @@ The AI is told the place, the hearts, the rupees and the arrows.
   have no bit that outlasts the room, so their pins carry no opened state. Nor does one saved
   past the save's one field-item word (bits 32 to 63, which the game reads from the rooms'
   first-visit bits): no run has seen one follow an item taken.
+- **Not shown:** a picture for five figurines (TWW-39), whose model alone didn't read as the
+  figurine on the PC (2026-12-15): Sturgeon, Makar and Puppet Ganon (framed from the shoulders
+  up, as a tall figure is, each shows only the top of a staff, a pole or its strings), the Queen
+  of Fairies (pale: its colour comes from an animation) and Link & the King of Red Lions (Link is a
+  second model posed by an animation, so the stand alone is the boat without him). Each figurine
+  is drawn in its model's rest pose, without a colour animation; Mila's and Maggie's fathers as
+  they stand before their fortunes turn (the game swaps in a second model after). A figurine not
+  yet tracked (TWW-34) keeps its picture greyed, as the app greys every row it can't read made.
 - **Not shown:** a picture for most creatures (TWW-32): one whose code the decomp hasn't matched (every
   Korok, most of Windfall's people, Komali, the Great Fairy, Ganondorf, Zelda, the Wizzrobe,
   Peahat, Poe, Boko Baba, Octorok, Miniblin and more: their model can't be read off their code);
@@ -762,6 +776,16 @@ The AI is told the place, the hearts, the rupees and the arrows.
   and lit as in the game, in their rest pose; those that didn't read (Limitations) were left
   out. No number traced from the disc is in the tests.
 
+- **Figurine pictures on the gaming PC (2026-12-15, `GZLE01.00`, TWW-39).** From a scratch
+  copy of this source on the PC (deleted after), a contact sheet of all 134 figurines, drawn by
+  the extractor's own code at full size and at 32 px, was read by eye: the five named in
+  Limitations didn't read and were left out; the rest show their subject, textured and lit.
+  The gated disc test (`TWW_DISC`) passed there: every hall's asset listed, each picture but the
+  five a valid image with its corner clear, part of its square covered, much of it lit, no two
+  alike (with every picture drawn black it failed). In the core's QuickJS sandbox (the sdk 0.5.14
+  host, niced beside a running game) each hall's asset built inside the sandbox's time for one
+  asset; all 134 in one asset did not, so the pictures are an asset a hall. No number traced from
+  the disc is in the tests.
 - **The Nintendo Gallery's figurines on the gaming PC (2026-12-15, `GZLE01.00`, TWW-34; 73 of
   134 shipped).** Edited copies of `gcsaves-usa.gci` (above), made by a scratch save editor that
   checks the original's checksums, rewrites both card copies and fixes each Quest Log's two sums,

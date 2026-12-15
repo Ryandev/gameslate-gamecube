@@ -54,6 +54,13 @@ it(
             expect(sandbox.games()).toEqual(['wind-waker']);
             expect(sandbox.list('wind-waker', 'folder').assets.map(a => a.id)).toEqual([
                 'icons',
+                'figurines.the-great-sea-hall',
+                'figurines.windfall-island-hall',
+                'figurines.outset-island-hall',
+                'figurines.bosses-hall',
+                'figurines.enemies-hall',
+                'figurines.dragon-roost-island-hall',
+                'figurines.forest-haven-hall',
                 'map.outset-island',
                 'map.the-great-sea',
                 'render.outset-island',

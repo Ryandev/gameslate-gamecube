@@ -2,8 +2,10 @@ import fs from 'node:fs';
 import { checkCatalogue, getCollectibleStatus, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_TRACKED, TWW_VERIFIED_FIGURINES } from './evidence.js';
+import { TWW_FIGURINES_NOT_DRAWN } from './figurine-models.js';
 import { figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES } from './figurines.js';
 import { FIGURINE_GUIDE } from './guide/figurines.js';
+import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES } from './icons.js';
 import { figurineChecklist, twwPack } from './pack.js';
 
 /* the scale pack.ts sets without a measurement: positions turn into metres with it */
@@ -78,6 +80,13 @@ describe('the Nintendo Gallery checklist', () => {
 
     it('TWW-34: tracks the figurines group once any figurine is verified, or none reads its bit', () =>
         expect(TWW_VERIFIED_FIGURINES.size === 0 || TWW_TRACKED.has('figurines')).toBe(true));
+
+    it('TWW-39: gives each figurine its own picture, the icon the extractor builds, but those left out', () => {
+        const set = figurineChecklist(new Set());
+        for (const f of TWW_FIGURINES) expect(entry(set, f.no).icon, f.name).toBe(TWW_FIGURINES_NOT_DRAWN.has(f.no) ? undefined : figurineId(f.no));
+        /* the item icons share icons/: none may take a figurine's name */
+        expect([...Object.keys(TWW_ICON_TEXTURES), ...Object.keys(TWW_BORROWED_ICONS)].filter(id => id.startsWith('figurine-'))).toEqual([]);
+    });
 
     it('TWW-34: refuses a verified number that is no figurine', () =>
         expect(() => figurineChecklist(new Set([0x29, TWW_FIGURINE_COUNT]))).toThrow(/134 aren't figurines/));

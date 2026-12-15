@@ -1,6 +1,7 @@
 import { themeFromSeeds, type Catalogue, type CollectibleSet, type GamePack, type GameState } from '@gameslate/sdk';
 import { TWW_VERIFIED_FIGURINES } from './evidence.js';
 import { heartPieceChecklist } from './heart-pieces.js';
+import { TWW_FIGURINES_NOT_DRAWN } from './figurine-models.js';
 import { FIGURINE_SET, figurineCollectedBy, figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_HALL_NAMES } from './figurines.js';
 import { twwItems, twwLayouts } from './inventory.js';
 import { TWW_PEARLS, TWW_SONGS, TWW_TRIFORCE_SHARDS } from './items.js';
@@ -40,6 +41,7 @@ export function figurineChecklist(
                 ...(verified.has(f.no) ? { collectedBy: figurineCollectedBy(f.no) } : {}),
                 where: guide.where,
                 needItems: [...guide.needItems],
+                ...(TWW_FIGURINES_NOT_DRAWN.has(f.no) ? {} : { icon: figurineId(f.no) }),
             };
         }),
     };

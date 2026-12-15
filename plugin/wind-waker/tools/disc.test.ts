@@ -7,12 +7,13 @@ import { openGcDisc, readBuildId } from '../../gamecube/disc.js';
 import { mapRoomId, placeId, stagesSharingPlace } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { TWW_ICON_TEXTURES } from '../icons.js';
-import { ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
+import { figurinesAssetId, ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { tokenSpecs } from './token-models.js';
 import { parseActors } from './actors.js';
 import { readBmg } from '../../gamecube/bmg.js';
 import { readArchive } from '../../gamecube/rarc.js';
-import { TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_GALLERY_HALLS } from '../figurines.js';
+import { figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_GALLERY_HALLS } from '../figurines.js';
+import { TWW_FIGURINES_NOT_DRAWN } from '../figurine-models.js';
 import { SECTOR_SPAN } from './maps.js';
 import { heartPieceChecklist, UNMATCHED_HEART_PIECE_PINS } from '../heart-pieces.js';
 import { SHARDS, shardSector } from '../guide/triforce.js';
@@ -32,6 +33,13 @@ const WHOLE_DISC_TIMEOUT_MS = 300_000;
 /* a token's floor: a fiftieth of its square covered, and half what's covered brighter than DARK */
 const MIN_TOKEN_COVER = 0.02;
 const MIN_LIT_SHARE = 0.5;
+/* figurines dark in the game itself, held to a lower floor: a texture read as nothing still
+ * leaves next to none of them lit */
+const DARK_FIGURINES: ReadonlyMap<number, string> = new Map([
+    [0x6c, 'the Floor Master: mostly its black hole'],
+    [0x85, "Ganondorf: his dark robes"],
+]);
+const MIN_DARK_LIT_SHARE = 0.25;
 const DARK = 32;
 /* the least distance two doorways of one exit stand apart: wider than any one doorway */
 const DOORWAYS_APART = 500;
@@ -298,6 +306,41 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                 const key = o.pixels.join(',');
                 if (pictures.has(key)) faults.push(`${id}: the same picture as ${pictures.get(key)}`);
                 pictures.set(key, id);
+            }
+            expect(faults).toEqual([]);
+        },
+        WHOLE_DISC_TIMEOUT_MS,
+    );
+
+    it(
+        'TWW-39: builds a picture of every figurine but those left out, each a figure in its square, no two alike',
+        () => {
+            const listed = extractor.listAssets([disc()], 'files').assets.map(a => a.id);
+            for (const h of TWW_GALLERY_HALLS) expect(listed).toContain(figurinesAssetId(h.stage));
+            const outputs = TWW_GALLERY_HALLS.flatMap(h => extractor.buildAsset(figurinesAssetId(h.stage), [disc()]));
+            const drawn = TWW_GALLERY_HALLS.flatMap(h => TWW_FIGURINES.filter(f => f.hall === h.stage && !TWW_FIGURINES_NOT_DRAWN.has(f.no)));
+            expect(outputs.map(o => o.id)).toEqual(drawn.map(f => figurineId(f.no)));
+            for (const no of DARK_FIGURINES.keys()) expect(outputs.map(o => o.id)).toContain(figurineId(no));
+            const pictures = new Map<string, string>();
+            const faults: string[] = [];
+            for (const [i, o] of outputs.entries()) {
+                if (o.kind !== 'image') throw new Error(`${o.id} is no image`);
+                const floor = DARK_FIGURINES.has(drawn[i]?.no ?? -1) ? MIN_DARK_LIT_SHARE : MIN_LIT_SHARE;
+                expect(isValidAssetOutput(o), o.id).toBe(true);
+                expect(o.purpose, o.id).toBe('icon');
+                let opaque = 0;
+                let lit = 0;
+                for (let i = 0; i + 3 < o.pixels.length; i += 4) {
+                    if ((o.pixels[i + 3] ?? 0) === 0) continue;
+                    opaque++;
+                    if (Math.max(o.pixels[i] ?? 0, o.pixels[i + 1] ?? 0, o.pixels[i + 2] ?? 0) > DARK) lit++;
+                }
+                /* as a creature's token: some of its square covered, its corner clear, most of it lit */
+                const share = opaque / (o.width * o.height);
+                if (share < MIN_TOKEN_COVER || o.pixels[3] !== 0 || lit / opaque < floor) faults.push(`${o.id}: covers ${share.toFixed(3)}, corner ${o.pixels[3]}, lit ${(lit / opaque).toFixed(2)}`);
+                const key = o.pixels.join(',');
+                if (pictures.has(key)) faults.push(`${o.id}: the same picture as ${pictures.get(key)}`);
+                pictures.set(key, o.id);
             }
             expect(faults).toEqual([]);
         },
