@@ -20,6 +20,7 @@ and texture file names:
 - `plugin/wind-waker/source.ts`: what each field means (`d_save.h`, `d_com_inf_game.h`).
 - `plugin/wind-waker/items.ts`: the item ids (`d_item_data.h`), inventory slots, and the menu's equipment choice (`d_menu_collect.cpp`).
 - `plugin/wind-waker/stages.ts`: the Great Sea's room numbering (`dIslandRoomNo_e`, `d_save.h`).
+- `plugin/wind-waker/heart-pieces.ts`: the save tables' numbers (the `STAGE_*` enum of `dSv_save_c`, `d_save.h`).
 - `plugin/gamecube/bti.ts`: the BTI header layout (`ResTIMG`, `JUTTexture.h`).
 - `plugin/wind-waker/icons.ts`: the icon texture file names in `res/Msg/itemicon.arc`
   (`item_texture_tbl` and `item_resource` in `d_item_data.cpp`; `triTex`, `symTex` and `wepTex`

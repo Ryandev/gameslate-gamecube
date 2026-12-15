@@ -118,8 +118,8 @@ describe('sunken treasure', () => {
     it("pins each of a chart's spots without a bit: the game picks one of them, and the chart says if it's found", () => {
         const pins = actorPins([salvage(0, 12, 0, 0x61, 0), salvage(0, 12, 0, 0x61, 1)], { saveTable: 0, room: 30 });
         expect(pins.map(p => [p.id, p.label, 'collectedBy' in p])).toEqual([
-            ['chart_30_12_0', 'Sunken Triforce Shard', false],
-            ['chart_30_12_1', 'Sunken Triforce Shard', false],
+            ['chart_30_12_0', 'Sunken Triforce Shard 1', false],
+            ['chart_30_12_1', 'Sunken Triforce Shard 1', false],
         ]);
         expect(pins[0]?.context).toMatch(/picks one of them/);
     });

@@ -1,5 +1,7 @@
 import type { ReferenceEntry } from '@gameslate/sdk';
 import { bottleContentId, bottleSlotId, TWW_BOTTLE_CONTENTS, TWW_BOTTLE_SLOTS } from '../items.js';
+import { placeId } from '../places.js';
+import { DECIPHER, SHARD_SUMMARY, SHARDS, shardSector } from './triforce.js';
 
 /*
  * What each item does and where it is: the entry a tapped Items or Equipment slot opens (the
@@ -236,5 +238,22 @@ function bottleEntries(): ReferenceEntry[] {
     }));
 }
 
+/* each Triforce Shard slot: where its chart is, who reads it, where the shard lies, and the items
+ * the way takes, each shown held or not (the maintainer, 2026-12-15: "like MM does") */
+const shards: ReferenceEntry[] = SHARDS.map(s => ({
+    id: `triforce-shard-${s.no}`,
+    title: `Triforce Shard ${s.no}`,
+    item: `triforce-shard-${s.no}`,
+    summary: SHARD_SUMMARY,
+    where: `Sunk at ${s.sunk}: haul it up with the Grappling Hook once its chart is deciphered.`,
+    rows: [
+        { label: 'Chart', detail: s.chart },
+        { label: 'Deciphering', detail: DECIPHER },
+    ],
+    needs: [...s.needItems],
+    locationId: placeId(shardSector(s)),
+    done: { has: `triforce-shard-${s.no}` },
+}));
+
 /** Each item's entry, shown when its inventory slot is tapped (the catalogue's itemGuide). */
-export const ITEM_GUIDE: ReferenceEntry[] = [...items, ...bottleEntries(), ...equipment];
+export const ITEM_GUIDE: ReferenceEntry[] = [...items, ...bottleEntries(), ...equipment, ...shards];

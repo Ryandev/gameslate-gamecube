@@ -3,7 +3,7 @@ import { checkCatalogue, getCollectibleStatus, type GameState } from '@gameslate
 import { describe, expect, it } from 'vitest';
 import { TWW_TRACKED, TWW_VERIFIED_FIGURINES } from './evidence.js';
 import { figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES } from './figurines.js';
-import { FIGURINE_NOTES } from './guide/figurines.js';
+import { FIGURINE_GUIDE } from './guide/figurines.js';
 import { figurineChecklist, twwPack } from './pack.js';
 
 /* the scale pack.ts sets without a measurement: positions turn into metres with it */
@@ -97,17 +97,26 @@ describe('the Nintendo Gallery checklist', () => {
         expect(TWW_VERIFIED_FIGURINES.size).toBe(Number(said));
     });
 
-    it('TWW-35: carries each written note as the figurine’s needs, and none where none is written', () => {
+    it('TWW-35: says where to photograph every figurine, and lists the items it takes, the Deluxe Picto Box first', () => {
         const set = figurineChecklist(new Set());
         for (const f of TWW_FIGURINES) {
-            const notes = FIGURINE_NOTES.get(f.no);
-            expect(entry(set, f.no).needs).toEqual(notes ? [[...notes]] : undefined);
+            const guide = FIGURINE_GUIDE.get(f.no);
+            expect(guide, f.name).toBeDefined();
+            expect(entry(set, f.no)).toMatchObject({ where: guide?.where, needItems: guide?.needItems });
+            expect(entry(set, f.no).where?.trim(), f.name).toBeTruthy();
+            expect(entry(set, f.no).needItems?.[0]).toBe('deluxe-picto-box');
+            expect(entry(set, f.no).needs).toBeUndefined();
         }
-        for (const no of FIGURINE_NOTES.keys()) expect(no).toBeLessThan(TWW_FIGURINE_COUNT);
+        expect([...FIGURINE_GUIDE.keys()].sort((a, b) => a - b)).toEqual(TWW_FIGURINES.map(f => f.no));
     });
 
-    it('TWW-35: warns on the figurines the notes name as missable, and only those', () => {
-        const missable = TWW_FIGURINES.filter(f => FIGURINE_NOTES.get(f.no)?.some(n => n.startsWith('missable'))).map(f => f.name);
+    it('TWW-35: a figurine with no guide entry fails the build, never a bare row', () => {
+        const without = new Map([...FIGURINE_GUIDE].filter(([no]) => no !== 0x05));
+        expect(() => figurineChecklist(new Set(), without)).toThrow(/figurine 5 has no guide entry/);
+    });
+
+    it('TWW-35: warns on the figurines the guide names as missable, and only those', () => {
+        const missable = TWW_FIGURINES.filter(f => FIGURINE_GUIDE.get(f.no)?.where.includes('Missable:')).map(f => f.name);
         expect(missable).toEqual([
             'Tetra', 'Knuckle', 'Link & the King of Red Lions', 'Kogoli', 'Zephos & Cyclos',
             'Phantom Ganon', 'Wind Temple Wizzrobe', 'Big Octo', 'Helmaroc King', 'Puppet Ganon',

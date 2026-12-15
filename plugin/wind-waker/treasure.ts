@@ -92,7 +92,8 @@ const NAMED: ReadonlyMap<number, string> = new Map<number, string>([
 
 /** The item's name, or undefined for a number the table doesn't name. */
 export function findTreasureName(itemNo: number): string | undefined {
-    if (itemNo >= TRIFORCE_FIRST && itemNo <= TRIFORCE_LAST) return 'Triforce Shard';
+    /* TRIFORCE1_e is shard 1, the bit 0 of mTriforce the Quest Status reads */
+    if (itemNo >= TRIFORCE_FIRST && itemNo <= TRIFORCE_LAST) return `Triforce Shard ${itemNo - TRIFORCE_FIRST + 1}`;
     if (itemNo >= TRIFORCE_CHART_FIRST && itemNo <= TRIFORCE_CHART_LAST) return 'Triforce Chart';
     if (itemNo >= TINGLE_STATUE_FIRST && itemNo <= TINGLE_STATUE_LAST) return 'Tingle Statue';
     if (itemNo >= CHART_FIRST && itemNo <= CHART_LAST) return 'Treasure Chart';

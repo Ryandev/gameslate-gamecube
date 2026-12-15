@@ -1,0 +1,167 @@
+import { checkCatalogue, getCollectibleStatus, getReferenceEntryStatus, createEvaluationContext, type GameState } from '@gameslate/sdk';
+import fs from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { HEART_PIECES } from './guide/heart-pieces.js';
+import { ITEM_GUIDE } from './guide/item-guide.js';
+import { HEART_PIECE_SLOTS, heartPieceChecklist, UNMATCHED_HEART_PIECE_PINS, type HeartPieceSlot } from './heart-pieces.js';
+import { chestPinId, fieldItemPinId } from './pin-ids.js';
+import { chestCollectedBy, fieldItemCollectedBy } from './save-flags.js';
+import { SHARDS, shardWhere } from './guide/triforce.js';
+import { TWW_SHARD_ITEMS } from './items.js';
+import { catalogue } from './pack.js';
+import { TWW_PLACES } from './places.js';
+
+/*
+ * The Inventory tab's checklists and the shard slots' guide (the maintainer, 2026-12-15): each row
+ * says where and how, with the items it takes shown held or not, rather than "No requirement data".
+ */
+
+const state = (over: Partial<GameState>): GameState => ({
+    phase: 'in_stage',
+    provenance: { source: 'ram', asOf: 0 },
+    locationId: 'windfall-island',
+    position: null,
+    objectives: {},
+    flags: {},
+    ...over,
+});
+const set = (id: string) => {
+    const found = catalogue.collectibles.find(c => c.id === id);
+    if (!found?.entries) throw new Error(`no checklist ${id}`);
+    return { ...found, entries: found.entries };
+};
+const itemIds = new Set(catalogue.items.map(i => i.id));
+
+describe('the Triforce Shards', () => {
+    const shardEntry = (no: number) => {
+        const e = ITEM_GUIDE.find(x => x.item === `triforce-shard-${no}`);
+        if (!e) throw new Error(`no entry for shard ${no}`);
+        return e;
+    };
+
+    it('TWW-38: the guide has the eight shards, numbered 1 to 8 once each', () =>
+        expect(SHARDS.map(s => s.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]));
+
+    it.each(TWW_SHARD_ITEMS.map(i => i.id))('TWW-38: tapping the %s slot opens its chart, Tingle and where it is sunk', id => {
+        const e = ITEM_GUIDE.find(x => x.item === id);
+        expect(e?.rows?.map(r => r.label)).toEqual(['Chart', 'Deciphering']);
+        expect(e?.where).toMatch(/^Sunk at /);
+        expect(e?.needs).toContain('grappling-hook');
+        expect(TWW_PLACES.has(e?.locationId ?? '')).toBe(true);
+    });
+
+    it('TWW-38: a shard’s needs are catalogue items', () => {
+        for (const s of SHARDS) for (const id of s.needItems) expect(itemIds.has(id), `${s.no}: ${id}`).toBe(true);
+    });
+
+    it('TWW-38: a shard’s slot reads done once that shard is held, and only that one', () => {
+        const s = state({ inventory: ['triforce-shard-3'] });
+        const ctx = createEvaluationContext(catalogue, s);
+        expect(getReferenceEntryStatus(shardEntry(3), s, ctx)).toBe('done');
+        expect(getReferenceEntryStatus(shardEntry(4), s, ctx)).toBe('not_done');
+    });
+
+    it('TWW-38: the checklist names each shard for where it lies, says how to get it, and lists its items', () => {
+        const triforce = set('triforce');
+        expect(triforce.entries.map(e => e.name)).toEqual(SHARDS.map(s => s.name));
+        for (const [i, e] of triforce.entries.entries()) {
+            const s = SHARDS[i];
+            if (!s) throw new Error('no shard');
+            expect(e.where).toBe(shardWhere(s));
+            expect(e.where).toContain(s.chart);
+            expect(e.where).toContain(s.sunk);
+            expect(e.needItems).toEqual(s.needItems);
+            expect(e.needs).toBeUndefined();
+        }
+    });
+
+    it('TWW-38: shard n reads collected from bit n - 1 of the Triforce set, and missing from the others', () => {
+        const triforce = set('triforce');
+        const withBits = (b: number) => state({ flagSets: { triforce: [b] } });
+        for (const [i, e] of triforce.entries.entries()) {
+            expect(getCollectibleStatus(e, withBits(1 << i))).toBe('collected');
+            expect(getCollectibleStatus(e, withBits(0xff & ~(1 << i)))).toBe('missing');
+        }
+    });
+
+    it('the catalogue with its checklists passes the pack contract', () => expect(checkCatalogue(catalogue)).toEqual([]));
+});
+
+describe('the Pieces of Heart', () => {
+    const pieces = set('pieces-of-heart');
+    const entry = (id: string) => {
+        const e = pieces.entries.find(x => x.id === id);
+        if (!e) throw new Error(`no piece ${id}`);
+        return e;
+    };
+    /* every save table's chest and field-item bytes, all set or all clear */
+    const saves = (fill: number) => state({ flagSets: { tbox: new Array<number>(16 * 4).fill(fill), fieldItems: new Array<number>(16 * 8).fill(fill) } });
+    /* a save with only this slot's bit set (on) or every bit but it (off), counted from the decomp's
+     * layout here rather than from the condition under test: 4 chest bytes, 8 field-item bytes a table */
+    const slotSave = (slot: HeartPieceSlot, on: boolean) => {
+        const tbox = new Array<number>(16 * 4).fill(on ? 0 : 0xff);
+        const fieldItems = new Array<number>(16 * 8).fill(on ? 0 : 0xff);
+        const [bytes, start, no] = slot.kind === 'chest' ? [tbox, slot.table * 4, slot.no] : [fieldItems, slot.table * 8, slot.bit];
+        const mask = 1 << (no & 7);
+        bytes[start + (no >> 3)] = on ? mask : 0xff & ~mask;
+        return state({ flagSets: { tbox, fieldItems } });
+    };
+
+    it('TWW-37: the Pieces of Heart card opens a checklist of all 44, each with its place and where to find it', () => {
+        expect(pieces.counter).toBe('heartPieces');
+        expect(catalogue.inventoryLayouts.some(l => l.kind === 'counters' && l.counters.includes('heartPieces'))).toBe(true);
+        expect(pieces.entries).toHaveLength(HEART_PIECES.length);
+        expect(HEART_PIECES).toHaveLength(44);
+        expect(new Set(pieces.entries.map(e => e.id)).size).toBe(44);
+        for (const e of pieces.entries) {
+            expect(e.locationName, e.id).toBeTruthy();
+            expect(e.where, e.id).toBeTruthy();
+            expect(e.needs, e.id).toBeUndefined();
+            for (const id of e.needItems ?? []) expect(itemIds.has(id), `${e.id}: ${id}`).toBe(true);
+        }
+    });
+
+    it.each([...HEART_PIECE_SLOTS])('TWW-37: %s points at its map pin and reads taken from that pin’s bit', (id, slot) => {
+        const e = entry(id);
+        expect(e.pinId).toBe(slot.kind === 'chest' ? chestPinId(slot.table, slot.no) : fieldItemPinId(slot.table, slot.bit));
+        expect(e.collectedBy).toEqual(slot.kind === 'chest' ? chestCollectedBy(slot.table, slot.no) : fieldItemCollectedBy(slot.table, slot.bit));
+        expect(getCollectibleStatus(e, slotSave(slot, true))).toBe('collected');
+        expect(getCollectibleStatus(e, slotSave(slot, false))).toBe('missing');
+        /* the bits not streamed: not tracked, never missing */
+        expect(getCollectibleStatus(e, state({}))).toBe('untracked');
+    });
+
+    it('TWW-37: a piece with no save bit the pack reads (a reward, a game, a salvage) reads not tracked, whatever the save holds', () => {
+        const unslotted = pieces.entries.filter(e => !HEART_PIECE_SLOTS.has(e.id));
+        expect(unslotted).toHaveLength(44 - HEART_PIECE_SLOTS.size);
+        for (const e of unslotted) {
+            expect(e.collectedBy, e.id).toBeUndefined();
+            expect(e.pinId, e.id).toBeUndefined();
+            expect(getCollectibleStatus(e, saves(0xff))).toBe('untracked');
+        }
+    });
+
+    it('TWW-37: no two pieces read the same save bit', () => {
+        const pins = [...HEART_PIECE_SLOTS.keys()].map(id => entry(id).pinId);
+        expect(new Set(pins).size).toBe(HEART_PIECE_SLOTS.size);
+    });
+
+    it("TWW-37: tracks as many pieces as the README's feature table says", () => {
+        const readme = fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+        const said = /(\d+) of 44 read taken from the save/.exec(readme)?.[1];
+        expect(said).toBeDefined();
+        expect(HEART_PIECE_SLOTS.size).toBe(Number(said));
+        expect(readme).toContain(`which of the ${44 - HEART_PIECE_SLOTS.size} pieces of heart outside a chest or the ground`);
+    });
+
+    it('TWW-37: tracks only the chests and the piece on the ground, the kinds the map verified', () =>
+        expect(new Set([...HEART_PIECE_SLOTS.values()].map(s => s.kind))).toEqual(new Set(['chest', 'fieldItem'])));
+
+    it('TWW-37: the submarines’ two chests are left unmatched, not given to either row', () => {
+        for (const pin of UNMATCHED_HEART_PIECE_PINS) expect(pieces.entries.some(e => e.pinId === pin)).toBe(false);
+        expect(UNMATCHED_HEART_PIECE_PINS).toHaveLength(2);
+    });
+
+    it('TWW-37: refuses a save slot for a piece the guide doesn’t list', () =>
+        expect(() => heartPieceChecklist(new Map([['no-such-piece', { kind: 'chest', table: 0, no: 1 }]]))).toThrow(/no-such-piece/));
+});

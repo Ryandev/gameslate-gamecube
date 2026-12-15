@@ -4,7 +4,7 @@ import { twwPack } from '../pack.js';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { openGcDisc, readBuildId } from '../../gamecube/disc.js';
-import { mapRoomId, stagesSharingPlace } from '../places.js';
+import { mapRoomId, placeId, stagesSharingPlace } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { TWW_ICON_TEXTURES } from '../icons.js';
 import { ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
@@ -14,6 +14,9 @@ import { readBmg } from '../../gamecube/bmg.js';
 import { readArchive } from '../../gamecube/rarc.js';
 import { TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_GALLERY_HALLS } from '../figurines.js';
 import { SECTOR_SPAN } from './maps.js';
+import { heartPieceChecklist, UNMATCHED_HEART_PIECE_PINS } from '../heart-pieces.js';
+import { SHARDS, shardSector } from '../guide/triforce.js';
+import type { MapLandmark } from '@gameslate/sdk';
 
 /*
  * The extractor on the player's own disc image (TWW_DISC, the US disc's first revision): skipped
@@ -187,13 +190,16 @@ describe.runIf(discPath)('on the player’s disc image', () => {
     });
 
     it(
-        'TWW-07, TWW-08, TWW-25: builds every map it lists, each one the core takes, its exits named for places, its pins one per id under declared toggles',
+        'TWW-07, TWW-08, TWW-25, TWW-37: builds every map it lists, each one the core takes, its exits named for places, its pins one per id under declared toggles',
         () => {
             const list = extractor.listAssets([disc()], 'files');
             expect(list.assets.length).toBeGreaterThan(TWW_SEA_ROOMS.length);
             const places = new Set(['The Great Sea', ...Object.values(TWW_STAGES), ...TWW_SEA_ROOMS].map(p => `To ${p}`));
             const categories = new Set(twwPack.catalogue.pinCategories?.map(c => c.id));
             const pinned = new Set<string>();
+            const heartPins = new Map<string, MapLandmark>();
+            const heartPinMaps = new Map<string, string[]>();
+            const shardMaps: [number, string][] = [];
             /* the textured maps have their own test below */
             for (const asset of list.assets.filter(a => !a.id.startsWith('render.'))) {
                 const outputs = extractor.buildAsset(asset.id, [disc()]);
@@ -211,7 +217,15 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                     for (const pin of layer.landmarks)
                         if (pin.category !== undefined) expect(categories.has(pin.category), `${layer.id}: ${pin.id}`).toBe(true);
                 }
-                for (const pin of layersOf(outputs).flatMap(l => l.landmarks)) if (pin.category) pinned.add(pin.category);
+                for (const pin of layersOf(outputs).flatMap(l => l.landmarks)) {
+                    if (pin.category) pinned.add(pin.category);
+                    const shard = /^Sunken Triforce Shard (\d)$/.exec(pin.label)?.[1];
+                    if (shard !== undefined) shardMaps.push([Number(shard), asset.id]);
+                    if (pin.category === 'heart-pieces') {
+                        heartPins.set(pin.id, pin);
+                        heartPinMaps.set(pin.id, [...(heartPinMaps.get(pin.id) ?? []), asset.id]);
+                    }
+                }
                 /* TWW-12: an exit's doorways are far apart, never one doorway split by its triangles */
                 const byExit = new Map<string, typeof exits>();
                 for (const p of exits) {
@@ -229,6 +243,28 @@ describe.runIf(discPath)('on the player’s disc image', () => {
             }
             /* every toggle the pack offers has pins somewhere on the disc */
             expect([...pinned].sort()).toEqual([...categories].sort());
+            /* TWW-37: each placed Piece of Heart the checklist names is a Piece of Heart's pin, read
+             * from the same bit, on a map of the row's own place (a cave's map is named for its island);
+             * and every Piece of Heart pin on the disc has its row, but the submarines' two */
+            const rows = heartPieceChecklist().entries ?? [];
+            for (const row of rows.filter(r => r.pinId !== undefined)) {
+                const pin = heartPins.get(row.pinId ?? '');
+                expect(pin?.label, row.id).toMatch(/^Piece of Heart/);
+                expect(pin?.collectedBy, row.id).toEqual(row.collectedBy);
+                const place = `map.${placeId(row.locationName ?? '')}`;
+                const maps = heartPinMaps.get(row.pinId ?? '') ?? [];
+                expect(maps.length, row.id).toBeGreaterThan(0);
+                for (const map of maps) expect(map === place || map.startsWith(`${place}-`), `${row.id} on ${map}`).toBe(true);
+            }
+            /* TWW-38: each shard the disc sinks by its item number lies at the place its guide names,
+             * so the row named for that place reads the shard's own bit */
+            expect(shardMaps.length).toBeGreaterThan(0);
+            for (const [no, map] of shardMaps) {
+                const guide = SHARDS.find(s => s.no === no);
+                expect(map, `shard ${no}`).toBe(`map.${placeId(guide ? shardSector(guide) : '')}`);
+            }
+            const pieces = [...heartPins.values()].filter(p => p.label.startsWith('Piece of Heart')).map(p => p.id);
+            expect(pieces.filter(id => !rows.some(r => r.pinId === id)).sort()).toEqual([...UNMATCHED_HEART_PIECE_PINS].sort());
         },
         WHOLE_DISC_TIMEOUT_MS,
     );

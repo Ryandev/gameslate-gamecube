@@ -2,6 +2,7 @@
 import type { MapLandmark } from '@gameslate/sdk';
 import { findActorByName, TWW_COLLECTIBLE_PROCS } from '../actors.js';
 import { chestCollectedBy, fieldItemCollectedBy, salvageCollectedBy, SEA_SECTORS, STAGE_SEA2 } from '../save-flags.js';
+import { chestPinId, fieldItemPinId } from '../pin-ids.js';
 import { findTreasureName, getTreasureName, isHeart } from '../treasure.js';
 import type { ActorEntry } from './actors.js';
 
@@ -56,7 +57,7 @@ function chestPin(a: ActorEntry, ctx: PinContext): MapLandmark {
     const itemNo = (a.angleZ >> 8) & 0xff;
     const name = findTreasureName(itemNo);
     return {
-        id: `chest_${table}_${no}`,
+        id: chestPinId(table, no),
         label: name === undefined ? 'Chest' : `${name} Chest`,
         world: worldOf(a),
         kind: 'poi',
@@ -77,8 +78,8 @@ function fieldItemPin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
         throw new Error(`wind-waker: a ${common.label} in room ${ctx.room} is saved under bit ${bit}, which the game has none of`);
     /* a zone's bit is forgotten when Link leaves the room, so it says nothing for good */
     if (bit >= MEMORY_ITEM_BITS) return { id: `item_${ctx.room}_${bit}`, ...common };
-    if (bit >= ITEM_WORD_BITS) return { id: `item_${ctx.saveTable}_${bit}`, ...common };
-    return { id: `item_${ctx.saveTable}_${bit}`, ...common, collectedBy: fieldItemCollectedBy(ctx.saveTable, bit) };
+    if (bit >= ITEM_WORD_BITS) return { id: fieldItemPinId(ctx.saveTable, bit), ...common };
+    return { id: fieldItemPinId(ctx.saveTable, bit), ...common, collectedBy: fieldItemCollectedBy(ctx.saveTable, bit) };
 }
 
 function salvagePin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {

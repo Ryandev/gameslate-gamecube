@@ -19,6 +19,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DUNGEON_NAMES, DUNGEON_PLACES, chips } from './guide/chips.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
+import { FIGURINE_GUIDE } from './guide/figurines.js';
+import { HEART_PIECES } from './guide/heart-pieces.js';
+import { SHARDS, DECIPHER } from './guide/triforce.js';
 import { missions } from './guide/missions.js';
 import { QUEST, REFERENCE } from './guide/reference.js';
 import { walkthrough } from './guide/walkthrough.js';
@@ -612,7 +615,7 @@ describe('guide text holds no table values', () => {
             'utf8',
         ),
     );
-    const text = strings([walkthrough, ITEM_GUIDE, QUEST, REFERENCE, missions, chips, hints]);
+    const text = strings([walkthrough, ITEM_GUIDE, QUEST, REFERENCE, missions, chips, hints, [...FIGURINE_GUIDE.values()], HEART_PIECES, SHARDS, DECIPHER]);
     const amount = /\b\d+\s*(rupees?|joy pendants?|pendants?|skull necklaces?|knight[’']s crests?)\b/i;
 
     it('reads every guide string', () => expect(text.length).toBeGreaterThan(300));

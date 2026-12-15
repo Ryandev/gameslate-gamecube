@@ -115,6 +115,20 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-34** A figurine reads made or not made from its own save bit, and the card counts them,
   only once that bit has been seen set and clear on the gallery's own screen across two saves;
   until then it reads not tracked, never missing (the maintainer, 2026-12-15).
-- **TWW-35** A figurine whose subject the guides agree on has a short note in our own words: where
-  and when to take its pictograph, and a warning where it can be missed. One the guides disagree
-  on, or don't cover, has no note (the maintainer, 2026-12-15).
+- **TWW-35** Every figurine's row says, in our own words, where and when to photograph its
+  subject, with a warning where it can be missed, and lists the items it takes (the Deluxe Picto
+  Box, and what reaching the subject needs), each shown held or not. A subject the guides
+  disagree on, or barely cover, still gets its hall and when it can be taken, never "No
+  requirement data" (the maintainer, 2026-12-15: "its not very helpful 'NO requirement data for
+  this one' is under most of these, can we do better here?").
+- **TWW-37** The Pieces of Heart card opens a checklist of all 44 pieces, as Ocarina of Time's
+  does: each grouped by its island or place, saying where it is and how to get it, with the items
+  it takes shown held or not, and the map pin where the disc places one. A piece in a chest or
+  lying on the ground reads taken from the bit its map pin reads; the rest (rewards, games,
+  sunken treasure) read not tracked, never missing (the maintainer, 2026-12-15: "Pieces of heart
+  doesnt help find them. I said reference OOT").
+- **TWW-38** Tapping a Triforce Shard in the Inventory tab says where its chart is, who deciphers
+  it, where the shard is sunk, and the items the way takes, each shown held or not; the Triforce
+  checklist names each shard for where it lies and says the same (the maintainer, 2026-12-15:
+  "include more context under the inventory instead of just dumping it under Ref ... list if
+  they have the items at a stage to collect it, like MM does").

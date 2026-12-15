@@ -198,8 +198,20 @@ The AI is told the place, the hearts, the rupees and the arrows.
   subject and grouped by the gallery hall it stands in (TWW-33). A figurine reads made or not
   made from its save bit once a run has seen that bit set and clear on the gallery's own stands;
   until then it reads not tracked (TWW-34), and the card counts the made only once every bit is
-  verified. A figurine whose pictograph the guides agree on carries a short note: where and when
-  to take it, and a warning where it can be missed (TWW-35).
+  verified. Every figurine's row says where and when to photograph its subject, with a warning
+  where it can be missed, and lists the items it takes (the Deluxe Picto Box first), each shown
+  held or not (TWW-35).
+- **Pieces of Heart** (the Link card's Pieces of Heart count, `heart-pieces.ts`,
+  `guide/heart-pieces.ts`): a tap opens the checklist of all 44 pieces, as Ocarina of Time's does,
+  grouped by island or place, each saying where it is and how to get it, with the items it takes
+  shown held or not (TWW-37). The ten the disc places in a chest or on the ground point at their
+  map pin and read taken from that pin's bit (the save table and chest or item bit, checked
+  against the disc's own pins by the gated disc test); the other 34 (rewards, games, sunken
+  treasure, and the two submarines' chests, which the disc doesn't tell apart) read not tracked.
+- **Triforce Shards** (the Inventory tab's Triforce grid, `guide/triforce.ts`): tapping a shard
+  says where its chart is, who deciphers it, where the shard is sunk, and the items the way takes,
+  each shown held or not; the Triforce checklist names each shard for where it lies and says the
+  same (TWW-38).
 - **AI**: chips for where next, a nudge in a dungeon, the island passed at sea, low hearts, no
   magic, the next pearl, raising the tower and the next shard (`guide/chips.ts`); a chip whose
   state isn't tracked stays hidden. Curated three-tier hints for the main quest's places
@@ -226,8 +238,10 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Item guide | tap a slot in the Inventory tab's Items or Equipment grid | written |
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |
-| Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, with notes | listed and written; 73 of 134 read made or not from the save, the rest not tracked, and no count yet |
+| Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, each row with where to take it and the items it needs | listed and written; 73 of 134 read made or not from the save, the rest not tracked, and no count yet |
 | Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |
+| Pieces of Heart checklist | the Inventory tab: tap Pieces of Heart in the Link card; rows by island, each with where and the items it needs | written; 10 of 44 read taken from the save (chests and the one on the ground), the rest not tracked |
+| Triforce Shards' guide | the Inventory tab: tap a shard in the Triforce grid, or the Triforce checklist | written; each shard read from the save |
 | Pieces of Heart on the ground | the Map tab: each one's pin greyed once Link has taken it | read from the save |
 | AI chips | the Chat tab: in a dungeon, at sea, with low hearts or no magic | read live |
 
@@ -271,7 +285,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
   (arms out), not a stance, and take no colour animation.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
   a sea sector's own floors (only the Forsaken Fortress's sector has any); what's in the
-  three bags (spoils, bait, delivery), the Tingle Statues, the charts, and which pieces of heart are found (the pieces toward the next container are, as Quest Status draws them: max life's quarters past the last whole heart);
+  three bags (spoils, bait, delivery), the Tingle Statues, the charts, and which of the 34 pieces of heart outside a chest or the ground are found (the pieces toward the next container are, as Quest Status draws them: max life's quarters past the last whole heart);
   cutscenes and the pause menu read as play; a picture for the rupees (the game's is a grey shape
   it tints as it draws it) and of its own for the starting wallet, quiver and bomb bag (the game has none: they borrow the bow's, the bombs' and the Big Wallet's dimmed, gameslate-gamecube#3); a picture of its own for each Master Sword stage, each song,
   and forest water (the game draws the Master Sword with its first picture, every song with the
@@ -660,6 +674,14 @@ The AI is told the place, the hearts, the rupees and the arrows.
 - **The pins on the player's disc** (`TWW-25`): `tools/disc.test.ts` passed on the PC with
   `TWW_DISC` set (2026-12-15): every listed map built with its pins one per id on each layer,
   each under a toggle the pack declares, and every toggle with pins somewhere on the disc.
+  Rerun on the PC on 2026-12-15 from a scratch copy of this source (deleted after) with the
+  Pieces of Heart checklist (TWW-37): each of its ten pinned rows names a Piece of Heart pin
+  read from the same bit, on a map of the row's own place, and the only Piece of Heart pins with
+  no row are the submarines' two (one stage for every submarine, and nothing on the disc says
+  which sea sector enters which room, so neither row names one). Each shard the disc sinks by its
+  item number (five of the eight charts' spots are on the sea's maps: 1, 2, 4, 7 and 8) lies at
+  the place its Triforce row is named for (TWW-38). Swapping two islands' chests, and then two
+  shards' places, each failed it.
 - Unit tests: `source.test.ts` (the decoder on hand-made memory), `tools/*.test.ts` and
   `../gamecube/*.test.ts` (the disc, RARC, Yaz0, collision, exit and map code on hand-made
   files, and the extractor in the sandbox: `plugin/assets.sandbox.test.ts`), `places.test.ts` (the place

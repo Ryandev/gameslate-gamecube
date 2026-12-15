@@ -1,14 +1,16 @@
 import { themeFromSeeds, type Catalogue, type CollectibleSet, type GamePack, type GameState } from '@gameslate/sdk';
 import { TWW_VERIFIED_FIGURINES } from './evidence.js';
+import { heartPieceChecklist } from './heart-pieces.js';
 import { FIGURINE_SET, figurineCollectedBy, figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_HALL_NAMES } from './figurines.js';
 import { twwItems, twwLayouts } from './inventory.js';
 import { TWW_PEARLS, TWW_SONGS, TWW_TRIFORCE_SHARDS } from './items.js';
 import { chips } from './guide/chips.js';
 import { COLLECT_SET } from './guide/conditions.js';
-import { FIGURINE_NOTES } from './guide/figurines.js';
+import { FIGURINE_GUIDE, type FigurineGuide } from './guide/figurines.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
 import { missions, missionSections } from './guide/missions.js';
 import { REFERENCE } from './guide/reference.js';
+import { SHARDS, shardWhere } from './guide/triforce.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { TWW_PLACES } from './places.js';
 import { TWW_FLAG_SETS } from './save-flags.js';
@@ -16,7 +18,10 @@ import { TWW_GAME_ID } from './source.js';
 
 /** The gallery's checklist, grouped by hall: a figurine whose bit no run verified has no
  * condition, so it reads not tracked (TWW-34). */
-export function figurineChecklist(verified: ReadonlySet<number>): CollectibleSet {
+export function figurineChecklist(
+    verified: ReadonlySet<number>,
+    guides: ReadonlyMap<number, FigurineGuide> = FIGURINE_GUIDE,
+): CollectibleSet {
     const stray = [...verified].filter(no => !TWW_FIGURINES.some(f => f.no === no));
     if (stray.length > 0) throw new Error(`wind-waker: verified figurines ${stray.join(', ')} aren't figurines`);
     return {
@@ -25,19 +30,20 @@ export function figurineChecklist(verified: ReadonlySet<number>): CollectibleSet
         noun: 'figurine',
         counter: 'figurines',
         entries: TWW_FIGURINES.map(f => {
-            const notes = FIGURINE_NOTES.get(f.no);
+            const guide = guides.get(f.no);
+            /* every figurine has its guide entry (TWW-35): a miss is a bug */
+            if (!guide) throw new Error(`wind-waker: figurine ${f.no} has no guide entry`);
             return {
                 id: figurineId(f.no),
                 name: f.name,
                 locationName: TWW_HALL_NAMES[f.hall],
                 ...(verified.has(f.no) ? { collectedBy: figurineCollectedBy(f.no) } : {}),
-                ...(notes ? { needs: [[...notes]] } : {}),
+                where: guide.where,
+                needItems: [...guide.needItems],
             };
         }),
     };
 }
-
-const ordinal = (n: number) => ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'][n] ?? `${n + 1}th`;
 
 export const catalogue: Catalogue = {
     items: twwItems(),
@@ -70,13 +76,17 @@ export const catalogue: Catalogue = {
             title: 'Triforce Shards',
             noun: 'Triforce Shard',
             counter: 'triforceShards',
-            entries: Array.from({ length: TWW_TRIFORCE_SHARDS }, (_, i) => ({
-                id: `shard-${i + 1}`,
-                name: `${ordinal(i)} shard`,
-                collectedBy: { bit: { set: 'triforce', index: 0, mask: 1 << i } },
+            entries: SHARDS.map(s => ({
+                id: `shard-${s.no}`,
+                name: s.name,
+                where: shardWhere(s),
+                needItems: [...s.needItems],
+                /* bit no - 1 of mTriforce is shard no (items.ts) */
+                collectedBy: { bit: { set: 'triforce', index: 0, mask: 1 << (s.no - 1) } },
             })),
         },
         figurineChecklist(TWW_VERIFIED_FIGURINES),
+        heartPieceChecklist(),
     ],
     reference: REFERENCE,
     itemGuide: ITEM_GUIDE,

@@ -7,8 +7,8 @@ import { findTreasureName, getTreasureName } from './treasure.js';
 describe('the treasure names', () => {
     it.each([
         [0x60, undefined],
-        [0x61, 'Triforce Shard'],
-        [0x68, 'Triforce Shard'],
+        [0x61, 'Triforce Shard 1'],
+        [0x68, 'Triforce Shard 8'],
         [0x69, undefined],
         [0x78, undefined],
         [0x79, 'Triforce Chart'],
