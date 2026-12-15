@@ -26,10 +26,11 @@ describe('describeState', () => {
         flags: {},
         counters,
     });
-    it('names the place, hearts and arrows', () =>
-        expect(twwPack.describeState?.(state({ hearts: 2.75, heartsMax: 3, arrows: 39 }))).toEqual([
+    it('TWW-13: names the place, hearts, rupees and arrows', () =>
+        expect(twwPack.describeState?.(state({ hearts: 2.75, heartsMax: 3, rupees: 5, arrows: 39 }))).toEqual([
             'At Windfall Island',
             '2.75/3 hearts',
+            '5 rupees',
             '39 arrows',
         ]));
     it('leaves out hearts without their maximum', () =>

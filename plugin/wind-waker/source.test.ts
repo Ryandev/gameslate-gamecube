@@ -277,6 +277,11 @@ describe('evidence groups', () => {
         expect(decode(f, TWW_TRACKED).counters?.['rupees']).toBe(rupees));
     it('TWW-13: leaves the wallet out (no run changed it, and the HUD tells only the smallest apart)', () =>
         expect(decode({ rupee: 4, walletSize: 0 }, TWW_TRACKED).counters).not.toHaveProperty('walletCapacity'));
+    it('TWW-13: reads the wallet with the capacities alone, and no rupees there', () => {
+        const counters = decode({ rupee: 201, walletSize: 1, arrowsMax: 60, bombsMax: 30 }, new Set<TwwEvidenceGroup>(['capacities'])).counters;
+        expect(counters).toEqual({ arrowsMax: 60, bombsMax: 30, walletCapacity: 1000 });
+        expect(() => decode({ walletSize: 3 }, new Set<TwwEvidenceGroup>(['capacities']))).toThrow(/wallet size 3/);
+    });
     it('TWW-13: throws on rupees past the wallet, or a wallet the game has no size for, in the shipped set', () => {
         expect(() => decode({ rupee: 201, walletSize: 0 }, TWW_TRACKED)).toThrow(/rupees 201/);
         expect(() => decode({ rupee: 4, walletSize: 3 }, TWW_TRACKED)).toThrow(/wallet size 3/);

@@ -294,29 +294,34 @@ The AI is told the place, the hearts, the rupees and the arrows.
   `02-GFCS…` QL3 (Windfall's south dock at night, 004 on the HUD, the state 4), the state read
   from its WebSocket as each screen was taken. The pot where the dock's ground meets the town was
   reached by steering with the camera (`verify/wind-waker-pot-windfall-3.steps`; the presses were
-  sent by a scratch driver over the same network pad, the stick at 307, 217, 127 and 37 where the
-  recipe has its diagonals, and C-stick turns the recipe names `Right Stick Left`):
-  - The run folders are the PC's scratch `runs17/ww35` to `runs17/ww43`, beside each run's state
-    log. ww35 (calibration) found the shoulder button the scratch driver pressed
+  sent by a scratch driver over the same network pad, the stick a little off the recipe's
+  diagonals in ww42, and C-stick turns the recipe names `Right Stick Left`):
+  - The run folders are `~/.cache/gameslate-dev/ww/runs17/ww35` to `…/ww43` on the PC (screens and
+    RAM dumps), each run's state log beside them (`watch-ww35.jsonl` …). The wrapper's launch log
+    names `GZLE01.00` for each run, and the image-hash cache's sha1 for the image is the pin's
+    (`baef7b91…`). ww35 (calibration) found the shoulder button the scratch driver pressed
     wasn't the GameCube's L (the core's map puts that on the RetroPad's L2), and a sideways push
     curving after the camera; ww36 died at its first step (no state); ww37 (ww33's presses with a
-    106 turn) ran 271, into the sea; ww38 and ww39 measured the C-stick's turn (ww39: 0.53 s, 112).
-  - ww40 ran 217 down the dock and 153 on the ground, stopping 143 short of the pot; ww41 ran 217
-    and 161 and stopped with the pot beside Link, where a slash missed it.
+    wider second turn) ran into the sea; ww38 and ww39 measured the C-stick's turn.
+  - ww40 ran down the dock and across the ground, stopping against a wall short of the pot; ww41
+    stopped with the pot beside Link, where a slash missed it.
   - **ww42**: the same legs, then up and left into the pot, a slash and a
     spin attack. The pot broke, a green rupee came out, and the HUD's counter went 004 to 005 (a
     second green rupee lay by Link's feet in the last screen); the state's rupees went 4 to 5 at
     04:06:08.9. RAM dumps before and after (`gameslate drive ram`, kept on the PC) hold `mRupee`
     (`0x803C4C0C`) as `00 04` then `00 05`.
   - **ww43**: the recipe as committed, its diagonals pushed as written (the scratch driver
-    sending the recipe's own steps). The legs ran 209 and 153, the turn into the pot still found
-    it, and the spin broke it: three green rupees on the screen, the HUD 004 to 007, the state 4
+    sending the recipe's own steps). The legs ran a few degrees off ww42's, the turn into the pot
+    still found it, and the spin broke it: three green rupees on the screen, the HUD 004 to 007, the state 4
     to 5 to 7 (04:12:00.8 and 04:12:01.0, as Link walked over them), the RAM dumps `00 04` then
     `00 07`.
-  - With the counters matched before (ww7: 200, ww8: 4, ww9: 32, ww16: 60, ww14 and ww28: 820,
-    five saves), that is the GameCube row for the rupees: a change the game made (ww42, again in
+  - With the counters matched before (the state logs and the HUD: ww7 200, ww8 4, ww9 32, ww16 60,
+    ww14 and ww28 820, five saves; ww9's and ww28's logs hold 32 and 820, which their entries above
+    don't quote), that is the GameCube row for the rupees: a change the game made (ww42, again in
     ww43), across saves. The wallet's size never changed in a run, and the HUD shows it only as three digits or
-    four, so `walletCapacity` stays untracked (the Untracked table).
+    four, so `walletCapacity` stays untracked (the Untracked table). The shipped read still uses the
+    wallet byte as the rupees' bound (and throws on a size the game has none for); every logged
+    run agreed with it (ww7's 200 of 200, the 820s in the biggest wallet).
 - Unit tests: `source.test.ts` (the decoder on hand-made memory), `tools/*.test.ts` and
   `../gamecube/*.test.ts` (the disc, RARC, Yaz0, collision, exit and map code on hand-made
   files, and the extractor in the sandbox: `plugin/assets.sandbox.test.ts`), `places.test.ts` (the place

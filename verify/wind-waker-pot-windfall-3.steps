@@ -1,21 +1,20 @@
 # The Wind Waker (GameCube), headless profile, save 02-GFCS-PasswordSkip-SwimToFH (CryZe/
 # WindWakerSaves, Any%/NTSC) Quest Log 3: Windfall's south dock at night, 4 rupees, Link at the
 # dock's end facing the sea with the camera behind him. The pot where the dock's ground meets the
-# town (its drop table gives green rupees; the disc's own pot list and table, read on the PC) is
-# reached by steering with the camera: the C-stick turns it, then a held Stick Up runs Link the
-# camera's way in a straight line (a sideways push curves as the camera swings after him, and the
-# shoulder L the earlier recipe pressed didn't put the camera behind him the same way twice).
-# Leg 1: the camera turned left (0.43 s: heading 217), run down the dock onto the town's ground.
-# Leg 2: the camera turned left again (0.214 s: heading 161), run until the pot stops Link beside
-# it. Up and left walks him into it, facing it; a slash, then B held for a spin attack breaks it,
-# and short walks round the spot pick up what falls.
-# Runs ww39 to ww42 (2026-12-15) measured the turns and legs from the state's position log, one
-# number per run: ww39's 0.53 s turn ran 193, off the dock's side; ww40's legs ran 217 and 153,
-# stopping 143 short of the pot; ww41's 0.214 s ran 161 and stopped with the pot beside Link,
-# where a slash missed it; ww42 (the presses below, sent by a scratch driver at 307, 217, 127 and
-# 37 on the stick where this file has its diagonals) broke it and took a rupee: 004 to 005; ww43
-# (this file's own steps, through the same driver) ran 209 and 153, still broke it, and took
-# three: 004 to 007.
+# town (runs ww42 and ww43 saw green rupees come out of it) is reached by steering with the
+# camera: the C-stick turns it, then a held Stick Up runs Link the camera's way in a straight line
+# (a sideways push curves as the camera swings after him; the earlier recipe's sideways push and
+# L ran off the dock's end, landing on the ground in ww33 and in the sea in ww34).
+# Leg 1: the camera turned left 0.43 s, run down the dock onto the town's ground. Leg 2: the
+# camera turned left again 0.214 s, run until the pot stops Link beside it. Up and left walks him
+# into it, facing it; a slash, then B held for a spin attack breaks it, and short walks round the
+# spot pick up what falls.
+# Runs ww39 to ww43 (2026-12-15) set the turns and legs from the state's position log, one change
+# per run: ww39's 0.53 s turn ran off the dock's side; ww40's 0.24 s second turn stopped Link
+# against a wall short of the pot; ww41's 0.214 s stopped him beside it, where a slash missed;
+# ww42 (sent by a scratch driver with the stick a little off this file's diagonals) broke it and
+# took a rupee, 004 to 005; ww43 (this file's own steps, through the same driver) broke it and
+# took three, 004 to 007.
 # Written before the run, followed blind; screens and the state read after.
 wait 45s        # Nintendo logo, the title
 Start
@@ -30,12 +29,12 @@ A               # Start
 wait 25s
 shot loaded
 wait 2s
-Right Stick Left 0.43s # the camera, and so the run, to 217: down the dock
+Right Stick Left 0.43s # the camera, and so the run: down the dock
 wait 1s
 Stick Up 1.6s   # down the dock onto the ground
 wait 2s
 shot leg1
-Right Stick Left 0.214s # to 161: at the pot
+Right Stick Left 0.214s # at the pot
 wait 1s
 Stick Up 3.6s   # until the pot stops him
 wait 1.5s
