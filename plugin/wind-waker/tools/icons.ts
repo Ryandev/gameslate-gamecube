@@ -2,7 +2,7 @@ import type { AssetOutput } from '@gameslate/sdk';
 import { decodeBti, type RgbaImage } from '../../gamecube/bti.js';
 import type { GcDisc } from '../../gamecube/disc.js';
 import { readArchive, type RarcFiles } from '../../gamecube/rarc.js';
-import { TWW_ICON_ARCHIVE, TWW_ICON_TEXTURES } from '../icons.js';
+import { TWW_BORROWED_ICONS, TWW_ICON_ARCHIVE, TWW_ICON_TEXTURES } from '../icons.js';
 
 /*
  * The menus' pictures (TWW-24), from the player's own disc: each texture TWW_ICON_TEXTURES names
@@ -45,8 +45,11 @@ export function getByName(files: RarcFiles, name: string): Uint8Array {
 /** Every icon the pack names, as images the core writes to `icons/<id>.webp`. */
 export function buildIcons(disc: GcDisc): AssetOutput[] {
     const files = readArchive(disc.read(TWW_ICON_ARCHIVE));
-    return Object.entries(TWW_ICON_TEXTURES).map(([id, name]): AssetOutput => {
-        const icon = fitIcon(decodeBti(getByName(files, name)));
+    const named = Object.entries(TWW_ICON_TEXTURES).map(([id, texture]) => ({ id, texture, dimmed: false }));
+    const borrowed = Object.entries(TWW_BORROWED_ICONS).map(([id, b]) => ({ id, ...b }));
+    return [...named, ...borrowed].map(({ id, texture, dimmed }): AssetOutput => {
+        const icon = fitIcon(decodeBti(getByName(files, texture)));
+        if (dimmed) for (let a = 3; a < icon.pixels.length; a += 4) icon.pixels[a] = (icon.pixels[a] ?? 0) >> 1;
         return {
             kind: 'image',
             id,

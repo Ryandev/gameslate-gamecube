@@ -2,7 +2,7 @@ import { isValidAssetOutput, type AssetOutput } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { GX_TF, rgb5a3 } from '../../gamecube/bti.js';
 import { buildDisc, buildRarc, inputFile, writer, yaz0Literal } from '../../gamecube/fixtures/fake-disc.js';
-import { TWW_ICON_ARCHIVE, TWW_ICON_TEXTURES } from '../icons.js';
+import { TWW_BORROWED_ICONS, TWW_ICON_ARCHIVE, TWW_ICON_TEXTURES } from '../icons.js';
 import { ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { fitIcon, ICON_PX } from './icons.js';
 
@@ -37,14 +37,16 @@ describe('TWW-24: the menus’ pictures from the disc', () => {
         const outputs = twwExtractor().buildAsset(ICONS_ASSET, [inputFile('ww.iso', iconDisc())]);
         for (const o of outputs) expect(isValidAssetOutput(o)).toBe(true);
         const built = images(outputs);
-        expect(built.map(o => o.id)).toEqual(Object.keys(TWW_ICON_TEXTURES));
+        expect(built.map(o => o.id)).toEqual([...Object.keys(TWW_ICON_TEXTURES), ...Object.keys(TWW_BORROWED_ICONS)]);
         const names = [...new Set(Object.values(TWW_ICON_TEXTURES))];
         for (const o of built) {
             expect([o.width, o.height, o.purpose, o.encoding]).toEqual([ICON_PX, ICON_PX, 'icon', { format: 'webp', lossless: true }]);
-            const texture = TWW_ICON_TEXTURES[o.id] ?? '';
+            const texture = TWW_ICON_TEXTURES[o.id] ?? TWW_BORROWED_ICONS[o.id]?.texture ?? '';
+            const [r, g, b, a] = rgb5a3(colourOf(names.indexOf(texture)));
+            const want = TWW_BORROWED_ICONS[o.id]?.dimmed ? [r, g, b, a >> 1] : [r, g, b, a];
             /* the middle pixel is the texture's own colour */
             const mid = ((ICON_PX / 2) * ICON_PX + ICON_PX / 2) * 4;
-            expect([...o.pixels.subarray(mid, mid + 4)]).toEqual(rgb5a3(colourOf(names.indexOf(texture))));
+            expect([...o.pixels.subarray(mid, mid + 4)], o.id).toEqual(want);
         }
     });
 

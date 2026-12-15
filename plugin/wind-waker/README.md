@@ -253,7 +253,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
   a sea sector's own floors (only the Forsaken Fortress's sector has any); what's in the
   three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
   cutscenes and the pause menu read as play; a picture for the rupees (the game's is a grey shape
-  it tints as it draws it) and for the base wallet, quiver and bomb bag (the game has none); a picture of its own for each Master Sword stage, each song,
+  it tints as it draws it) and of its own for the starting wallet, quiver and bomb bag (the game has none: they borrow the bow's, the bombs' and the Big Wallet's dimmed, gameslate-gamecube#3); a picture of its own for each Master Sword stage, each song,
   and forest water (the game draws the Master Sword with its first picture, every song with the
   Wind Waker's baton, and water and forest water with one picture in two files).
 - **Can be wrong:** hearts count heart pieces only once they make a container, as the HUD does; a

@@ -1,7 +1,7 @@
 import { checkCatalogue, createEvaluationContext, layoutSlotViews, type Catalogue, type CatalogueLayout, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
-import { TWW_ICON_TEXTURES } from './icons.js';
+import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES } from './icons.js';
 import { twwItems, twwLayouts } from './inventory.js';
 import { TWW_INVENTORY_READ_FLAG } from './items.js';
 import { twwPack } from './pack.js';
@@ -113,15 +113,16 @@ describe('TWW-24: the pictures the menus draw', () => {
     const items = twwItems();
 
     it('names only pictures the extractor builds', () => {
-        for (const item of items) if (item.icon !== undefined) expect(TWW_ICON_TEXTURES, item.id).toHaveProperty(item.icon);
+        for (const item of items) if (item.icon !== undefined) expect({ ...TWW_ICON_TEXTURES, ...TWW_BORROWED_ICONS }, item.id).toHaveProperty(item.icon);
     });
 
-    it('draws every slot of the menu grids with a picture but the base wallet, quiver, bag and bottle', () => {
+    it('draws every slot of the menu grids with a picture but the bottle slots, the starting upgrades with borrowed ones', () => {
         const noIcon = twwPack.catalogue.inventoryLayouts
             .flatMap(l => (l.kind === 'slotGrid' ? l.slots : []))
             .map(s => (typeof s === 'string' ? s : s.id))
             .filter(id => items.find(i => i.id === id)?.icon === undefined);
-        expect(noIcon).toEqual(['bottle-1', 'bottle-2', 'bottle-3', 'bottle-4', 'wallet', 'quiver', 'bomb-bag']);
+        expect(noIcon).toEqual(['bottle-1', 'bottle-2', 'bottle-3', 'bottle-4']);
+        for (const id of ['wallet', 'quiver', 'bomb-bag']) expect(items.find(i => i.id === id)?.icon, id).toBe(id);
     });
 
     it('draws every song with the baton, a bottle with its content, and the counters with theirs', () => {

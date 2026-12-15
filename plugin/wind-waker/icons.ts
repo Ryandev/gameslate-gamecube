@@ -73,3 +73,15 @@ export const TWW_ICON_TEXTURES: Readonly<Record<string, string>> = {
      * shape the game tints by its colour as it draws it, so the app draws its own) */
     'heart-container': 'heart_up_01.bti',
 };
+
+/**
+ * The starting quiver, bomb bag and wallet: the menu never draws them, so the disc has no picture
+ * of them (only of their upgrades). Each borrows one of the game's own pictures (the maintainer,
+ * 2026-12-15, gameslate-gamecube#3): the quiver the bow's, the bag the bombs', and the wallet
+ * the Big Wallet's dimmed (the rupee's is a grey shape the game tints as it draws it).
+ */
+export const TWW_BORROWED_ICONS: Readonly<Record<string, { texture: string; dimmed: boolean }>> = {
+    quiver: { texture: 'bow_01.bti', dimmed: false },
+    'bomb-bag': { texture: 'bomb_00.bti', dimmed: false },
+    wallet: { texture: 'big_purse.bti', dimmed: true },
+};

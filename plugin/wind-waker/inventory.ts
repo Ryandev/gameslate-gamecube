@@ -1,6 +1,6 @@
 import type { CatalogueItem, CatalogueLayout, CatalogueSlot, Condition } from '@gameslate/sdk';
 import { TWW_UNSEEN_ITEMS, type TwwEvidenceGroup } from './evidence.js';
-import { TWW_ICON_TEXTURES } from './icons.js';
+import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES } from './icons.js';
 import {
     bottleContentId,
     bottleSlotId,
@@ -94,7 +94,7 @@ function getAt<T>(list: readonly T[], i: number): T {
     return v;
 }
 
-const iconOf = (id: string): { icon?: string } => (id in TWW_ICON_TEXTURES ? { icon: id } : {});
+const iconOf = (id: string): { icon?: string } => (id in TWW_ICON_TEXTURES || id in TWW_BORROWED_ICONS ? { icon: id } : {});
 
 const bottleItems = (n: number): CatalogueItem[] => [
     { id: bottleSlotId(n), label: `Bottle ${n}`, short: 'Btl', category: 'bottle' },
