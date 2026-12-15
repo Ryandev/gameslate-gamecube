@@ -1,4 +1,4 @@
-/*! Derived from zeldaret/tww (CC0-1.0): the chunk list of d_stage.h (dStage_fileHeader, dStage_nodeHeader), its SCLS entries (stage_scls_info_class), indexed by an exit id as dStage_changeScene does, its FLOR entries (dStage_FloorInfo_dt_c), banded by height as dMap_GetFloorInfoDtP reads them, and its STAG's stage type and save table (stage_stag_info_class, dStage_stagInfo_GetSTType, dStage_stagInfo_GetSaveTbl, StageType), and its MULT entries (dStage_Mult_info), found by room as dComIfGp_getMapTrans finds them; its light palettes (stage_palet_info_class, stage_pselect_info_class, stage_envr_info_class), chosen for a room as dScnKy_env_light_c::setLight_palno_get chooses them (the room's EnvR entry, the clear-weather colour set, the time's palette from l_time_attribute, or a boss stage's l_time_attribute_boss) */
+/*! Derived from zeldaret/tww (CC0-1.0): the chunk list of d_stage.h (dStage_fileHeader, dStage_nodeHeader), its SCLS entries (stage_scls_info_class), indexed by an exit id as dStage_changeScene does, its FLOR entries (dStage_FloorInfo_dt_c), banded by height as dMap_GetFloorInfoDtP reads them, and its STAG's stage type and save table (stage_stag_info_class, dStage_stagInfo_GetSTType, dStage_stagInfo_GetSaveTbl, StageType), and its MULT entries (dStage_Mult_info), found by room as dComIfGp_getMapTrans finds them; its light palettes (stage_palet_info_class, stage_pselect_info_class, stage_envr_info_class), chosen for a room as dScnKy_env_light_c::setLight_palno_get chooses them (the room's EnvR entry, the clear-weather colour set, the time's palette from l_time_attribute, or a boss stage's l_time_attribute_boss), and an actor's colours from a palette (mActor_C0, mActor_K0), as settingTevStruct gives them to an actor's TEV */
 import { Bytes } from '@gameslate/sdk';
 
 /*
@@ -178,15 +178,15 @@ export interface BgLight {
     readonly k0: Rgb;
 }
 
-/**
- * The colours each of a room's four background models is lit with, from stage.dzs: the room's
- * EnvR entry picks a colour set (Colo) for the weather, which picks a palette (Pale) for the time
- * of day. The game indexes EnvR by the room's number unchecked (dScnKy_env_light_c::settingTevStruct),
- * and a few stages have rooms past its end (Earth Temple's, a cave's): it reads on into the bytes the
- * loaded file holds next, so this does too, refusing only an entry past the file's end.
- */
-export function parseRoomLight(data: Uint8Array, room: number, slot: number): BgLight[] {
-    const bytes = new Bytes(data);
+/** The same pair for an actor: its TEV's C0 and K0 (mActor_C0, mActor_K0). */
+export type ActorLight = BgLight;
+
+/** Where a room's palette (Pale) starts in stage.dzs: the room's EnvR entry picks a colour set
+ * (Colo) for the weather, which picks a palette for the time of day. The game indexes EnvR by the
+ * room's number unchecked (dScnKy_env_light_c::settingTevStruct), and a few stages have rooms past
+ * its end (Earth Temple's, a cave's): it reads on into the bytes the loaded file holds next, so
+ * this does too, refusing only an entry past the file's end. */
+function paletteAt(bytes: Bytes, data: Uint8Array, room: number, slot: number): number {
     const pale = entriesOf(bytes, 'Pale', PALE_BYTES);
     const colo = entriesOf(bytes, 'Colo', COLO_BYTES);
     const envr = entriesOf(bytes, 'EnvR', ENVR_BYTES);
@@ -198,7 +198,22 @@ export function parseRoomLight(data: Uint8Array, room: number, slot: number): Bg
     };
     const set = bytes.readUInt8(entry(envr, ENVR_BYTES, room, 'EnvR: room') + CLEAR_WEATHER);
     const palette = bytes.readUInt8(entry(colo, COLO_BYTES, set, 'Colo: colour set') + slot);
-    const at = entry(pale, PALE_BYTES, palette, 'Pale: palette') + PALE_BG_AT;
-    const rgb = (o: number): Rgb => [bytes.readUInt8(o), bytes.readUInt8(o + 1), bytes.readUInt8(o + 2)];
-    return Array.from({ length: BG_MODELS }, (_, i) => ({ c0: rgb(at + i * 6), k0: rgb(at + i * 6 + 3) }));
+    return entry(pale, PALE_BYTES, palette, 'Pale: palette');
+}
+
+const rgbAt = (bytes: Bytes, o: number): Rgb => [bytes.readUInt8(o), bytes.readUInt8(o + 1), bytes.readUInt8(o + 2)];
+
+/** The colours each of a room's four background models is lit with (mBGn_C0, mBGn_K0). */
+export function parseRoomLight(data: Uint8Array, room: number, slot: number): BgLight[] {
+    const bytes = new Bytes(data);
+    const at = paletteAt(bytes, data, room, slot) + PALE_BG_AT;
+    return Array.from({ length: BG_MODELS }, (_, i) => ({ c0: rgbAt(bytes, at + i * 6), k0: rgbAt(bytes, at + i * 6 + 3) }));
+}
+
+/** The colours an actor in the room is lit with (the palette's mActor_C0 and mActor_K0, its first
+ * six bytes), which settingTevStruct loads into an actor's TEV C0 and K0. */
+export function parseActorLight(data: Uint8Array, room: number, slot: number): ActorLight {
+    const bytes = new Bytes(data);
+    const at = paletteAt(bytes, data, room, slot);
+    return { c0: rgbAt(bytes, at), k0: rgbAt(bytes, at + 3) };
 }

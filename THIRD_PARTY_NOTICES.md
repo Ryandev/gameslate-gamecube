@@ -37,7 +37,8 @@ and texture file names:
   `d_map.cpp`'s floor numbers (B5F to 5F); the stage type (`stage_stag_info_class`,
   `dStage_stagInfo_GetSTType`, `StageType`); where rooms' models stand (`dStage_Mult_info`) and
   the rooms' light palettes (`stage_palet_info_class`, `stage_pselect_info_class`,
-  `stage_envr_info_class`, chosen as `dScnKy_env_light_c::setLight_palno_get` chooses them).
+  `stage_envr_info_class`, chosen as `dScnKy_env_light_c::setLight_palno_get` chooses them),
+  with an actor's colours from them (`mActor_C0`, `mActor_K0`, as `settingTevStruct` sets them).
 - `plugin/gamecube/j3d.ts`, `plugin/gamecube/j3d-material.ts`: the J3D model blocks
   (`J3DGraphLoader`: `J3DModelLoader.h`, `J3DShapeFactory.h`, `J3DJointFactory.h`,
   `J3DMaterialFactory.h`; `J3DStruct.h`), the joint matrix (`J3DGetTranslateRotateMtx`) and the shape matrices
@@ -55,6 +56,11 @@ and texture file names:
 - `plugin/wind-waker/actors.ts`: the process names (`f_pc_name.h`), the object names that
   spawn them (`l_objectName`, `d_stage.cpp`) and which actors are enemies and characters (each
   actor file's heading); the labels are ours.
+- `plugin/wind-waker/tools/token.ts`: how the game lights an actor's materials (`settingTevStruct`'s
+  actor colours; `setLightTevColorType_sub`'s point-light stage, named by TEV colour 3's alpha and
+  cut for an actor no point light reaches).
+- `plugin/wind-waker/tools/token-models.ts`: the object archive and body model each actor
+  loads (each `d_a_*.cpp`'s `createHeap`); which to draw is ours.
 - `plugin/wind-waker/live-actors.ts`: the actor queue (`g_fopAcTg_Queue`, `f_op_actor_tag.cpp`;
   `node_list_class`, `create_tag_class`) and the actor's fields (`fopAc_ac_c`).
 - `plugin/wind-waker/save-flags.ts`: the save's stage memories (`dSv_memBit_c`, `dSv_ocean_c`,

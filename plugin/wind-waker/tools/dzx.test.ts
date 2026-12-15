@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { writer } from '../../gamecube/fixtures/fake-disc.js';
 import { buildDzr, lightChunks, multEntry, paleEntry } from '../fixtures/fake-stage.js';
-import { middayPaletteSlot, MIDDAY_PALETTE_SLOT, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, STAGE_TYPE } from './dzx.js';
+import { middayPaletteSlot, MIDDAY_PALETTE_SLOT, parseActorLight, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, STAGE_TYPE } from './dzx.js';
 
 describe('exit lists (SCLS)', () => {
     it('reads each destination in order, an eight-letter stage name and a room of -1 included', () => {
@@ -101,6 +101,13 @@ describe('room light (Pale, Colo, EnvR)', () => {
         const dzs = buildDzr([], [], 2, {}, 0, lightChunks([paleEntry(bg(10)), paleEntry(bg(20))], [1, 0]));
         expect(parseRoomLight(dzs, 0, MIDDAY_PALETTE_SLOT)).toEqual(bg(20));
         expect(parseRoomLight(dzs, 1, MIDDAY_PALETTE_SLOT)).toEqual(bg(10));
+    });
+
+    it("TWW-31: gives an actor the palette's own actor C0 and K0, not a background model's", () => {
+        const dzs = buildDzr([], [], 2, {}, 0, lightChunks([paleEntry(bg(10), { c0: [1, 2, 3], k0: [4, 5, 6] }), paleEntry(bg(20), { c0: [7, 8, 9], k0: [10, 11, 12] })], [1, 0]));
+        expect(parseActorLight(dzs, 0, MIDDAY_PALETTE_SLOT)).toEqual({ c0: [7, 8, 9], k0: [10, 11, 12] });
+        expect(parseActorLight(dzs, 1, MIDDAY_PALETTE_SLOT)).toEqual({ c0: [1, 2, 3], k0: [4, 5, 6] });
+        expect(parseRoomLight(dzs, 0, MIDDAY_PALETTE_SLOT)).toEqual(bg(20));
     });
 
     it('takes the colour set of clear weather and the palette of the slot asked for, not another', () => {

@@ -12,6 +12,7 @@ const A_ZERO = 7;
 const GX_TG_TEX0 = 4;
 const GX_ALWAYS = 7;
 const GX_TG_NRM = 1;
+const GX_TG_COLOR0 = 19;
 
 const textured: FakeMaterial = {
     name: 'floor',
@@ -99,6 +100,22 @@ describe('materials', () => {
     it('shows no texture when its coordinates are generated, not the vertex’s', () => {
         expect(read({ texGens: [GX_TG_NRM] })?.main).toBeUndefined();
         expect(read({ maps: [], stages: [{ colorIn: [ZERO, ZERO, ZERO, RASC], alphaIn: [A_ZERO, A_ZERO, A_ZERO, A_ZERO] }] })?.main).toBeUndefined();
+    });
+
+    it("passes over an actor's toon ramp for the next stage, and names the ramp", () => {
+        /* stage 0 reads map 1 by the lit colour (an actor's toon ramp), stage 1 map 0 at the vertex's
+         * coordinate, stage 2 map 2 by the normal (an environment map) */
+        const mat = read({
+            maps: [0, 0, 0],
+            texGens: [GX_TG_TEX0, GX_TG_COLOR0, GX_TG_NRM],
+            stages: [
+                { texMap: 1, texCoord: 1, colorIn: [ZERO, ZERO, ZERO, TEXC], alphaIn: [A_ZERO, A_ZERO, A_ZERO, A_ZERO] },
+                { texMap: 0, texCoord: 0, colorIn: [ZERO, ZERO, ZERO, TEXC], alphaIn: [A_ZERO, A_ZERO, A_ZERO, TEXA] },
+                { texMap: 2, texCoord: 2, colorIn: [ZERO, ZERO, ZERO, TEXC], alphaIn: [A_ZERO, A_ZERO, A_ZERO, A_ZERO] },
+            ],
+        });
+        expect(mat?.main).toEqual({ texture: 0, texCoord: 0 });
+        expect(mat?.toonMaps).toEqual(new Set([1]));
     });
 
     it('tells opaque, alpha-tested and blended materials apart, and reads the culling', () => {

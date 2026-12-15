@@ -78,8 +78,8 @@ export const multEntry = (room: number, x: number, z: number, angle: number): Ui
     writer().f32(x).f32(z).u16(angle & 0xffff).u8(room).u8(0).done();
 
 /** A light palette (Pale) whose four background models' C0 and K0 are `bg` (r, g, b each). */
-export function paleEntry(bg: ReadonlyArray<{ c0: readonly number[]; k0: readonly number[] }>): Uint8Array {
-    const w = writer().raw([0, 0, 0, 0, 0, 0]);
+export function paleEntry(bg: ReadonlyArray<{ c0: readonly number[]; k0: readonly number[] }>, actor?: { c0: readonly number[]; k0: readonly number[] }): Uint8Array {
+    const w = writer().raw(actor ? [...actor.c0, ...actor.k0] : [0, 0, 0, 0, 0, 0]);
     for (let i = 0; i < 4; i++) w.raw(bg[i]?.c0 ?? [0, 0, 0]).raw(bg[i]?.k0 ?? [0, 0, 0]);
     return w.raw([0, 0, 0, 0]).pad(0x2c).done();
 }

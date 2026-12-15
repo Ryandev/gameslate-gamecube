@@ -8,6 +8,7 @@ import { mapRoomId, stagesSharingPlace } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { TWW_ICON_TEXTURES } from '../icons.js';
 import { ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
+import { tokenSpecs } from './token-models.js';
 import { SECTOR_SPAN } from './maps.js';
 
 /*
@@ -21,6 +22,10 @@ import { SECTOR_SPAN } from './maps.js';
 const discPath = findLocalEnv('TWW_DISC');
 /* each map is built in this test, as the cog's job builds them one by one: room for a loaded PC */
 const WHOLE_DISC_TIMEOUT_MS = 300_000;
+/* a token's floor: a fiftieth of its square covered, and half what's covered brighter than DARK */
+const MIN_TOKEN_COVER = 0.02;
+const MIN_LIT_SHARE = 0.5;
+const DARK = 32;
 /* the least distance two doorways of one exit stand apart: wider than any one doorway */
 const DOORWAYS_APART = 500;
 
@@ -181,6 +186,41 @@ describe.runIf(discPath)('on the player’s disc image', () => {
             }
             /* every toggle the pack offers has pins somewhere on the disc */
             expect([...pinned].sort()).toEqual([...categories].sort());
+        },
+        WHOLE_DISC_TIMEOUT_MS,
+    );
+
+    it(
+        'TWW-31: builds a token for every actor drawn, each a figure in its square, no two alike',
+        () => {
+            const ids = extractor.listAssets([disc()], 'files').assets.filter(a => a.id.startsWith('actor.')).map(a => a.id);
+            expect(ids).toEqual(tokenSpecs().map(t => `actor.${t.slug}`));
+            const pictures = new Map<string, string>();
+            const faults: string[] = [];
+            for (const id of ids) {
+                const outputs = extractor.buildAsset(id, [disc()]);
+                expect(outputs, id).toHaveLength(1);
+                const [o] = outputs;
+                if (o?.kind !== 'image') throw new Error(`${id} built no image`);
+                expect(isValidAssetOutput(o), id).toBe(true);
+                expect(o.purpose, id).toBe('actor');
+                let opaque = 0;
+                let lit = 0;
+                for (let i = 0; i + 3 < o.pixels.length; i += 4) {
+                    if ((o.pixels[i + 3] ?? 0) === 0) continue;
+                    opaque++;
+                    if (Math.max(o.pixels[i] ?? 0, o.pixels[i + 1] ?? 0, o.pixels[i + 2] ?? 0) > DARK) lit++;
+                }
+                /* a figure framed to its bounds covers some of its square (a figure with its arms
+                 * out, in the bind pose, little), leaves its corner clear, and isn't drawn black
+                 * (a texture or light read as nothing) */
+                const share = opaque / (o.width * o.height);
+                if (share < MIN_TOKEN_COVER || o.pixels[3] !== 0 || lit / opaque < MIN_LIT_SHARE) faults.push(`${id}: covers ${share.toFixed(3)}, corner ${o.pixels[3]}, lit ${(lit / opaque).toFixed(2)}`);
+                const key = o.pixels.join(',');
+                if (pictures.has(key)) faults.push(`${id}: the same picture as ${pictures.get(key)}`);
+                pictures.set(key, id);
+            }
+            expect(faults).toEqual([]);
         },
         WHOLE_DISC_TIMEOUT_MS,
     );

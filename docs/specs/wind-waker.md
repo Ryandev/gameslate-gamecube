@@ -95,3 +95,11 @@ confirmed on the game's screen shipped as not tracked.
   placed by the layer's own transform and height band, so the floors, exit pins and Link's
   marker land where they land on the vector map; the sea chart stays a vector map (the lead's
   brief, 2026-12-15).
+- **TWW-31** The map draws each live enemy and character, and each one's pin, as a small picture
+  of its own model, as OoT's map does: built from the player's disc by Build in the cog, in the
+  pose the model holds at rest, lit as the game lights an actor at noon on the open sea, seen from
+  a little above and to one side, a tall figure from the shoulders up (the maintainer,
+  2026-12-15: "use OOT as the goal reference").
+- **TWW-32** A creature gets a picture only when every kind the pack names under its label loads
+  the same one model and that model is the whole creature; the rest keep the plain marker, so no
+  creature shows someone else's picture or part of its own (the lead's brief, 2026-12-15).

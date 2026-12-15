@@ -1,4 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): a room's background models and their order (daBg_c::createHeap's model names, .bmd before .bdl), and where they stand (daBg_c::create: transS, then YrotM by the room's MULT entry), and how the game lights them (dScnKy_env_light_c::setLightTevColorType) */
+import type { RgbaImage } from '../../gamecube/bti.js';
 import type { TimgTexture } from '../../gamecube/j3d-texture.js';
 import type { RarcFiles } from '../../gamecube/rarc.js';
 import { readJ3d, type J3dModel, type ModelMaterial, type ModelVertex, type Transparency } from '../../gamecube/j3d.js';
@@ -49,7 +50,7 @@ export function placeVertex(v: ModelVertex, p: RoomPlacement | undefined): Model
 }
 
 /** A material's TEV with the model's light palette loaded, as setLightTevColorType loads it. */
-function litTev(tev: TevSetup, light: BgLight): TevSetup {
+export function litTev(tev: TevSetup, light: BgLight): TevSetup {
     const [c0, , , prev] = tev.registers;
     const [k0] = tev.konst;
     return {
@@ -60,18 +61,19 @@ function litTev(tev: TevSetup, light: BgLight): TevSetup {
 }
 
 /** A material's main texture baked through its TEV, decoded and baked when first asked for. */
-function bakedTexture(model: J3dModel, mat: ModelMaterial, tev: TevSetup, texture: number): () => TimgTexture {
+export function bakedTexture(model: J3dModel, mat: ModelMaterial, tev: TevSetup, texture: number, toonRead?: (ramp: RgbaImage) => RgbaImage): () => TimgTexture {
     let baked: TimgTexture | undefined;
     return () => {
         if (baked) return baked;
         const main = model.texture(texture);
-        const maps = mat.maps.map(m => (m === undefined ? undefined : model.texture(m).image));
+        /* `toonRead`: what a toon ramp reads where the light it's looked up by is fixed (an actor's token) */
+        const maps = mat.maps.map((m, k) => (m === undefined ? undefined : toonRead && mat.toonMaps.has(k) ? toonRead(model.texture(m).image) : model.texture(m).image));
         baked = { ...main, image: bakeTev(tev, main.image, maps) };
         return baked;
     };
 }
 
-const cornerColour = (v: ModelVertex, tev: TevSetup, textured: boolean): ModelVertex => {
+export const cornerColour = (v: ModelVertex, tev: TevSetup, textured: boolean): ModelVertex => {
     const ras: Rgba = [v.r, v.g, v.b, v.a];
     const [r, g, b, a] = textured ? rasterShade(tev, ras) : untexturedColour(tev, ras);
     return { ...v, r, g, b, a };

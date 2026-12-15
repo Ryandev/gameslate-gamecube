@@ -147,6 +147,17 @@ list (`g_fopAcTg_Queue`), each with its process id, position, heading and room; 
 `actors.ts` names show as tokens on the map, enemies apart from characters, moving as the game
 moves them.
 
+**Their pictures** (`tools/token.ts`, `tools/token-models.ts`, TWW-31 and TWW-32): Build in the
+cog draws each named creature, live or pinned, as a small picture of its own model, as OoT's map
+does: the model from its archive on the player's disc (the one the actor's own code loads), in
+the pose it holds at rest (arms out), lit as the game lights an actor at noon on the open sea
+(the palette's actor colours through the model's toon materials, with no point light), seen from
+a little above and to one side and framed to its bounds, a tall figure from the shoulders up.
+33 creatures have one, among them the Bokoblin, Moblin, Keese, ReDead, the Armos and Armos
+Knight, Jalhalla, the Moblin Statue, Valoo, the Warship, the Servants of the Tower,
+Aryll, Tetra, Tingle, Grandma, Beedle, the King of Hyrule, Zunari, Jabun and Orca. The rest keep
+the plain marker (Limitations).
+
 ## Vitals, Inventory, Missions & Reference
 
 Read live: hearts (as the HUD draws them: whole containers, and the hearts left in quarters),
@@ -227,6 +238,17 @@ The AI is told the place, the hearts, the rupees and the arrows.
   read not tracked, never unopened, until a run opens one. A Treasure Chart's spots never tick:
   the game keeps them on the chart, not the sea. A Heart Container on the ground in a boss's room
   has no bit that outlasts the room.
+- **Not shown:** a picture for most creatures (TWW-32): one whose code the decomp hasn't matched (every
+  Korok, most of Windfall's people, Komali, the Great Fairy, Ganondorf, Zelda, the Wizzrobe,
+  Peahat, Poe, Boko Baba, Octorok, Miniblin and more: their model can't be read off their code);
+  one drawn in parts (a head, face, arms, tail, mask or armour of its own: the Rito, Makar,
+  Medli, the Kargaroc, the Darknut, the Beamos, Gohdan (its head and hands one kind), Kalle Demos, the Helmaroc King, Molgera, Puppet
+  Ganon); a label for several looks (the townsfolk, "Zephos or Cyclos"); a label one of whose
+  kinds has no known model (the Blade Traps, Mila, the Pirates); and those whose model alone
+  didn't read as the creature on the PC (2026-12-15): the Floormaster (magenta), the Stalfos (a
+  flat shape), the ChuChu and Big Octo (white: their colour comes from an animation), the Rat
+  Hole, Gohma (its plates scattered), Phantom Ganon and Morth. The pictures hold the rest pose
+  (arms out), not a stance, and take no colour animation.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
   a sea sector's own floors (only the Forsaken Fortress's sector has any); what's in the
   three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
@@ -562,6 +584,13 @@ The AI is told the place, the hearts, the rupees and the arrows.
   rooms and the Earth Temple's 1F lit and textured where their vector maps draw ground, Dragon
   Roost Cavern's 2F lit by its palette (its lava a flat orange), Outset's hilltop forest missing
   (an actor draws it). No number traced from the disc is in the tests.
+- **Creature pictures on the gaming PC (2026-12-15, `GZLE01.00`, TWW-31, TWW-32).** The gated
+  disc test, run on the PC against the player's disc image from a scratch copy of this source
+  (deleted after), builds every listed picture: each a valid image with its corner clear, part
+  of its square covered, most of it lit, and no two alike. A contact sheet of the 45 models first
+  considered, drawn by the same code, was read by eye: the characters and most enemies textured
+  and lit as in the game, in their rest pose; those that didn't read (Limitations) were left
+  out. No number traced from the disc is in the tests.
 
 ### Untracked
 

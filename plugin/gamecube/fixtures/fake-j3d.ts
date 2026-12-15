@@ -1,6 +1,11 @@
 import type { Rgba } from '../tev.js';
 import { writer } from './fake-disc.js';
 
+/* GXTexGenType: a matrix on a vertex attribute, or the lookup by a lit colour; GXTexGenSrc's first colour */
+const GX_TG_MTX2X4 = 1;
+const GX_TG_SRTG = 10;
+const GX_TG_COLOR0 = 19;
+
 /*
  * Hand-made J3D models for tests, written from the block layouts j3d.ts and j3d-material.ts read
  * (J3DGraphLoader's, from zeldaret/tww): one joint per entry of `joints`, one shape a material,
@@ -30,7 +35,8 @@ export interface FakeMaterial {
     readonly stages: readonly FakeStage[];
     /** the model's texture each map holds */
     readonly maps?: readonly number[];
-    /** each texture coordinate's source: GX_TG_TEX0 (4) and up from the vertex, others generated */
+    /** each texture coordinate's source: GX_TG_TEX0 (4) and up from the vertex, others generated
+     * (a colour, GX_TG_COLOR0 (19) and up, as the SRTG lookup an actor's toon ramp takes) */
     readonly texGens?: readonly number[];
     readonly tevColours?: readonly Rgba[];
     readonly konst?: readonly Rgba[];
@@ -255,7 +261,7 @@ function mat3(m: FakeModel): Uint8Array {
                 mats.forEach(x => t.u8(1).u8(x.matColour ? 0 : 1).u8(0).u8(0).u8(0).u8(0).u16(0));
                 mats.forEach(x => t.u8(1).u8((x.alphaChannel ?? (x.matColour ? 'register' : 'vertex')) === 'register' ? 0 : 1).u8(0).u8(0).u8(0).u8(0).u16(0));
             }],
-            [0x38, t => flat(x => x.texGens ?? []).forEach(src => t.u8(1).u8(src).u8(60).u8(0))],
+            [0x38, t => flat(x => x.texGens ?? []).forEach(src => t.u8(src >= GX_TG_COLOR0 ? GX_TG_SRTG : GX_TG_MTX2X4).u8(src).u8(60).u8(0))],
             [0x48, t => flat(x => x.maps ?? []).forEach(n => t.u16(n))],
             [0x4c, t => flat(x => x.stages).forEach(s => t.u8(s.texCoord ?? 0xff).u8(s.texMap ?? 0xff).u8(4).u8(0))],
             [0x50, t => mats.forEach(x => { for (let k = 0; k < 4; k++) for (const v of x.tevColours?.[k] ?? [0, 0, 0, 0]) t.u16(v & 0xffff); })],

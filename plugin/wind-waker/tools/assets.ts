@@ -6,12 +6,15 @@ import { getPlace, mapRoomId, placeId, TWW_SEA_LOADING, TWW_SEA_STAGE } from '..
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { parseDzb } from './dzb.js';
 import { parseActors, stageChestRoom, type ActorEntry } from './actors.js';
-import { middayPaletteSlot, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, type BgLight, type ExitDestination, type FloorEntry, type RoomPlacement } from './dzx.js';
+import { middayPaletteSlot, parseActorLight, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, type BgLight, type ExitDestination, type FloorEntry, type RoomPlacement } from './dzx.js';
 import { buildIcons } from './icons.js';
 import { greatSeaMap, layerSurfaces, partsMap, sectorMap, stageFloors, stageMap, withoutSea, type BuiltMap, type RoomData } from './maps.js';
 import { actorPins } from './pins.js';
 import { hasScenery, joinScenery, roomScenery } from './scenery.js';
 import { texturedOutputs, type LayerScenery } from './textured.js';
+import { readJ3d } from '../../gamecube/j3d.js';
+import { actorModel, renderToken } from './token.js';
+import { tokenSpecs, type TokenModel } from './token-models.js';
 
 /*
  * The Wind Waker's maps, built in the core's sandbox from the player's own disc image (the US
@@ -28,6 +31,11 @@ const MAP = 'map.';
 /* the menus' pictures: one asset, a few dozen small textures from one archive */
 export const ICONS_ASSET = 'icons';
 const RENDER = 'render.';
+const ACTOR = 'actor.';
+const OBJECT_DIR = 'res/object/';
+/* the light a token is drawn in: the Great Sea's at noon in clear weather, for an actor in no
+ * sector's room (EnvR's first entry), as no one place's light suits every creature */
+const TOKEN_LIGHT_ROOM = 0;
 const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
 /* stages only a cutscene shows, whose rooms have no ground to draw: the ride on the pirate ship
  * (found when the whole disc's build refused it, 2026-12-14) */
@@ -141,6 +149,8 @@ interface StageInfo {
     placements: Map<number, RoomPlacement>;
     /** a room's light palette at midday */
     lightOf: (room: number) => BgLight[];
+    /** the light an actor in the room takes at midday */
+    actorLight: (room: number) => BgLight;
 }
 
 function stageInfo(arcs: Archives, stage: string): StageInfo {
@@ -157,6 +167,7 @@ function stageInfo(arcs: Archives, stage: string): StageInfo {
         actors: parseActors(dzs),
         placements: parseRoomPlacements(dzs),
         lightOf: room => parseRoomLight(dzs, room, middayPaletteSlot(type)),
+        actorLight: room => parseActorLight(dzs, room, middayPaletteSlot(type)),
     };
 }
 
@@ -299,6 +310,28 @@ const outputsOf = (built: BuiltMap, locationId: string): AssetOutput[] => [
     { kind: 'location', id: locationId, location: built.location },
 ];
 
+/** An actor's token (`actors/<slug>.webp`), from its model in its archive. */
+/* the disc's own case for an archive's name differs from the code's (Bk.arc, BPW.arc) */
+const objectArchive = (disc: GcDisc, arc: string): string | undefined => {
+    const wanted = `${OBJECT_DIR}${arc.toLowerCase()}.arc`;
+    return [...disc.files.keys()].find(p => p.toLowerCase() === wanted);
+};
+
+function buildToken(disc: GcDisc, slug: string, { arc, model }: TokenModel): AssetOutput[] {
+    const path = objectArchive(disc, arc);
+    if (path === undefined) throw new Error(`the disc has no ${OBJECT_DIR}${arc}.arc`);
+    const files = readArchive(disc.read(path));
+    const found = [...files.keys()].filter(k => k.endsWith(`/${model}`));
+    if (found.length > 1) throw new Error(`${arc}.arc has ${model} in ${found.length} folders`);
+    const data = found[0] === undefined ? undefined : files.get(found[0]);
+    if (!data) throw new Error(`${arc}.arc has no ${model}`);
+    const stage = stageInfo(archivesOf(disc), TWW_SEA_STAGE);
+    const image = renderToken(actorModel(readJ3d(data), stage.actorLight(TOKEN_LIGHT_ROOM)));
+    /* a listed token with nothing drawn is a broken read, not an empty actor */
+    if (!image) throw new Error(`${arc}.arc's ${model} draws nothing`);
+    return [{ kind: 'image', id: slug, purpose: 'actor', encoding: { format: 'webp', lossless: true }, ...image }];
+}
+
 export function twwExtractor(): AssetExtractor {
     /* one run's disc, its file table read once */
     let opened: { file: InputFile; disc: GcDisc } | null = null;
@@ -323,13 +356,23 @@ export function twwExtractor(): AssetExtractor {
             const textured = specs.filter(s => s.kind !== 'sector' || sectorHasScenery(disc, s.room));
             for (const s of specs) if (!textured.includes(s)) notes.push(`${s.name}: no model in its room (an actor draws its island), so no textured map`);
             const renders = textured.flatMap(s => renderAssets(disc, s).map(({ id, label }) => ({ id, label })));
+            const tokens = tokenSpecs().flatMap(t => {
+                if (objectArchive(disc, t.model.arc) !== undefined) return [{ id: `${ACTOR}${t.slug}`, label: `Token: ${t.label}` }];
+                notes.push(`${t.label}: no ${t.model.arc}.arc on the disc, so no picture`);
+                return [];
+            });
             /* every release of the game has the icons' archive: building them from a disc without it throws */
-            return { assets: [{ id: ICONS_ASSET, label: 'Icons: Items and Quest Status' }, ...maps, ...renders], notes };
+            return { assets: [{ id: ICONS_ASSET, label: 'Icons: Items and Quest Status' }, ...tokens, ...maps, ...renders], notes };
         },
         buildAsset(id: string, inputs: readonly InputFile[]): AssetOutput[] {
             const disc = discOf(inputs);
             if (!disc) throw new Error(noDisc(inputs));
             if (id === ICONS_ASSET) return buildIcons(disc);
+            if (id.startsWith(ACTOR)) {
+                const token = tokenSpecs().find(t => `${ACTOR}${t.slug}` === id);
+                if (!token) throw new Error(`no asset ${id}`);
+                return buildToken(disc, token.slug, token.model);
+            }
             const { specs } = mapSpecs(disc);
             const map = id.startsWith(MAP) ? specs.find(s => `${MAP}${s.locationId}` === id) : undefined;
             const render = map ? undefined : specs.flatMap(s => renderAssets(disc, s).map(a => ({ ...a, spec: s }))).find(a => a.id === id);

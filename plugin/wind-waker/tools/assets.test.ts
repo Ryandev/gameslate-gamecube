@@ -41,7 +41,7 @@ const inputs = [inputFile('notes.txt', new Uint8Array(4)), inputFile('Wind Waker
 describe('The Wind Waker extractor', () => {
     it('TWW-07, TWW-14: lists a map for each place with rooms, each sector with an island and the whole sea', () => {
         const list = twwExtractor().listAssets(inputs, 'folder');
-        expect(list.assets.map(a => a.id).filter(id => !id.startsWith('render.')).sort()).toEqual([
+        expect(list.assets.map(a => a.id).filter(id => !id.startsWith('render.') && !id.startsWith('actor.')).sort()).toEqual([
             'icons',
             'map.cabana-interior',
             'map.links-house',
@@ -54,7 +54,7 @@ describe('The Wind Waker extractor', () => {
         expect(list.notes).toContain("Beedle's Shop Ship: no rooms on the disc, so no map");
         expect(list.notes).not.toContain("Link's House: no rooms on the disc, so no map");
         expect(list.notes).toContain("Sea During Pirate Ship Ride To Forsaken Fortress: a cutscene's stage, no ground to draw");
-        expect(list.notes.filter(n => !n.endsWith(': no rooms on the disc, so no map') && !n.endsWith(', so no textured map'))).toEqual([
+        expect(list.notes.filter(n => !n.endsWith(': no rooms on the disc, so no map') && !n.endsWith(', so no textured map') && !n.endsWith(', so no picture'))).toEqual([
             "Sea During Pirate Ship Ride To Forsaken Fortress: a cutscene's stage, no ground to draw",
         ]);
     });
@@ -236,7 +236,7 @@ describe('The Wind Waker extractor', () => {
     it('lists no Labyrinth map for a disc without its rooms, and says so', () => {
         const none = buildStageDisc('GZLE01.00', { LinkRM: { 0: { tris: square(0, 0, 100, 100) } } });
         const list = twwExtractor().listAssets([inputFile('ww.iso', none)], 'folder');
-        expect(list.assets.map(a => a.id)).toEqual(['icons', 'map.links-house', 'render.links-house']);
+        expect(list.assets.map(a => a.id).filter(id => !id.startsWith('actor.'))).toEqual(['icons', 'map.links-house', 'render.links-house']);
         expect(list.notes).toContain('Savage Labyrinth: no rooms on the disc, so no map');
     });
 

@@ -26,6 +26,9 @@ export interface ModelMaterial {
     readonly maps: ReadonlyArray<number | undefined>;
     /** the stage whose texture the surface shows (see `mainStage`); undefined when none samples one */
     readonly main: { readonly texture: number; readonly texCoord: number } | undefined;
+    /** the texture maps a stage samples at a coordinate made from the lit colour (GX_TG_SRTG from
+     * GX_TG_COLOR0): an actor's toon ramp, a lookup by how lit the surface is, not a place on it */
+    readonly toonMaps: ReadonlySet<number>;
 }
 
 const MATERIAL_BYTES = 0x14c;
@@ -37,6 +40,9 @@ const GX_AOP_AND = 0;
 const GX_AOP_OR = 1;
 const GX_TG_TEX0 = 4;
 const GX_TG_TEX7 = 11;
+/* GXTexGenType's lookup by a colour's red and green (SRTG), and GXTexGenSrc's lit colour 0 */
+const GX_TG_SRTG = 10;
+const GX_TG_COLOR0 = 19;
 const GX_SRC_REG = 0;
 const NONE16 = 0xffff;
 const NONE8 = 0xff;
@@ -150,8 +156,9 @@ function tevOf({ bytes, table }: Tables, m: number): TevSetup {
  * samples a texture at all (one whose texel only sets alpha). Its coordinates must come from the
  * vertex: a coordinate the GPU generates (from a normal, a position) has no fixed place on a map.
  */
-function mainStage(tev: TevSetup, maps: ReadonlyArray<number | undefined>, texGen: (coord: number) => number | undefined): ModelMaterial['main'] {
-    const sampling = tev.stages.filter(s => s.texMap !== NONE8 && maps[s.texMap] !== undefined);
+function mainStage(tev: TevSetup, maps: ReadonlyArray<number | undefined>, texGen: (coord: number) => number | undefined, isToonCoord: (coord: number) => boolean): ModelMaterial['main'] {
+    /* an actor's toon ramp, looked up by its light, is no surface's texture: the stage after it is */
+    const sampling = tev.stages.filter(s => s.texMap !== NONE8 && maps[s.texMap] !== undefined && !isToonCoord(s.texCoord));
     const stage = sampling.find(s => s.colorIn.some(i => i === TEVC_TEXC || i === TEVC_TEXA)) ?? sampling[0];
     if (!stage) return undefined;
     const texture = maps[stage.texMap];
@@ -186,6 +193,12 @@ export function readMaterials(bytes: Bytes, at: number, names: readonly string[]
             const src = idx === NONE16 ? -1 : bytes.readUInt8(table(0x38) + idx * 4 + 1);
             return src >= GX_TG_TEX0 && src <= GX_TG_TEX7 ? src - GX_TG_TEX0 : undefined;
         };
+        const isToonCoord = (coord: number): boolean => {
+            const idx = coord === NONE8 ? NONE16 : bytes.readUInt16BE(m + 0x28 + coord * 2);
+            if (idx === NONE16) return false;
+            const at = table(0x38) + idx * 4;
+            return bytes.readUInt8(at) === GX_TG_SRTG && bytes.readUInt8(at + 1) === GX_TG_COLOR0;
+        };
         const tev = tevOf(t, m);
         return {
             name: nameOf(names, i),
@@ -195,7 +208,8 @@ export function readMaterials(bytes: Bytes, at: number, names: readonly string[]
             alpha: alphaSource(t, m),
             tev,
             maps,
-            main: mainStage(tev, maps, texGen),
+            main: mainStage(tev, maps, texGen, isToonCoord),
+            toonMaps: new Set(tev.stages.filter(st => st.texMap !== NONE8 && isToonCoord(st.texCoord)).map(st => st.texMap)),
         };
     });
 }
