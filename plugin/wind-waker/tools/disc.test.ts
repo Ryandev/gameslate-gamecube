@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import { isValidAssetOutput, type InputFile, type MapLayer } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
-import { readBuildId } from '../../gamecube/disc.js';
-import { mapRoomId, SHARED_PLACE_ROOM_STRIDE, stagesSharingPlace } from '../places.js';
+import { openGcDisc, readBuildId } from '../../gamecube/disc.js';
+import { mapRoomId, stagesSharingPlace } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { SECTOR_SPAN } from './maps.js';
@@ -91,13 +91,24 @@ describe.runIf(discPath)('on the player’s disc image', () => {
             return l.rooms[0] ?? -1;
         });
         expect(new Set(rooms).size).toBe(layers.length);
-        /* every part has rooms on the map, and each layer's room is one mapRoomId gives a part */
-        parts.forEach((stage, k) => {
-            const own = rooms.filter(r => Math.floor(r / SHARED_PLACE_ROOM_STRIDE) === k + 1);
-            expect(own.length, stage).toBeGreaterThan(1);
-            for (const r of own) expect(mapRoomId(stage, r % SHARED_PLACE_ROOM_STRIDE), stage).toBe(r);
-        });
-        expect(rooms.every(r => r >= SHARED_PLACE_ROOM_STRIDE && r < (parts.length + 1) * SHARED_PLACE_ROOM_STRIDE)).toBe(true);
+        /* each layer's room is the one mapRoomId gives the part and game room its name says, and
+         * each part's game rooms are its stage's room archives on the disc */
+        const byPart = new Map<string, number[]>();
+        for (const l of layers) {
+            const m = /Part (\d+), room (\d+)$/.exec(l.name);
+            const stage = parts[Number(m?.[1]) - 1];
+            if (!m || stage === undefined) throw new Error(`${l.id}: ${l.name} names no part`);
+            expect(l.rooms, l.id).toEqual([mapRoomId(stage, Number(m[2]))]);
+            byPart.set(stage, [...(byPart.get(stage) ?? []), Number(m[2])]);
+        }
+        const files = [...openGcDisc(disc()).files.keys()];
+        for (const stage of parts) {
+            const own = files.flatMap(f => {
+                const m = new RegExp(`^res/Stage/${stage}/Room(\\d+)\\.arc$`, 'i').exec(f);
+                return m ? [Number(m[1])] : [];
+            });
+            expect(byPart.get(stage)?.sort((a, b) => a - b), stage).toEqual(own.sort((a, b) => a - b));
+        }
     });
 
     it(

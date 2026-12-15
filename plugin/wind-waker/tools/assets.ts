@@ -6,7 +6,7 @@ import { getPlace, mapRoomId, placeId, TWW_SEA_LOADING, TWW_SEA_STAGE } from '..
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { parseDzb } from './dzb.js';
 import { parseExits, parseFloors, parseStageType, type ExitDestination, type FloorEntry } from './dzx.js';
-import { greatSeaMap, partsMap, sectorMap, stageMap, type BuiltMap, type RoomData } from './maps.js';
+import { greatSeaMap, partsMap, sectorMap, stageFloors, stageMap, type BuiltMap, type RoomData } from './maps.js';
 
 /*
  * The Wind Waker's maps, built in the core's sandbox from the player's own disc image (the US
@@ -131,11 +131,15 @@ function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
             return stageMap(spec.locationId, spec.name, rooms, stageInfo(disc, spec.stage), placeOfExit);
         }
         case 'parts': {
-            const parts = spec.stages
-                .map(stage => ({ stage, rooms: stageRooms(disc, stage).map(r => readRoom(disc, r, true)) }))
-                .filter(p => p.rooms.length);
+            const parts = spec.stages.map(stage => ({ stage, rooms: stageRooms(disc, stage).map(r => readRoom(disc, r, true)) }));
+            /* the parts are numbered by the table's order, the state's too: a missing one is a wrong table or disc */
+            const empty = parts.find(p => !p.rooms.length);
+            if (empty) throw new Error(`${spec.name}: ${empty.stage} has no rooms on the disc`);
             /* a layer per room: a part's own floors would be drawn by no layer */
-            const floored = parts.find(p => stageInfo(disc, p.stage).floors.length > 1);
+            const floored = parts.find(p => {
+                const info = stageInfo(disc, p.stage);
+                return stageFloors(info.floors, p.rooms.map(r => r.room), info.type).length > 1;
+            });
             if (floored) throw new Error(`${floored.stage} has floors, which a shared place's map doesn't draw`);
             return partsMap(spec.locationId, spec.name, parts, mapRoomId, placeOfExit);
         }

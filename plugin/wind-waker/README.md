@@ -153,7 +153,8 @@ The AI is told the place, the hearts, the rupees and the arrows.
   no position yet the map opens on the top floor. The Savage Labyrinth's layers rest on the
   disc's own stage list and the stage read seen elsewhere: no run has reached the Labyrinth, so
   no screen there has been matched to its layer; with no position yet its map opens on the first
-  part's first room.
+  part's first room. Between two of its parts the load is read as other stage changes are (play
+  once Link's actor stands in the new stage's room); no run has watched that switch.
 - **Not supported:** Dolphin's compressed disc images (RVZ, GCZ, WIA) for the maps; the Japanese and European discs, the Korean revision, the HD remake.
 
 ## Verification
@@ -337,7 +338,10 @@ The AI is told the place, the hearts, the rupees and the arrows.
   Labyrinth's map is the first use that needs the name itself, since its three stages share one
   place. Two runs on the gaming PC with a scratch daemon (the installed 0.6.0 plugin, whose stage
   read is this one), its state logged from the WebSocket and a RAM dump (`gameslate drive ram`)
-  taken as each place first read in play (by the state, not by a press); run folders
+  taken as each place first read in play (by the state, not by a press). Both runs launched the
+  same shortcut's image, whose sha1 in the image-hash cache is the pin's (`baef7b91…`); the
+  wrapper's launch log names `GZLE01.00` for ww47 (it keeps only the last launch, so ww46's entry
+  is gone). Run folders
   `~/.cache/gameslate-dev/ww-lab/ww46`, `…/ww47` (dumps, state logs), screens in
   `~/.local/share/gameslate-dev/runs/headless/20261215-043842-3629939604` and `…-044033-…`:
   - **ww46**, gcsaves QL2, `verify/wind-waker-stage-2.steps`: loaded, the screen showed Link on
@@ -353,8 +357,9 @@ The AI is told the place, the hearts, the rupees and the arrows.
     looked for the emulator by the wrong process name), so it counts for nothing.
   - That is the GameCube row for the stage name: three snapshots, two saves, one change the game
     made. No run reached the Labyrinth: its layers rest on this read and on the disc's own stage
-    list, which `tools/disc.test.ts` checked on the PC (each of the three stages has rooms on the
-    map, a layer a room, each room numbered as the state reports it; every listed map built).
+    list: `tools/disc.test.ts` passed on the PC with `TWW_DISC` set (2026-12-15; each of the three
+    stages has rooms on the map, a layer a room, each room numbered as the state reports it; every
+    listed map built).
 - Unit tests: `source.test.ts` (the decoder on hand-made memory), `tools/*.test.ts` and
   `../gamecube/*.test.ts` (the disc, RARC, Yaz0, collision, exit and map code on hand-made
   files, and the extractor in the sandbox: `plugin/assets.sandbox.test.ts`), `places.test.ts` (the place

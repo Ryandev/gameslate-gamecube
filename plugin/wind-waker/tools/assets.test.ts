@@ -26,6 +26,7 @@ const disc = buildStageDisc('GZLE01.00', {
     /* the Labyrinth's parts repeat a room number on the same ground; part 2's room 1 leads out */
     Cave09: { 0: { tris: square(0, 0, 100, 100) }, 1: { tris: square(0, 0, 100, 100) } },
     Cave10: { 1: { tris: [...square(0, 0, 100, 100), wall(100, 50, 0)], exits: [{ stage: 'sea', room: 44 }] } },
+    Cave11: { 0: { tris: square(0, 0, 100, 100) } },
     sea: {
         0: { tris: square(-1000, -1000, 1000, 1000, -500) },
         11: { tris: square(-1000, -201000, 1000, -199000, ISLAND_Y), exits: [] },
@@ -140,6 +141,7 @@ describe('The Wind Waker extractor', () => {
             ['savage-labyrinth.100', 'Savage Labyrinth - Part 1, room 0', [100], 1],
             ['savage-labyrinth.101', 'Savage Labyrinth - Part 1, room 1', [101], 2],
             ['savage-labyrinth.201', 'Savage Labyrinth - Part 2, room 1', [201], 3],
+            ['savage-labyrinth.300', 'Savage Labyrinth - Part 3, room 0', [300], 4],
         ]);
         expect(outputs.filter(o => o.kind === 'floorplan').map(o => o.id)).toEqual(layers.map(l => l.id));
         /* the decoder's room for each part's room picks that room's layer */
@@ -148,13 +150,40 @@ describe('The Wind Waker extractor', () => {
         expect(layers.find(l => l.rooms.includes(roomOf('Cave10', 1) ?? -1))?.id).toBe('savage-labyrinth.201');
         expect(layers.find(l => l.rooms.includes(roomOf('Cave09', 1) ?? -1))?.id).toBe('savage-labyrinth.101');
         /* each room's own exits, on its own layer */
-        expect(layers.map(l => l.landmarks.filter(p => p.kind === 'exit').map(p => p.label))).toEqual([[], [], ['To Outset Island']]);
+        expect(layers.map(l => l.landmarks.filter(p => p.kind === 'exit').map(p => p.label))).toEqual([[], [], ['To Outset Island'], []]);
+    });
+
+    it("refuses the Labyrinth's map when one of its stages has no rooms, or a room nothing to draw", () => {
+        const twoParts = buildStageDisc('GZLE01.00', {
+            Cave10: { 1: { tris: square(0, 0, 100, 100) } },
+            Cave11: { 0: { tris: square(0, 0, 100, 100) } },
+        });
+        expect(() => twwExtractor().buildAsset('map.savage-labyrinth', [inputFile('ww.iso', twoParts)])).toThrow(
+            /Savage Labyrinth: Cave09 has no rooms on the disc/,
+        );
+        const bare = buildStageDisc('GZLE01.00', {
+            Cave09: { 0: { tris: square(0, 0, 100, 100) } },
+            Cave10: { 0: { exits: [] } },
+            Cave11: { 0: { tris: square(0, 0, 100, 100) } },
+        });
+        expect(() => twwExtractor().buildAsset('map.savage-labyrinth', [inputFile('ww.iso', bare)])).toThrow(/Cave10 room 0 has no ground to draw/);
+    });
+
+    it('lists no Labyrinth map for a disc without its rooms, and says so', () => {
+        const none = buildStageDisc('GZLE01.00', { LinkRM: { 0: { tris: square(0, 0, 100, 100) } } });
+        const list = twwExtractor().listAssets([inputFile('ww.iso', none)], 'folder');
+        expect(list.assets.map(a => a.id)).toEqual(['map.links-house']);
+        expect(list.notes).toContain('Savage Labyrinth: no rooms on the disc, so no map');
     });
 
     it("refuses the Labyrinth's map when one of its stages has floors: no layer would draw them", () => {
         const floored = buildStageDisc(
             'GZLE01.00',
-            { Cave09: { 0: { tris: square(0, 0, 100, 100) }, 1: { tris: square(0, 0, 100, 100, 1000) } } },
+            {
+                Cave09: { 0: { tris: square(0, 0, 100, 100) }, 1: { tris: square(0, 0, 100, 100, 1000) } },
+                Cave10: { 0: { tris: square(0, 0, 100, 100) } },
+                Cave11: { 0: { tris: square(0, 0, 100, 100) } },
+            },
             { Cave09: { floors: [{ lowerY: -1000, floorNo: 128, rooms: [0] }, { lowerY: 500, floorNo: 129, rooms: [1] }] } },
         );
         expect(() => twwExtractor().buildAsset('map.savage-labyrinth', [inputFile('ww.iso', floored)])).toThrow(/Cave09 has floors/);

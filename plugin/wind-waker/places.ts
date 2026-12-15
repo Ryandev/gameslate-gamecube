@@ -60,16 +60,17 @@ export function getPlace(stage: string, stayNo: number): TwwPlace {
 }
 
 /** The stages that share a stage's place, in the table's order: the Savage Labyrinth's three; a
- * stage alone in its place (or the sea, or one the table lacks) shares it with none. */
+ * stage alone in its place, or the sea, shares it with none. Throws on a stage the table lacks. */
 export function stagesSharingPlace(stage: string): readonly string[] {
+    if (stage === TWW_SEA_STAGE) return [];
     const name = Object.hasOwn(TWW_STAGES, stage) ? TWW_STAGES[stage] : undefined;
-    if (name === undefined) return [];
+    if (name === undefined) throw new Error(`wind-waker: stage "${stage}" is in no place`);
     const parts = Object.keys(TWW_STAGES).filter(s => TWW_STAGES[s] === name);
     return parts.length > 1 ? parts : [];
 }
 
-/* a part's rooms in a shared place's map: part k's room r is k × this + r (the game's rooms are
- * s8, and no stage on the disc has more than 64) */
+/* a part's rooms in a shared place's map: part k's room r is k × this + r; a room past it throws
+ * (mapRoomId), and the disc test builds every room of the parts through it */
 export const SHARED_PLACE_ROOM_STRIDE = 100;
 
 /**

@@ -46,13 +46,16 @@ describe('places', () => {
         expect(stagesSharingPlace('sea')).toEqual([]);
     });
 
+    it.each(['Nope', 'toString'])('throws on stage %s: the table lacks it', stage =>
+        expect(() => stagesSharingPlace(stage)).toThrow(/is in no place/));
+
     it("TWW-14: a shared place's parts number their rooms apart, a lone stage keeps the game's", () => {
         expect([mapRoomId('Cave09', 0), mapRoomId('Cave10', 20), mapRoomId('Cave11', 99)]).toEqual([100, 220, 399]);
         expect(mapRoomId('LinkRM', 1)).toBe(1);
         expect(mapRoomId('sea', 44)).toBe(44);
     });
 
-    it.each([-1, 100])('throws on Labyrinth room %s: outside the stride', room =>
+    it.each([-1, 100, 1.5])('throws on Labyrinth room %s: outside the stride', room =>
         expect(() => mapRoomId('Cave10', room)).toThrow(/outside 0\.\.99/));
 
     it.each([

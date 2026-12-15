@@ -212,6 +212,8 @@ describe('position', () => {
         ['a room the stage has left', { stayNo: 11, roomNo: 0 }],
         ['no room yet', { stage: 'M_NewD2', stayNo: -1 }],
         ['no sea sector yet', { stage: 'sea', stayNo: -1 }],
+        /* entering the Labyrinth from the sea: the old actor's room is no Labyrinth room */
+        ['the sea actor in the Labyrinth', { stage: 'Cave09', stayNo: 0, roomNo: 44 }],
     ])("reads loading while Link's actor is stale: %s", (_, f) =>
         expect(decode(f)).toMatchObject({ phase: 'loading', position: null }));
     it('throws on a pointer outside MEM1', () =>

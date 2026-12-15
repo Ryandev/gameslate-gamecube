@@ -391,15 +391,16 @@ export function partsMap(
     parts: ReadonlyArray<{ stage: string; rooms: readonly RoomData[] }>,
     roomIdOf: (stage: string, room: number) => number,
     placeOf: (dest: ExitDestination) => string,
-): BuiltMap | undefined {
+): BuiltMap {
     const shown = parts.flatMap(({ stage, rooms }, k) =>
         rooms.flatMap(r => {
             const roomId = roomIdOf(stage, r.room);
             const built = roomsLayer(`${locationId}.${roomId}`, `${name} - Part ${k + 1}, room ${r.room}`, [{ ...r, room: roomId }], placeOf);
-            return built ? [built] : [];
+            /* each room is a layer the state can name: one with no ground would leave Link off the map */
+            if (!built) throw new Error(`${stage} room ${r.room} has no ground to draw`);
+            return [built];
         }),
     );
-    if (!shown.length) return undefined;
     return {
         location: locationOf(name, shown.map((s, i) => ({ ...s.layer, priority: i + 1 }))),
         floorplans: shown.map(s => ({ id: s.layer.id, drawing: s.drawing })),
