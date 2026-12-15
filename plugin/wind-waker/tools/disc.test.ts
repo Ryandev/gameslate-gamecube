@@ -282,9 +282,15 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                 const vector = layersOf(extractor.buildAsset(`map.${place}`, [disc()])).map(l => l.id);
                 for (const id of ids) expect(vector, `${asset.id} ${id}`).toContain(id);
             }
-            /* the one room the README's Limitations name: the game lights it from past stage.dzs's end */
-            expect(failed).toHaveLength(1);
-            expect(failed[0]).toMatch(/^Textured map: Bird's Peak Rock Cave: Colo: colour set \d+ runs off stage\.dzs$/);
+            /* a failed asset fails the whole build, so its asset code is never recorded as built */
+            expect(failed).toEqual([]);
+            /* the one place the README's Limitations name is left off the list, its vector map kept:
+             * the game lights it from past its stage.dzs's end */
+            const listed = extractor.listAssets([disc()], 'files');
+            expect(listed.notes.filter(n => n.includes('past the end of its stage file'))).toEqual([
+                "Bird's Peak Rock Cave: its lighting is read from past the end of its stage file, so no textured map",
+            ]);
+            expect(listed.assets.map(a => a.label)).toContain("Map: Bird's Peak Rock Cave");
             /* most places draw: a textured map of no layers would be a broken reader, not a bare room */
             expect(layers).toBeGreaterThan(list.length / 2);
         },

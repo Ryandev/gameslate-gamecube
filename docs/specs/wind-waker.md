@@ -88,7 +88,10 @@ confirmed on the game's screen shipped as not tracked.
   textures, lit as the game lights the room at midday, cut to the ground Link walks on that floor
   (no ceilings, no floor above), and the ground no model draws in the floor's vector colour. The
   Savage Labyrinth builds a room at a time (the maintainer, 2026-12-15: "map support akin to OOT
-  or MM, assets loaded in like it too").
+  or MM, assets loaded in like it too"). A place or room the game lights from past its stage
+  file's end lists no textured map, with a note naming it, and keeps its vector map, so a Build
+  of the whole disc fails nothing and the cog stops saying the maps were built with an older
+  version (the maintainer, 2026-12-15).
 - **TWW-29** Each textured layer has a 3D mesh with its texture atlas, so the map tilts and turns
   as OoT's does (the maintainer, 2026-12-15).
 - **TWW-30** The textured views keep the vector map's frame: each layer's image and mesh are

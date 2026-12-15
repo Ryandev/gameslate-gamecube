@@ -181,25 +181,40 @@ export interface BgLight {
 /** The same pair for an actor: its TEV's C0 and K0 (mActor_C0, mActor_K0). */
 export type ActorLight = BgLight;
 
-/** Where a room's palette (Pale) starts in stage.dzs: the room's EnvR entry picks a colour set
- * (Colo) for the weather, which picks a palette for the time of day. The game indexes EnvR by the
- * room's number unchecked (dScnKy_env_light_c::settingTevStruct), and a few stages have rooms past
- * its end (Earth Temple's, a cave's): it reads on into the bytes the loaded file holds next, so
- * this does too, refusing only an entry past the file's end. */
-function paletteAt(bytes: Bytes, data: Uint8Array, room: number, slot: number): number {
+/** Where a room's palette (Pale) starts in stage.dzs, or which link of the chain runs off the
+ * file: the room's EnvR entry picks a colour set (Colo) for the weather, which picks a palette for
+ * the time of day. The game indexes EnvR by the room's number unchecked
+ * (dScnKy_env_light_c::settingTevStruct), and a few stages have rooms past its end (Earth Temple's,
+ * a cave's): it reads on into the bytes the loaded file holds next, so this does too, stopping only
+ * at an entry past the file's end, whose bytes the file doesn't hold. */
+function walkPalette(bytes: Bytes, data: Uint8Array, room: number, slot: number): { at: number } | { runsOff: string } {
     const pale = entriesOf(bytes, 'Pale', PALE_BYTES);
     const colo = entriesOf(bytes, 'Colo', COLO_BYTES);
     const envr = entriesOf(bytes, 'EnvR', ENVR_BYTES);
     if (!pale || !colo || !envr) throw new Error('stage.dzs has no light palettes (Pale, Colo, EnvR)');
-    const entry = (list: { at: number }, size: number, i: number, what: string): number => {
+    const entry = (list: { at: number }, size: number, i: number): number | undefined => {
         const at = list.at + i * size;
-        if (i < 0 || at + size > data.length) throw new Error(`${what} ${i} runs off stage.dzs`);
-        return at;
+        return i < 0 || at + size > data.length ? undefined : at;
     };
-    const set = bytes.readUInt8(entry(envr, ENVR_BYTES, room, 'EnvR: room') + CLEAR_WEATHER);
-    const palette = bytes.readUInt8(entry(colo, COLO_BYTES, set, 'Colo: colour set') + slot);
-    return entry(pale, PALE_BYTES, palette, 'Pale: palette');
+    const envrAt = entry(envr, ENVR_BYTES, room);
+    if (envrAt === undefined) return { runsOff: `EnvR: room ${room}` };
+    const set = bytes.readUInt8(envrAt + CLEAR_WEATHER);
+    const coloAt = entry(colo, COLO_BYTES, set);
+    if (coloAt === undefined) return { runsOff: `Colo: colour set ${set}` };
+    const palette = bytes.readUInt8(coloAt + slot);
+    const at = entry(pale, PALE_BYTES, palette);
+    return at === undefined ? { runsOff: `Pale: palette ${palette}` } : { at };
 }
+
+function paletteAt(bytes: Bytes, data: Uint8Array, room: number, slot: number): number {
+    const found = walkPalette(bytes, data, room, slot);
+    if ('runsOff' in found) throw new Error(`${found.runsOff} runs off stage.dzs`);
+    return found.at;
+}
+
+/** Whether stage.dzs holds the room's whole light chain (EnvR, Colo, Pale) at this slot: false when
+ * the game would read a link of it from past the file's end, which the file can't give. */
+export const roomLightInFile = (data: Uint8Array, room: number, slot: number): boolean => !('runsOff' in walkPalette(new Bytes(data), data, room, slot));
 
 const rgbAt = (bytes: Bytes, o: number): Rgb => [bytes.readUInt8(o), bytes.readUInt8(o + 1), bytes.readUInt8(o + 2)];
 

@@ -148,7 +148,7 @@ export function buildDzr(
 export interface FakeStageInfo {
     floors?: readonly FakeFloor[];
     type?: number;
-    /** more stage.dzs chunks: MULT, the light palettes */
+    /** more stage.dzs chunks: MULT, the light palettes; left out, one palette lights every room */
     chunks?: readonly FakeChunk[];
     without?: 'archive' | 'dzs';
     /** the stage's save table (STAG) */
@@ -177,6 +177,10 @@ export function buildRoomArc(room: FakeRoom): Uint8Array {
     return yaz0Literal(buildRarc('room', files));
 }
 
+/* a palette for every room number a hand-made stage uses (the sea's go up to 49) */
+const LIT_ROOMS = 64;
+const EVERY_ROOM_LIT = lightChunks([paleEntry([])], Array.from({ length: LIT_ROOMS }, () => 0));
+
 /** A disc image holding these stages' rooms (stage → room number → room), and what `info` says of
  * their stage archives. */
 export function buildStageDisc(
@@ -187,7 +191,7 @@ export function buildStageDisc(
     const files = new Map<string, Uint8Array>();
     for (const [stage, rooms] of Object.entries(stages)) {
         const own = info[stage] ?? {};
-        const dzs = buildDzr([], own.floors, own.type ?? 2, own.actors, own.saveTable, own.chunks);
+        const dzs = buildDzr([], own.floors, own.type ?? 2, own.actors, own.saveTable, own.chunks ?? EVERY_ROOM_LIT);
         const arc = new Map(own.without === 'dzs' ? [['dzs/other.dzs', dzs]] : [['dzs/stage.dzs', dzs]]);
         if (own.without !== 'archive') files.set(`res/Stage/${stage}/Stage.arc`, yaz0Literal(buildRarc('stage', arc)));
         for (const [n, room] of Object.entries(rooms)) files.set(`res/Stage/${stage}/Room${n}.arc`, buildRoomArc(room));

@@ -1,6 +1,6 @@
 import { isValidAssetOutput } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
+import { inputFile, writer } from '../../gamecube/fixtures/fake-disc.js';
 import { buildStageDisc, floorModel, lightChunks, multEntry, paleEntry, square, wall } from '../fixtures/fake-stage.js';
 import { TWW_ALL_GROUPS } from '../evidence.js';
 import { fakeTwwMem1, fakeTwwMemory } from '../fixtures/fake-tww.js';
@@ -253,11 +253,12 @@ describe('The Wind Waker extractor', () => {
         expect(() => twwExtractor().buildAsset('map.savage-labyrinth', [inputFile('ww.iso', floored)])).toThrow(/Cave09 has floors/);
     });
 
-    it('refuses a stage map without its stage archive or its stage.dzs', () => {
+    it('refuses a stage map without its stage archive or its stage.dzs, and to list the disc, whose textured map would read its light there', () => {
         const rooms = { LinkRM: { 0: { tris: square(0, 0, 100, 100) } } };
         for (const [without, message] of [['archive', /LinkRM has no stage archive/], ['dzs', /LinkRM's stage archive has no stage.dzs/]] as const) {
             const d = buildStageDisc('GZLE01.00', rooms, { LinkRM: { without } });
             expect(() => twwExtractor().buildAsset('map.links-house', [inputFile('ww.iso', d)])).toThrow(message);
+            expect(() => twwExtractor().listAssets([inputFile('ww.iso', d)], 'folder')).toThrow(message);
         }
     });
 
@@ -320,6 +321,53 @@ describe('textured maps', () => {
         expect(ids.map(a => a.id)).not.toContain('render.windfall-island');
         expect(list.assets.map(a => a.id)).toContain('map.windfall-island');
         expect(list.notes).toContain('Windfall Island: no model in its room (an actor draws its island), so no textured map');
+    });
+
+    it("TWW-28: lists no textured map of a place or room whose light is past its stage file's end, and keeps its vector map", () => {
+        /* Link's House's room 1 (its room 0 whole), the Labyrinth's room 101 (Cave09's room 1) and
+         * Outset's sector (the sea's room 44) name a colour set past stage.dzs's end; Cave09's room 0
+         * and the sea's other rooms are whole */
+        const OUTSET = 44;
+        const PAST_THE_FILE = 200;
+        const colo = writer().raw([0, 0, 0, 0, 0, 0, 0, 0]).f32(0).done();
+        const envr = (set: number) => Uint8Array.from(Array.from({ length: 8 }, () => set));
+        const offFile = (rooms: number[]) => [
+            { tag: 'Pale', entries: [paleEntry([])] },
+            { tag: 'Colo', entries: [colo] },
+            { tag: 'EnvR', entries: rooms.map(envr) },
+        ];
+        const dark = buildStageDisc(
+            'GZLE01.00',
+            {
+                LinkRM: { 0: { tris: square(0, 0, 500, 500), exits: [], models: model(floorModel(0, 0, 500, 500, 0)) }, 1: { tris: square(0, 0, 100, 100) } },
+                Cave09: { 0: { tris: square(0, 0, 100, 100), models: model(floorModel(0, 0, 100, 100, 0)) }, 1: { tris: square(0, 0, 100, 100) } },
+                sea: { [OUTSET]: { tris: square(-205000, 295000, -195000, 305000, ISLAND_Y), exits: [], models: model(floorModel(-5000, -5000, 5000, 5000, ISLAND_Y)) } },
+            },
+            {
+                LinkRM: { chunks: offFile([0, PAST_THE_FILE]) },
+                Cave09: { chunks: offFile([0, PAST_THE_FILE]) },
+                sea: { chunks: offFile(Array.from({ length: OUTSET + 1 }, (_, r) => (r === OUTSET ? PAST_THE_FILE : 0))) },
+            },
+        );
+        const list = twwExtractor().listAssets([inputFile('ww.iso', dark)], 'folder');
+        const ids = list.assets.map(a => a.id);
+        expect(ids).toContain('map.links-house');
+        expect(ids).toContain('map.savage-labyrinth');
+        expect(ids).toContain('render.savage-labyrinth.100');
+        expect(ids).not.toContain('render.links-house');
+        expect(ids).not.toContain('render.savage-labyrinth.101');
+        expect(ids).toContain('map.outset-island');
+        expect(ids).not.toContain('render.outset-island');
+        expect(list.notes).toContain("Link's House: its lighting is read from past the end of its stage file, so no textured map");
+        expect(list.notes).toContain('Savage Labyrinth room 101: its lighting is read from past the end of its stage file, so no textured map');
+        expect(list.notes).toContain('Outset Island: its lighting is read from past the end of its stage file, so no textured map');
+        /* the vector map reads no light, and builds */
+        expect(twwExtractor().buildAsset('map.links-house', [inputFile('ww.iso', dark)]).every(isValidAssetOutput)).toBe(true);
+    });
+
+    it('refuses to list a disc whose stage has no light palettes at all, rather than leaving its textured map off', () => {
+        const unlit = buildStageDisc('GZLE01.00', { LinkRM: { 0: { tris: square(0, 0, 500, 500), exits: [] } } }, { LinkRM: { chunks: [] } });
+        expect(() => twwExtractor().listAssets([inputFile('ww.iso', unlit)], 'folder')).toThrow(/no light palettes/);
     });
 
     it('TWW-28, TWW-29: builds a layer its mesh, atlas and render, the atlas first, as the core writer takes the first image of an id as the atlas', () => {

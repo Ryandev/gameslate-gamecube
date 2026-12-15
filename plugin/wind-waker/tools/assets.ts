@@ -6,7 +6,7 @@ import { getPlace, mapRoomId, placeId, TWW_SEA_LOADING, TWW_SEA_STAGE } from '..
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { parseDzb } from './dzb.js';
 import { parseActors, stageChestRoom, type ActorEntry } from './actors.js';
-import { middayPaletteSlot, parseActorLight, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, type BgLight, type ExitDestination, type FloorEntry, type RoomPlacement } from './dzx.js';
+import { middayPaletteSlot, parseActorLight, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, roomLightInFile, type BgLight, type ExitDestination, type FloorEntry, type RoomPlacement } from './dzx.js';
 import { buildIcons } from './icons.js';
 import { greatSeaMap, layerSurfaces, partsMap, sectorMap, stageFloors, stageMap, withoutSea, type BuiltMap, type RoomData } from './maps.js';
 import { actorPins } from './pins.js';
@@ -153,12 +153,24 @@ interface StageInfo {
     actorLight: (room: number) => BgLight;
 }
 
-function stageInfo(arcs: Archives, stage: string): StageInfo {
+function stageDzs(arcs: Archives, stage: string): Uint8Array {
     const dir = `${STAGE_DIR}${stage}/`;
     const path = [...arcs.disc.files.keys()].find(p => p.startsWith(dir) && STAGE_ARC.test(p.slice(dir.length)));
     if (path === undefined) throw new Error(`${stage} has no stage archive`);
     const dzs = arcs.get(path).get('dzs/stage.dzs');
     if (!dzs) throw new Error(`${stage}'s stage archive has no stage.dzs`);
+    return dzs;
+}
+
+/** Whether stage.dzs holds the light of every one of these rooms at midday, as a textured map lights them. */
+function roomsLightInFile(arcs: Archives, { stage, rooms }: RenderRooms): boolean {
+    const dzs = stageDzs(arcs, stage);
+    const slot = middayPaletteSlot(parseStageType(dzs));
+    return rooms.every(room => roomLightInFile(dzs, room, slot));
+}
+
+function stageInfo(arcs: Archives, stage: string): StageInfo {
+    const dzs = stageDzs(arcs, stage);
     const type = parseStageType(dzs);
     return {
         floors: parseFloors(dzs),
@@ -282,20 +294,43 @@ function sceneryOf(arcs: Archives, spec: MapSpec): (layer: MapLayer) => LayerSce
     }
 }
 
+/** The rooms a textured map lights from their stage's palettes (sceneryOf's). */
+interface RenderRooms {
+    readonly stage: string;
+    readonly rooms: readonly number[];
+}
+
+interface RenderAsset {
+    id: string;
+    /** the place, or a Labyrinth room ("Savage Labyrinth room 101") */
+    name: string;
+    /** the map's room, for a place built a room an asset */
+    room?: number;
+    lit: RenderRooms;
+}
+
 /**
  * A map's textured assets: one for the place, or for a place of several stages (the Savage
  * Labyrinth) one a room, as its many layers' images together pass what one asset may write
  * (the sandbox's output quota, found on the PC, 2026-12-15). None for the sea chart.
  */
-function renderAssets(disc: GcDisc, spec: MapSpec): Array<{ id: string; label: string; room?: number }> {
-    if (spec.kind === 'sea') return [];
-    if (spec.kind !== 'parts') return [{ id: `${RENDER}${spec.locationId}`, label: `Textured map: ${spec.name}` }];
-    return spec.stages.flatMap(stage =>
-        stageRooms(disc, stage).map(r => {
-            const room = mapRoomId(stage, r.room);
-            return { id: `${RENDER}${spec.locationId}.${room}`, label: `Textured map: ${spec.name} room ${room}`, room };
-        }),
-    );
+function renderAssets(disc: GcDisc, spec: MapSpec): RenderAsset[] {
+    const one = (stage: string, rooms: number[]): RenderAsset[] => [{ id: `${RENDER}${spec.locationId}`, name: spec.name, lit: { stage, rooms } }];
+    switch (spec.kind) {
+        case 'sea':
+            return [];
+        case 'stage':
+            return one(spec.stage, stageRooms(disc, spec.stage).map(r => r.room));
+        case 'sector':
+            return one(TWW_SEA_STAGE, [spec.room]);
+        case 'parts':
+            return spec.stages.flatMap(stage =>
+                stageRooms(disc, stage).map(r => {
+                    const room = mapRoomId(stage, r.room);
+                    return { id: `${RENDER}${spec.locationId}.${room}`, name: `${spec.name} room ${room}`, room, lit: { stage, rooms: [r.room] } };
+                }),
+            );
+    }
 }
 
 /* a sector's island drawn by an actor alone (the Tower of the Gods, raised) has no model to texture */
@@ -355,7 +390,16 @@ export function twwExtractor(): AssetExtractor {
             const maps = specs.map(s => ({ id: `${MAP}${s.locationId}`, label: `Map: ${s.name}` }));
             const textured = specs.filter(s => s.kind !== 'sector' || sectorHasScenery(disc, s.room));
             for (const s of specs) if (!textured.includes(s)) notes.push(`${s.name}: no model in its room (an actor draws its island), so no textured map`);
-            const renders = textured.flatMap(s => renderAssets(disc, s).map(({ id, label }) => ({ id, label })));
+            /* a stage with no stage.dzs or no palettes refuses the whole list, as a disc that isn't the
+             * game's: only a chain the game itself reads past its file's end is left off */
+            const arcs = archivesOf(disc);
+            const renders = textured.flatMap(s =>
+                renderAssets(disc, s).flatMap(({ id, name, lit }) => {
+                    if (roomsLightInFile(arcs, lit)) return [{ id, label: `Textured map: ${name}` }];
+                    notes.push(`${name}: its lighting is read from past the end of its stage file, so no textured map`);
+                    return [];
+                }),
+            );
             const tokens = tokenSpecs().flatMap(t => {
                 if (objectArchive(disc, t.model.arc) !== undefined) return [{ id: `${ACTOR}${t.slug}`, label: `Token: ${t.label}` }];
                 notes.push(`${t.label}: no ${t.model.arc}.arc on the disc, so no picture`);

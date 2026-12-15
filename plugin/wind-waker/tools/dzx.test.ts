@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { writer } from '../../gamecube/fixtures/fake-disc.js';
 import { buildDzr, lightChunks, multEntry, paleEntry } from '../fixtures/fake-stage.js';
-import { middayPaletteSlot, MIDDAY_PALETTE_SLOT, parseActorLight, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, STAGE_TYPE } from './dzx.js';
+import { middayPaletteSlot, MIDDAY_PALETTE_SLOT, parseActorLight, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, roomLightInFile, STAGE_TYPE } from './dzx.js';
 
 describe('exit lists (SCLS)', () => {
     it('reads each destination in order, an eight-letter stage name and a room of -1 included', () => {
@@ -136,6 +136,39 @@ describe('room light (Pale, Colo, EnvR)', () => {
         const dzs = buildDzr([], [], 2, {}, 0, [pale, colo, { tag: 'EnvR', entries: envr.entries.slice(0, 1) }, { tag: 'XTRA', entries: [new Uint8Array(8)] }]);
         expect(parseRoomLight(dzs, 1, MIDDAY_PALETTE_SLOT)).toEqual(bg(20));
         expect(() => parseRoomLight(dzs, 9, MIDDAY_PALETTE_SLOT)).toThrow(/EnvR: room 9 runs off/);
+    });
+
+    describe('whether the file holds a room\'s light', () => {
+        /* room 0's chain is whole; room 1's EnvR names a colour set, room 2's set a palette, past the file's end */
+        const PAST_THE_FILE = 200;
+        const colo = (palette: number) => writer().raw(Array.from({ length: 8 }, () => palette)).f32(0).done();
+        const envr = (set: number) => Uint8Array.from(Array.from({ length: 8 }, () => set));
+        const dzs = buildDzr([], [], 2, {}, 0, [
+            { tag: 'Pale', entries: [paleEntry(bg(10))] },
+            { tag: 'Colo', entries: [colo(0), colo(PAST_THE_FILE)] },
+            { tag: 'EnvR', entries: [envr(0), envr(PAST_THE_FILE), envr(1)] },
+        ]);
+
+        it('holds a whole chain, and a room past EnvR\'s end whose bytes the file still holds', () => {
+            expect(roomLightInFile(dzs, 0, MIDDAY_PALETTE_SLOT)).toBe(true);
+            const [pale, coloChunk, envrChunk] = lightChunks([paleEntry(bg(10)), paleEntry(bg(20))], [1, 0]);
+            if (!pale || !coloChunk || !envrChunk) throw new Error('lightChunks gave too few chunks');
+            const past = buildDzr([], [], 2, {}, 0, [pale, coloChunk, { tag: 'EnvR', entries: envrChunk.entries.slice(0, 1) }, { tag: 'XTRA', entries: [new Uint8Array(8)] }]);
+            expect(roomLightInFile(past, 1, MIDDAY_PALETTE_SLOT)).toBe(true);
+        });
+
+        it('does not hold a room whose colour set, palette or EnvR entry is past the file\'s end, where parseRoomLight refuses it', () => {
+            expect(roomLightInFile(dzs, 1, MIDDAY_PALETTE_SLOT)).toBe(false);
+            expect(() => parseRoomLight(dzs, 1, MIDDAY_PALETTE_SLOT)).toThrow(`Colo: colour set ${PAST_THE_FILE} runs off stage.dzs`);
+            expect(roomLightInFile(dzs, 2, MIDDAY_PALETTE_SLOT)).toBe(false);
+            expect(() => parseActorLight(dzs, 2, MIDDAY_PALETTE_SLOT)).toThrow(`Pale: palette ${PAST_THE_FILE} runs off stage.dzs`);
+            expect(roomLightInFile(dzs, PAST_THE_FILE, MIDDAY_PALETTE_SLOT)).toBe(false);
+            expect(() => parseRoomLight(dzs, PAST_THE_FILE, MIDDAY_PALETTE_SLOT)).toThrow(`EnvR: room ${PAST_THE_FILE} runs off stage.dzs`);
+        });
+
+        it('refuses a stage with no palettes rather than saying no', () => {
+            expect(() => roomLightInFile(buildDzr([], [], 2), 0, MIDDAY_PALETTE_SLOT)).toThrow(/no light palettes/);
+        });
     });
 
     it('refuses a stage with no palettes', () => {

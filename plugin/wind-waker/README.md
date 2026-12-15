@@ -284,8 +284,10 @@ The AI is told the place, the hearts, the rupees and the arrows.
   collision) stay as the bare models leave them. The mesh keeps a room's walls and roofs that
   face up, so tilted it can hide a room's floor behind them, as OoT's does. A room the game lights from past
   the stage's palette lists and past the stage file's end (Bird's Peak Rock Cave's) gets no
-  textured map: what it's lit with isn't in the file, so its build says so and the vector map
-  stays. A sector whose island an actor draws, with no model in its room (the Tower of the Gods'),
+  textured map: what it's lit with isn't in the file, so it isn't listed (a note in the cog names
+  it, as Build would otherwise fail on it every time and never record the version it built with)
+  and the vector map stays. The gated disc test holds that it's the only such place, so a wrong
+  read of the light chunks can't drop others quietly. A sector whose island an actor draws, with no model in its room (the Tower of the Gods'),
   lists no textured map and keeps its vector map.
 - **Not supported:** Dolphin's compressed disc images (RVZ, GCZ, WIA) for the maps; the Japanese and European discs, the Korean revision, the HD remake.
 
@@ -577,9 +579,11 @@ The AI is told the place, the hearts, the rupees and the arrows.
   the player's, deleted after). The last built 374 of 378 assets; of the four that failed, Jabun's
   Cave and Mother and Child Isles used a TEV comparison stage, evaluated since; the Tower of the
   Gods' sector has no model (an actor draws it), listed since as no textured map; Bird's Peak
-  Rock Cave's light is past its file (see Limitations). The gated disc tests (`TWW_DISC`), run
-  on the PC with the final source, build every listed textured map but Bird's Peak Rock Cave's,
-  its outputs in the core writer's order and its layers among the vector map's. The renders were
+  Rock Cave's light is past its file (see Limitations), left off the list since. The gated disc
+  tests (`TWW_DISC`), run on the PC with the final source, build every listed textured map with
+  none failing (rerun on 2026-12-15 from a scratch copy, niced beside a running game, deleted
+  after), Bird's Peak Rock Cave's the one left off with its note, its outputs in the core
+  writer's order and its layers among the vector map's. The renders were
   read by eye beside the vector maps: Windfall, Outset, Link's House, the Savage Labyrinth's
   rooms and the Earth Temple's 1F lit and textured where their vector maps draw ground, Dragon
   Roost Cavern's 2F lit by its palette (its lava a flat orange), Outset's hilltop forest missing
