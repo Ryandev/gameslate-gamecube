@@ -14,7 +14,8 @@
 # against a wall short of the pot; ww41's 0.214 s stopped him beside it, where a slash missed;
 # ww42 (sent by a scratch driver with the stick a little off this file's diagonals) broke it and
 # took a rupee, 004 to 005; ww43 (this file's own steps, through the same driver) broke it and
-# took three, 004 to 007.
+# took three, 004 to 007. ww44 (this file through gs-game recipe itself, 2026-12-15 04:27) missed
+# the pot: 004 stayed. The turns are the least repeatable part; tune them from a gs-game run next.
 # Written before the run, followed blind; screens and the state read after.
 wait 45s        # Nintendo logo, the title
 Start

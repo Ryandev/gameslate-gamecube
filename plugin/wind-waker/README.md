@@ -315,6 +315,9 @@ The AI is told the place, the hearts, the rupees and the arrows.
     still found it, and the spin broke it: three green rupees on the screen, the HUD 004 to 007, the state 4
     to 5 to 7 (04:12:00.8 and 04:12:01.0, as Link walked over them), the RAM dumps `00 04` then
     `00 07`.
+  - ww44 (`~/.local/share/gameslate-dev/runs/headless/20261215-042713-3629939604`): the same
+    file through `gs-game recipe` itself, after the core learned its C-stick and diagonals, missed
+    the pot (004 stayed): the recipe still wants tuning under gs-game's own timing.
   - With the counters matched before (the state logs and the HUD: ww7 200, ww8 4, ww9 32, ww16 60,
     ww14 and ww28 820, five saves; ww9's and ww28's logs hold 32 and 820, which their entries above
     don't quote), that is the GameCube row for the rupees: a change the game made (ww42, again in
