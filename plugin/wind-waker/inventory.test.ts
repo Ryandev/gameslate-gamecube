@@ -42,6 +42,14 @@ const FULL = [
 ];
 
 describe('TWW-23: the pause menu as the Inventory tab', () => {
+    it('shows each count once: no counter row over the grids, and Link without the vitals bar\'s hearts and magic', () => {
+        expect(twwPack.catalogue.counterRow ?? []).toEqual([]);
+        const vitals = new Set(twwPack.catalogue.counters.filter(c => c.role !== undefined).map(c => c.id));
+        const link = twwPack.catalogue.inventoryLayouts.flatMap(l => (l.kind === 'counters' ? l.counters : []));
+        expect(link.filter(id => vitals.has(id))).toEqual([]);
+        expect(link).toEqual(['heartPieces', 'rupees', 'arrows', 'bombs']);
+    });
+
     it('lays Items out in the item screen\'s order, six to a row for 44 px touch areas on a phone, a chain one slot', () => {
         expect(drawn(TWW_TRACKED, 'items', state(FULL))).toEqual([
             'telescope', 'sail', 'wind-waker?', 'grappling-hook', 'spoils-bag', 'boomerang', 'deku-leaf',

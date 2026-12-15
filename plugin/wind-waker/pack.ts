@@ -34,10 +34,7 @@ export const catalogue: Catalogue = {
     ],
     /* collect: the sword's power bits the guide reads (guide/conditions.ts); not streamed yet */
     flagSets: ['triforce', COLLECT_SET, ...TWW_FLAG_SETS],
-    counterRow: [
-        { kind: 'count', counter: 'triforceShards', label: 'Triforce' },
-        { kind: 'count', counter: 'pearls', label: 'Pearls' },
-    ],
+    /* no counterRow: the Triforce and Pearls grids show the same counts (TWW-23) */
     inventoryLayouts: twwLayouts(TWW_TRACKED),
     missions,
     missionSections,

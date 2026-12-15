@@ -70,7 +70,10 @@ confirmed on the game's screen shipped as not tracked.
   `yarn ui:demo`), the four bottles each showing what it holds, and Quest Status's sword and
   shield, bracelets and charms, songs, pearls and Triforce shards; an upgrade (the Picto Box, the
   bow's arrows, the sword, the shield, the wallet, the quiver, the bomb bag) takes one slot showing
-  the stage held (the maintainer, 2026-12-15: "use OOT as the goal reference").
+  the stage held (the maintainer, 2026-12-15: "use OOT as the goal reference"). Each count shows
+  once: no Triforce or Pearls card over their grids, and Link leaves the hearts and magic to the
+  bar above it (the maintainer, 2026-12-15: "tripled up the triforce shards now, and doubled up
+  health/magic").
 - **TWW-24** Every item, Quest Status entry and counter the game draws a picture of shows that
   picture, built from the player's own disc by Build in the cog (the maintainer, 2026-12-15:
   "assets loaded in like it too").
