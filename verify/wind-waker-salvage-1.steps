@@ -1,0 +1,27 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 1 of a save whose return place was
+# moved to a sea sector's ship start (on the boat), its clock to night and the grappling hook onto
+# Y. A night light ring lies about 4.2 km off, about 106 degrees to the right of the boat's heading.
+# Turn the boat right in place, paddle to the light (R), stop, then hold Y to lower the grappling
+# hook until it hauls the treasure up, so the game sets the spot's ocean bit itself. Written before
+# run salvage-1 (2026-12-15), followed blind; screens and the logged position read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+A               # Quest Log 1 (the cursor starts on it)
+wait 3s
+shot quest-log
+A               # its first choice: start the game
+wait 25s
+shot loaded
+Stick Right 2.3s  # the tiller hard right: the boat turns in place
+wait 2s
+shot turned
+R 14s           # paddle ahead to the light
+wait 4s         # the boat drifts to a stop
+shot there
+Y 7s            # ready the crane, then hold to lower the hook to the bottom
+wait 12s        # it hauls the treasure up
+shot hauled
+wait 5s
+shot after

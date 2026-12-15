@@ -226,8 +226,9 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Item guide | tap a slot in the Inventory tab's Items or Equipment grid | written |
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |
-| Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, with notes | listed and written; made or not is not tracked yet |
+| Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, with notes | listed and written; 73 of 134 read made or not from the save, the rest not tracked, and no count yet |
 | Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |
+| Pieces of Heart on the ground | the Map tab: each one's pin greyed once Link has taken it | read from the save |
 | AI chips | the Chat tab: in a dungeon, at sea, with low hearts or no magic | read live |
 
 ## Limitations
@@ -240,15 +241,18 @@ The AI is told the place, the hearts, the rupees and the arrows.
   held in its grid. The decoder lists those items in the state's `inventoryUnread`, so the AI is
   told they may be held, not that they aren't. An upgrade (the bow's arrows, the Picto Box, a
   sword, a shield, a bottle's content, the wallet, quiver and bomb bag) is one `chain` slot.
-- **Not tracked:** the Nintendo Gallery's figurines. The checklist lists all 134 by hall, with
-  notes, but every row reads not tracked and the card has no count until a run ties each
-  figurine's stand to its bit (Untracked below).
+- **Not tracked:** 61 of the Nintendo Gallery's 134 figurines, and so the card's count. The
+  checklist lists all 134 by hall, with notes; the 73 whose stands the runs saw filled and empty
+  (`TWW_VERIFIED_FIGURINES`) read made or not, the rest not tracked. From each hall's door the
+  back rows hide behind the front ones, neighbouring stands of one save's half can't be told
+  apart, and visitors walk through, so those stands were never seen both ways (Verification).
+  The count waits for all 134.
 - **Not tracked:** the tower's rise from the sea is never ticked (the save keeps the pearls once
   they're set), and no step marks a boss (the save keeps none). The Earth and Wind Temples'
   mission and the walkthrough's sword step read the Master Sword's power from the `collect` flag
   set (byte 0 of the collect bytes, bits 2 and 3), streamed with the `equipment` group.
-- **Not tracked:** whether a Piece of Heart on the ground is taken or a sunken treasure salvaged
-  (the Untracked table's `fieldItems` and `salvage`): their pins read not tracked, never untaken.
+- **Not tracked:** whether a sunken treasure is salvaged (the Untracked table's `salvage`): its
+  pins read not tracked, never unsalvaged.
   A Treasure Chart's spots never tick (the game keeps them on the chart, not the sea); a Heart
   Container on the ground in a boss's room and a field item with no bit or one in a room's zone
   have no bit that outlasts the room, so their pins carry no opened state.
@@ -589,7 +593,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
     as the creatures walk. pins-2 and pins-4 (`02-…` QL3, Windfall at night) read no characters,
     then townsfolk once the table named their process (the pins-4 dump showed it missing).
 - **Chests, field items and sunken treasure on the gaming PC (2026-12-15, `GZLE01.00`, disc
-  sha1 `baef7b91023a42336cb1e16677a205986fe54e34`, `TWW-26`; `chests` shipped, `fieldItems` and
+  sha1 `baef7b91023a42336cb1e16677a205986fe54e34`, `TWW-26`; `chests` and `fieldItems` shipped,
   `salvage` not).** The bits: each save table's `dSv_memBit_c` (`0x24` long) at
   `g_dComIfG_gameInfo + 0x380`, the sea's salvage words at `+0x5C0`, the stage Link is in kept
   apart at `+0x778`, its table at `+0x79C` (the probe passed with `TWW_DECOMP` and `TWW_CLANG`
@@ -618,23 +622,38 @@ The AI is told the place, the hearts, the rupees and the arrows.
     rupees went 820 to 870, and the bit went 0 to 1 as he opened it, a change the game made.
     (col-chestA and col-chestB, Tower of the Gods' room 1, showed no chest clearly: a Red Bubble
     burned over the dais; they count for nothing.)
-  - **Field items, seen but not shipped: col-itemA, col-itemB** (`…-142920`, `…-143120`; sha1s
+  - **Field items: col-itemA, col-itemB, take-1** (`…-142920`, `…-143120`; sha1s
     after `a602c3d0f342fd6f2920ff7c7485c0f44842f3fc`, `b1b7c6c34bd6c6d982bf47d3555d66088ce4bace`),
     the Forsaken Fortress's courtyard from spawn point 15: two red rupees saved under save table
     2's bits 0 and 1, each lying there with its bit clear and gone with it set, the state's
     `fieldItems` bits matching. Both values were written by the edit, so nothing yet shows the
     bits follow play: col-playA and col-playB (`…-144339`, `…-144539`), the Chu Jelly Juice
     Shop with a rupee the player had taken (table 11, bit 27, set in their save), read the bit 1
-    then 0 but the camera, close behind Link, never showed the rupee's spot.
-  - **Sunken treasure, seen but not shipped: col-salvA, col-salvB** (`…-143359`, `…-143600`;
+    then 0 but the camera, close behind Link, never showed the rupee's spot. **take-1**
+    (`20261215-154507`, recipe `verify/wind-waker-take-1.steps`, state log in
+    `~/.cache/gameslate-dev/ww-gc6/take-1/` on the PC) loaded `gcsaves-usa.gci` with only Quest
+    Log 1's return place moved to the same spawn point (sha1 after
+    `6fc58eaf40e37e34f2c4f8a3e2cb4b143c0cd3f3`; 24 bytes changed, the return place and the sums),
+    so both rupees' bits were the player's own, clear: both red rupees lay in the courtyard,
+    Link ran straight on and then left across the first one's spot, it was gone, the rupees went
+    820 to 840 and table 2's bit 0 went 0 to 1, a change the game made, while the other rupee
+    (bit 1) still lay there with its bit clear.
+  - **Sunken treasure, seen but not shipped: col-salvA, col-salvB, salvage-1** (`…-143359`, `…-143600`;
     `69d2e5893dfbf45ea29ecdb180c562c4ab910ee7`, `b2bda3f4aadf1c5ffa06d990c2153c9e8f3d7f7a`),
     Two-Eye Reef from spawn point 0 at midnight (the night lights show only then): with sector
     46's bit 7 clear a salvage light shone a third of the way right of ahead, where the disc
-    places that spot; with it set, none. Again both values came from the edit, and no run
-    salvaged a spot.
+    places that spot; with it set, none. Again both values came from the edit. salvage-1
+    (`20261215-154647`, `verify/wind-waker-salvage-1.steps`; save sha1 after
+    `5cc46b0eb247e48e9e9ccba25f8ee9437065f6ab`: Quest Log 1's return place moved to Cyclops
+    Reef's ship start, its clock to night and the grappling hook onto Y, 36 bytes changed) set
+    out to turn the boat, paddle to a night light and salvage it, but two seconds into the turn
+    something knocked Link out of the boat (a quarter heart lost) and he swam until the game put
+    him back at the start: no spot was salvaged, and no run has yet.
   - The GameCube row asks for presses only to load a save; col-open1 also walked Link three
-    seconds and pressed A to open the chest, because the open chest is the change the game makes.
-    It is noted here for the maintainer to rule on.
+    seconds and pressed A to open the chest, and take-1 ran him to the rupee, because that is the
+    change the game makes. The lead's brief (2026-12-15) allows exactly that: presses to load a
+    save and to make the change being verified (walk to and take a ground item, sail to and
+    salvage a spot), nothing else.
 
 - **The pins on the player's disc** (`TWW-25`): `tools/disc.test.ts` passed on the PC with
   `TWW_DISC` set (2026-12-15): every listed map built with its pins one per id on each layer,
@@ -668,23 +687,35 @@ The AI is told the place, the hearts, the rupees and the arrows.
   and lit as in the game, in their rest pose; those that didn't read (Limitations) were left
   out. No number traced from the disc is in the tests.
 
-- **The Nintendo Gallery's figurines on the gaming PC (2026-12-15, `GZLE01.00`, TWW-34): not
-  verified yet.** Edited copies of `gcsaves-usa.gci` (above), made by a scratch save editor that
+- **The Nintendo Gallery's figurines on the gaming PC (2026-12-15, `GZLE01.00`, TWW-34; 73 of
+  134 shipped).** Edited copies of `gcsaves-usa.gci` (above), made by a scratch save editor that
   checks the original's checksums, rewrites both card copies and fixes each Quest Log's two sums,
   moved each Quest Log's return place into one of the seven halls and set Quest Log 3's figurine
-  registers to every even figurine (`hallA` to `hallG`) or every odd one (`hallA-odd`, `hallF-odd`,
-  `hallG-odd`); each file's sha1 before (`d46efe2e…`) and after, and the 62 to 66 bytes changed
-  (the return place and the registers, in both copies, and the sums), are in the scratchpad's edit
+  registers to every even figurine (`hallA` to `hallG`) or every odd one (`hallA-odd` to
+  `hallG-odd`); each file's sha1 before (`d46efe2e…`) and after, and the bytes changed (the
+  return place and the registers, in both copies, and the sums), are in the scratchpad's edit
   log, never committed. Runs fig-1 to fig-3 and fig-A-1 to fig-A-odd
   (`~/.local/share/gameslate-dev/runs/headless/20261215-12*-3629939604`,
-  `verify/wind-waker-gallery-{1,2,3}.steps`, an evidence build with `figurines` on) loaded each in
-  its hall: the state's `figurines` set read exactly the bits each Quest Log holds (all 134; the
-  six of Quest Log 2; the even or the odd ones), and the halls agreed in sum (Quest Log 2 showed
-  the King of Hyrule, Zelda and Salvatore in the Great Sea hall and an empty Windfall hall; the
-  even and odd saves filled different stands). No figurine was named to its stand on both a set
-  and a clear screen: each Quest Log, and each edit, left Link facing another way, so the same
-  recipe's frames don't line up across saves. What would lift it: a recipe that stops Link at
-  each stand (its plaque, or a camera fixed on one row), run on the even and the odd save.
+  `verify/wind-waker-gallery-{1,2,3}.steps`) read the state's `figurines` set as each Quest Log
+  holds it, but their frames didn't line up across saves.
+  - **fd2-A-even to fd2-G-odd** (`20261215-1516*` to `…-1542*`, recipe
+    `verify/wind-waker-gallery-door-3.steps`, an evidence build with every group on, state logs in
+    `~/.cache/gameslate-dev/ww-gc6/fd2-*` on the PC): each hall's even and odd save loaded where
+    the game walks Link in at the door; the recipe then only looks, in the first-person view
+    (no step), panning a step at a time across the hall, eleven frames, the same presses for both
+    saves. The state's `figurines` set read every even bit (`0x55` in each register) or every odd
+    one (`0xAA`) in each run. Each frame's heading came from the state log, each stand's place in
+    the frame from the hall's actor list on the player's disc (on the PC, never committed), and
+    each figurine was cropped from the frame where the fewest nearer stands covered it, the two
+    saves side by side. A figurine counts when its own save shows its subject on its stand and
+    the other shows that stand empty: 73 did (`TWW_VERIFIED_FIGURINES`, listed by hall). The
+    rest stay not tracked: back rows hidden behind front ones from the door, two stands of one
+    half side by side whose figures can't be told apart (the Koroks, the Rito, two old men),
+    and a visitor walking across a stand in one save's frames.
+  - The GameCube row asks for a change the game made; for figurines that would mean taking a
+    pictograph and having Carlov make one, past what a blind recipe can do. The halls' stands are
+    the game's own screen for the bits, both ways in one Quest Log, as the lead's brief asked
+    (2026-12-15).
 
 ### Untracked
 
@@ -696,7 +727,5 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 | Group | Fields left out | Why | What would lift it |
 |---|---|---|---|
 | `unseen` | the Wind Waker, the Fire and Ice and Light Arrows, and red and green potions, soups, water, fireflies and forest water in a bottle (`TWW_UNSEEN_ITEMS`) | No two saves' menus showed each held in one and not in the other | A save whose menu shows each one held, beside one that hasn't it (the Wind Waker: a save from before Link is given it) |
-| `fieldItems` | the `fieldItems` flag set (Pieces of Heart taken from the ground) | The runs saw two rupees there and gone with their bits, but both values came from an edited save; no run showed a bit the game set (Verification) | A run that picks one up and sees its bit change, or the player's own taken item's spot on screen |
 | `salvage` | the `salvage` flag set (each sea sector's treasure salvaged) | One night light seen there and gone with its bit, both values from an edited save; no run salvaged one | A run that salvages one, or a salvaged spot of the player's own seen dark |
-| `figurines` | the `figurines` flag set and the `figurines` count (the Nintendo Gallery's figurines made); the checklist's rows read not tracked | The runs read every bit as the saves hold it, but no screen tied a figurine to its stand both made and not (Verification) | Each figurine's stand seen filled in one save and empty in another, named from the hall's plan |
 | `capacities` | `arrowsMax`, `bombsMax`, `walletCapacity` | No screen in the runs shows a quiver's or bag's size; the HUD's rupee counter has three digits in the smallest wallet and four in both others, and no run changed a wallet | A screen that shows them, across saves, and a run that changes one |

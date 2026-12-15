@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { findInventoryContradiction, GameStateSchema } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { TWW_ALL_GROUPS, TWW_EVIDENCE_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
+import { TWW_ALL_GROUPS, TWW_EVIDENCE_GROUPS, TWW_TRACKED, TWW_VERIFIED_FIGURINES, type TwwEvidenceGroup } from './evidence.js';
 import { FAKE_ACTORS_AT, fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { MEM1_START, TWW_SYMBOLS } from './addresses.js';
 import { readTwwRaw, twwPhase, twwSource, twwState } from './source.js';
@@ -350,6 +350,8 @@ describe('evidence groups', () => {
             'bombs',
             'chests',
             'equipment',
+            'fieldItems',
+            'figurines',
             'hearts',
             'items',
             'magic',
@@ -393,6 +395,8 @@ describe('evidence groups', () => {
             triforce: [1],
             collect: [0],
             tbox: Array(16 * 4).fill(0),
+            fieldItems: Array(16 * 8).fill(0),
+            figurines: Array(17).fill(0),
         });
         expect(state.enemies).toEqual([]);
         expect(state.npcs).toEqual([]);
@@ -624,6 +628,16 @@ describe('the Nintendo Gallery', () => {
         /* as many numbers as figurines, one of them no figurine: still one unverified */
         short.add(TWW_FIGURINE_COUNT);
         expect(twwState(raw, 1, TWW_ALL_GROUPS, short).counters).not.toHaveProperty('figurines');
+    });
+
+    it('TWW-34: ships the set but not the count while some figurine is unverified', () => {
+        const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1({ stayNo: 3, event })), TWW_TRACKED);
+        if (!raw) throw new Error('no read');
+        expect(TWW_VERIFIED_FIGURINES.size).toBeLessThan(TWW_FIGURINE_COUNT);
+        const state = twwState(raw, 1, TWW_TRACKED);
+        expect(state.flagSets?.['figurines']).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 0xff]);
+        expect(state.counters).not.toBeUndefined();
+        expect(state.counters).not.toHaveProperty('figurines');
     });
 
     it('TWW-34: streams neither the set nor the count with figurines off', () => {

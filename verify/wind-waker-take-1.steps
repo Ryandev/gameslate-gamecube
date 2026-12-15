@@ -1,0 +1,27 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 1 of a save whose return place alone
+# was moved to the Forsaken Fortress's courtyard (spawn point 15), where the save's own bits leave
+# two red rupees lying. Run straight on to the one about 14 m ahead (a little left of Link's way),
+# then turn left across its spot, so Link picks it up and the game sets its bit itself. Written
+# before run take-1 (2026-12-15), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+A               # Quest Log 1 (the cursor starts on it)
+wait 3s
+shot quest-log
+A               # its first choice: start the game
+wait 25s
+shot loaded
+L               # the camera behind Link, looking the way he spawned facing
+wait 2s
+shot ahead      # the rupee far ahead, a little left
+Stick Up 2.85s  # straight on, level with the rupee
+wait 1s
+shot level
+Stick Left 0.8s # left across its spot
+wait 2s
+shot taken
+L
+wait 2s
+shot after

@@ -1,0 +1,59 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 3 of a save edited to return to one of
+# the Nintendo Gallery's halls, its figurine registers set to the even figurines in one copy and the
+# odd in the other. No walking: Link stands on the hall's one spawn point (by the door, facing in).
+# Only the view moves: the C-stick up looks through his eyes, and the stick turns that view where
+# he stands, so the even and the odd save's frames line up stand for stand. Written before run
+# fd-A-even (2026-12-15) and corrected after it (its C-stick up was the first-person view, the
+# view that showed most stands); followed blind, screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+Stick Down      # the next Quest Log
+wait 1s
+Stick Down      # the next Quest Log
+wait 1s
+A               # Quest Log 3
+wait 3s
+shot quest-log
+A               # its first choice: start the game
+wait 25s
+shot spawn      # the camera's own opening view
+L               # the camera behind Link, down the hall
+wait 2s
+Right Stick Up 0.3s   # through his eyes, down the hall
+wait 2s
+shot fp-0
+Stick Left 0.25s  # the view turned left where he stands
+wait 1500ms
+shot fp-l1
+Stick Left 0.25s  # the view turned left where he stands
+wait 1500ms
+shot fp-l2
+Stick Left 0.25s  # the view turned left where he stands
+wait 1500ms
+shot fp-l3
+Stick Right 0.25s # and back round to the right
+wait 1500ms
+shot fp-r1
+Stick Right 0.25s # and back round to the right
+wait 1500ms
+shot fp-r2
+Stick Right 0.25s # and back round to the right
+wait 1500ms
+shot fp-r3
+Stick Right 0.25s # and back round to the right
+wait 1500ms
+shot fp-r4
+Stick Right 0.25s # and back round to the right
+wait 1500ms
+shot fp-r5
+Stick Right 0.25s # and back round to the right
+wait 1500ms
+shot fp-r6
+Stick Right 0.25s # and back round to the right
+wait 1500ms
+shot fp-r7
+B               # back behind him
+wait 2s
+shot after
