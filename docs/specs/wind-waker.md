@@ -81,3 +81,15 @@ confirmed on the game's screen shipped as not tracked.
   (the lead's brief, 2026-12-15; TWW-04).
 - **TWW-27** The enemies and characters loaded around Link show live on the map, each where the
   game has it, facing its way, enemies apart from characters (the lead's brief, 2026-12-15).
+- **TWW-28** The Map tab can show each island, dungeon floor and room textured, as OoT's and
+  MM's maps are: built from the player's disc by Build in the cog, from the rooms' own models and
+  textures, lit as the game lights the room at midday, cut to the ground Link walks on that floor
+  (no ceilings, no floor above), and the ground no model draws in the floor's vector colour. The
+  Savage Labyrinth builds a room at a time (the maintainer, 2026-12-15: "map support akin to OOT
+  or MM, assets loaded in like it too").
+- **TWW-29** Each textured layer has a 3D mesh with its texture atlas, so the map tilts and turns
+  as OoT's does (the maintainer, 2026-12-15).
+- **TWW-30** The textured views keep the vector map's frame: each layer's image and mesh are
+  placed by the layer's own transform and height band, so the floors, exit pins and Link's
+  marker land where they land on the vector map; the sea chart stays a vector map (the lead's
+  brief, 2026-12-15).

@@ -266,6 +266,14 @@ export function roomsLayer(
     return { layer, drawing: drawRooms(frame, rooms) };
 }
 
+/** What a layer draws of its rooms' collision (ground, water and lava), and on a floor only what
+ * lies in its height band by its middle, as the floors are drawn: the surfaces its textured
+ * render is cut to. */
+export function layerSurfaces(rooms: readonly RoomData[], band?: readonly [number, number]): Triangle[] {
+    const inBand = (t: CollisionTri): boolean => !band || (centroidY(t) >= band[0] && centroidY(t) < band[1]);
+    return rooms.flatMap(r => drawnOf(r.tris.filter(inBand)));
+}
+
 /** A floor's name as d_map.cpp's numbering spells it: 1F up, B1F down. */
 export function floorLabel(floorNo: number): string {
     const level = floorNo - FLOOR_1F;

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { buildPlugin } from '@gameslate/sdk/build';
 import { AssetSandbox, InputSet, loadQuickJs, readPluginManifest } from '@gameslate/sdk/host';
 import { expect, it } from 'vitest';
-import { buildStageDisc, square, wall } from './wind-waker/fixtures/fake-stage.js';
+import { buildStageDisc, floorModel, lightChunks, multEntry, paleEntry, square, wall } from './wind-waker/fixtures/fake-stage.js';
 
 /* islands stand above the sea's surface (y = 1), which the maps leave as sea */
 const ISLAND_Y = 200;
@@ -29,14 +29,19 @@ it(
         const discPath = path.join(gameDir, 'ww.iso');
         fs.writeFileSync(
             discPath,
-            buildStageDisc('GZLE01.00', {
-                sea: {
-                    44: {
-                        tris: [...square(-205000, 295000, -195000, 305000, ISLAND_Y), wall(-200000, 296000, 0)],
-                        exits: [{ stage: 'Obshop', room: 0 }],
+            buildStageDisc(
+                'GZLE01.00',
+                {
+                    sea: {
+                        44: {
+                            tris: [...square(-205000, 295000, -195000, 305000, ISLAND_Y), wall(-200000, 296000, 0)],
+                            exits: [{ stage: 'Obshop', room: 0 }],
+                            models: new Map([['bdl/model.bdl', floorModel(-5000, -5000, 5000, 5000, ISLAND_Y)]]),
+                        },
                     },
                 },
-            }),
+                { sea: { chunks: [...lightChunks([paleEntry([])], Array.from({ length: 45 }, () => 0)), { tag: 'MULT', entries: [multEntry(44, -200000, 300000, 0)] }] } },
+            ),
         );
         const inputs = new InputSet([discPath], gameDir);
         const sandbox = new AssetSandbox(await loadQuickJs(), {
@@ -51,12 +56,20 @@ it(
                 'icons',
                 'map.outset-island',
                 'map.the-great-sea',
+                'render.outset-island',
             ]);
             const { outputs } = sandbox.build('wind-waker', 'map.outset-island');
             expect(outputs.map(o => `${o.kind}:${o.id}`)).toEqual([
                 'floorplan:outset-island',
                 'floorplan:outset-island.chart',
                 'location:outset-island',
+            ]);
+            /* the textured map's whole path (J3D, TEV, render, atlas, mesh) runs in QuickJS too */
+            const textured = sandbox.build('wind-waker', 'render.outset-island').outputs;
+            expect(textured.map(o => `${o.kind}:${o.id}${o.kind === 'image' ? `:${o.purpose}` : ''}`)).toEqual([
+                'image:outset-island:atlas',
+                'mesh:outset-island',
+                'image:outset-island:map',
             ]);
         } finally {
             sandbox.dispose();

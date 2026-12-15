@@ -1,4 +1,4 @@
-/*! Derived from zeldaret/tww (CC0-1.0): the chunk list of d_stage.h (dStage_fileHeader, dStage_nodeHeader), its SCLS entries (stage_scls_info_class), indexed by an exit id as dStage_changeScene does, its FLOR entries (dStage_FloorInfo_dt_c), banded by height as dMap_GetFloorInfoDtP reads them, and its STAG's stage type and save table (stage_stag_info_class, dStage_stagInfo_GetSTType, dStage_stagInfo_GetSaveTbl, StageType) */
+/*! Derived from zeldaret/tww (CC0-1.0): the chunk list of d_stage.h (dStage_fileHeader, dStage_nodeHeader), its SCLS entries (stage_scls_info_class), indexed by an exit id as dStage_changeScene does, its FLOR entries (dStage_FloorInfo_dt_c), banded by height as dMap_GetFloorInfoDtP reads them, and its STAG's stage type and save table (stage_stag_info_class, dStage_stagInfo_GetSTType, dStage_stagInfo_GetSaveTbl, StageType), and its MULT entries (dStage_Mult_info), found by room as dComIfGp_getMapTrans finds them; its light palettes (stage_palet_info_class, stage_pselect_info_class, stage_envr_info_class), chosen for a room as dScnKy_env_light_c::setLight_palno_get chooses them (the room's EnvR entry, the clear-weather colour set, the time's palette from l_time_attribute, or a boss stage's l_time_attribute_boss) */
 import { Bytes } from '@gameslate/sdk';
 
 /*
@@ -18,6 +18,7 @@ const FLOR_BYTES = 0x14;
 const FLOR_ROOMS = 14;
 const NO_ROOM = -1;
 const STAG_BYTES = 0x20;
+const MULT_BYTES = 0xc;
 const STAG_TYPE_AT = 0x0c;
 const STAG_TYPE_SHIFT = 16;
 const STAG_TYPE_MASK = 7;
@@ -126,4 +127,78 @@ export function parseExits(data: Uint8Array): ExitDestination[] {
         const nameEnd = end < 0 || end > at + STAGE_NAME_BYTES ? at + STAGE_NAME_BYTES : end;
         return { stage: bytes.toString('latin1', at, nameEnd), room: bytes.readInt8(at + 9) };
     });
+}
+
+/** Where a room's models stand: moved by (x, z) and turned about the vertical by `angle` (s16,
+ * 0x10000 a whole turn), as daBg_c::create places them; the collision is already in place. */
+export interface RoomPlacement {
+    readonly x: number;
+    readonly z: number;
+    readonly angle: number;
+}
+
+/** stage.dzs's MULT list by room, the first entry for a room winning as dComIfGp_getMapTrans
+ * finds it; empty when the stage has none (its rooms' models stand where they're modelled). */
+export function parseRoomPlacements(data: Uint8Array): Map<number, RoomPlacement> {
+    const bytes = new Bytes(data);
+    const chunk = entriesOf(bytes, 'MULT', MULT_BYTES);
+    const out = new Map<number, RoomPlacement>();
+    if (!chunk) return out;
+    for (let i = 0; i < chunk.count; i++) {
+        const at = chunk.at + i * MULT_BYTES;
+        const room = bytes.readUInt8(at + 0xa);
+        const x = bytes.readFloatBE(at);
+        const z = bytes.readFloatBE(at + 4);
+        if (!Number.isFinite(x) || !Number.isFinite(z)) throw new Error(`MULT: room ${room}'s place is not a number`);
+        if (!out.has(room)) out.set(room, { x, z, angle: bytes.readInt16BE(at + 8) });
+    }
+    return out;
+}
+
+const PALE_BYTES = 0x2c;
+const PALE_BG_AT = 0x06;
+const COLO_BYTES = 0xc;
+const ENVR_BYTES = 8;
+/** l_time_attribute's entry for 150°-270° (midday) takes palette slot 2 */
+export const MIDDAY_PALETTE_SLOT = 2;
+/* a boss stage runs l_time_attribute_boss instead (dScnKy_env_light_c's setup), whose entry from
+ * 180° (noon) starts at slot 3 */
+const BOSS_MIDDAY_PALETTE_SLOT = 3;
+
+/** The palette slot a stage of this type lights its rooms from at noon. */
+export const middayPaletteSlot = (stageType: number): number => (stageType === STAGE_TYPE.BOSS ? BOSS_MIDDAY_PALETTE_SLOT : MIDDAY_PALETTE_SLOT);
+const CLEAR_WEATHER = 0;
+const BG_MODELS = 4;
+
+export type Rgb = readonly [number, number, number];
+
+/** The colours a background model's TEV registers C0 and K0 take (mBGn_C0, mBGn_K0). */
+export interface BgLight {
+    readonly c0: Rgb;
+    readonly k0: Rgb;
+}
+
+/**
+ * The colours each of a room's four background models is lit with, from stage.dzs: the room's
+ * EnvR entry picks a colour set (Colo) for the weather, which picks a palette (Pale) for the time
+ * of day. The game indexes EnvR by the room's number unchecked (dScnKy_env_light_c::settingTevStruct),
+ * and a few stages have rooms past its end (Earth Temple's, a cave's): it reads on into the bytes the
+ * loaded file holds next, so this does too, refusing only an entry past the file's end.
+ */
+export function parseRoomLight(data: Uint8Array, room: number, slot: number): BgLight[] {
+    const bytes = new Bytes(data);
+    const pale = entriesOf(bytes, 'Pale', PALE_BYTES);
+    const colo = entriesOf(bytes, 'Colo', COLO_BYTES);
+    const envr = entriesOf(bytes, 'EnvR', ENVR_BYTES);
+    if (!pale || !colo || !envr) throw new Error('stage.dzs has no light palettes (Pale, Colo, EnvR)');
+    const entry = (list: { at: number }, size: number, i: number, what: string): number => {
+        const at = list.at + i * size;
+        if (i < 0 || at + size > data.length) throw new Error(`${what} ${i} runs off stage.dzs`);
+        return at;
+    };
+    const set = bytes.readUInt8(entry(envr, ENVR_BYTES, room, 'EnvR: room') + CLEAR_WEATHER);
+    const palette = bytes.readUInt8(entry(colo, COLO_BYTES, set, 'Colo: colour set') + slot);
+    const at = entry(pale, PALE_BYTES, palette, 'Pale: palette') + PALE_BG_AT;
+    const rgb = (o: number): Rgb => [bytes.readUInt8(o), bytes.readUInt8(o + 1), bytes.readUInt8(o + 2)];
+    return Array.from({ length: BG_MODELS }, (_, i) => ({ c0: rgb(at + i * 6), k0: rgb(at + i * 6 + 3) }));
 }

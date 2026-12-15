@@ -8,12 +8,12 @@ builds:
 map:
   status: partial
   assetSource: local_rom
-  geometry: vector_surfaces
+  geometry: 3d_mesh
   layers: multi_floor
   controls:
     panZoom: true
     rotate2d: true
-    tilt3d: false
+    tilt3d: true
   player:
     position: true
     heading: true
@@ -105,6 +105,25 @@ The place the pack reads picks the map:
   caves; and a second layer, "Sea chart", the 7 × 7 grid with the sector marked.
 - **The Great Sea** (while the sea loads): the chart with every sector's island and a pin naming
   each sector.
+
+**Textured maps** (Build in the cog builds them beside the vector maps: a "Textured map" per
+place, and in the Savage Labyrinth one a room, as its rooms' images together pass what one asset
+may write): each layer of a stage, dungeon floor or sector's island also gets a top-down render
+and a 3D mesh with its texture atlas, as OoT's and MM's maps have, so the map shows the rooms as
+the game draws them and tilts and turns. They're drawn from each room's background models
+(`daBg_c`'s `model`, `model1` and `model2`, `.bmd` before `.bdl`; `model3`'s light shafts left
+out): J3D models (`plugin/gamecube/j3d.ts`, `j3d-material.ts`) with their textures decoded from
+the GPU's formats (`bti.ts`: I4, I8, IA4, IA8, RGB565, RGB5A3, RGBA8, C4, C8, C14X2,
+CMPR). A room's models stand where the stage's MULT entry places them (a sea sector's island
+about the sector's middle, some dungeon rooms turned). Each surface is coloured by its material's
+TEV stages (`tev.ts`) with the room's light palette loaded (stage.dzs's EnvR, Colo and Pale, as
+the game picks them for clear weather at midday): the texture is baked through the stages at
+full light, and each corner keeps the share of that light its own colour lets through. The
+render keeps the vector map's frame (the layer's transform and height band), so pins and Link
+land on it as on the vector map, and it's cut to the ground the layer draws: a surface more than
+a step over the ground (a ceiling, a canopy, the floor above) is left out, a dungeon floor shows
+only its ground and a few pixels past it, and ground no model draws takes the vector map's floor
+colour. The mesh leaves out faces turned down (ceilings) and what's outside the floor's band.
 
 Ground is what the game itself stands Link on: collision facing up at least half way
 (`cBgW_CheckBGround`), less voids, falls that restart the room (ground code 4) and surfaces Link
@@ -234,6 +253,18 @@ The AI is told the place, the hearts, the rupees and the arrows.
   Koroks. Bosses that are several actors show only their main one.
 - **Can be wrong:** the walkthrough and the guide follow the GameCube game, not the HD remake
   (its Triforce Charts and Swift Sail differ).
+- **Can be wrong:** the textured maps follow the TEV through its colour and alpha stages, without its swap
+  tables, indirect stages, texture matrices or clamp bits (every stage's result is clamped), and a material's other textures are sampled where
+  its main one is, so a surface whose textures scroll or scale apart shows them aligned; lava
+  and water show still. Lights placed in a room (torches) and the time of day aren't drawn: every
+  room is lit as at midday in clear weather. Actors draw nothing: doors, chests, trees, bushes and
+  the parts of a place an actor draws (Outset's hilltop forest, not in the island's models or
+  collision) stay as the bare models leave them. The mesh keeps a room's walls and roofs that
+  face up, so tilted it can hide a room's floor behind them, as OoT's does. A room the game lights from past
+  the stage's palette lists and past the stage file's end (Bird's Peak Rock Cave's) gets no
+  textured map: what it's lit with isn't in the file, so its build says so and the vector map
+  stays. A sector whose island an actor draws, with no model in its room (the Tower of the Gods'),
+  lists no textured map and keeps its vector map.
 - **Not supported:** Dolphin's compressed disc images (RVZ, GCZ, WIA) for the maps; the Japanese and European discs, the Korean revision, the HD remake.
 
 ## Verification
@@ -517,6 +548,20 @@ The AI is told the place, the hearts, the rupees and the arrows.
   files, and the extractor in the sandbox: `plugin/assets.sandbox.test.ts`), `places.test.ts` (the place
   table and the registry agree), `addresses.test.ts` (reruns the probe when `TWW_DECOMP` and
   `TWW_CLANG` are set).
+
+- **Textured maps on the gaming PC (2026-12-15, `GZLE01.00`, TWW-28 to TWW-30).** Scratch
+  `extract-assets wind-waker` runs of development builds of this source, in the core's QuickJS
+  asset sandbox on the PC, against the player's disc image (outputs to a scratch folder, never
+  the player's, deleted after). The last built 374 of 378 assets; of the four that failed, Jabun's
+  Cave and Mother and Child Isles used a TEV comparison stage, evaluated since; the Tower of the
+  Gods' sector has no model (an actor draws it), listed since as no textured map; Bird's Peak
+  Rock Cave's light is past its file (see Limitations). The gated disc tests (`TWW_DISC`), run
+  on the PC with the final source, build every listed textured map but Bird's Peak Rock Cave's,
+  its outputs in the core writer's order and its layers among the vector map's. The renders were
+  read by eye beside the vector maps: Windfall, Outset, Link's House, the Savage Labyrinth's
+  rooms and the Earth Temple's 1F lit and textured where their vector maps draw ground, Dragon
+  Roost Cavern's 2F lit by its palette (its lava a flat orange), Outset's hilltop forest missing
+  (an actor draws it). No number traced from the disc is in the tests.
 
 ### Untracked
 

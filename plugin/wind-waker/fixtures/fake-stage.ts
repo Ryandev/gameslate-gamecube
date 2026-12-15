@@ -1,4 +1,6 @@
+import { GX_TF } from '../../gamecube/bti.js';
 import { buildDisc, buildRarc, writer, yaz0Literal } from '../../gamecube/fixtures/fake-disc.js';
+import { buildJ3d } from '../../gamecube/fixtures/fake-j3d.js';
 
 /*
  * Hand-made Wind Waker stage files for tests: collision (dzb), exit lists (dzr) and room archives,
@@ -65,18 +67,46 @@ export interface FakeActorEntry {
 /** Actor chunks by tag, in the order they're written. */
 export type FakeActorChunks = Readonly<Record<string, readonly FakeActorEntry[]>>;
 
+/** A chunk of fixed-size entries, written as given. */
+export interface FakeChunk {
+    tag: string;
+    entries: readonly Uint8Array[];
+}
+
+/** A MULT entry: where a room's models stand. */
+export const multEntry = (room: number, x: number, z: number, angle: number): Uint8Array =>
+    writer().f32(x).f32(z).u16(angle & 0xffff).u8(room).u8(0).done();
+
+/** A light palette (Pale) whose four background models' C0 and K0 are `bg` (r, g, b each). */
+export function paleEntry(bg: ReadonlyArray<{ c0: readonly number[]; k0: readonly number[] }>): Uint8Array {
+    const w = writer().raw([0, 0, 0, 0, 0, 0]);
+    for (let i = 0; i < 4; i++) w.raw(bg[i]?.c0 ?? [0, 0, 0]).raw(bg[i]?.k0 ?? [0, 0, 0]);
+    return w.raw([0, 0, 0, 0]).pad(0x2c).done();
+}
+
+/** The light chunks for rooms that each take one palette at every time: room r's EnvR names
+ * colour set r, whose every slot names palette `palettes[r]`. */
+export function lightChunks(palettes: readonly Uint8Array[], roomPalette: readonly number[]): FakeChunk[] {
+    return [
+        { tag: 'Pale', entries: palettes },
+        { tag: 'Colo', entries: roomPalette.map(p => writer().raw([p, p, p, p, p, p, p, p]).f32(0).done()) },
+        { tag: 'EnvR', entries: roomPalette.map((_, r) => writer().raw([r, r, r, r, r, r, r, r]).done()) },
+    ];
+}
+
 /** room.dzr or stage.dzs: an SCLS chunk (and a chunk before it the reader skips), a FLOR chunk
- * when floors are given, and a STAG when a stage type is (`rawRooms` writes a floor's 14 room
- * bytes as given). */
+ * when floors are given, a STAG when a stage type is (`rawRooms` writes a floor's 14 room
+ * bytes as given), then any `extra` chunks. */
 export function buildDzr(
     exits: ReadonlyArray<{ stage: string; room: number }>,
     floors: ReadonlyArray<FakeFloor & { rawRooms?: number[] }> = [],
     stageType?: number,
     actors: FakeActorChunks = {},
     saveTable = 0,
+    extra: readonly FakeChunk[] = [],
 ): Uint8Array {
     const actorChunks = Object.entries(actors);
-    const chunks = 2 + (floors.length ? 1 : 0) + (stageType === undefined ? 0 : 1) + actorChunks.length;
+    const chunks = 2 + (floors.length ? 1 : 0) + (stageType === undefined ? 0 : 1) + actorChunks.length + extra.length;
     const sclsAt = 4 + chunks * 12;
     const florAt = sclsAt + exits.length * 12;
     const stagAt = florAt + floors.length * 0x14;
@@ -87,6 +117,11 @@ export function buildDzr(
     for (const [tag, list] of actorChunks) {
         w.ascii(tag).u32(list.length).u32(actorsAt);
         actorsAt += list.length * (tag.startsWith('SCO') ? 0x24 : 0x20);
+    }
+    let extraAt = actorsAt;
+    for (const c of extra) {
+        w.ascii(c.tag).u32(c.entries.length).u32(extraAt);
+        extraAt += c.entries.reduce((n, e) => n + e.length, 0);
     }
     for (const e of exits) w.ascii(e.stage, 8).u8(0).u8(e.room & 0xff).u8(0).u8(0);
     for (const f of floors) {
@@ -104,6 +139,7 @@ export function buildDzr(
             if (tag.startsWith('SCO')) w.u8(10).u8(10).u8(10).u8(0);
         }
     }
+    for (const c of extra) for (const e of c.entries) w.raw(e);
     return w.done();
 }
 
@@ -112,6 +148,8 @@ export function buildDzr(
 export interface FakeStageInfo {
     floors?: readonly FakeFloor[];
     type?: number;
+    /** more stage.dzs chunks: MULT, the light palettes */
+    chunks?: readonly FakeChunk[];
     without?: 'archive' | 'dzs';
     /** the stage's save table (STAG) */
     saveTable?: number;
@@ -126,6 +164,8 @@ export interface FakeRoom {
     /** a FLOR of the room's own, which only a sea sector has on the US disc */
     floors?: readonly FakeFloor[];
     actors?: FakeActorChunks;
+    /** model files by archive path (`bdl/model.bdl`) */
+    models?: ReadonlyMap<string, Uint8Array>;
 }
 
 /** Room<n>.arc, Yaz0-compressed as the disc stores it. */
@@ -133,6 +173,7 @@ export function buildRoomArc(room: FakeRoom): Uint8Array {
     const files = new Map<string, Uint8Array>();
     if (room.tris) files.set('dzb/room.dzb', buildDzb(room.tris));
     if (room.exits || room.floors || room.actors) files.set('dzr/room.dzr', buildDzr(room.exits ?? [], room.floors, undefined, room.actors));
+    for (const [path, data] of room.models ?? []) files.set(path, data);
     return yaz0Literal(buildRarc('room', files));
 }
 
@@ -146,10 +187,27 @@ export function buildStageDisc(
     const files = new Map<string, Uint8Array>();
     for (const [stage, rooms] of Object.entries(stages)) {
         const own = info[stage] ?? {};
-        const dzs = buildDzr([], own.floors, own.type ?? 2, own.actors, own.saveTable);
+        const dzs = buildDzr([], own.floors, own.type ?? 2, own.actors, own.saveTable, own.chunks);
         const arc = new Map(own.without === 'dzs' ? [['dzs/other.dzs', dzs]] : [['dzs/stage.dzs', dzs]]);
         if (own.without !== 'archive') files.set(`res/Stage/${stage}/Stage.arc`, yaz0Literal(buildRarc('stage', arc)));
         for (const [n, room] of Object.entries(rooms)) files.set(`res/Stage/${stage}/Room${n}.arc`, buildRoomArc(room));
     }
     return buildDisc(buildId, files);
 }
+
+/* GXTevColorArg and GXTevAlphaArg numbers: a stage passing its texel through */
+const TEXC = 8;
+const TEXA = 4;
+const ZERO = 15;
+const A_ZERO = 7;
+const GX_TG_TEX0 = 4;
+
+/** A room model: one textured square (grey `grey`), up-facing as GX winds it, at height y. */
+export const floorModel = (x0: number, z0: number, x1: number, z1: number, y: number, grey = 255): Uint8Array =>
+    buildJ3d({
+        positions: [[x0, y, z0], [x1, y, z0], [x0, y, z1], [x1, y, z1]],
+        uvs: [[0, 0], [1, 0], [0, 1], [1, 1]],
+        shapes: [{ material: 0, corners: [0, 1, 2, 2, 1, 3] }],
+        materials: [{ name: 'floor', maps: [0], texGens: [GX_TG_TEX0], stages: [{ texMap: 0, texCoord: 0, colorIn: [ZERO, ZERO, ZERO, TEXC], alphaIn: [A_ZERO, A_ZERO, A_ZERO, TEXA] }] }],
+        textures: [{ format: GX_TF.I8, width: 8, height: 4, data: Array.from({ length: 32 }, () => grey) }],
+    });

@@ -35,7 +35,20 @@ and texture file names:
   `dStage_nodeHeader`) and their exit lists (`stage_scls_info_class`, `d_stage.h`), indexed by an
   exit id as `dStage_changeScene` does; the floor lists (`dStage_FloorInfo_dt_c`) and
   `d_map.cpp`'s floor numbers (B5F to 5F); the stage type (`stage_stag_info_class`,
-  `dStage_stagInfo_GetSTType`, `StageType`).
+  `dStage_stagInfo_GetSTType`, `StageType`); where rooms' models stand (`dStage_Mult_info`) and
+  the rooms' light palettes (`stage_palet_info_class`, `stage_pselect_info_class`,
+  `stage_envr_info_class`, chosen as `dScnKy_env_light_c::setLight_palno_get` chooses them).
+- `plugin/gamecube/j3d.ts`, `plugin/gamecube/j3d-material.ts`: the J3D model blocks
+  (`J3DGraphLoader`: `J3DModelLoader.h`, `J3DShapeFactory.h`, `J3DJointFactory.h`,
+  `J3DMaterialFactory.h`; `J3DStruct.h`), the joint matrix (`J3DGetTranslateRotateMtx`) and the shape matrices
+  (`J3DShapeMtx`, `J3DShapeMtxMulti`).
+- `plugin/gamecube/j3d-texture.ts`: ResTIMG's wrap fields and `GXTexWrapMode`.
+- `plugin/gamecube/gx-display-list.ts`: GX's primitive, attribute and component numbers
+  (`GXEnum.h`).
+- `plugin/gamecube/tev.ts`: the TEV's arguments, operations and constant selections
+  (`GXEnum.h`) and J3D's register order (`J3DMatBlock.cpp`).
+- `plugin/wind-waker/tools/scenery.ts`: a room's background models and where they stand
+  (`daBg_c::createHeap`, `daBg_c::create`), lit as `setLightTevColorType` lights them.
 - `plugin/wind-waker/tools/maps.ts`: the Great Sea's 7 × 7 sectors of 100000 units
   (`dComIfGd_getMeshSceneList`) and the sea's surface (`daSea_packet_c::BASE_HEIGHT`); a
   dungeon's floor by height (`dMap_GetFloorNo`, `dMap_GetFloorInfoDtP`).

@@ -26,7 +26,7 @@ date; `yarn gameslate-plugin support plugin --built dist/gamecube --write` rewri
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [The Legend of Zelda: The Wind Waker](plugin/wind-waker/README.md) | `GZLE01.00` (shared saves) | 2D surfaces · multi-floor | pan/zoom, 2D rotate | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, POIs | items (partial)+gear+game icons; missions (main+side+collectibles) | ref (3), chips, hints |
+| [The Legend of Zelda: The Wind Waker](plugin/wind-waker/README.md) | `GZLE01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, POIs | items (partial)+gear+game icons; missions (main+side+collectibles) | ref (3), chips, hints |
 
 <!-- gameslate:support-table:end -->
 

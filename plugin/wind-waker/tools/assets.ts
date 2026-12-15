@@ -1,15 +1,17 @@
-import { isCoreInput, type AssetList, type AssetOutput, type InputFile } from '@gameslate/sdk';
+import { isCoreInput, type AssetList, type AssetOutput, type InputFile, type MapLayer } from '@gameslate/sdk';
 import type { AssetExtractor } from '@gameslate/sdk/plugin';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
-import { readArchive } from '../../gamecube/rarc.js';
+import { readArchive, type RarcFiles } from '../../gamecube/rarc.js';
 import { getPlace, mapRoomId, placeId, TWW_SEA_LOADING, TWW_SEA_STAGE } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { parseDzb } from './dzb.js';
 import { parseActors, stageChestRoom, type ActorEntry } from './actors.js';
-import { parseExits, parseFloors, parseStageSaveTable, parseStageType, type ExitDestination, type FloorEntry } from './dzx.js';
+import { middayPaletteSlot, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, type BgLight, type ExitDestination, type FloorEntry, type RoomPlacement } from './dzx.js';
 import { buildIcons } from './icons.js';
-import { greatSeaMap, partsMap, sectorMap, stageFloors, stageMap, type BuiltMap, type RoomData } from './maps.js';
+import { greatSeaMap, layerSurfaces, partsMap, sectorMap, stageFloors, stageMap, withoutSea, type BuiltMap, type RoomData } from './maps.js';
 import { actorPins } from './pins.js';
+import { hasScenery, joinScenery, roomScenery } from './scenery.js';
+import { texturedOutputs, type LayerScenery } from './textured.js';
 
 /*
  * The Wind Waker's maps, built in the core's sandbox from the player's own disc image (the US
@@ -25,6 +27,7 @@ const STAGE_ARC = /^Stage\.arc$/i;
 const MAP = 'map.';
 /* the menus' pictures: one asset, a few dozen small textures from one archive */
 export const ICONS_ASSET = 'icons';
+const RENDER = 'render.';
 const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
 /* stages only a cutscene shows, whose rooms have no ground to draw: the ride on the pirate ship
  * (found when the whole disc's build refused it, 2026-12-14) */
@@ -107,29 +110,61 @@ export function mapSpecs(disc: GcDisc): { specs: MapSpec[]; notes: string[] } {
     return { specs, notes };
 }
 
+/** A disc and its archives, each unpacked once while one asset builds. */
+interface Archives {
+    readonly disc: GcDisc;
+    get(path: string): RarcFiles;
+}
+
+function archivesOf(disc: GcDisc): Archives {
+    const unpacked = new Map<string, RarcFiles>();
+    return {
+        disc,
+        get(path) {
+            const known = unpacked.get(path);
+            if (known) return known;
+            const files = readArchive(disc.read(path));
+            unpacked.set(path, files);
+            return files;
+        },
+    };
+}
+
 /** A stage's floors (stage.dzs's FLOR; none for a stage of one floor), its type and save table
- * (STAG), and the actors its own file places (its chests are in TRES, each naming its room). */
+ * (STAG), the actors its own file places (its chests are in TRES, each naming its room), and where
+ * its rooms' models stand (MULT). */
 interface StageInfo {
     floors: FloorEntry[];
     type: number;
     saveTable: number;
     actors: ActorEntry[];
+    placements: Map<number, RoomPlacement>;
+    /** a room's light palette at midday */
+    lightOf: (room: number) => BgLight[];
 }
 
-function stageInfo(disc: GcDisc, stage: string): StageInfo {
+function stageInfo(arcs: Archives, stage: string): StageInfo {
     const dir = `${STAGE_DIR}${stage}/`;
-    const path = [...disc.files.keys()].find(p => p.startsWith(dir) && STAGE_ARC.test(p.slice(dir.length)));
+    const path = [...arcs.disc.files.keys()].find(p => p.startsWith(dir) && STAGE_ARC.test(p.slice(dir.length)));
     if (path === undefined) throw new Error(`${stage} has no stage archive`);
-    const dzs = readArchive(disc.read(path)).get('dzs/stage.dzs');
+    const dzs = arcs.get(path).get('dzs/stage.dzs');
     if (!dzs) throw new Error(`${stage}'s stage archive has no stage.dzs`);
-    return { floors: parseFloors(dzs), type: parseStageType(dzs), saveTable: parseStageSaveTable(dzs), actors: parseActors(dzs) };
+    const type = parseStageType(dzs);
+    return {
+        floors: parseFloors(dzs),
+        type,
+        saveTable: parseStageSaveTable(dzs),
+        actors: parseActors(dzs),
+        placements: parseRoomPlacements(dzs),
+        lightOf: room => parseRoomLight(dzs, room, middayPaletteSlot(type)),
+    };
 }
 
 /** A room's collision, exits and pins (its own actors, and the chests its stage's file places in
  * it); `ofFloors`: its stage's FLOR gives the floors; `pinRoom`: the room as the map numbers it,
  * for its pins' ids (a part of the Savage Labyrinth's). */
-function readRoom(disc: GcDisc, { room, path }: { room: number; path: string }, stage: StageInfo, ofFloors = false, pinRoom = room): RoomData {
-    const files = readArchive(disc.read(path));
+function readRoom(arcs: Archives, { room, path }: { room: number; path: string }, stage: StageInfo, ofFloors = false, pinRoom = room): RoomData {
+    const files = arcs.get(path);
     const dzb = files.get('dzb/room.dzb');
     const dzr = files.get('dzr/room.dzr');
     /* a room's own FLOR overrides its stage's (getFloorInfo_WithRoom); on the US disc only a sea
@@ -152,11 +187,12 @@ function refuseChestsOutside(stage: string, info: StageInfo, rooms: ReadonlyArra
     if (lost.length) throw new Error(`${stage}: its file places chests in rooms ${lost.map(stageChestRoom).join(', ')}, which it has none of`);
 }
 
-function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
+function buildMap(arcs: Archives, spec: MapSpec): BuiltMap | undefined {
+    const disc = arcs.disc;
     switch (spec.kind) {
         case 'stage': {
-            const info = stageInfo(disc, spec.stage);
-            const rooms = stageRooms(disc, spec.stage).map(r => readRoom(disc, r, info, true));
+            const info = stageInfo(arcs, spec.stage);
+            const rooms = stageRooms(disc, spec.stage).map(r => readRoom(arcs, r, info, true));
             refuseChestsOutside(spec.stage, info, rooms);
             return stageMap(spec.locationId, spec.name, rooms, info, placeOfExit);
         }
@@ -165,14 +201,14 @@ function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
             const empty = spec.stages.find(stage => !stageRooms(disc, stage).length);
             if (empty) throw new Error(`${spec.name}: ${empty} has no rooms on the disc`);
             const parts = spec.stages.map(stage => {
-                const info = stageInfo(disc, stage);
-                const rooms = stageRooms(disc, stage).map(r => readRoom(disc, r, info, true, mapRoomId(stage, r.room)));
+                const info = stageInfo(arcs, stage);
+                const rooms = stageRooms(disc, stage).map(r => readRoom(arcs, r, info, true, mapRoomId(stage, r.room)));
                 refuseChestsOutside(stage, info, stageRooms(disc, stage));
                 return { stage, rooms };
             });
             /* a layer per room: a part's own floors would be drawn by no layer */
             const floored = parts.find(p => {
-                const info = stageInfo(disc, p.stage);
+                const info = stageInfo(arcs, p.stage);
                 return stageFloors(info.floors, p.rooms.map(r => r.room), info.type).length > 1;
             });
             if (floored) throw new Error(`${floored.stage} has floors, which a shared place's map doesn't draw`);
@@ -181,19 +217,81 @@ function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
         case 'sector': {
             const room = stageRooms(disc, TWW_SEA_STAGE).find(r => r.room === spec.room);
             if (!room) throw new Error(`the disc has no sea room ${spec.room}`);
-            return sectorMap(spec.locationId, spec.name, readRoom(disc, room, stageInfo(disc, TWW_SEA_STAGE)), placeOfExit);
+            return sectorMap(spec.locationId, spec.name, readRoom(arcs, room, stageInfo(arcs, TWW_SEA_STAGE)), placeOfExit);
         }
         case 'sea': {
-            const sea = stageInfo(disc, TWW_SEA_STAGE);
+            const sea = stageInfo(arcs, TWW_SEA_STAGE);
             const sectors = stageRooms(disc, TWW_SEA_STAGE).flatMap(r => {
                 if (r.room === SEA_OPEN_ROOM) return [];
                 const name = TWW_SEA_ROOMS[r.room - 1];
                 if (name === undefined) throw new Error(`the sea's room ${r.room} is no sector`);
-                return [{ room: readRoom(disc, r, sea), name }];
+                return [{ room: readRoom(arcs, r, sea), name }];
             });
             return greatSeaMap(spec.locationId, spec.name, sectors);
         }
     }
+}
+
+/** What each layer of a map is drawn from: a stage's rooms, a Labyrinth room's own, a sector's
+ * island (without its seabed, as its map draws it); none for the sea chart. */
+function sceneryOf(arcs: Archives, spec: MapSpec): (layer: MapLayer) => LayerScenery | undefined {
+    const ofStage = (stage: string, only?: number, collision = (r: RoomData): RoomData => r) => {
+        const info = stageInfo(arcs, stage);
+        const rooms = stageRooms(arcs.disc, stage).filter(r => only === undefined || r.room === only);
+        if (!rooms.length) throw new Error(`${stage} has no room ${only ?? ''} on the disc`);
+        return {
+            scenery: joinScenery(rooms.map(r => roomScenery(`${stage}.${r.room}`, arcs.get(r.path), info.placements.get(r.room), info.lightOf(r.room)))),
+            rooms: rooms.map(r => collision(readRoom(arcs, r, info))),
+        };
+    };
+    switch (spec.kind) {
+        case 'stage': {
+            const all = ofStage(spec.stage);
+            return layer => ({ scenery: all.scenery, ground: layerSurfaces(all.rooms, layer.yRange) });
+        }
+        case 'parts':
+            return layer => {
+                const [roomId] = layer.rooms;
+                for (const stage of spec.stages) {
+                    const room = stageRooms(arcs.disc, stage).find(r => mapRoomId(stage, r.room) === roomId);
+                    if (!room) continue;
+                    const one = ofStage(stage, room.room);
+                    return { scenery: one.scenery, ground: layerSurfaces(one.rooms) };
+                }
+                throw new Error(`${spec.name}: no stage has the room of layer ${layer.id}`);
+            };
+        case 'sector':
+            return layer => {
+                if (layer.id !== spec.locationId) return undefined;
+                const island = ofStage(TWW_SEA_STAGE, spec.room, withoutSea);
+                return { scenery: island.scenery, ground: layerSurfaces(island.rooms) };
+            };
+        case 'sea':
+            return () => undefined;
+    }
+}
+
+/**
+ * A map's textured assets: one for the place, or for a place of several stages (the Savage
+ * Labyrinth) one a room, as its many layers' images together pass what one asset may write
+ * (the sandbox's output quota, found on the PC, 2026-12-15). None for the sea chart.
+ */
+function renderAssets(disc: GcDisc, spec: MapSpec): Array<{ id: string; label: string; room?: number }> {
+    if (spec.kind === 'sea') return [];
+    if (spec.kind !== 'parts') return [{ id: `${RENDER}${spec.locationId}`, label: `Textured map: ${spec.name}` }];
+    return spec.stages.flatMap(stage =>
+        stageRooms(disc, stage).map(r => {
+            const room = mapRoomId(stage, r.room);
+            return { id: `${RENDER}${spec.locationId}.${room}`, label: `Textured map: ${spec.name} room ${room}`, room };
+        }),
+    );
+}
+
+/* a sector's island drawn by an actor alone (the Tower of the Gods, raised) has no model to texture */
+function sectorHasScenery(disc: GcDisc, room: number): boolean {
+    const found = stageRooms(disc, TWW_SEA_STAGE).find(r => r.room === room);
+    if (!found) throw new Error(`the disc has no sea room ${room}`);
+    return hasScenery(readArchive(disc.read(found.path)));
 }
 
 const outputsOf = (built: BuiltMap, locationId: string): AssetOutput[] => [
@@ -222,20 +320,30 @@ export function twwExtractor(): AssetExtractor {
             if (!disc) return { assets: [], notes: [noDisc(inputs)] };
             const { specs, notes } = mapSpecs(disc);
             const maps = specs.map(s => ({ id: `${MAP}${s.locationId}`, label: `Map: ${s.name}` }));
+            const textured = specs.filter(s => s.kind !== 'sector' || sectorHasScenery(disc, s.room));
+            for (const s of specs) if (!textured.includes(s)) notes.push(`${s.name}: no model in its room (an actor draws its island), so no textured map`);
+            const renders = textured.flatMap(s => renderAssets(disc, s).map(({ id, label }) => ({ id, label })));
             /* every release of the game has the icons' archive: building them from a disc without it throws */
-            return { assets: [{ id: ICONS_ASSET, label: 'Icons: Items and Quest Status' }, ...maps], notes };
+            return { assets: [{ id: ICONS_ASSET, label: 'Icons: Items and Quest Status' }, ...maps, ...renders], notes };
         },
         buildAsset(id: string, inputs: readonly InputFile[]): AssetOutput[] {
             const disc = discOf(inputs);
             if (!disc) throw new Error(noDisc(inputs));
             if (id === ICONS_ASSET) return buildIcons(disc);
-            const spec = id.startsWith(MAP)
-                ? mapSpecs(disc).specs.find(s => s.locationId === id.slice(MAP.length))
-                : undefined;
+            const { specs } = mapSpecs(disc);
+            const map = id.startsWith(MAP) ? specs.find(s => `${MAP}${s.locationId}` === id) : undefined;
+            const render = map ? undefined : specs.flatMap(s => renderAssets(disc, s).map(a => ({ ...a, spec: s }))).find(a => a.id === id);
+            const spec = map ?? render?.spec;
             if (!spec) throw new Error(`no asset ${id}`);
-            const built = buildMap(disc, spec);
+            const arcs = archivesOf(disc);
+            const built = buildMap(arcs, spec);
             if (!built) throw new Error(`${spec.name}: its rooms have nothing to draw`);
-            return outputsOf(built, spec.locationId);
+            if (map) return outputsOf(built, spec.locationId);
+            const of = sceneryOf(arcs, spec);
+            const outputs = texturedOutputs(built, layer => (render?.room === undefined || layer.rooms[0] === render.room ? of(layer) : undefined));
+            /* a listed textured map with nothing drawn is a broken read, not a bare place */
+            if (!outputs.length) throw new Error(`${spec.name}: no layer has scenery to draw`);
+            return outputs;
         },
     };
 }

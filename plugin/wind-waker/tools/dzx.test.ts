@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildDzr } from '../fixtures/fake-stage.js';
-import { parseExits, parseFloors, parseStageSaveTable, parseStageType } from './dzx.js';
+import { writer } from '../../gamecube/fixtures/fake-disc.js';
+import { buildDzr, lightChunks, multEntry, paleEntry } from '../fixtures/fake-stage.js';
+import { middayPaletteSlot, MIDDAY_PALETTE_SLOT, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, STAGE_TYPE } from './dzx.js';
 
 describe('exit lists (SCLS)', () => {
     it('reads each destination in order, an eight-letter stage name and a room of -1 included', () => {
@@ -75,5 +76,62 @@ describe('stage type (STAG)', () => {
         expect(parseStageSaveTable(buildDzr([], [], 2, {}, 0))).toBe(0);
         expect(() => parseStageSaveTable(buildDzr([], [], 2, {}, 16))).toThrow(/save table 16/);
         expect(() => parseStageSaveTable(buildDzr([]))).toThrow(/no STAG/);
+    });
+});
+
+describe('room placements (MULT)', () => {
+    it("reads each room's place and turn, the first entry for a room winning; none without MULT", () => {
+        const dzs = buildDzr([], [], 2, {}, 0, [{ tag: 'MULT', entries: [multEntry(3, 100.5, -200, -0x4000), multEntry(1, 7, 8, 0), multEntry(3, 9, 9, 9)] }]);
+        const placed = parseRoomPlacements(dzs);
+        expect(placed.get(3)).toEqual({ x: 100.5, z: -200, angle: -0x4000 });
+        expect(placed.get(1)).toEqual({ x: 7, z: 8, angle: 0 });
+        expect(placed.size).toBe(2);
+        expect(parseRoomPlacements(buildDzr([], [], 2)).size).toBe(0);
+    });
+
+    it('refuses a place that is not a number', () => {
+        expect(() => parseRoomPlacements(buildDzr([], [], 2, {}, 0, [{ tag: 'MULT', entries: [multEntry(0, NaN, 0, 0)] }]))).toThrow(/room 0's place/);
+    });
+});
+
+describe('room light (Pale, Colo, EnvR)', () => {
+    const bg = (n: number) => [0, 1, 2, 3].map(i => ({ c0: [n, i, 1], k0: [n, i, 2] }));
+
+    it("gives each background model its C0 and K0 from the room's palette at the slot asked for", () => {
+        const dzs = buildDzr([], [], 2, {}, 0, lightChunks([paleEntry(bg(10)), paleEntry(bg(20))], [1, 0]));
+        expect(parseRoomLight(dzs, 0, MIDDAY_PALETTE_SLOT)).toEqual(bg(20));
+        expect(parseRoomLight(dzs, 1, MIDDAY_PALETTE_SLOT)).toEqual(bg(10));
+    });
+
+    it('takes the colour set of clear weather and the palette of the slot asked for, not another', () => {
+        /* EnvR: clear weather names set 0, every other weather set 1; set 0 names palette 1 at
+         * midday only, set 1 palette 2 at every slot */
+        const colo = (slots: number[]) => writer().raw(slots).f32(0).done();
+        const dzs = buildDzr([], [], 2, {}, 0, [
+            { tag: 'Pale', entries: [paleEntry(bg(10)), paleEntry(bg(20)), paleEntry(bg(30))] },
+            { tag: 'Colo', entries: [colo([0, 0, 1, 0, 0, 0, 0, 0]), colo([2, 2, 2, 2, 2, 2, 2, 2])] },
+            { tag: 'EnvR', entries: [Uint8Array.from([0, 1, 1, 1, 1, 1, 1, 1])] },
+        ]);
+        expect(parseRoomLight(dzs, 0, MIDDAY_PALETTE_SLOT)).toEqual(bg(20));
+        expect(parseRoomLight(dzs, 0, 0)).toEqual(bg(10));
+    });
+
+    it("lights a boss stage at noon from its own schedule's slot (3), every other stage from midday's (2)", () => {
+        expect(middayPaletteSlot(STAGE_TYPE.BOSS)).toBe(3);
+        expect(middayPaletteSlot(2)).toBe(MIDDAY_PALETTE_SLOT);
+        expect(middayPaletteSlot(STAGE_TYPE.MINIBOSS)).toBe(MIDDAY_PALETTE_SLOT);
+    });
+
+    it("reads a room past EnvR's end from the bytes after it, as the game does, and refuses one past the file's end", () => {
+        const [pale, colo, envr] = lightChunks([paleEntry(bg(10)), paleEntry(bg(20))], [1, 0]);
+        if (!pale || !colo || !envr) throw new Error('lightChunks gave too few chunks');
+        /* EnvR lists room 0 only; the next 8 bytes (a chunk after it) name colour set 0 */
+        const dzs = buildDzr([], [], 2, {}, 0, [pale, colo, { tag: 'EnvR', entries: envr.entries.slice(0, 1) }, { tag: 'XTRA', entries: [new Uint8Array(8)] }]);
+        expect(parseRoomLight(dzs, 1, MIDDAY_PALETTE_SLOT)).toEqual(bg(20));
+        expect(() => parseRoomLight(dzs, 9, MIDDAY_PALETTE_SLOT)).toThrow(/EnvR: room 9 runs off/);
+    });
+
+    it('refuses a stage with no palettes', () => {
+        expect(() => parseRoomLight(buildDzr([], [], 2), 0, MIDDAY_PALETTE_SLOT)).toThrow(/no light palettes/);
     });
 });

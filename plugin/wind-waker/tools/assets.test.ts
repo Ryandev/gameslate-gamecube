@@ -1,7 +1,7 @@
 import { isValidAssetOutput } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
-import { buildStageDisc, square, wall } from '../fixtures/fake-stage.js';
+import { buildStageDisc, floorModel, lightChunks, multEntry, paleEntry, square, wall } from '../fixtures/fake-stage.js';
 import { TWW_ALL_GROUPS } from '../evidence.js';
 import { fakeTwwMem1, fakeTwwMemory } from '../fixtures/fake-tww.js';
 import { readTwwRaw, twwSource, twwState } from '../source.js';
@@ -41,7 +41,7 @@ const inputs = [inputFile('notes.txt', new Uint8Array(4)), inputFile('Wind Waker
 describe('The Wind Waker extractor', () => {
     it('TWW-07, TWW-14: lists a map for each place with rooms, each sector with an island and the whole sea', () => {
         const list = twwExtractor().listAssets(inputs, 'folder');
-        expect(list.assets.map(a => a.id).sort()).toEqual([
+        expect(list.assets.map(a => a.id).filter(id => !id.startsWith('render.')).sort()).toEqual([
             'icons',
             'map.cabana-interior',
             'map.links-house',
@@ -54,7 +54,7 @@ describe('The Wind Waker extractor', () => {
         expect(list.notes).toContain("Beedle's Shop Ship: no rooms on the disc, so no map");
         expect(list.notes).not.toContain("Link's House: no rooms on the disc, so no map");
         expect(list.notes).toContain("Sea During Pirate Ship Ride To Forsaken Fortress: a cutscene's stage, no ground to draw");
-        expect(list.notes.filter(n => !n.endsWith(': no rooms on the disc, so no map'))).toEqual([
+        expect(list.notes.filter(n => !n.endsWith(': no rooms on the disc, so no map') && !n.endsWith(', so no textured map'))).toEqual([
             "Sea During Pirate Ship Ride To Forsaken Fortress: a cutscene's stage, no ground to draw",
         ]);
     });
@@ -236,7 +236,7 @@ describe('The Wind Waker extractor', () => {
     it('lists no Labyrinth map for a disc without its rooms, and says so', () => {
         const none = buildStageDisc('GZLE01.00', { LinkRM: { 0: { tris: square(0, 0, 100, 100) } } });
         const list = twwExtractor().listAssets([inputFile('ww.iso', none)], 'folder');
-        expect(list.assets.map(a => a.id)).toEqual(['icons', 'map.links-house']);
+        expect(list.assets.map(a => a.id)).toEqual(['icons', 'map.links-house', 'render.links-house']);
         expect(list.notes).toContain('Savage Labyrinth: no rooms on the disc, so no map');
     });
 
@@ -271,5 +271,112 @@ describe('The Wind Waker extractor', () => {
         expect(() => placeOfExit({ stage: 'sea', room: 50 })).toThrow(/the Great Sea has no room 50/);
         expect(placeOfExit({ stage: 'Obshop', room: 0 })).toBe("Beedle's Shop Ship");
         expect(() => placeOfExit({ stage: 'Nowhere', room: 0 })).toThrow(/stage "Nowhere" is in no place/);
+    });
+});
+
+const model = (data: Uint8Array) => new Map([['bdl/model.bdl', data]]);
+const lit = lightChunks([paleEntry([])], Array.from({ length: 45 }, () => 0));
+
+/* the hand-made disc again, its rooms with models: Link's House's floor as its collision, Outset's
+ * island modelled about its sector's middle and placed there by the sea's MULT, a Labyrinth room */
+const texturedDisc = buildStageDisc(
+    'GZLE01.00',
+    {
+        LinkRM: { 0: { tris: square(0, 0, 500, 500), exits: [], models: model(floorModel(0, 0, 500, 500, 0)) } },
+        Cave09: { 0: { tris: square(0, 0, 100, 100), models: model(floorModel(0, 0, 100, 100, 0)) }, 1: { tris: square(0, 0, 100, 100) } },
+        Cave10: { 1: { tris: square(0, 0, 100, 100) } },
+        Cave11: { 0: { tris: square(0, 0, 100, 100) } },
+        sea: {
+            0: { tris: square(-1000, -1000, 1000, 1000, -500) },
+            44: { tris: square(-205000, 295000, -195000, 305000, ISLAND_Y), exits: [], models: model(floorModel(-5000, -5000, 5000, 5000, ISLAND_Y)) },
+            /* an island with collision and no model, as the Tower of the Gods' sector has */
+            11: { tris: square(-1000, -201000, 1000, -199000, ISLAND_Y), exits: [] },
+        },
+    },
+    {
+        LinkRM: { chunks: lit },
+        Cave09: { chunks: lit },
+        sea: { chunks: [...lit, { tag: 'MULT', entries: [multEntry(44, -200000, 300000, 0)] }] },
+    },
+);
+const texturedInputs = [inputFile('Wind Waker.iso', texturedDisc)];
+
+/* the textured outputs' kinds and ids, in order */
+const outputIds = (id: string) => twwExtractor().buildAsset(id, texturedInputs).map(o => `${o.kind}:${o.id}${o.kind === 'image' ? `:${o.purpose}` : ''}`);
+
+describe('textured maps', () => {
+    it("TWW-28: lists a textured map for each map but the sea chart's and an island with no model, the Savage Labyrinth's a room each", () => {
+        const list = twwExtractor().listAssets(texturedInputs, 'folder');
+        const ids = list.assets.filter(a => a.id.startsWith('render.'));
+        expect(ids.map(a => a.id).sort()).toEqual([
+            'render.links-house',
+            'render.outset-island',
+            'render.savage-labyrinth.100',
+            'render.savage-labyrinth.101',
+            'render.savage-labyrinth.201',
+            'render.savage-labyrinth.300',
+        ]);
+        expect(ids.find(a => a.id === 'render.links-house')?.label).toBe("Textured map: Link's House");
+        expect(ids.map(a => a.id)).not.toContain('render.windfall-island');
+        expect(list.assets.map(a => a.id)).toContain('map.windfall-island');
+        expect(list.notes).toContain('Windfall Island: no model in its room (an actor draws its island), so no textured map');
+    });
+
+    it('TWW-28, TWW-29: builds a layer its mesh, atlas and render, the atlas first, as the core writer takes the first image of an id as the atlas', () => {
+        const outputs = twwExtractor().buildAsset('render.links-house', texturedInputs);
+        expect(outputs.every(isValidAssetOutput)).toBe(true);
+        expect(outputIds('render.links-house')).toEqual(['image:links-house:atlas', 'mesh:links-house', 'image:links-house:map']);
+    });
+
+    it("TWW-28, TWW-30: textures a sector's island where the sea's MULT places its model, and leaves the chart layer vector", () => {
+        const outputs = twwExtractor().buildAsset('render.outset-island', texturedInputs);
+        expect(outputIds('render.outset-island')).toEqual(['image:outset-island:atlas', 'mesh:outset-island', 'image:outset-island:map']);
+        const render = outputs.find(o => o.kind === 'image' && o.purpose === 'map');
+        if (render?.kind !== 'image') throw new Error('no render');
+        /* the island's model, moved onto its collision, covers the render's middle */
+        const middle = (Math.floor(render.height / 2) * render.width + Math.floor(render.width / 2)) * 4;
+        expect(render.pixels[middle + 3]).toBe(255);
+        expect(render.pixels[middle]).not.toBe(0x3d);
+    });
+
+    it("TWW-28: renders each floor of a dungeon from its own height band, not the floor above's or below's", () => {
+        /* one room across two floors: 1F's ground and a light grey floor at the west, 2F's ground
+         * and a dark grey floor at the east, a floor up */
+        const cavern = buildStageDisc(
+            'GZLE01.00',
+            {
+                M_NewD2: {
+                    0: {
+                        tris: [...square(0, 0, 100, 100, 0), ...square(200, 0, 300, 100, 1000)],
+                        models: new Map([
+                            ['bdl/model.bdl', floorModel(0, 0, 100, 100, 0, 230)],
+                            ['bdl/model1.bdl', floorModel(200, 0, 300, 100, 1000, 120)],
+                        ]),
+                    },
+                },
+            },
+            { M_NewD2: { type: 1, floors: [{ lowerY: -1000, floorNo: 128, rooms: [0] }, { lowerY: 500, floorNo: 129, rooms: [0] }], chunks: lit } },
+        );
+        const outputs = twwExtractor().buildAsset('render.dragon-roost-cavern', [inputFile('ww.iso', cavern)]);
+        const greys = (id: string): Set<number> => {
+            const img = outputs.find(o => o.kind === 'image' && o.purpose === 'map' && o.id === id);
+            if (img?.kind !== 'image') throw new Error(`no render of ${id}`);
+            const seen = new Set<number>();
+            for (let i = 0; i < img.pixels.length; i += 4) {
+                const [r, g, b, a] = img.pixels.subarray(i, i + 4);
+                if (a !== 255 || r === undefined) continue;
+                seen.add(r === g && g === b ? (r > 160 ? 230 : 120) : 0);
+            }
+            return seen;
+        };
+        /* 0: the floor colour of ground no model covers, which would be the other floor's */
+        expect(greys('dragon-roost-cavern.1f')).toEqual(new Set([230]));
+        expect(greys('dragon-roost-cavern.2f')).toEqual(new Set([120]));
+    });
+
+    it("TWW-28: builds one room of the Savage Labyrinth a textured layer, and refuses an asset it doesn't list", () => {
+        expect(outputIds('render.savage-labyrinth.100')).toEqual(['image:savage-labyrinth.100:atlas', 'mesh:savage-labyrinth.100', 'image:savage-labyrinth.100:map']);
+        expect(() => twwExtractor().buildAsset('render.the-great-sea', texturedInputs)).toThrow(/no asset render.the-great-sea/);
+        expect(() => twwExtractor().buildAsset('render.savage-labyrinth', texturedInputs)).toThrow(/no asset render.savage-labyrinth/);
     });
 });

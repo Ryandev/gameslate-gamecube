@@ -146,7 +146,8 @@ describe.runIf(discPath)('on the player’s disc image', () => {
             const places = new Set(['The Great Sea', ...Object.values(TWW_STAGES), ...TWW_SEA_ROOMS].map(p => `To ${p}`));
             const categories = new Set(twwPack.catalogue.pinCategories?.map(c => c.id));
             const pinned = new Set<string>();
-            for (const asset of list.assets) {
+            /* the textured maps have their own test below */
+            for (const asset of list.assets.filter(a => !a.id.startsWith('render.'))) {
                 const outputs = extractor.buildAsset(asset.id, [disc()]);
                 expect(outputs.length, asset.id).toBeGreaterThan(0);
                 expect(outputs.every(isValidAssetOutput), asset.id).toBe(true);
@@ -210,5 +211,57 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         }
         /* the slots' contrast below rests on this figure */
         expect(meanLuminance(icons)).toBeCloseTo(TWW_ICON_LUMINANCE, 3);
+    });
+
+    it(
+        'TWW-28, TWW-29, TWW-30: builds every textured map it lists, each one the core takes: a layer its atlas, mesh and render, framed as its vector map',
+        () => {
+            const list = extractor.listAssets([disc()], 'files').assets.filter(a => a.id.startsWith('render.'));
+            const maps = new Map(extractor.listAssets([disc()], 'files').assets.filter(a => a.id.startsWith('map.')).map(a => [a.id, a]));
+            let layers = 0;
+            const failed: string[] = [];
+            for (const asset of list) {
+                let outputs;
+                try {
+                    outputs = extractor.buildAsset(asset.id, [disc()]);
+                } catch (e) {
+                    failed.push(`${asset.label}: ${e instanceof Error ? e.message : String(e)}`);
+                    continue;
+                }
+                expect(outputs.every(isValidAssetOutput), asset.id).toBe(true);
+                const ids = [...new Set(outputs.map(o => o.id))];
+                for (const id of ids) {
+                    /* the core's writer takes the first image of an id as the mesh's atlas */
+                    const mine = outputs.filter(o => o.id === id).map(o => (o.kind === 'image' ? o.purpose : o.kind));
+                    expect(mine[0] === 'atlas' ? mine.slice(0, 2) : mine, `${asset.id} ${id}`).toEqual(mine[0] === 'atlas' ? ['atlas', 'mesh'] : ['map']);
+                }
+                layers += ids.length;
+                /* each textured layer is a layer of the place's vector map */
+                const place = /^render\.([a-z0-9-]+)/.exec(asset.id)?.[1];
+                expect(maps.has(`map.${place}`), asset.id).toBe(true);
+                const vector = layersOf(extractor.buildAsset(`map.${place}`, [disc()])).map(l => l.id);
+                for (const id of ids) expect(vector, `${asset.id} ${id}`).toContain(id);
+            }
+            /* the one room the README's Limitations name: the game lights it from past stage.dzs's end */
+            expect(failed).toHaveLength(1);
+            expect(failed[0]).toMatch(/^Textured map: Bird's Peak Rock Cave: Colo: colour set \d+ runs off stage\.dzs$/);
+            /* most places draw: a textured map of no layers would be a broken reader, not a bare room */
+            expect(layers).toBeGreaterThan(list.length / 2);
+        },
+        WHOLE_DISC_TIMEOUT_MS * 2,
+    );
+
+    it("TWW-28, TWW-30: draws Outset's island where its collision is: the render is solid over the island's middle", () => {
+        const outputs = extractor.buildAsset('render.outset-island', [disc()]);
+        const render = outputs.find(o => o.kind === 'image' && o.purpose === 'map');
+        if (render?.kind !== 'image') throw new Error('no render of Outset');
+        const solid = (from: number, to: number) => {
+            let n = 0;
+            for (let i = from; i < to; i += 4) if (render.pixels[i + 3] === 255) n++;
+            return n / ((to - from) / 4);
+        };
+        /* the island fills the middle of its frame, as its vector floorplan does */
+        const row = Math.floor(render.height / 2) * render.width * 4;
+        expect(solid(row + render.width, row + render.width * 3)).toBeGreaterThan(0.5);
     });
 });
