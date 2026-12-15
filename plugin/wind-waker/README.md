@@ -178,7 +178,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
   steps. A quest is done by what the save holds: an item, a song, a pearl, the shard count, or the
   Master Sword's power for the temples, read from the save since the pause-menu reads shipped
   (TWW-22). A step on an item the decoder leaves off (`unseen`: the Wind Waker, the Fire and Ice
-  and Light Arrows, the Hero's Shield) reads not tracked, never not done: the decoder lists it in
+  and Light Arrows) reads not tracked, never not done: the decoder lists it in
   the state's `inventoryUnread` (sdk 0.5.12) unless a read rules it out (no bow, for the arrows; a bottle empty or
   holding a content the menus showed, for its contents).
 - **Walkthrough** (top of Missions, `guide/walkthrough.ts`): seventeen chapters from Outset Island
@@ -219,7 +219,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Magic | Link's counters: the magic left of the meter | read live |
 | Rupees | Link's counters (no wallet size beside them) | read live |
 | Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | read from the save (the pause menus) |
-| The Wind Waker, the arrows' upgrades, the Hero's Shield, six bottle contents | their slots in the grids | not tracked yet |
+| The Wind Waker, the arrows' upgrades, six bottle contents | their slots in the grids | not tracked yet |
 | The pause menu's layout | the Inventory tab: Items in the item screen's order, six to a row (44 px touch areas on a phone), the Triforce shards four to a row, each bottle showing its content, an upgrade one slot at the stage held; Quest Status's grids | from the pack |
 | Item pictures | every slot, and the hearts', arrows' and bombs' counters, after Build in the cog | built from the disc |
 | Missions and walkthrough | the Missions tab | written; ticked from the save |
@@ -419,9 +419,21 @@ The AI is told the place, the hearts, the rupees and the arrows.
     draws one there, and that slot was seen full (gcsaves) and empty (`01-Outset…`).
   - Never seen both ways, so left off the inventory (`unseen`): the Wind Waker (held in every
     save), the Fire and Ice and the
-    Light Arrows (the bow slot's item was never recorded), the Hero's Shield (the menu drew the
-    Mirror Shield or none), and the red and green potions, the two soups, water, fireflies and
+    Light Arrows (the bow slot's item was never recorded), and the red and green potions, the two soups, water, fireflies and
     forest water (no bottle held them).
+  - The Hero's Shield ships (2026-12-15): it was left off while every save's menu drew the
+    Mirror Shield or none. **col-shieldA2, col-shieldB2** (`20261215-145843`, `…-150042`, recipe
+    `verify/wind-waker-menus-1.steps`): copies of `gcsaves-usa.gci` (sha1
+    `d46efe2e519c4f10cd0085615b1b46a0b31f9b07`) with only Quest Log 1's collect byte 1 edited
+    (`item_func_shield` sets bit 0, the Mirror Shield bit 1; on the card at the Quest Log's
+    `+0xB3`, the packed parts before `dSv_player_collect_c` summing `0xB2` by a sizeof probe,
+    file bytes `0x20FB` and `0x40FB`, the sums at `0x27B2`-`0x27B7`, `0x403C`-`0x403F` and the
+    second copy's) by the scratch editor above: `0x01` (sha1 after
+    `30a9917c38fd3b5a19032fb465ff1d402ea67f5c`) and `0x00`
+    (`47e0395c0663beb370e1aa47edabcef43e6f50a2`). Quest Status drew the Hero's Shield in its
+    equipment column in the first and an empty slot in the second; an evidence build with
+    `unseen` on listed `heros-shield` in the first and no shield in the second. The bit's other
+    value is the shared save's own (`0x03`, both shields, the Mirror Shield drawn: run ww14).
   - Held by `source.test.ts` (`TWW-22`) and `inventory.test.ts` (their slots drawn not tracked).
 - **Icons (2026-12-15, TWW-24):** on the gaming PC, `gameslate extract-assets wind-waker` with
   this plugin's build built `Icons: Items and Quest Status` (55 pictures, the rupee's then among them) beside the 158 maps,
@@ -683,7 +695,7 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 
 | Group | Fields left out | Why | What would lift it |
 |---|---|---|---|
-| `unseen` | the Wind Waker, the Fire and Ice and Light Arrows, the Hero's Shield, and red and green potions, soups, water, fireflies and forest water in a bottle (`TWW_UNSEEN_ITEMS`) | No two saves' menus showed each held in one and not in the other | A save whose menu shows each one held, beside one that hasn't it (the Wind Waker: a save from before Link is given it) |
+| `unseen` | the Wind Waker, the Fire and Ice and Light Arrows, and red and green potions, soups, water, fireflies and forest water in a bottle (`TWW_UNSEEN_ITEMS`) | No two saves' menus showed each held in one and not in the other | A save whose menu shows each one held, beside one that hasn't it (the Wind Waker: a save from before Link is given it) |
 | `fieldItems` | the `fieldItems` flag set (Pieces of Heart taken from the ground) | The runs saw two rupees there and gone with their bits, but both values came from an edited save; no run showed a bit the game set (Verification) | A run that picks one up and sees its bit change, or the player's own taken item's spot on screen |
 | `salvage` | the `salvage` flag set (each sea sector's treasure salvaged) | One night light seen there and gone with its bit, both values from an edited save; no run salvaged one | A run that salvages one, or a salvaged spot of the player's own seen dark |
 | `figurines` | the `figurines` flag set and the `figurines` count (the Nintendo Gallery's figurines made); the checklist's rows read not tracked | The runs read every bit as the saves hold it, but no screen tied a figurine to its stand both made and not (Verification) | Each figurine's stand seen filled in one save and empty in another, named from the hall's plan |

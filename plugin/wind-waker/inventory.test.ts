@@ -76,15 +76,16 @@ describe('TWW-23: the pause menu as the Inventory tab', () => {
             '-tingle-tuner', 'picto-box', '-iron-boots', '-magic-armor', '-bait-bag', '-bow', '-bombs',
             'bottle-1-empty-bottle', '-bottle-2', '-bottle-3', '-bottle-4', '-delivery-bag', '-hookshot', '-skull-hammer',
         ]);
-        expect(drawn('equipment', decode({ collect: [0x01] }))).toEqual(['heros-sword', 'heros-shield?', '-power-bracelets', '-pirates-charm', '-heros-charm']);
+        expect(drawn('equipment', decode({ collect: [0x01] }))).toEqual(['heros-sword', '-heros-shield', '-power-bracelets', '-pirates-charm', '-heros-charm']);
+        expect(drawn('equipment', decode({ collect: [0x01, 0x01] }))).toEqual(['heros-sword', 'heros-shield', '-power-bracelets', '-pirates-charm', '-heros-charm']);
         expect(drawn('equipment', decode(FULL))).toEqual(['master-sword', 'mirror-shield', 'power-bracelets', 'pirates-charm', 'heros-charm']);
     });
 
     it('ITEMS-24: counts a chain known to hold some stage as held, and one with none known held outside the count', () => {
         /* the Wind Waker and the bow not tracked; the bow is held all the same */
         expect(counted('items', decode(FULL))).toEqual({ held: 20, unknown: 1 });
-        /* the Hero's Shield, no later stage held: not tracked, outside the count */
-        expect(counted('equipment', decode({ collect: [0x01] }))).toEqual({ held: 1, unknown: 1 });
+        /* the Wind Waker, no later stage held: not tracked, outside the count */
+        expect(counted('items', decode({ items: { 8: 0x23 } }))).toEqual({ held: 1, unknown: 1 });
     });
 
     it('shows a bottle holding a content no menu showed as itself, not tracked, and a bottle not held greyed', () => {

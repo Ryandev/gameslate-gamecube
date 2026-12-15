@@ -203,6 +203,17 @@ describe('inventory', () => {
     ])('TWW-05: lists only the sword and shield the menu draws, for collect bytes %j', (collect, held) =>
         expect(decode({ collect }, INVENTORY).inventory).toEqual(held));
 
+    /* runs col-shieldA2 and col-shieldB2 (README, Verification): Quest Status drew the Hero's
+     * Shield with collect byte 1 at 0x01 and no shield at 0x00 */
+    it.each<[number, string[]]>([
+        [0x01, ['heros-shield']],
+        [0x00, []],
+    ])("TWW-22: ships the Hero's Shield as the menu draws it, for collect byte 1 at %i", (shield, held) => {
+        const state = decode({ collect: [0x00, shield] }, TWW_TRACKED);
+        expect(state.inventory?.filter(id => id.endsWith('-shield'))).toEqual(held);
+        expect(state.inventoryUnread).not.toContain('heros-shield');
+    });
+
     it.each([
         [[0x10], /equipment byte 0 bits 0x10/],
         [[0x00, 0x04], /equipment byte 1 bits 0x04/],
@@ -229,9 +240,9 @@ describe('inventory', () => {
     it('TWW-23: lists no upgrades while the capacities are untracked', () =>
         expect(decode({ walletSize: 2, arrowsMax: 99 }, INVENTORY).inventory?.filter(id => /^(wallet|quiver|bomb-bag)/.test(id))).toEqual([]));
 
-    /* the shipped groups: the Wind Waker and the Hero's Shield never seen not held, the upgrades
-     * off with the capacities */
-    const ALWAYS = ['wind-waker', 'heros-shield', 'wallet', 'wallet-1000', 'wallet-5000', 'quiver', 'quiver-60', 'quiver-99', 'bomb-bag', 'bomb-bag-60', 'bomb-bag-99'];
+    /* the shipped groups: the Wind Waker never seen not held, the upgrades off with the
+     * capacities */
+    const ALWAYS = ['wind-waker', 'wallet', 'wallet-1000', 'wallet-5000', 'quiver', 'quiver-60', 'quiver-99', 'bomb-bag', 'bomb-bag-60', 'bomb-bag-99'];
     const UNSEEN_CONTENTS = ['red-potion', 'green-potion', 'half-soup', 'soup', 'water', 'firefly', 'forest-water'];
     it.each<[string, FakeTww, string[]]>([
         ['nothing held', {}, ALWAYS],
@@ -249,9 +260,9 @@ describe('inventory', () => {
     });
 
     it('ITEMS-25: lists only the upgrades with every item read, only the unseen items with the capacities read, and nothing with both', () => {
-        expect(decode({ items: { 12: 0x36, 15: 0x51 } }, INVENTORY).inventoryUnread).toEqual(ALWAYS.slice(2));
+        expect(decode({ items: { 12: 0x36, 15: 0x51 } }, INVENTORY).inventoryUnread).toEqual(ALWAYS.slice(1));
         const capacities = decode({ walletSize: 1, arrowsMax: 30 }, new Set<TwwEvidenceGroup>([...TWW_TRACKED, 'capacities']));
-        expect(capacities.inventoryUnread).toEqual(ALWAYS.slice(0, 2));
+        expect(capacities.inventoryUnread).toEqual(ALWAYS.slice(0, 1));
         expect(capacities.inventory).toContain('wallet-1000');
         expect(decode({ items: { 12: 0x36, 15: 0x51 }, arrowsMax: 30, bombsMax: 30 }, TWW_ALL_GROUPS).inventoryUnread).toBeUndefined();
     });
@@ -438,7 +449,6 @@ describe('evidence groups', () => {
         ['the Wind Waker, held in every save', { items: { 2: 0x22 } }, 'wind-waker'],
         ['the Fire and Ice Arrows', { items: { 12: 0x35 } }, 'magic-arrows'],
         ['the Light Arrows', { items: { 12: 0x36 } }, 'light-arrows'],
-        ["the Hero's Shield", { collect: [0x00, 0x01] }, 'heros-shield'],
         ['a red potion', { items: { 14: 0x51 } }, 'red-potion'],
         ['a red potion, as its bottle holds it', { items: { 14: 0x51 } }, 'bottle-1-red-potion'],
         ['forest water', { items: { 17: 0x59 } }, 'forest-water'],

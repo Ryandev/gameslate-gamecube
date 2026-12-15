@@ -84,8 +84,6 @@ export const TWW_UNSEEN_ITEMS: ReadonlySet<string> = new Set([
     /* which arrows the bow slot held was never recorded */
     'magic-arrows',
     'light-arrows',
-    /* the menu drew the Mirror Shield or no shield, never the Hero's */
-    'heros-shield',
     /* bottle contents no menu showed (blue potions, fairies and an empty bottle were seen) */
     'red-potion',
     'green-potion',
