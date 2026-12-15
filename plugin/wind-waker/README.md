@@ -178,8 +178,9 @@ The AI is told the place, the hearts, the rupees and the arrows.
   steps. A quest is done by what the save holds: an item, a song, a pearl, the shard count, or the
   Master Sword's power for the temples, read from the save since the pause-menu reads shipped
   (TWW-22). A step on an item the decoder leaves off (`unseen`: the Wind Waker, the Fire and Ice
-  and Light Arrows, the Hero's Shield) reads not tracked until it's held, never not done: the
-  guide's `has` reads the decoder's flag for those items (`guide/conditions.ts`).
+  and Light Arrows, the Hero's Shield) reads not tracked, never not done: the decoder lists it in
+  the state's `inventoryUnread` (sdk 0.5.12) unless a read rules it out (no bow, for the arrows; a bottle empty or
+  holding a content the menus showed, for its contents).
 - **Walkthrough** (top of Missions, `guide/walkthrough.ts`): seventeen chapters from Outset Island
   to Ganondorf, in our own words. A step ticks from an item, a song, a pearl or a count; a boss the
   save keeps no mark of has no tick, and the next-step card passes over it.
@@ -234,9 +235,10 @@ The AI is told the place, the hearts, the rupees and the arrows.
   smallest wallet from the others), the quiver's and bomb bag's sizes (no screen shows them), and
   the items no two saves' menus showed held and not (the Untracked table's `unseen`). The app shows
   them as not tracked rather than as 0 or missing: the bow's slot, held, is not tracked (it may be
-  the arrows' upgrade), and so is a bottle holding one of those contents. The AI, though, isn't told an item is not
-  tracked: an `unseen` item is left off the inventory, which the prompt reads as not held (the sdk
-  has no unknown for one item of an inventory, reported to the core).
+  the arrows' upgrade), and so is a bottle holding one of those contents; each still counts as
+  held in its grid. The decoder lists those items in the state's `inventoryUnread`, so the AI is
+  told they may be held, not that they aren't. An upgrade (the bow's arrows, the Picto Box, a
+  sword, a shield, a bottle's content, the wallet, quiver and bomb bag) is one `chain` slot.
 - **Not tracked:** the Nintendo Gallery's figurines. The checklist lists all 134 by hall, with
   notes, but every row reads not tracked and the card has no count until a run ties each
   figurine's stand to its bit (Untracked below).

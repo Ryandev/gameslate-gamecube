@@ -17,9 +17,8 @@ import {
     equipmentHeld,
     getSlotItem,
     TWW_BOTTLE_SLOTS,
-    TWW_INVENTORY_READ_FLAG,
-    TWW_UNSEEN_READ_FLAG,
     TWW_SHARD_ITEMS,
+    TWW_UPGRADES,
     upgradeHeld,
     TWW_ITEM_NONE,
     TWW_PEARLS,
@@ -267,6 +266,32 @@ export function twwInventory(p: Bytes, unseen: boolean): string[] {
     return [...new Set(held)].filter(shown);
 }
 
+/* each slot's items by id, its own item first */
+const SLOT_IDS: readonly (readonly string[])[] = TWW_SLOT_HOLDS.map((holds, slot) => holds.map(no => getSlotItem(slot, no).id));
+/* the unseen ids only a slot whose own item is seen can hold (the bow's arrows, a bottle's
+ * contents): that slot read empty, or a bottle read holding a seen content, rules them out */
+const RULED_OUT_BY_SLOT: ReadonlySet<string> = new Set(SLOT_IDS.flatMap(ids => (ids[0] !== undefined && !TWW_UNSEEN_ITEMS.has(ids[0]) ? ids : [])));
+
+/**
+ * The ids the inventory leaves off with `unseen` off that no read rules out (ITEMS-25): the
+ * Wind Waker and the Hero's Shield always; the arrows while the bow's slot holds anything (which
+ * stage was never recorded); a bottle's unseen contents while it holds one of them. Each reads
+ * not tracked, never not held.
+ */
+export function twwUnseenUnread(p: Bytes): string[] {
+    const unread = new Set([...TWW_UNSEEN_ITEMS].filter(id => !RULED_OUT_BY_SLOT.has(id)));
+    SLOT_IDS.forEach((ids, slot) => {
+        const itemNo = p.readUInt8(O.items + slot);
+        if (itemNo === TWW_ITEM_NONE) return;
+        const unseen = ids.filter(id => TWW_UNSEEN_ITEMS.has(id));
+        const bottle = TWW_BOTTLE_SLOTS.indexOf(slot) + 1;
+        if (bottle === 0) unseen.forEach(id => unread.add(id));
+        else if (TWW_UNSEEN_ITEMS.has(getSlotItem(slot, itemNo).id))
+            for (const id of unseen) unread.add(id).add(bottleContentId(bottle, id));
+    });
+    return [...unread];
+}
+
 /** The wallet, quiver and bomb bag as the upgrades they are (TWW-23), with the capacities. */
 function upgradesHeld(counters: Readonly<Record<string, number>>): string[] {
     const size = (id: string) => {
@@ -284,6 +309,24 @@ function upgradesHeld(counters: Readonly<Record<string, number>>): string[] {
 /* the inventory is one list: an item left off it reads as not held, so it ships only when every
  * group it draws on is tracked */
 const INVENTORY_GROUPS: readonly TwwEvidenceGroup[] = ['items', 'equipment', 'songs', 'quest'];
+
+/** The inventory held, and what it can't say (`inventoryUnread`): the unseen ids no read rules
+ * out, and the upgrades while the capacities are off. */
+function twwInventoryState(
+    p: Bytes,
+    counters: Readonly<Record<string, number>>,
+    tracked: ReadonlySet<TwwEvidenceGroup>,
+): Pick<GameState, 'inventory' | 'inventoryUnread'> {
+    const capacities = tracked.has('capacities');
+    const unread = [
+        ...(tracked.has('unseen') ? [] : twwUnseenUnread(p)),
+        ...(capacities ? [] : Object.values(TWW_UPGRADES).flatMap(u => u.ids)),
+    ];
+    return {
+        inventory: [...twwInventory(p, tracked.has('unseen')), ...(capacities ? upgradesHeld(counters) : [])],
+        ...(unread.length ? { inventoryUnread: unread } : {}),
+    };
+}
 
 function twwPosition(raw: TwwRaw): Position3D {
     const { link } = raw;
@@ -356,7 +399,7 @@ export function twwState(
         /* a play stage whose Link isn't loaded yet is still that place */
         const inPlay = phase === 'loading' && raw.stage !== '';
         const locationId = inPlay ? getLoadingPlace(raw.stage, raw.stayNo).id : TWW_MENUS.id;
-        return { phase, provenance, locationId, position: null, objectives: {}, flags: { [TWW_INVENTORY_READ_FLAG]: false, [TWW_UNSEEN_READ_FLAG]: false } };
+        return { phase, provenance, locationId, position: null, objectives: {}, flags: {} };
     }
     const p = raw.player;
     const inventory = INVENTORY_GROUPS.every(g => tracked.has(g));
@@ -370,19 +413,12 @@ export function twwState(
         provenance,
         locationId: getPlace(raw.stage, raw.stayNo).id,
         position: tracked.has('position') ? twwPosition(raw) : null,
-        ...(inventory
-            ? {
-                  inventory: [
-                      ...twwInventory(p, tracked.has('unseen')),
-                      ...(tracked.has('capacities') ? upgradesHeld(counters) : []),
-                  ],
-              }
-            : {}),
+        ...(inventory ? twwInventoryState(p, counters, tracked) : {}),
         counters,
         ...flagSetsOf(raw, tracked),
         ...twwCreatures(raw, tracked),
         objectives: {},
-        flags: { [TWW_INVENTORY_READ_FLAG]: inventory, [TWW_UNSEEN_READ_FLAG]: inventory && tracked.has('unseen') },
+        flags: {},
     };
 }
 

@@ -1,6 +1,5 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { usesOf } from './item-guide.js';
-import { has } from './conditions.js';
 
 /*
  * Ref: the quest screen's songs and pearls as slot sections, then the secrets worth a detour.
@@ -164,7 +163,7 @@ const secrets: ReferenceEntry[] = [
         summary: 'Fire and Ice Arrows, once Aryll is rescued.',
         notes: ['Within the Mother and Child Isles, behind a wall of rock; the Ballad of Gales is the only way in.'],
         needs: ['ballad-of-gales', 'bow'],
-        done: { any: [has('magic-arrows'), has('light-arrows')] },
+        done: { any: [{ has: 'magic-arrows' }, { has: 'light-arrows' }] },
     },
     {
         id: 'triforce-charts',
@@ -217,7 +216,7 @@ const secrets: ReferenceEntry[] = [
         notes: [
             'Every Bokoblin carries one: steal it with the Grappling Hook. Some dungeon chests and pots hold them too.',
         ],
-        done: has('heros-charm'),
+        done: { has: 'heros-charm' },
     },
     {
         id: 'nintendo-gallery',

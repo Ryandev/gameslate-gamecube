@@ -185,12 +185,3 @@ export function upgradeHeld(kind: keyof typeof TWW_UPGRADES, size: number): stri
     if (id === undefined) throw new Error(`wind-waker: ${kind} of ${size} is none of ${u.sizes.join(', ')}`);
     return id;
 }
-
-/* Set by the decoder: whether this state carries the inventory (false at the title, the file
- * select and while a stage loads), so a chain's later stages aren't all drawn while it's unread. */
-export const TWW_INVENTORY_READ_FLAG = 'wind-waker.inventory-read';
-
-/* Set by the decoder: whether the inventory carries the items no two menus confirmed
- * (TWW_UNSEEN_ITEMS, the `unseen` group), so the guide's conditions on them know when "not in the
- * inventory" means not held. */
-export const TWW_UNSEEN_READ_FLAG = 'wind-waker.unseen-read';

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { GameStateSchema } from '@gameslate/sdk';
+import { findInventoryContradiction, GameStateSchema } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_EVIDENCE_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
 import { FAKE_ACTORS_AT, fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
@@ -7,13 +7,14 @@ import { MEM1_START, TWW_SYMBOLS } from './addresses.js';
 import { readTwwRaw, twwPhase, twwSource, twwState } from './source.js';
 import { SAVE_BITS_AT } from './save-flags.js';
 import { TWW_FIGURINE_COUNT } from './figurines.js';
-import { TWW_INVENTORY_READ_FLAG, TWW_UNSEEN_READ_FLAG, TWW_PEARLS, TWW_SHARD_ITEMS, TWW_SONGS } from './items.js';
+import { TWW_SLOT_HOLDS, TWW_PEARLS, TWW_SHARD_ITEMS, TWW_SONGS } from './items.js';
 
 function decode(f: FakeTww = {}, tracked: ReadonlySet<TwwEvidenceGroup> = TWW_ALL_GROUPS) {
     const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1(f)), tracked);
     if (!raw) throw new Error('no read');
     const state = twwState(raw, 1, tracked);
     GameStateSchema.parse(state);
+    expect(findInventoryContradiction(state)).toBeUndefined();
     return state;
 }
 
@@ -228,6 +229,52 @@ describe('inventory', () => {
     it('TWW-23: lists no upgrades while the capacities are untracked', () =>
         expect(decode({ walletSize: 2, arrowsMax: 99 }, INVENTORY).inventory?.filter(id => /^(wallet|quiver|bomb-bag)/.test(id))).toEqual([]));
 
+    /* the shipped groups: the Wind Waker and the Hero's Shield never seen not held, the upgrades
+     * off with the capacities */
+    const ALWAYS = ['wind-waker', 'heros-shield', 'wallet', 'wallet-1000', 'wallet-5000', 'quiver', 'quiver-60', 'quiver-99', 'bomb-bag', 'bomb-bag-60', 'bomb-bag-99'];
+    const UNSEEN_CONTENTS = ['red-potion', 'green-potion', 'half-soup', 'soup', 'water', 'firefly', 'forest-water'];
+    it.each<[string, FakeTww, string[]]>([
+        ['nothing held', {}, ALWAYS],
+        ['the bow held: which arrows was never recorded', { items: { 12: 0x27 } }, [...ALWAYS, 'magic-arrows', 'light-arrows']],
+        ['the Light Arrows', { items: { 12: 0x36 } }, [...ALWAYS, 'magic-arrows', 'light-arrows']],
+        ['a bottle of a content no menu showed', { items: { 15: 0x51 } }, [...ALWAYS, ...UNSEEN_CONTENTS, ...UNSEEN_CONTENTS.map(c => `bottle-2-${c}`)]],
+        ['a bottle of a content the menus showed', { items: { 15: 0x53 } }, ALWAYS],
+        ['the first and last bottles of contents no menu showed', { items: { 14: 0x51, 17: 0x58 } },
+            [...ALWAYS, ...UNSEEN_CONTENTS, ...UNSEEN_CONTENTS.flatMap(c => [`bottle-1-${c}`, `bottle-4-${c}`])]],
+        ['the Wind Waker held', { items: { 2: 0x22 } }, ALWAYS],
+    ])('ITEMS-25: lists what it leaves off that no read rules out as unread: %s', (_, f, unread) => {
+        const state = decode(f, TWW_TRACKED);
+        expect([...(state.inventoryUnread ?? [])].sort()).toEqual([...unread].sort());
+        for (const id of unread) expect(state.inventory).not.toContain(id);
+    });
+
+    it('ITEMS-25: lists only the upgrades with every item read, only the unseen items with the capacities read, and nothing with both', () => {
+        expect(decode({ items: { 12: 0x36, 15: 0x51 } }, INVENTORY).inventoryUnread).toEqual(ALWAYS.slice(2));
+        const capacities = decode({ walletSize: 1, arrowsMax: 30 }, new Set<TwwEvidenceGroup>([...TWW_TRACKED, 'capacities']));
+        expect(capacities.inventoryUnread).toEqual(ALWAYS.slice(0, 2));
+        expect(capacities.inventory).toContain('wallet-1000');
+        expect(decode({ items: { 12: 0x36, 15: 0x51 }, arrowsMax: 30, bombsMax: 30 }, TWW_ALL_GROUPS).inventoryUnread).toBeUndefined();
+    });
+
+    /* the guarantee the old bare-`has` guard gave: whatever every group on would list held, the
+     * shipped groups list held or unread, never not held; swept over every slot's every item and
+     * every equipment bit */
+    it('ITEMS-25: never reads as not held an item the full read holds', () => {
+        const cases: FakeTww[] = [
+            ...TWW_SLOT_HOLDS.flatMap((holds, slot) => holds.map(no => ({ items: { [slot]: no } }))),
+            /* each item bit the game sets (equipmentHeld's table) */
+            ...[[0, 0x01], [0, 0x02], [0, 0x04], [0, 0x08], [1, 0x01], [1, 0x02], [2, 0x01], [3, 0x01], [4, 0x01]].map(([i, bit]) => ({
+                collect: Array.from({ length: 5 }, (_, j) => (j === i ? (bit ?? 0) : 0)),
+            })),
+        ];
+        for (const f of cases) {
+            const all = decode(f, new Set<TwwEvidenceGroup>([...INVENTORY, 'capacities']));
+            const shipped = decode(f, TWW_TRACKED);
+            const known = new Set([...(shipped.inventory ?? []), ...(shipped.inventoryUnread ?? [])]);
+            for (const id of all.inventory ?? []) expect(known, `${JSON.stringify(f)}: ${id}`).toContain(id);
+        }
+    });
+
     it('throws on an item in a slot that cannot hold it', () =>
         expect(() => decode({ items: { 0: 0x22 } })).toThrow(/slot 0 holds 0x22/));
     it('throws on an id no slot holds', () =>
@@ -268,19 +315,17 @@ describe('position', () => {
         ['the sea actor in the Labyrinth', { stage: 'Cave09', stayNo: 0, roomNo: 44 }],
     ])("reads loading while Link's actor is stale: %s", (_, f) =>
         expect(decode(f)).toMatchObject({ phase: 'loading', position: null }));
-    /* the layouts draw a chain's later stages only while this says the inventory was read */
-    /* and the guide counts an item it may leave off as not held only while this says it reads them */
+    /* no list of what it left off without the inventory: the whole inventory is unknown */
     it.each<[string, FakeTww, ReadonlySet<TwwEvidenceGroup>, boolean, boolean]>([
-        ['in play', {}, TWW_ALL_GROUPS, true, true],
-        ['in play, the shipped groups', {}, TWW_TRACKED, true, false],
+        ['in play', {}, TWW_ALL_GROUPS, true, false],
+        ['in play, the shipped groups', {}, TWW_TRACKED, true, true],
         ['in play, the inventory not shipped', {}, new Set(['position']), false, false],
         ['while a stage loads', { stage: 'M_NewD2', linkPtr: 0 }, TWW_ALL_GROUPS, false, false],
-        ['at the title', { stage: 'Name', linkPtr: 0 }, TWW_ALL_GROUPS, false, false],
-    ])('says whether it read the inventory: %s', (_, f, tracked, read, unseen) => {
+        ['at the title', { stage: 'Name', linkPtr: 0 }, TWW_TRACKED, false, false],
+    ])('carries the inventory only when it read it: %s', (_, f, tracked, read, unread) => {
         const state = decode(f, tracked);
-        expect(state.flags[TWW_INVENTORY_READ_FLAG]).toBe(read);
         expect(state.inventory !== undefined).toBe(read);
-        expect(state.flags[TWW_UNSEEN_READ_FLAG]).toBe(unseen);
+        expect(state.inventoryUnread !== undefined).toBe(unread);
     });
     it('throws on a pointer outside MEM1', () =>
         expect(() => decode({ linkPtr: 0x90000000 })).toThrow(/outside MEM1/));

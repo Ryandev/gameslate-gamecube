@@ -10,7 +10,9 @@ import {
     getActiveChips,
     getMissionStatus,
     getReferenceEntryStatus,
+    findInventoryContradiction,
     getStepStatus,
+    slotItemIds,
 } from '@gameslate/sdk';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,7 +44,9 @@ const base = (over: Partial<GameState>): GameState => ({
 function decode(f: FakeTww, tracked: ReadonlySet<TwwEvidenceGroup>): GameState {
     const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1(f)), tracked);
     if (!raw) throw new Error('no read');
-    return twwState(raw, 0, tracked);
+    const state = twwState(raw, 0, tracked);
+    expect(findInventoryContradiction(state)).toBeUndefined();
+    return state;
 }
 
 const seaRoom = (name: string) => TWW_SEA_ROOMS.indexOf(name) + 1;
@@ -187,6 +191,18 @@ describe('missions', () => {
         expect(getMissionStatus(m, shipped, ctxOf(shipped))).toBe(status);
     });
 
+    /* with no bow the arrows are known not held, as with every group on */
+    it.each(['light-arrows', 'fire-and-ice-arrows'])('TWW-22: with no bow, %s reads as it does with every group on, not unknown', id => {
+        const m = missions.find(x => x.id === id);
+        if (!m) throw new Error(`no mission ${id}`);
+        const { 12: _, ...noBow } = MID_GAME.items ?? {};
+        const [tracked, all] = [TWW_TRACKED, TWW_ALL_GROUPS].map(g => decode({ ...MID_GAME, items: noBow }, g));
+        if (!tracked || !all) throw new Error('no decode');
+        const status = getMissionStatus(m, tracked, ctxOf(tracked));
+        expect(status).not.toBe('unknown');
+        expect(status).toBe(getMissionStatus(m, all, ctxOf(all)));
+    });
+
     it('TWW-15: the temples are done on a save holding the Light Arrows, even without the sword byte', () => {
         const sages = missions.find(m => m.id === 'sages');
         if (!sages) throw new Error('no sages mission');
@@ -298,7 +314,7 @@ describe('the item guide', () => {
         l.kind === 'slotGrid' && ['items', 'equipment'].includes(l.id) ? l.slots : [],
     );
 
-    it.each(grids.map(s => (typeof s === 'string' ? s : s.id)))(
+    it.each(grids.flatMap(slotItemIds))(
         'TWW-17: the %s slot opens an entry',
         id => expect(ITEM_GUIDE.map(e => e.item)).toContain(id),
     );

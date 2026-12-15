@@ -1,5 +1,4 @@
 import type { ReferenceEntry } from '@gameslate/sdk';
-import { has } from './conditions.js';
 import { bottleContentId, bottleSlotId, TWW_BOTTLE_CONTENTS, TWW_BOTTLE_SLOTS } from '../items.js';
 
 /*
@@ -22,11 +21,11 @@ export function item(
     where: string,
     extra: Partial<ReferenceEntry> = {},
 ): ReferenceEntry {
-    return { id, title, item: id, summary, where, uses: usesOf(summary), done: has(id), ...extra };
+    return { id, title, item: id, summary, where, uses: usesOf(summary), done: { has: id }, ...extra };
 }
 
 const heldWith = (...ids: string[]): Partial<ReferenceEntry> => ({
-    done: { any: ids.map(has) },
+    done: { any: ids.map(id => ({ has: id })) },
 });
 const at = (locationId: string): Partial<ReferenceEntry> => ({ locationId });
 
@@ -233,7 +232,7 @@ function bottleEntries(): ReferenceEntry[] {
         ...bottle,
         id,
         item: id,
-        done: has(id),
+        done: { has: id },
     }));
 }
 

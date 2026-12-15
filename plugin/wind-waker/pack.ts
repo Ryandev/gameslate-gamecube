@@ -1,5 +1,5 @@
 import { themeFromSeeds, type Catalogue, type CollectibleSet, type GamePack, type GameState } from '@gameslate/sdk';
-import { TWW_TRACKED, TWW_VERIFIED_FIGURINES } from './evidence.js';
+import { TWW_VERIFIED_FIGURINES } from './evidence.js';
 import { FIGURINE_SET, figurineCollectedBy, figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_HALL_NAMES } from './figurines.js';
 import { twwItems, twwLayouts } from './inventory.js';
 import { TWW_PEARLS, TWW_SONGS, TWW_TRIFORCE_SHARDS } from './items.js';
@@ -61,7 +61,7 @@ export const catalogue: Catalogue = {
     /* collect: the sword's power bits the guide reads (guide/conditions.ts); not streamed yet */
     flagSets: ['triforce', COLLECT_SET, ...TWW_FLAG_SETS, FIGURINE_SET],
     /* no counterRow: the Triforce and Pearls grids show the same counts (TWW-23) */
-    inventoryLayouts: twwLayouts(TWW_TRACKED),
+    inventoryLayouts: twwLayouts(),
     missions,
     missionSections,
     collectibles: [

@@ -1,7 +1,7 @@
 import type { CatalogueChip, Condition } from '@gameslate/sdk';
 import { placeId, TWW_MENUS, TWW_PLACES } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
-import { ALL_PEARLS, has } from './conditions.js';
+import { ALL_PEARLS } from './conditions.js';
 
 /*
  * Chips for the moment the player is in. A chip shows only while its `when` is met, so one that
@@ -89,18 +89,18 @@ export const chips: CatalogueChip[] = [
         label: 'Where’s the next pearl?',
         prompt: 'I have {counter:pearls} of the three goddess pearls. Where is the next one from {location}?',
         /* after the voyage begins: at the start the pearls aren't part of the story yet */
-        when: { all: [{ not: ALL_PEARLS }, { not: { at: TWW_MENUS.id } }, has('wind-waker')] },
+        when: { all: [{ not: ALL_PEARLS }, { not: { at: TWW_MENUS.id } }, { has: 'wind-waker' }] },
     },
     {
         id: 'raise-tower',
         label: 'Bring up the Tower of the Gods',
         prompt: 'I have all three pearls. Where do they go, and how do I get the tower they call up from the sea and go inside, starting from {location}?',
-        when: { all: [ALL_PEARLS, { not: has('bow') }, { not: atAny(TOWER_PLACES) }] },
+        when: { all: [ALL_PEARLS, { not: { has: 'bow' } }, { not: atAny(TOWER_PLACES) }] },
     },
     {
         id: 'next-shard',
         label: 'Next Triforce shard',
         prompt: 'I have {counter:triforceShards} of the eight Triforce shards. Which one is easiest from {location}, and what do I need?',
-        when: { all: [has('master-sword'), { counter: 'triforceShards', lte: 7 }] },
+        when: { all: [{ has: 'master-sword' }, { counter: 'triforceShards', lte: 7 }] },
     },
 ];
