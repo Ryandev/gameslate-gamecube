@@ -1,4 +1,6 @@
 import type { ReferenceEntry } from '@gameslate/sdk';
+import { has } from './conditions.js';
+import { bottleContentId, bottleSlotId, TWW_BOTTLE_CONTENTS, TWW_BOTTLE_SLOTS } from '../items.js';
 
 /*
  * What each item does and where it is: the entry a tapped Items or Equipment slot opens (the
@@ -20,11 +22,11 @@ export function item(
     where: string,
     extra: Partial<ReferenceEntry> = {},
 ): ReferenceEntry {
-    return { id, title, item: id, summary, where, uses: usesOf(summary), ...extra };
+    return { id, title, item: id, summary, where, uses: usesOf(summary), done: has(id), ...extra };
 }
 
 const heldWith = (...ids: string[]): Partial<ReferenceEntry> => ({
-    done: { any: ids.map(has => ({ has })) },
+    done: { any: ids.map(has) },
 });
 const at = (locationId: string): Partial<ReferenceEntry> => ({ locationId });
 
@@ -223,5 +225,17 @@ const equipment: ReferenceEntry[] = [
     ),
 ];
 
+/* each bottle slot, and each content it shows, opens the bottle's entry */
+function bottleEntries(): ReferenceEntry[] {
+    const bottle = items.find(e => e.id === 'empty-bottle');
+    if (!bottle) throw new Error('wind-waker: no bottle entry');
+    return TWW_BOTTLE_SLOTS.flatMap((_, i) => [bottleSlotId(i + 1), ...TWW_BOTTLE_CONTENTS.map(c => bottleContentId(i + 1, c.id))]).map(id => ({
+        ...bottle,
+        id,
+        item: id,
+        done: has(id),
+    }));
+}
+
 /** Each item's entry, shown when its inventory slot is tapped (the catalogue's itemGuide). */
-export const ITEM_GUIDE: ReferenceEntry[] = [...items, ...equipment];
+export const ITEM_GUIDE: ReferenceEntry[] = [...items, ...bottleEntries(), ...equipment];

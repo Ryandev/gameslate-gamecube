@@ -1,11 +1,13 @@
 import fs from 'node:fs';
-import { isValidAssetOutput, type InputFile, type MapLayer } from '@gameslate/sdk';
+import { isValidAssetOutput, MIN_ICON_CONTRAST, slotIconContrast, type InputFile, type MapLayer } from '@gameslate/sdk';
+import { twwPack } from '../pack.js';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { openGcDisc, readBuildId } from '../../gamecube/disc.js';
 import { mapRoomId, stagesSharingPlace } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
-import { TWW_DISC_BUILD, twwExtractor } from './assets.js';
+import { TWW_ICON_TEXTURES } from '../icons.js';
+import { ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { SECTOR_SPAN } from './maps.js';
 
 /*
@@ -40,6 +42,31 @@ const layersOf = (outputs: ReturnType<ReturnType<typeof twwExtractor>['buildAsse
 
 /* the world span a layer's affine frames across the canvas's 790 units of height or 840 of width */
 const framedSpan = (layer: MapLayer | undefined): number => 840 / (layer?.affine[0] ?? Infinity);
+
+/* the mean WCAG luminance of every opaque pixel in the pictures (as gameslate-n64's Doom 64 measures its own) */
+function meanLuminance(icons: ReadonlyArray<{ pixels: Uint8Array }>): number {
+    const lin = (v: number) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    let sum = 0;
+    let count = 0;
+    for (const { pixels: px } of icons) {
+        for (let i = 0; i + 3 < px.length; i += 4) {
+            if ((px[i + 3] ?? 0) < 128) continue;
+            sum += 0.2126 * lin(px[i] ?? 0) + 0.7152 * lin(px[i + 1] ?? 0) + 0.0722 * lin(px[i + 2] ?? 0);
+            count += 1;
+        }
+    }
+    return sum / count;
+}
+
+/* the icons' mean luminance over their opaque pixels: the test below printed it from the US disc
+ * on the gaming PC (2026-12-15, TWW_DISC set, `yarn vitest run plugin/wind-waker/tools/disc.test.ts`) */
+const TWW_ICON_LUMINANCE = 0.36;
+
+it('TWW-24: the icons stand at 3:1 or better off their slots', () =>
+    expect(slotIconContrast(twwPack.theme ?? {}, TWW_ICON_LUMINANCE)).toBeGreaterThanOrEqual(MIN_ICON_CONTRAST));
 
 describe.runIf(discPath)('on the player’s disc image', () => {
     /* opened by the first test: the describe's body runs even when it's skipped */
@@ -144,4 +171,32 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         },
         WHOLE_DISC_TIMEOUT_MS,
     );
+
+    it('TWW-24: builds every icon the pack names, each a picture, one per texture', () => {
+        expect(extractor.listAssets([disc()], 'files').assets.map(a => a.id)).toContain(ICONS_ASSET);
+        const icons = extractor.buildAsset(ICONS_ASSET, [disc()]).flatMap(o => (o.kind === 'image' ? [o] : []));
+        expect(icons.map(o => o.id)).toEqual(Object.keys(TWW_ICON_TEXTURES));
+        const byPicture = new Map<string, string[]>();
+        for (const o of icons) {
+            expect(isValidAssetOutput(o), o.id).toBe(true);
+            let opaque = 0;
+            for (let i = 3; i < o.pixels.length; i += 4) if ((o.pixels[i] ?? 0) > 0) opaque++;
+            expect(opaque, o.id).toBeGreaterThan(0);
+            const key = o.pixels.join(',');
+            byPicture.set(key, [...(byPicture.get(key) ?? []), o.id]);
+        }
+        /* one picture each, but where the game's own two files hold one picture: a wrong read
+         * gives one picture many times */
+        expect([...byPicture.values()].filter(ids => ids.length > 1)).toEqual([['water', 'forest-water']]);
+        /* the three pearls, each its goddess's colour: a swap in the table shows here */
+        for (const [id, channel] of [['dins-pearl', 0], ['farores-pearl', 1], ['nayrus-pearl', 2]] as const) {
+            const icon = icons.find(o => o.id === id);
+            if (!icon) throw new Error(`no ${id}`);
+            const sums = [0, 0, 0];
+            for (let i = 0; i + 3 < icon.pixels.length; i += 4) if ((icon.pixels[i + 3] ?? 0) >= 128) for (const c of [0, 1, 2]) sums[c] = (sums[c] ?? 0) + (icon.pixels[i + c] ?? 0);
+            expect(sums.indexOf(Math.max(...sums)), id).toBe(channel);
+        }
+        /* the slots' contrast below rests on this figure */
+        expect(meanLuminance(icons)).toBeCloseTo(TWW_ICON_LUMINANCE, 3);
+    });
 });

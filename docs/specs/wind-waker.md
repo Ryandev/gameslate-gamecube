@@ -60,3 +60,15 @@ confirmed on the game's screen shipped as not tracked.
   stays hidden (the lead's brief, 2026-12-15).
 - **TWW-21** The AI gets curated hints in three tiers for the main quest's places, each held
   back once the save shows it done (the lead's brief, 2026-12-15).
+- **TWW-22** The item grid, the equipment, the songs, the pearls and the Triforce shards show as
+  the save holds them, each slot and bit matched on the pause menus of two shared saves, held in
+  one and not in the other; an item no two menus showed both ways is drawn not tracked, never as
+  missing (the maintainer, 2026-12-15: "pause menu alone is enough").
+- **TWW-23** The Inventory tab is laid out as the pause menu: Items as the item screen's three
+  rows of seven, the four bottles each showing what it holds, and Quest Status's sword and
+  shield, bracelets and charms, songs, pearls and Triforce shards; an upgrade (the Picto Box, the
+  bow's arrows, the sword, the shield, the wallet, the quiver, the bomb bag) takes one slot showing
+  the stage held (the maintainer, 2026-12-15: "use OOT as the goal reference").
+- **TWW-24** Every item, Quest Status entry and counter the game draws a picture of shows that
+  picture, built from the player's own disc by Build in the cog (the maintainer, 2026-12-15:
+  "assets loaded in like it too").

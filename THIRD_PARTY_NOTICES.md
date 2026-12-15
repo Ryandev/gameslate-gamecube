@@ -12,14 +12,18 @@ with no licence, is never ported (`.claude/rules/data-licensing.md`).
 ## zeldaret/tww
 
 https://github.com/zeldaret/tww (CC0 1.0 Universal), the decompilation of The Legend of Zelda:
-The Wind Waker. Followed for RAM addresses, struct offsets and sizes, and item, slot and stage
-ids:
+The Wind Waker. Followed for RAM addresses, struct offsets and sizes, item, slot and stage ids,
+and texture file names:
 
 - `plugin/wind-waker/addresses.ts`: the globals from `config/GZLE01/symbols.txt`, the offsets
   and sizes the probe printed.
 - `plugin/wind-waker/source.ts`: what each field means (`d_save.h`, `d_com_inf_game.h`).
 - `plugin/wind-waker/items.ts`: the item ids (`d_item_data.h`), inventory slots, and the menu's equipment choice (`d_menu_collect.cpp`).
 - `plugin/wind-waker/stages.ts`: the Great Sea's room numbering (`dIslandRoomNo_e`, `d_save.h`).
+- `plugin/gamecube/bti.ts`: the BTI header layout (`ResTIMG`, `JUTTexture.h`).
+- `plugin/wind-waker/icons.ts`: the icon texture file names in `res/Msg/itemicon.arc`
+  (`item_texture_tbl` and `item_resource` in `d_item_data.cpp`; `triTex`, `symTex` and `wepTex`
+  in `d_menu_collect.cpp`).
 - `plugin/gamecube/rarc.ts`: the RARC archive layout (`JKRArchive.h`: `SArcHeader`,
   `SArcDataInfo`, `SDIDirEntry`, `SDIFileEntry`).
 - `plugin/wind-waker/tools/dzb.ts`: a room's collision (`cBgD_t` in `c_bg_w.h`), the ground test

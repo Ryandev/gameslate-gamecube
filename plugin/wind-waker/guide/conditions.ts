@@ -1,4 +1,7 @@
 import type { Condition } from '@gameslate/sdk';
+import { TWW_UNSEEN_ITEMS } from '../evidence.js';
+import { TWW_UNSEEN_READ_FLAG } from '../items.js';
+import { TWW_UNREAD } from '../inventory.js';
 
 /*
  * Conditions the guide shares. The inventory lists an upgraded slot's base item too (twwInventory:
@@ -6,7 +9,11 @@ import type { Condition } from '@gameslate/sdk';
  * the best shield, so the Hero's Sword and Shield leave the list once their upgrades come.
  */
 
-export const has = (id: string): Condition => ({ has: id });
+/* An item the decoder may leave off the inventory (TWW_UNSEEN_ITEMS): `has` alone would read it
+ * not held while it's left off, so then it reads not tracked; held, or once the decoder says it
+ * reads them, it's `has`. */
+const LEFT_OFF: Condition = { all: [{ not: { flag: TWW_UNSEEN_READ_FLAG } }, TWW_UNREAD] };
+export const has = (id: string): Condition => (TWW_UNSEEN_ITEMS.has(id) ? { any: [{ has: id }, LEFT_OFF] } : { has: id });
 
 export const SWORD_HELD: Condition = { any: [has('heros-sword'), has('master-sword')] };
 export const SHIELD_HELD: Condition = { any: [has('heros-shield'), has('mirror-shield')] };
@@ -18,8 +25,8 @@ export const FIRE_AND_ICE_HELD: Condition = { any: [has('magic-arrows'), has('li
 /*
  * The Master Sword's power, from the collect bytes the equipment row reads (dSv_player_collect_c
  * mCollect, byte 0): bit 2 a sword half woken, bit 3 a sword fully woken (d_menu_collect.cpp's
- * itemSet draws sword_02 and sword_03 for them). The pack declares the set; nothing streams it
- * yet, so these read not tracked until the decoder does (README, Untracked).
+ * itemSet draws sword_02 and sword_03 for them). The decoder streams the set with the
+ * `equipment` group; without it these read not tracked.
  */
 export const COLLECT_SET = 'collect';
 const swordBit = (mask: number): Condition => ({ bit: { set: COLLECT_SET, index: 0, mask } });

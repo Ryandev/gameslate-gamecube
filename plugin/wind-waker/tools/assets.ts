@@ -6,6 +6,7 @@ import { getPlace, mapRoomId, placeId, TWW_SEA_LOADING, TWW_SEA_STAGE } from '..
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { parseDzb } from './dzb.js';
 import { parseExits, parseFloors, parseStageType, type ExitDestination, type FloorEntry } from './dzx.js';
+import { buildIcons } from './icons.js';
 import { greatSeaMap, partsMap, sectorMap, stageFloors, stageMap, type BuiltMap, type RoomData } from './maps.js';
 
 /*
@@ -20,6 +21,8 @@ const STAGE_DIR = 'res/Stage/';
 const ROOM_ARC = /^Room(\d+)\.arc$/i;
 const STAGE_ARC = /^Stage\.arc$/i;
 const MAP = 'map.';
+/* the menus' pictures: one asset, a few dozen small textures from one archive */
+export const ICONS_ASSET = 'icons';
 const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
 /* stages only a cutscene shows, whose rooms have no ground to draw: the ride on the pirate ship
  * (found when the whole disc's build refused it, 2026-12-14) */
@@ -185,11 +188,14 @@ export function twwExtractor(): AssetExtractor {
             const disc = discOf(inputs);
             if (!disc) return { assets: [], notes: [noDisc(inputs)] };
             const { specs, notes } = mapSpecs(disc);
-            return { assets: specs.map(s => ({ id: `${MAP}${s.locationId}`, label: `Map: ${s.name}` })), notes };
+            const maps = specs.map(s => ({ id: `${MAP}${s.locationId}`, label: `Map: ${s.name}` }));
+            /* every release of the game has the icons' archive: building them from a disc without it throws */
+            return { assets: [{ id: ICONS_ASSET, label: 'Icons: Items and Quest Status' }, ...maps], notes };
         },
         buildAsset(id: string, inputs: readonly InputFile[]): AssetOutput[] {
             const disc = discOf(inputs);
             if (!disc) throw new Error(noDisc(inputs));
+            if (id === ICONS_ASSET) return buildIcons(disc);
             const spec = id.startsWith(MAP)
                 ? mapSpecs(disc).specs.find(s => s.locationId === id.slice(MAP.length))
                 : undefined;

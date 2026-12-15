@@ -48,6 +48,7 @@ it(
         try {
             expect(sandbox.games()).toEqual(['wind-waker']);
             expect(sandbox.list('wind-waker', 'folder').assets.map(a => a.id)).toEqual([
+                'icons',
                 'map.outset-island',
                 'map.the-great-sea',
             ]);

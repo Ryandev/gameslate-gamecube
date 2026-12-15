@@ -33,10 +33,10 @@ map:
 panels:
   vitals: [hearts, heartsMax, rupees, walletCapacity, magic, magicMax, arrows, arrowsMax, bombs, bombsMax, triforceShards, pearls, songs]
   inventory:
-    items: none
-    equipment: false
+    items: partial
+    equipment: true
     counters: true
-    icons: none
+    icons: rom
   missions:
     main: true
     side: true
@@ -69,7 +69,10 @@ value ships (Verification). Stage and island names are LagoLunatic/wwrando's (MI
 
 The maps are built from the player's own disc image (a plain `.iso` or `.gcm` of `GZLE01.00`;
 Dolphin's compressed RVZ, GCZ and WIA aren't read) when they press Build in the cog: nothing
-traced from the disc is committed (Map).
+traced from the disc is committed (Map). The same Build makes the menus' pictures: each item,
+Quest Status entry and the hearts' counter gets the icon the pause menu draws, decoded from the
+disc's `res/Msg/itemicon.arc` (the textures named as zeldaret/tww's tables name them, `icons.ts`;
+the BTI decoder is `../gamecube/bti.ts`) and set on a 128 px square at a whole-pixel scale.
 
 Decomp search (2026-12-14): zeldaret/tww decompiles The Wind Waker (GZLE01, GZLJ01, GZLP01) and
 its GZLE01 target hashes match the maintainer's disc; this pack reads its addresses.
@@ -113,9 +116,12 @@ position, heading and room): a sector's island while he's in its room.
 
 Read live: hearts (as the HUD draws them: whole containers, and the hearts left in quarters),
 rupees (the HUD's counter), arrows (while the bow is in its slot), bombs (while the bombs are in
-theirs) and the magic meter (the magic left of a meter of 0, 16 or 32). The wallet's, the quiver's and the bomb bag's sizes, the item grid, the equipment (one sword and one
-shield, the best held, as Quest Status draws them; the bracelets and the charms), the six songs,
-the three pearls and the Triforce shards are declared but not tracked yet (Untracked below). The place is one of the stages and the Great Sea's 49 sectors (named for
+theirs) and the magic meter (the magic left of a meter of 0, 16 or 32). Read from the save, as
+the pause menus of the shared saves showed them (Verification): the item grid, the equipment (one
+sword and one shield, the best held, as Quest Status draws them; the bracelets and the charms),
+the six songs, the three pearls and the Triforce shards, less the items no two menus showed held
+in one and not in the other, which are drawn not tracked (Untracked below). The wallet's, the
+quiver's and the bomb bag's sizes are declared but not tracked yet. The place is one of the stages and the Great Sea's 49 sectors (named for
 their islands), the Great Sea while the sea loads, or Menus at the title and the file select.
 The AI is told the place, the hearts, the rupees and the arrows.
 
@@ -124,8 +130,10 @@ The AI is told the place, the hearts, the rupees and the arrows.
   Tower's Light Arrows) and Side Quests (Fire and Ice Arrows, Song of Passing, freeing Tingle,
   Lenzo's colour Picto Box, the Magic Armor, the Hero's Charm), each with the items it takes as
   steps. A quest is done by what the save holds: an item, a song, a pearl, the shard count, or the
-  Master Sword's power for the temples. Until those reads ship every mission reads not tracked
-  (Untracked below).
+  Master Sword's power for the temples, read from the save since the pause-menu reads shipped
+  (TWW-22). A step on an item the decoder leaves off (`unseen`: the Wind Waker, the Fire and Ice
+  and Light Arrows, the Hero's Shield) reads not tracked until it's held, never not done: the
+  guide's `has` reads the decoder's flag for those items (`guide/conditions.ts`).
 - **Walkthrough** (top of Missions, `guide/walkthrough.ts`): seventeen chapters from Outset Island
   to Ganondorf, in our own words. A step ticks from an item, a song, a pearl or a count; a boss the
   save keeps no mark of has no tick, and the next-step card passes over it.
@@ -156,8 +164,11 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Link on the map | the Map tab: his pin, turned the way he faces | read live |
 | Magic | Link's counters: the magic left of the meter | read live |
 | Rupees | Link's counters (no wallet size beside them) | read live |
-| Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | not tracked yet |
-| Missions and walkthrough | the Missions tab | written; ticks wait on the item reads |
+| Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | read from the save (the pause menus) |
+| The Wind Waker, the arrows' upgrades, the Hero's Shield, six bottle contents | their slots in the grids | not tracked yet |
+| The pause menu's layout | the Inventory tab: Items in three rows of seven, each bottle showing its content, an upgrade one slot at the stage held; Quest Status's grids | from the pack |
+| Item pictures | every slot, and the hearts', arrows' and bombs' counters, after Build in the cog | built from the disc |
+| Missions and walkthrough | the Missions tab | written; ticked from the save |
 | Item guide | tap a slot in the Inventory tab's Items or Equipment grid | written |
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |
@@ -166,24 +177,28 @@ The AI is told the place, the hearts, the rupees and the arrows.
 ## Limitations
 
 - **Not tracked:** the wallet's size (no run changed it, and the HUD's digits tell only the
-  smallest wallet from the others), the quiver's and bomb bag's sizes (no screen shows them), and the
-  item, equipment, song and quest grids (each matched its own save's pause menu, but none changed
-  in a run): the Untracked table. The app shows them as not tracked rather than as 0 or missing.
-- **Not tracked:** every mission and walkthrough step, the item guide's held marks, and the pearl,
-  tower and shard chips, until the item, equipment, song and quest reads ship. The Earth and Wind
-  Temples' mission and the walkthrough's sword step read the Master Sword's power from the
-  `collect` flag set (byte 0 of the collect bytes the equipment row reads, bits 2 and 3), streamed
-  with the `equipment` group; until then they read not tracked, unless the Light Arrows (which
-  only a fully woken sword reaches) are held. The tower's rise from the sea is never ticked: the
-  save keeps the pearls once they're set. No step marks a boss: the save keeps none.
+  smallest wallet from the others), the quiver's and bomb bag's sizes (no screen shows them), and
+  the items no two saves' menus showed held and not (the Untracked table's `unseen`). The app shows
+  them as not tracked rather than as 0 or missing: the bow's slot, held, is not tracked (it may be
+  the arrows' upgrade), and so is a bottle holding one of those contents. The AI, though, isn't told an item is not
+  tracked: an `unseen` item is left off the inventory, which the prompt reads as not held (the sdk
+  has no unknown for one item of an inventory, reported to the core).
+- **Not tracked:** the tower's rise from the sea is never ticked (the save keeps the pearls once
+  they're set), and no step marks a boss (the save keeps none). The Earth and Wind Temples'
+  mission and the walkthrough's sword step read the Master Sword's power from the `collect` flag
+  set (byte 0 of the collect bytes, bits 2 and 3), streamed with the `equipment` group.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
   a sea sector's own floors (only the Forsaken Fortress's sector has any); what's in the
   three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
-  cutscenes and the pause menu read as play.
+  cutscenes and the pause menu read as play; a picture for the rupees (the game's is a grey shape
+  it tints as it draws it) and for the base wallet, quiver and bomb bag (the game has none); no
+  tokens for enemies and NPCs yet; a picture of its own for each Master Sword stage, each song,
+  and forest water (the game draws the Master Sword with its first picture, every song with the
+  Wind Waker's baton, and water and forest water with one picture in two files).
 - **Can be wrong:** hearts count heart pieces only once they make a container, as the HUD does; a
   stage change reads as loading until Link's actor stands in the new stage's room; which shard,
-  pearl and song is which rests on the decomp's bit order, since the runs' saves held none or all
-  of them; the bow upgraded with Light Arrows also lists the Light Arrows, and a save with
+  pearl and song is which rests on the decomp's bit order, since the shared saves' menus held none
+  or all of them (TWW-22 ships them on the all-and-none pair); the bow upgraded with Light Arrows also lists the Light Arrows, and a save with
   them never says whether it has the Fire and Ice Arrows; a stage without floors in its data
   draws its heights as one map (Link's House's loft over its ground floor); Link jumping above
   his room's only floor keeps that floor, where the game's own map would go by his height; with
@@ -284,7 +299,41 @@ The AI is told the place, the hearts, the rupees and the arrows.
   ww17, ww18; changes in ww9 and ww15, two saves). The item, equipment, song and quest grids
   matched Items and Quest Status in ww14 to ww18 (four saves, five Quest Logs at different
   progress), but they change only at a pickup none of these saves sits beside, so no run showed
-  one change and they stay untracked (the GameCube row needs one).
+  one change and they stayed untracked until the maintainer's decision below.
+- **The grids, on the pause menus alone (2026-12-15, `items`, `equipment`, `songs`, `quest`
+  shipped):** the maintainer decided that what a pause menu draws ships when it matches the menus
+  of two shared saves, each bit seen set in one and clear in another, with no change in a run
+  (`memory-offsets.md`, GameCube); they check it against an end-game save. Taking the gcsaves file
+  (ww14, ww17, ww28) and the CryZe saves (`03-DTCS…` ww15, `01-Outset…` ww16, `05-PotLidBurn…`
+  ww18) as the saves:
+  - Held in gcsaves and not in `01-Outset…` (Items: the Wind Waker alone): the telescope, sail,
+    grappling hook, spoils bag, boomerang, Deku Leaf, Tingle Tuner, Deluxe Picto Box, Iron Boots,
+    Magic Armor, bait bag, bow, bombs, the four bottle slots, delivery bag, hookshot and Skull
+    Hammer; in the bottles, blue potions and fairies (ww14) and an empty bottle (ww28).
+  - Quest Status: the Master Sword and Mirror Shield (gcsaves, `05-PotLidBurn…`) against the
+    Hero's Sword and no shield (`03-DTCS…`, `01-Outset…`); the bracelets, the Pirate's Charm and
+    the Hero's Charm (gcsaves QL1) against none (`03-DTCS…`); the six songs, three pearls and eight
+    shards (gcsaves) against none (the CryZe saves). Each song, pearl and shard bit was seen set
+    and clear, but all together: which is which still rests on the decomp's bit order. The
+    sword and shield were matched by reading the saves' bytes by hand; the decoder's best-of pick
+    has not been run on those saves' bytes (its rows are hand-made tests).
+  - The Picto Box ships: the decoder lists it whenever its slot holds either camera, as the menu
+    draws one there, and that slot was seen full (gcsaves) and empty (`01-Outset…`).
+  - Never seen both ways, so left off the inventory (`unseen`): the Wind Waker (held in every
+    save), the Fire and Ice and the
+    Light Arrows (the bow slot's item was never recorded), the Hero's Shield (the menu drew the
+    Mirror Shield or none), and the red and green potions, the two soups, water, fireflies and
+    forest water (no bottle held them).
+  - Held by `source.test.ts` (`TWW-22`) and `inventory.test.ts` (their slots drawn not tracked).
+- **Icons (2026-12-15, TWW-24):** on the gaming PC, `gameslate extract-assets wind-waker` with
+  this plugin's build built `Icons: Items and Quest Status` (55 pictures, the rupee's then among them) beside the 158 maps,
+  none failing; `tools/disc.test.ts` there passed, and failed with the sail's texture swapped for
+  the telescope's (two ids, one picture). A contact sheet of the 55 was read: each the pause menu's
+  picture for its id. Their mean luminance over opaque pixels, 0.36, stands 5.2:1 off the slots'
+  background (`disc.test.ts` pins it; the build skill's 3:1 floor). After the review (CMPR's
+  middle colours blended 5:3 as the hardware does, I4 and I8 taking their intensity as alpha, the
+  rupee's tinted shape dropped) the disc test passed again there, each pearl its goddess's colour,
+  and a second contact sheet of the 54 was read.
 - What the place rests on: play showed Windfall's sector (room 11), Forest Haven's (41), the
   stage `GanonM`, named Ganon's Tower's Phantom Ganon room (its screen a warp pad before a
   doorway), and the stairway beyond it. The stage table is wwrando's; a stage it lacks makes the
@@ -414,8 +463,5 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 
 | Group | Fields left out | Why | What would lift it |
 |---|---|---|---|
-| `items` | the item grid | Matched Items in ww14 to ww18 (five Quest Logs), never changed: no save sits beside a pickup | A save beside a chest or a shop, in a recipe that takes the item |
-| `equipment` | sword, shield, bracelets, charms; the `collect` flag set (the sword byte, for the Master Sword's power) | Matched Quest Status in ww14 to ww18 through the decoder before `TWW-05`'s fix, never changed | A pickup run, read through the shipped decoder |
-| `songs` | the six songs | Seen all (ww14, ww17) or none, never changed: which song is which rests on the decomp | A save holding some songs, and a run that learns one |
-| `quest` | shards, pearls | Seen all or none (8 or 0 shards, 3 or 0 pearls), never changed | A save holding some, and a run that picks one up |
+| `unseen` | the Wind Waker, the Fire and Ice and Light Arrows, the Hero's Shield, and red and green potions, soups, water, fireflies and forest water in a bottle (`TWW_UNSEEN_ITEMS`) | No two saves' menus showed each held in one and not in the other | A save whose menu shows each one held, beside one that hasn't it (the Wind Waker: a save from before Link is given it) |
 | `capacities` | `arrowsMax`, `bombsMax`, `walletCapacity` | No screen in the runs shows a quiver's or bag's size; the HUD's rupee counter has three digits in the smallest wallet and four in both others, and no run changed a wallet | A screen that shows them, across saves, and a run that changes one |

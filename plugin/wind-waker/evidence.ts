@@ -33,6 +33,9 @@ export const TWW_EVIDENCE_GROUPS = [
     'capacities',
     /* Link's position, heading and room (his actor's current.pos, shape_angle): the map's pin */
     'position',
+    /* the items no two saves' menus showed both held and not (TWW_UNSEEN_ITEMS): with the rest
+     * of the inventory tracked, these ids are left off it and their slots drawn not tracked */
+    'unseen',
 ] as const;
 
 export type TwwEvidenceGroup = (typeof TWW_EVIDENCE_GROUPS)[number];
@@ -44,6 +47,35 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     'arrows',
     'bombs',
     'position',
+    /* the pause menus of the shared saves (README, Verification: ww14 to ww18 and ww28), each
+     * slot and bit seen set in one save and clear in another (memory-offsets.md, GameCube, the
+     * maintainer's 2026-12-15 decision): all but TWW_UNSEEN_ITEMS */
+    'items',
+    'equipment',
+    'songs',
+    'quest',
+]);
+
+/**
+ * Inventory ids no two saves' pause menus showed held in one and not in the other (README,
+ * Untracked): the decoder reads them, but leaves them off the inventory unless `unseen` is on.
+ */
+export const TWW_UNSEEN_ITEMS: ReadonlySet<string> = new Set([
+    /* held in every save the runs loaded */
+    'wind-waker',
+    /* which arrows the bow slot held was never recorded */
+    'magic-arrows',
+    'light-arrows',
+    /* the menu drew the Mirror Shield or no shield, never the Hero's */
+    'heros-shield',
+    /* bottle contents no menu showed (blue potions, fairies and an empty bottle were seen) */
+    'red-potion',
+    'green-potion',
+    'half-soup',
+    'soup',
+    'water',
+    'firefly',
+    'forest-water',
 ]);
 
 /** Every group on: for decoder tests, and for the evidence runs that will lift them. */

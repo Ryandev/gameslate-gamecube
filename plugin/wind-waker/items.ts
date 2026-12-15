@@ -152,3 +152,45 @@ export function equipmentHeld(collect: (index: number) => number): CatalogueItem
 
 /** The Triforce shards: bit i of mTriforce is shard i + 1. */
 export const TWW_TRIFORCE_SHARDS = 8;
+
+/** A shard as Quest Status draws it, one picture a piece: bit i is `triforce-shard-<i + 1>`. */
+export const TWW_SHARD_ITEMS: readonly CatalogueItem[] = Array.from({ length: TWW_TRIFORCE_SHARDS }, (_, i) => ({
+    id: `triforce-shard-${i + 1}`,
+    label: `Triforce Shard ${i + 1}`,
+    short: `T${i + 1}`,
+    category: 'quest',
+}));
+
+/** What a bottle can hold, the empty bottle first. */
+export const TWW_BOTTLE_CONTENTS: readonly TwwItem[] = TWW_ITEMS.filter(i => BOTTLE_CONTENTS.includes(i.itemNo));
+
+/** The id of bottle slot `n` (1 to 4) itself: held while it holds a bottle. */
+export const bottleSlotId = (n: number): string => `bottle-${n}`;
+/** The id of bottle `n` holding `content` (an item id of TWW_BOTTLE_CONTENTS). */
+export const bottleContentId = (n: number, content: string): string => `bottle-${n}-${content}`;
+
+/** The capacities as upgrades, by the size the save holds: the base stage first. */
+export const TWW_UPGRADES = {
+    wallet: { sizes: [200, 1000, 5000], ids: ['wallet', 'wallet-1000', 'wallet-5000'], labels: ['Wallet', '1000 Rupee Wallet', '5000 Rupee Wallet'] },
+    quiver: { sizes: [30, 60, 99], ids: ['quiver', 'quiver-60', 'quiver-99'], labels: ['Quiver', 'Quiver (60)', 'Quiver (99)'] },
+    bombBag: { sizes: [30, 60, 99], ids: ['bomb-bag', 'bomb-bag-60', 'bomb-bag-99'], labels: ['Bomb Bag', 'Bomb Bag (60)', 'Bomb Bag (99)'] },
+} as const;
+
+/** The upgrade held for a capacity: none for 0 (no bow or bombs yet); throws on a size the game has none of. */
+export function upgradeHeld(kind: keyof typeof TWW_UPGRADES, size: number): string | undefined {
+    if (size === 0 && kind !== 'wallet') return undefined;
+    const u = TWW_UPGRADES[kind];
+    const at = u.sizes.findIndex(s => s === size);
+    const id = u.ids[at];
+    if (id === undefined) throw new Error(`wind-waker: ${kind} of ${size} is none of ${u.sizes.join(', ')}`);
+    return id;
+}
+
+/* Set by the decoder: whether this state carries the inventory (false at the title, the file
+ * select and while a stage loads), so a chain's later stages aren't all drawn while it's unread. */
+export const TWW_INVENTORY_READ_FLAG = 'wind-waker.inventory-read';
+
+/* Set by the decoder: whether the inventory carries the items no two menus confirmed
+ * (TWW_UNSEEN_ITEMS, the `unseen` group), so the guide's conditions on them know when "not in the
+ * inventory" means not held. */
+export const TWW_UNSEEN_READ_FLAG = 'wind-waker.unseen-read';

@@ -9,10 +9,17 @@ import {
     TWW_SIZES,
     TWW_SYMBOLS,
 } from './addresses.js';
-import { TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
+import { TWW_TRACKED, TWW_UNSEEN_ITEMS, type TwwEvidenceGroup } from './evidence.js';
 import {
+    bottleContentId,
+    bottleSlotId,
     equipmentHeld,
     getSlotItem,
+    TWW_BOTTLE_SLOTS,
+    TWW_INVENTORY_READ_FLAG,
+    TWW_UNSEEN_READ_FLAG,
+    TWW_SHARD_ITEMS,
+    upgradeHeld,
     TWW_ITEM_NONE,
     TWW_PEARLS,
     TWW_SLOT_COUNT,
@@ -213,9 +220,11 @@ function collectCounters(
     return out;
 }
 
-/** Everything in the item slots and the collection: one list, all of it read or none. */
-export function twwInventory(p: Bytes): string[] {
+/** Everything in the item slots and the collection: one list, all of it read or none; with
+ * `unseen` off, the ids no menu confirmed (TWW_UNSEEN_ITEMS) are left off it. */
+export function twwInventory(p: Bytes, unseen: boolean): string[] {
     const held: string[] = [];
+    const shown = (id: string) => unseen || !TWW_UNSEEN_ITEMS.has(id);
     for (let slot = 0; slot < TWW_SLOT_COUNT; slot++) {
         const itemNo = p.readUInt8(O.items + slot);
         if (itemNo === TWW_ITEM_NONE) continue;
@@ -223,7 +232,15 @@ export function twwInventory(p: Bytes): string[] {
         const base = TWW_SLOT_HOLDS[slot]?.[0];
         if (UPGRADED_SLOTS.has(slot) && base !== undefined && base !== itemNo)
             held.push(getSlotItem(slot, base).id);
-        held.push(getSlotItem(slot, itemNo).id);
+        const item = getSlotItem(slot, itemNo);
+        held.push(item.id);
+        /* the menu's four bottles, each as itself and as what it holds, an empty bottle too (TWW-23):
+         * a content left off as unseen leaves the bottle held, its content not shown */
+        const bottle = TWW_BOTTLE_SLOTS.indexOf(slot) + 1;
+        if (bottle > 0) {
+            held.push(bottleSlotId(bottle));
+            if (shown(item.id)) held.push(bottleContentId(bottle, item.id));
+        }
     }
     for (const item of equipmentHeld(i => p.readUInt8(O.collect + O.collectBits + i)))
         held.push(item.id);
@@ -231,7 +248,23 @@ export function twwInventory(p: Bytes): string[] {
     TWW_SONGS.forEach((song, i) => songs & (1 << i) && held.push(song.id));
     const pearls = p.readUInt8(O.collect + O.symbol);
     TWW_PEARLS.forEach((pearl, i) => pearls & (1 << i) && held.push(pearl.id));
-    return [...new Set(held)];
+    const shards = p.readUInt8(O.collect + O.triforce);
+    TWW_SHARD_ITEMS.forEach((shard, i) => shards & (1 << i) && held.push(shard.id));
+    return [...new Set(held)].filter(shown);
+}
+
+/** The wallet, quiver and bomb bag as the upgrades they are (TWW-23), with the capacities. */
+function upgradesHeld(counters: Readonly<Record<string, number>>): string[] {
+    const size = (id: string) => {
+        const v = counters[id];
+        if (v === undefined) throw new Error(`wind-waker: the upgrades need ${id}, which wasn't read`);
+        return v;
+    };
+    return [
+        upgradeHeld('wallet', size('walletCapacity')),
+        upgradeHeld('quiver', size('arrowsMax')),
+        upgradeHeld('bombBag', size('bombsMax')),
+    ].filter(id => id !== undefined);
 }
 
 /* the inventory is one list: an item left off it reads as not held, so it ships only when every
@@ -282,20 +315,28 @@ export function twwState(
         /* a play stage whose Link isn't loaded yet is still that place */
         const inPlay = phase === 'loading' && raw.stage !== '';
         const locationId = inPlay ? getLoadingPlace(raw.stage, raw.stayNo).id : TWW_MENUS.id;
-        return { phase, provenance, locationId, position: null, objectives: {}, flags: {} };
+        return { phase, provenance, locationId, position: null, objectives: {}, flags: { [TWW_INVENTORY_READ_FLAG]: false, [TWW_UNSEEN_READ_FLAG]: false } };
     }
     const p = raw.player;
     const inventory = INVENTORY_GROUPS.every(g => tracked.has(g));
+    const counters = { ...statusCounters(p, tracked), ...collectCounters(p, tracked) };
     return {
         phase,
         provenance,
         locationId: getPlace(raw.stage, raw.stayNo).id,
         position: tracked.has('position') ? twwPosition(raw) : null,
-        ...(inventory ? { inventory: twwInventory(p) } : {}),
-        counters: { ...statusCounters(p, tracked), ...collectCounters(p, tracked) },
+        ...(inventory
+            ? {
+                  inventory: [
+                      ...twwInventory(p, tracked.has('unseen')),
+                      ...(tracked.has('capacities') ? upgradesHeld(counters) : []),
+                  ],
+              }
+            : {}),
+        counters,
         ...flagSetsOf(p, tracked),
         objectives: {},
-        flags: {},
+        flags: { [TWW_INVENTORY_READ_FLAG]: inventory, [TWW_UNSEEN_READ_FLAG]: inventory && tracked.has('unseen') },
     };
 }
 

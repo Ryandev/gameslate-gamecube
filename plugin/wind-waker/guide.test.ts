@@ -20,7 +20,7 @@ import { ITEM_GUIDE } from './guide/item-guide.js';
 import { missions } from './guide/missions.js';
 import { QUEST, REFERENCE } from './guide/reference.js';
 import { walkthrough } from './guide/walkthrough.js';
-import { TWW_EQUIPMENT, TWW_ITEMS, TWW_PEARLS, TWW_SONGS } from './items.js';
+import { TWW_PEARLS, TWW_SONGS } from './items.js';
 import { catalogue } from './pack.js';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
@@ -76,8 +76,13 @@ const MID_GAME: FakeTww = {
     triforce: 0,
 };
 
-/* today's state: the groups the pack ships, so no inventory, pearls, shards or sword byte */
-const today = decode(MID_GAME, TWW_TRACKED);
+/* the groups the pack ships less the inventory's: no inventory, pearls, shards or sword byte, as
+ * before the pause-menu reads shipped (TWW-22) and as the title screen and a load still are */
+const INVENTORY_GROUPS: readonly TwwEvidenceGroup[] = ['items', 'equipment', 'songs', 'quest'];
+const NO_INVENTORY = new Set([...TWW_TRACKED].filter(g => !INVENTORY_GROUPS.includes(g)));
+const today = decode(MID_GAME, NO_INVENTORY);
+/* the groups the pack ships today */
+const shipped = decode(MID_GAME, TWW_TRACKED);
 /* every group on: what the guide reads once the reads ship */
 const midGame = decode(MID_GAME, TWW_ALL_GROUPS);
 const withSword = (sword: number) =>
@@ -133,7 +138,7 @@ describe('missions', () => {
     });
 
     it.each(missions.map(m => [m.id, m]))(
-        'TWW-15: %s reads not tracked on today’s state, never not done',
+        'TWW-15: %s reads not tracked with the inventory unread, never not done',
         (_, m) => expect(getMissionStatus(m, today, ctxOf(today))).toBe('unknown'),
     );
 
@@ -168,6 +173,20 @@ describe('missions', () => {
         expect(evaluate(oneSage, full, ctxOf(full))).toBe('met');
     });
 
+    /* the decoder leaves the Light Arrows and the Fire and Ice Arrows off the shipped inventory
+     * (TWW_UNSEEN_ITEMS): the quests on them can't say not done */
+    it.each([
+        ['light-arrows', 'unknown'],
+        ['fire-and-ice-arrows', 'unknown'],
+        ['dins-pearl', 'done'],
+        ['master-sword', 'done'],
+    ])('TWW-22: on the shipped groups %s reads %s', (id, status) => {
+        const m = missions.find(x => x.id === id);
+        if (!m) throw new Error(`no mission ${id}`);
+        expect(shipped.inventory).toBeDefined();
+        expect(getMissionStatus(m, shipped, ctxOf(shipped))).toBe(status);
+    });
+
     it('TWW-15: the temples are done on a save holding the Light Arrows, even without the sword byte', () => {
         const sages = missions.find(m => m.id === 'sages');
         if (!sages) throw new Error('no sages mission');
@@ -182,7 +201,7 @@ describe('missions', () => {
     });
 
     it('TWW-15: with the pearls and shards read but not the items, the item quests stay not tracked', () => {
-        const questOnly = decode(MID_GAME, new Set<TwwEvidenceGroup>([...TWW_TRACKED, 'quest']));
+        const questOnly = decode(MID_GAME, new Set<TwwEvidenceGroup>([...NO_INVENTORY, 'quest']));
         expect(questOnly.counters?.['pearls']).toBe(3);
         const ctx = ctxOf(questOnly);
         for (const id of ['dins-pearl', 'master-sword', 'sages', 'light-arrows', 'tingle-tuner']) {
@@ -199,7 +218,7 @@ describe('the walkthrough', () => {
         expect(walkthrough.chapters.at(-1)?.steps.at(-1)?.id).toBe('ganondorf');
     });
 
-    it('TWW-16: on today’s state every step reads not tracked, and no next step is offered', () => {
+    it('TWW-16: with the inventory unread every step reads not tracked, and no next step is offered', () => {
         const ctx = ctxOf(today);
         for (const c of walkthrough.chapters)
             for (const s of c.steps) expect(getStepStatus(s, today, ctx)).toBe('untracked');
@@ -285,10 +304,7 @@ describe('the item guide', () => {
     );
 
     it('TWW-17: names only the pack’s items', () => {
-        const known = new Set([
-            ...TWW_ITEMS.map(i => i.id),
-            ...TWW_EQUIPMENT.map(([, , i]) => i.id),
-        ]);
+        const known = new Set(catalogue.items.map(i => i.id));
         for (const e of ITEM_GUIDE) expect(known.has(e.item ?? '')).toBe(true);
     });
 

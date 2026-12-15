@@ -1,5 +1,7 @@
 import { themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@gameslate/sdk';
-import { TWW_EQUIPMENT, TWW_ITEMS, TWW_PEARLS, TWW_SONGS, TWW_TRIFORCE_SHARDS } from './items.js';
+import { TWW_TRACKED } from './evidence.js';
+import { twwItems, twwLayouts } from './inventory.js';
+import { TWW_PEARLS, TWW_SONGS, TWW_TRIFORCE_SHARDS } from './items.js';
 import { chips } from './guide/chips.js';
 import { COLLECT_SET } from './guide/conditions.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
@@ -9,38 +11,13 @@ import { walkthrough } from './guide/walkthrough.js';
 import { TWW_PLACES } from './places.js';
 import { TWW_GAME_ID } from './source.js';
 
-const SLOT_ORDER = [
-    'telescope',
-    'sail',
-    'wind-waker',
-    'grappling-hook',
-    'spoils-bag',
-    'boomerang',
-    'deku-leaf',
-    'tingle-tuner',
-    'picto-box',
-    'iron-boots',
-    'magic-armor',
-    'bait-bag',
-    'bow',
-    'bombs',
-    'delivery-bag',
-    'hookshot',
-    'skull-hammer',
-];
-
 const ordinal = (n: number) => ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'][n] ?? `${n + 1}th`;
 
 export const catalogue: Catalogue = {
-    items: [
-        ...TWW_ITEMS.map(({ itemNo: _, ...item }) => item),
-        ...TWW_EQUIPMENT.map(([, , item]) => item),
-        ...TWW_SONGS,
-        ...TWW_PEARLS,
-    ],
+    items: twwItems(),
     counters: [
-        { id: 'hearts', label: 'Hearts', role: 'health', max: 'heartsMax' },
-        { id: 'heartsMax', label: 'Heart Containers' },
+        { id: 'hearts', label: 'Hearts', role: 'health', max: 'heartsMax', icon: 'heart-container' },
+        { id: 'heartsMax', label: 'Heart Containers', icon: 'heart-container' },
         { id: 'rupees', label: 'Rupees', max: 'walletCapacity' },
         { id: 'walletCapacity', label: 'Wallet' },
         { id: 'magic', label: 'Magic', role: 'magic', max: 'magicMax' },
@@ -48,9 +25,9 @@ export const catalogue: Catalogue = {
         { id: 'triforceShards', label: 'Triforce Shards', max: TWW_TRIFORCE_SHARDS },
         { id: 'pearls', label: 'Pearls', max: TWW_PEARLS.length },
         { id: 'songs', label: 'Songs', max: TWW_SONGS.length },
-        { id: 'arrows', label: 'Arrows', max: 'arrowsMax' },
+        { id: 'arrows', label: 'Arrows', max: 'arrowsMax', icon: 'bow' },
         { id: 'arrowsMax', label: 'Quiver' },
-        { id: 'bombs', label: 'Bombs', max: 'bombsMax' },
+        { id: 'bombs', label: 'Bombs', max: 'bombsMax', icon: 'bombs' },
         { id: 'bombsMax', label: 'Bomb Bag' },
     ],
     /* collect: the sword's power bits the guide reads (guide/conditions.ts); not streamed yet */
@@ -59,24 +36,7 @@ export const catalogue: Catalogue = {
         { kind: 'count', counter: 'triforceShards', label: 'Triforce' },
         { kind: 'count', counter: 'pearls', label: 'Pearls' },
     ],
-    inventoryLayouts: [
-        {
-            kind: 'counters',
-            id: 'link',
-            title: 'Link',
-            counters: ['hearts', 'rupees', 'magic', 'arrows', 'bombs'],
-        },
-        { kind: 'slotGrid', id: 'items', title: 'Items', columns: 6, slots: SLOT_ORDER },
-        {
-            kind: 'slotGrid',
-            id: 'equipment',
-            title: 'Equipment',
-            columns: 6,
-            slots: TWW_EQUIPMENT.map(([, , item]) => item.id),
-        },
-        { kind: 'slotGrid', id: 'songs', title: 'Songs', columns: 6, slots: TWW_SONGS.map(s => s.id) },
-        { kind: 'slotGrid', id: 'pearls', title: 'Pearls', columns: 3, slots: TWW_PEARLS.map(p => p.id) },
-    ],
+    inventoryLayouts: twwLayouts(TWW_TRACKED),
     missions,
     missionSections,
     collectibles: [
