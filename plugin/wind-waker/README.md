@@ -92,6 +92,12 @@ The place the pack reads picks the map:
   it by his room, and in a room on several floors (or between them) by his height; a doorway
   goes on its sill's floor. A boss's or miniboss's stage (its STAG type) carries its dungeon's
   list (rooms it doesn't have, heights its DMAP shifts), so its one room stays one layer.
+- **The Savage Labyrinth** (three stages, one place, whose rooms repeat one another's numbers
+  and stand on one another's ground): a layer for each room of each stage ("Savage Labyrinth -
+  Part 2, room 3", the parts in the stages' order), framed on that room alone, with its own
+  doorways. The map shows the room Link is in by the stage the game holds
+  (`dComIfG_play_c::mCurStage`'s name, the read the place already rests on) and his room: the
+  state's room is the game's own elsewhere, and in the Labyrinth part × 100 + room (`mapRoomId`).
 - **A Great Sea sector**: its island, framed on its ground, with the exits to its houses and
   caves; and a second layer, "Sea chart", the 7 × 7 grid with the sector marked.
 - **The Great Sea** (while the sea loads): the chart with every sector's island and a pin naming
@@ -133,9 +139,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
   smallest wallet from the others), the quiver's and bomb bag's sizes (no screen shows them), and the
   item, equipment, song and quest grids (each matched its own save's pause menu, but none changed
   in a run): the Untracked table. The app shows them as not tracked rather than as 0 or missing.
-- **Not shown:** a map for the Savage Labyrinth (its three stages repeat the same room numbers,
-  a floor a room, so a map needs the state to say which stage Link is
-  in, which the place doesn't) or for the pirate ship's ride (a cutscene's stage, no ground);
+- **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
   a sea sector's own floors (only the Forsaken Fortress's sector has any); missions and the reference guide; what's in the
   three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
   cutscenes and the pause menu read as play.
@@ -146,7 +150,10 @@ The AI is told the place, the hearts, the rupees and the arrows.
   them never says whether it has the Fire and Ice Arrows; a stage without floors in its data
   draws its heights as one map (Link's House's loft over its ground floor); Link jumping above
   his room's only floor keeps that floor, where the game's own map would go by his height; with
-  no position yet the map opens on the top floor.
+  no position yet the map opens on the top floor. The Savage Labyrinth's layers rest on the
+  disc's own stage list and the stage read seen elsewhere: no run has reached the Labyrinth, so
+  no screen there has been matched to its layer; with no position yet its map opens on the first
+  part's first room.
 - **Not supported:** Dolphin's compressed disc images (RVZ, GCZ, WIA) for the maps; the Japanese and European discs, the Korean revision, the HD remake.
 
 ## Verification
@@ -325,6 +332,29 @@ The AI is told the place, the hearts, the rupees and the arrows.
     four, so `walletCapacity` stays untracked (the Untracked table). The shipped read still uses the
     wallet byte as the rupees' bound (and throws on a size the game has none for); every logged
     run agreed with it (ww7's 200 of 200, the 820s in the biggest wallet).
+- **The stage read, for the Savage Labyrinth's map (2026-12-15, `TWW-14`):** the place has always
+  come from `mCurStage`'s name (`0x803C9D3C`, `dComIfG_play_c` at `0x803C5EA8` + `0x3E94`); the
+  Labyrinth's map is the first use that needs the name itself, since its three stages share one
+  place. Two runs on the gaming PC with a scratch daemon (the installed 0.6.0 plugin, whose stage
+  read is this one), its state logged from the WebSocket and a RAM dump (`gameslate drive ram`)
+  taken as each place first read in play (by the state, not by a press); run folders
+  `~/.cache/gameslate-dev/ww-lab/ww46`, `…/ww47` (dumps, state logs), screens in
+  `~/.local/share/gameslate-dev/runs/headless/20261215-043842-3629939604` and `…-044033-…`:
+  - **ww46**, gcsaves QL2, `verify/wind-waker-stage-2.steps`: loaded, the screen showed Link on
+    the Phantom Ganon room's warp pad (200 rupees, the bow on Y with 25), the state
+    `ganons-tower-phantom-ganon`, the dump's stage name `GanonM`; 8 s of the stick up took him
+    through the doorway ahead (the state `in_stage` → `loading` → `in_stage`), the screen a lit
+    stairway between pots, the state `ganons-tower-stairs-to-puppet-ganon`, the dump `GanonL`: a
+    stage change the game made.
+  - **ww47**, `01-Outset…` QL3, `verify/wind-waker-stage-3.steps`: loaded, Windfall's west shore
+    with the island on the mini-map (060 rupees), the state `windfall-island`, the dump `sea`,
+    `mCurStage`'s room and `mStayNo` both 11.
+  - ww45 (the same recipe as ww46) logged the same state change, but its dumps failed (the watcher
+    looked for the emulator by the wrong process name), so it counts for nothing.
+  - That is the GameCube row for the stage name: three snapshots, two saves, one change the game
+    made. No run reached the Labyrinth: its layers rest on this read and on the disc's own stage
+    list, which `tools/disc.test.ts` checked on the PC (each of the three stages has rooms on the
+    map, a layer a room, each room numbered as the state reports it; every listed map built).
 - Unit tests: `source.test.ts` (the decoder on hand-made memory), `tools/*.test.ts` and
   `../gamecube/*.test.ts` (the disc, RARC, Yaz0, collision, exit and map code on hand-made
   files, and the extractor in the sandbox: `plugin/assets.sandbox.test.ts`), `places.test.ts` (the place

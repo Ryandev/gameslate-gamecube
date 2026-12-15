@@ -3,6 +3,7 @@ import { isValidAssetOutput, type InputFile, type MapLayer } from '@gameslate/sd
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { readBuildId } from '../../gamecube/disc.js';
+import { mapRoomId, SHARED_PLACE_ROOM_STRIDE, stagesSharingPlace } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { SECTOR_SPAN } from './maps.js';
@@ -79,6 +80,24 @@ describe.runIf(discPath)('on the player’s disc image', () => {
             bands.slice(1).forEach((band, i) => expect(band[1], id).toBe(bands[i]?.[0]));
         }
         expect(layersOf(extractor.buildAsset('map.dragon-roost-cavern-gohma-boss-room', [disc()])).map(l => l.yRange)).toEqual([undefined]);
+    });
+
+    it("TWW-14: draws the Savage Labyrinth's three stages a layer a room, each room numbered as the state reports it", () => {
+        const layers = layersOf(extractor.buildAsset('map.savage-labyrinth', [disc()]));
+        const parts = stagesSharingPlace('Cave09');
+        expect(parts).toHaveLength(3);
+        const rooms = layers.map(l => {
+            expect(l.rooms, l.id).toHaveLength(1);
+            return l.rooms[0] ?? -1;
+        });
+        expect(new Set(rooms).size).toBe(layers.length);
+        /* every part has rooms on the map, and each layer's room is one mapRoomId gives a part */
+        parts.forEach((stage, k) => {
+            const own = rooms.filter(r => Math.floor(r / SHARED_PLACE_ROOM_STRIDE) === k + 1);
+            expect(own.length, stage).toBeGreaterThan(1);
+            for (const r of own) expect(mapRoomId(stage, r % SHARED_PLACE_ROOM_STRIDE), stage).toBe(r);
+        });
+        expect(rooms.every(r => r >= SHARED_PLACE_ROOM_STRIDE && r < (parts.length + 1) * SHARED_PLACE_ROOM_STRIDE)).toBe(true);
     });
 
     it(

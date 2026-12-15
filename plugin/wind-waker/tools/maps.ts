@@ -379,6 +379,33 @@ export function stageMap(
     };
 }
 
+/**
+ * A place several stages share (the Savage Labyrinth's three, whose rooms repeat one another's
+ * numbers and stand on one another's ground): a layer per room, each framed on its own ground,
+ * in the parts' order and each part's room order. A layer lists its room as `roomIdOf` numbers it,
+ * the number the state reports for that stage's room, so the map shows the room Link is in.
+ */
+export function partsMap(
+    locationId: string,
+    name: string,
+    parts: ReadonlyArray<{ stage: string; rooms: readonly RoomData[] }>,
+    roomIdOf: (stage: string, room: number) => number,
+    placeOf: (dest: ExitDestination) => string,
+): BuiltMap | undefined {
+    const shown = parts.flatMap(({ stage, rooms }, k) =>
+        rooms.flatMap(r => {
+            const roomId = roomIdOf(stage, r.room);
+            const built = roomsLayer(`${locationId}.${roomId}`, `${name} - Part ${k + 1}, room ${r.room}`, [{ ...r, room: roomId }], placeOf);
+            return built ? [built] : [];
+        }),
+    );
+    if (!shown.length) return undefined;
+    return {
+        location: locationOf(name, shown.map((s, i) => ({ ...s.layer, priority: i + 1 }))),
+        floorplans: shown.map(s => ({ id: s.layer.id, drawing: s.drawing })),
+    };
+}
+
 /** The sector a sea room is: room 1 at the chart's top left, row by row to 49. */
 export function sectorSquare(room: number): Extent {
     if (!Number.isInteger(room) || room < 1 || room > SEA_SECTORS * SEA_SECTORS) {

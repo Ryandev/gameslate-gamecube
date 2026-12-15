@@ -1,0 +1,23 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 2 (gcsaves: Ganon's Tower's Phantom
+# Ganon room), then 8 s of the stick up through the way ahead into the next stage, as run ww17 did:
+# the stage name the game holds, read before and after a stage change the game makes. RAM is
+# dumped (`gameslate drive ram`) as each new place first reads in play, by the state, not by a
+# press. Written before run ww45 (2026-12-15; its dumps failed, rerun as ww46), followed blind;
+# screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+Stick Down      # Quest Log 2
+wait 1s
+A               # Quest Log 2
+wait 3s
+shot quest-log
+A               # Start
+wait 25s
+shot loaded
+Stick Up 8s     # on through the way ahead
+wait 2s
+shot ahead
+wait 8s
+shot ahead-later

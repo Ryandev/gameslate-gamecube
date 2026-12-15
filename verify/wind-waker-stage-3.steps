@@ -1,0 +1,19 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 3 (01-Outset…: Windfall, on the
+# Great Sea's stage) and look: the stage name in a second save. RAM is dumped as the place first
+# reads in play, by the state. Written before run ww47 (2026-12-15), followed blind; screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+Stick Down      # Quest Log 2
+wait 1s
+Stick Down      # Quest Log 3
+wait 1s
+A               # Quest Log 3
+wait 3s
+shot quest-log
+A               # Start
+wait 25s
+shot loaded
+wait 5s
+shot still

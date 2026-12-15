@@ -2,11 +2,11 @@ import { isCoreInput, type AssetList, type AssetOutput, type InputFile } from '@
 import type { AssetExtractor } from '@gameslate/sdk/plugin';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
 import { readArchive } from '../../gamecube/rarc.js';
-import { getPlace, placeId, TWW_SEA_LOADING, TWW_SEA_STAGE } from '../places.js';
+import { getPlace, mapRoomId, placeId, TWW_SEA_LOADING, TWW_SEA_STAGE } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { parseDzb } from './dzb.js';
 import { parseExits, parseFloors, parseStageType, type ExitDestination, type FloorEntry } from './dzx.js';
-import { greatSeaMap, sectorMap, stageMap, type BuiltMap, type RoomData } from './maps.js';
+import { greatSeaMap, partsMap, sectorMap, stageMap, type BuiltMap, type RoomData } from './maps.js';
 
 /*
  * The Wind Waker's maps, built in the core's sandbox from the player's own disc image (the US
@@ -51,6 +51,7 @@ export function placeOfExit(dest: ExitDestination): string {
 /** Each map the disc can build, by location id: a stage alone in its place, or a sea sector. */
 type MapSpec =
     | { kind: 'stage'; locationId: string; name: string; stage: string }
+    | { kind: 'parts'; locationId: string; name: string; stages: string[] }
     | { kind: 'sector'; locationId: string; name: string; room: number }
     | { kind: 'sea'; locationId: string; name: string };
 
@@ -69,8 +70,8 @@ function stageRooms(disc: GcDisc, stage: string): Array<{ room: number; path: st
     return rooms.sort((a, b) => a.room - b.room);
 }
 
-/** The maps to list: every stage whose place is its own (the Savage Labyrinth's three stages share
- * one place, so none draws it) that the disc has rooms for, every sector, and the whole sea. */
+/** The maps to list: every place the disc has rooms for (a stage, or the stages sharing one: the
+ * Savage Labyrinth's three), every sector, and the whole sea. */
 export function mapSpecs(disc: GcDisc): { specs: MapSpec[]; notes: string[] } {
     const byPlace = new Map<string, { name: string; stages: string[] }>();
     for (const [stage, name] of Object.entries(TWW_STAGES)) {
@@ -85,7 +86,8 @@ export function mapSpecs(disc: GcDisc): { specs: MapSpec[]; notes: string[] } {
         const [stage] = stages;
         if (stage === undefined) continue;
         if (stages.length > 1) {
-            notes.push(`${name}: ${stages.length} stages share the place, so no map draws it yet`);
+            if (stages.every(s => !stageRooms(disc, s).length)) notes.push(`${name}: no rooms on the disc, so no map`);
+            else specs.push({ kind: 'parts', locationId, name, stages });
             continue;
         }
         if (CUTSCENE_STAGES.has(stage)) notes.push(`${name}: a cutscene's stage, no ground to draw`);
@@ -127,6 +129,15 @@ function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
         case 'stage': {
             const rooms = stageRooms(disc, spec.stage).map(r => readRoom(disc, r, true));
             return stageMap(spec.locationId, spec.name, rooms, stageInfo(disc, spec.stage), placeOfExit);
+        }
+        case 'parts': {
+            const parts = spec.stages
+                .map(stage => ({ stage, rooms: stageRooms(disc, stage).map(r => readRoom(disc, r, true)) }))
+                .filter(p => p.rooms.length);
+            /* a layer per room: a part's own floors would be drawn by no layer */
+            const floored = parts.find(p => stageInfo(disc, p.stage).floors.length > 1);
+            if (floored) throw new Error(`${floored.stage} has floors, which a shared place's map doesn't draw`);
+            return partsMap(spec.locationId, spec.name, parts, mapRoomId, placeOfExit);
         }
         case 'sector': {
             const room = stageRooms(disc, TWW_SEA_STAGE).find(r => r.room === spec.room);

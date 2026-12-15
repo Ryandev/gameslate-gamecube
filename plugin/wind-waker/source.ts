@@ -19,7 +19,7 @@ import {
     TWW_SLOT_HOLDS,
     TWW_SONGS,
 } from './items.js';
-import { getLoadingPlace, getPlace, TWW_MENUS } from './places.js';
+import { getLoadingPlace, getPlace, mapRoomId, TWW_MENUS } from './places.js';
 
 export const TWW_GAME_ID = 'wind-waker';
 /** The US disc's first revision: its header's id and revision, as the core reads them. */
@@ -244,7 +244,10 @@ function twwPosition(raw: TwwRaw): Position3D {
     if (link.procName !== TWW_CONSTANTS.fpcNm_PLAYER_e)
         throw new Error(`wind-waker: Link's actor is process ${hex(link.procName)}, not the player`);
     const turn = (link.angleY & 0xffff) / ANGLE_UNITS;
-    return { x: link.x, y: link.y, z: link.z, headingDeg: turn * 360, roomId: link.roomNo };
+    /* the room as the map numbers it: in a place several stages share, the stage tells their
+     * repeated room numbers apart */
+    const roomId = mapRoomId(raw.stage, link.roomNo);
+    return { x: link.x, y: link.y, z: link.z, headingDeg: turn * 360, roomId };
 }
 
 /** The state for one read: the groups `tracked` leaves out aren't in it (unknown, not 0). */

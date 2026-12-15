@@ -58,3 +58,30 @@ export function getPlace(stage: string, stayNo: number): TwwPlace {
     if (name === undefined) throw new Error(`wind-waker: stage "${stage}" is in no place`);
     return place(name);
 }
+
+/** The stages that share a stage's place, in the table's order: the Savage Labyrinth's three; a
+ * stage alone in its place (or the sea, or one the table lacks) shares it with none. */
+export function stagesSharingPlace(stage: string): readonly string[] {
+    const name = Object.hasOwn(TWW_STAGES, stage) ? TWW_STAGES[stage] : undefined;
+    if (name === undefined) return [];
+    const parts = Object.keys(TWW_STAGES).filter(s => TWW_STAGES[s] === name);
+    return parts.length > 1 ? parts : [];
+}
+
+/* a part's rooms in a shared place's map: part k's room r is k × this + r (the game's rooms are
+ * s8, and no stage on the disc has more than 64) */
+export const SHARED_PLACE_ROOM_STRIDE = 100;
+
+/**
+ * The room the map knows a stage's room by. A stage alone in its place keeps the game's number.
+ * Stages sharing a place (the Savage Labyrinth's three) repeat each other's room numbers, so one
+ * map tells them apart by the stage: part k (from 1, in the table's order) numbers its rooms from
+ * k × 100. Throws on a room outside the stride: the read or the stride is wrong.
+ */
+export function mapRoomId(stage: string, room: number): number {
+    const parts = stagesSharingPlace(stage);
+    if (!parts.length) return room;
+    if (!Number.isInteger(room) || room < 0 || room >= SHARED_PLACE_ROOM_STRIDE)
+        throw new Error(`wind-waker: ${stage}'s room ${room} is outside 0..${SHARED_PLACE_ROOM_STRIDE - 1}`);
+    return (parts.indexOf(stage) + 1) * SHARED_PLACE_ROOM_STRIDE + room;
+}

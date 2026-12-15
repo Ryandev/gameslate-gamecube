@@ -2,8 +2,16 @@ import { isValidAssetOutput } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
 import { buildStageDisc, square, wall } from '../fixtures/fake-stage.js';
-import { twwSource } from '../source.js';
+import { TWW_ALL_GROUPS } from '../evidence.js';
+import { fakeTwwMem1, fakeTwwMemory } from '../fixtures/fake-tww.js';
+import { readTwwRaw, twwSource, twwState } from '../source.js';
 import { placeOfExit, TWW_DISC_BUILD, twwExtractor } from './assets.js';
+
+const readTwwRawOrThrow = (memory: Parameters<typeof readTwwRaw>[0]) => {
+    const raw = readTwwRaw(memory);
+    if (!raw) throw new Error('no read');
+    return raw;
+};
 
 /* islands stand above the sea's surface (y = 1), which the maps leave as sea */
 const ISLAND_Y = 200;
@@ -15,8 +23,9 @@ const disc = buildStageDisc('GZLE01.00', {
     LinkRM: { 0: { tris: [...square(0, 0, 500, 500), wall(500, 200, 0)], exits: [{ stage: 'sea', room: 11 }] } },
     Abesso: { 0: { exits: [] } },
     A_umikz: { 0: { exits: [] } },
-    Cave09: { 0: { tris: square(0, 0, 100, 100) } },
-    Cave10: { 0: { tris: square(0, 0, 100, 100) } },
+    /* the Labyrinth's parts repeat a room number on the same ground; part 2's room 1 leads out */
+    Cave09: { 0: { tris: square(0, 0, 100, 100) }, 1: { tris: square(0, 0, 100, 100) } },
+    Cave10: { 1: { tris: [...square(0, 0, 100, 100), wall(100, 50, 0)], exits: [{ stage: 'sea', room: 44 }] } },
     sea: {
         0: { tris: square(-1000, -1000, 1000, 1000, -500) },
         11: { tris: square(-1000, -201000, 1000, -199000, ISLAND_Y), exits: [] },
@@ -29,21 +38,21 @@ const disc = buildStageDisc('GZLE01.00', {
 const inputs = [inputFile('notes.txt', new Uint8Array(4)), inputFile('Wind Waker.iso', disc)];
 
 describe('The Wind Waker extractor', () => {
-    it('TWW-07: lists a map for each stage alone in its place, each sector with an island and the whole sea', () => {
+    it('TWW-07, TWW-14: lists a map for each place with rooms, each sector with an island and the whole sea', () => {
         const list = twwExtractor().listAssets(inputs, 'folder');
         expect(list.assets.map(a => a.id).sort()).toEqual([
             'map.cabana-interior',
             'map.links-house',
             'map.outset-island',
+            'map.savage-labyrinth',
             'map.the-great-sea',
             'map.windfall-island',
         ]);
         expect(list.assets.find(a => a.id === 'map.links-house')?.label).toBe("Map: Link's House");
-        expect(list.notes).toContain('Savage Labyrinth: 3 stages share the place, so no map draws it yet');
         expect(list.notes).toContain("Beedle's Shop Ship: no rooms on the disc, so no map");
         expect(list.notes).not.toContain("Link's House: no rooms on the disc, so no map");
         expect(list.notes).toContain("Sea During Pirate Ship Ride To Forsaken Fortress: a cutscene's stage, no ground to draw");
-        expect(list.notes.filter(n => !n.endsWith(': no rooms on the disc, so no map'))).toHaveLength(2);
+        expect(list.notes.filter(n => !n.endsWith(': no rooms on the disc, so no map'))).toHaveLength(1);
     });
 
     it("TWW-07, TWW-08: builds a sector's island and chart, its exits named for the places they lead to", () => {
@@ -119,6 +128,36 @@ describe('The Wind Waker extractor', () => {
             sea: { 1: { tris: square(-345000, -345000, -340000, -340000, ISLAND_Y), floors: [{ lowerY: 0, floorNo: 128, rooms: [1] }] } },
         });
         expect(twwExtractor().buildAsset('map.forsaken-fortress-sector', [inputFile('ww.iso', sector)]).every(isValidAssetOutput)).toBe(true);
+    });
+
+    it("TWW-14: draws the Savage Labyrinth's rooms a layer each, numbered as the state reports them", () => {
+        const outputs = twwExtractor().buildAsset('map.savage-labyrinth', inputs);
+        expect(outputs.every(isValidAssetOutput)).toBe(true);
+        const location = outputs.find(o => o.kind === 'location');
+        if (location?.kind !== 'location') throw new Error('no location');
+        const layers = location.location.map?.layers ?? [];
+        expect(layers.map(l => [l.id, l.name, l.rooms, l.priority])).toEqual([
+            ['savage-labyrinth.100', 'Savage Labyrinth - Part 1, room 0', [100], 1],
+            ['savage-labyrinth.101', 'Savage Labyrinth - Part 1, room 1', [101], 2],
+            ['savage-labyrinth.201', 'Savage Labyrinth - Part 2, room 1', [201], 3],
+        ]);
+        expect(outputs.filter(o => o.kind === 'floorplan').map(o => o.id)).toEqual(layers.map(l => l.id));
+        /* the decoder's room for each part's room picks that room's layer */
+        const roomOf = (stage: string, stayNo: number) =>
+            twwState(readTwwRawOrThrow(fakeTwwMemory(fakeTwwMem1({ stage, stayNo }))), 1, TWW_ALL_GROUPS).position?.roomId;
+        expect(layers.find(l => l.rooms.includes(roomOf('Cave10', 1) ?? -1))?.id).toBe('savage-labyrinth.201');
+        expect(layers.find(l => l.rooms.includes(roomOf('Cave09', 1) ?? -1))?.id).toBe('savage-labyrinth.101');
+        /* each room's own exits, on its own layer */
+        expect(layers.map(l => l.landmarks.filter(p => p.kind === 'exit').map(p => p.label))).toEqual([[], [], ['To Outset Island']]);
+    });
+
+    it("refuses the Labyrinth's map when one of its stages has floors: no layer would draw them", () => {
+        const floored = buildStageDisc(
+            'GZLE01.00',
+            { Cave09: { 0: { tris: square(0, 0, 100, 100) }, 1: { tris: square(0, 0, 100, 100, 1000) } } },
+            { Cave09: { floors: [{ lowerY: -1000, floorNo: 128, rooms: [0] }, { lowerY: 500, floorNo: 129, rooms: [1] }] } },
+        );
+        expect(() => twwExtractor().buildAsset('map.savage-labyrinth', [inputFile('ww.iso', floored)])).toThrow(/Cave09 has floors/);
     });
 
     it('refuses a stage map without its stage archive or its stage.dzs', () => {

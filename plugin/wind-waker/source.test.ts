@@ -191,6 +191,20 @@ describe('position', () => {
             headingDeg: 270,
             roomId: 3,
         }));
+    /* the Savage Labyrinth's three stages repeat each other's room numbers: the stage read
+     * tells them apart on the one map, and the place stays one */
+    it.each([
+        ['Cave09', 3, 103],
+        ['Cave10', 3, 203],
+        ['Cave11', 0, 300],
+        ['M_NewD2', 3, 3],
+        ['sea', 44, 44],
+    ] as const)('TWW-14: %s room %s is map room %s', (stage, stayNo, roomId) =>
+        expect(decode({ stage, stayNo })).toMatchObject({ phase: 'in_stage', position: { roomId } }));
+    it('TWW-14: the Labyrinth stays one place whichever stage Link is in', () =>
+        expect(new Set(['Cave09', 'Cave10', 'Cave11'].map(stage => decode({ stage, stayNo: 3 }).locationId))).toEqual(
+            new Set(['savage-labyrinth']),
+        ));
     /* d_s_play.cpp: a new stage's name is set frames before Link's new actor; the pointer is
      * still the old one */
     it.each<[string, FakeTww]>([

@@ -36,3 +36,6 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-13** Rupees show as the HUD counts them, once a run sees the counter change; the wallet's
   size waits for a screen that shows it and a run that changes it (the lead's brief for v0.6.0,
   2026-12-15).
+- **TWW-14** The Savage Labyrinth has a map: a layer for each room of its three stages, and the
+  map shows the room Link is in, told apart by the stage the game holds; the place stays one,
+  the Savage Labyrinth (the lead's brief for v0.7.0, overnight item 18, 2026-12-15).

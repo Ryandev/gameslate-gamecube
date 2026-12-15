@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { getPlace, placeId, TWW_PLACES } from './places.js';
+import { getPlace, mapRoomId, placeId, stagesSharingPlace, TWW_PLACES } from './places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from './stages.js';
 
 const registry = z
@@ -38,6 +38,22 @@ describe('places', () => {
 
     it('does not take an inherited key for a stage', () =>
         expect(() => getPlace('toString', 0)).toThrow(/no place/));
+
+    it('TWW-14: only the Savage Labyrinth is several stages, in the table order', () => {
+        const shared = new Set(Object.keys(TWW_STAGES).flatMap(s => stagesSharingPlace(s)));
+        expect([...shared]).toEqual(['Cave09', 'Cave10', 'Cave11']);
+        expect(stagesSharingPlace('LinkRM')).toEqual([]);
+        expect(stagesSharingPlace('sea')).toEqual([]);
+    });
+
+    it("TWW-14: a shared place's parts number their rooms apart, a lone stage keeps the game's", () => {
+        expect([mapRoomId('Cave09', 0), mapRoomId('Cave10', 20), mapRoomId('Cave11', 99)]).toEqual([100, 220, 399]);
+        expect(mapRoomId('LinkRM', 1)).toBe(1);
+        expect(mapRoomId('sea', 44)).toBe(44);
+    });
+
+    it.each([-1, 100])('throws on Labyrinth room %s: outside the stride', room =>
+        expect(() => mapRoomId('Cave10', room)).toThrow(/outside 0\.\.99/));
 
     it.each([
         ["Link's House", 'links-house'],
