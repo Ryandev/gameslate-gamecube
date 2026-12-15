@@ -4,7 +4,7 @@ import {
     ALL_PEARLS,
     ALL_SHARDS,
     FIRE_AND_ICE_HELD,
-    SWORD_FULL_POWER,
+    SAGES_DONE,
     SWORD_HALF_POWER_OR_MORE,
     has,
 } from './conditions.js';
@@ -57,7 +57,7 @@ export const missions: CatalogueMission[] = [
         done: has('master-sword'),
         progress: { counter: 'pearls', target: 3 },
         steps: [
-            { id: 'pearls', label: 'Raise the Tower of the Gods', done: ALL_PEARLS },
+            { id: 'pearls', label: 'All three pearls', done: ALL_PEARLS },
             step('command-melody', 'Command Melody'),
             { id: 'bow', label: 'Hero’s Bow', done: has('bow') },
             step('master-sword', 'Draw the sword in Hyrule'),
@@ -70,7 +70,7 @@ export const missions: CatalogueMission[] = [
         group: 'main',
         section: 'The Sages',
         location: 'Headstone Island and Gale Isle',
-        done: SWORD_FULL_POWER,
+        done: SAGES_DONE,
         steps: [
             step('power-bracelets', 'Power Bracelets (Fire Mountain)'),
             step('earth-gods-lyric', 'Earth God’s Lyric'),

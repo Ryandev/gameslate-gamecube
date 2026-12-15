@@ -140,12 +140,8 @@ const secrets: ReferenceEntry[] = [
         summary: 'Seven fairies grow your wallet, bomb bag, quiver and magic.',
         rows: [
             {
-                label: 'Wallet to 1000',
-                detail: 'Outset Island: bomb the boulder in the woods on the hill.',
-            },
-            {
-                label: 'Wallet to 5000',
-                detail: 'Northern Fairy Island, open once the Forbidden Woods are done.',
+                label: 'Wallets',
+                detail: 'Outset Island (the boulder in the woods on the hill) and Northern Fairy Island: the first you visit grows the wallet to 1000, the second to 5000.',
             },
             {
                 label: 'Bomb bag',
@@ -200,7 +196,7 @@ const secrets: ReferenceEntry[] = [
         id: 'savage-labyrinth',
         title: 'Savage Labyrinth',
         summary:
-            'Over fifty floors of fights under Outset Island, with a Triforce Chart on the way down.',
+            'Fifty floors of fights under Outset Island, with a Triforce Chart on the way down.',
         notes: [
             'The entrance is on the far east cliff: glide there with the Deku Leaf or hookshot across, then lift the stone head with the bracelets. Every tenth floor has hearts; nothing else drops. Floor 30 holds the chart; past it you need the Mirror Shield, and a Piece of Heart waits at the bottom.',
         ],

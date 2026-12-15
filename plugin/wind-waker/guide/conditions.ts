@@ -24,6 +24,8 @@ export const FIRE_AND_ICE_HELD: Condition = { any: [has('magic-arrows'), has('li
 export const COLLECT_SET = 'collect';
 const swordBit = (mask: number): Condition => ({ bit: { set: COLLECT_SET, index: 0, mask } });
 export const SWORD_FULL_POWER = swordBit(0x08);
+/* Ganon's Tower's barrier yields only to the fully woken sword, and the Light Arrows lie inside */
+export const SAGES_DONE: Condition = { any: [SWORD_FULL_POWER, has('light-arrows')] };
 export const SWORD_HALF_POWER_OR_MORE: Condition = { any: [swordBit(0x04), SWORD_FULL_POWER] };
 
 export const ALL_PEARLS: Condition = { counter: 'pearls', gte: 3 };

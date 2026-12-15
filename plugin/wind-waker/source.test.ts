@@ -128,8 +128,26 @@ describe('counters', () => {
             bombs: 7,
             bombsMax: 60,
         });
-        expect(state.flagSets).toEqual({ triforce: [0xff] });
+        expect(state.flagSets).toEqual({ triforce: [0xff], collect: [0] });
     });
+
+    it.each([
+        ['the Hero’s Sword', 0x01],
+        ['the Master Sword asleep', 0x03],
+        ['the sword half woken', 0x07],
+        ['the sword fully woken', 0x0f],
+    ])('TWW-15: streams the sword byte as the collect set with the equipment group: %s', (_, sword) =>
+        expect(decode({ collect: [sword] }, new Set<TwwEvidenceGroup>(['equipment'])).flagSets).toEqual({
+            collect: [sword],
+        }));
+
+    it('TWW-15: leaves the collect set out while the equipment group is off', () =>
+        expect(decode({ collect: [0x0f] }, new Set<TwwEvidenceGroup>(['quest'])).flagSets).toEqual({
+            triforce: [0],
+        }));
+
+    it('TWW-15: throws on a sword bit the game never sets', () =>
+        expect(() => decode({ collect: [0x10] }, new Set<TwwEvidenceGroup>(['equipment']))).toThrow(/sword bits/));
 });
 
 describe('inventory', () => {

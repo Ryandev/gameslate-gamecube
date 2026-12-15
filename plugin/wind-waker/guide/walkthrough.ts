@@ -1,11 +1,9 @@
 import type { Walkthrough } from '@gameslate/sdk';
 import {
-    ALL_PEARLS,
     ALL_SHARDS,
     FIRE_AND_ICE_HELD,
     SHIELD_HELD,
-    SWORD_FULL_POWER,
-    SWORD_HALF_POWER_OR_MORE,
+    SAGES_DONE,
     SWORD_HELD,
     has,
 } from './conditions.js';
@@ -201,7 +199,7 @@ export const walkthrough: Walkthrough = {
                     id: 'pearls_placed',
                     title: 'Raise the tower',
                     text: 'Sail to the three Triangle Islands that ring the middle of the sea and set each pearl on its statue: Din’s goes north, Farore’s east and Nayru’s south. The tower rises from the waves.',
-                    done: ALL_PEARLS,
+                    /* the save keeps the pearls once they're set: holding all three doesn't say the tower rose */
                 },
                 {
                     id: 'command_melody',
@@ -338,7 +336,7 @@ export const walkthrough: Walkthrough = {
                     id: 'sword_woken',
                     title: 'Wake the Master Sword',
                     text: 'Once both sages play their songs, the blade’s full power returns.',
-                    done: SWORD_FULL_POWER,
+                    done: SAGES_DONE,
                 },
             ],
         },
@@ -347,12 +345,6 @@ export const walkthrough: Walkthrough = {
             title: 'The Triforce of Courage',
             locationId: 'tingle-island',
             steps: [
-                {
-                    id: 'one_sage',
-                    title: 'Wake the first sage',
-                    text: 'Either temple first; the sword is half woken after one.',
-                    done: SWORD_HALF_POWER_OR_MORE,
-                },
                 {
                     id: 'bigger_wallet',
                     title: 'Get a bigger wallet',

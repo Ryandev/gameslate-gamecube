@@ -47,7 +47,9 @@
     {
       "id": "tww-grappling-hook",
       "locationIds": [
-        "dragon-roost-cavern"
+        "dragon-roost-cavern",
+        "dragon-roost-cavern-moblin-miniboss-room",
+        "dragon-roost-cavern-entrance"
       ],
       "requires": {},
       "excludes": {
@@ -58,7 +60,7 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Medli went in ahead of you. Find her before going deeper.",
+        "1": "The Rito girl went up ahead of you. Climb to find her before going deeper.",
         "2": "Moblins hold Medli near the top of the cavern. Beat them and she gives you what you need to cross the lava.",
         "3": "Follow the cavern up to the room where Moblins guard Medli; beat them for the Grappling Hook, then swing from the posts to reach the boss door."
       }
@@ -66,7 +68,8 @@
     {
       "id": "tww-deku-leaf",
       "locationIds": [
-        "forest-haven"
+        "forest-haven",
+        "forest-haven-interior"
       ],
       "requires": {},
       "excludes": {
@@ -85,7 +88,8 @@
     {
       "id": "tww-boomerang",
       "locationIds": [
-        "forbidden-woods"
+        "forbidden-woods",
+        "forbidden-woods-mothula-miniboss-room"
       ],
       "requires": {},
       "excludes": {
@@ -131,7 +135,11 @@
         "outset-island",
         "greatfish-isle"
       ],
-      "requires": {},
+      "requires": {
+        "inventory": [
+          "bombs"
+        ]
+      },
       "excludes": {
         "inventory": [
           "nayrus-pearl"
@@ -177,7 +185,8 @@
     {
       "id": "tww-bow",
       "locationIds": [
-        "tower-of-the-gods"
+        "tower-of-the-gods",
+        "tower-of-the-gods-darknut-miniboss-room"
       ],
       "requires": {},
       "excludes": {
@@ -196,7 +205,9 @@
     {
       "id": "tww-master-sword",
       "locationIds": [
-        "hyrule-castle"
+        "hyrule-castle",
+        "hyrule-castle-interior",
+        "master-sword-chamber"
       ],
       "requires": {},
       "excludes": {
@@ -239,7 +250,8 @@
     {
       "id": "tww-power-bracelets",
       "locationIds": [
-        "fire-mountain"
+        "fire-mountain",
+        "fire-mountain-cave"
       ],
       "requires": {
         "inventory": [
@@ -262,7 +274,9 @@
     {
       "id": "tww-iron-boots",
       "locationIds": [
-        "ice-ring-isle"
+        "ice-ring-isle",
+        "ice-ring-isle-cave",
+        "ice-ring-isle-inner-cave"
       ],
       "requires": {
         "inventory": [
@@ -285,7 +299,8 @@
     {
       "id": "tww-earth-gods-lyric",
       "locationIds": [
-        "headstone-island"
+        "headstone-island",
+        "earth-temple-entrance"
       ],
       "requires": {
         "inventory": [
@@ -308,7 +323,8 @@
     {
       "id": "tww-wind-gods-aria",
       "locationIds": [
-        "gale-isle"
+        "gale-isle",
+        "wind-temple-entrance"
       ],
       "requires": {
         "inventory": [
@@ -331,7 +347,14 @@
     {
       "id": "tww-light-arrows",
       "locationIds": [
-        "ganons-tower-entrance"
+        "ganons-tower-entrance",
+        "ganons-tower-before-gohma-rematch",
+        "ganons-tower-before-kalle-demos-rematch",
+        "ganons-tower-before-jalhalla-rematch",
+        "ganons-tower-before-molgera-rematch",
+        "ganons-tower-maze",
+        "ganons-tower-stairs-to-phantom-ganon",
+        "ganons-tower-phantom-ganon"
       ],
       "requires": {},
       "excludes": {

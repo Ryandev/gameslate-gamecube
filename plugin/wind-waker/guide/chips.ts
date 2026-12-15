@@ -1,5 +1,5 @@
 import type { CatalogueChip, Condition } from '@gameslate/sdk';
-import { placeId, TWW_MENUS } from '../places.js';
+import { placeId, TWW_MENUS, TWW_PLACES } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { ALL_PEARLS, has } from './conditions.js';
 
@@ -37,12 +37,18 @@ export const DUNGEON_PLACES: readonly string[] = [
     ),
 ];
 
+/* the tower once risen: the chip asks how to raise it, so it stays quiet inside */
+const TOWER_PLACES = [...TWW_PLACES.keys()].filter(
+    id => id.startsWith('tower-of-the-gods') && !SEA_PLACES.has(id),
+);
+
 export const chips: CatalogueChip[] = [
     {
         id: 'where-next',
         label: 'Where next?',
         prompt: 'From my items, songs, pearls and Triforce shards, where should I head next from {location}, and what do I need there?',
-        when: { not: { at: TWW_MENUS.id } },
+        /* the pearls' count stands for the progress the prompt names: unread, the chip stays hidden */
+        when: { all: [{ not: { at: TWW_MENUS.id } }, { counter: 'pearls', gte: 0 }] },
     },
     {
         id: 'dungeon-stuck',
@@ -82,13 +88,14 @@ export const chips: CatalogueChip[] = [
         id: 'next-pearl',
         label: 'Where’s the next pearl?',
         prompt: 'I have {counter:pearls} of the three goddess pearls. Where is the next one from {location}?',
-        when: { all: [{ not: ALL_PEARLS }, { not: { at: TWW_MENUS.id } }] },
+        /* after the voyage begins: at the start the pearls aren't part of the story yet */
+        when: { all: [{ not: ALL_PEARLS }, { not: { at: TWW_MENUS.id } }, has('wind-waker')] },
     },
     {
         id: 'raise-tower',
         label: 'Raise the Tower of the Gods',
         prompt: 'I have all three pearls. Where do they go, and how do I raise and enter the Tower of the Gods, starting from {location}?',
-        when: { all: [ALL_PEARLS, { not: has('bow') }] },
+        when: { all: [ALL_PEARLS, { not: has('bow') }, { not: atAny(TOWER_PLACES) }] },
     },
     {
         id: 'next-shard',

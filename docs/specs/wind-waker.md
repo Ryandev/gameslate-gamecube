@@ -39,8 +39,8 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-14** The Savage Labyrinth has a map: a layer for each room of its three stages, and the
   map shows the room Link is in, told apart by the stage the game holds; the place stays one,
   the Savage Labyrinth (the lead's brief for v0.7.0, overnight item 18, 2026-12-15).
-- **TWW-15** Missions list the main quests (the three pearls, the Master Sword through the Tower
-  of the Gods, the Earth and Wind Temples, the Triforce shards, Ganon's Tower) and side quests,
+- **TWW-15** Missions list the main quests (the three pearls; the Master Sword, Tower of the
+  Gods first; both temples, Earth and Wind; the Triforce shards; Ganon's Tower) and side quests,
   each ticked from the save where the pack can read it and not tracked where it can't, never
   shown as not done for want of a read (the lead's brief, 2026-12-15: "use OOT as the goal
   reference").

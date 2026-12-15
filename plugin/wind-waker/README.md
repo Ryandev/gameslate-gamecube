@@ -120,8 +120,8 @@ their islands), the Great Sea while the sea loads, or Menus at the title and the
 The AI is told the place, the hearts, the rupees and the arrows.
 
 - **Missions** (`guide/missions.ts`): Main Quests (the three Goddess Pearls; the Master Sword,
-  through the Tower of the Gods; the Earth and Wind Temples; the Triforce of Courage; the Light
-  Arrows in Ganon's Tower) and Side Quests (Fire and Ice Arrows, Song of Passing, freeing Tingle,
+  Tower of the Gods first; both temples, Earth and Wind; the Triforce of Courage; Ganon's
+  Tower's Light Arrows) and Side Quests (Fire and Ice Arrows, Song of Passing, freeing Tingle,
   Lenzo's colour Picto Box, the Magic Armor, the Hero's Charm), each with the items it takes as
   steps. A quest is done by what the save holds: an item, a song, a pearl, the shard count, or the
   Master Sword's power for the temples. Until those reads ship every mission reads not tracked
@@ -131,7 +131,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
   save keeps no mark of has no tick, and the next-step card passes over it.
 - **Item guide** (`guide/item-guide.ts`): tapping an Items or Equipment slot shows what the item
   does and where to find it. An upgraded item counts as held through its upgrade (the bow with
-  Fire and Ice or Light Arrows, the Deluxe Picto Box, the Master Sword, the Mirror Shield).
+  Fire and Ice or Light Arrows, the Deluxe Picto Box, the Master Sword or Mirror Shield).
 - **Quest** (Ref, `guide/reference.ts`): the six songs as slots, each with its beats (a direction
   on the C-Stick, or the centre) and its time (3/4, 4/4 or 6/4, set on the Control Stick), where
   it's learned and what it does; the three pearls with where each comes from and which Triangle
@@ -171,9 +171,11 @@ The AI is told the place, the hearts, the rupees and the arrows.
   in a run): the Untracked table. The app shows them as not tracked rather than as 0 or missing.
 - **Not tracked:** every mission and walkthrough step, the item guide's held marks, and the pearl,
   tower and shard chips, until the item, equipment, song and quest reads ship. The Earth and Wind
-  Temples' mission and the walkthrough's sword steps read the Master Sword's power from the
-  `collect` flag set (byte 0 of the collect bytes the equipment row reads, bits 2 and 3), which
-  the pack declares but the decoder doesn't stream yet. No step marks a boss: the save keeps none.
+  Temples' mission and the walkthrough's sword step read the Master Sword's power from the
+  `collect` flag set (byte 0 of the collect bytes the equipment row reads, bits 2 and 3), streamed
+  with the `equipment` group; until then they read not tracked, unless the Light Arrows (which
+  only a fully woken sword reaches) are held. The tower's rise from the sea is never ticked: the
+  save keeps the pearls once they're set. No step marks a boss: the save keeps none.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
   a sea sector's own floors (only the Forsaken Fortress's sector has any); what's in the
   three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
@@ -413,8 +415,7 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 | Group | Fields left out | Why | What would lift it |
 |---|---|---|---|
 | `items` | the item grid | Matched Items in ww14 to ww18 (five Quest Logs), never changed: no save sits beside a pickup | A save beside a chest or a shop, in a recipe that takes the item |
-| `equipment` | sword, shield, bracelets, charms | Matched Quest Status in ww14 to ww18 through the decoder before `TWW-05`'s fix, never changed | A pickup run, read through the shipped decoder |
+| `equipment` | sword, shield, bracelets, charms; the `collect` flag set (the sword byte, for the Master Sword's power) | Matched Quest Status in ww14 to ww18 through the decoder before `TWW-05`'s fix, never changed | A pickup run, read through the shipped decoder |
 | `songs` | the six songs | Seen all (ww14, ww17) or none, never changed: which song is which rests on the decomp | A save holding some songs, and a run that learns one |
 | `quest` | shards, pearls | Seen all or none (8 or 0 shards, 3 or 0 pearls), never changed | A save holding some, and a run that picks one up |
 | `capacities` | `arrowsMax`, `bombsMax`, `walletCapacity` | No screen in the runs shows a quiver's or bag's size; the HUD's rupee counter has three digits in the smallest wallet and four in both others, and no run changed a wallet | A screen that shows them, across saves, and a run that changes one |
-| (none yet) | the `collect` flag set: the Master Sword's power, for the temples' mission | Declared by the guide, not streamed: a decoder change, with the `equipment` group's evidence | Stream byte 0 of the collect bytes once `equipment` ships, and a run that wakes the sword |

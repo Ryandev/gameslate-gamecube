@@ -3,6 +3,7 @@ import {
     GameManifestSchema,
     HintGraphSchema,
     checkCatalogue,
+    evaluate,
     createEvaluationContext,
     filterHintGraph,
     findNextStep,
@@ -14,14 +15,18 @@ import {
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DUNGEON_PLACES } from './guide/chips.js';
+import { DUNGEON_NAMES, DUNGEON_PLACES } from './guide/chips.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
 import { missions } from './guide/missions.js';
 import { QUEST, REFERENCE } from './guide/reference.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { TWW_EQUIPMENT, TWW_ITEMS, TWW_PEARLS, TWW_SONGS } from './items.js';
 import { catalogue } from './pack.js';
-import { TWW_PLACES } from './places.js';
+import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
+import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
+import { placeId, TWW_PLACES } from './places.js';
+import { readTwwRaw, twwState } from './source.js';
+import { TWW_SEA_ROOMS } from './stages.js';
 
 const base = (over: Partial<GameState>): GameState => ({
     phase: 'in_stage',
@@ -33,42 +38,50 @@ const base = (over: Partial<GameState>): GameState => ({
     ...over,
 });
 
-/* today's state: the place and the HUD's counts, no inventory, no pearls, no shards */
-const today = base({ counters: { hearts: 3, heartsMax: 3, rupees: 40, magic: 16, magicMax: 16 } });
+/* a state as the decoder sends it, from hand-made memory, with the groups given */
+function decode(f: FakeTww, tracked: ReadonlySet<TwwEvidenceGroup>): GameState {
+    const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1(f)));
+    if (!raw) throw new Error('no read');
+    return twwState(raw, 0, tracked);
+}
 
-/* a save after the Tower of the Gods and the Forsaken Fortress, on the way to the temples: the
- * bow upgraded with Fire and Ice Arrows (the inventory lists both, as twwInventory does), the
- * Master Sword over the Hero's Sword, the sword not yet woken */
-const midGame = base({
-    locationId: 'headstone-island',
-    inventory: [
-        'telescope',
-        'sail',
-        'wind-waker',
-        'grappling-hook',
-        'spoils-bag',
-        'boomerang',
-        'deku-leaf',
-        'bow',
-        'magic-arrows',
-        'bombs',
-        'delivery-bag',
-        'skull-hammer',
-        'picto-box',
-        'master-sword',
-        'heros-shield',
-        'pirates-charm',
-        'power-bracelets',
-        'winds-requiem',
-        'ballad-of-gales',
-        'command-melody',
-        'nayrus-pearl',
-        'dins-pearl',
-        'farores-pearl',
-    ],
-    counters: { hearts: 6, heartsMax: 8, pearls: 3, songs: 3, triforceShards: 0 },
-    flagSets: { triforce: [0], collect: [0x02] },
-});
+const seaRoom = (name: string) => TWW_SEA_ROOMS.indexOf(name) + 1;
+
+/*
+ * A save after the Tower of the Gods, the Forsaken Fortress and Fire Mountain, at Headstone
+ * Island: the bow upgraded with Fire and Ice Arrows, the Master Sword asleep over the Hero's
+ * Sword, the Hero's Shield, the bracelets and the Pirate's Charm, three songs and three pearls.
+ */
+const MID_GAME: FakeTww = {
+    stayNo: seaRoom('Headstone Island'),
+    maxLife: 32,
+    life: 24,
+    items: {
+        0: 0x20 /* telescope */,
+        1: 0x78 /* sail */,
+        2: 0x22 /* wind waker */,
+        3: 0x25 /* grappling hook */,
+        4: 0x24 /* spoils bag */,
+        5: 0x2d /* boomerang */,
+        6: 0x34 /* deku leaf */,
+        8: 0x23 /* picto box */,
+        12: 0x35 /* bow with fire and ice arrows */,
+        13: 0x31 /* bombs */,
+        18: 0x30 /* delivery bag */,
+        20: 0x33 /* skull hammer */,
+    },
+    collect: [0x03, 0x01, 0x01, 0x01, 0x00],
+    tact: 0x07,
+    symbol: 0x07,
+    triforce: 0,
+};
+
+/* today's state: the groups the pack ships, so no inventory, pearls, shards or sword byte */
+const today = decode(MID_GAME, TWW_TRACKED);
+/* every group on: what the guide reads once the reads ship */
+const midGame = decode(MID_GAME, TWW_ALL_GROUPS);
+const withSword = (sword: number) =>
+    decode({ ...MID_GAME, collect: [sword, 0x01, 0x01, 0x01, 0x00] }, TWW_ALL_GROUPS);
 
 const ctxOf = (s: GameState) => createEvaluationContext(catalogue, s);
 
@@ -109,7 +122,14 @@ describe('missions', () => {
             'triforce',
             'light-arrows',
         ]);
-        expect(missions.filter(m => m.group === 'side').length).toBeGreaterThan(0);
+        expect(missions.filter(m => m.group === 'side').map(m => m.id)).toEqual([
+            'fire-and-ice-arrows',
+            'song-of-passing',
+            'tingle-tuner',
+            'deluxe-picto-box',
+            'magic-armor',
+            'heros-charm',
+        ]);
     });
 
     it.each(missions.map(m => [m.id, m]))(
@@ -134,15 +154,42 @@ describe('missions', () => {
     it('TWW-15: the temples are done once the sword is fully woken, and only then', () => {
         const sages = missions.find(m => m.id === 'sages');
         if (!sages) throw new Error('no sages mission');
-        const half = base({ ...midGame, flagSets: { triforce: [0], collect: [0x04] } });
-        const full = base({ ...midGame, flagSets: { triforce: [0], collect: [0x08] } });
+        const half = withSword(0x07);
+        const full = withSword(0x0f);
         expect(getMissionStatus(sages, half, ctxOf(half))).toBe('active');
         expect(getMissionStatus(sages, full, ctxOf(full))).toBe('done');
-        /* the game may keep only the full-power bit: one sage is awake then too */
-        const oneSage = getStep('triforce', 'one_sage');
-        expect(getStepStatus(oneSage, midGame, ctxOf(midGame))).toBe('not_done');
-        expect(getStepStatus(oneSage, half, ctxOf(half))).toBe('done');
-        expect(getStepStatus(oneSage, full, ctxOf(full))).toBe('done');
+        /* a byte with only the full-power bit still has one sage awake */
+        const fullOnly = withSword(0x08);
+        const oneSage = sages.steps?.find(st => st.id === 'one-sage')?.done;
+        if (!oneSage) throw new Error('no one-sage step');
+        expect(evaluate(oneSage, fullOnly, ctxOf(fullOnly))).toBe('met');
+        expect(evaluate(oneSage, midGame, ctxOf(midGame))).toBe('unmet');
+        expect(evaluate(oneSage, half, ctxOf(half))).toBe('met');
+        expect(evaluate(oneSage, full, ctxOf(full))).toBe('met');
+    });
+
+    it('TWW-15: the temples are done on a save holding the Light Arrows, even without the sword byte', () => {
+        const sages = missions.find(m => m.id === 'sages');
+        if (!sages) throw new Error('no sages mission');
+        const late = decode(
+            { ...MID_GAME, items: { ...MID_GAME.items, 12: 0x36 } },
+            TWW_ALL_GROUPS,
+        );
+        const noSword = base({ ...late, flagSets: { triforce: [0] } });
+        expect(getMissionStatus(sages, noSword, ctxOf(noSword))).toBe('done');
+        const before = base({ ...midGame, flagSets: { triforce: [0] } });
+        expect(getMissionStatus(sages, before, ctxOf(before))).toBe('unknown');
+    });
+
+    it('TWW-15: with the pearls and shards read but not the items, the item quests stay not tracked', () => {
+        const questOnly = decode(MID_GAME, new Set<TwwEvidenceGroup>([...TWW_TRACKED, 'quest']));
+        expect(questOnly.counters?.['pearls']).toBe(3);
+        const ctx = ctxOf(questOnly);
+        for (const id of ['dins-pearl', 'master-sword', 'sages', 'light-arrows', 'tingle-tuner']) {
+            const m = missions.find(x => x.id === id);
+            if (!m) throw new Error(`no mission ${id}`);
+            expect(getMissionStatus(m, questOnly, ctx)).toBe('unknown');
+        }
     });
 });
 
@@ -159,6 +206,19 @@ describe('the walkthrough', () => {
         expect(findNextStep(walkthrough, today, ctx)).toBeNull();
     });
 
+    it('TWW-16: with every read on but no sword byte, passes over the sword steps rather than counting them', () => {
+        const noSword = base({ ...midGame, flagSets: { triforce: [0] } });
+        const ctx = ctxOf(noSword);
+        expect(getStepStatus(getStep('wind_temple', 'sword_woken'), noSword, ctx)).toBe(
+            'untracked',
+        );
+    });
+
+    it('TWW-16: leaves raising the tower untracked: the save keeps the pearls once they are set', () =>
+        expect(
+            getStepStatus(getStep('tower_of_the_gods', 'pearls_placed'), midGame, ctxOf(midGame)),
+        ).toBe('untracked'));
+
     it('TWW-16: points a mid-game save at the Iron Boots, past the Fire Mountain it has done', () => {
         const next = findNextStep(walkthrough, midGame, ctxOf(midGame));
         expect([next?.chapter.id, next?.step.id]).toEqual(['fire_and_ice', 'iron_boots']);
@@ -167,51 +227,44 @@ describe('the walkthrough', () => {
     it('TWW-16: counts the sword and shield steps done through their upgrades', () => {
         const ctx = ctxOf(midGame);
         expect(getStepStatus(getStep('outset', 'sword'), midGame, ctx)).toBe('done');
-        const mirror = base({
-            ...midGame,
-            inventory: [
-                ...(midGame.inventory ?? []).filter(i => i !== 'heros-shield'),
-                'mirror-shield',
-            ],
-        });
+        const mirror = decode(
+            { ...MID_GAME, collect: [0x03, 0x03, 0x01, 0x01, 0x00] },
+            TWW_ALL_GROUPS,
+        );
+        expect(mirror.inventory).not.toContain('heros-shield');
         expect(getStepStatus(getStep('outset', 'shield'), mirror, ctxOf(mirror))).toBe('done');
     });
 
     it('TWW-16: counts the Fairy Queen done on a save whose bow holds the Light Arrows', () => {
-        const late = base({
-            ...midGame,
-            inventory: [
-                ...(midGame.inventory ?? []).filter(i => i !== 'magic-arrows'),
-                'light-arrows',
-            ],
-        });
+        const late = decode(
+            { ...MID_GAME, items: { ...MID_GAME.items, 12: 0x36 } },
+            TWW_ALL_GROUPS,
+        );
+        expect(late.inventory).not.toContain('magic-arrows');
         expect(
             getStepStatus(getStep('fire_and_ice', 'fire_and_ice_arrows'), late, ctxOf(late)),
         ).toBe('done');
-        const before = base({
-            ...midGame,
-            inventory: (midGame.inventory ?? []).filter(i => i !== 'magic-arrows'),
-        });
+        const before = decode(
+            { ...MID_GAME, items: { ...MID_GAME.items, 12: 0x27 } },
+            TWW_ALL_GROUPS,
+        );
         expect(
             getStepStatus(getStep('fire_and_ice', 'fire_and_ice_arrows'), before, ctxOf(before)),
         ).toBe('not_done');
     });
 
-    it('TWW-16: offers Ganondorf, which the save never marks, once the Light Arrows are held', () => {
-        const end = base({
-            ...midGame,
-            inventory: [
-                ...(midGame.inventory ?? []),
-                'light-arrows',
-                'iron-boots',
-                'mirror-shield',
-                'hookshot',
-                'earth-gods-lyric',
-                'wind-gods-aria',
-            ],
-            counters: { ...midGame.counters, triforceShards: 8, walletCapacity: 1000 },
-            flagSets: { triforce: [0xff], collect: [0x08] },
-        });
+    it('TWW-16: offers Puppet Ganon, which the save never marks, once the Light Arrows are held', () => {
+        const end = decode(
+            {
+                ...MID_GAME,
+                items: { ...MID_GAME.items, 9: 0x29, 12: 0x36, 19: 0x2f },
+                collect: [0x0f, 0x03, 0x01, 0x01, 0x00],
+                tact: 0x1f,
+                triforce: 0xff,
+                walletSize: 1,
+            },
+            TWW_ALL_GROUPS,
+        );
         const next = findNextStep(walkthrough, end, ctxOf(end));
         expect([next?.chapter.id, next?.step.id, next?.tracked]).toEqual([
             'ganons_tower',
@@ -237,6 +290,18 @@ describe('the item guide', () => {
             ...TWW_EQUIPMENT.map(([, , i]) => i.id),
         ]);
         for (const e of ITEM_GUIDE) expect(known.has(e.item ?? '')).toBe(true);
+    });
+
+    it.each<[string, FakeTww]>([
+        ['bow', { items: { 12: 0x36 } }],
+        ['magic-arrows', { items: { 12: 0x36 } }],
+        ['light-arrows', { items: { 12: 0x36 } }],
+        ['picto-box', { items: { 8: 0x26 } }],
+        ['heros-sword', { collect: [0x03, 0, 0, 0, 0] }],
+        ['heros-shield', { collect: [0, 0x03, 0, 0, 0] }],
+    ])('TWW-17: %s counts as held on a decoded save that holds its upgrade', (id, f) => {
+        const s = decode(f, TWW_ALL_GROUPS);
+        expect(getReferenceEntryStatus(getEntry(id), s, ctxOf(s))).toBe('done');
     });
 
     it.each([
@@ -310,14 +375,23 @@ describe('AI chips', () => {
 
     it('TWW-20: in a dungeon, offers where next and a nudge', () => {
         expect(DUNGEON_PLACES).toContain('dragon-roost-cavern');
-        expect(ids(base({ locationId: 'dragon-roost-cavern' }))).toEqual([
+        expect(ids(base({ locationId: 'dragon-roost-cavern' }))).toEqual(['dungeon-stuck']);
+    });
+
+    it.each(DUNGEON_NAMES)('TWW-20: counts %s as a dungeon', name =>
+        expect(DUNGEON_PLACES.some(id => id.startsWith(placeId(name)))).toBe(true),
+    );
+
+    it('TWW-20: asks where next only once the progress it names is read', () => {
+        expect(ids(today)).not.toContain('where-next');
+        expect(ids(midGame)).toContain('where-next');
+        expect(ids(base({ locationId: 'menus', counters: { pearls: 3 } }))).not.toContain(
             'where-next',
-            'dungeon-stuck',
-        ]);
+        );
     });
 
     it('TWW-20: at sea, asks about the island passed', () =>
-        expect(ids(base({ locationId: 'star-island' }))).toEqual(['where-next', 'island-here']));
+        expect(ids(base({ locationId: 'star-island' }))).toEqual(['island-here']));
 
     it('TWW-20: counts no sea sector or cutscene stage as a dungeon', () => {
         expect(DUNGEON_PLACES).not.toContain('forsaken-fortress-sector');
@@ -325,17 +399,96 @@ describe('AI chips', () => {
         expect(DUNGEON_PLACES.some(id => id.includes('cutscene'))).toBe(false);
     });
 
-    it('TWW-20: offers help when hearts or magic run out', () => {
-        expect(ids(base({ counters: { hearts: 0.75, heartsMax: 5 } }))).toContain('low-hearts');
-        expect(ids(base({ counters: { hearts: 1.25, heartsMax: 5 } }))).not.toContain('low-hearts');
-        expect(ids(base({ counters: { magic: 0, magicMax: 16 } }))).toContain('no-magic');
+    it.each<[string, string, GameState, boolean]>([
+        ['low-hearts', 'a heart left', base({ counters: { hearts: 1, heartsMax: 3 } }), true],
+        ['low-hearts', 'a quarter left', base({ counters: { hearts: 0.25, heartsMax: 5 } }), true],
+        ['low-hearts', 'more than one', base({ counters: { hearts: 1.25, heartsMax: 5 } }), false],
+        [
+            'low-hearts',
+            'a cut-down maximum',
+            base({ counters: { hearts: 0.75, heartsMax: 2 } }),
+            false,
+        ],
+        ['no-magic', 'an empty meter', base({ counters: { magic: 0, magicMax: 16 } }), true],
         /* no meter yet reads 0 of 0: nothing to refill */
-        expect(ids(base({ counters: { magic: 0, magicMax: 0 } }))).not.toContain('no-magic');
-    });
+        ['no-magic', 'no meter', base({ counters: { magic: 0, magicMax: 0 } }), false],
+        ['no-magic', 'some left', base({ counters: { magic: 1, magicMax: 16 } }), false],
+        [
+            'next-pearl',
+            'two pearls',
+            base({ inventory: ['wind-waker'], counters: { pearls: 2 } }),
+            true,
+        ],
+        [
+            'next-pearl',
+            'all three',
+            base({ inventory: ['wind-waker'], counters: { pearls: 3 } }),
+            false,
+        ],
+        [
+            'next-pearl',
+            'no Wind Waker yet',
+            base({ inventory: ['telescope'], counters: { pearls: 0 } }),
+            false,
+        ],
+        [
+            'raise-tower',
+            'inside the risen tower',
+            base({
+                locationId: 'tower-of-the-gods',
+                inventory: ['dins-pearl'],
+                counters: { pearls: 3 },
+            }),
+            false,
+        ],
+        [
+            'raise-tower',
+            'three pearls, no bow',
+            base({ inventory: ['dins-pearl'], counters: { pearls: 3 } }),
+            true,
+        ],
+        [
+            'raise-tower',
+            'two pearls, no bow',
+            base({ inventory: ['dins-pearl'], counters: { pearls: 2 } }),
+            false,
+        ],
+        [
+            'raise-tower',
+            'three pearls and the bow',
+            base({ inventory: ['bow'], counters: { pearls: 3 } }),
+            false,
+        ],
+        [
+            'next-shard',
+            'the sword and no shards',
+            base({ inventory: ['master-sword'], counters: { triforceShards: 0 } }),
+            true,
+        ],
+        [
+            'next-shard',
+            'all eight',
+            base({ inventory: ['master-sword'], counters: { triforceShards: 8 } }),
+            false,
+        ],
+        [
+            'next-shard',
+            'no Master Sword',
+            base({ inventory: ['heros-sword'], counters: { triforceShards: 0 } }),
+            false,
+        ],
+    ])('TWW-20: %s with %s: shown %s', (chip, _, state, shownNow) =>
+        expect(ids(state).includes(chip)).toBe(shownNow),
+    );
+
+    it.each(['where-next', 'low-hearts', 'no-magic', 'next-pearl', 'raise-tower', 'next-shard'])(
+        'TWW-20: hides %s while its state is not read',
+        chip => expect(ids(base({ locationId: 'dragon-roost-cavern' }))).not.toContain(chip),
+    );
 
     it('TWW-20: hides the pearl chip while the pearls are not tracked, and fills it once they are', () => {
         expect(ids(today)).not.toContain('next-pearl');
-        const one = base({ counters: { pearls: 1 } });
+        const one = base({ inventory: ['wind-waker'], counters: { pearls: 1 } });
         const chip = getActiveChips(
             catalogue,
             one,
@@ -345,11 +498,9 @@ describe('AI chips', () => {
         expect(chip?.prompt).toMatch(/^I have 1 of the three goddess pearls/);
     });
 
-    it('TWW-20: asks about the tower with all three pearls and no bow, and the next shard after the sword', () => {
-        expect(ids(midGame)).not.toContain('raise-tower');
-        const tower = base({ inventory: ['dins-pearl'], counters: { pearls: 3 } });
-        expect(ids(tower)).toContain('raise-tower');
+    it('TWW-20: on a decoded mid-game save, offers the next shard and not the tower', () => {
         expect(ids(midGame)).toContain('next-shard');
+        expect(ids(midGame)).not.toContain('raise-tower');
     });
 });
 
@@ -374,6 +525,22 @@ describe('curated hints', () => {
             for (const id of [...(h.requires.inventory ?? []), ...(h.excludes.inventory ?? [])])
                 expect(itemIds.has(id)).toBe(true);
             expect(h.tiers['3']).toBeTruthy();
+        },
+    );
+
+    it.each(graph.hints.map(h => [h.id, h]))(
+        'TWW-21: %s shows with what it needs, and each thing that marks it done holds it back',
+        (_, h) => {
+            const at = h.locationIds[0];
+            if (!at) throw new Error(`${h.id} has no place`);
+            const needs = h.requires.inventory ?? [];
+            const done = h.excludes.inventory ?? [];
+            expect(done.length).toBeGreaterThan(0);
+            expect(shown(base({ locationId: at, inventory: needs }))).toContain(h.id);
+            for (const item of done)
+                expect(shown(base({ locationId: at, inventory: [...needs, item] }))).not.toContain(
+                    h.id,
+                );
         },
     );
 

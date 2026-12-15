@@ -250,6 +250,26 @@ function twwPosition(raw: TwwRaw): Position3D {
     return { x: link.x, y: link.y, z: link.z, headingDeg: turn * 360, roomId };
 }
 
+/* collect byte 0's bits: the Hero's Sword, then the Master Sword asleep, half and fully woken
+ * (d_menu_collect.cpp's itemSet draws sword_00 to sword_03 for them) */
+const SWORD_BITS = 0x0f;
+
+/**
+ * The bit sets conditions read: the shards with the quest group, and the sword's byte with the
+ * equipment group (the byte equipmentHeld reads; the guide reads the Master Sword's power from
+ * it). A set whose group is off is left out, so its conditions read not tracked.
+ */
+function flagSetsOf(p: Bytes, tracked: ReadonlySet<TwwEvidenceGroup>): Pick<GameState, 'flagSets'> {
+    const sets: Record<string, number[]> = {};
+    if (tracked.has('quest')) sets['triforce'] = [p.readUInt8(O.collect + O.triforce)];
+    if (tracked.has('equipment')) {
+        const sword = p.readUInt8(O.collect + O.collectBits);
+        if (sword & ~SWORD_BITS) throw new Error(`wind-waker: sword bits ${hex(sword)}`);
+        sets['collect'] = [sword];
+    }
+    return Object.keys(sets).length ? { flagSets: sets } : {};
+}
+
 /** The state for one read: the groups `tracked` leaves out aren't in it (unknown, not 0). */
 export function twwState(
     raw: TwwRaw,
@@ -273,9 +293,7 @@ export function twwState(
         position: tracked.has('position') ? twwPosition(raw) : null,
         ...(inventory ? { inventory: twwInventory(p) } : {}),
         counters: { ...statusCounters(p, tracked), ...collectCounters(p, tracked) },
-        ...(tracked.has('quest')
-            ? { flagSets: { triforce: [p.readUInt8(O.collect + O.triforce)] } }
-            : {}),
+        ...flagSetsOf(p, tracked),
         objectives: {},
         flags: {},
     };
