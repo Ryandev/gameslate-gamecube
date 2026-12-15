@@ -31,7 +31,7 @@ const step = (id: string, label: string) => ({ id, label, done: has(id) });
 export const missionSections: MissionSection[] = [
     {
         section: 'Goddess Pearls',
-        note: 'Three pearls, one from each spirit of the sea; together they raise the Tower of the Gods.',
+        note: 'Three pearls, one from each spirit of the sea; once all three are set, the Tower of the Gods surfaces.',
     },
 ];
 
@@ -109,7 +109,7 @@ export const missions: CatalogueMission[] = [
         location: 'Mother and Child Isles',
         done: FIRE_AND_ICE_HELD,
         steps: [
-            step('ballad-of-gales', 'Ballad of Gales (Cyclos)'),
+            step('ballad-of-gales', 'Cyclos’s Ballad of Gales'),
             { id: 'bow', label: 'Hero’s Bow', done: has('bow') },
         ],
         ask: 'How do I reach the Fairy Queen from here?',
@@ -147,7 +147,7 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         location: 'Windfall Island',
         done: has('magic-armor'),
-        ask: 'How do I get the Magic Armor from Zunari?',
+        ask: 'What does Zunari want before he hands over the Magic Armor?',
     },
     {
         id: 'heros-charm',

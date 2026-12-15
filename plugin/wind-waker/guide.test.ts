@@ -15,7 +15,7 @@ import {
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DUNGEON_NAMES, DUNGEON_PLACES } from './guide/chips.js';
+import { DUNGEON_NAMES, DUNGEON_PLACES, chips } from './guide/chips.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
 import { missions } from './guide/missions.js';
 import { QUEST, REFERENCE } from './guide/reference.js';
@@ -574,5 +574,45 @@ describe('curated hints', () => {
         for (const h of graph.hints)
             for (const at of h.locationIds)
                 expect(shown(base({ ...today, locationId: at }))).toEqual([]);
+    });
+});
+
+describe('guide text holds no table values', () => {
+    /* Prices, payouts and the counts a trade asks for are gameplay values (data-licensing.md,
+     * local tier). The guide says them in words ("more than your first wallet holds"); this
+     * catches a digit amount of rupees or of a traded item coming back. Counts spelled out in
+     * words are still the reviewer's to catch. */
+    const strings = (value: unknown): string[] =>
+        typeof value === 'string'
+            ? [value]
+            : Array.isArray(value)
+              ? value.flatMap(strings)
+              : value !== null && typeof value === 'object'
+                ? Object.values(value).flatMap(strings)
+                : [];
+    const hints: unknown = JSON.parse(
+        fs.readFileSync(
+            path.resolve(import.meta.dirname, '../registry/games/wind-waker/hints.json'),
+            'utf8',
+        ),
+    );
+    const text = strings([walkthrough, ITEM_GUIDE, QUEST, REFERENCE, missions, chips, hints]);
+    const amount = /\b\d+\s*(rupees?|joy pendants?|pendants?|skull necklaces?|knight[’']s crests?)\b/i;
+
+    it('reads every guide string', () => expect(text.length).toBeGreaterThan(300));
+
+    it.each([
+        ['Zunari sells the sail for 80 rupees.', true],
+        ['Bring her 20 Joy Pendants.', true],
+        ['The fee is more than your first wallet holds.', false],
+        ['In 3/4: up, left, right.', false],
+    ])('flags %j: %s', (line, flagged) => expect(amount.test(line)).toBe(flagged));
+
+    it('names no amount of rupees or traded items', () => {
+        expect(text.filter(s => amount.test(s))).toEqual([]);
+    });
+
+    it('keeps the player’s place in the tower chip’s prompt', () => {
+        expect(chips.find(c => c.id === 'raise-tower')?.prompt).toContain('{location}');
     });
 });

@@ -16,9 +16,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "The talking boat can’t go far without something to catch the wind. Someone in town sells one.",
-        "2": "Zunari’s stall on Windfall sells a sail. Grass and pots around town hold rupees.",
-        "3": "Raise the rupees from the grass, pots and odd jobs on Windfall, buy the sail from Zunari, then sail for Dragon Roost Island."
+        "1": "Your talking boat has no way to catch the wind yet. A merchant in town can fix that.",
+        "2": "Zunari, the man with a stall in the middle of Windfall, sells the sail. Smashing pots around town turns up rupees if you are short.",
+        "3": "Raise the rupees by smashing pots around Windfall, buy the sail from Zunari, then let the wind carry you to Dragon Roost Island."
       }
     },
     {
@@ -39,9 +39,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "The wind blows against you here. Look for something carved high on the island.",
-        "2": "Climb Dragon Roost to its back side: a shrine there holds a stone with a song on it.",
-        "3": "Climb past the Rito aerie to the Wind Shrine behind the island and read the stone to learn the Wind’s Requiem: up, left, right in 3/4."
+        "1": "A song waits on Dragon Roost Island, and it lets you turn the wind. You won’t find it near the village.",
+        "2": "Take the tunnel on the island’s ground level out to a shore, then swim across to a tiny islet with stone slabs on it.",
+        "3": "On that tiny island, conduct the tune carved on the unbroken slab (Ref’s Songs shows its beats). You learn the Wind’s Requiem, which turns the wind where you want it."
       }
     },
     {
@@ -60,9 +60,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "The Rito girl went up ahead of you. Climb to find her before going deeper.",
-        "2": "Moblins hold Medli near the top of the cavern. Beat them and she gives you what you need to cross the lava.",
-        "3": "Follow the cavern up to the room where Moblins guard Medli; beat them for the Grappling Hook, then swing from the posts to reach the boss door."
+        "1": "A Rito girl is held captive higher up in the cavern. Reach her before going deeper.",
+        "2": "Bokoblins guard Medli, and then a Moblin drops in. Beat them and she thanks you with something for crossing gaps.",
+        "3": "Climb up to the cage where Medli is held, defeat her guards and the Moblin, and she hands over the Grappling Hook. Use it to swing over the gaps beyond."
       }
     },
     {
@@ -80,9 +80,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "The tree has something for you, high up on his branches.",
-        "2": "Climb the inside of Forest Haven by the flower pads that throw you upwards.",
-        "3": "Use the Baba buds to bounce up inside the tree to the top ledge where the Deku Leaf grows; it gives you a magic meter too. Then glide out to the Forbidden Woods."
+        "1": "Something you need grows high in the big tree.",
+        "2": "Walk into the purple Baba Buds inside Forest Haven, the hollow island around the tree: each one launches you up and forward in the direction you hold.",
+        "3": "Launch from Bud to Bud up the inside of Forest Haven, using the Grappling Hook partway up, until you reach the Deku Leaf on the Great Deku Tree’s top branches. It brings a magic meter with it, which gliding uses up; cut grass to refill it."
       }
     },
     {
@@ -100,9 +100,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Something in these woods can cut what your sword can’t reach.",
-        "2": "The Boomerang lies past a giant moth, deeper in the woods.",
-        "3": "Work through the woods to Mothula; when it falls, the Boomerang is yours. Lock it on to several targets at once to cut the vines and hit switches."
+        "1": "Something in the woods can hit several targets at once and bring it back.",
+        "2": "A winged Mothula guards it, in a room that locks behind you.",
+        "3": "Make your way to the winged Mothula’s room, use the Deku Leaf’s wind to bring it down, and cut its wings. Once it is beaten a gate opens onto the chest with the Boomerang, which can lock onto several targets at once."
       }
     },
     {
@@ -124,9 +124,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "The pirates have something you need, and their ship is in port at night.",
-        "2": "Board Tetra’s ship at Windfall at night and do Niko’s rope test again.",
-        "3": "At night Tetra’s ship moors off Windfall. Pass Niko’s rope-swinging test in the hold a second time to win bombs; your boat can fire them as a cannon."
+        "1": "The pirates are in port, and their ship holds something for you. You’ll need to get aboard first.",
+        "2": "Listen in on the pirates through the hole behind the Bomb Shop to learn the ship’s password, then take Niko’s rope-swinging test aboard.",
+        "3": "Climb the ledge behind the Bomb Shop, crawl into the hole there and overhear the pirates’ password. Enter it at the ship’s door, swing from rope to rope for Niko, and you win the bombs. Aboard your boat they work as a cannon."
       }
     },
     {
@@ -149,8 +149,8 @@
       "isPlotSpoiler": true,
       "tiers": {
         "1": "The water spirit left his home. Try somewhere you know well.",
-        "2": "Jabun hides behind a boulder at the back of Outset Island. Something from the pirates can break it.",
-        "3": "Sail round the back of Outset Island and fire bombs from the boat at the boulder over the cave. Jabun waits inside with Nayru’s Pearl."
+        "2": "Jabun now lives in a cave behind Outset Island, sealed by a stone slab. Your boat’s cannon can break it.",
+        "3": "Sail round the back of Outset Island, let the whirlpool hold your boat in front of the stone slab, and fire bombs at it from your boat’s cannon. Jabun waits inside with Nayru’s Pearl."
       }
     },
     {
@@ -177,9 +177,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Three islands with statues ring the middle of the sea. Each wants a pearl.",
-        "2": "Din’s Pearl goes north, Farore’s east and Nayru’s south.",
-        "3": "Put Din’s Pearl on Northern Triangle Island, Farore’s on Eastern and Nayru’s on Southern. The tower rises in the middle once all three are set."
+        "1": "Three statues stand on small islands near the middle of the sea, and each waits for a pearl.",
+        "2": "Din’s Pearl goes on the northern island, Farore’s on the eastern one, and Nayru’s on the southern one.",
+        "3": "Place Din’s Pearl on Northern Triangle Island, Farore’s on Eastern and Nayru’s on Southern. With all three set, the Tower of the Gods surfaces."
       }
     },
     {
@@ -197,9 +197,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "The tower tests you with water and light. The prize is a weapon for things far away.",
-        "2": "The Hero’s Bow lies past a Darknut on an upper floor.",
-        "3": "Use the rising and falling water and the stone figures to reach the upper floor, beat the Darknut, and take the Hero’s Bow; shoot the eye switches with it."
+        "1": "The tower tests you with moving statues and shifting water. The prize lets you hit faraway switches.",
+        "2": "A Darknut guards the Hero’s Bow. The Boomerang can stun it once its armor is stripped.",
+        "3": "Work through the tower and defeat the Darknut miniboss for the Hero’s Bow. Shoot the eye switches with it."
       }
     },
     {
@@ -218,9 +218,9 @@
       "reveals": [],
       "isPlotSpoiler": true,
       "tiers": {
-        "1": "The sword is somewhere below. The way down is sealed.",
-        "2": "Solve the puzzle on the castle’s ground floor to open the stairs to the basement.",
-        "3": "Open the way down from the ground floor, take the stairs to the chamber under the castle, and pull the Master Sword free."
+        "1": "The sword is somewhere below the castle, and the way down is sealed.",
+        "2": "Three triangular blocks beside the Hero of Time’s statue hold the key.",
+        "3": "Pull the three triangular blocks into the Triforce shape on the floor at the statue’s feet. The statue slides aside, and the stairs lead down to the chamber where the Master Sword waits."
       }
     },
     {
@@ -242,9 +242,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "This rock has no door. Only a song can take you inside.",
-        "2": "Learn the Ballad of Gales from Cyclos, then warp here.",
-        "3": "Shoot Cyclos with an arrow when you see his whirlwind to learn the Ballad of Gales; then warp with it into the Mother and Child Isles, where the Fairy Queen gives your arrows fire and ice."
+        "1": "This island has no way in by sea. Only a song can carry you inside.",
+        "2": "Learn the Ballad of Gales from Cyclos, then use it to warp there.",
+        "3": "Sail into Cyclos’s whirlwind and shoot him with your bow to learn the Ballad of Gales. Warp with it into the Mother and Child Isles, where the Fairy Queen gives your arrows fire and ice."
       }
     },
     {
@@ -267,8 +267,8 @@
       "isPlotSpoiler": false,
       "tiers": {
         "1": "Lava keeps you out. Something cold could stop it for a while.",
-        "2": "Freeze the lava with an Ice Arrow and go in before it thaws.",
-        "3": "Shoot an Ice Arrow into Fire Mountain’s lava, climb in fast, and clear the Magtails inside in time to open the chest with the Power Bracelets."
+        "2": "Freeze the lava with an Ice Arrow and get in before the time runs out.",
+        "3": "Aim an Ice Arrow at the fire pouring from Fire Mountain, climb to the peak and drop into the cave. Hop across the lava, beat the Magtails, and the chest holds the Power Bracelets."
       }
     },
     {
@@ -291,9 +291,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Ice seals this island. Something hot would melt it.",
-        "2": "A Fire Arrow at the ice opens the way in.",
-        "3": "Melt the ice with a Fire Arrow, go into the cave, and find the Iron Boots; with them on, no wind moves you."
+        "1": "Ice and wind keep you off this island. Something hot would stop them.",
+        "2": "A Fire Arrow shot at the island lets you in for a short while.",
+        "3": "Hit the island with a Fire Arrow and go into the cave before the time runs out. The chest you reach at the end has the Iron Boots in it, which keep strong wind from blowing you around."
       }
     },
     {
@@ -315,9 +315,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "A stone head blocks the way. You’ll need strong arms.",
-        "2": "Lift the head with the Power Bracelets and read the tablet inside.",
-        "3": "Lift the stone head with the Power Bracelets, read the tablet in the cave to learn the Earth God’s Lyric, then play it for Medli on Dragon Roost."
+        "1": "A stone head blocks the cave. You’ll need strong arms.",
+        "2": "Lift the head with the Power Bracelets and go into the cave to find a tablet.",
+        "3": "Heave the stone head aside with the Power Bracelets, then conduct the song on the tablet inside to learn the Earth God’s Lyric. Play it for Medli on Dragon Roost Island."
       }
     },
     {
@@ -339,9 +339,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "The wind here blows you straight back. Something heavy would help.",
-        "2": "Wear the Iron Boots to walk into the gale.",
-        "3": "Put on the Iron Boots, walk against the wind into Gale Isle’s cave, read the tablet for the Wind God’s Aria, then play it for Makar in Forest Haven."
+        "1": "A gale keeps you from this island’s cave. Something heavy would help.",
+        "2": "Wear the Iron Boots to walk up against the wind, and smash its source with a hammer.",
+        "3": "Put on the Iron Boots, walk to the stone head blowing the wind and smash it with the Skull Hammer. Read the tablet in the cave to learn the Wind God’s Aria, then play it for Makar in Forest Haven."
       }
     },
     {
@@ -365,9 +365,9 @@
       "reveals": [],
       "isPlotSpoiler": true,
       "tiers": {
-        "1": "Old foes guard the way first. Then a maze.",
-        "2": "Clear the four rematches, then beat Phantom Ganon in the maze.",
-        "3": "Take each of the four paths to its boss rematch, then go through the maze of doors and beat Phantom Ganon for the Light Arrows; Puppet Ganon falls only to them."
+        "1": "Old foes block the way first, then comes a long run of duels.",
+        "2": "Beat the four old bosses again, then win the string of Phantom Ganon duels.",
+        "3": "Take each of the four paths to its boss rematch, then enter the Phantom Ganon duels. After each fight, take the door the dropped sword’s hilt points at. A chest holds the Light Arrows, and Puppet Ganon needs them."
       }
     }
   ]

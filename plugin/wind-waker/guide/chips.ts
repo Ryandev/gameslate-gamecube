@@ -93,8 +93,8 @@ export const chips: CatalogueChip[] = [
     },
     {
         id: 'raise-tower',
-        label: 'Raise the Tower of the Gods',
-        prompt: 'I have all three pearls. Where do they go, and how do I raise and enter the Tower of the Gods, starting from {location}?',
+        label: 'Bring up the Tower of the Gods',
+        prompt: 'I have all three pearls. Where do they go, and how do I get the tower they call up from the sea and go inside, starting from {location}?',
         when: { all: [ALL_PEARLS, { not: has('bow') }, { not: atAny(TOWER_PLACES) }] },
     },
     {

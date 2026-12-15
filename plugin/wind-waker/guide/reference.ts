@@ -33,43 +33,43 @@ const SONGS: Song[] = [
         id: 'winds-requiem',
         title: 'Wind’s Requiem',
         beats: ['up', 'left', 'right'],
-        effect: 'Turns the wind to blow the way you face. Played on a wind crest, it raises a chest.',
-        where: 'The carved stone at the Wind Shrine, on Dragon Roost Island’s back side.',
+        effect: 'Changes which way the wind blows. Played on a wind crest, it raises a chest.',
+        where: 'A stone tablet on a tiny islet behind Dragon Roost Island: take the tunnel to the back coast and swim.',
     },
     {
         id: 'ballad-of-gales',
         title: 'Ballad of Gales',
         beats: ['down', 'right', 'left', 'up'],
-        effect: 'A whirlwind carries you to one of nine places across the sea.',
-        where: 'Cyclos, once an arrow hits him in one of his whirlwinds at sea.',
+        effect: 'Calls a whirlwind that carries you to another island of the sea.',
+        where: 'Cyclos, once you shoot him with the Hero’s Bow while his whirlwind has you at sea.',
     },
     {
         id: 'command-melody',
         title: 'Command Melody',
         beats: ['left', 'centre', 'right', 'centre'],
-        effect: 'Take control of a partner or a statue and move it yourself.',
-        where: 'The Tower of the Gods: a tablet appears once a stone figure is back in its place.',
+        effect: 'Lets you steer a companion or certain statues yourself.',
+        where: 'The Tower of the Gods: a tablet appears after you carry a stone servant to its resting place.',
     },
     {
         id: 'earth-gods-lyric',
         title: 'Earth God’s Lyric',
         beats: ['down', 'down', 'centre', 'right', 'left', 'centre'],
-        effect: 'Awakens Medli to her role as Earth Sage. In the Earth Temple it breaks the marked tablets.',
-        where: 'The tablet inside Headstone Island, under the stone head the bracelets lift.',
+        effect: 'Wakes Medli as the Earth Sage. In the Earth Temple it breaks the tablets marked with music.',
+        where: 'The stone seal in Headstone Island’s cave, once the Power Bracelets lift the stone head over it.',
     },
     {
         id: 'wind-gods-aria',
         title: 'Wind God’s Aria',
         beats: ['up', 'up', 'down', 'right', 'left', 'right'],
-        effect: 'Awakens Makar to his role as Wind Sage. In the Wind Temple it breaks the marked tablets.',
-        where: 'The tablet inside Gale Isle, reached in the Iron Boots.',
+        effect: 'Wakes Makar as the Wind Sage. In the Wind Temple it breaks the tablets marked with music.',
+        where: 'The stone seal in Gale Isle’s cave: walk against the gale in the Iron Boots and smash the wind’s stone head with the Skull Hammer.',
     },
     {
         id: 'song-of-passing',
         title: 'Song of Passing',
         beats: ['right', 'left', 'down'],
-        effect: 'Turns day to night or night to day, wherever the sky is in view.',
-        where: 'Tott, the dancer on Windfall’s hill, once he sees the Wind Waker.',
+        effect: 'Jumps the sky forward to the following day or night.',
+        where: 'Tott, the dancer by a gravestone on Windfall Island, once you show him the Wind Waker.',
     },
 ];
 
@@ -88,7 +88,7 @@ const songEntry = (s: Song): ReferenceEntry => {
 };
 
 const PEARL_USE =
-    'Set on its goddess’s statue on a Triangle Island; all three raise the Tower of the Gods';
+    'Set on its goddess’s statue on a Triangle Island; all three bring up the Tower of the Gods';
 const pearl = (id: string, title: string, where: string, statue: string): ReferenceEntry => ({
     id,
     title,
@@ -115,19 +115,19 @@ export const QUEST: ReferenceSection[] = [
             pearl(
                 'nayrus-pearl',
                 'Nayru’s Pearl',
-                'Jabun, the water spirit, hiding in a cave at the back of Outset Island.',
+                'Jabun, the water spirit, in a sea cave behind Outset Island; blast open its stone door first.',
                 'Its statue stands on Southern Triangle Island',
             ),
             pearl(
                 'dins-pearl',
                 'Din’s Pearl',
-                'Prince Komali, once Gohma falls in Dragon Roost Cavern.',
+                'Prince Komali, after Gohma is beaten in Dragon Roost Cavern.',
                 'Its statue stands on Northern Triangle Island',
             ),
             pearl(
                 'farores-pearl',
                 'Farore’s Pearl',
-                'The Great Deku Tree, once Makar is saved from the Forbidden Woods.',
+                'The Great Deku Tree, after Makar is rescued from the Forbidden Woods.',
                 'Its statue stands on Eastern Triangle Island',
             ),
         ],
@@ -138,23 +138,23 @@ const secrets: ReferenceEntry[] = [
     {
         id: 'great-fairies',
         title: 'Great Fairies',
-        summary: 'Seven fairies grow your wallet, bomb bag, quiver and magic.',
+        summary: 'Seven fairies enlarge your wallet, bomb bag, quiver and magic meter.',
         rows: [
             {
                 label: 'Wallets',
-                detail: 'Outset Island (the boulder in the woods on the hill) and Northern Fairy Island: the first you visit grows the wallet to 1000, the second to 5000.',
+                detail: 'Outset Island (bomb the boulder in the woods up the hill; glide over the broken bridge with the Deku Leaf) and Northern Fairy Island. Whichever you reach first gives the first upgrade, the other the second.',
             },
             {
                 label: 'Bomb bag',
-                detail: 'Eastern Fairy Island (bomb the rock) and Southern Fairy Island (bomb or burn the wooden wall).',
+                detail: 'Eastern Fairy Island (bomb the rock blocking it) and Southern Fairy Island.',
             },
             {
                 label: 'Quiver',
-                detail: 'Western Fairy Island and Thorned Fairy Island: pound the stakes nearby with the Skull Hammer.',
+                detail: 'Western Fairy Island and Thorned Fairy Island. Both need the Skull Hammer on the stakes nearby.',
             },
             {
-                label: 'Magic doubled',
-                detail: 'Two-Eye Reef: the fairy is inside the Big Octo there.',
+                label: 'Magic',
+                detail: 'Two-Eye Reef: the fairy was swallowed by a Big Octo, so beat it to free her.',
             },
         ],
     },
@@ -162,44 +162,50 @@ const secrets: ReferenceEntry[] = [
         id: 'fairy-queen',
         title: 'The Fairy Queen',
         summary: 'Fire and Ice Arrows, once Aryll is rescued.',
-        notes: ['Inside the Mother and Child Isles, reached only by the Ballad of Gales.'],
+        notes: ['Within the Mother and Child Isles, behind a wall of rock; the Ballad of Gales is the only way in.'],
         needs: ['ballad-of-gales', 'bow'],
         done: { any: [has('magic-arrows'), has('light-arrows')] },
     },
     {
         id: 'triforce-charts',
         title: 'Triforce Charts',
-        summary: 'Eight charts, each read by Tingle for a fee, show where a shard lies.',
+        summary: 'Eight charts, each read by Tingle for a fee, point to a shard.',
         rows: [
-            { label: 'Islet of Steel', detail: 'Inside the warship blocking it.' },
+            {
+                label: 'Islet of Steel',
+                detail: 'Blow up the warship at the entrance, sail in, and play the Wind’s Requiem at the top.',
+            },
             {
                 label: 'Private Oasis',
-                detail: 'The maze under the chimney, once Mrs. Marie gives you the Cabana Deed.',
+                detail: 'Once Mrs. Marie gives you the Cabana Deed: put out the fireplace with the Grappling Hook and drop into the maze below.',
             },
             {
                 label: 'Bird’s Peak Rock',
-                detail: 'Hold a Hyoi Pear to fly as a seagull and press the switches.',
+                detail: 'Wear a Hyoi Pear to fly as a seagull and strike the crystal switches.',
             },
             {
                 label: 'Ghost Ship',
-                detail: 'Board it on the night its chart shows; the chart is in Diamond Steppe Island’s warp maze.',
+                detail: 'It sails at night, in a different place with each moon phase. Its chart, from the warp maze on Diamond Steppe Island, lets you board.',
             },
-            { label: 'Needle Rock Isle', detail: 'On a golden warship near the island.' },
-            { label: 'Outset Island', detail: 'The Savage Labyrinth, on its 30th floor.' },
+            {
+                label: 'Needle Rock Isle',
+                detail: 'Sink the golden gunboat northwest of the island and salvage its chest.',
+            },
+            { label: 'Outset Island', detail: 'In the Savage Labyrinth, after the thirtieth fight.' },
             {
                 label: 'Stone Watcher Island',
-                detail: 'Lift the stone head with the bracelets and fight through.',
+                detail: 'Lift the stone head with the Power Bracelets and clear the battle dungeon inside.',
             },
-            { label: 'Overlook Island', detail: 'Hookshot up and fight through.' },
+            { label: 'Overlook Island', detail: 'Hookshot up the rock and clear the battle dungeon inside.' },
         ],
     },
     {
         id: 'savage-labyrinth',
         title: 'Savage Labyrinth',
         summary:
-            'Fifty floors of fights under Outset Island, with a Triforce Chart on the way down.',
+            'A long run of fights under Outset Island, with a Triforce Chart partway down.',
         notes: [
-            'The entrance is on the far east cliff: glide there with the Deku Leaf or hookshot across, then lift the stone head with the bracelets. Every tenth floor has hearts; nothing else drops. Floor 30 holds the chart; past it you need the Mirror Shield, and a Piece of Heart waits at the bottom.',
+            'Float over on the Deku Leaf to a remote clifftop, lift the big stone head there with the Power Bracelets and drop into the hole. Clear a floor’s enemies, then drop to the next. A rest floor comes after every ten fights, and you can leave there. The chart’s chest is after the thirtieth fight. A Piece of Heart waits in the chest at the bottom.',
         ],
         needs: ['power-bracelets'],
     },
@@ -207,9 +213,9 @@ const secrets: ReferenceEntry[] = [
         id: 'joy-pendants',
         title: 'Joy Pendants',
         summary:
-            'Mrs. Marie at Windfall’s school trades them for the Cabana Deed, then the Hero’s Charm.',
+            'Mrs. Marie at Windfall’s school wants them: a first batch earns the Cabana Deed, a second the Hero’s Charm.',
         notes: [
-            'Twenty for each. Chuchus, Bokoblins and Moblins drop them; grab them with the Grappling Hook.',
+            'Every Bokoblin carries one: steal it with the Grappling Hook. Some dungeon chests and pots hold them too.',
         ],
         done: has('heros-charm'),
     },
@@ -217,8 +223,10 @@ const secrets: ReferenceEntry[] = [
         id: 'nintendo-gallery',
         title: 'Nintendo Gallery',
         summary:
-            'Carlov on Windfall carves a figurine of anyone you photograph in colour, one a day.',
-        notes: ['Needs the Deluxe Picto Box. Pass a day with the Song of Passing while you wait.'],
+            'A sculptor turns a colour pictograph into a figurine, ready the next day.',
+        notes: [
+            'On a tall island next to Forest Haven; a seagull (Hyoi Pear) flies into the switch that opens it. Only colour pictographs are taken, so you need the Deluxe Picto Box. Skip the wait with the Song of Passing.',
+        ],
         needs: ['deluxe-picto-box'],
     },
 ];
