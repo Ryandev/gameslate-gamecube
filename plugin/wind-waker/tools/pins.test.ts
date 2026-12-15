@@ -38,22 +38,24 @@ describe('TWW-25: chests', () => {
 describe('field items', () => {
     /* daItem_prm: the item in the low byte, its bit in the next */
     it('pins a Piece of Heart on the ground with its save bit, as isItem reads it', () => {
-        expect(actorPins([entry('item', (40 << 8) | 0x07)], ctx)).toEqual([
+        expect(actorPins([entry('item', (12 << 8) | 0x07)], ctx)).toEqual([
             {
-                id: 'item_3_40',
+                id: 'item_3_12',
                 label: 'Piece of Heart',
                 world: [100, 50, -200],
                 kind: 'poi',
                 category: 'heart-pieces',
-                collectedBy: { bit: { set: 'fieldItems', index: 3 * 8 + 5, mask: 1 } },
+                collectedBy: { bit: { set: 'fieldItems', index: 3 * 8 + 1, mask: 1 << 4 } },
             },
         ]);
     });
 
-    it('gives the last bit the save keeps (63) its bit, and the first zone bit (64) none', () => {
-        const [last, zone] = actorPins([entry('item', (63 << 8) | 0x07), entry('item', (64 << 8) | 0x07)], ctx);
-        expect(last?.collectedBy).toEqual({ bit: { set: 'fieldItems', index: 3 * 8 + 7, mask: 0x80 } });
-        expect(zone).not.toHaveProperty('collectedBy');
+    /* bits 32 to 63 are mVisitedRoom[0]'s, which a room's first visit sets too: unverified */
+    it("gives mItem's last bit (31) its bit, and bits past the word (32, 63) and the first zone bit (64) none", () => {
+        const pins = actorPins([31, 32, 63, 64].map(b => entry('item', (b << 8) | 0x07)), ctx);
+        expect(pins.map(p => p.id)).toEqual(['item_3_31', 'item_3_32', 'item_3_63', 'item_5_64']);
+        expect(pins[0]?.collectedBy).toEqual({ bit: { set: 'fieldItems', index: 3 * 8 + 3, mask: 0x80 } });
+        for (const p of pins.slice(1)) expect(p).not.toHaveProperty('collectedBy');
     });
 
     it('reads the bit as the game does, from the low 7 bits of its byte', () => {

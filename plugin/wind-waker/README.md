@@ -255,7 +255,9 @@ The AI is told the place, the hearts, the rupees and the arrows.
   pins read not tracked, never unsalvaged.
   A Treasure Chart's spots never tick (the game keeps them on the chart, not the sea); a Heart
   Container on the ground in a boss's room and a field item with no bit or one in a room's zone
-  have no bit that outlasts the room, so their pins carry no opened state.
+  have no bit that outlasts the room, so their pins carry no opened state. Nor does one saved
+  past the save's one field-item word (bits 32 to 63, which the game reads from the rooms'
+  first-visit bits): no run has seen one follow an item taken.
 - **Not shown:** a picture for most creatures (TWW-32): one whose code the decomp hasn't matched (every
   Korok, most of Windfall's people, Komali, the Great Fairy, Ganondorf, Zelda, the Wizzrobe,
   Peahat, Poe, Boko Baba, Octorok, Miniblin and more: their model can't be read off their code);

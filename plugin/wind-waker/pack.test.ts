@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { checkCatalogue, getCollectibleStatus, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_TRACKED, TWW_VERIFIED_FIGURINES } from './evidence.js';
@@ -87,6 +88,13 @@ describe('the Nintendo Gallery checklist', () => {
         expect(shipped?.entries?.filter(e => e.collectedBy).map(e => e.id)).toEqual(
             [...TWW_VERIFIED_FIGURINES].sort((a, b) => a - b).map(figurineId),
         );
+    });
+
+    it("TWW-34: verifies as many figurines as the README's feature table says", () => {
+        const readme = fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+        const said = /(\d+) of 134 read made or not/.exec(readme)?.[1];
+        expect(said).toBeDefined();
+        expect(TWW_VERIFIED_FIGURINES.size).toBe(Number(said));
     });
 
     it('TWW-35: carries each written note as the figurine’s needs, and none where none is written', () => {

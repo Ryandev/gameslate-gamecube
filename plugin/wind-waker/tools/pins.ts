@@ -19,6 +19,9 @@ const ITEM_NONE = 0xff;
 /* a field item's bit at or past this one is the room's zone, which the game forgets on leaving */
 const MEMORY_ITEM_BITS = 0x40;
 const ZONE_ITEM_BITS = 0x10;
+/* mItem's one word: isItem reads bits past it from mVisitedRoom[0], which a room's first visit
+ * also sets, and no run has seen one of those follow an item taken (README, Verification) */
+const ITEM_WORD_BITS = 0x20;
 /* daItem_c masks the bit byte to 7 bits (d_a_item.cpp's mItemBitNo &= 0x7F), so 0xFF arrives as 0x7F */
 const ITEM_BIT_MASK = 0x7f;
 const ITEM_NO_BIT = 0x7f;
@@ -74,6 +77,7 @@ function fieldItemPin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
         throw new Error(`wind-waker: a ${common.label} in room ${ctx.room} is saved under bit ${bit}, which the game has none of`);
     /* a zone's bit is forgotten when Link leaves the room, so it says nothing for good */
     if (bit >= MEMORY_ITEM_BITS) return { id: `item_${ctx.room}_${bit}`, ...common };
+    if (bit >= ITEM_WORD_BITS) return { id: `item_${ctx.saveTable}_${bit}`, ...common };
     return { id: `item_${ctx.saveTable}_${bit}`, ...common, collectedBy: fieldItemCollectedBy(ctx.saveTable, bit) };
 }
 

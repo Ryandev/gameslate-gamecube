@@ -45,7 +45,8 @@ export const TWW_EVIDENCE_GROUPS = [
     /* the enemies and characters loaded (g_fopAcTg_Queue's actors): their live tokens */
     'actors',
     /* the Nintendo Gallery's figurines (dSv_event_c's figurine registers, figurines.ts): the
-     * gallery's halls show each one made; only TWW_VERIFIED_FIGURINES read from it */
+     * gallery's halls show each one made. The set streams whole; only TWW_VERIFIED_FIGURINES get
+     * a condition, and the count waits for all of them */
     'figurines',
 ] as const;
 
@@ -74,7 +75,8 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     'chests',
     /* runs col-itemA and col-itemB, and take-1 (README, Verification): a red rupee lying there
      * with its bit clear and gone with it set in one save edited two ways, then picked up by Link
-     * in the save's own state, its bit going 0 to 1 */
+     * in the save's own state, its bit going 0 to 1. A Piece of Heart on the ground is saved in
+     * the same mItem word; bits past it (mVisitedRoom's) get no condition (tools/pins.ts) */
     'fieldItems',
     /* runs fd2-A-even to fd2-G-odd (README, Verification): only TWW_VERIFIED_FIGURINES read
      * their bit; the count waits for all 134 */
