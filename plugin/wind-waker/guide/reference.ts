@@ -169,7 +169,7 @@ const secrets: ReferenceEntry[] = [
     {
         id: 'triforce-charts',
         title: 'Triforce Charts',
-        summary: 'Eight charts, each read by Tingle for 398 rupees, show where a shard lies.',
+        summary: 'Eight charts, each read by Tingle for a fee, show where a shard lies.',
         rows: [
             { label: 'Islet of Steel', detail: 'Inside the warship blocking it.' },
             {

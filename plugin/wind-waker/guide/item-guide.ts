@@ -43,7 +43,7 @@ const items: ReferenceEntry[] = [
         'sail',
         'Sail',
         'Puts your boat under the wind. Conduct the Wind’s Requiem to turn the wind behind you.',
-        'Zunari’s stall on Windfall Island, 80 rupees.',
+        'Zunari’s stall on Windfall Island, for rupees.',
         at('windfall-island'),
     ),
     item(
@@ -118,7 +118,7 @@ const items: ReferenceEntry[] = [
         'bait-bag',
         'Bait Bag',
         'Holds bait and Hyoi Pears. Bait buys chart notes from fishmen and calls rats; a pear lets you fly as a seagull.',
-        'Beedle’s shop ship, 20 rupees.',
+        'Beedle’s shop ship, for rupees.',
     ),
     item(
         'bow',

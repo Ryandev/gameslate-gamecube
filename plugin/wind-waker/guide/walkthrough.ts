@@ -73,7 +73,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'sail',
                     title: 'Buy a sail',
-                    text: 'A talking red boat brings you to Windfall. Zunari sells his sail for 80 rupees at his stall; cut grass and break pots to raise it.',
+                    text: 'A talking red boat brings you to Windfall. Zunari sells his sail at his stall; cut grass and break pots to raise the rupees.',
                     done: has('sail'),
                 },
             ],
@@ -348,7 +348,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'bigger_wallet',
                     title: 'Get a bigger wallet',
-                    text: 'Each chart costs 398 rupees to read. Great Fairies on Outset Island and Northern Fairy Island grow your wallet.',
+                    text: 'Tingle charges to read each chart, more than the smallest wallet holds. Great Fairies on Outset Island and Northern Fairy Island grow your wallet.',
                     done: { counter: 'walletCapacity', gte: 1000 },
                 },
                 {
