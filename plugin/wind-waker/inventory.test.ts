@@ -143,12 +143,14 @@ describe('TWW-24: the pictures the menus draw', () => {
         for (const item of items) if (item.icon !== undefined) expect({ ...TWW_ICON_TEXTURES, ...TWW_BORROWED_ICONS }, item.id).toHaveProperty(item.icon);
     });
 
-    it('draws every slot of the menu grids with a picture but the bottle slots, the starting upgrades with borrowed ones', () => {
+    it('draws every slot of the menu grids with a picture, a bottle slot with the empty bottle, the starting upgrades with borrowed ones', () => {
         const noIcon = twwPack.catalogue.inventoryLayouts
             .flatMap(l => (l.kind === 'slotGrid' ? l.slots : []))
             .flatMap(slotItemIds)
             .filter(id => items.find(i => i.id === id)?.icon === undefined);
-        expect(noIcon).toEqual(['bottle-1', 'bottle-2', 'bottle-3', 'bottle-4']);
+        /* never the short label ("Btl"): a bottle not yet found is the empty bottle, dimmed */
+        expect(noIcon).toEqual([]);
+        for (const n of [1, 2, 3, 4]) expect(items.find(i => i.id === `bottle-${n}`)?.icon).toBe('empty-bottle');
         for (const id of ['wallet', 'quiver', 'bomb-bag']) expect(items.find(i => i.id === id)?.icon, id).toBe(id);
     });
 
@@ -159,7 +161,7 @@ describe('TWW-24: the pictures the menus draw', () => {
         expect(counters).toEqual({
             hearts: 'heart-container',
             heartsMax: 'heart-container',
-            heartPieces: 'heart-container',
+            heartPieces: 'heart-piece',
             arrows: 'bow',
             bombs: 'bombs',
         });

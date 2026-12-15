@@ -72,6 +72,9 @@ export const TWW_ICON_TEXTURES: Readonly<Record<string, string>> = {
     /* the hearts' picture: a heart container's get-item icon (the rupee's, get_rupy, is a grey
      * shape the game tints by its colour as it draws it, so the app draws its own) */
     'heart-container': 'heart_up_01.bti',
+    /* a Piece of Heart's get-item icon: item_resource[dItemNo_HEART_PIECE_e].mTexture is
+     * TEXTURE_IDX_HEART_UP_02 (d_item_data.cpp), the container's TEXTURE_IDX_HEART_UP_01 */
+    'heart-piece': 'heart_up_02.bti',
 };
 
 /**

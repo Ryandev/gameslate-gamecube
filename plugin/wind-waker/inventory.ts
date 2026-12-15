@@ -37,7 +37,7 @@ function getAt<T>(list: readonly T[], i: number): T {
 const iconOf = (id: string): { icon?: string } => (id in TWW_ICON_TEXTURES || id in TWW_BORROWED_ICONS ? { icon: id } : {});
 
 const bottleItems = (n: number): CatalogueItem[] => [
-    { id: bottleSlotId(n), label: `Bottle ${n}`, short: 'Btl', category: 'bottle' },
+    { id: bottleSlotId(n), label: `Bottle ${n}`, short: 'Btl', category: 'bottle', icon: 'empty-bottle' },
     ...TWW_BOTTLE_CONTENTS.map(c => ({ id: bottleContentId(n, c.id), label: c.label, short: c.short, category: 'bottle', icon: c.id })),
 ];
 

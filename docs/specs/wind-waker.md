@@ -76,7 +76,9 @@ confirmed on the game's screen shipped as not tracked.
   health/magic").
 - **TWW-24** Every item, Quest Status entry and counter the game draws a picture of shows that
   picture, built from the player's own disc by Build in the cog (the maintainer, 2026-12-15:
-  "assets loaded in like it too").
+  "assets loaded in like it too"). A bottle slot not yet found draws the empty bottle, dimmed,
+  never its short label, and the Pieces of Heart draw a piece's own picture, on the counter card
+  and as the checklist's marker (the maintainer, 2026-12-15: "use an icon when you have one").
 - **TWW-25** The Map tab pins what the player's disc places in each room: chests, named for what
   they hold, Pieces of Heart and Heart Containers (in a chest or on the ground), the sea's sunken
   treasure, and the enemies and characters where they spawn, each kind under its own toggle (the

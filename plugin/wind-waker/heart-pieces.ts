@@ -65,6 +65,7 @@ export function heartPieceChecklist(slots: ReadonlyMap<string, HeartPieceSlot> =
         id: 'pieces-of-heart',
         title: 'Pieces of Heart',
         noun: 'Piece of Heart',
+        icon: 'heart-piece',
         counter: 'heartPieces',
         entries: HEART_PIECES.map(p => {
             const slot = slots.get(p.id);

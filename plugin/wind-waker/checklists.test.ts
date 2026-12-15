@@ -10,6 +10,7 @@ import { SHARDS, shardWhere } from './guide/triforce.js';
 import { TWW_SHARD_ITEMS } from './items.js';
 import { catalogue } from './pack.js';
 import { TWW_PLACES } from './places.js';
+import { TWW_ICON_TEXTURES } from './icons.js';
 
 /*
  * The Inventory tab's checklists and the shard slots' guide (the maintainer, 2026-12-15): each row
@@ -94,6 +95,12 @@ describe('the Pieces of Heart', () => {
         if (!e) throw new Error(`no piece ${id}`);
         return e;
     };
+    it("draws the piece of heart's own picture as the list's marker, not the container's", () => {
+        expect(pieces.icon).toBe('heart-piece');
+        expect(TWW_ICON_TEXTURES['heart-piece']).toBe('heart_up_02.bti');
+        expect(TWW_ICON_TEXTURES['heart-container']).toBe('heart_up_01.bti');
+    });
+
     /* every save table's chest and field-item bytes, all set or all clear */
     const saves = (fill: number) => state({ flagSets: { tbox: new Array<number>(16 * 4).fill(fill), fieldItems: new Array<number>(16 * 8).fill(fill) } });
     /* a save with only this slot's bit set (on) or every bit but it (off), counted from the decomp's
