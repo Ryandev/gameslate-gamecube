@@ -92,6 +92,43 @@ describe('The Wind Waker extractor', () => {
         expect(() => twwExtractor().buildAsset('map.outset-island', [])).toThrow(/no GZLE01.00 disc image/);
     });
 
+    it("TWW-11: splits a dungeon into its stage's floors, and refuses a stage room with floors of its own", () => {
+        const floors = { M_NewD2: { type: 1, floors: [{ lowerY: -1000, floorNo: 128, rooms: [0] }, { lowerY: 500, floorNo: 129, rooms: [1] }] } };
+        const cavern = buildStageDisc(
+            'GZLE01.00',
+            { M_NewD2: { 0: { tris: square(0, 0, 100, 100, 0) }, 1: { tris: square(0, 0, 100, 100, 1000) } } },
+            floors,
+        );
+        const outputs = twwExtractor().buildAsset('map.dragon-roost-cavern', [inputFile('ww.iso', cavern)]);
+        expect(outputs.every(isValidAssetOutput)).toBe(true);
+        expect(outputs.map(o => `${o.kind}:${o.id}`)).toEqual([
+            'floorplan:dragon-roost-cavern.2f',
+            'floorplan:dragon-roost-cavern.1f',
+            'location:dragon-roost-cavern',
+        ]);
+        const own = buildStageDisc(
+            'GZLE01.00',
+            { M_NewD2: { 0: { tris: square(0, 0, 100, 100, 0), floors: [{ lowerY: 0, floorNo: 128, rooms: [0] }] } } },
+            floors,
+        );
+        expect(() => twwExtractor().buildAsset('map.dragon-roost-cavern', [inputFile('ww.iso', own)])).toThrow(
+            /Room0.arc: the room has floors of its own/,
+        );
+        /* a sea sector's own floors don't stop its map */
+        const sector = buildStageDisc('GZLE01.00', {
+            sea: { 1: { tris: square(-345000, -345000, -340000, -340000, ISLAND_Y), floors: [{ lowerY: 0, floorNo: 128, rooms: [1] }] } },
+        });
+        expect(twwExtractor().buildAsset('map.forsaken-fortress-sector', [inputFile('ww.iso', sector)]).every(isValidAssetOutput)).toBe(true);
+    });
+
+    it('refuses a stage map without its stage archive or its stage.dzs', () => {
+        const rooms = { LinkRM: { 0: { tris: square(0, 0, 100, 100) } } };
+        for (const [without, message] of [['archive', /LinkRM has no stage archive/], ['dzs', /LinkRM's stage archive has no stage.dzs/]] as const) {
+            const d = buildStageDisc('GZLE01.00', rooms, { LinkRM: { without } });
+            expect(() => twwExtractor().buildAsset('map.links-house', [inputFile('ww.iso', d)])).toThrow(message);
+        }
+    });
+
     it('reads only the disc the live source reads', () =>
         expect([...twwSource.supportedBuildIds.keys()]).toEqual([TWW_DISC_BUILD]));
 

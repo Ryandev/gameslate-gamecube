@@ -29,9 +29,12 @@ ids:
   special exits (`dStage_changeSceneExitId`) and the collision's world-space load (`d_a_bg.cpp`).
 - `plugin/wind-waker/tools/dzx.ts`: the stage and room chunk files (`dStage_fileHeader`,
   `dStage_nodeHeader`) and their exit lists (`stage_scls_info_class`, `d_stage.h`), indexed by an
-  exit id as `dStage_changeScene` does.
+  exit id as `dStage_changeScene` does; the floor lists (`dStage_FloorInfo_dt_c`) and
+  `d_map.cpp`'s floor numbers (B5F to 5F); the stage type (`stage_stag_info_class`,
+  `dStage_stagInfo_GetSTType`, `StageType`).
 - `plugin/wind-waker/tools/maps.ts`: the Great Sea's 7 × 7 sectors of 100000 units
-  (`dComIfGd_getMeshSceneList`) and the sea's surface (`daSea_packet_c::BASE_HEIGHT`).
+  (`dComIfGd_getMeshSceneList`) and the sea's surface (`daSea_packet_c::BASE_HEIGHT`); a
+  dungeon's floor by height (`dMap_GetFloorNo`, `dMap_GetFloorInfoDtP`).
 - `tools/probes/tww-probe.cpp`: names the decomp's structs and fields to probe; it includes the
   decomp's headers from a checkout and copies none of them.
 

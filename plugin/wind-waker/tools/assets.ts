@@ -5,7 +5,7 @@ import { readArchive } from '../../gamecube/rarc.js';
 import { getPlace, placeId, TWW_SEA_LOADING, TWW_SEA_STAGE } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { parseDzb } from './dzb.js';
-import { parseExits, type ExitDestination } from './dzx.js';
+import { parseExits, parseFloors, parseStageType, type ExitDestination, type FloorEntry } from './dzx.js';
 import { greatSeaMap, sectorMap, stageMap, type BuiltMap, type RoomData } from './maps.js';
 
 /*
@@ -18,6 +18,7 @@ import { greatSeaMap, sectorMap, stageMap, type BuiltMap, type RoomData } from '
 export const TWW_DISC_BUILD = 'GZLE01.00';
 const STAGE_DIR = 'res/Stage/';
 const ROOM_ARC = /^Room(\d+)\.arc$/i;
+const STAGE_ARC = /^Stage\.arc$/i;
 const MAP = 'map.';
 const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
 /* stages only a cutscene shows, whose rooms have no ground to draw: the ride on the pirate ship
@@ -99,10 +100,24 @@ export function mapSpecs(disc: GcDisc): { specs: MapSpec[]; notes: string[] } {
     return { specs, notes };
 }
 
-function readRoom(disc: GcDisc, { room, path }: { room: number; path: string }): RoomData {
+/** A stage's floors (stage.dzs's FLOR; none for a stage of one floor) and its type (STAG). */
+function stageInfo(disc: GcDisc, stage: string): { floors: FloorEntry[]; type: number } {
+    const dir = `${STAGE_DIR}${stage}/`;
+    const path = [...disc.files.keys()].find(p => p.startsWith(dir) && STAGE_ARC.test(p.slice(dir.length)));
+    if (path === undefined) throw new Error(`${stage} has no stage archive`);
+    const dzs = readArchive(disc.read(path)).get('dzs/stage.dzs');
+    if (!dzs) throw new Error(`${stage}'s stage archive has no stage.dzs`);
+    return { floors: parseFloors(dzs), type: parseStageType(dzs) };
+}
+
+/** A room's collision and exits; `ofFloors`: its stage's FLOR gives the floors. */
+function readRoom(disc: GcDisc, { room, path }: { room: number; path: string }, ofFloors = false): RoomData {
     const files = readArchive(disc.read(path));
     const dzb = files.get('dzb/room.dzb');
     const dzr = files.get('dzr/room.dzr');
+    /* a room's own FLOR overrides its stage's (getFloorInfo_WithRoom); on the US disc only a sea
+     * sector has one (2026-12-15), and the floors a stage map reads are its stage's */
+    if (ofFloors && dzr && parseFloors(dzr).length) throw new Error(`${path}: the room has floors of its own, which the map doesn't read`);
     /* a room with no collision (a cutscene's backdrop) has no ground to draw, and no dzr no exits */
     return { room, tris: dzb ? parseDzb(dzb) : [], exits: dzr ? parseExits(dzr) : [] };
 }
@@ -110,8 +125,8 @@ function readRoom(disc: GcDisc, { room, path }: { room: number; path: string }):
 function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
     switch (spec.kind) {
         case 'stage': {
-            const rooms = stageRooms(disc, spec.stage).map(r => readRoom(disc, r));
-            return stageMap(spec.locationId, spec.name, rooms, placeOfExit);
+            const rooms = stageRooms(disc, spec.stage).map(r => readRoom(disc, r, true));
+            return stageMap(spec.locationId, spec.name, rooms, stageInfo(disc, spec.stage), placeOfExit);
         }
         case 'sector': {
             const room = stageRooms(disc, TWW_SEA_STAGE).find(r => r.room === spec.room);

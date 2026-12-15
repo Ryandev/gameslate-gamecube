@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildDzb, square, wall, type FakeTri } from '../fixtures/fake-stage.js';
 import { COLOURS } from './drawing.js';
 import { ATTRIBUTE, parseDzb } from './dzb.js';
-import { greatSeaMap, sectorMap, sectorSquare, stageMap, exitPins, withoutSea, type RoomData } from './maps.js';
+import { floorAt, floorLabel, greatSeaMap, sectorMap, sectorSquare, stageMap, exitPins, withoutSea, type RoomData } from './maps.js';
 
 /* islands stand above the sea's surface (y = 1), which the maps leave as sea */
 const ISLAND_Y = 200;
@@ -14,6 +14,8 @@ const room = (n: number, tris: FakeTri[], exits: RoomData['exits'] = []): RoomDa
     exits,
 });
 const NO_EXIT = 0x3f;
+/* a stage of no floors, of the type most interiors are (MISC) */
+const NO_FLOORS = { floors: [], type: 2 };
 const placeOf = (d: { stage: string; room: number }) => `${d.stage}#${d.room}`;
 
 const at = (layer: MapLayer | undefined, x: number, z: number) => {
@@ -28,7 +30,7 @@ describe('a stage map', () => {
         room(1, square(1000, 0, 2000, 500)),
         room(2, [wall(0, 0, NO_EXIT)]),
     ];
-    const built = stageMap('link-s-house', "Link's House", rooms, placeOf);
+    const built = stageMap('link-s-house', "Link's House", rooms, NO_FLOORS, placeOf);
     const layer = built?.location.map?.layers[0];
 
     it('frames every room on one layer and names its rooms', () => {
@@ -56,6 +58,20 @@ describe('a stage map', () => {
         expect(layer?.landmarks.filter(l => l.kind === 'calibration')).toHaveLength(3);
     });
 
+    it('TWW-12: pins each doorway of an exit drawn in two places, numbered from the left; one doorway in pieces is one pin', () => {
+        /* two doorways out to one place, far apart, each two walls sharing an edge */
+        const twoDoors = room(3, [wall(900, 0, 0), wall(900, 100, 0), wall(0, 0, 0), wall(0, 100, 0)], [{ stage: 'sea', room: 44 }]);
+        expect(exitPins(twoDoors, placeOf)).toEqual([
+            { id: 'exit_3_0', label: 'To sea#44', world: [0, 33.3, 83.3], kind: 'exit' },
+            { id: 'exit_3_0_2', label: 'To sea#44', world: [900, 33.3, 83.3], kind: 'exit' },
+        ]);
+        const oneDoor = room(3, [wall(0, 0, 0), wall(0, 100, 0)], [{ stage: 'sea', room: 44 }]);
+        expect(exitPins(oneDoor, placeOf).map(p => p.id)).toEqual(['exit_3_0']);
+        /* side by side along z at one x: numbered down the page, whatever order the triangles come in */
+        const column = room(3, [wall(0, 900, 0), wall(0, 0, 0)], [{ stage: 'sea', room: 44 }]);
+        expect(exitPins(column, placeOf).map(p => [p.id, p.world[2]])).toEqual([['exit_3_0', 33.3], ['exit_3_0_2', 933.3]]);
+    });
+
     it('fails on an exit its room lists no destination for', () => {
         expect(() => exitPins(room(2, [wall(0, 0, 3)]), placeOf)).toThrow(/exit 3 has no destination/);
     });
@@ -66,20 +82,132 @@ describe('a stage map', () => {
     });
 
     it('draws water apart from ground, and nothing for rooms without ground', () => {
-        const wet = stageMap('w', 'W', [room(0, [...square(0, 0, 100, 100), ...square(100, 0, 200, 100, -50, { attribute: ATTRIBUTE.WATER })])], placeOf);
+        const wet = stageMap('w', 'W', [room(0, [...square(0, 0, 100, 100), ...square(100, 0, 200, 100, -50, { attribute: ATTRIBUTE.WATER })])], NO_FLOORS, placeOf);
         expect(wet?.floorplans[0]?.drawing.layers.filter(l => l.fill)).toHaveLength(2);
-        expect(stageMap('x', 'X', [room(0, [wall(0, 0, NO_EXIT)])], placeOf)).toBeUndefined();
+        expect(stageMap('x', 'X', [room(0, [wall(0, 0, NO_EXIT)])], NO_FLOORS, placeOf)).toBeUndefined();
     });
 
     it('draws lava apart from ground, never as ground', () => {
-        const hot = stageMap('l', 'L', [room(0, [...square(0, 0, 100, 100), ...square(100, 0, 200, 100, 0, { attribute: ATTRIBUTE.LAVA })])], placeOf);
+        const hot = stageMap('l', 'L', [room(0, [...square(0, 0, 100, 100), ...square(100, 0, 200, 100, 0, { attribute: ATTRIBUTE.LAVA })])], NO_FLOORS, placeOf);
         expect(hot?.floorplans[0]?.drawing.layers.filter(l => l.fill)).toHaveLength(2);
         /* framed and drawn as the ground alone would be: the lava takes no part in the ground */
-        const dry = stageMap('l', 'L', [room(0, square(0, 0, 100, 100))], placeOf);
+        const dry = stageMap('l', 'L', [room(0, square(0, 0, 100, 100))], NO_FLOORS, placeOf);
         expect(hot?.location.map?.layers[0]?.affine).toEqual(dry?.location.map?.layers[0]?.affine);
         const groundOf = (b: typeof hot) => b?.floorplans[0]?.drawing.layers.find(l => l.fill === COLOURS.floor)?.paths;
         expect(groundOf(hot)).toEqual(groundOf(dry));
     });
+});
+
+describe("a dungeon's floors", () => {
+    /* a 1F and a 2F over it: room 0 on the ground, room 1 up on the 2F over half of it, room 2 a
+     * hall with ground on both and a door out from each; FLOR starts the 2F at 500 */
+    const hallExits = [{ stage: 'sea', room: 44 }, { stage: 'sea', room: 11 }];
+    const hallLow = [...square(1000, 0, 2000, 1000, 0), wall(2000, 0, 0)];
+    /* a door whose sill is the 2F's ground, its middle well up it */
+    const hallHigh: FakeTri[] = [...square(1000, 0, 2000, 1000, 1000), { points: [[2000, 1000, 500], [2000, 1300, 500], [2000, 1000, 600]], exitId: 1 }];
+    const rooms = [
+        room(0, square(0, 0, 1000, 1000, 0)),
+        room(1, square(0, 0, 500, 1000, 1000)),
+        room(2, [...hallLow, ...hallHigh], hallExits),
+    ];
+    const floor1 = { lowerY: -1000, floorNo: 128, rooms: [0, 2] };
+    const floors = [floor1, { lowerY: 500, floorNo: 129, rooms: [1, 2] }];
+    const dungeon = (fl: typeof floors, type = 1) => ({ floors: fl, type });
+    const built = stageMap('dragon-roost-cavern', 'Dragon Roost Cavern', rooms, dungeon(floors), placeOf);
+    const map = built?.location.map;
+    const layers = map?.layers ?? [];
+    const layerIn = (m: typeof map, p: { x: number; y: number; z: number; roomId: number }) =>
+        m ? selectMapLayer(m, { ...p, headingDeg: 0 }, null, 0).layerId : undefined;
+    const layerFor = (p: { x: number; y: number; z: number; roomId: number }) => layerIn(map, p);
+
+    it('TWW-11: gives each floor its layer, top first, named as the game numbers floors, each with the rooms that have ground on it', () => {
+        expect(LocationMetaSchema.safeParse(built?.location).success).toBe(true);
+        expect(layers.map(l => [l.id, l.name, l.priority, l.rooms])).toEqual([
+            ['dragon-roost-cavern.2f', 'Dragon Roost Cavern - 2F', 1, [1, 2]],
+            ['dragon-roost-cavern.1f', 'Dragon Roost Cavern - 1F', 2, [0, 2]],
+        ]);
+        expect(built?.floorplans.map(f => f.id)).toEqual(['dragon-roost-cavern.2f', 'dragon-roost-cavern.1f']);
+        /* each floor its band, the lowest with no bottom and the highest no top */
+        expect(layers.map(l => l.yRange)).toEqual([[500, 1_000_000], [-1_000_000, 500]]);
+        /* framed as the whole stage, so the map holds still between floors */
+        expect(layers[0]?.affine).toEqual(layers[1]?.affine);
+    });
+
+    it('draws on each floor only the ground in its band', () => {
+        /* each floor as a one-floor stage of just its ground would draw it: the frames match, as both
+         * span the whole stage's 2000 × 1000 */
+        const alone = (tris: RoomData[]) => stageMap('x', 'X', tris, NO_FLOORS, placeOf)?.floorplans[0]?.drawing;
+        expect(built?.floorplans[0]?.drawing).toEqual(alone([room(1, square(0, 0, 500, 1000, 1000)), room(2, hallHigh, hallExits)]));
+        expect(built?.floorplans[1]?.drawing).toEqual(alone([room(0, square(0, 0, 1000, 1000, 0)), room(2, hallLow, hallExits)]));
+    });
+
+    it('pins each door on the floor of its sill', () => {
+        expect(layers.map(l => l.landmarks.filter(p => p.kind === 'exit').map(p => p.label))).toEqual([['To sea#11'], ['To sea#44']]);
+        /* a door on the 1F whose middle is past the 2F's start stays on the 1F */
+        const tall = room(2, [...hallLow.slice(0, 2), { points: [[2000, 0, 0], [2000, 900, 0], [2000, 900, 100]], exitId: 0 }, ...hallHigh], hallExits);
+        const b = stageMap('d', 'D', [rooms[0] ?? room(0, []), rooms[1] ?? room(1, []), tall], dungeon(floors), placeOf);
+        expect(b?.location.map?.layers.map(l => l.landmarks.filter(p => p.kind === 'exit').map(p => p.label))).toEqual([['To sea#11'], ['To sea#44']]);
+    });
+
+    it("TWW-11: picks Link's floor by his room, and in a room on both floors by his height, the floor above at its very start", () => {
+        expect(layerFor({ x: 500, y: 0, z: 500, roomId: 0 })).toBe('dragon-roost-cavern.1f');
+        expect(layerFor({ x: 500, y: 1000, z: 500, roomId: 1 })).toBe('dragon-roost-cavern.2f');
+        expect(layerFor({ x: 1500, y: 0, z: 500, roomId: 2 })).toBe('dragon-roost-cavern.1f');
+        expect(layerFor({ x: 1500, y: 1000, z: 500, roomId: 2 })).toBe('dragon-roost-cavern.2f');
+        expect(layerFor({ x: 1500, y: 500, z: 500, roomId: 2 })).toBe('dragon-roost-cavern.2f');
+        expect(layerFor({ x: 1500, y: 499.9, z: 500, roomId: 2 })).toBe('dragon-roost-cavern.1f');
+        /* far under the 1F (a pit, a fall) and far over the 2F, as the game's open-ended bands */
+        expect(layerFor({ x: 1500, y: -50_000, z: 500, roomId: 2 })).toBe('dragon-roost-cavern.1f');
+        expect(layerFor({ x: 1500, y: 50_000, z: 500, roomId: 2 })).toBe('dragon-roost-cavern.2f');
+    });
+
+    it('puts a room with ground on floors apart on the floors between, and gives a floor with no ground to the floor under it', () => {
+        /* a 3F with no ground of its own between a 2F and a 4F, and a shaft with ground on 2F and 4F */
+        const fl = [
+            { lowerY: -1000, floorNo: 129, rooms: [0] },
+            { lowerY: 500, floorNo: 130, rooms: [] },
+            { lowerY: 1500, floorNo: 131, rooms: [0, 1] },
+        ];
+        const shaft = [room(0, [...square(0, 0, 100, 100, 0), ...square(0, 0, 100, 100, 2000)]), room(1, square(100, 0, 200, 100, 2000))];
+        const m = stageMap('s', 'S', shaft, dungeon(fl), placeOf)?.location.map;
+        expect(m?.layers.map(l => [l.id, l.rooms, l.yRange])).toEqual([
+            ['s.4f', [0, 1], [1500, 1_000_000]],
+            ['s.2f', [0], [-1_000_000, 1500]],
+        ]);
+        /* at the 3F's height in the shaft: the 2F, whose band now reaches the 4F's start */
+        expect(layerIn(m, { x: 50, y: 1000, z: 50, roomId: 0 })).toBe('s.2f');
+        /* and a door at the 3F's height goes on the 2F */
+        const door = room(0, [...square(0, 0, 100, 100, 0), ...square(0, 0, 100, 100, 2000), { ...wall(0, 0, 0), points: [[0, 1000, 0], [0, 1100, 0], [0, 1000, 100]] }], [{ stage: 'sea', room: 44 }]);
+        const withDoor = stageMap('s', 'S', [door, shaft[1] ?? room(1, [])], dungeon(fl), placeOf);
+        expect(withDoor?.location.map?.layers.map(l => l.landmarks.filter(p => p.kind === 'exit').length)).toEqual([0, 1]);
+        /* with a room's ground on the 3F, the shaft is on it too, though it has no ground there */
+        const middle = stageMap('s', 'S', [...shaft, room(2, square(300, 0, 400, 100, 1000))], dungeon(fl), placeOf)?.location.map;
+        expect(middle?.layers.map(l => [l.id, l.rooms])).toEqual([['s.4f', [0, 1]], ['s.3f', [0, 2]], ['s.2f', [0]]]);
+        expect(layerIn(middle, { x: 50, y: 1000, z: 50, roomId: 0 })).toBe('s.3f');
+    });
+
+    it('banding as dMap_GetFloorInfoDtP: the lowest floor holds anything under every start, each later one from its start up', () => {
+        const three = [{ lowerY: -100, floorNo: 127, rooms: [] }, { lowerY: 0, floorNo: 128, rooms: [] }, { lowerY: 300, floorNo: 129, rooms: [] }];
+        expect([-5000, -100, -0.5, 0, 299, 300, 9000].map(y => floorAt(three, y))).toEqual([0, 0, 0, 1, 1, 2, 2]);
+    });
+
+    it('names floors 1F up and B1F down', () =>
+        expect([123, 127, 128, 129, 132].map(floorLabel)).toEqual(['B5F', 'B1F', '1F', '2F', '5F']));
+
+    it("draws one layer for a boss's or a miniboss's stage (it carries its dungeon's floors), or when one floor has ground", () => {
+        for (const type of [3, 6]) {
+            const boss = stageMap('b', 'B', rooms, dungeon([floor1, { lowerY: 500, floorNo: 129, rooms: [1, 2, 9] }], type), placeOf);
+            expect(boss?.location.map?.layers.map(l => [l.id, l.yRange])).toEqual([['b', undefined]]);
+        }
+        const low = stageMap('l', 'L', [rooms[0] ?? room(0, [])], dungeon([{ ...floor1, rooms: [0] }, { lowerY: 500, floorNo: 129, rooms: [] }]), placeOf);
+        expect(low?.location.map?.layers.map(l => l.id)).toEqual(['l']);
+        expect(stageMap('o', 'O', rooms, dungeon(floors.slice(0, 1)), placeOf)?.location.map?.layers).toHaveLength(1);
+    });
+
+    it("refuses another stage's floors that list a room it doesn't have", () =>
+        expect(() => stageMap('d', 'D', rooms, dungeon([floor1, { lowerY: 500, floorNo: 129, rooms: [1, 9] }]), placeOf)).toThrow(
+            /the stage's floors list room 9, which it doesn't have/,
+        ));
 });
 
 describe('the Great Sea', () => {

@@ -1,7 +1,7 @@
-/*! Derived from zeldaret/tww (CC0-1.0): the Great Sea's sector grid (dComIfGd_getMeshSceneList) and surface (daSea_packet_c::BASE_HEIGHT) */
+/*! Derived from zeldaret/tww (CC0-1.0): the Great Sea's sector grid (dComIfGd_getMeshSceneList) and surface (daSea_packet_c::BASE_HEIGHT), and a dungeon's floor by height (dMap_GetFloorNo, dMap_GetFloorInfoDtP) */
 import type { FloorplanDrawing, LocationMeta, MapLandmark, MapLayer } from '@gameslate/sdk';
 import { ATTRIBUTE, EXIT_SPECIAL_FIRST, isGround, type CollisionTri, type Vec3 } from './dzb.js';
-import type { ExitDestination } from './dzx.js';
+import { FLOOR_1F, STAGE_TYPE, type ExitDestination, type FloorEntry } from './dzx.js';
 import {
     affineMatrix,
     calibration,
@@ -19,7 +19,8 @@ import { cellLoops, gridSize, trianglesToCells, type Loop, type Triangle } from 
 
 /*
  * The Wind Waker's maps, from its collision: a stage's rooms drawn together (each room's ground
- * outlined), a Great Sea sector's island with the sea chart beside it, and the whole chart.
+ * outlined), on one layer or, in a dungeon, a layer per floor; a Great Sea sector's island with
+ * the sea chart beside it, and the whole chart.
  */
 
 /** One room's collision and its exits' destinations (the room's SCLS list). */
@@ -96,34 +97,82 @@ const roundWorld = (p: Vec3): [number, number, number] => [
     Math.round(p.z * 10) / 10,
 ];
 
-/** One pin per exit a room's collision marks, at the middle of its triangles, named for where it
- * leads. The game's special exits (a boat's shop, the submarines) lead by an actor, so get none. */
-export function exitPins(room: RoomData, placeOf: (dest: ExitDestination) => string): MapLandmark[] {
-    const byExit = new Map<number, Vec3[]>();
+const cornerKey = (p: Vec3): string => `${Math.round(p.x)},${Math.round(p.y)},${Math.round(p.z)}`;
+
+/** Triangles split into pieces that share corners: one exit's doorways, apart. On the US disc
+ * the pieces of an exit drawn in several are far apart (the gated disc test sweeps them), so
+ * corners shared are what hold one doorway together. */
+export function connectedPieces(tris: readonly CollisionTri[]): CollisionTri[][] {
+    const parent = tris.map((_, i) => i);
+    const rootOf = (i: number): number => {
+        let r = i;
+        for (let up = parent[r]; up !== r; up = parent[r]) {
+            if (up === undefined) throw new Error(`piece ${r} has no parent`);
+            r = up;
+        }
+        return r;
+    };
+    const firstAt = new Map<string, number>();
+    tris.forEach((t, i) => {
+        for (const p of [t.a, t.b, t.c]) {
+            const key = cornerKey(p);
+            const other = firstAt.get(key);
+            if (other === undefined) firstAt.set(key, i);
+            else parent[rootOf(i)] = rootOf(other);
+        }
+    });
+    const pieces = new Map<number, CollisionTri[]>();
+    tris.forEach((t, i) => {
+        const root = rootOf(i);
+        const piece = pieces.get(root) ?? [];
+        piece.push(t);
+        pieces.set(root, piece);
+    });
+    return [...pieces.values()];
+}
+
+const meanOf = (tris: readonly CollisionTri[]): Vec3 => {
+    const points = tris.flatMap(t => [t.a, t.b, t.c]);
+    const mean = (f: (p: Vec3) => number) => points.reduce((s, p) => s + f(p), 0) / points.length;
+    return { x: mean(p => p.x), y: mean(p => p.y), z: mean(p => p.z) };
+};
+
+/** One pin per doorway a room's collision marks, at the middle of its triangles, named for where
+ * it leads, with its sill (the lowest corner, where Link stands to go through): an exit drawn in
+ * several places (two doorways out to one island) gets a pin at each, numbered from the left
+ * after the first. The game's special exits (a boat's shop, the submarines) lead by an actor, so
+ * get none. */
+export function doorways(room: RoomData, placeOf: (dest: ExitDestination) => string): Array<{ pin: MapLandmark; sillY: number }> {
+    const byExit = new Map<number, CollisionTri[]>();
     for (const t of room.tris) {
         if (t.exitId >= EXIT_SPECIAL_FIRST) continue;
         const list = byExit.get(t.exitId) ?? [];
-        list.push(t.a, t.b, t.c);
+        list.push(t);
         byExit.set(t.exitId, list);
     }
-    return [...byExit].map(([exitId, points]) => {
+    return [...byExit].flatMap(([exitId, tris]) => {
         const dest = room.exits[exitId];
         if (!dest) throw new Error(`room ${room.room}: exit ${exitId} has no destination (${room.exits.length} listed)`);
-        const mean = (f: (p: Vec3) => number) => points.reduce((s, p) => s + f(p), 0) / points.length;
-        return {
-            id: `exit_${room.room}_${exitId}`,
-            label: `To ${placeOf(dest)}`,
-            world: roundWorld({ x: mean(p => p.x), y: mean(p => p.y), z: mean(p => p.z) }),
-            kind: 'exit',
-        };
+        const pieces = connectedPieces(tris)
+            .map(piece => ({ at: meanOf(piece), sillY: piece.reduce((low, t) => Math.min(low, t.a.y, t.b.y, t.c.y), Infinity) }))
+            .sort((a, b) => a.at.x - b.at.x || a.at.z - b.at.z);
+        const id = `exit_${room.room}_${exitId}`;
+        return pieces.map(({ at, sillY }, i) => ({
+            pin: { id: i === 0 ? id : `${id}_${i + 1}`, label: `To ${placeOf(dest)}`, world: roundWorld(at), kind: 'exit' },
+            sillY,
+        }));
     });
 }
+
+export const exitPins = (room: RoomData, placeOf: (dest: ExitDestination) => string): MapLandmark[] =>
+    doorways(room, placeOf).map(d => d.pin);
 
 interface LayerInput {
     id: string;
     name: string;
     priority: number;
     rooms: number[];
+    yRange?: [number, number];
     affine: Affine;
     refY: number;
     pins: MapLandmark[];
@@ -134,6 +183,7 @@ const layerOf = (l: LayerInput): MapLayer => ({
     name: l.name,
     priority: l.priority,
     rooms: l.rooms,
+    ...(l.yRange ? { yRange: l.yRange } : {}),
     svg: `maps/${l.id}.svg`,
     affine: affineMatrix(l.affine),
     headingOffsetDeg: HEADING_OFFSET_DEG,
@@ -146,6 +196,43 @@ const locationOf = (name: string, layers: MapLayer[]): LocationMeta => ({
     map: { viewBox: [VIEW_W, VIEW_H], hysteresisMs: HYSTERESIS_MS, layers },
 });
 
+interface Frame {
+    affine: Affine;
+    /** grid cells per world unit */
+    g: number;
+}
+
+/** Where rooms sit on the canvas: framed on the ground Link walks, a lake of water or lava around
+ * it left to the edges; nothing when they have nothing to draw. */
+function frameOf(rooms: readonly RoomData[]): Frame | undefined {
+    const ground = rooms.flatMap(r => groundOf(r.tris));
+    const extent = extentOfTris(ground) ?? extentOfTris(rooms.flatMap(r => drawnOf(r.tris)));
+    if (!extent) return undefined;
+    return {
+        affine: computeAffine(extent, ROOM_MIN_SPAN),
+        g: gridSize(extent.xMax - extent.xMin, extent.zMax - extent.zMin, CELLS_ACROSS),
+    };
+}
+
+/** What a map draws of triangles: ground, water and lava. */
+const drawnOf = (tris: readonly CollisionTri[]): Triangle[] => [
+    ...groundOf(tris),
+    ...surfaceOf(tris, ATTRIBUTE.WATER),
+    ...surfaceOf(tris, ATTRIBUTE.LAVA),
+];
+
+/** Rooms' ground (each room its own outline), water and lava, in a frame. */
+function drawRooms({ affine, g }: Frame, rooms: readonly RoomData[]): FloorplanDrawing {
+    const loops = (tris: readonly Triangle[]): Loop[] => cellLoops(trianglesToCells(tris, g), g);
+    const water = rooms.flatMap(r => surfaceOf(r.tris, ATTRIBUTE.WATER));
+    const lava = rooms.flatMap(r => surfaceOf(r.tris, ATTRIBUTE.LAVA));
+    return drawing([
+        ...filledShapes(affine, [loops(water)], COLOURS.water, COLOURS.waterEdge),
+        ...filledShapes(affine, [loops(lava)], COLOURS.lava, COLOURS.lavaEdge),
+        ...filledShapes(affine, rooms.map(r => loops(groundOf(r.tris))), COLOURS.floor, COLOURS.floorEdge),
+    ]);
+}
+
 /** Rooms' ground (each room its own outline) and water, framed together: one layer, or nothing
  * when the rooms have no ground to draw. */
 export function roomsLayer(
@@ -154,42 +241,136 @@ export function roomsLayer(
     rooms: readonly RoomData[],
     placeOf: (dest: ExitDestination) => string,
 ): { layer: MapLayer; drawing: FloorplanDrawing } | undefined {
-    const grounds = rooms.map(r => groundOf(r.tris));
-    const water = rooms.flatMap(r => surfaceOf(r.tris, ATTRIBUTE.WATER));
-    const lava = rooms.flatMap(r => surfaceOf(r.tris, ATTRIBUTE.LAVA));
-    const all = [...grounds.flat(), ...water, ...lava];
-    /* framed on the ground Link walks, a lake of water or lava around it left to the edges */
-    const extent = extentOfTris(grounds.flat()) ?? extentOfTris(all);
-    if (!extent) return undefined;
-    const g = gridSize(extent.xMax - extent.xMin, extent.zMax - extent.zMin, CELLS_ACROSS);
-    const affine = computeAffine(extent, ROOM_MIN_SPAN);
+    const frame = frameOf(rooms);
+    if (!frame) return undefined;
     const layer = layerOf({
         id,
         name,
         priority: 1,
         rooms: rooms.map(r => r.room),
-        affine,
-        refY: medianY(all),
+        affine: frame.affine,
+        refY: medianY(rooms.flatMap(r => drawnOf(r.tris))),
         pins: rooms.flatMap(r => exitPins(r, placeOf)),
     });
-    const loops = (tris: readonly Triangle[]): Loop[] => cellLoops(trianglesToCells(tris, g), g);
+    return { layer, drawing: drawRooms(frame, rooms) };
+}
+
+/** A floor's name as d_map.cpp's numbering spells it: 1F up, B1F down. */
+export function floorLabel(floorNo: number): string {
+    const level = floorNo - FLOOR_1F;
+    return level >= 0 ? `${level + 1}F` : `B${-level}F`;
+}
+
+/** The floors a stage's FLOR gives its rooms. A boss's or a miniboss's stage (its STAG type)
+ * carries its dungeon's list, naming rooms it doesn't have, at heights its DMAP offset shifts
+ * (mapOffsetY): that list isn't the stage's own, so it gets none and its one room is drawn alone.
+ * Any other stage with floors whose list names a room it lacks is refused: the read is wrong. */
+export function stageFloors(floors: readonly FloorEntry[], roomNumbers: readonly number[], stageType: number): FloorEntry[] {
+    if (stageType === STAGE_TYPE.BOSS || stageType === STAGE_TYPE.MINIBOSS) return [];
+    if (floors.length < 2) return [...floors];
+    const own = new Set(roomNumbers);
+    const lacking = floors.flatMap(f => f.rooms).filter(r => !own.has(r));
+    if (lacking.length) throw new Error(`the stage's floors list room ${lacking[0]}, which it doesn't have`);
+    return [...floors];
+}
+
+/* The game's lowest floor holds anything under the next one's start and its highest anything
+ * over its own: these stand for "no bottom" and "no top" in the map's finite ranges, past any
+ * height a stage reaches */
+const BELOW_ALL_Y = -1_000_000;
+const ABOVE_ALL_Y = 1_000_000;
+
+const centroidY = (t: CollisionTri): number => (t.a.y + t.b.y + t.c.y) / 3;
+
+
+/** The floor at a height, as dMap_GetFloorInfoDtP picks it: the last whose start is at or under
+ * it, the lowest for anything under every start. */
+export function floorAt(floors: readonly FloorEntry[], y: number): number {
+    let at = 0;
+    floors.forEach((f, i) => {
+        if (i > 0 && y >= f.lowerY) at = i;
+    });
+    return at;
+}
+
+/** A dungeon's map: a layer per floor, each drawing the ground lying in its height band, every
+ * floor framed as the whole stage is so the map holds still between them. The game shows the
+ * floor Link's height is in (dMap_GetFloorNo); a floor's rooms are those with ground on it or
+ * between its floors, and its height range is its band, so the core picks his floor by his room,
+ * and among the floors a room spans, by his height. Floors are listed top first, so at a floor's very start the floor
+ * above it wins, as the game's own `y >= start` has it. */
+function floorsMap(
+    locationId: string,
+    name: string,
+    rooms: readonly RoomData[],
+    floors: readonly FloorEntry[],
+    placeOf: (dest: ExitDestination) => string,
+): BuiltMap | undefined {
+    const frame = frameOf(rooms);
+    if (!frame) return undefined;
+    const drawnFloors = floors.flatMap((floor, k) => {
+        const floorRooms = rooms
+            .map(r => ({ ...r, tris: r.tris.filter(t => floorAt(floors, centroidY(t)) === k) }))
+            .filter(r => drawnOf(r.tris).length > 0);
+        const drawn = floorRooms.flatMap(r => drawnOf(r.tris));
+        return drawn.length ? [{ floor, floorRooms, drawn }] : [];
+    });
+    if (drawnFloors.length < 2) return undefined;
+    /* a floor with no ground (the game's own list, or the whole stage's) leaves its band to the
+     * floor drawn under it, so the bands still meet and every height has a floor */
+    const bands = drawnFloors.map(f => f.floor);
+    const pinsByFloor = new Map<number, MapLandmark[]>();
+    for (const { pin, sillY } of rooms.flatMap(r => doorways(r, placeOf))) {
+        const j = floorAt(bands, sillY);
+        pinsByFloor.set(j, [...(pinsByFloor.get(j) ?? []), pin]);
+    }
+    /* a room with ground on two floors is on each floor between them too: there the game goes by
+     * Link's height alone, and so the core will, among the floors a room is on */
+    const span = new Map<number, { lo: number; hi: number }>();
+    drawnFloors.forEach((f, j) =>
+        f.floorRooms.forEach(r => {
+            const s = span.get(r.room);
+            span.set(r.room, s ? { lo: Math.min(s.lo, j), hi: Math.max(s.hi, j) } : { lo: j, hi: j });
+        }),
+    );
+    const roomsOn = (j: number): number[] =>
+        [...span].filter(([, s]) => s.lo <= j && j <= s.hi).map(([room]) => room).sort((a, b) => a - b);
+    const shown = drawnFloors
+        .map((f, j) => {
+            const next = bands[j + 1];
+            const label = floorLabel(f.floor.floorNo);
+            const yRange: [number, number] = [j === 0 ? BELOW_ALL_Y : f.floor.lowerY, next ? next.lowerY : ABOVE_ALL_Y];
+            return {
+                id: `${locationId}.${label.toLowerCase()}`,
+                name: `${name} - ${label}`,
+                rooms: roomsOn(j),
+                yRange,
+                affine: frame.affine,
+                refY: medianY(f.drawn),
+                pins: pinsByFloor.get(j) ?? [],
+                drawing: drawRooms(frame, f.floorRooms),
+            };
+        })
+        .reverse()
+        .map((f, i) => ({ ...f, priority: i + 1 }));
     return {
-        layer,
-        drawing: drawing([
-            ...filledShapes(affine, [loops(water)], COLOURS.water, COLOURS.waterEdge),
-            ...filledShapes(affine, [loops(lava)], COLOURS.lava, COLOURS.lavaEdge),
-            ...filledShapes(affine, grounds.map(loops), COLOURS.floor, COLOURS.floorEdge),
-        ]),
+        location: locationOf(name, shown.map(layerOf)),
+        floorplans: shown.map(f => ({ id: f.id, drawing: f.drawing })),
     };
 }
 
-/** A stage's map: every room on one layer. */
+/** A stage's map: a layer per floor where its FLOR gives it floors with ground on two or more,
+ * else every room on one layer. */
 export function stageMap(
     locationId: string,
     name: string,
     rooms: readonly RoomData[],
+    stage: { floors: readonly FloorEntry[]; type: number },
     placeOf: (dest: ExitDestination) => string,
 ): BuiltMap | undefined {
+    const own = stageFloors(stage.floors, rooms.map(r => r.room), stage.type);
+    const layered = own.length > 1 ? floorsMap(locationId, name, rooms, own, placeOf) : undefined;
+    if (layered) return layered;
     const built = roomsLayer(locationId, name, rooms, placeOf);
     if (!built) return undefined;
     return {

@@ -9,7 +9,7 @@ map:
   status: partial
   assetSource: local_rom
   geometry: vector_surfaces
-  layers: single
+  layers: multi_floor
   controls:
     panZoom: true
     rotate2d: true
@@ -17,7 +17,7 @@ map:
   player:
     position: true
     heading: true
-    roomOrFloor: false
+    roomOrFloor: true
   actors:
     enemies: none
     npcs: none
@@ -78,11 +78,20 @@ its GZLE01 target hashes match the maintainer's disc; this pack reads its addres
 
 Built on the player's PC from their disc (`plugin/wind-waker/tools/`, `plugin/gamecube/`): the
 disc's file table, each stage's Yaz0-packed RARC room archives, and in each room its collision
-(`room.dzb`) and exit list (`room.dzr`'s SCLS). The place the pack reads picks the map:
+(`room.dzb`) and exit list (`room.dzr`'s SCLS), and each stage's floors (`stage.dzs`'s FLOR).
+The place the pack reads picks the map:
 
-- **A stage** (a house, a cave, a dungeon): every room's ground on one layer, each room
-  outlined, water and lava drawn apart, and a pin on each exit named for where it leads
-  ("To Outset Island").
+- **A stage** (a house, a cave): every room's ground on one layer, each room outlined, water
+  and lava drawn apart, and a pin on each doorway named for where it leads ("To Outset
+  Island"); an exit the game draws in two places (some of Ganon's Tower's rooms) gets a
+  pin at each.
+- **A dungeon** (a stage whose FLOR lists its own rooms: Dragon Roost Cavern, the Forbidden
+  Woods, the Tower of the Gods, the Earth and Wind Temples, the Forsaken Fortress): a layer per floor, named as the game numbers them (1F, 2F, B1F), each
+  drawing the ground in that floor's height band, all framed alike so the map holds still
+  between them. The game shows the floor Link's height is in (`dMap_GetFloorNo`); the map picks
+  it by his room, and in a room on several floors (or between them) by his height; a doorway
+  goes on its sill's floor. A boss's or miniboss's stage (its STAG type) carries its dungeon's
+  list (rooms it doesn't have, heights its DMAP shifts), so its one room stays one layer.
 - **A Great Sea sector**: its island, framed on its ground, with the exits to its houses and
   caves; and a second layer, "Sea chart", the 7 × 7 grid with the sector marked.
 - **The Great Sea** (while the sea loads): the chart with every sector's island and a pin naming
@@ -124,16 +133,20 @@ The AI is told the place, the hearts, the shards and the arrows.
   change), the quiver's and bomb bag's sizes (no screen shows them), and the
   item, equipment, song and quest grids (each matched its own save's pause menu, but none changed
   in a run): the Untracked table. The app shows them as not tracked rather than as 0 or missing.
-- **Not shown:** a map for the Savage Labyrinth (three stages, one
-  place) or for the pirate ship's ride (a cutscene's stage, no ground); a floor picker (a stage's rooms share one layer); missions and the reference guide; what's in the
+- **Not shown:** a map for the Savage Labyrinth (its three stages repeat the same room numbers,
+  a floor a room, so a map needs the state to say which stage Link is
+  in, which the place doesn't) or for the pirate ship's ride (a cutscene's stage, no ground);
+  a sea sector's own floors (only the Forsaken Fortress's sector has any); missions and the reference guide; what's in the
   three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
   cutscenes and the pause menu read as play.
 - **Can be wrong:** hearts count heart pieces only once they make a container, as the HUD does; a
   stage change reads as loading until Link's actor stands in the new stage's room; which shard,
   pearl and song is which rests on the decomp's bit order, since the runs' saves held none or all
   of them; the bow upgraded with Light Arrows also lists the Light Arrows, and a save with
-  them never says whether it has the Fire and Ice Arrows; a room's floors at different heights
-  are drawn as one map (Link's House's loft over its ground floor).
+  them never says whether it has the Fire and Ice Arrows; a stage without floors in its data
+  draws its heights as one map (Link's House's loft over its ground floor); Link jumping above
+  his room's only floor keeps that floor, where the game's own map would go by his height; with
+  no position yet the map opens on the top floor.
 - **Not supported:** Dolphin's compressed disc images (RVZ, GCZ, WIA) for the maps; the Japanese and European discs, the Korean revision, the HD remake.
 
 ## Verification

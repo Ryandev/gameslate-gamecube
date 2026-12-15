@@ -47,33 +47,76 @@ export function buildDzb(tris: readonly FakeTri[]): Uint8Array {
     return w.done();
 }
 
-/** room.dzr with one SCLS chunk (and a chunk before it the reader skips). */
-export function buildDzr(exits: ReadonlyArray<{ stage: string; room: number }>): Uint8Array {
-    const sclsAt = 4 + 2 * 12;
-    const w = writer().u32(2).ascii('RTBL').u32(0).u32(sclsAt).ascii('SCLS').u32(exits.length).u32(sclsAt);
+export interface FakeFloor {
+    lowerY: number;
+    /** d_map.cpp's numbering: 128 is 1F */
+    floorNo: number;
+    rooms: number[];
+}
+
+/** room.dzr or stage.dzs: an SCLS chunk (and a chunk before it the reader skips), a FLOR chunk
+ * when floors are given, and a STAG when a stage type is (`rawRooms` writes a floor's 14 room
+ * bytes as given). */
+export function buildDzr(
+    exits: ReadonlyArray<{ stage: string; room: number }>,
+    floors: ReadonlyArray<FakeFloor & { rawRooms?: number[] }> = [],
+    stageType?: number,
+): Uint8Array {
+    const chunks = 2 + (floors.length ? 1 : 0) + (stageType === undefined ? 0 : 1);
+    const sclsAt = 4 + chunks * 12;
+    const florAt = sclsAt + exits.length * 12;
+    const stagAt = florAt + floors.length * 0x14;
+    const w = writer().u32(chunks).ascii('RTBL').u32(0).u32(sclsAt).ascii('SCLS').u32(exits.length).u32(sclsAt);
+    if (floors.length) w.ascii('FLOR').u32(floors.length).u32(florAt);
+    if (stageType !== undefined) w.ascii('STAG').u32(1).u32(stagAt);
     for (const e of exits) w.ascii(e.stage, 8).u8(0).u8(e.room & 0xff).u8(0).u8(0);
+    for (const f of floors) {
+        w.f32(f.lowerY).u8(f.floorNo);
+        for (let i = 0; i < 14; i++) w.u8((f.rawRooms ?? f.rooms)[i] ?? -1);
+        w.u8(0);
+    }
+    /* the type in the high half of the word at 0x0C, the rest of the 0x20 bytes zero */
+    if (stageType !== undefined) w.u32(0).u32(0).u32(0).u32(stageType << 16).u32(0).u32(0).u32(0).u32(0);
     return w.done();
+}
+
+/** What a hand-made stage's Stage.arc holds: its floors and type (MISC, 2, unless named), or no
+ * stage.dzs, or no archive at all. */
+export interface FakeStageInfo {
+    floors?: readonly FakeFloor[];
+    type?: number;
+    without?: 'archive' | 'dzs';
 }
 
 export interface FakeRoom {
     /** left out: a room with no collision file, as a cutscene's backdrop has */
     tris?: readonly FakeTri[];
     exits?: ReadonlyArray<{ stage: string; room: number }>;
+    /** a FLOR of the room's own, which only a sea sector has on the US disc */
+    floors?: readonly FakeFloor[];
 }
 
 /** Room<n>.arc, Yaz0-compressed as the disc stores it. */
 export function buildRoomArc(room: FakeRoom): Uint8Array {
     const files = new Map<string, Uint8Array>();
     if (room.tris) files.set('dzb/room.dzb', buildDzb(room.tris));
-    if (room.exits) files.set('dzr/room.dzr', buildDzr(room.exits));
+    if (room.exits || room.floors) files.set('dzr/room.dzr', buildDzr(room.exits ?? [], room.floors));
     return yaz0Literal(buildRarc('room', files));
 }
 
-/** A disc image holding these stages' rooms: stage → room number → room. */
-export function buildStageDisc(buildId: string, stages: Record<string, Record<number, FakeRoom>>): Uint8Array {
+/** A disc image holding these stages' rooms (stage → room number → room), and what `info` says of
+ * their stage archives. */
+export function buildStageDisc(
+    buildId: string,
+    stages: Record<string, Record<number, FakeRoom>>,
+    info: Record<string, FakeStageInfo> = {},
+): Uint8Array {
     const files = new Map<string, Uint8Array>();
     for (const [stage, rooms] of Object.entries(stages)) {
-        files.set(`res/Stage/${stage}/Stage.arc`, yaz0Literal(buildRarc('stage', new Map([['dzs/stage.dzs', buildDzr([])]]))));
+        const own = info[stage] ?? {};
+        const dzs = buildDzr([], own.floors, own.type ?? 2);
+        const arc = new Map(own.without === 'dzs' ? [['dzs/other.dzs', dzs]] : [['dzs/stage.dzs', dzs]]);
+        if (own.without !== 'archive') files.set(`res/Stage/${stage}/Stage.arc`, yaz0Literal(buildRarc('stage', arc)));
         for (const [n, room] of Object.entries(rooms)) files.set(`res/Stage/${stage}/Room${n}.arc`, buildRoomArc(room));
     }
     return buildDisc(buildId, files);

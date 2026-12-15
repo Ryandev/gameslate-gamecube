@@ -27,3 +27,9 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-10** Magic shows as the HUD's meter: the magic left of a meter of 0, 16 or 32, once a
   run backs the read. Before Link has a meter it reads 0 of 0, the save's own values, not left
   out (the lead's brief for v0.4.0, 2026-12-14).
+- **TWW-11** A dungeon's map has a layer per floor, named as the game numbers them (1F, 2F,
+  B1F), each drawing the ground in that floor's height band, and the map shows the floor Link
+  is on: by his room, and in a room on several floors by his height (the lead's brief for
+  v0.5.0, 2026-12-15).
+- **TWW-12** Two doorways that share one exit each get their own pin (the review of v0.3.0, left
+  open as low; the lead's brief for v0.5.0, 2026-12-15).

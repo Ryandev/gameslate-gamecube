@@ -18,6 +18,8 @@ import { SECTOR_SPAN } from './maps.js';
 const discPath = findLocalEnv('TWW_DISC');
 /* each map is built in this test, as the cog's job builds them one by one: room for a loaded PC */
 const WHOLE_DISC_TIMEOUT_MS = 300_000;
+/* the least distance two doorways of one exit stand apart: wider than any one doorway */
+const DOORWAYS_APART = 500;
 
 function openInput(file: string): InputFile {
     const fd = fs.openSync(file, 'r');
@@ -62,6 +64,23 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         }
     });
 
+    it("TWW-11: gives each dungeon a layer per floor, top first, each with rooms and its height band above the one below; a boss's room one layer", () => {
+        const dungeons = ['dragon-roost-cavern', 'forbidden-woods', 'tower-of-the-gods', 'earth-temple', 'wind-temple', 'forsaken-fortress-interior-1st-visit'];
+        for (const id of dungeons) {
+            const layers = layersOf(extractor.buildAsset(`map.${id}`, [disc()]));
+            expect(layers.length, id).toBeGreaterThan(1);
+            const bands = layers.map(l => {
+                expect(l.id, l.id).toMatch(new RegExp(`^${id}\\.b?\\d+f$`));
+                expect(l.rooms.length, l.id).toBeGreaterThan(0);
+                if (!l.yRange) throw new Error(`${l.id} has no height band`);
+                expect(l.yRange[0], l.id).toBeLessThan(l.yRange[1]);
+                return l.yRange;
+            });
+            bands.slice(1).forEach((band, i) => expect(band[1], id).toBe(bands[i]?.[0]));
+        }
+        expect(layersOf(extractor.buildAsset('map.dragon-roost-cavern-gohma-boss-room', [disc()])).map(l => l.yRange)).toEqual([undefined]);
+    });
+
     it(
         'TWW-07, TWW-08: builds every map it lists, each one the core takes, its exits named for places',
         () => {
@@ -73,8 +92,23 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                 expect(outputs.length, asset.id).toBeGreaterThan(0);
                 expect(outputs.every(isValidAssetOutput), asset.id).toBe(true);
                 /* every exit leads to a place the pack names */
-                for (const pin of layersOf(outputs).flatMap(l => l.landmarks).filter(l => l.kind === 'exit')) {
+                const exits = layersOf(outputs).flatMap(l => l.landmarks).filter(l => l.kind === 'exit');
+                for (const pin of exits) {
                     expect(places.has(pin.label), `${asset.id}: ${pin.label}`).toBe(true);
+                }
+                /* TWW-12: an exit's doorways are far apart, never one doorway split by its triangles */
+                const byExit = new Map<string, typeof exits>();
+                for (const p of exits) {
+                    const exit = /^exit_\d+_\d+/.exec(p.id)?.[0] ?? p.id;
+                    byExit.set(exit, [...(byExit.get(exit) ?? []), p]);
+                }
+                for (const [exit, pins] of byExit) {
+                    pins.forEach((a, i) =>
+                        pins.slice(i + 1).forEach(b => {
+                            const apart = Math.hypot(a.world[0] - b.world[0], a.world[1] - b.world[1], a.world[2] - b.world[2]);
+                            expect(apart, `${asset.id} ${exit}`).toBeGreaterThan(DOORWAYS_APART);
+                        }),
+                    );
                 }
             }
         },
