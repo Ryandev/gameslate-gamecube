@@ -30,9 +30,26 @@ export interface QueuedActor {
 const hex = (n: number) => `0x${n.toString(16)}`;
 const inMem1 = (at: number, bytes: number) => at >= MEM1_START && at + bytes <= MEM1_END;
 
-/** Every actor in the queue, in its order, or null while a read fails. A queue that doesn't hold
- * together (a node outside MEM1, a tag that isn't its actor's, more nodes than it says) throws. */
+/* the game adds and frees actors while the walk reads (cLs_Addition at the tail, cNd_SingleCut
+ * clearing a freed node's next), so a walk can tear; a few back-to-back walks give one that
+ * holds together, or the sample is dropped */
+export const QUEUE_WALK_TRIES = 4;
+
+type Walk = QueuedActor[] | 'torn' | null;
+
+/** Every actor in the queue, in its order, or null while a read fails or every walk tears (the
+ * game changing the queue under it). A count no queue can hold throws. */
 export function readActorQueue(memory: GameMemory): QueuedActor[] | null {
+    for (let i = 0; i < QUEUE_WALK_TRIES; i++) {
+        const walk = walkQueue(memory);
+        if (walk !== 'torn') return walk;
+    }
+    return null;
+}
+
+/** One walk: torn when it doesn't hold together (a node outside MEM1, a tag that isn't its
+ * actor's, more or fewer nodes than the queue's count). */
+function walkQueue(memory: GameMemory): Walk {
     const list = memory.read(BigInt(TWW_SYMBOLS.g_fopAcTg_Queue), 12);
     if (!list) return null;
     const size = list.readInt32BE(O.listSize);
@@ -41,15 +58,12 @@ export function readActorQueue(memory: GameMemory): QueuedActor[] | null {
     const out: QueuedActor[] = [];
     let node = list.readUInt32BE(O.listHead);
     while (node !== 0) {
-        if (out.length >= size) throw new Error(`wind-waker: the actor queue runs past its ${size} actors`);
-        if (!inMem1(node, TWW_SIZES.create_tag_class))
-            throw new Error(`wind-waker: an actor queue node at ${hex(node)} is outside MEM1`);
+        if (out.length >= size) return 'torn';
         const actor = node - O.actorTag;
+        if (!inMem1(node, TWW_SIZES.create_tag_class) || !inMem1(actor, ACTOR_READ_BYTES)) return 'torn';
         const bytes = memory.read(BigInt(actor), ACTOR_READ_BYTES);
         if (!bytes) return null;
-        const tagData = bytes.readUInt32BE(O.actorTag + O.tagData);
-        if (tagData !== actor)
-            throw new Error(`wind-waker: the actor queue node at ${hex(node)} tags ${hex(tagData)}, not its actor`);
+        if (bytes.readUInt32BE(O.actorTag + O.tagData) !== actor) return 'torn';
         out.push({
             procId: bytes.readUInt32BE(O.procId),
             procName: bytes.readInt16BE(O.procName),
@@ -61,8 +75,7 @@ export function readActorQueue(memory: GameMemory): QueuedActor[] | null {
         });
         node = bytes.readUInt32BE(O.actorTag + O.nodeNext);
     }
-    if (out.length !== size) throw new Error(`wind-waker: the actor queue says ${size} actors and links ${out.length}`);
-    return out;
+    return out.length === size ? out : 'torn';
 }
 
 /** The queue's enemies and characters, each where it stands; `roomIdOf` numbers its room as the

@@ -122,15 +122,13 @@ describe('The Wind Waker extractor', () => {
                 },
             },
             {
-                /* the stage file's chests name their rooms in the x angle: one here, one in room 1, one in a room 7 the stage hasn't */
+                /* the stage file's chests name their rooms in the x angle: one here, one in room 1 */
                 LinkRM: {
                     saveTable: 11,
                     actors: {
                         TRES: [
                             { name: 'takara2', params: 4 << 7, pos: [300, 0, 700], angle: [0, 0, 0x4c00] },
                             { name: 'takara2', params: 5 << 7, pos: [1500, 0, 500], angle: [1, 0, 0x0100] },
-                            /* in a room the stage hasn't: on no map */
-                            { name: 'takara2', params: 6 << 7, pos: [700, 0, 700], angle: [7, 0, 0x0100] },
                         ],
                     },
                 },
@@ -146,6 +144,26 @@ describe('The Wind Waker extractor', () => {
             ['chest_11_4', 'Dungeon Map Chest', 'chests', { bit: { set: 'tbox', index: 44, mask: 0x10 } }],
             ['chest_11_5', 'Green Rupee Chest', 'chests', { bit: { set: 'tbox', index: 44, mask: 0x20 } }],
         ]);
+    });
+
+    it("numbers a Labyrinth part's creature pins by the map's room, so two parts' room 1 keep their own", () => {
+        const lab = buildStageDisc('GZLE01.00', {
+            Cave09: { 1: { tris: square(0, 0, 100, 100), actors: { ACTR: [{ name: 'Bk', pos: [50, 0, 50] }] } } },
+            Cave10: { 1: { tris: square(0, 0, 100, 100), actors: { ACTR: [{ name: 'Bk', pos: [50, 0, 50] }] } } },
+            Cave11: { 1: { tris: square(0, 0, 100, 100), actors: { ACTR: [{ name: 'Bk', pos: [50, 0, 50] }] } } },
+        });
+        const outputs = twwExtractor().buildAsset('map.savage-labyrinth', [inputFile('ww.iso', lab)]);
+        const ids = outputs.flatMap(o => (o.kind === 'location' ? (o.location.map?.layers ?? []) : [])).flatMap(l => l.landmarks.filter(p => p.kind === 'enemy').map(p => p.id));
+        expect(ids).toEqual(['enemy_101_0', 'enemy_201_0', 'enemy_301_0']);
+    });
+
+    it("refuses a stage whose file places a chest in a room it hasn't: the chest would be on no map", () => {
+        const lost = buildStageDisc(
+            'GZLE01.00',
+            { LinkRM: { 0: { tris: square(0, 0, 1000, 1000) } } },
+            { LinkRM: { saveTable: 2, actors: { TRES: [{ name: 'takara2', params: 6 << 7, pos: [700, 0, 700], angle: [7, 0, 0x0100] }] } } },
+        );
+        expect(() => twwExtractor().buildAsset('map.links-house', [inputFile('ww.iso', lost)])).toThrow(/LinkRM: its file places chests in rooms 7/);
     });
 
     it("TWW-11: splits a dungeon into its stage's floors, and refuses a stage room with floors of its own", () => {

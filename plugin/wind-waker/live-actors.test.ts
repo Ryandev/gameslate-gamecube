@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MEM1_START, TWW_OFFSETS as O, TWW_SYMBOLS } from './addresses.js';
 import { FAKE_ACTORS_AT, fakeTwwMem1, fakeTwwMemory, type FakeActor, type FakeTww } from './fixtures/fake-tww.js';
-import { MAX_QUEUED_ACTORS, queuedCreatures, readActorQueue } from './live-actors.js';
+import { MAX_QUEUED_ACTORS, QUEUE_WALK_TRIES, queuedCreatures, readActorQueue } from './live-actors.js';
 
 const BOKOBLIN = 0x00be;
 const ARYLL = 0x0143;
@@ -31,18 +31,54 @@ describe("the game's actor queue", () => {
         expect(queueOf({})).toEqual([]);
     });
 
-    it('refuses a queue whose count is past what the game can hold, or disagrees with its links', () => {
+    it('refuses a count no queue can hold', () => {
         expect(() => queueOf({ queueSize: MAX_QUEUED_ACTORS + 1 })).toThrow(/holds 2049 actors/);
         expect(() => queueOf({ queueSize: -1 })).toThrow(/holds -1 actors/);
-        expect(() => queueOf({ actors: [actor(0, GRASS), actor(1, GRASS)], queueSize: 1 })).toThrow(/runs past its 1 actors/);
-        expect(() => queueOf({ actors: [actor(0, GRASS)], queueSize: 2 })).toThrow(/says 2 actors and links 1/);
     });
 
-    it("refuses a node outside MEM1, and a tag that isn't its actor's", () => {
+    /* the game adds and frees actors as the walk reads: a walk that doesn't hold together is
+     * walked again, and the sample dropped if none does */
+    it.each([
+        ['more nodes than its count (an actor added at the tail)', { actors: [actor(0, GRASS), actor(1, GRASS)], queueSize: 1 }],
+        ['fewer nodes than its count (a freed node, its next cleared)', { actors: [actor(0, GRASS)], queueSize: 2 }],
+        ["a tag that isn't its actor's (a freed actor's memory reused)", { actors: [actor(0, GRASS, { tagData: 0x80123450 })] }],
+    ])('drops the sample for a walk that tears every time: %s', (_, f) => {
+        let lists = 0;
+        const memory = fakeTwwMemory(fakeTwwMem1(f));
+        const counting = {
+            ...memory,
+            read: (a: bigint, n: number) => {
+                if (a === BigInt(TWW_SYMBOLS.g_fopAcTg_Queue)) lists++;
+                return memory.read(a, n);
+            },
+        };
+        expect(readActorQueue(counting)).toBeNull();
+        expect(lists).toBe(QUEUE_WALK_TRIES);
+    });
+
+    it('takes the next walk that holds together', () => {
+        const torn = fakeTwwMem1({ actors: [actor(0, GRASS)], queueSize: 2 });
+        const whole = fakeTwwMem1({ actors: [actor(0, GRASS)] });
+        let walks = 0;
+        const memory = fakeTwwMemory(whole);
+        const flaky = {
+            ...memory,
+            read: (a: bigint, n: number) => {
+                if (a === BigInt(TWW_SYMBOLS.g_fopAcTg_Queue)) walks++;
+                return fakeTwwMemory(walks === 1 ? torn : whole).read(a, n);
+            },
+        };
+        expect(readActorQueue(flaky)).toHaveLength(1);
+        expect(walks).toBe(2);
+    });
+
+    it.each([
+        ['a node outside MEM1', 0x90000000],
+        ['a node whose actor would start below MEM1', MEM1_START + 0x10],
+    ])('drops the sample for %s', (_, head) => {
         const mem = fakeTwwMem1({ actors: [actor(0, GRASS)] });
-        new DataView(mem.buffer).setUint32(TWW_SYMBOLS.g_fopAcTg_Queue - MEM1_START + O.listHead, 0x90000000);
-        expect(() => readActorQueue(fakeTwwMemory(mem))).toThrow(/node at 0x90000000 is outside MEM1/);
-        expect(() => queueOf({ actors: [actor(0, GRASS, { tagData: 0x80123450 })] })).toThrow(/tags 0x80123450, not its actor/);
+        new DataView(mem.buffer).setUint32(TWW_SYMBOLS.g_fopAcTg_Queue - MEM1_START + O.listHead, head);
+        expect(readActorQueue(fakeTwwMemory(mem))).toBeNull();
     });
 
     it("is null while the queue's own words can't be read", () => {
@@ -52,9 +88,6 @@ describe("the game's actor queue", () => {
         expect(readActorQueue({ ...memory, read: (a, n) => (a === BigInt(FAKE_ACTORS_AT) ? null : memory.read(a, n)) })).toBeNull();
     });
 
-    it('reads the tag from the actor_tag the node is', () => {
-        expect(O.actorTag + O.tagData).toBe(0xd0);
-    });
 });
 
 describe('the enemies and characters in it', () => {

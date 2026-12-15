@@ -7,7 +7,9 @@ import { TWW_OFFSETS as O, TWW_SIZES } from './addresses.js';
  *
  * - `tbox`: each of the 16 save tables' opened chests (dSv_memBit_c::mTbox), 4 bytes a table;
  * - `fieldItems`: each table's field items taken (mItem, read as isItem reads it: bit i in the
- *   word i >> 5 from mItem), 8 bytes a table;
+ *   word i >> 5 from mItem), 8 bytes a table. mItem is one word: bits 32 to 63 land in
+ *   mVisitedRoom[0], as the game's own isItem reads them, so a pin on such a bit ticks with the
+ *   room's first visit, which is what the game itself remembers;
  * - `salvage`: each sea sector's salvaged spots (dSv_ocean_c), 2 bytes a sector.
  *
  * Bit i of a set's entry is byte i >> 3 of it, mask 1 << (i & 7). The stage Link is in works on a
@@ -18,7 +20,7 @@ import { TWW_OFFSETS as O, TWW_SIZES } from './addresses.js';
 export const SAVE_TABLES = 16;
 /** dSv_save_c::STAGE_SEA2: the table some of the sea's chests keep their bit in */
 export const STAGE_SEA2 = 1;
-const SEA_SECTORS = 50;
+export const SEA_SECTORS = 50;
 const TBOX_BYTES = 4;
 const FIELD_ITEM_BYTES = 8;
 const SECTOR_BYTES = 2;

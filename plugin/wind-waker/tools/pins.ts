@@ -1,7 +1,7 @@
 /*! Derived from zeldaret/tww (CC0-1.0): a chest's parameters and save table (d_a_tbox.h, d_a_tbox.cpp: getTboxNo, getItemNo, getFuncType, checkOpen), a field item's (d_a_item.h's daItem_prm), a salvage spot's (d_salvage.cpp's daSalvage_prm, dSalvage_control_c::entry) and where each is saved (d_save.cpp: isTbox, isItem, isOceanSvBit) */
 import type { MapLandmark } from '@gameslate/sdk';
 import { findActorByName, TWW_COLLECTIBLE_PROCS } from '../actors.js';
-import { chestCollectedBy, fieldItemCollectedBy, salvageCollectedBy, STAGE_SEA2 } from '../save-flags.js';
+import { chestCollectedBy, fieldItemCollectedBy, salvageCollectedBy, SEA_SECTORS, STAGE_SEA2 } from '../save-flags.js';
 import { findTreasureName, getTreasureName, isHeart } from '../treasure.js';
 import type { ActorEntry } from './actors.js';
 
@@ -18,6 +18,9 @@ const FUNC_EXTRA_SAVE_INFO_SPAWN = 8;
 const ITEM_NONE = 0xff;
 /* a field item's bit at or past this one is the room's zone, which the game forgets on leaving */
 const MEMORY_ITEM_BITS = 0x40;
+const ZONE_ITEM_BITS = 0x10;
+const ITEM_NO_BIT = 0xff;
+const ITEM_NO_BIT_ALT = 0x7f;
 /* daSalvage_prm's fields and kinds (dSalvage_control_c::entry) */
 const SALVAGE_KIND_CHART = 0;
 const SALVAGE_SAVED_KINDS: ReadonlySet<number> = new Set([2, 3, 4]);
@@ -62,23 +65,23 @@ function fieldItemPin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
     const itemNo = a.params & 0xff;
     if (!isHeart(itemNo)) return undefined;
     const bit = (a.params >> 8) & 0xff;
-    const zoneBit = bit >= MEMORY_ITEM_BITS;
-    return {
-        id: zoneBit ? `item_${ctx.room}_${bit}` : `item_${ctx.saveTable}_${bit}`,
-        label: getTreasureName(itemNo),
-        world: worldOf(a),
-        kind: 'poi',
-        category: 'heart-pieces',
-        /* a zone's bit is forgotten when Link leaves the room, so it says nothing for good */
-        ...(zoneBit ? {} : { collectedBy: fieldItemCollectedBy(ctx.saveTable, bit) }),
-    };
+    const common: Pick<MapLandmark, 'label' | 'world' | 'kind' | 'category'> = { label: getTreasureName(itemNo), world: worldOf(a), kind: 'poi', category: 'heart-pieces' };
+    /* no bit (dSv_info_c::isItem's -1 and 127): the item comes back each visit */
+    if (bit === ITEM_NO_BIT || bit === ITEM_NO_BIT_ALT)
+        return { id: `item_${ctx.room}_${Math.round(a.x)}_${Math.round(a.z)}`, ...common };
+    if (bit >= MEMORY_ITEM_BITS + ZONE_ITEM_BITS)
+        throw new Error(`wind-waker: a ${common.label} in room ${ctx.room} is saved under bit ${bit}, which the game has none of`);
+    /* a zone's bit is forgotten when Link leaves the room, so it says nothing for good */
+    if (bit >= MEMORY_ITEM_BITS) return { id: `item_${ctx.room}_${bit}`, ...common };
+    return { id: `item_${ctx.saveTable}_${bit}`, ...common, collectedBy: fieldItemCollectedBy(ctx.saveTable, bit) };
 }
 
 function salvagePin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
     const kind = a.params >>> 28;
     const itemNo = (a.params >> 4) & 0xff;
-    const name = findTreasureName(itemNo);
-    if (itemNo === ITEM_NONE || name === undefined) return undefined;
+    if (itemNo === ITEM_NONE) return undefined;
+    /* an item the table lacks is still sunken treasure, never a guess (as a chest is) */
+    const name = findTreasureName(itemNo) ?? 'treasure';
     const saveNo = (a.params >>> 20) & 0xff;
     if (kind === SALVAGE_KIND_CHART) {
         return {
@@ -94,6 +97,7 @@ function salvagePin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
     /* the sector a sea room's spot is saved under is its room; a spot the sea's own file places
      * names it (dSalvage_control_c::entry's cmapNo) */
     const sector = ctx.room !== 0 ? ctx.room : (a.params >> 12) & 0xff;
+    if (sector < 0 || sector >= SEA_SECTORS) throw new Error(`wind-waker: a salvage spot in room ${ctx.room} is saved under sector ${sector}, not 0..${SEA_SECTORS - 1}`);
     const saved = saveNo !== SALVAGE_NO_BIT && saveNo < SALVAGE_SAVE_BITS;
     return {
         id: `salvage_${sector}_${saveNo}_${Math.round(a.x)}_${Math.round(a.z)}`,
@@ -113,24 +117,34 @@ function creaturePin(a: ActorEntry, index: number, ctx: PinContext): MapLandmark
         : { id: `npc_${ctx.room}_${index}`, label: actor.label, world: worldOf(a), kind: 'npc', category: 'npcs', spoilerFree: true };
 }
 
-const sameSpot = (p: MapLandmark, q: MapLandmark): boolean =>
-    p.label === q.label && Math.hypot(p.world[0] - q.world[0], p.world[2] - q.world[2]) < CREATURE_SAME_SPOT;
+/** The same creature placed by two story layers: one label, two layers, one spot. Two placed
+ * together on one layer (a pack of Keese) stay two. */
+const sameCreature = (p: Placed, q: Placed): boolean =>
+    p.pin.label === q.pin.label &&
+    p.layer !== q.layer &&
+    Math.hypot(p.pin.world[0] - q.pin.world[0], p.pin.world[1] - q.pin.world[1], p.pin.world[2] - q.pin.world[2]) < CREATURE_SAME_SPOT;
+
+interface Placed {
+    readonly pin: MapLandmark;
+    readonly layer: string | undefined;
+}
 
 /** The pins for a room's actors (its own lists, and the chests its stage's file places in it):
  * one per chest or treasure however many story layers place it, and one per creature per spot. */
 export function actorPins(actors: readonly ActorEntry[], ctx: PinContext): MapLandmark[] {
-    const pins: MapLandmark[] = [];
-    const add = (pin: MapLandmark | undefined): void => {
+    const placed: Placed[] = [];
+    const add = (pin: MapLandmark | undefined, layer: string | undefined): void => {
         if (!pin) return;
+        const here = { pin, layer };
         const creature = pin.kind === 'enemy' || pin.kind === 'npc';
-        if (creature ? pins.some(p => sameSpot(p, pin)) : pins.some(p => p.id === pin.id)) return;
-        pins.push(pin);
+        if (creature ? placed.some(p => sameCreature(p, here)) : placed.some(p => p.pin.id === pin.id)) return;
+        placed.push(here);
     };
     actors.forEach((a, i) => {
-        if (CHEST_NAMES.has(a.name)) add(chestPin(a, ctx));
-        else if (FIELD_ITEM_NAMES.has(a.name)) add(fieldItemPin(a, ctx));
-        else if (SALVAGE_NAMES.has(a.name)) add(salvagePin(a, ctx));
-        else add(creaturePin(a, i, ctx));
+        if (CHEST_NAMES.has(a.name)) add(chestPin(a, ctx), a.layer);
+        else if (FIELD_ITEM_NAMES.has(a.name)) add(fieldItemPin(a, ctx), a.layer);
+        else if (SALVAGE_NAMES.has(a.name)) add(salvagePin(a, ctx), a.layer);
+        else add(creaturePin(a, i, ctx), a.layer);
     });
-    return pins;
+    return placed.map(p => p.pin);
 }

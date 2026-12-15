@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildDzr } from '../fixtures/fake-stage.js';
-import { parseExits, parseFloors, parseStageType } from './dzx.js';
+import { parseExits, parseFloors, parseStageSaveTable, parseStageType } from './dzx.js';
 
 describe('exit lists (SCLS)', () => {
     it('reads each destination in order, an eight-letter stage name and a room of -1 included', () => {
@@ -68,5 +68,12 @@ describe('stage type (STAG)', () => {
         expect(parseStageType(buildDzr([], [], 3))).toBe(3);
         expect(parseStageType(buildDzr([{ stage: 'sea', room: 1 }], [{ lowerY: 0, floorNo: 128, rooms: [] }], 6))).toBe(6);
         expect(() => parseStageType(buildDzr([]))).toThrow(/stage.dzs has no STAG/);
+    });
+
+    it("reads the save table from mProp's upper seven bits (byte 0x09), and refuses one the save has none of", () => {
+        expect(parseStageSaveTable(buildDzr([], [], 2, {}, 15))).toBe(15);
+        expect(parseStageSaveTable(buildDzr([], [], 2, {}, 0))).toBe(0);
+        expect(() => parseStageSaveTable(buildDzr([], [], 2, {}, 16))).toThrow(/save table 16/);
+        expect(() => parseStageSaveTable(buildDzr([]))).toThrow(/no STAG/);
     });
 });

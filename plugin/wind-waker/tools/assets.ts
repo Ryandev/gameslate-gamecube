@@ -126,8 +126,9 @@ function stageInfo(disc: GcDisc, stage: string): StageInfo {
 }
 
 /** A room's collision, exits and pins (its own actors, and the chests its stage's file places in
- * it); `ofFloors`: its stage's FLOR gives the floors. */
-function readRoom(disc: GcDisc, { room, path }: { room: number; path: string }, stage: StageInfo, ofFloors = false): RoomData {
+ * it); `ofFloors`: its stage's FLOR gives the floors; `pinRoom`: the room as the map numbers it,
+ * for its pins' ids (a part of the Savage Labyrinth's). */
+function readRoom(disc: GcDisc, { room, path }: { room: number; path: string }, stage: StageInfo, ofFloors = false, pinRoom = room): RoomData {
     const files = readArchive(disc.read(path));
     const dzb = files.get('dzb/room.dzb');
     const dzr = files.get('dzr/room.dzr');
@@ -141,8 +142,14 @@ function readRoom(disc: GcDisc, { room, path }: { room: number; path: string }, 
         room,
         tris: dzb ? parseDzb(dzb) : [],
         exits: dzr ? parseExits(dzr) : [],
-        pins: actorPins(actors, { saveTable: stage.saveTable, room }),
+        pins: actorPins(actors, { saveTable: stage.saveTable, room: pinRoom }),
     };
+}
+
+/** A chest the stage's file places in a room the stage hasn't would go on no map. */
+function refuseChestsOutside(stage: string, info: StageInfo, rooms: ReadonlyArray<{ room: number }>): void {
+    const lost = info.actors.filter(a => a.chunk === 'TRES' && !rooms.some(r => r.room === stageChestRoom(a)));
+    if (lost.length) throw new Error(`${stage}: its file places chests in rooms ${lost.map(stageChestRoom).join(', ')}, which it has none of`);
 }
 
 function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
@@ -150,6 +157,7 @@ function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
         case 'stage': {
             const info = stageInfo(disc, spec.stage);
             const rooms = stageRooms(disc, spec.stage).map(r => readRoom(disc, r, info, true));
+            refuseChestsOutside(spec.stage, info, rooms);
             return stageMap(spec.locationId, spec.name, rooms, info, placeOfExit);
         }
         case 'parts': {
@@ -158,7 +166,9 @@ function buildMap(disc: GcDisc, spec: MapSpec): BuiltMap | undefined {
             if (empty) throw new Error(`${spec.name}: ${empty} has no rooms on the disc`);
             const parts = spec.stages.map(stage => {
                 const info = stageInfo(disc, stage);
-                return { stage, rooms: stageRooms(disc, stage).map(r => readRoom(disc, r, info, true)) };
+                const rooms = stageRooms(disc, stage).map(r => readRoom(disc, r, info, true, mapRoomId(stage, r.room)));
+                refuseChestsOutside(stage, info, stageRooms(disc, stage));
+                return { stage, rooms };
             });
             /* a layer per room: a part's own floors would be drawn by no layer */
             const floored = parts.find(p => {

@@ -198,8 +198,9 @@ const locationOf = (name: string, layers: MapLayer[]): LocationMeta => ({
     map: { viewBox: [VIEW_W, VIEW_H], hysteresisMs: HYSTERESIS_MS, layers },
 });
 
-/** The pins that land on the canvas: an island's map frames its ground, and the sea's ships and
- * treasure around it fall outside. */
+/** The pins that land on the canvas: a map frames its ground, and what spawns beyond it (the sea's
+ * ships and treasure around an island, a creature flying past a room's edge) is left out, as the
+ * README says. */
 const framed = (a: Affine, pins: readonly MapLandmark[]): MapLandmark[] =>
     pins.filter(p => {
         const [u, v] = [a.scale * p.world[0] + a.tx, a.scale * p.world[2] + a.ty];

@@ -475,37 +475,40 @@ The AI is told the place, the hearts, the rupees and the arrows.
     listed map built).
 - **The live enemies and characters (2026-12-15, `TWW-27`):** the actor queue
   (`g_fopAcTg_Queue`, `0x80372028`; each actor's tag at `+0xC4`, its process id at `+0x4`, its
-  name at `+0x8`, position `+0x1F8`, room `+0x20A` and heading `+0x20C`, by the probe against the
-  decomp) read by an evidence build of this source with every group on, its state logged from a
-  scratch daemon's WebSocket, a RAM dump taken after each recipe's last shot (`gameslate drive
-  ram`, by the emulator's PID), walked again offline by `readActorQueue` (48 to 187 actors, every
-  node's tag naming its actor, the count matching the queue's). Recipes
+  name at `+0x8`, position `+0x1F8`, room `+0x20A` and heading `+0x20C`; the probe passed with
+  `TWW_DECOMP` and `TWW_CLANG` set, 2026-12-15) read by an evidence build of this source with
+  every group on, its state logged from a scratch daemon's WebSocket, a RAM dump taken after each
+  recipe's last shot (`gameslate drive ram`, by the emulator's PID), walked again offline by
+  `readActorQueue` (every node's tag naming its actor, the count matching the queue's). Recipes
   `verify/wind-waker-actors-*.steps`, written before each run; the wrapper attached by the pinned
-  build. Screens in `~/.local/share/gameslate-dev/runs/headless/20261215-*-3629939604`, state
-  logs and dumps in `~/.cache/gameslate-dev/ww-pins/`:
+  build. On the gaming PC: screens in `~/.local/share/gameslate-dev/runs/headless/`, state logs
+  (`watch-pins-N.jsonl`) and dumps (`ram-pins-N.bin`) in `~/.cache/gameslate-dev/ww-pins/`:
   - **pins-6**, `04-BarrierSkip-TrialSkip-PuppetGanon.gci` (CryZe/WindWakerSaves `e8b4aa6e`,
     `Any%/NTSC`, sha1 `201969d3d5202da205ebb8fb7d9039d0f671a918`) QL1,
-    `wind-waker-actors-hyrule-1.steps`: Hyrule Castle's hall, Tetra beside Link in the turn shots
-    (`091115`, `16-turn-2`, `22-turn-4`), the state's one character Tetra, 100 to 230 units from
-    him, following each step he took (a change the game made); no enemy read, none on screen.
-  - **pins-7**, `03-DTCS-SwimtoFF2-Helmaroc.gci` QL3, `wind-waker-actors-helmaroc-1.steps`: the
-    Forsaken Fortress's flooded tower, the Helmaroc King's head beside Link in the water
-    (`091513`, `19-turn-1`), the state's Helmaroc King at his height about 950 units off, its head
-    lunging to 200 units and back between samples (a change the game made); four Bokoblins read
-    on the ledges 1000 to 4000 units above, off screen.
-  - Runs that back the lists without a screen to match: pins-3 (`03-…` QL1, Forest Haven's
-    sector: the Peahats, Boko Babas, Octoroks, Koroks and Manny the disc places there, 2000 to
-    20000 units off in the rain, the Octoroks bobbing), pins-5 (`01-…` QL1, Outset: Aryll, the
-    pigs, Rose, Mesa, Sturgeon, Sue-Belle walking their rounds) and pins-8 (`01-…` QL3, Windfall
-    by day: 30 characters, the Killer Bees and Ivan walking together). pins-2 and pins-4 (`02-…`
-    QL3, Windfall at night) read none, then two townsfolk once the table named their process
-    (the dump showed it missing): the table's other characters and enemies are checked against the
-    decomp by `actors.test.ts`.
+    `wind-waker-actors-hyrule-1.steps`, screens `20261215-091115-3629939604`: Hyrule Castle's
+    hall, Tetra just behind Link in `16-turn-2` and `22-turn-4`; the state logged at each shot has
+    one character, Tetra, a step or two from him, and her position follows each step he takes (a
+    change the game made). No enemy read, none on screen.
+  - **pins-7**, `03-DTCS-SwimtoFF2-Helmaroc.gci` QL3, `wind-waker-actors-helmaroc-1.steps`,
+    screens `20261215-091513-3629939604`: the Forsaken Fortress's flooded tower, the Helmaroc
+    King's head in the water beside Link in `19-turn-1`; the state logged at that shot has the
+    Helmaroc King at Link's water level near him (the token is the actor's own position, its
+    body, not the head's tip), and between shots it closes on Link and draws back (a change the
+    game made). Bokoblins read on the ledges far above, off screen.
+  - What no screen matched: the kinds and names of every creature but Tetra and the Helmaroc King
+    come from `actors.ts`, checked against the decomp by `actors.test.ts` (with `TWW_DECOMP` set,
+    passed 2026-12-15), not from a screen; and no screen was checked for a creature's heading
+    (the field is the one Link's own heading reads, backed by TWW-09's runs). Runs whose lists
+    had nothing near enough on screen to match: pins-3 (`03-…` QL1, Forest Haven's sector in the
+    rain), pins-5 (`01-…` QL1, Outset) and pins-8 (`01-…` QL3, Windfall by day), each list moving
+    as the creatures walk. pins-2 and pins-4 (`02-…` QL3, Windfall at night) read no characters,
+    then townsfolk once the table named their process (the pins-4 dump showed it missing).
 - **Chests, field items and sunken treasure** (`TWW-26`): not tracked. The bits are read (the
   save's stage memories at `g_dComIfG_gameInfo + 0x380`, each `dSv_memBit_c` `0x24` long; the
   sea's at `+0x5C0`; the stage Link is in kept apart at `+0x778`, its table at `+0x79C`), but no
   shared save loads by an unopened chest a blind recipe can reach (the nearest, the Forbidden
-  Woods' map chest, is in Japanese saves only), so no run has opened one.
+  Woods' map chest, is in CryZe's casual and 100% saves, all of them `GZLJ`, the Japanese disc's),
+  so no run has opened one.
 - **The pins on the player's disc** (`TWW-25`): `tools/disc.test.ts` passed on the PC with
   `TWW_DISC` set (2026-12-15): every listed map built with its pins one per id on each layer,
   each under a toggle the pack declares, and every toggle with pins somewhere on the disc.

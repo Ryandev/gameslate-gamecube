@@ -29,6 +29,23 @@ describe('actor chunks (ACTR, TRES, SCOB and their layers)', () => {
         expect(() => parseActors(dzr.subarray(0, dzr.length - 4))).toThrow(/ACTR: 1 entries/);
     });
 
+    it('refuses a chunk table that runs off the file, a tag twice, and a count below zero', () => {
+        const dzr = buildDzr([], [], undefined, { ACTR: [{ name: 'Bk', pos: [0, 0, 0] }] });
+        const view = new DataView(dzr.buffer, dzr.byteOffset);
+        const many = dzr.slice();
+        new DataView(many.buffer).setUint32(0, 99);
+        expect(() => parseActors(many)).toThrow(/lists 99 chunks past its end/);
+        /* the exit list's tag rewritten as a second ACTR */
+        const twice = dzr.slice();
+        twice.set([0x41, 0x43, 0x54, 0x52], 4 + 12);
+        expect(() => parseActors(twice)).toThrow(/two ACTR chunks/);
+        const negative = dzr.slice();
+        const actrAt = [0, 1, 2].find(i => String.fromCharCode(...dzr.slice(4 + i * 12, 8 + i * 12)) === 'ACTR') ?? -1;
+        new DataView(negative.buffer).setInt32(4 + actrAt * 12 + 4, -1);
+        expect(view.getUint32(0)).toBe(3);
+        expect(() => parseActors(negative)).toThrow(/ACTR: -1 entries/);
+    });
+
     it('refuses a position that is no number', () => {
         const dzr = buildDzr([], [], undefined, { ACTR: [{ name: 'Bk', pos: [Number.NaN, 0, 0] }] });
         expect(() => parseActors(dzr)).toThrow(/Bk's position is not a number/);

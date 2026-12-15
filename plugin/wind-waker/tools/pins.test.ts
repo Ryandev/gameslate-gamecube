@@ -56,6 +56,17 @@ describe('field items', () => {
         expect(pin).not.toHaveProperty('collectedBy');
     });
 
+    it("gives an item saved under no bit (isItem's -1 and 127) an id of its spot, and no save bit: two in a room stay two", () => {
+        const pins = actorPins([entry('item', (0xff << 8) | 0x07), entry('item', (0x7f << 8) | 0x07, 0, [300, 0, 300])], ctx);
+        expect(pins.map(p => [p.id, 'collectedBy' in p])).toEqual([
+            ['item_5_100_-200', false],
+            ['item_5_300_300', false],
+        ]);
+    });
+
+    it('refuses a bit past the zone bits, which the game has none of', () =>
+        expect(() => actorPins([entry('item', (0x50 << 8) | 0x07)], ctx)).toThrow(/bit 80/));
+
     it('leaves out rupees and the rest lying about', () => {
         expect(actorPins([entry('item', (2 << 8) | 0x01), entry('item', 0x15)], ctx)).toEqual([]);
     });
@@ -100,9 +111,18 @@ describe('sunken treasure', () => {
         expect(pins[0]?.context).toMatch(/picks one of them/);
     });
 
-    it('leaves out a spot holding nothing, an item the table lacks, and the kinds the pack does not read', () => {
-        expect(actorPins([salvage(3, 1, 0, 0xff), salvage(3, 1, 0, 0x99), salvage(5, 1, 0, 0x07), salvage(6, 1, 0, 0x07)], ctx)).toEqual([]);
+    it('leaves out a spot holding nothing, and the kinds the pack does not read', () => {
+        expect(actorPins([salvage(3, 1, 0, 0xff), salvage(5, 1, 0, 0x07), salvage(6, 1, 0, 0x07)], ctx)).toEqual([]);
     });
+
+    it("pins a spot holding an item the table lacks as sunken treasure, never a guess", () =>
+        expect(actorPins([salvage(3, 1, 0, 0x99)], ctx).map(p => p.label)).toEqual(['Sunken treasure']));
+
+    it('pins a spot saved past the sector word (save number 16 to 30) without a bit', () =>
+        expect(actorPins([salvage(3, 20, 0, 0x07)], ctx)[0]).not.toHaveProperty('collectedBy'));
+
+    it('refuses a spot the sea places under a sector the sea has none of', () =>
+        expect(() => actorPins([salvage(3, 1, 50, 0x07)], { saveTable: 0, room: 0 })).toThrow(/sector 50, not 0..49/));
 });
 
 describe('enemies and characters', () => {
@@ -116,5 +136,12 @@ describe('enemies and characters', () => {
     it('keeps one pin for one creature placed at one spot by several layers, and both of two apart', () => {
         const pins = actorPins([entry('Bk'), { ...entry('Bk', 0, 0, [150, 50, -200]), layer: '2' }, entry('Bk', 0, 0, [400, 50, -200])], ctx);
         expect(pins.map(p => p.world[0])).toEqual([100, 400]);
+    });
+
+    it('keeps a pack placed together on one layer, and one creature over another a floor up', () => {
+        const pack = actorPins([entry('Bk'), entry('Bk', 0, 0, [120, 50, -200])], ctx);
+        expect(pack).toHaveLength(2);
+        const floors = actorPins([entry('Bk'), { ...entry('Bk', 0, 0, [100, 900, -200]), layer: '1' }], ctx);
+        expect(floors).toHaveLength(2);
     });
 });

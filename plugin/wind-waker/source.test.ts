@@ -5,6 +5,7 @@ import { TWW_ALL_GROUPS, TWW_EVIDENCE_GROUPS, TWW_TRACKED, type TwwEvidenceGroup
 import { FAKE_ACTORS_AT, fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { MEM1_START, TWW_SYMBOLS } from './addresses.js';
 import { readTwwRaw, twwPhase, twwSource, twwState } from './source.js';
+import { SAVE_BITS_AT } from './save-flags.js';
 import { TWW_INVENTORY_READ_FLAG, TWW_UNSEEN_READ_FLAG, TWW_PEARLS, TWW_SHARD_ITEMS, TWW_SONGS } from './items.js';
 
 function decode(f: FakeTww = {}, tracked: ReadonlySet<TwwEvidenceGroup> = TWW_ALL_GROUPS) {
@@ -131,6 +132,7 @@ describe('counters', () => {
         });
         expect(state.flagSets?.['triforce']).toEqual([0xff]);
         expect(state.flagSets?.['collect']).toEqual([0]);
+        expect(Object.keys(state.flagSets ?? {}).sort()).toEqual(['collect', 'fieldItems', 'salvage', 'tbox', 'triforce']);
     });
 
     it.each([
@@ -504,14 +506,24 @@ describe('collectibles and creatures', () => {
         for (const set of ['tbox', 'fieldItems', 'salvage']) expect(state.flagSets).not.toHaveProperty(set);
     });
 
-    it('TWW-27: lists the loaded enemies and characters, each in its room, with actors on', () => {
-        const state = decode({ stayNo: 3, actors: queue });
+    it.each([
+        ['chests', 'tbox'],
+        ['fieldItems', 'fieldItems'],
+        ['salvage', 'salvage'],
+    ] as const)('TWW-26: leaves out only the %s set when its group alone is off', (group, set) => {
+        const state = decode({ stayNo: 3 }, new Set([...TWW_ALL_GROUPS].filter(g => g !== group)));
+        expect(state.flagSets).not.toHaveProperty(set);
+        for (const other of ['tbox', 'fieldItems', 'salvage'].filter(s => s !== set)) expect(state.flagSets).toHaveProperty(other);
+    });
+
+    it('TWW-27: lists the loaded enemies and characters, each in its own room, not Link\'s, with actors on', () => {
+        const state = decode({ stayNo: 2, actors: queue });
         expect(state.enemies).toEqual([{ id: 'actor-7', label: 'Bokoblin', x: 10, y: 0, z: 20, headingDeg: 0, roomId: 3 }]);
         expect(state.npcs).toEqual([{ id: 'actor-8', label: 'Aryll', x: 30, y: 0, z: 40, headingDeg: 0, roomId: 3 }]);
     });
 
     it('TWW-27: numbers a creature in the Savage Labyrinth by its part, as the map does', () =>
-        expect(decode({ stage: 'Cave10', stayNo: 3, actors: queue }).enemies?.[0]?.roomId).toBe(203));
+        expect(decode({ stage: 'Cave10', stayNo: 2, actors: queue }).enemies?.[0]?.roomId).toBe(203));
 
     const actorsOff = new Set([...TWW_ALL_GROUPS].filter(g => g !== 'actors'));
 
@@ -547,6 +559,29 @@ describe('the read', () => {
 
     it("gives no state while Link's actor can't be read (its pointer in MEM1, its bytes past it)", () =>
         expect(readTwwRaw(fakeTwwMemory(fakeTwwMem1({ linkPtr: 0x817fff00 })))).toBeNull());
+
+    /* each read blocked in turn, with every group on: the sample is dropped, never decoded without it */
+    it.each([
+        ['the save bits', TWW_SYMBOLS.g_dComIfG_gameInfo + SAVE_BITS_AT],
+        ['the actor queue', TWW_SYMBOLS.g_fopAcTg_Queue],
+        ['a queued actor', FAKE_ACTORS_AT],
+    ])('gives no state while %s can\'t be read', (_, blocked) => {
+        const base = fakeTwwMemory(fakeTwwMem1({ stayNo: 3, actors: [{ at: FAKE_ACTORS_AT, procId: 1, procName: 0x00be, pos: [0, 0, 0] }] }));
+        let tried = false;
+        const memory = {
+            ...base,
+            read: (address: bigint, length: number) => {
+                if (Number(address) === blocked) {
+                    tried = true;
+                    return null;
+                }
+                return base.read(address, length);
+            },
+        };
+        expect(readTwwRaw(base, TWW_ALL_GROUPS)).not.toBeNull();
+        expect(readTwwRaw(memory, TWW_ALL_GROUPS)).toBeNull();
+        expect(tried).toBe(true);
+    });
 });
 
 describe('the source', () => {

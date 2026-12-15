@@ -2,12 +2,20 @@ import { evaluate, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_SYMBOLS } from './addresses.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
+import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
+import { readTwwRaw, twwState } from './source.js';
 import { chestCollectedBy, fieldItemCollectedBy, salvageCollectedBy, SAVE_BITS_AT, SAVE_BITS_BYTES, saveFlagSets } from './save-flags.js';
 
 function setsOf(f: FakeTww) {
     const bytes = fakeTwwMemory(fakeTwwMem1(f)).read(BigInt(TWW_SYMBOLS.g_dComIfG_gameInfo + SAVE_BITS_AT), SAVE_BITS_BYTES);
     if (!bytes) throw new Error('no read');
     return saveFlagSets(bytes);
+}
+
+function readOrThrow(f: FakeTww, tracked: ReadonlySet<TwwEvidenceGroup>) {
+    const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1(f)), tracked);
+    if (!raw) throw new Error('no read');
+    return raw;
 }
 
 const stateWith = (flagSets: GameState['flagSets']): GameState => ({
@@ -36,6 +44,10 @@ describe('the save bits as flag sets', () => {
         const f: FakeTww = { savedTables: { 4: { tbox: 0 } }, currentTable: { tbox: 1 << 5 }, danStageNo: 4 };
         const state = stateWith({ tbox: setsOf(f).tbox });
         expect(evaluate(chestCollectedBy(4, 5), state)).toBe('met');
+        /* and every other table still from the save: table 3's chest 5 isn't the copy's */
+        expect(evaluate(chestCollectedBy(3, 5), state)).toBe('unmet');
+        const both = stateWith({ tbox: setsOf({ ...f, savedTables: { 4: { tbox: 1 << 6 } } }).tbox });
+        expect(evaluate(chestCollectedBy(4, 6), both)).toBe('unmet');
         /* with no stage's copy taken (-1), every table is the save's */
         const none = stateWith({ tbox: setsOf({ ...f, danStageNo: -1 }).tbox });
         expect(evaluate(chestCollectedBy(4, 5), none)).toBe('unmet');
@@ -63,7 +75,11 @@ describe('the save bits as flag sets', () => {
         expect(evaluate(salvageCollectedBy(22, 9), state)).toBe('unmet');
     });
 
-    it('TWW-26: is unknown, not unopened, when the set is not streamed', () => {
-        expect(evaluate(chestCollectedBy(0, 0), stateWith(undefined))).toBe('unknown');
+    it('TWW-26: is unknown, not unopened, when the set is not streamed, and unopened when it is', () => {
+        const shipped = twwState(readOrThrow({ stayNo: 3 }, TWW_TRACKED), 1, TWW_TRACKED);
+        expect(shipped.flagSets).toBeDefined();
+        expect(evaluate(chestCollectedBy(3, 10), shipped)).toBe('unknown');
+        const streamed = twwState(readOrThrow({ stayNo: 3 }, TWW_ALL_GROUPS), 1, TWW_ALL_GROUPS);
+        expect(evaluate(chestCollectedBy(3, 10), streamed)).toBe('unmet');
     });
 });
