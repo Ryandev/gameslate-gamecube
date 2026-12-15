@@ -2,7 +2,7 @@ import type { InputFile } from '@gameslate/sdk';
 
 /*
  * Hand-made GameCube files for tests: Yaz0 blocks, RARC archives and disc images written here
- * from the formats' layouts (disc.ts, rarc.ts, yaz0.ts), holding only bytes the tests choose.
+ * from the formats' layouts (disc.ts, rarc.ts, and Yaz0 as @gameslate/sdk's yaz0Decode reads it), holding only bytes the tests choose.
  */
 
 class Writer {

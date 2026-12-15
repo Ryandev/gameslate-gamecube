@@ -1,6 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the RARC layout of JKRArchive.h (SArcHeader, SArcDataInfo, SDIDirEntry, SDIFileEntry) */
-import { Bytes } from '@gameslate/sdk';
-import { yaz0Decode } from './yaz0.js';
+import { Bytes, yaz0Decode } from '@gameslate/sdk';
 
 /*
  * RARC, JSystem's archive (a stage's Stage.arc, a room's Room<n>.arc): a 0x20-byte header, then
