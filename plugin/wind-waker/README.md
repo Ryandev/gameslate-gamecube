@@ -38,15 +38,15 @@ panels:
     counters: true
     icons: none
   missions:
-    main: false
-    side: false
+    main: true
+    side: true
     collectibles: true
-  reference: []
+  reference: [songs, pearls, secrets]
   timelines: false
   ai:
     stateFacts: true
-    chips: false
-    curatedHints: false
+    chips: true
+    curatedHints: true
     wayfindNudges: false
 ---
 
@@ -119,6 +119,31 @@ the three pearls and the Triforce shards are declared but not tracked yet (Untra
 their islands), the Great Sea while the sea loads, or Menus at the title and the file select.
 The AI is told the place, the hearts, the rupees and the arrows.
 
+- **Missions** (`guide/missions.ts`): Main Quests (the three Goddess Pearls; the Master Sword,
+  through the Tower of the Gods; the Earth and Wind Temples; the Triforce of Courage; the Light
+  Arrows in Ganon's Tower) and Side Quests (Fire and Ice Arrows, Song of Passing, freeing Tingle,
+  Lenzo's colour Picto Box, the Magic Armor, the Hero's Charm), each with the items it takes as
+  steps. A quest is done by what the save holds: an item, a song, a pearl, the shard count, or the
+  Master Sword's power for the temples. Until those reads ship every mission reads not tracked
+  (Untracked below).
+- **Walkthrough** (top of Missions, `guide/walkthrough.ts`): seventeen chapters from Outset Island
+  to Ganondorf, in our own words. A step ticks from an item, a song, a pearl or a count; a boss the
+  save keeps no mark of has no tick, and the next-step card passes over it.
+- **Item guide** (`guide/item-guide.ts`): tapping an Items or Equipment slot shows what the item
+  does and where to find it. An upgraded item counts as held through its upgrade (the bow with
+  Fire and Ice or Light Arrows, the Deluxe Picto Box, the Master Sword, the Mirror Shield).
+- **Quest** (Ref, `guide/reference.ts`): the six songs as slots, each with its beats (a direction
+  on the C-Stick, or the centre) and its time (3/4, 4/4 or 6/4, set on the Control Stick), where
+  it's learned and what it does; the three pearls with where each comes from and which Triangle
+  Island takes it.
+- **Secrets** (Ref): the Great Fairies, the Fairy Queen, the eight Triforce Charts, the Savage
+  Labyrinth, Joy Pendants and the Nintendo Gallery.
+- **AI**: chips for where next, a nudge in a dungeon, the island passed at sea, low hearts, no
+  magic, the next pearl, raising the tower and the next shard (`guide/chips.ts`); a chip whose
+  state isn't tracked stays hidden. Curated three-tier hints for the main quest's places
+  (`registry/games/wind-waker/hints.json`), each held back once the save shows it done, and all
+  held back while the inventory isn't tracked.
+
 ### Feature checks
 
 | Feature | Where | State |
@@ -132,6 +157,11 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Magic | Link's counters: the magic left of the meter | read live |
 | Rupees | Link's counters (no wallet size beside them) | read live |
 | Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | not tracked yet |
+| Missions and walkthrough | the Missions tab | written; ticks wait on the item reads |
+| Item guide | tap a slot in the Inventory tab's Items or Equipment grid | written |
+| Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
+| Secrets | Ref: Secrets | written |
+| AI chips | the Chat tab: in a dungeon, at sea, with low hearts or no magic | read live |
 
 ## Limitations
 
@@ -139,8 +169,13 @@ The AI is told the place, the hearts, the rupees and the arrows.
   smallest wallet from the others), the quiver's and bomb bag's sizes (no screen shows them), and the
   item, equipment, song and quest grids (each matched its own save's pause menu, but none changed
   in a run): the Untracked table. The app shows them as not tracked rather than as 0 or missing.
+- **Not tracked:** every mission and walkthrough step, the item guide's held marks, and the pearl,
+  tower and shard chips, until the item, equipment, song and quest reads ship. The Earth and Wind
+  Temples' mission and the walkthrough's sword steps read the Master Sword's power from the
+  `collect` flag set (byte 0 of the collect bytes the equipment row reads, bits 2 and 3), which
+  the pack declares but the decoder doesn't stream yet. No step marks a boss: the save keeps none.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
-  a sea sector's own floors (only the Forsaken Fortress's sector has any); missions and the reference guide; what's in the
+  a sea sector's own floors (only the Forsaken Fortress's sector has any); what's in the
   three bags (spoils, bait, delivery), the Tingle Statues, the charts and the pieces of heart;
   cutscenes and the pause menu read as play.
 - **Can be wrong:** hearts count heart pieces only once they make a container, as the HUD does; a
@@ -155,6 +190,8 @@ The AI is told the place, the hearts, the rupees and the arrows.
   no screen there has been matched to its layer; with no position yet its map opens on the first
   part's first room. Between two of its parts the load is read as other stage changes are (play
   once Link's actor stands in the new stage's room); no run has watched that switch.
+- **Can be wrong:** the walkthrough and the guide follow the GameCube game, not the HD remake
+  (its Triforce Charts and Swift Sail differ).
 - **Not supported:** Dolphin's compressed disc images (RVZ, GCZ, WIA) for the maps; the Japanese and European discs, the Korean revision, the HD remake.
 
 ## Verification
@@ -380,3 +417,4 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 | `songs` | the six songs | Seen all (ww14, ww17) or none, never changed: which song is which rests on the decomp | A save holding some songs, and a run that learns one |
 | `quest` | shards, pearls | Seen all or none (8 or 0 shards, 3 or 0 pearls), never changed | A save holding some, and a run that picks one up |
 | `capacities` | `arrowsMax`, `bombsMax`, `walletCapacity` | No screen in the runs shows a quiver's or bag's size; the HUD's rupee counter has three digits in the smallest wallet and four in both others, and no run changed a wallet | A screen that shows them, across saves, and a run that changes one |
+| (none yet) | the `collect` flag set: the Master Sword's power, for the temples' mission | Declared by the guide, not streamed: a decoder change, with the `equipment` group's evidence | Stream byte 0 of the collect bytes once `equipment` ships, and a run that wakes the sword |

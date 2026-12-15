@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "gameId": "wind-waker",
+  "hints": [
+    {
+      "id": "tww-sail",
+      "locationIds": [
+        "windfall-island"
+      ],
+      "requires": {},
+      "excludes": {
+        "inventory": [
+          "sail"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "The talking boat can’t go far without something to catch the wind. Someone in town sells one.",
+        "2": "Zunari’s stall on Windfall sells a sail for 80 rupees. Grass and pots around town hold rupees.",
+        "3": "Raise 80 rupees from the grass, pots and odd jobs on Windfall, buy the sail from Zunari, then sail for Dragon Roost Island."
+      }
+    },
+    {
+      "id": "tww-winds-requiem",
+      "locationIds": [
+        "dragon-roost-island"
+      ],
+      "requires": {
+        "inventory": [
+          "wind-waker"
+        ]
+      },
+      "excludes": {
+        "inventory": [
+          "winds-requiem"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "The wind blows against you here. Look for something carved high on the island.",
+        "2": "Climb Dragon Roost to its back side: a shrine there holds a stone with a song on it.",
+        "3": "Climb past the Rito aerie to the Wind Shrine behind the island and read the stone to learn the Wind’s Requiem: up, left, right in 3/4."
+      }
+    },
+    {
+      "id": "tww-grappling-hook",
+      "locationIds": [
+        "dragon-roost-cavern"
+      ],
+      "requires": {},
+      "excludes": {
+        "inventory": [
+          "grappling-hook"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "Medli went in ahead of you. Find her before going deeper.",
+        "2": "Moblins hold Medli near the top of the cavern. Beat them and she gives you what you need to cross the lava.",
+        "3": "Follow the cavern up to the room where Moblins guard Medli; beat them for the Grappling Hook, then swing from the posts to reach the boss door."
+      }
+    },
+    {
+      "id": "tww-deku-leaf",
+      "locationIds": [
+        "forest-haven"
+      ],
+      "requires": {},
+      "excludes": {
+        "inventory": [
+          "deku-leaf"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "The tree has something for you, high up on his branches.",
+        "2": "Climb the inside of Forest Haven by the flower pads that throw you upwards.",
+        "3": "Use the Baba buds to bounce up inside the tree to the top ledge where the Deku Leaf grows; it gives you a magic meter too. Then glide out to the Forbidden Woods."
+      }
+    },
+    {
+      "id": "tww-boomerang",
+      "locationIds": [
+        "forbidden-woods"
+      ],
+      "requires": {},
+      "excludes": {
+        "inventory": [
+          "boomerang"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "Something in these woods can cut what your sword can’t reach.",
+        "2": "The Boomerang lies past a giant moth, deeper in the woods.",
+        "3": "Work through the woods to Mothula; when it falls, the Boomerang is yours. Lock it on to several targets at once to cut the vines and hit switches."
+      }
+    },
+    {
+      "id": "tww-bombs",
+      "locationIds": [
+        "windfall-island"
+      ],
+      "requires": {
+        "inventory": [
+          "dins-pearl",
+          "farores-pearl"
+        ]
+      },
+      "excludes": {
+        "inventory": [
+          "bombs"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "The pirates have something you need, and their ship is in port at night.",
+        "2": "Board Tetra’s ship at Windfall at night and do Niko’s rope test again.",
+        "3": "At night Tetra’s ship moors off Windfall. Pass Niko’s rope-swinging test in the hold a second time to win bombs; your boat can fire them as a cannon."
+      }
+    },
+    {
+      "id": "tww-nayrus-pearl",
+      "locationIds": [
+        "outset-island",
+        "greatfish-isle"
+      ],
+      "requires": {},
+      "excludes": {
+        "inventory": [
+          "nayrus-pearl"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": true,
+      "tiers": {
+        "1": "The water spirit left his home. Try somewhere you know well.",
+        "2": "Jabun hides behind a boulder at the back of Outset Island. Something from the pirates can break it.",
+        "3": "Sail round the back of Outset Island and fire bombs from the boat at the boulder over the cave. Jabun waits inside with Nayru’s Pearl."
+      }
+    },
+    {
+      "id": "tww-raise-tower",
+      "locationIds": [
+        "southern-triangle-island",
+        "tower-of-the-gods-sector",
+        "eastern-triangle-island",
+        "tower-of-the-gods-raising-and-bell-ringing-cutscenes",
+        "northern-triangle-island"
+      ],
+      "requires": {
+        "inventory": [
+          "dins-pearl",
+          "farores-pearl",
+          "nayrus-pearl"
+        ]
+      },
+      "excludes": {
+        "inventory": [
+          "bow"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "Three islands with statues ring the middle of the sea. Each wants a pearl.",
+        "2": "Din’s Pearl goes north, Farore’s east and Nayru’s south.",
+        "3": "Put Din’s Pearl on Northern Triangle Island, Farore’s on Eastern and Nayru’s on Southern. The tower rises in the middle once all three are set."
+      }
+    },
+    {
+      "id": "tww-bow",
+      "locationIds": [
+        "tower-of-the-gods"
+      ],
+      "requires": {},
+      "excludes": {
+        "inventory": [
+          "bow"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "The tower tests you with water and light. The prize is a weapon for things far away.",
+        "2": "The Hero’s Bow lies past a Darknut on an upper floor.",
+        "3": "Use the rising and falling water and the stone figures to reach the upper floor, beat the Darknut, and take the Hero’s Bow; shoot the eye switches with it."
+      }
+    },
+    {
+      "id": "tww-master-sword",
+      "locationIds": [
+        "hyrule-castle"
+      ],
+      "requires": {},
+      "excludes": {
+        "inventory": [
+          "master-sword"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": true,
+      "tiers": {
+        "1": "The sword is somewhere below. The way down is sealed.",
+        "2": "Solve the puzzle on the castle’s ground floor to open the stairs to the basement.",
+        "3": "Open the way down from the ground floor, take the stairs to the chamber under the castle, and pull the Master Sword free."
+      }
+    },
+    {
+      "id": "tww-fire-ice",
+      "locationIds": [
+        "mother-and-child-isles"
+      ],
+      "requires": {
+        "inventory": [
+          "bow"
+        ]
+      },
+      "excludes": {
+        "inventory": [
+          "magic-arrows",
+          "light-arrows"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "This rock has no door. Only a song can take you inside.",
+        "2": "Learn the Ballad of Gales from Cyclos, then warp here.",
+        "3": "Shoot Cyclos with an arrow when you see his whirlwind to learn the Ballad of Gales; then warp with it into the Mother and Child Isles, where the Fairy Queen gives your arrows fire and ice."
+      }
+    },
+    {
+      "id": "tww-power-bracelets",
+      "locationIds": [
+        "fire-mountain"
+      ],
+      "requires": {
+        "inventory": [
+          "magic-arrows"
+        ]
+      },
+      "excludes": {
+        "inventory": [
+          "power-bracelets"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "Lava keeps you out. Something cold could stop it for a while.",
+        "2": "Freeze the lava with an Ice Arrow and go in before it thaws.",
+        "3": "Shoot an Ice Arrow into Fire Mountain’s lava, climb in fast, and clear the Magtails inside in time to open the chest with the Power Bracelets."
+      }
+    },
+    {
+      "id": "tww-iron-boots",
+      "locationIds": [
+        "ice-ring-isle"
+      ],
+      "requires": {
+        "inventory": [
+          "magic-arrows"
+        ]
+      },
+      "excludes": {
+        "inventory": [
+          "iron-boots"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "Ice seals this island. Something hot would melt it.",
+        "2": "A Fire Arrow at the ice opens the way in.",
+        "3": "Melt the ice with a Fire Arrow, go into the cave, and find the Iron Boots; with them on, no wind moves you."
+      }
+    },
+    {
+      "id": "tww-earth-gods-lyric",
+      "locationIds": [
+        "headstone-island"
+      ],
+      "requires": {
+        "inventory": [
+          "power-bracelets"
+        ]
+      },
+      "excludes": {
+        "inventory": [
+          "earth-gods-lyric"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "A stone head blocks the way. You’ll need strong arms.",
+        "2": "Lift the head with the Power Bracelets and read the tablet inside.",
+        "3": "Lift the stone head with the Power Bracelets, read the tablet in the cave to learn the Earth God’s Lyric, then play it for Medli on Dragon Roost."
+      }
+    },
+    {
+      "id": "tww-wind-gods-aria",
+      "locationIds": [
+        "gale-isle"
+      ],
+      "requires": {
+        "inventory": [
+          "iron-boots"
+        ]
+      },
+      "excludes": {
+        "inventory": [
+          "wind-gods-aria"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": false,
+      "tiers": {
+        "1": "The wind here blows you straight back. Something heavy would help.",
+        "2": "Wear the Iron Boots to walk into the gale.",
+        "3": "Put on the Iron Boots, walk against the wind into Gale Isle’s cave, read the tablet for the Wind God’s Aria, then play it for Makar in Forest Haven."
+      }
+    },
+    {
+      "id": "tww-light-arrows",
+      "locationIds": [
+        "ganons-tower-entrance"
+      ],
+      "requires": {},
+      "excludes": {
+        "inventory": [
+          "light-arrows"
+        ]
+      },
+      "reveals": [],
+      "isPlotSpoiler": true,
+      "tiers": {
+        "1": "Old foes guard the way first. Then a maze.",
+        "2": "Clear the four rematches, then beat Phantom Ganon in the maze.",
+        "3": "Take each of the four paths to its boss rematch, then go through the maze of doors and beat Phantom Ganon for the Light Arrows; Puppet Ganon falls only to them."
+      }
+    }
+  ]
+}

@@ -39,3 +39,24 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-14** The Savage Labyrinth has a map: a layer for each room of its three stages, and the
   map shows the room Link is in, told apart by the stage the game holds; the place stays one,
   the Savage Labyrinth (the lead's brief for v0.7.0, overnight item 18, 2026-12-15).
+- **TWW-15** Missions list the main quests (the three pearls, the Master Sword through the Tower
+  of the Gods, the Earth and Wind Temples, the Triforce shards, Ganon's Tower) and side quests,
+  each ticked from the save where the pack can read it and not tracked where it can't, never
+  shown as not done for want of a read (the lead's brief, 2026-12-15: "use OOT as the goal
+  reference").
+- **TWW-16** A walkthrough of chapters from Outset Island to Ganondorf, in our own words, whose
+  steps tick from the save; the next-step card passes over what the save can't show (the lead's
+  brief, 2026-12-15).
+- **TWW-17** Tapping an Items or Equipment slot opens the item guide: what the item does and
+  where to find it; an item that's upgraded (the bow, the Picto Box, the sword, the shield) counts
+  as held once its upgrade is (the lead's brief, 2026-12-15).
+- **TWW-18** Quest in Ref shows the six songs as slots, each with its conducting pattern
+  (directions and beats), where it's learned and what it does, and the three pearls with where
+  each comes from (the lead's brief, 2026-12-15).
+- **TWW-19** Ref has a Secrets section: the Great Fairies, the Fairy Queen, the Triforce charts,
+  the Savage Labyrinth and other optional finds (the lead's brief, 2026-12-15).
+- **TWW-20** AI chips offer help that fits the moment: where next, stuck in a dungeon, an island
+  passed at sea, low hearts, no magic, the next pearl or shard; a chip whose state isn't tracked
+  stays hidden (the lead's brief, 2026-12-15).
+- **TWW-21** The AI gets curated hints in three tiers for the main quest's places, each held
+  back once the save shows it done (the lead's brief, 2026-12-15).

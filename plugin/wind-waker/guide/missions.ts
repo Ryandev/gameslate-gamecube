@@ -1,0 +1,160 @@
+import type { CatalogueMission, MissionSection } from '@gameslate/sdk';
+import { TWW_TRIFORCE_SHARDS } from '../items.js';
+import {
+    ALL_PEARLS,
+    ALL_SHARDS,
+    FIRE_AND_ICE_HELD,
+    SWORD_FULL_POWER,
+    SWORD_HALF_POWER_OR_MORE,
+    has,
+} from './conditions.js';
+
+/*
+ * The main quest and the side quests, each done by what the save holds: an item, a song, a pearl,
+ * a count, or the sword's power. A quest whose end leaves no mark the pack reads isn't here as a
+ * mission (a boss, Ganondorf): the walkthrough carries it, untracked. Our own words.
+ */
+
+const pearl = (id: string, title: string, where: string, steps: CatalogueMission['steps']) => ({
+    id,
+    title,
+    group: 'main' as const,
+    section: 'Goddess Pearls',
+    location: where,
+    done: has(id),
+    steps,
+    ask: `How do I get ${title} from where I am now?`,
+});
+
+const step = (id: string, label: string) => ({ id, label, done: has(id) });
+
+export const missionSections: MissionSection[] = [
+    {
+        section: 'Goddess Pearls',
+        note: 'Three pearls, one from each spirit of the sea; together they raise the Tower of the Gods.',
+    },
+];
+
+export const missions: CatalogueMission[] = [
+    pearl('dins-pearl', 'Din’s Pearl', 'Dragon Roost Island', [
+        step('wind-waker', 'Wind Waker'),
+        step('winds-requiem', 'Wind’s Requiem'),
+        step('grappling-hook', 'Grappling Hook (Dragon Roost Cavern)'),
+    ]),
+    pearl('farores-pearl', 'Farore’s Pearl', 'Forest Haven', [
+        step('deku-leaf', 'Deku Leaf'),
+        step('boomerang', 'Boomerang (Forbidden Woods)'),
+    ]),
+    pearl('nayrus-pearl', 'Nayru’s Pearl', 'Outset Island', [
+        step('bombs', 'Bombs (Tetra’s ship)'),
+    ]),
+    {
+        id: 'master-sword',
+        title: 'The Master Sword',
+        group: 'main',
+        section: 'The Master Sword',
+        location: 'Tower of the Gods → Hyrule',
+        done: has('master-sword'),
+        progress: { counter: 'pearls', target: 3 },
+        steps: [
+            { id: 'pearls', label: 'Raise the Tower of the Gods', done: ALL_PEARLS },
+            step('command-melody', 'Command Melody'),
+            { id: 'bow', label: 'Hero’s Bow', done: has('bow') },
+            step('master-sword', 'Draw the sword in Hyrule'),
+        ],
+        ask: 'How do I clear the Tower of the Gods, then reach the Master Sword from here?',
+    },
+    {
+        id: 'sages',
+        title: 'The Earth and Wind Temples',
+        group: 'main',
+        section: 'The Sages',
+        location: 'Headstone Island and Gale Isle',
+        done: SWORD_FULL_POWER,
+        steps: [
+            step('power-bracelets', 'Power Bracelets (Fire Mountain)'),
+            step('earth-gods-lyric', 'Earth God’s Lyric'),
+            step('mirror-shield', 'Mirror Shield (Earth Temple)'),
+            step('iron-boots', 'Iron Boots (Ice Ring Isle)'),
+            step('wind-gods-aria', 'Wind God’s Aria'),
+            step('hookshot', 'Hookshot (Wind Temple)'),
+            { id: 'one-sage', label: 'One sage awake', done: SWORD_HALF_POWER_OR_MORE },
+        ],
+        ask: 'Which of the Earth and Wind Temples should I do next, and how do I reach it from here?',
+    },
+    {
+        id: 'triforce',
+        title: 'The Triforce of Courage',
+        group: 'main',
+        section: 'The Triforce of Courage',
+        location: 'The Great Sea',
+        done: ALL_SHARDS,
+        progress: { counter: 'triforceShards', target: TWW_TRIFORCE_SHARDS },
+        ask: 'Which Triforce shard is easiest to get next from here, and what do I need for it?',
+    },
+    {
+        id: 'light-arrows',
+        title: 'The Light Arrows',
+        group: 'main',
+        section: 'Ganon’s Tower',
+        location: 'Ganon’s Tower',
+        done: has('light-arrows'),
+        steps: [{ id: 'shards', label: 'All eight Triforce shards', done: ALL_SHARDS }],
+        ask: 'How do I get through Ganon’s Tower from here?',
+    },
+    {
+        id: 'fire-and-ice-arrows',
+        title: 'Fire and Ice Arrows',
+        group: 'side',
+        location: 'Mother and Child Isles',
+        done: FIRE_AND_ICE_HELD,
+        steps: [
+            step('ballad-of-gales', 'Ballad of Gales (Cyclos)'),
+            { id: 'bow', label: 'Hero’s Bow', done: has('bow') },
+        ],
+        ask: 'How do I reach the Fairy Queen from here?',
+    },
+    {
+        id: 'song-of-passing',
+        title: 'Song of Passing',
+        group: 'side',
+        location: 'Windfall Island',
+        done: has('song-of-passing'),
+        steps: [step('wind-waker', 'Wind Waker')],
+        ask: 'How do I learn the Song of Passing?',
+    },
+    {
+        id: 'tingle-tuner',
+        title: 'Free Tingle',
+        group: 'side',
+        location: 'Windfall Island',
+        done: has('tingle-tuner'),
+        steps: [step('picto-box', 'Picto Box (the jail’s tunnel)')],
+        ask: 'How do I get Tingle out of jail and what does he give me?',
+    },
+    {
+        id: 'deluxe-picto-box',
+        title: 'Lenzo’s assistant',
+        group: 'side',
+        location: 'Windfall Island',
+        done: has('deluxe-picto-box'),
+        steps: [step('picto-box', 'Picto Box')],
+        ask: 'What pictures does Lenzo want for the colour Picto Box?',
+    },
+    {
+        id: 'magic-armor',
+        title: 'Magic Armor',
+        group: 'side',
+        location: 'Windfall Island',
+        done: has('magic-armor'),
+        ask: 'How do I get the Magic Armor from Zunari?',
+    },
+    {
+        id: 'heros-charm',
+        title: 'Hero’s Charm',
+        group: 'side',
+        location: 'Windfall Island',
+        done: has('heros-charm'),
+        ask: 'Where can I find more Joy Pendants for Mrs. Marie?',
+    },
+];
