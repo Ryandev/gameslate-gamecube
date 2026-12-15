@@ -39,7 +39,6 @@ describe.runIf(decomp)('against the decomp', () => {
         [/^Heart Container$/, /^dItemNo_HEART_CONTAINER_e$/],
         [/^Bombs$/, /^dItemNo_BOMB(_\d+|_BAG)_e$/],
         [/^Arrows$/, /^dItemNo_ARROW_\d+_e$/],
-        [/^Triforce Shard$/, /^dItemNo_TRIFORCE\d_e$/],
         [/^Triforce Chart$/, /^dItemNo_TRIFORCE_MAP_\d_e$/],
         [/^Tingle Statue$/, /^dItemNo_TINGLE_STATUE_\d_e$/],
         [/^Treasure Chart$/, /^dItemNo_COLLECT_MAP_\d+_e$/],
@@ -69,6 +68,12 @@ describe.runIf(decomp)('against the decomp', () => {
             if (name === undefined) continue;
             const item = items.get(no);
             expect(item, `0x${no.toString(16)} ${name}`).toBeDefined();
+            /* a shard's number is the decomp's: Triforce Shard 3 is dItemNo_TRIFORCE3_e */
+            const shard = /^Triforce Shard (\d)$/.exec(name);
+            if (shard) {
+                expect(item, name).toBe(`dItemNo_TRIFORCE${shard[1]}_e`);
+                continue;
+            }
             const pattern = PATTERNS.find(([label]) => label.test(name));
             if (pattern) expect(item, name).toMatch(pattern[1]);
             else expect(item, name).toBe(enumOf(name));
