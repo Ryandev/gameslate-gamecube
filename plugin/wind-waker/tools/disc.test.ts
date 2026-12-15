@@ -6,7 +6,7 @@ import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { openGcDisc, readBuildId } from '../../gamecube/disc.js';
 import { mapRoomId, placeId, stagesSharingPlace } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
-import { TWW_ICON_TEXTURES } from '../icons.js';
+import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES } from '../icons.js';
 import { figurinesAssetId, ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { tokenSpecs } from './token-models.js';
 import { parseActors } from './actors.js';
@@ -350,7 +350,7 @@ describe.runIf(discPath)('on the player’s disc image', () => {
     it('TWW-24: builds every icon the pack names, each a picture, one per texture', () => {
         expect(extractor.listAssets([disc()], 'files').assets.map(a => a.id)).toContain(ICONS_ASSET);
         const icons = extractor.buildAsset(ICONS_ASSET, [disc()]).flatMap(o => (o.kind === 'image' ? [o] : []));
-        expect(icons.map(o => o.id)).toEqual(Object.keys(TWW_ICON_TEXTURES));
+        expect(icons.map(o => o.id)).toEqual([...Object.keys(TWW_ICON_TEXTURES), ...Object.keys(TWW_BORROWED_ICONS)]);
         const byPicture = new Map<string, string[]>();
         for (const o of icons) {
             expect(isValidAssetOutput(o), o.id).toBe(true);
@@ -362,7 +362,12 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         }
         /* one picture each, but where the game's own two files hold one picture: a wrong read
          * gives one picture many times */
-        expect([...byPicture.values()].filter(ids => ids.length > 1)).toEqual([['water', 'forest-water']]);
+        /* and the starting quiver and bomb bag, which borrow the bow's and the bombs' (gameslate-gamecube#3) */
+        expect([...byPicture.values()].filter(ids => ids.length > 1).sort()).toEqual([
+            ['bombs', 'bomb-bag'],
+            ['bow', 'quiver'],
+            ['water', 'forest-water'],
+        ]);
         /* the three pearls, each its goddess's colour: a swap in the table shows here */
         for (const [id, channel] of [['dins-pearl', 0], ['farores-pearl', 1], ['nayrus-pearl', 2]] as const) {
             const icon = icons.find(o => o.id === id);
