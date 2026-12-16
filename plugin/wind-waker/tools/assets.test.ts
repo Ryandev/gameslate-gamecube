@@ -305,6 +305,33 @@ const texturedDisc = buildStageDisc(
 );
 const texturedInputs = [inputFile('Wind Waker.iso', texturedDisc)];
 
+/* Link's House's room 1, the Labyrinth's room 101 (Cave09's room 1) and Outset's sector (the sea's
+ * room 44) name a colour set past stage.dzs's end, as Bird's Peak Rock Cave's rooms 3 to 6 do on
+ * the US disc; Link's House's room 0, Cave09's room 0 and the sea's other rooms are whole */
+const OUTSET = 44;
+const PAST_THE_FILE = 200;
+const offFile = (rooms: number[]) => [
+    { tag: 'Pale', entries: [paleEntry([])] },
+    { tag: 'Colo', entries: [writer().raw([0, 0, 0, 0, 0, 0, 0, 0]).f32(0).done()] },
+    { tag: 'EnvR', entries: rooms.map(set => Uint8Array.from(Array.from({ length: 8 }, () => set))) },
+];
+const partlyDark = buildStageDisc(
+    'GZLE01.00',
+    {
+        LinkRM: {
+            0: { tris: square(0, 0, 500, 500), exits: [], models: model(floorModel(0, 0, 500, 500, 0, 230)) },
+            1: { tris: square(600, 0, 700, 100), models: model(floorModel(600, 0, 700, 100, 0, 120)) },
+        },
+        Cave09: { 0: { tris: square(0, 0, 100, 100), models: model(floorModel(0, 0, 100, 100, 0)) }, 1: { tris: square(0, 0, 100, 100) } },
+        sea: { [OUTSET]: { tris: square(-205000, 295000, -195000, 305000, ISLAND_Y), exits: [], models: model(floorModel(-5000, -5000, 5000, 5000, ISLAND_Y)) } },
+    },
+    {
+        LinkRM: { chunks: offFile([0, PAST_THE_FILE]) },
+        Cave09: { chunks: offFile([0, PAST_THE_FILE]) },
+        sea: { chunks: offFile(Array.from({ length: OUTSET + 1 }, (_, r) => (r === OUTSET ? PAST_THE_FILE : 0))) },
+    },
+);
+
 /* the textured outputs' kinds and ids, in order */
 const outputIds = (id: string) => twwExtractor().buildAsset(id, texturedInputs).map(o => `${o.kind}:${o.id}${o.kind === 'image' ? `:${o.purpose}` : ''}`);
 
@@ -326,46 +353,39 @@ describe('textured maps', () => {
         expect(list.notes).toContain('Windfall Island: no model in its room (an actor draws its island), so no textured map');
     });
 
-    it("TWW-28: lists no textured map of a place or room whose light is past its stage file's end, and keeps its vector map", () => {
+    it("TWW-28: lists no textured map of a place or room whose light is all past its stage file's end, and keeps its vector map", () => {
         /* Link's House's room 1 (its room 0 whole), the Labyrinth's room 101 (Cave09's room 1) and
          * Outset's sector (the sea's room 44) name a colour set past stage.dzs's end; Cave09's room 0
          * and the sea's other rooms are whole */
-        const OUTSET = 44;
-        const PAST_THE_FILE = 200;
-        const colo = writer().raw([0, 0, 0, 0, 0, 0, 0, 0]).f32(0).done();
-        const envr = (set: number) => Uint8Array.from(Array.from({ length: 8 }, () => set));
-        const offFile = (rooms: number[]) => [
-            { tag: 'Pale', entries: [paleEntry([])] },
-            { tag: 'Colo', entries: [colo] },
-            { tag: 'EnvR', entries: rooms.map(envr) },
-        ];
-        const dark = buildStageDisc(
-            'GZLE01.00',
-            {
-                LinkRM: { 0: { tris: square(0, 0, 500, 500), exits: [], models: model(floorModel(0, 0, 500, 500, 0)) }, 1: { tris: square(0, 0, 100, 100) } },
-                Cave09: { 0: { tris: square(0, 0, 100, 100), models: model(floorModel(0, 0, 100, 100, 0)) }, 1: { tris: square(0, 0, 100, 100) } },
-                sea: { [OUTSET]: { tris: square(-205000, 295000, -195000, 305000, ISLAND_Y), exits: [], models: model(floorModel(-5000, -5000, 5000, 5000, ISLAND_Y)) } },
-            },
-            {
-                LinkRM: { chunks: offFile([0, PAST_THE_FILE]) },
-                Cave09: { chunks: offFile([0, PAST_THE_FILE]) },
-                sea: { chunks: offFile(Array.from({ length: OUTSET + 1 }, (_, r) => (r === OUTSET ? PAST_THE_FILE : 0))) },
-            },
-        );
-        const list = twwExtractor().listAssets([inputFile('ww.iso', dark)], 'folder');
+        const list = twwExtractor().listAssets([inputFile('ww.iso', partlyDark)], 'folder');
         const ids = list.assets.map(a => a.id);
         expect(ids).toContain('map.links-house');
         expect(ids).toContain('map.savage-labyrinth');
         expect(ids).toContain('render.savage-labyrinth.100');
-        expect(ids).not.toContain('render.links-house');
         expect(ids).not.toContain('render.savage-labyrinth.101');
         expect(ids).toContain('map.outset-island');
         expect(ids).not.toContain('render.outset-island');
-        expect(list.notes).toContain("Link's House: its lighting is read from past the end of its stage file, so no textured map");
         expect(list.notes).toContain('Savage Labyrinth room 101: its lighting is read from past the end of its stage file, so no textured map');
         expect(list.notes).toContain('Outset Island: its lighting is read from past the end of its stage file, so no textured map');
         /* the vector map reads no light, and builds */
-        expect(twwExtractor().buildAsset('map.links-house', [inputFile('ww.iso', dark)]).every(isValidAssetOutput)).toBe(true);
+        expect(twwExtractor().buildAsset('map.links-house', [inputFile('ww.iso', partlyDark)]).every(isValidAssetOutput)).toBe(true);
+    });
+
+    it("TWW-28: draws a place whose rooms are lit some in its stage file, some past its end, those rooms' ground in the vector map's floor colour", () => {
+        const list = twwExtractor().listAssets([inputFile('ww.iso', partlyDark)], 'folder');
+        expect(list.assets.map(a => a.id)).toContain('render.links-house');
+        expect(list.notes).toContain("Link's House: room 1 lit from past the end of its stage file, so drawn in the map's floor colour");
+        const render = twwExtractor()
+            .buildAsset('render.links-house', [inputFile('ww.iso', partlyDark)])
+            .find(o => o.kind === 'image' && o.purpose === 'map');
+        if (render?.kind !== 'image') throw new Error('no render of Link\'s House');
+        const seen = new Set<string>();
+        for (let i = 0; i < render.pixels.length; i += 4) {
+            const [r = 0, g = 0, b = 0, a] = render.pixels.subarray(i, i + 4);
+            if (a === 255) seen.add(r === g && g === b ? `grey ${r > 160 ? 230 : 120}` : 'floor colour');
+        }
+        /* room 0's model, and room 1's ground in the floor colour: never room 1's own darker model */
+        expect(seen).toEqual(new Set(['grey 230', 'floor colour']));
     });
 
     it('refuses to list a disc whose stage has no light palettes at all, rather than leaving its textured map off', () => {

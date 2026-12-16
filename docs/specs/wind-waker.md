@@ -96,7 +96,10 @@ confirmed on the game's screen shipped as not tracked.
   or MM, assets loaded in like it too"). A place or room the game lights from past its stage
   file's end lists no textured map, with a note naming it, and keeps its vector map, so a Build
   of the whole disc fails nothing and the cog stops saying the maps were built with an older
-  version (the maintainer, 2026-12-15).
+  version (the maintainer, 2026-12-15). A place only some of whose rooms are lit from past the
+  file's end is listed, with a note naming those rooms: their models aren't drawn, so their
+  ground takes the floor's vector colour, never a light the file doesn't hold
+  (gameslate-gamecube#12, Bird's Peak Rock Cave).
 - **TWW-29** Each textured layer has a 3D mesh with its texture atlas, so the map tilts and turns
   as OoT's does (the maintainer, 2026-12-15).
 - **TWW-30** The textured views keep the vector map's frame: each layer's image and mesh are
@@ -110,7 +113,12 @@ confirmed on the game's screen shipped as not tracked.
   2026-12-15: "use OOT as the goal reference").
 - **TWW-32** A creature gets a picture only when every kind the pack names under its label loads
   the same one model and that model is the whole creature; the rest keep the plain marker, so no
-  creature shows someone else's picture or part of its own (the lead's brief, 2026-12-15).
+  creature shows someone else's picture or part of its own (the lead's brief, 2026-12-15). A
+  creature whose own model the decomp's code doesn't name, or doesn't read alone, draws its
+  Nintendo Gallery figurine instead, the game's own model of it, framed as that figurine's
+  checklist picture is: a label for one kind of creature one of its kind's, a label for two people
+  a figurine of the two together. Every label is drawn or left out by name, with why
+  (gameslate-gamecube#10).
 - **TWW-33** The Inventory tab's Nintendo Gallery card opens a checklist of the 134 figurines,
   each named by its subject and grouped by the gallery hall it stands in, as the game names and
   places them (the maintainer, 2026-12-15, gameslate-gamecube#2).
@@ -142,7 +150,8 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-39** Each figurine's checklist row shows a picture of the figurine itself, in colour once
   it reads made and greyed otherwise (a figurine not yet tracked, TWW-34, stays greyed): its own
   model from the gallery's archives on the player's disc, built by Build in the cog and drawn as
-  the map's creature pictures are. A figurine whose model alone doesn't read as it has no
+  the map's creature pictures are; one whose prop stands over its head (a staff, a pot) is framed
+  whole, not from the shoulders up. A figurine whose model alone doesn't read as it has no
   picture, never another's (the maintainer, 2026-12-15: "could we have the enemy grayed out, and
   then in colour after completing it?").
 - **TWW-40** The Inventory tab's Charts card counts the charts held, the Triforce Charts

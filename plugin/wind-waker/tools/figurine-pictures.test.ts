@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { GX_TF } from '../../gamecube/bti.js';
 import { buildDisc, buildRarc, inputFile, yaz0Literal } from '../../gamecube/fixtures/fake-disc.js';
 import { buildJ3d } from '../../gamecube/fixtures/fake-j3d.js';
-import { figurineModel, TWW_FIGURINES_NOT_DRAWN } from '../figurine-models.js';
+import { figurineModel, TWW_FIGURINES_FRAMED_WHOLE, TWW_FIGURINES_NOT_DRAWN } from '../figurine-models.js';
 import { figurineId, TWW_FIGURINES, TWW_GALLERY_HALLS, type TwwFigurine } from '../figurines.js';
 import { buildDzr, lightChunks, paleEntry } from '../fixtures/fake-stage.js';
 import { figurinesAssetId, twwExtractor } from './assets.js';
@@ -26,9 +26,9 @@ const seaDzs = buildDzr([], [], 2, {}, 0, lightChunks([paleEntry(bgOnly, { c0: [
  * from, so each picture tells which file it came from */
 const BLUE = 200;
 const texel = (no: number): readonly [number, number] => [100 + (no % 16) * 8, 100 + Math.floor(no / 16) * 16];
-const statuette = (no: number) =>
+const statuette = (no: number, height = 100) =>
     buildJ3d({
-        positions: [[-50, 0, 0], [50, 0, 0], [-50, 100, 0], [50, 100, 0]],
+        positions: [[-50, 0, 0], [50, 0, 0], [-50, height, 0], [50, height, 0]],
         uvs: [[0, 0], [1, 0], [0, 1], [1, 1]],
         shapes: [{ material: 0, corners: [0, 1, 2, 2, 1, 3] }],
         materials: [{ name: 'body', maps: [0], texGens: [GX_TG_TEX0], stages: [{ texMap: 0, texCoord: 0, colorIn: [ZERO, TEXC, KONST, ZERO], alphaIn: [A_ZERO, A_ZERO, A_ZERO, TEXA], kColorSel: K0_SEL }] }],
@@ -37,13 +37,13 @@ const statuette = (no: number) =>
     });
 
 /* every figurine's model in its archive (the disc's own case differs from the code's), but those `leave` names */
-function galleryDisc(leave: (no: number) => boolean = () => false): ReturnType<typeof inputFile> {
+function galleryDisc(leave: (no: number) => boolean = () => false, height = 100): ReturnType<typeof inputFile> {
     const archives = new Map<string, Map<string, Uint8Array>>();
     for (const { no } of TWW_FIGURINES) {
         if (leave(no)) continue;
         const { arc, model } = figurineModel(no);
         const files = archives.get(arc) ?? new Map<string, Uint8Array>();
-        files.set(`bdl/${model}`, statuette(no));
+        files.set(`bdl/${model}`, statuette(no, height));
         archives.set(arc, files);
     }
     return inputFile(
@@ -108,6 +108,20 @@ describe('the figurines’ pictures', () => {
         const sameArc = (no: number) => figurineModel(no).arc === arc;
         expect(() => twwExtractor().buildAsset(asset, [galleryDisc(sameArc)])).toThrow(`the disc has no res/object/${arc}.arc`);
         expect(() => twwExtractor().buildAsset('figurines.nowhere', [galleryDisc()])).toThrow('no asset figurines.nowhere');
+    });
+
+    it('TWW-39: draws whole a figurine whose prop stands over its head, and a tall one else from the shoulders up', () => {
+        /* every statuette four times as tall as it's wide */
+        const outputs = new Map(buildAll(galleryDisc(() => false, 400)).map(o => [o.id, o]));
+        const footRow = (id: string) => {
+            const o = outputs.get(id);
+            if (o?.kind !== 'image') throw new Error(`no picture ${id}`);
+            return o.pixels[((SIDE - 1) * SIDE + SIDE / 2) * 4 + 3];
+        };
+        expect(TWW_FIGURINES_FRAMED_WHOLE.size).toBeGreaterThan(0);
+        for (const no of TWW_FIGURINES_FRAMED_WHOLE.keys()) expect(footRow(figurineId(no)), figurineId(no)).toBe(0);
+        const shoulders = TWW_FIGURINES.find(f => !TWW_FIGURINES_FRAMED_WHOLE.has(f.no) && !TWW_FIGURINES_NOT_DRAWN.has(f.no))?.no ?? -1;
+        expect(footRow(figurineId(shoulders))).toBe(255);
     });
 
     it('TWW-39: needs no model for a figurine left out', () => {

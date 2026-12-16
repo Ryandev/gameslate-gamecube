@@ -121,8 +121,13 @@ interface Frame {
     midY: number;
 }
 
-/** Where the view lands in the square: the model's bounds, a tall figure's from the shoulders up. */
-export function tokenFrame(points: readonly Projected[]): Frame {
+/** How a token frames its model: a tall figure from the shoulders up, so its face reads, or the
+ * whole model, for a figure whose prop stands over its head (a staff, a pot), which the shoulders
+ * framing would show alone. */
+export type TokenFraming = 'shoulders' | 'whole';
+
+/** Where the view lands in the square: the model's bounds, a tall figure's from the shoulders up unless framed whole. */
+export function tokenFrame(points: readonly Projected[], framing: TokenFraming = 'shoulders'): Frame {
     let [minX, maxX, minY, maxY] = [Infinity, -Infinity, Infinity, -Infinity];
     for (const [x, y] of points) {
         minX = Math.min(minX, x);
@@ -133,7 +138,7 @@ export function tokenFrame(points: readonly Projected[]): Frame {
     const spanX = maxX - minX;
     /* a model flat on the view is a broken read (a joint or scale of 0), not a picture */
     if (!(spanX > 0) || !(maxY - minY > 0)) throw new Error(`the model spans ${spanX} by ${maxY - minY} on the view`);
-    if (maxY - minY > spanX * TALL) minY = maxY - spanX * SHOULDERS;
+    if (framing === 'shoulders' && maxY - minY > spanX * TALL) minY = maxY - spanX * SHOULDERS;
     const spanY = maxY - minY;
     return { scale: (TOKEN_SIDE - 2 * PAD) / Math.max(spanX, spanY), midX: (minX + maxX) / 2, midY: (minY + maxY) / 2 };
 }
@@ -200,9 +205,9 @@ function drawTriangle(c: Canvas, t: SceneTriangle, frame: Frame, texture: TimgTe
 }
 
 /** The token; undefined when nothing of the model lands on it. */
-export function renderToken(model: ActorModel): RgbaImage | undefined {
+export function renderToken(model: ActorModel, framing: TokenFraming = 'shoulders'): RgbaImage | undefined {
     if (!model.triangles.length) return undefined;
-    const frame = tokenFrame(model.triangles.flatMap(t => t.v.map(project)));
+    const frame = tokenFrame(model.triangles.flatMap(t => t.v.map(project)), framing);
     const c: Canvas = { depth: new Float32Array(TOKEN_SIDE * TOKEN_SIDE).fill(-Infinity), rgba: new Uint8Array(TOKEN_SIDE * TOKEN_SIDE * 4) };
     for (const t of model.triangles) drawTriangle(c, t, frame, t.texture === undefined ? undefined : model.texture(t.texture));
     for (let i = 3; i < c.rgba.length; i += 4) if (c.rgba[i]) return { width: TOKEN_SIDE, height: TOKEN_SIDE, pixels: c.rgba };

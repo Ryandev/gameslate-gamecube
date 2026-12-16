@@ -47,13 +47,24 @@ export function figurineModel(no: number): FigurineModel {
 }
 
 /**
+ * Figurines whose prop stands over their head, drawn whole: framed from the shoulders up, as a tall
+ * figure is, each showed only the prop (the PC's contact sheets, 2026-12-15 and 12-16).
+ */
+export const TWW_FIGURINES_FRAMED_WHOLE: ReadonlyMap<number, string> = new Map<number, string>([
+    [0x02, 'her pot, carried on her head'],
+    [0x03, 'the top of his staff'],
+    [0x53, 'the top of his staff'],
+]);
+
+/** How figurine n's picture is framed (tools/token.ts): whole when its prop stands over its head. */
+export const figurineFraming = (no: number): 'whole' | 'shoulders' => (TWW_FIGURINES_FRAMED_WHOLE.has(no) ? 'whole' : 'shoulders');
+
+/**
  * Figurines given no picture, and why: their model alone, drawn as a token is, didn't read as the
- * figurine in the PC's contact sheet of all 134 (2026-12-15; README, Limitations).
+ * figurine in the PC's contact sheets of all 134 (2026-12-15, 12-16; README, Limitations).
  */
 export const TWW_FIGURINES_NOT_DRAWN: ReadonlyMap<number, string> = new Map<number, string>([
-    [0x03, 'framed from the shoulders up, it shows only the top of his staff'],
     [0x3d, 'pale: its colour comes from an animation (createHeap loads a BRK for it alone)'],
     [0x40, 'its Link is a second model, posed by an animation: the stand alone is the boat without him'],
-    [0x53, 'framed from the shoulders up, it shows only the top of a pole'],
-    [0x84, 'framed from the shoulders up, it shows only its strings'],
+    [0x84, 'only its strings: framed from the shoulders up they fill the square, and whole the puppet is a speck under them'],
 ]);

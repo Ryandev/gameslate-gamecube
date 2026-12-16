@@ -13,11 +13,11 @@ import { actorPins } from './pins.js';
 import { hasScenery, joinScenery, roomScenery } from './scenery.js';
 import { texturedOutputs, type LayerScenery } from './textured.js';
 import { readJ3d } from '../../gamecube/j3d.js';
-import { actorModel, renderToken } from './token.js';
+import { actorModel, renderToken, type TokenFraming } from './token.js';
 import { tokenSpecs, type TokenModel } from './token-models.js';
 import type { RgbaImage } from '../../gamecube/bti.js';
 import { figurineId, TWW_FIGURINES, TWW_GALLERY_HALLS, TWW_HALL_NAMES, type TwwGalleryHall } from '../figurines.js';
-import { figurineModel, TWW_FIGURINES_NOT_DRAWN } from '../figurine-models.js';
+import { figurineFraming, figurineModel, TWW_FIGURINES_NOT_DRAWN } from '../figurine-models.js';
 
 /*
  * The Wind Waker's maps, built in the core's sandbox from the player's own disc image (the US
@@ -157,6 +157,8 @@ interface StageInfo {
     placements: Map<number, RoomPlacement>;
     /** a room's light palette at midday */
     lightOf: (room: number) => BgLight[];
+    /** whether stage.dzs holds that light (roomLightInFile) */
+    litInFile: (room: number) => boolean;
     /** the light an actor in the room takes at midday */
     actorLight: (room: number) => BgLight;
 }
@@ -170,11 +172,12 @@ function stageDzs(arcs: Archives, stage: string): Uint8Array {
     return dzs;
 }
 
-/** Whether stage.dzs holds the light of every one of these rooms at midday, as a textured map lights them. */
-function roomsLightInFile(arcs: Archives, { stage, rooms }: RenderRooms): boolean {
+/** Those of these rooms whose light at midday stage.dzs holds, as a textured map lights them: the
+ * others the game lights from past the file's end (roomLightInFile). */
+function roomsLitInFile(arcs: Archives, { stage, rooms }: RenderRooms): number[] {
     const dzs = stageDzs(arcs, stage);
     const slot = middayPaletteSlot(parseStageType(dzs));
-    return rooms.every(room => roomLightInFile(dzs, room, slot));
+    return rooms.filter(room => roomLightInFile(dzs, room, slot));
 }
 
 function stageInfo(arcs: Archives, stage: string): StageInfo {
@@ -187,6 +190,7 @@ function stageInfo(arcs: Archives, stage: string): StageInfo {
         actors: parseActors(dzs),
         placements: parseRoomPlacements(dzs),
         lightOf: room => parseRoomLight(dzs, room, middayPaletteSlot(type)),
+        litInFile: room => roomLightInFile(dzs, room, middayPaletteSlot(type)),
         actorLight: room => parseActorLight(dzs, room, middayPaletteSlot(type)),
     };
 }
@@ -270,8 +274,11 @@ function sceneryOf(arcs: Archives, spec: MapSpec): (layer: MapLayer) => LayerSce
         const info = stageInfo(arcs, stage);
         const rooms = stageRooms(arcs.disc, stage).filter(r => only === undefined || r.room === only);
         if (!rooms.length) throw new Error(`${stage} has no room ${only ?? ''} on the disc`);
+        /* a room lit from past its stage file's end draws no model: its ground takes the vector
+         * map's floor colour (render.ts), as what it's lit with isn't on the disc */
+        const lit = rooms.filter(r => info.litInFile(r.room));
         return {
-            scenery: joinScenery(rooms.map(r => roomScenery(`${stage}.${r.room}`, arcs.get(r.path), info.placements.get(r.room), info.lightOf(r.room)))),
+            scenery: joinScenery(lit.map(r => roomScenery(`${stage}.${r.room}`, arcs.get(r.path), info.placements.get(r.room), info.lightOf(r.room)))),
             rooms: rooms.map(r => collision(readRoom(arcs, r, info))),
         };
     };
@@ -363,7 +370,7 @@ const objectArchive = (disc: GcDisc, arc: string): string | undefined => {
 const pictureLight = (arcs: Archives): BgLight => stageInfo(arcs, TWW_SEA_STAGE).actorLight(TOKEN_LIGHT_ROOM);
 
 /** A model in an object archive drawn as a token is (token.ts). */
-function drawObjectModel(arcs: Archives, { arc, model }: TokenModel, light: BgLight): RgbaImage {
+function drawObjectModel(arcs: Archives, { arc, model }: TokenModel, light: BgLight, framing: TokenFraming): RgbaImage {
     const path = objectArchive(arcs.disc, arc);
     if (path === undefined) throw new Error(`the disc has no ${OBJECT_DIR}${arc}.arc`);
     const files = arcs.get(path);
@@ -371,7 +378,7 @@ function drawObjectModel(arcs: Archives, { arc, model }: TokenModel, light: BgLi
     if (found.length > 1) throw new Error(`${arc}.arc has ${model} in ${found.length} folders`);
     const data = found[0] === undefined ? undefined : files.get(found[0]);
     if (!data) throw new Error(`${arc}.arc has no ${model}`);
-    const image = renderToken(actorModel(readJ3d(data), light));
+    const image = renderToken(actorModel(readJ3d(data), light), framing);
     /* a listed picture with nothing drawn is a broken read, not an empty model */
     if (!image) throw new Error(`${arc}.arc's ${model} draws nothing`);
     return image;
@@ -389,7 +396,7 @@ const webpImage = (id: string, purpose: 'actor' | 'icon', image: RgbaImage): Ass
 function buildFigurines(disc: GcDisc, hall: TwwGalleryHall): AssetOutput[] {
     const arcs = archivesOf(disc);
     const light = pictureLight(arcs);
-    return TWW_FIGURINES.filter(f => f.hall === hall && !TWW_FIGURINES_NOT_DRAWN.has(f.no)).map(f => webpImage(figurineId(f.no), 'icon', drawObjectModel(arcs, figurineModel(f.no), light)));
+    return TWW_FIGURINES.filter(f => f.hall === hall && !TWW_FIGURINES_NOT_DRAWN.has(f.no)).map(f => webpImage(figurineId(f.no), 'icon', drawObjectModel(arcs, figurineModel(f.no), light, figurineFraming(f.no))));
 }
 
 export function twwExtractor(): AssetExtractor {
@@ -420,9 +427,14 @@ export function twwExtractor(): AssetExtractor {
             const arcs = archivesOf(disc);
             const renders = textured.flatMap(s =>
                 renderAssets(disc, s).flatMap(({ id, name, lit }) => {
-                    if (roomsLightInFile(arcs, lit)) return [{ id, label: `Textured map: ${name}` }];
-                    notes.push(`${name}: its lighting is read from past the end of its stage file, so no textured map`);
-                    return [];
+                    const inFile = roomsLitInFile(arcs, lit);
+                    if (!inFile.length) {
+                        notes.push(`${name}: its lighting is read from past the end of its stage file, so no textured map`);
+                        return [];
+                    }
+                    const dark = lit.rooms.filter(room => !inFile.includes(room));
+                    if (dark.length) notes.push(`${name}: room${dark.length > 1 ? 's' : ''} ${dark.join(', ')} lit from past the end of its stage file, so drawn in the map's floor colour`);
+                    return [{ id, label: `Textured map: ${name}` }];
                 }),
             );
             const tokens = tokenSpecs().flatMap(t => {
@@ -448,7 +460,7 @@ export function twwExtractor(): AssetExtractor {
                 const token = tokenSpecs().find(t => `${ACTOR}${t.slug}` === id);
                 if (!token) throw new Error(`no asset ${id}`);
                 const arcs = archivesOf(disc);
-                return [webpImage(token.slug, 'actor', drawObjectModel(arcs, token.model, pictureLight(arcs)))];
+                return [webpImage(token.slug, 'actor', drawObjectModel(arcs, token.model, pictureLight(arcs), token.framing))];
             }
             const { specs } = mapSpecs(disc);
             const map = id.startsWith(MAP) ? specs.find(s => `${MAP}${s.locationId}` === id) : undefined;

@@ -6,7 +6,9 @@ import { buildJ3d } from '../../gamecube/fixtures/fake-j3d.js';
 import { TWW_ACTORS } from '../actors.js';
 import { buildDzr, lightChunks, paleEntry } from '../fixtures/fake-stage.js';
 import { twwExtractor } from './assets.js';
-import { actorSlug, tokenSpecs, TWW_TOKEN_MODELS } from './token-models.js';
+import { figurineModel, TWW_FIGURINES_FRAMED_WHOLE, TWW_FIGURINES_NOT_DRAWN } from '../figurine-models.js';
+import { TWW_FIGURINES } from '../figurines.js';
+import { actorSlug, tokenSpecs, TWW_TOKEN_FIGURINES, TWW_TOKEN_MODELS, TWW_TOKENS_NOT_DRAWN } from './token-models.js';
 
 /* GXTevColorArg and GXTevAlphaArg numbers */
 const TEXC = 8;
@@ -26,16 +28,35 @@ describe('which actors get a token', () => {
         ['Salvage Corp. member', 'salvage_corp_member'],
     ])('names %s as the app does: %s', (label, slug) => expect(actorSlug(label)).toBe(slug));
 
-    it('TWW-32: draws only actors the pack names, one picture a label, each from every process of its label', () => {
+    it('TWW-32: draws only actors the pack names, one picture a label, each from every process of its label or from its figurine', () => {
         for (const proc of TWW_TOKEN_MODELS.keys()) expect(TWW_ACTORS.has(proc), proc.toString(16)).toBe(true);
         const specs = tokenSpecs();
         expect(new Set(specs.map(s => s.slug)).size).toBe(specs.length);
         for (const { label } of specs) {
+            const figurine = TWW_TOKEN_FIGURINES.get(label);
             const procs = [...TWW_ACTORS].filter(([, a]) => a.label === label).map(([p]) => p);
-            for (const p of procs) expect(TWW_TOKEN_MODELS.has(p), `${label} ${p.toString(16)}`).toBe(true);
-            /* a label naming two people draws neither */
-            expect(label).not.toMatch(/ or /);
+            for (const p of procs) expect(TWW_TOKEN_MODELS.has(p), `${label} ${p.toString(16)}`).toBe(figurine === undefined);
+            /* a label naming two people draws neither, but from a figurine of both together */
+            const name = TWW_FIGURINES.find(f => f.no === figurine)?.name ?? '';
+            if (/ or /.test(label)) expect(name, label).toMatch(/ & /);
         }
+    });
+
+    it('TWW-32: draws every label the pack names or leaves it out by name, never both', () => {
+        const labels = new Set([...TWW_ACTORS.values()].map(a => a.label));
+        const drawn = new Set(tokenSpecs().map(s => s.label));
+        for (const label of labels) expect(drawn.has(label) !== TWW_TOKENS_NOT_DRAWN.has(label), label).toBe(true);
+        for (const label of TWW_TOKENS_NOT_DRAWN.keys()) expect(labels.has(label), label).toBe(true);
+    });
+
+    it('TWW-32: draws a figurine token from its figurine, framed as the figurine’s own picture is', () => {
+        const specs = new Map(tokenSpecs().map(s => [s.label, s]));
+        for (const [label, no] of TWW_TOKEN_FIGURINES) {
+            expect(specs.get(label)?.model, label).toEqual(figurineModel(no));
+            expect(specs.get(label)?.framing, label).toBe(TWW_FIGURINES_FRAMED_WHOLE.has(no) ? 'whole' : 'shoulders');
+        }
+        expect(specs.get('Sturgeon')?.framing).toBe('whole');
+        expect(specs.get('Bokoblin')?.framing).toBe('shoulders');
     });
 
     const bk = { arc: 'Bk', model: 'bk.bdl' };
@@ -51,8 +72,19 @@ describe('which actors get a token', () => {
         ['refuses a label only one of whose processes has one', new Map([[1, bk]]), /Two Kinds's processes draw different tokens/],
         ['refuses a label whose processes have two', new Map([[1, bk], [2, am]]), /Two Kinds's processes draw different tokens/],
     ] as const)('TWW-32: %s', (_, models, expected) => {
-        if (expected instanceof RegExp) expect(() => tokenSpecs(actors, models)).toThrow(expected);
-        else expect(tokenSpecs(actors, models).map(t => t.label)).toEqual(expected);
+        if (expected instanceof RegExp) expect(() => tokenSpecs(actors, models, new Map())).toThrow(expected);
+        else expect(tokenSpecs(actors, models, new Map()).map(t => t.label)).toEqual(expected);
+    });
+
+    const leftOut = [...TWW_FIGURINES_NOT_DRAWN.keys()][0] ?? -1;
+    it.each([
+        ['draws a label with no model from its figurine', new Map([[3, bk]]), new Map([['Two Kinds', 0x61]]), ['Two Kinds', 'One Kind']],
+        ['refuses a label with its own model and a figurine', new Map([[3, bk]]), new Map([['One Kind', 0x61]]), /One Kind has its own model and a figurine/],
+        ['refuses a figurine left out of the gallery’s pictures', new Map(), new Map([['One Kind', leftOut]]), /One Kind's figurine is one left out/],
+        ['refuses a figurine for a label no actor has', new Map(), new Map([['Nobody', 0x61]]), /figurine tokens for Nobody/],
+    ] as const)('TWW-32: %s', (_, models, figurines, expected) => {
+        if (expected instanceof RegExp) expect(() => tokenSpecs(actors, models, figurines)).toThrow(expected);
+        else expect(tokenSpecs(actors, models, figurines).map(t => t.label)).toEqual(expected);
     });
 });
 
@@ -62,14 +94,15 @@ const bgOnly = [0, 1, 2, 3].map(() => ({ c0: [0, 0, 0], k0: [10, 250, 10] }));
 const seaDzs = buildDzr([], [], 2, {}, 0, lightChunks([paleEntry(bgOnly, { c0: [0, 0, 0], k0: [20, 40, 240] }), paleEntry(bgOnly, { c0: [0, 0, 0], k0: [200, 100, 50] })], [1, 0]));
 const KONST = 14;
 const K0_SEL = 12;
-const body = buildJ3d({
-    positions: [[-50, 0, 0], [50, 0, 0], [-50, 100, 0], [50, 100, 0]],
+const bodyOf = (height: number) => buildJ3d({
+    positions: [[-50, 0, 0], [50, 0, 0], [-50, height, 0], [50, height, 0]],
     uvs: [[0, 0], [1, 0], [0, 1], [1, 1]],
     shapes: [{ material: 0, corners: [0, 1, 2, 2, 1, 3] }],
     /* the texel times K0, the light the palette gives an actor */
     materials: [{ name: 'body', maps: [0], texGens: [GX_TG_TEX0], stages: [{ texMap: 0, texCoord: 0, colorIn: [ZERO, TEXC, KONST, ZERO], alphaIn: [A_ZERO, A_ZERO, A_ZERO, TEXA], kColorSel: K0_SEL }] }],
     textures: [{ format: GX_TF.I8, width: 8, height: 4, data: Array.from({ length: 32 }, () => 255) }],
 });
+const body = bodyOf(100);
 const discWith = (objects: Record<string, Map<string, Uint8Array>>) =>
     inputFile(
         'ww.iso',
@@ -103,6 +136,28 @@ describe('the token assets', () => {
             expect(r / g, id).toBeCloseTo(2, 1);
             expect(g / b, id).toBeCloseTo(2, 1);
         }
+    });
+
+    it('TWW-32: builds a figurine token from the figurine’s own model in its gallery archive', () => {
+        const { arc, model } = figurineModel(TWW_TOKEN_FIGURINES.get('Floormaster') ?? -1);
+        const input = discWith({ [arc]: new Map([[`bdl/${model}`, body]]) });
+        expect(twwExtractor().listAssets([input], 'folder').assets.map(a => a.id)).toContain('actor.floormaster');
+        const [out] = twwExtractor().buildAsset('actor.floormaster', [input]);
+        expect(out && isValidAssetOutput(out)).toBe(true);
+        expect(out).toMatchObject({ kind: 'image', id: 'floormaster', purpose: 'actor' });
+    });
+
+    it('TWW-32: frames a figurine token whole where its figurine is, a tall creature else from the shoulders up', () => {
+        const tall = bodyOf(400);
+        const sturgeon = figurineModel(TWW_TOKEN_FIGURINES.get('Sturgeon') ?? -1);
+        const input = discWith({ [sturgeon.arc]: new Map([[`bdl/${sturgeon.model}`, tall]]), Bk: new Map([['bdlm/bk.bdl', tall]]) });
+        const footAlpha = (id: string) => {
+            const [out] = twwExtractor().buildAsset(id, [input]);
+            if (out?.kind !== 'image') throw new Error(`no picture ${id}`);
+            return out.pixels[(127 * 128 + 64) * 4 + 3];
+        };
+        expect(footAlpha('actor.sturgeon')).toBe(0);
+        expect(footAlpha('actor.bokoblin')).toBe(255);
     });
 
     it("refuses a token whose archive or model the disc hasn't, and one that draws nothing", () => {

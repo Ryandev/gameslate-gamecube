@@ -101,6 +101,18 @@ describe('the actor tokens', () => {
         expect(pixel(img, TOKEN_SIDE / 2, TOKEN_SIDE - 1)[3]).toBe(255);
     });
 
+    it('draws a tall figure framed whole head to foot, inside the square', () => {
+        const img = renderToken(actorModel(readJ3d(buildJ3d(figure(20, 200))), light), 'whole');
+        const rows = Array.from({ length: TOKEN_SIDE }, (_, y) => pixel(img, TOKEN_SIDE / 2, y)[3]);
+        /* its top and foot both drawn, the 8 pixels' padding clear above and below (a pixel drawn
+         * when its centre is inside) */
+        expect(rows.slice(0, 8)).not.toContain(255);
+        expect(rows.slice(TOKEN_SIDE - 8)).not.toContain(255);
+        expect(rows.indexOf(255)).toBeLessThanOrEqual(9);
+        expect(rows.lastIndexOf(255)).toBeGreaterThanOrEqual(TOKEN_SIDE - 10);
+        expect(tokenFrame([[-10, 0, 0], [10, 100, 0]], 'whole').midY).toBeCloseTo(50);
+    });
+
     it('draws the nearer of two surfaces over the further, whichever comes first', () => {
         const plain = (map: number): FakeMaterial => ({ name: `m${map}`, maps: [map], texGens: [GX_TG_TEX0], stages: [{ texMap: 0, texCoord: 0, colorIn: [C.ZERO, C.ZERO, C.ZERO, C.TEXC], alphaIn: [A.ZERO, A.ZERO, A.ZERO, A.TEXA] }] });
         /* a small dark square in front, drawn first, of a big light one */

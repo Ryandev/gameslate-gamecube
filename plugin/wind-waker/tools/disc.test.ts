@@ -8,7 +8,7 @@ import { mapRoomId, placeId, stagesSharingPlace } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES } from '../icons.js';
 import { figurinesAssetId, ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
-import { tokenSpecs } from './token-models.js';
+import { tokenSpecs, TWW_TOKEN_FIGURINES } from './token-models.js';
 import { parseActors } from './actors.js';
 import { readBmg } from '../../gamecube/bmg.js';
 import { readArchive } from '../../gamecube/rarc.js';
@@ -287,6 +287,8 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         () => {
             const ids = extractor.listAssets([disc()], 'files').assets.filter(a => a.id.startsWith('actor.')).map(a => a.id);
             expect(ids).toEqual(tokenSpecs().map(t => `actor.${t.slug}`));
+            /* a creature drawn from a figurine dark in the game itself is held to that figurine's floor */
+            const darkTokens = new Set(tokenSpecs().filter(t => DARK_FIGURINES.has(TWW_TOKEN_FIGURINES.get(t.label) ?? -1)).map(t => `actor.${t.slug}`));
             const pictures = new Map<string, string>();
             const faults: string[] = [];
             for (const id of ids) {
@@ -307,7 +309,8 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                  * out, in the bind pose, little), leaves its corner clear, and isn't drawn black
                  * (a texture or light read as nothing) */
                 const share = opaque / (o.width * o.height);
-                if (share < MIN_TOKEN_COVER || o.pixels[3] !== 0 || lit / opaque < MIN_LIT_SHARE) faults.push(`${id}: covers ${share.toFixed(3)}, corner ${o.pixels[3]}, lit ${(lit / opaque).toFixed(2)}`);
+                const floor = darkTokens.has(id) ? MIN_DARK_LIT_SHARE : MIN_LIT_SHARE;
+                if (share < MIN_TOKEN_COVER || o.pixels[3] !== 0 || lit / opaque < floor) faults.push(`${id}: covers ${share.toFixed(3)}, corner ${o.pixels[3]}, lit ${(lit / opaque).toFixed(2)}`);
                 const key = o.pixels.join(',');
                 if (pictures.has(key)) faults.push(`${id}: the same picture as ${pictures.get(key)}`);
                 pictures.set(key, id);
@@ -416,13 +419,13 @@ describe.runIf(discPath)('on the player’s disc image', () => {
             }
             /* a failed asset fails the whole build, so its asset code is never recorded as built */
             expect(failed).toEqual([]);
-            /* the one place the README's Limitations name is left off the list, its vector map kept:
-             * the game lights it from past its stage.dzs's end */
+            /* the one place the README's Limitations name has rooms the game lights from past its
+             * stage.dzs's end: listed, those rooms drawn in the floor colour, none left off whole */
             const listed = extractor.listAssets([disc()], 'files');
-            expect(listed.notes.filter(n => n.includes('past the end of its stage file'))).toEqual([
-                "Bird's Peak Rock Cave: its lighting is read from past the end of its stage file, so no textured map",
-            ]);
-            expect(listed.assets.map(a => a.label)).toContain("Map: Bird's Peak Rock Cave");
+            const pastTheEnd = listed.notes.filter(n => n.includes('past the end of its stage file'));
+            expect(pastTheEnd).toHaveLength(1);
+            expect(pastTheEnd[0]).toMatch(/^Bird's Peak Rock Cave: rooms [\d, ]+ lit from past the end of its stage file, so drawn in the map's floor colour$/);
+            expect(listed.assets.map(a => a.label)).toContain("Textured map: Bird's Peak Rock Cave");
             /* most places draw: a textured map of no layers would be a broken reader, not a bare room */
             expect(layers).toBeGreaterThan(list.length / 2);
         },

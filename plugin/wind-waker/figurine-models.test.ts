@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { figurineModel, TWW_FIGURINES_NOT_DRAWN } from './figurine-models.js';
+import { figurineModel, TWW_FIGURINES_FRAMED_WHOLE, TWW_FIGURINES_NOT_DRAWN } from './figurine-models.js';
 import { TWW_FIGURINE_COUNT, TWW_FIGURINES } from './figurines.js';
 
 describe('each figurine’s model', () => {
@@ -37,12 +37,13 @@ describe('each figurine’s model', () => {
 
     it.each([-1, TWW_FIGURINE_COUNT, 1.5])('refuses %d, which is no figurine', no => expect(() => figurineModel(no)).toThrow(/no figurine/));
 
-    it('TWW-39: leaves out the five the README names, and only them', () =>
-        expect([...TWW_FIGURINES_NOT_DRAWN.keys()].map(no => TWW_FIGURINES.find(f => f.no === no)?.name)).toEqual([
-            'Sturgeon',
-            'Queen of Fairies',
-            'Link & the King of Red Lions',
-            'Makar',
-            'Puppet Ganon',
-        ]));
+    const names = (nos: Iterable<number>) => [...nos].map(no => TWW_FIGURINES.find(f => f.no === no)?.name);
+
+    it('TWW-39: leaves out the three the README names, and only them', () =>
+        expect(names(TWW_FIGURINES_NOT_DRAWN.keys())).toEqual(['Queen of Fairies', 'Link & the King of Red Lions', 'Puppet Ganon']));
+
+    it('TWW-39: draws whole the three whose prop stands over their head, none of them left out', () => {
+        expect(names(TWW_FIGURINES_FRAMED_WHOLE.keys())).toEqual(['Sue-Belle', 'Sturgeon', 'Makar']);
+        for (const no of TWW_FIGURINES_FRAMED_WHOLE.keys()) expect(TWW_FIGURINES_NOT_DRAWN.has(no)).toBe(false);
+    });
 });
