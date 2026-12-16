@@ -65,9 +65,25 @@ describe('the Great Fairies (TWW-42)', () => {
         expect(state.counters?.['greatFairies']).toBe(2 + 1 + 2 + 1);
     });
 
-    it('TWW-42: shipped (no capacities yet), only the magic fairy reads, and no count', () => {
-        expect(TWW_TRACKED.has('capacities')).toBe(false);
-        const state = decode({ walletSize: 2, maxMagic: 16 }, TWW_TRACKED);
+    it('TWW-42, TWW-46: shipped with the capacities, the pairs read from the sizes, and the count', () => {
+        expect(TWW_TRACKED.has('capacities')).toBe(true);
+        const state = decode({ walletSize: 2, bombsMax: 60, arrowsMax: 30, maxMagic: 16 }, TWW_TRACKED);
+        expect(state.flags).toMatchObject({
+            'fairy-outset-island': true,
+            'fairy-northern-fairy-island': true,
+            'fairy-western-fairy-island': false,
+            'fairy-thorned-fairy-island': false,
+            'fairy-two-eye-reef': false,
+        });
+        /* one bomb-bag step: neither of that pair is known */
+        expect(state.flags).not.toHaveProperty('fairy-eastern-fairy-island');
+        expect(state.flags).not.toHaveProperty('fairy-southern-fairy-island');
+        expect(state.counters?.['greatFairies']).toBe(3);
+    });
+
+    it('TWW-42: without the capacities, only the magic fairy reads, and no count', () => {
+        const without = new Set([...TWW_TRACKED].filter(g => g !== 'capacities'));
+        const state = decode({ walletSize: 2, maxMagic: 16 }, without);
         expect(state.flags).toEqual({ 'fairy-two-eye-reef': false });
         expect(state.counters).not.toHaveProperty('greatFairies');
     });

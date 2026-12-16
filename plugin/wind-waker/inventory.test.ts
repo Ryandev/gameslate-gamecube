@@ -124,10 +124,11 @@ describe('TWW-23: the pause menu as the Inventory tab', () => {
         expect(drawn('upgrades', decode({ walletSize: 2 }, TWW_ALL_GROUPS))).toEqual(['wallet-5000', '-quiver', '-bomb-bag']);
     });
 
-    it('draws the upgrades one slot each, not tracked, until the capacities ship; then the stage held', () => {
-        expect(TWW_TRACKED.has('capacities')).toBe(false);
-        expect(drawn('upgrades', decode({ walletSize: 1, arrowsMax: 30 }))).toEqual(['wallet?', 'quiver?', 'bomb-bag?']);
-        expect(drawn('upgrades', decode({ walletSize: 1, arrowsMax: 30 }, TWW_ALL_GROUPS))).toEqual(['wallet-1000', 'quiver', '-bomb-bag']);
+    it('TWW-46: draws the upgrades one slot each, the stage held, now the capacities ship; not tracked without them', () => {
+        expect(TWW_TRACKED.has('capacities')).toBe(true);
+        expect(drawn('upgrades', decode({ walletSize: 1, arrowsMax: 30 }))).toEqual(['wallet-1000', 'quiver', '-bomb-bag']);
+        const without = new Set([...TWW_TRACKED].filter(g => g !== 'capacities'));
+        expect(drawn('upgrades', decode({ walletSize: 1, arrowsMax: 30 }, without))).toEqual(['wallet?', 'quiver?', 'bomb-bag?']);
     });
 
     it('TWW-22, ITEMS-25: draws an item no menu confirmed not tracked, and tracked once `unseen` ships', () => {

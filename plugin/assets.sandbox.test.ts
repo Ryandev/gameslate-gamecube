@@ -36,7 +36,7 @@ it(
                         ...SEA_POI_ROOMS,
                         44: {
                             tris: [...square(-205000, 295000, -195000, 305000, ISLAND_Y), wall(-200000, 296000, 0), wall(-199000, 296000, 1)],
-                            exits: [{ stage: 'Obshop', room: 0 }, { stage: 'Fairy04', room: 0 }],
+                            exits: [{ stage: 'Obshop', room: 0 }, { stage: 'A_mori', room: 0 }],
                             models: new Map([['bdl/model.bdl', floorModel(-5000, -5000, 5000, 5000, ISLAND_Y)]]),
                         },
                     },

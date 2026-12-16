@@ -293,7 +293,8 @@ function seaSectors(arcs: Archives): { sectors: SeaSector[]; openSea: RoomData |
         }
         const name = TWW_SEA_ROOMS[r.room - 1];
         if (name === undefined) throw new Error(`the sea's room ${r.room} is no sector`);
-        return [{ room: readRoom(arcs, r, sea), name, locationId: placeId(name) }];
+        const dzr = arcs.get(r.path).get('dzr/room.dzr');
+        return [{ room: readRoom(arcs, r, sea), name, locationId: placeId(name), actors: dzr ? parseActors(dzr) : [] }];
     });
     return { sectors, openSea };
 }

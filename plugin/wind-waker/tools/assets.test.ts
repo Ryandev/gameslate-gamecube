@@ -35,7 +35,7 @@ const disc = buildStageDisc('GZLE01.00', {
         11: { tris: square(-1000, -201000, 1000, -199000, ISLAND_Y), exits: [] },
         44: {
             tris: [...square(-205000, 295000, -195000, 305000, ISLAND_Y), wall(-200000, 296000, 0), wall(-199000, 296000, 1), wall(-198000, 296000, 2)],
-            exits: [{ stage: 'Obshop', room: 0 }, { stage: 'sea', room: -1 }, { stage: 'Fairy04', room: 0 }],
+            exits: [{ stage: 'Obshop', room: 0 }, { stage: 'sea', room: -1 }, { stage: 'A_mori', room: 0 }],
         },
     },
 });
@@ -70,20 +70,20 @@ describe('The Wind Waker extractor', () => {
         if (outset?.kind !== 'location') throw new Error('no Outset');
         const [sea, island] = outset.location.map?.layers ?? [];
         expect([sea?.id, sea?.svg, island?.id]).toEqual(['outset-island.sea', 'maps/the-great-sea.svg', 'outset-island']);
-        expect(island?.landmarks.filter(l => l.kind === 'exit').map(l => l.label)).toEqual(["To Beedle's Shop Ship", 'To The Great Sea', 'To Outset Island Fairy Fountain']);
+        expect(island?.landmarks.filter(l => l.kind === 'exit').map(l => l.label)).toEqual(["To Beedle's Shop Ship", 'To The Great Sea', 'To Outset Island Fairy Woods']);
         /* every sector the disc has a room for is a place with the sea on it, the open sea's room none */
         const places = outputs.filter(o => o.kind === 'location').map(o => o.id);
         expect(places).toHaveLength(1 + Object.keys(SEA_POI_ROOMS).length + 1);
         expect(places).toContain('two-eye-reef');
     });
 
-    it('TWW-44: pins on the whole sea each Great Fairy, each Tingle Statue with a doorway, and the Big Octo', () => {
+    it('TWW-44, TWW-46: pins on the whole sea each Great Fairy, each Tingle Statue (the tower’s at its actor), and the Big Octo', () => {
         const outputs = twwExtractor().buildAsset('map.the-great-sea', inputs);
         const sea = outputs.find(o => o.kind === 'location' && o.id === 'the-great-sea');
         if (sea?.kind !== 'location') throw new Error('no sea');
         const byCategory = (c: string) => sea.location.map?.layers[0]?.landmarks.filter(l => l.category === c).map(l => l.label);
         expect(byCategory('great-fairies')).toHaveLength(7);
-        expect(byCategory('tingle-statues')).toEqual(['Dragon Tingle Statue', 'Forbidden Tingle Statue', 'Earth Tingle Statue', 'Wind Tingle Statue']);
+        expect(byCategory('tingle-statues')).toEqual(['Dragon Tingle Statue', 'Forbidden Tingle Statue', 'Goddess Tingle Statue', 'Earth Tingle Statue', 'Wind Tingle Statue']);
         expect(byCategory('big-octos')).toEqual(['Big Octo']);
     });
 

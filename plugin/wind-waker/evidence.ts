@@ -102,6 +102,10 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     /* runs cb5-ql1 and cb5-ql3 (README, Verification): the Sea Chart's list paged chart by chart
      * on two shared saves, every chart held and every tick (treasure up) as the state's bits */
     'charts',
+    /* no screen shows the quiver's or bomb bag's size, nor tells the two big wallets apart, so
+     * these ship untested on screen (the maintainer, 2026-12-16): read where the probed offsets
+     * put them, each value one the decomp's item functions set (README, Caveats) */
+    'capacities',
 ]);
 
 /**

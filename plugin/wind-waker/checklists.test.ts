@@ -193,11 +193,11 @@ describe('TWW-45: a row’s reward on its own line, out of the where sentence', 
         for (const e of byId.values()) expect(e.where, e.id).not.toMatch(/bigger|doubles|Arrows for the bow/);
     });
 
-    it('TWW-45: a Tingle Statue’s reward is Tingle Island’s payment, with no amount', () => {
+    it('TWW-45, TWW-46: a Tingle Statue’s reward is Tingle Island’s payment, with its amounts', () => {
         for (const e of rows('tingle-statues')) {
-            expect(e.reward).toMatch(/Tingle Island pays/);
-            expect(e.reward).not.toMatch(/\d/);
-            expect(e.where).not.toMatch(/pays/);
+            expect(e.reward).toMatch(/Tingle Island pays 50 Rupees for each statue/);
+            expect(e.reward).toMatch(/500-Rupee bonus once all five/);
+            expect(e.where).not.toMatch(/pays|Rupee bonus/);
         }
     });
 

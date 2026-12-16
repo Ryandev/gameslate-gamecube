@@ -13,7 +13,15 @@ import { doorways, type SeaSector } from './maps.js';
  * Octo, and each Tingle Statue at the doorway on its dungeon's island that leads into the dungeon
  * or its entrance. Every position is the disc's (an exit's collision, an actor's spawn); the
  * pins carry the checklists' own conditions, so they tick with them.
+ *
+ * Two have no doorway of their own, and are pinned where the way in starts, with a caveat in the
+ * pin's text (the maintainer, 2026-12-16: ship it and say it's untested): Outset's fairy at the
+ * doorway into the Fairy Woods, whose frame isn't the sea's, so her fountain beyond it has no spot
+ * here; and the Tower of the Gods' statue at the tower's own actor, which carries the way in.
  */
+
+/** What a pin placed at the start of the way in, not at the place itself, says. */
+export const APPROXIMATE = 'Position approximate, untested.';
 
 const BIG_OCTO = 'Big Octo';
 
@@ -51,17 +59,22 @@ export interface SeaPins {
     unplaced: string[];
 }
 
-/** Each Great Fairy at her fountain's doorway on her island, or (with no fountain) at her
- * sector's one Big Octo. A fountain entered from another stage (Outset's, from the Fairy Woods,
- * whose frame isn't the sea's) has no spot on the sea. */
+/** A fountain entered from another stage: the stage the island's doorway leads into, and the
+ * pin's text. Outset's is up in the Fairy Woods (A_mori). */
+export const FAIRY_WAY_IN: ReadonlyMap<string, { stage: string; context: string }> = new Map([
+    ['fairy-outset-island', { stage: 'A_mori', context: `Her fountain is in the Fairy Woods; this pin is the woods' entrance. ${APPROXIMATE}` }],
+]);
+
+/** Each Great Fairy at her fountain's doorway on her island, at the doorway into the stage her
+ * fountain is reached through (FAIRY_WAY_IN), or (with no fountain) at her sector's one Big Octo. */
 export function greatFairyPins(sectors: readonly SeaSector[]): SeaPins {
     const out: SeaPins = { pins: [], unplaced: [] };
     for (const f of TWW_GREAT_FAIRIES) {
         const sector = sectorOf(sectors, f.island);
         let world: MapLandmark['world'] | undefined;
+        const via = FAIRY_WAY_IN.get(f.id);
         if (f.stageNo !== undefined) {
-            const stage = `Fairy0${f.stageNo}`;
-            world = findDoorwayInto(sector, [stage]);
+            world = findDoorwayInto(sector, via ? [via.stage] : [`Fairy0${f.stageNo}`]);
             if (!world) {
                 out.unplaced.push(`${f.name}: ${f.island} has no doorway into her fountain, so no pin on the sea`);
                 continue;
@@ -72,22 +85,40 @@ export function greatFairyPins(sectors: readonly SeaSector[]): SeaPins {
             world = octos[0]?.world;
         }
         if (!world) throw new Error(`wind-waker: no spot for ${f.name}`);
-        out.pins.push({ id: `great_fairy_${f.id}`, label: f.name, world, kind: 'poi', category: 'great-fairies', collectedBy: { flag: f.id } });
+        out.pins.push({
+            id: `great_fairy_${f.id}`,
+            label: f.name,
+            world,
+            kind: 'poi',
+            category: 'great-fairies',
+            ...(via ? { context: via.context } : {}),
+            collectedBy: { flag: f.id },
+        });
     }
     return out;
 }
 
 /** Each statue's dungeon: the island it's reached from and the stages a doorway there may lead
  * into, the dungeon first, then the places on the way in (Dragon Roost Cavern's entrance is
- * reached through the Rito Aerie). The Tower of the Gods is entered by its own actor, so its
- * island has no doorway. */
-export const TINGLE_STATUE_WAY_IN: ReadonlyMap<number, { island: string; stages: readonly string[] }> = new Map([
+ * reached through the Rito Aerie). The Tower of the Gods is entered by its own actor (X_tower,
+ * d_a_obj_tower.cpp, whose own collision carries the way in), so its island has no doorway: its
+ * statue is pinned at that actor's spawn. */
+export const TINGLE_STATUE_WAY_IN: ReadonlyMap<number, { island: string; stages: readonly string[]; actor?: { name: string; is: string } }> = new Map([
     [1, { island: 'Dragon Roost Island', stages: ['M_NewD2', 'Adanmae', 'Atorizk'] }],
     [2, { island: 'Forest Haven', stages: ['kindan', 'Omori'] }],
-    [3, { island: 'Tower of the Gods Sector', stages: ['Siren'] }],
+    [3, { island: 'Tower of the Gods Sector', stages: ['Siren'], actor: { name: 'X_tower', is: 'the tower itself' } }],
     [4, { island: 'Headstone Island', stages: ['M_Dai', 'Edaichi'] }],
     [5, { island: 'Gale Isle', stages: ['kaze', 'Ekaze'] }],
 ]);
+
+/** The spawn of an actor in a sector's room; undefined where the room places none (listed as
+ * unplaced, as an island with no doorway is), and throws on several. */
+function findActorSpawn(sector: SeaSector, name: string): MapLandmark['world'] | undefined {
+    const found = sector.actors.filter(a => a.name === name);
+    if (found.length > 1) throw new Error(`wind-waker: ${sector.name} places ${found.length} ${name}, so no one spot for its way in`);
+    const [a] = found;
+    return a && [Math.round(a.x * 10) / 10, Math.round(a.y * 10) / 10, Math.round(a.z * 10) / 10];
+}
 
 /** Each Tingle Statue at its dungeon's doorway, and the statues whose island has none. */
 export function tingleStatuePins(sectors: readonly SeaSector[]): SeaPins {
@@ -96,9 +127,11 @@ export function tingleStatuePins(sectors: readonly SeaSector[]): SeaPins {
     for (const s of TINGLE_STATUES) {
         const way = TINGLE_STATUE_WAY_IN.get(s.no);
         if (!way) throw new Error(`wind-waker: no way into Tingle Statue ${s.no}'s dungeon`);
-        const world = findDoorwayInto(sectorOf(sectors, way.island), way.stages);
+        const sector = sectorOf(sectors, way.island);
+        const door = findDoorwayInto(sector, way.stages);
+        const world = door ?? (way.actor === undefined ? undefined : findActorSpawn(sector, way.actor.name));
         if (!world) {
-            unplaced.push(`${s.name}: ${way.island} has no doorway into ${s.dungeon}, so no pin on the sea`);
+            unplaced.push(`${s.name}: ${way.island} has no ${way.actor ? `doorway or ${way.actor.name}` : 'doorway'} into ${s.dungeon}, so no pin on the sea`);
             continue;
         }
         const table = getTingleStatueTable(s.no);
@@ -108,7 +141,7 @@ export function tingleStatuePins(sectors: readonly SeaSector[]): SeaPins {
             world,
             kind: 'poi',
             category: 'tingle-statues',
-            context: `In ${s.dungeon}, reached from here.`,
+            context: door || !way.actor ? `In ${s.dungeon}, reached from here.` : `In ${s.dungeon}; this pin is ${way.actor.is}. ${APPROXIMATE}`,
             collectedBy: chestCollectedBy(table, TINGLE_STATUE_CHEST),
         });
     }

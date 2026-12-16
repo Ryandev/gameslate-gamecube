@@ -10,7 +10,8 @@ confirmed on the game's screen shipped as not tracked.
   (the maintainer, 2026-12-14).
 - **TWW-03** Arrows show the count beside the bow (the maintainer, 2026-12-14).
 - **TWW-04** A value no run has confirmed on screen shows as not tracked, never as 0 or missing
-  (the maintainer, 2026-12-14).
+  (the maintainer, 2026-12-14), unless the maintainer ships it untested with a caveat (TWW-46;
+  corrected 2026-12-16).
 - **TWW-05** The inventory shows what the pause menu draws: the item grid's items, one sword and
   one shield (the best held, as Quest Status draws them), the bracelets and charms, the songs and
   the pearls (the lead's brief for v0.2.0, 2026-12-14, after the maintainer's "still a lot to
@@ -33,9 +34,9 @@ confirmed on the game's screen shipped as not tracked.
   v0.5.0, 2026-12-15).
 - **TWW-12** Two doorways that share one exit each get their own pin (the review of v0.3.0, left
   open as low; the lead's brief for v0.5.0, 2026-12-15).
-- **TWW-13** Rupees show as the HUD counts them, once a run sees the counter change; the wallet's
-  size waits for a screen that shows it and a run that changes it (the lead's brief for v0.6.0,
-  2026-12-15).
+- **TWW-13** Rupees show as the HUD counts them, once a run sees the counter change (the lead's
+  brief for v0.6.0, 2026-12-15); the wallet's size shows beside them, read from the save untested
+  (TWW-46; corrected 2026-12-16: it waited for a screen that shows it).
 - **TWW-14** The Savage Labyrinth has a map: a layer for each room of its three stages, and the
   map shows the room Link is in, told apart by the stage the game holds; the place stays one,
   the Savage Labyrinth (the lead's brief for v0.7.0, overnight item 18, 2026-12-15).
@@ -181,8 +182,19 @@ confirmed on the game's screen shipped as not tracked.
   2026-12-16: "Yes we need the open sea map.").
 - **TWW-45** An opened row of the Great Fairies, Tingle Statues and chart checklists says what it
   gives on its own Reward line, never at the end of its where sentence: a fairy's upgrade (the
-  two sizes in order), the statue's payment from Tingle Island (no amount: only one source gives
-  it), a Treasure Chart's sunken treasure and a Triforce Chart's shard. A chart's where also says
+  two sizes in order), the statue's payment from Tingle Island with its amounts (TWW-46;
+  corrected 2026-12-16: it gave no amount), a Treasure Chart's sunken treasure and a Triforce Chart's shard. A chart's where also says
   the square its chest is sunk in, a Triforce Chart's row puts Tingle's fee for reading it on its
   Needs line, and a salvaged chart's row is named by its number alone (the
   maintainer, 2026-12-16, the core's ITEMS-32 and design rule 10).
+- **TWW-46** What ships untested says so in a short Caveats section of the game's README, a line
+  or two each for the player, pointing to Limitations for the detail (the maintainer, 2026-12-16:
+  "figurines, just accept that, just need a caveats in the WW readme.md same with gannon beaten
+  flag. Now why can we not do tingle island statue payment & just in caveat say its untested?
+  same with great fairies missing?"): the figurine pictures not drawn and the creatures' plain
+  markers, accepted; Puppet Ganon and Ganondorf never ticking; the wallet, quiver and bomb bag
+  sizes read from the save where the decomp puts them, so the Great Fairy pairs and the
+  Inventory's upgrade slots read, untested; Tingle Island's payment for the statues, with its
+  amounts, untested; and the two whole-sea pins with no doorway of their own, Outset's Great Fairy
+  at the Fairy Woods' doorway and the Tower of the Gods' Tingle Statue on the tower, each pin's
+  text saying its position is approximate and untested.

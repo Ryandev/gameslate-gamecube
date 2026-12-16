@@ -27,8 +27,8 @@ export interface TingleStatueGuide {
 export const TINGLE_STATUE_RULE =
     'Each statue needs a Game Boy Advance linked to the GameCube with the Tingle Tuner in your pack. Steer Tingle’s aim to the red question mark on the small screen and drop one of his bombs (10 Rupees) on it to raise the chest.';
 
-/* only IGN names the amount, so the row says there is a payment and not how much */
-export const TINGLE_STATUE_REWARD = 'Tingle Island pays you for each statue you bring.';
+/* the amounts are the ones the game's Tingle hands over (README, Caveats: not yet seen on screen) */
+export const TINGLE_STATUE_REWARD = 'Tingle Island pays 50 Rupees for each statue you bring, and a 500-Rupee bonus once all five are in.';
 
 const s = (
     no: number,

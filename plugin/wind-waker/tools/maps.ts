@@ -1,5 +1,6 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the Great Sea's sector grid (dComIfGd_getMeshSceneList) and surface (daSea_packet_c::BASE_HEIGHT), and a dungeon's floor by height (dMap_GetFloorNo, dMap_GetFloorInfoDtP) */
 import type { FloorplanDrawing, LocationMeta, MapLandmark, MapLayer } from '@gameslate/sdk';
+import type { ActorEntry } from './actors.js';
 import { ATTRIBUTE, EXIT_SPECIAL_FIRST, isGround, type CollisionTri, type Vec3 } from './dzb.js';
 import { FLOOR_1F, STAGE_TYPE, type ExitDestination, type FloorEntry } from './dzx.js';
 import {
@@ -490,11 +491,13 @@ export function islandMap(
     };
 }
 
-/** One sector of the sea: its room's collision, exits and pins, its name and its place's id. */
+/** One sector of the sea: its room's collision, exits and pins, its name, its place's id, and
+ * the actors its room lists (an island an actor stands for, as the Tower of the Gods). */
 export interface SeaSector {
     readonly room: RoomData;
     readonly name: string;
     readonly locationId: string;
+    readonly actors: readonly ActorEntry[];
 }
 
 /** The pin categories the whole sea shows: what's out on the open sea and on its islands. */

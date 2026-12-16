@@ -252,9 +252,10 @@ describe('inventory', () => {
     it('TWW-23: lists no upgrades while the capacities are untracked', () =>
         expect(decode({ walletSize: 2, arrowsMax: 99 }, INVENTORY).inventory?.filter(id => /^(wallet|quiver|bomb-bag)/.test(id))).toEqual([]));
 
-    /* the shipped groups: the Wind Waker never seen not held, the upgrades off with the
-     * capacities */
-    const ALWAYS = ['wind-waker', 'wallet', 'wallet-1000', 'wallet-5000', 'quiver', 'quiver-60', 'quiver-99', 'bomb-bag', 'bomb-bag-60', 'bomb-bag-99'];
+    /* the shipped groups: the Wind Waker never seen not held (the upgrades read since the
+     * capacities shipped, TWW-46) */
+    const ALWAYS = ['wind-waker'];
+    const UPGRADES = ['wallet', 'wallet-1000', 'wallet-5000', 'quiver', 'quiver-60', 'quiver-99', 'bomb-bag', 'bomb-bag-60', 'bomb-bag-99'];
     /* the bags' contents, unread in a set without the bags (shipped since runs cb3-ql1 and cb3-ql3, TWW-43) */
     const BAGGED = TWW_BAG_ITEMS.map(i => i.id);
     const UNSEEN_CONTENTS = ['red-potion', 'green-potion', 'half-soup', 'soup', 'water', 'firefly', 'forest-water'];
@@ -274,9 +275,9 @@ describe('inventory', () => {
     });
 
     it('ITEMS-25: lists only the upgrades with every item read, only the unseen items with the capacities read, and nothing with both', () => {
-        expect(decode({ items: { 12: 0x36, 15: 0x51 } }, INVENTORY).inventoryUnread).toEqual([...ALWAYS.slice(1), ...BAGGED]);
-        const capacities = decode({ walletSize: 1, arrowsMax: 30 }, new Set<TwwEvidenceGroup>([...TWW_TRACKED, 'capacities']));
-        expect(capacities.inventoryUnread).toEqual(ALWAYS.slice(0, 1));
+        expect(decode({ items: { 12: 0x36, 15: 0x51 } }, INVENTORY).inventoryUnread).toEqual([...UPGRADES, ...BAGGED]);
+        const capacities = decode({ walletSize: 1, arrowsMax: 30 }, TWW_TRACKED);
+        expect(capacities.inventoryUnread).toEqual(ALWAYS);
         expect(capacities.inventory).toContain('wallet-1000');
         expect(decode({ items: { 12: 0x36, 15: 0x51 }, arrowsMax: 30, bombsMax: 30 }, TWW_ALL_GROUPS).inventoryUnread).toBeUndefined();
     });
@@ -364,6 +365,8 @@ describe('evidence groups', () => {
             'bags',
             'bombs',
             'bosses',
+            /* untested on screen, shipped on the maintainer's word (2026-12-16, README, Caveats) */
+            'capacities',
             'charts',
             'chests',
             'equipment',
@@ -414,8 +417,14 @@ describe('evidence groups', () => {
             charts: 0,
             chartsDeciphered: 0,
             chartTreasure: 0,
+            /* the capacities (TWW-46): the smallest wallet, the first quiver upgrade, the first
+             * bomb bag, so one Great Fairy's step is known */
+            walletCapacity: 200,
+            arrowsMax: 60,
+            bombsMax: 30,
+            greatFairies: 1,
         });
-        expect(state.inventory).toEqual(['telescope', 'bow', 'bombs', 'triforce-shard-1']);
+        expect(state.inventory).toEqual(['telescope', 'bow', 'bombs', 'triforce-shard-1', 'wallet', 'quiver-60', 'bomb-bag']);
         expect(state.flagSets).toEqual({
             triforce: [1],
             collect: [0],
@@ -474,6 +483,10 @@ describe('evidence groups', () => {
             ...TWW_SONGS.map(s => s.id),
             ...TWW_PEARLS.map(s => s.id),
             ...TWW_SHARD_ITEMS.map(s => s.id),
+            /* the capacities' upgrades (TWW-46) */
+            'wallet',
+            'quiver',
+            'bomb-bag',
         ]);
         expect(state.counters).toMatchObject({ triforceShards: 8, pearls: 3, songs: 6 });
     });
@@ -531,8 +544,12 @@ describe('evidence groups', () => {
         ['in the biggest wallet', { rupee: 820, walletSize: 2 }, 820],
     ])('TWW-13: reads the rupees as the HUD counts them: %s', (_, f, rupees) =>
         expect(decode(f, TWW_TRACKED).counters?.['rupees']).toBe(rupees));
-    it('TWW-13: leaves the wallet out (no run changed it, and the HUD tells only the smallest apart)', () =>
-        expect(decode({ rupee: 4, walletSize: 0 }, TWW_TRACKED).counters).not.toHaveProperty('walletCapacity'));
+    /* no screen tells the two big wallets apart, so this ships untested (the maintainer, 2026-12-16) */
+    it('TWW-13, TWW-46: reads the wallet in the shipped set, each size as the game sets it', () => {
+        expect(decode({ rupee: 4, walletSize: 0 }, TWW_TRACKED).counters?.['walletCapacity']).toBe(200);
+        expect(decode({ rupee: 4, walletSize: 1 }, TWW_TRACKED).counters?.['walletCapacity']).toBe(1000);
+        expect(decode({ rupee: 4, walletSize: 2 }, TWW_TRACKED).counters?.['walletCapacity']).toBe(5000);
+    });
     it('TWW-13: reads the wallet with the capacities alone, and no rupees there', () => {
         const counters = decode({ rupee: 201, walletSize: 1, arrowsMax: 60, bombsMax: 30 }, new Set<TwwEvidenceGroup>(['capacities'])).counters;
         expect(counters).toEqual({ arrowsMax: 60, bombsMax: 30, walletCapacity: 1000 });
@@ -548,6 +565,28 @@ describe('evidence groups', () => {
         const table = readme.slice(readme.indexOf('### Untracked'));
         const listed = [...table.matchAll(/^\| `([a-zA-Z]+)` \|/gm)].map(m => m[1]);
         expect(listed.sort()).toEqual(TWW_EVIDENCE_GROUPS.filter(g => !TWW_TRACKED.has(g)).sort());
+    });
+
+    it("TWW-46: the README's Caveats, before Limitations and pointing to it, mark each untested thing", () => {
+        const readme = fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+        const start = readme.indexOf('\n## Caveats\n');
+        const end = readme.indexOf('\n## Limitations\n');
+        expect(start).toBeGreaterThan(0);
+        expect(end).toBeGreaterThan(start);
+        const caveats = readme.slice(start, end);
+        expect(caveats).toContain('](#limitations)');
+        const items = caveats.split('\n- ').slice(1);
+        const item = (topic: RegExp) => {
+            const found = items.filter(i => topic.test(i));
+            expect(found, String(topic)).toHaveLength(1);
+            return found[0] ?? '';
+        };
+        expect(item(/^\*\*Figurine pictures/)).toMatch(/Accepted as is/);
+        expect(item(/^\*\*Puppet Ganon and Ganondorf/)).toMatch(/never tick/);
+        for (const untested of [/^\*\*Wallet, quiver and bomb bag/, /^\*\*Tingle Island's payment/, /^\*\*Two map pins/])
+            expect(item(untested)).toMatch(/\(untested\)/);
+        /* the capacities ship only with their caveat */
+        expect(TWW_TRACKED.has('capacities')).toBe(true);
     });
 
     it('TWW-04: reads no arrows without the bow (a count no screen shows)', () =>

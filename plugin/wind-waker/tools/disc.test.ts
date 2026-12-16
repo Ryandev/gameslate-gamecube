@@ -23,6 +23,7 @@ import { chartCollectNo, TREASURE_CMAP_OFFSET, TRIFORCE_CHART_COUNT } from '../c
 import { CHARTS, squareRoom } from '../guide/charts.js';
 import { TINGLE_STATUES } from '../guide/tingle-statues.js';
 import { getTingleStatueTable, TINGLE_STATUE_CHEST } from '../tingle-statues.js';
+import { APPROXIMATE, TINGLE_STATUE_WAY_IN } from './sea-pins.js';
 
 /*
  * The extractor on the player's own disc image (TWW_DISC, the US disc's first revision): skipped
@@ -48,10 +49,9 @@ const MIN_DARK_LIT_SHARE = 0.25;
 const DARK = 32;
 /* the least distance two doorways of one exit stand apart: wider than any one doorway */
 const DOORWAYS_APART = 500;
-/* the Tingle Statues whose dungeon's island has a doorway into it on the sea (tools/sea-pins.ts) */
-const TWW_SEA_STATUES_PLACED = ['Dragon Tingle Statue', 'Forbidden Tingle Statue', 'Earth Tingle Statue', 'Wind Tingle Statue'];
-/* the Great Fairy whose fountain is entered from another stage (Outset's, from the Fairy Woods), so has no spot on the sea */
-const TWW_SEA_FAIRIES_UNPLACED = ['fairy-outset-island'];
+/* the pins placed where their way in starts, not at the place itself (tools/sea-pins.ts, TWW-46):
+ * Outset's fairy at the Fairy Woods' doorway, the Tower of the Gods' statue at the tower's actor */
+const TWW_SEA_PINS_APPROXIMATE = ['great_fairy_fairy-outset-island', 'tingle_statue_3'];
 
 function openInput(file: string): InputFile {
     const fd = fs.openSync(file, 'r');
@@ -177,7 +177,7 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         });
     });
 
-    it("TWW-44: pins on the whole sea every chart's spots, each Great Fairy, the Tingle Statues, submarines, Lookout Platforms and Big Octos", () => {
+    it("TWW-44, TWW-46: pins on the whole sea every chart's spots, each Great Fairy, the Tingle Statues, submarines, Lookout Platforms and Big Octos", () => {
         const [whole] = locationLayers(TWW_SEA_LOADING.id);
         const pins = whole?.landmarks ?? [];
         const of = (category: string) => pins.filter(p => p.category === category);
@@ -185,17 +185,26 @@ describe.runIf(discPath)('on the player’s disc image', () => {
             new Set(of(category).map(p => Number(new RegExp(`^${kind} Chart (\\d+)'s spot`).exec(p.context ?? '')?.[1])));
         expect([...chartsWithSpots('triforce-charts', 'Triforce')].sort((a, b) => a - b)).toEqual(Array.from({ length: TRIFORCE_CHART_COUNT }, (_, i) => i + 1));
         expect(chartsWithSpots('treasure-charts', 'Treasure').size).toBe(CHARTS.filter(c => c.kind === 'treasure').length);
-        const placed = TWW_GREAT_FAIRIES.filter(f => !TWW_SEA_FAIRIES_UNPLACED.includes(f.id));
-        expect(of('great-fairies').map(p => p.id).sort()).toEqual(placed.map(f => `great_fairy_${f.id}`).sort());
-        /* every fairy stands in her own sector's square */
-        for (const f of placed) {
-            const pin = of('great-fairies').find(p => p.id === `great_fairy_${f.id}`);
-            const room = TWW_SEA_ROOMS.indexOf(f.island) + 1;
+        const sectorOf = (pin: MapLandmark | undefined): number => {
             const col = Math.floor(((pin?.world[0] ?? NaN) + 3.5 * SECTOR_SPAN) / SECTOR_SPAN);
             const row = Math.floor(((pin?.world[2] ?? NaN) + 3.5 * SECTOR_SPAN) / SECTOR_SPAN);
-            expect(row * 7 + col + 1, f.id).toBe(room);
+            return row * 7 + col + 1;
+        };
+        expect(of('great-fairies').map(p => p.id).sort()).toEqual(TWW_GREAT_FAIRIES.map(f => `great_fairy_${f.id}`).sort());
+        /* every fairy stands in her own sector's square */
+        for (const f of TWW_GREAT_FAIRIES) {
+            const pin = of('great-fairies').find(p => p.id === `great_fairy_${f.id}`);
+            expect(sectorOf(pin), f.id).toBe(TWW_SEA_ROOMS.indexOf(f.island) + 1);
         }
-        expect(of('tingle-statues').map(p => p.label)).toEqual(TWW_SEA_STATUES_PLACED);
+        /* every statue, each in its dungeon's island's square */
+        expect(of('tingle-statues').map(p => p.label)).toEqual(TINGLE_STATUES.map(s => s.name));
+        for (const s of TINGLE_STATUES) {
+            const way = TINGLE_STATUE_WAY_IN.get(s.no);
+            expect(sectorOf(of('tingle-statues').find(p => p.id === `tingle_statue_${s.no}`)), s.name).toBe(TWW_SEA_ROOMS.indexOf(way?.island ?? '') + 1);
+        }
+        /* the two placed at the start of their way in say so, and only they */
+        const approximate = pins.filter(p => p.context?.includes(APPROXIMATE)).map(p => p.id);
+        expect(approximate.sort()).toEqual([...TWW_SEA_PINS_APPROXIMATE].sort());
         for (const c of ['submarines', 'platforms', 'big-octos', 'heart-pieces']) expect(of(c).length, c).toBeGreaterThan(0);
     });
 

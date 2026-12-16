@@ -247,12 +247,14 @@ describe('the walkthrough', () => {
         expect(walkthrough.chapters.at(-1)?.steps.at(-1)?.id).toBe('ganondorf');
     });
 
-    it('TWW-16: with the inventory unread every step but the bosses reads not tracked', () => {
+    it('TWW-16: with the inventory unread every step but the bosses and the wallet reads not tracked', () => {
         const ctx = ctxOf(today);
         for (const c of walkthrough.chapters)
             for (const s of c.steps)
-                if (!BOSS_STEPS.some(([chapter, step]) => chapter === c.id && step === s.id))
+                if (!BOSS_STEPS.some(([chapter, step]) => chapter === c.id && step === s.id) && s.id !== 'bigger_wallet')
                     expect(getStepStatus(s, today, ctx)).toBe('untracked');
+        /* the wallet reads from the capacities, which need no inventory (TWW-46) */
+        expect(getStepStatus(getStep('triforce', 'bigger_wallet'), today, ctx)).toBe('not_done');
         /* the bosses read from their own bits, which need no inventory */
         for (const [chapter, step, table] of BOSS_STEPS)
             expect(getStepStatus(getStep(chapter, step), today, ctx)).toBe(table === TWW_BOSS_TABLES.jalhalla || table === TWW_BOSS_TABLES.molgera ? 'not_done' : 'done');

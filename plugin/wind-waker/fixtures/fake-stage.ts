@@ -216,28 +216,34 @@ export const floorModel = (x0: number, z0: number, x1: number, z1: number, y: nu
         textures: [{ format: GX_TF.I8, width: 8, height: 4, data: Array.from({ length: 32 }, () => grey) }],
     });
 
+/** The middle of a sea room's own square, x and z. */
+const squareMiddle = (room: number): [number, number] => [
+    -350000 + (((room - 1) % 7) + 0.5) * 100000,
+    -350000 + (Math.floor((room - 1) / 7) + 0.5) * 100000,
+];
+
 /** A sea room with one doorway (its exit 0) into a stage, somewhere in its own square. */
 export const doorwayInto = (room: number, stage: string): FakeRoom => {
-    const x = -350000 + (((room - 1) % 7) + 0.5) * 100000;
-    const z = -350000 + (Math.floor((room - 1) / 7) + 0.5) * 100000;
+    const [x, z] = squareMiddle(room);
     return { tris: [wall(x, z, 0)], exits: [{ stage, room: 0 }] };
 };
 
 /** The sea rooms the whole sea's pins need (tools/sea-pins.ts), by room number: a doorway into
- * each Great Fairy's fountain and each Tingle Statue's dungeon but the Tower of the Gods' (an
- * actor's way in), and Two-Eye Reef's one Big Octo. Outset's (44) is the fairy's doorway alone:
- * a test that draws Outset gives its room that doorway too. */
+ * each Great Fairy's fountain (Outset's into the Fairy Woods, the way to hers) and each Tingle
+ * Statue's dungeon but the Tower of the Gods', whose way in is its tower actor, and Two-Eye Reef's
+ * one Big Octo. Outset's (44) is the fairy's doorway alone: a test that draws Outset gives its room
+ * that doorway too. */
 export const SEA_POI_ROOMS: Readonly<Record<number, FakeRoom>> = {
     3: doorwayInto(3, 'Fairy01'),
     19: doorwayInto(19, 'Fairy02'),
     15: doorwayInto(15, 'Fairy03'),
-    44: doorwayInto(44, 'Fairy04'),
+    44: doorwayInto(44, 'A_mori'),
     28: doorwayInto(28, 'Fairy05'),
     39: doorwayInto(39, 'Fairy06'),
     46: { actors: { ACTR: [{ name: 'Daiocta', pos: [0, 0, 400000 - 50000] }] } },
     13: doorwayInto(13, 'Adanmae'),
     41: doorwayInto(41, 'Omori'),
-    26: {},
+    26: { actors: { ACTR: [{ name: 'X_tower', pos: [squareMiddle(26)[0], 0, squareMiddle(26)[1]] }] } },
     45: doorwayInto(45, 'Edaichi'),
     4: doorwayInto(4, 'Ekaze'),
 };

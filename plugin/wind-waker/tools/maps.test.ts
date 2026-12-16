@@ -252,6 +252,7 @@ describe('the Great Sea', () => {
         room: room(n, tris, [], pins),
         name,
         locationId: name.toLowerCase().replace(/ /g, '-'),
+        actors: [],
     });
     const outset = sector(44, 'Outset Island', square(-205000, 295000, -195000, 305000, ISLAND_Y));
     const windfall = sector(11, 'Windfall Island', square(-1000, -201000, 1000, -199000, ISLAND_Y));
