@@ -4,12 +4,15 @@ import { twwPack } from '../pack.js';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { openGcDisc, readBuildId } from '../../gamecube/disc.js';
-import { mapRoomId, placeId, stagesSharingPlace, TWW_SEA_LOADING } from '../places.js';
+import { mapRoomId, placeId, stagesSharingPlace, TWW_SEA_LOADING, TWW_SEA_STAGE } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES } from '../icons.js';
 import { figurinesAssetId, ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { tokenSpecs, TWW_TOKEN_FIGURINES } from './token-models.js';
 import { parseActors } from './actors.js';
+import { TWW_COLLECTIBLE_PROCS } from '../actors.js';
+import { TWW_ITEM_NONE } from '../items.js';
+import { salvageCollectedBy } from '../save-flags.js';
 import { readBmg } from '../../gamecube/bmg.js';
 import { readArchive } from '../../gamecube/rarc.js';
 import { figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_GALLERY_HALLS } from '../figurines.js';
@@ -206,6 +209,47 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         const approximate = pins.filter(p => p.context?.includes(APPROXIMATE)).map(p => p.id);
         expect(approximate.sort()).toEqual([...TWW_SEA_PINS_APPROXIMATE].sort());
         for (const c of ['submarines', 'platforms', 'big-octos', 'heart-pieces']) expect(of(c).length, c).toBeGreaterThan(0);
+    });
+
+    /* daSalvage_prm (d_salvage.cpp): kind in the top nibble, save number in the next byte, the
+     * sector a spot the sea's own file places is saved under in the next, item in the next; kinds
+     * 2 to 4 are saved under the sector's word (16 bits), save number 31 under none */
+    const SALVAGE_SAVED_KINDS = [2, 3, 4];
+    const SALVAGE_SAVE_BITS = 16;
+    it("TWW-44: pins on the whole sea every saved sunken-treasure spot anywhere on the disc, each ticking by its sector's salvage bit", () => {
+        const gc = openGcDisc(disc());
+        const salvageNames: ReadonlySet<string> = new Set(TWW_COLLECTIBLE_PROCS.salvage.names);
+        const expected = new Map<string, MapLandmark['collectedBy']>();
+        const elsewhere: string[] = [];
+        for (const path of gc.files.keys()) {
+            const m = /^res\/Stage\/([^/]+)\/(?:Room(\d+)|Stage)\.arc$/i.exec(path);
+            if (!m) continue;
+            const files = readArchive(gc.read(path));
+            const actors = [files.get('dzr/room.dzr'), files.get('dzs/stage.dzs')].flatMap(f => (f ? parseActors(f) : []));
+            for (const a of actors) {
+                if (!salvageNames.has(a.name)) continue;
+                const kind = a.params >>> 28;
+                const saveNo = (a.params >>> 20) & 0xff;
+                if (!SALVAGE_SAVED_KINDS.includes(kind) || saveNo >= SALVAGE_SAVE_BITS || ((a.params >> 4) & 0xff) === TWW_ITEM_NONE) continue;
+                if (m[1] !== TWW_SEA_STAGE || m[2] === undefined) {
+                    elsewhere.push(path);
+                    continue;
+                }
+                const sector = Number(m[2]) !== 0 ? Number(m[2]) : (a.params >> 12) & 0xff;
+                expected.set(`salvage_${sector}_${saveNo}_${Math.round(a.x)}_${Math.round(a.z)}`, salvageCollectedBy(sector, saveNo));
+            }
+        }
+        /* a saved spot outside the sea's rooms would go on no map */
+        expect(elsewhere).toEqual([]);
+        expect(expected.size).toBeGreaterThan(0);
+        const [whole] = locationLayers(TWW_SEA_LOADING.id);
+        const saved = (whole?.landmarks ?? []).filter(p => p.category === 'sunken-treasure' && p.id.startsWith('salvage_') && p.collectedBy !== undefined);
+        expect(new Map(saved.map(p => [p.id, p.collectedBy]))).toEqual(expected);
+        /* and every sector's own sea layer carries the same pins */
+        for (const name of TWW_SEA_ROOMS) {
+            const [sea] = locationLayers(placeId(name));
+            expect(sea?.landmarks.filter(p => expected.has(p.id)).length, name).toBe(expected.size);
+        }
     });
 
     it("TWW-11: gives each dungeon a layer per floor, top first, each with rooms and its height band above the one below; a boss's room one layer", () => {

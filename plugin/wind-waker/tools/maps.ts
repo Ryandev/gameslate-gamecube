@@ -502,11 +502,13 @@ export interface SeaSector {
     readonly actors: readonly ActorEntry[];
 }
 
-/** The pin categories the whole sea shows: what's out on the open sea and on its islands. */
+/** The pin categories the whole sea shows: what's out on the open sea and on its islands. Sunken
+ * treasure too: most of its spots lie out past an island's close-up, or in a square with no island. */
 export const SEA_PIN_CATEGORIES: ReadonlySet<string> = new Set([
     'heart-pieces',
     'treasure-charts',
     'triforce-charts',
+    'sunken-treasure',
     'great-fairies',
     'tingle-statues',
     'big-octos',

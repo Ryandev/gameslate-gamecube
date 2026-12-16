@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { buildDzb, square, wall, type FakeTri } from '../fixtures/fake-stage.js';
 import { COLOURS } from './drawing.js';
 import { ATTRIBUTE, parseDzb } from './dzb.js';
+import type { ActorEntry } from './actors.js';
+import { actorPins } from './pins.js';
+import { salvageCollectedBy } from '../save-flags.js';
 import { floorAt, floorLabel, greatSeaMaps, islandMap, sectorSquare, stageMap, exitPins, withoutSea, type RoomData, type SeaSector } from './maps.js';
 
 /* islands stand above the sea's surface (y = 1), which the maps leave as sea */
@@ -326,6 +329,36 @@ describe('the Great Sea', () => {
         expect(ids('the-great-sea')).toEqual(expected);
         /* the island's own close-up keeps its own pins */
         expect(locationOf(built, 'outset-island')?.map?.layers[1]?.landmarks.map(l => l.id)).toContain('chest_0_4');
+    });
+
+    it("TWW-44: pins on the whole sea every sunken-treasure spot, each ticking by its sector's salvage bit, though its island's close-up leaves it off", () => {
+        /* daSalvage_prm, as tools/pins.ts reads it: kind, save number, sector (for the sea's own file) and item */
+        const salvage = (kind: number, saveNo: number, sectorNo: number, x: number, z: number): ActorEntry => ({
+            name: 'Salvag2',
+            chunk: 'ACTR',
+            params: ((kind << 28) | (saveNo << 20) | (sectorNo << 12) | (0x07 << 4)) >>> 0,
+            x,
+            y: 0,
+            z,
+            angleX: 0,
+            angleY: 0,
+            angleZ: 0,
+        });
+        /* one by the island, one far out in Outset's square (past the close-up's frame), and one the sea's own file places */
+        const outsetPins = actorPins([salvage(2, 3, 0, -200000, 300000), salvage(3, 9, 0, -290000, 340000)], { saveTable: 0, room: 44 });
+        const openSea = actorPins([salvage(4, 5, 17, 40000, 10000)], { saveTable: 0, room: 0 });
+        const withSalvage = sector(44, 'Outset Island', square(-205000, 295000, -195000, 305000, ISLAND_Y), outsetPins);
+        const built = greatSeaMaps(SEA, [withSalvage, windfall], openSea, placeOf);
+        const [sea, island] = locationOf(built, 'outset-island')?.map?.layers ?? [];
+        const sunken = sea?.landmarks.filter(l => l.category === 'sunken-treasure').map(l => [l.id, l.collectedBy]);
+        expect(sunken).toEqual([
+            ['salvage_44_3_-200000_300000', salvageCollectedBy(44, 3)],
+            ['salvage_44_9_-290000_340000', salvageCollectedBy(44, 9)],
+            ['salvage_17_5_40000_10000', salvageCollectedBy(17, 5)],
+        ]);
+        expect(locationOf(built, 'the-great-sea')?.map?.layers[0]?.landmarks.filter(l => l.category === 'sunken-treasure')).toHaveLength(3);
+        /* the close-up keeps the one on its ground and leaves off the one past its frame, as before */
+        expect(island?.landmarks.filter(l => l.category === 'sunken-treasure').map(l => l.id)).toEqual(['salvage_44_3_-200000_300000']);
     });
 
     it("refuses two sectors' pins of one id: one id is one save bit", () => {

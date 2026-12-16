@@ -115,9 +115,12 @@ The place the pack reads picks the map:
   Reef's at its Big Octo; ticked as her checklist row is; Outset's has none, see Limitations), the
   Tingle Statues (at the doorway on their dungeon's island into the dungeon, or the place on the
   way in; ticked by the statue's chest bit), the
-  Pieces of Heart on the islands, the submarines, Lookout Platforms and Big Octos, each kind under
-  its own toggle: Treasure Chart spots, Triforce Chart spots, Great Fairies, Tingle Statues, Big
-  Octos, Submarines and Lookout Platforms (off by default). A ship is a submarine when its kind's
+  Pieces of Heart on the islands, the submarines, Lookout Platforms and Big Octos, and every
+  sunken-treasure salvage spot the disc places (each ticked by its sector's salvage bit, as on the
+  island close-ups; most lie out past a close-up's frame, or in a square with no island), each kind
+  under its own toggle: Treasure Chart spots, Triforce Chart spots, Sunken treasure (off by
+  default), Great Fairies, Tingle Statues, Big Octos, Submarines and Lookout Platforms (off by
+  default). A ship is a submarine when its kind's
   own collision on the disc (`IkadaH.arc`, the kind `d_a_obj_ikada.cpp` picks by its params) carries
   the exit the game takes into the submarines (0x3B, `dStage_changeSceneExitId`).
 
@@ -154,7 +157,8 @@ Chest"), the Pieces of Heart and Heart Containers lying on the ground, the sea's
 picks one), and each enemy and character where it spawns. They sit under Chests, Pieces of Heart,
 Treasure Chart spots, Triforce Chart spots, Sunken treasure (off by default), Big Octos, Enemies
 (off by default) and Characters. A pin falling off its map's
-canvas is left out (a sector's ships far out at sea), and in a dungeon a pin goes on the floor
+canvas is left out (a sector's ships far out at sea, or sunken treasure past an island's
+close-up: the whole sea's layer still shows both), and in a dungeon a pin goes on the floor
 its height is in. The names of enemies and characters are ours (`actors.ts`), keyed by the
 game's process ids and object names; nothing of the game's text is used.
 
@@ -1072,6 +1076,10 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     Four-Eye Reef layer then showed that spot's pin collected and the other four uncollected. An
     earlier try at 16:40 showed nothing: the game hung (an amdgpu GPU hang) before the salvage
     scene ended, and `end_salvage` sets the bit only at the scene's end.
+  - Every saved spot on the whole sea (TWW-44, the maintainer's rating, 2026-12-16): run on the PC
+    from a scratch copy (niced, deleted after), the gated disc test that reads every stage's rooms
+    for salvage spots and matches them to the sea layer's pins passed, and failed with
+    `sunken-treasure` taken out of the sea's categories; the whole gated disc test passed, 18 of 18.
   - The wallet, quiver and bomb bag sizes (`capacities`): in the retest of 0.8.14 the maintainer
     checked the Inventory's wallet, quiver and bomb bag slots and the Great Fairies checklist's
     rows against their game ("I think thats all ticked").
