@@ -96,6 +96,9 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
      * warp on the save's own bit, the boss there and fighting with only its bit cleared, for all
      * six dungeon bosses */
     'bosses',
+    /* runs cb3-ql1 and cb3-ql3 (README, Verification): each bag opened on two shared saves, every
+     * kind and count on its screen as the state held it, and the kinds one save lacked absent */
+    'bags',
 ]);
 
 /**

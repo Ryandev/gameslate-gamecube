@@ -244,8 +244,8 @@ The AI is told the place, the hearts, the rupees and the arrows.
 - **The bags** (the Inventory tab's Spoils Bag, Bait Bag and Delivery Bag grids, `bags.ts`,
   `guide/bags.ts`): every kind each bag holds, with its count (a spoil's own count, the bait in
   all its slots, a pear or a delivery a slot), the game's own picture, and a tap for what it's
-  for and where it comes from (TWW-43). The `bags` group is off until the bag screens are
-  matched (Untracked).
+  for and where it comes from (TWW-43), read from the save since runs cb3-ql1 and cb3-ql3
+  matched each bag's screen (Verification).
 - **Figurine pictures** (`figurine-models.ts`, `tools/assets.ts`, TWW-39): Build in the cog
   (an asset a gallery hall) draws each figurine from its own model in the gallery's archives on the player's disc (the one
   `d_a_obj_figure.cpp` stands it as), as the map's creature pictures are drawn; its checklist row
@@ -287,7 +287,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Charts | the Inventory tab: the Charts card's Charts, Deciphered and Salvaged counts, each a checklist | written; not tracked until the chart screen is matched |
 | Tingle Statues | the Inventory tab: the Tingle Statues card's checklist, a row a dungeon | written; read from the save (each statue's chest) |
 | Great Fairies | the Inventory tab: the Great Fairies card's checklist, a row an island | written; Two-Eye Reef's read from the save, the rest not tracked until the capacities ship |
-| Bags | the Inventory tab: the Spoils Bag, Bait Bag and Delivery Bag grids, a count on each slot | written; not tracked until the bag screens are matched |
+| Bags | the Inventory tab: the Spoils Bag, Bait Bag and Delivery Bag grids, a count on each slot | written; read from the save |
 | Pieces of Heart on the ground | the Map tab: each one's pin greyed once Link has taken it | read from the save |
 | AI chips | the Chat tab: in a dungeon, at sea, with low hearts or no magic | read live |
 
@@ -765,6 +765,18 @@ The AI is told the place, the hearts, the rupees and the arrows.
     names Y for it). The bags' runs showed only their notes: A on a bag shows its note, which
     says Y, Z or X opens it. The item screen shows the arrows and bombs held, not the quiver's or
     the bag's size, and no menu showed the wallet's.
+  - **The bags opened, shipped (2026-12-16, TWW-43, gameslate-gamecube#6).** Runs cb3-ql1
+    (`20261216-102316`, save `cf26f533`) and cb3-ql3 (`20261216-102609`, `3c963f19`), recipe
+    `verify/wind-waker-charts-bags-3.steps` (Y on each bag), on the build with every group on.
+    Quest Log 1's Spoils Bag showed Blue Chu Jelly 8, Knight's Crest 6, Skull Necklace 19, Boko
+    Baba Seed 3, Red Chu Jelly 6, Golden Feather 1, Joy Pendant 11 and Green Chu Jelly 5; its
+    Bait Bag a Hyoi Pear and five bait slots of 1, 3, 3, 3 and 3 (13 bait); its Delivery Bag the
+    Sea Flower, the Cabana Deed and the Sickle Moon Flag: kind for kind and count for count what
+    the state held. Quest Log 3's Spoils Bag showed Joy Pendant 4, Red Chu Jelly 4, Skull
+    Necklace 6, Boko Baba Seed 6, Green Chu Jelly 4 and Knight's Crest 16, as the state held,
+    and none of the Blue Chu Jelly or Golden Feather Quest Log 1 held. Quest Log 3 has no Bait
+    Bag (the state held none), so its cursor moves fell short and its Delivery Bag wasn't opened;
+    the state held no delivery there.
   - The GameCube row asks for presses only to load a save; col-open1 also walked Link three
     seconds and pressed A to open the chest, and take-1 ran him to the rupee, because that is the
     change the game makes. The lead's brief (2026-12-15) allows exactly that: presses to load a
@@ -953,5 +965,4 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 | `unseen` | the Wind Waker, the Fire and Ice and Light Arrows, and red and green potions, soups, water, fireflies and forest water in a bottle (`TWW_UNSEEN_ITEMS`) | No two saves' menus showed each held in one and not in the other | A save whose menu shows each one held, beside one that hasn't it (the Wind Waker: a save from before Link is given it) |
 | `salvage` | the `salvage` flag set (each sea sector's treasure salvaged) | One night light seen there and gone with its bit, both values from an edited save; no run salvaged one, and the player's own salvaged spots weren't in frame (salv-* runs) | A run that salvages one, or a salvaged spot of the player's own seen dark |
 | `charts` | the `chartsHeld`, `chartsDeciphered` and `chartsSalvaged` flag sets and their counts | The Sea Chart's counts of charts held and treasure brought up matched the save on two saves (cb2-ql1, cb2-ql3); the chart list wasn't reached | The Sea Chart's chart list on two saves, each chart held in one and not the other, and a deciphered and a salvaged chart (recipe `verify/wind-waker-charts-bags-3.steps`) |
-| `bags` | what the Spoils, Bait and Delivery Bags hold, and their counts | No run has opened a bag: A shows its note (cb2-ql1, cb2-ql3) | The three bags' screens on two saves, each kind held in one and not the other, with its count (recipe `verify/wind-waker-charts-bags-3.steps`, which opens them with Y) |
 | `capacities` | `arrowsMax`, `bombsMax`, `walletCapacity` | No screen in the runs shows a quiver's or bag's size; the HUD's rupee counter has three digits in the smallest wallet and four in both others, and no run changed a wallet | A screen that shows them, across saves, and a run that changes one |

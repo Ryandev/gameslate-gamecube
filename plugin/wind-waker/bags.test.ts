@@ -49,12 +49,12 @@ describe('the bags (TWW-43)', () => {
         ['a bait slot past three', { bait: [0x82], baitNum: [4] }, 'a bait slot 4'],
     ])('TWW-43: throws on %s', (_, f, message) => expect(() => decode(f)).toThrow(message));
 
-    it('TWW-43: with the bags off (shipped, until their screens are matched) every bag item reads not tracked, never not held', () => {
-        expect(TWW_TRACKED.has('bags')).toBe(false);
+    it('TWW-43: ships the bags, each item held or not with its count (runs cb3-ql1 and cb3-ql3)', () => {
+        expect(TWW_TRACKED.has('bags')).toBe(true);
         const state = decode({ beast: [0x45], beastNum: [5] }, TWW_TRACKED);
-        expect(state.inventory).not.toContain('skull-necklace');
-        expect(state.inventoryUnread).toEqual(expect.arrayContaining(TWW_BAG_ITEMS.map(i => i.id)));
-        expect(state.counters).not.toHaveProperty(bagCountId('skull-necklace'));
+        expect(state.inventory).toContain('skull-necklace');
+        expect(state.inventoryUnread ?? []).not.toEqual(expect.arrayContaining(['skull-necklace']));
+        expect(state.counters?.[bagCountId('skull-necklace')]).toBe(5);
     });
 
     it('TWW-43: the Inventory tab has a grid a bag, each slot with its count and the game’s picture', () => {
