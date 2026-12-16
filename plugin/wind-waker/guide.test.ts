@@ -708,3 +708,53 @@ describe('guide text holds no table values', () => {
         expect(chips.find(c => c.id === 'raise-tower')?.prompt).toContain('{location}');
     });
 });
+
+/* each row's where, needs and reward as the detail draws them apart (the old text had them in one
+ * sentence: a row here fails on it) */
+describe('TWW-47: an item’s or Ref entry’s where, needs and reward on their own lines', () => {
+    const facts = (e: ReferenceEntry) => ({ where: e.where, needs: e.needs, needsText: e.needsText, reward: e.reward });
+    it.each<[string, ReturnType<typeof facts>]>([
+        ['deku-leaf', { where: 'The Great Deku Tree gives it to you near his top, in Forest Haven.', needs: undefined, needsText: undefined, reward: 'Your magic meter.' }],
+        ['deluxe-picto-box', { where: 'Lenzo on Windfall Island upgrades your Picto Box.', needs: ['picto-box'], needsText: 'His photo tasks done, and a Forest Firefly from Forest Haven brought to him.', reward: undefined }],
+        ['magic-armor', { where: 'Zunari on Windfall Island.', needs: undefined, needsText: 'His flower-trading errand out to the island merchants, finished.', reward: undefined }],
+        ['magic-arrows', { where: 'The Fairy Queen gives them to you inside the Mother and Child Isles. Warp there with the Ballad of Gales.', needs: ['ballad-of-gales', 'bow'], needsText: 'Aryll freed first.', reward: undefined }],
+        ['heros-charm', { where: 'Mrs. Marie at the school on Windfall Island.', needs: ['spoils-bag'], needsText: 'Joy Pendants: a second batch, after the first earns the Cabana Deed.', reward: undefined }],
+        ['triforce-shard-1', { where: 'Sunk at Greatfish Isle: haul it up with the Grappling Hook.', needs: ['bombs', 'grappling-hook', 'wind-waker', 'winds-requiem'], needsText: 'Its Triforce Chart, deciphered.', reward: undefined }],
+        ['dins-pearl', { where: 'On Dragon Roost Island, from Prince Komali.', needs: undefined, needsText: 'Gohma beaten in Dragon Roost Cavern.', reward: undefined }],
+        ['farores-pearl', { where: 'The Great Deku Tree, in Forest Haven.', needs: undefined, needsText: 'Makar rescued from the Forbidden Woods.', reward: undefined }],
+        ['fairy-queen', { where: 'Within the Mother and Child Isles, behind a wall of rock; the Ballad of Gales is the only way in.', needs: ['ballad-of-gales', 'bow'], needsText: 'Aryll rescued first.', reward: 'Fire and Ice Arrows.' }],
+        ['savage-labyrinth', {
+            where: 'Float over on the Deku Leaf to a remote clifftop, lift the big stone head there with the Power Bracelets and drop into the hole.',
+            needs: ['power-bracelets'],
+            needsText: undefined,
+            reward: [{ count: 30, text: 'A Triforce Chart' }, { count: 50, text: 'The bottom floor’s Piece of Heart' }],
+        }],
+        ['joy-pendants', {
+            where: 'Every Bokoblin carries one: steal it with the Grappling Hook. Some dungeon chests and pots hold them too.',
+            needs: ['grappling-hook'],
+            needsText: undefined,
+            reward: [{ count: 20, text: 'The Cabana Deed' }, { count: 40, text: 'The Hero’s Charm' }],
+        }],
+        ['nintendo-gallery', { where: 'On a tall island next to Forest Haven; a seagull (Hyoi Pear) flies into the switch that opens it.', needs: ['deluxe-picto-box'], needsText: 'Colour pictographs only, so the Deluxe Picto Box.', reward: undefined }],
+    ])('TWW-47: %s', (id, want) => expect(facts(getEntry(id))).toEqual(want));
+
+    it('TWW-47: what an entry says after its lines no longer repeats its where, needs or reward', () => {
+        for (const id of ['fairy-queen', 'savage-labyrinth', 'joy-pendants', 'nintendo-gallery']) {
+            const e = getEntry(id);
+            const rest = [e.summary ?? '', ...(e.notes ?? [])].join(' ');
+            expect(rest, id).not.toMatch(/Ballad of Gales is the only way in|thirtieth|Piece of Heart|Cabana Deed|steal it|colour pictographs are taken/);
+        }
+    });
+
+    it('TWW-47: the songs and pearls that take an item name it on their Needs line', () => {
+        expect(getEntry('ballad-of-gales').needs).toEqual(['bow']);
+        expect(getEntry('earth-gods-lyric').needs).toEqual(['power-bracelets']);
+        expect(getEntry('wind-gods-aria').needs).toEqual(['iron-boots', 'skull-hammer']);
+        expect(getEntry('nayrus-pearl').needs).toEqual(['bombs']);
+        expect(getEntry('iron-boots').needs).toEqual(['magic-arrows']);
+        expect(getEntry('power-bracelets').needs).toEqual(['magic-arrows']);
+    });
+
+    it('TWW-47: the Grappling Hook is Medli’s gift at the top of Dragon Roost Cavern, not a chest (d_a_npc_md.cpp hands over dItemNo_GRAPPLING_HOOK_e)', () =>
+        expect(getEntry('grappling-hook').where).toMatch(/^Medli gives it to you at the top of Dragon Roost Cavern/));
+});

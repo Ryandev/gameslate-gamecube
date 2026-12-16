@@ -180,8 +180,9 @@ describe('TWW-45: a row’s reward on its own line, out of the where sentence', 
         'TWW-45: every %s row has a reward, and its where sentence does not end with it',
         id => {
             for (const e of rows(id)) {
-                expect(e.reward?.trim(), e.id).toBeTruthy();
-                expect(e.where?.includes(e.reward ?? ''), e.id).toBe(false);
+                const said = typeof e.reward === 'string' ? [e.reward] : (e.reward ?? []).map(t => t.text);
+                expect(said.join('').trim(), e.id).toBeTruthy();
+                for (const text of said) expect(e.where?.includes(text), e.id).toBe(false);
             }
         },
     );
@@ -193,10 +194,12 @@ describe('TWW-45: a row’s reward on its own line, out of the where sentence', 
         for (const e of byId.values()) expect(e.where, e.id).not.toMatch(/bigger|doubles|Arrows for the bow/);
     });
 
-    it('TWW-45, TWW-46: a Tingle Statue’s reward is Tingle Island’s payment, with its amounts', () => {
+    it('TWW-45, TWW-46, TWW-47: a Tingle Statue’s reward is Tingle Island’s payment in tiers, counted by statues brought', () => {
         for (const e of rows('tingle-statues')) {
-            expect(e.reward).toMatch(/Tingle Island pays 50 Rupees for each statue/);
-            expect(e.reward).toMatch(/500-Rupee bonus once all five/);
+            expect(e.reward).toEqual([
+                { count: 1, text: '50 Rupees on Tingle Island, and 50 for each statue after' },
+                { count: 5, text: 'A 500-Rupee bonus' },
+            ]);
             expect(e.where).not.toMatch(/pays|Rupee bonus/);
         }
     });

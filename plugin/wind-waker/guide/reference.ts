@@ -17,6 +17,8 @@ interface Song {
     beats: Beat[];
     effect: string;
     where: string;
+    /** catalogue item ids learning it takes */
+    needs?: string[];
 }
 
 /* the Control Stick picks the time: 3/4 as it rests, 4/4 to the left, 6/4 to the right */
@@ -41,6 +43,7 @@ const SONGS: Song[] = [
         beats: ['down', 'right', 'left', 'up'],
         effect: 'Calls a whirlwind that carries you to another island of the sea.',
         where: 'Cyclos, once you shoot him with the Hero’s Bow while his whirlwind has you at sea.',
+        needs: ['bow'],
     },
     {
         id: 'command-melody',
@@ -55,6 +58,7 @@ const SONGS: Song[] = [
         beats: ['down', 'down', 'centre', 'right', 'left', 'centre'],
         effect: 'Wakes Medli as the Earth Sage. In the Earth Temple it breaks the tablets marked with music.',
         where: 'The stone seal in Headstone Island’s cave, once the Power Bracelets lift the stone head over it.',
+        needs: ['power-bracelets'],
     },
     {
         id: 'wind-gods-aria',
@@ -62,6 +66,7 @@ const SONGS: Song[] = [
         beats: ['up', 'up', 'down', 'right', 'left', 'right'],
         effect: 'Wakes Makar as the Wind Sage. In the Wind Temple it breaks the tablets marked with music.',
         where: 'The stone seal in Gale Isle’s cave: walk against the gale in the Iron Boots and smash the wind’s stone head with the Skull Hammer.',
+        needs: ['iron-boots', 'skull-hammer'],
     },
     {
         id: 'song-of-passing',
@@ -82,17 +87,25 @@ const songEntry = (s: Song): ReferenceEntry => {
         sequence: s.beats,
         notes: [time],
         where: s.where,
+        ...(s.needs ? { needs: s.needs } : {}),
         uses: usesOf(s.effect),
     };
 };
 
 const PEARL_USE =
-    'Set on its goddess’s statue on a Triangle Island; all three bring up the Tower of the Gods';
-const pearl = (id: string, title: string, where: string, statue: string): ReferenceEntry => ({
+    'Set on its goddess’s statue on a Triangle Island; with all three in place, up comes the Tower of the Gods';
+const pearl = (
+    id: string,
+    title: string,
+    where: string,
+    statue: string,
+    facts: Pick<ReferenceEntry, 'needs' | 'needsText'>,
+): ReferenceEntry => ({
     id,
     title,
     item: id,
     where,
+    ...facts,
     uses: [PEARL_USE, statue],
 });
 
@@ -116,18 +129,21 @@ export const QUEST: ReferenceSection[] = [
                 'Nayru’s Pearl',
                 'Jabun, the water spirit, in a sea cave behind Outset Island; blast open its stone door first.',
                 'Its statue stands on Southern Triangle Island',
+                { needs: ['bombs'] },
             ),
             pearl(
                 'dins-pearl',
                 'Din’s Pearl',
-                'Prince Komali, after Gohma is beaten in Dragon Roost Cavern.',
+                'On Dragon Roost Island, from Prince Komali.',
                 'Its statue stands on Northern Triangle Island',
+                { needsText: 'Gohma beaten in Dragon Roost Cavern.' },
             ),
             pearl(
                 'farores-pearl',
                 'Farore’s Pearl',
-                'The Great Deku Tree, after Makar is rescued from the Forbidden Woods.',
+                'The Great Deku Tree, in Forest Haven.',
                 'Its statue stands on Eastern Triangle Island',
+                { needsText: 'Makar rescued from the Forbidden Woods.' },
             ),
         ],
     },
@@ -160,9 +176,11 @@ const secrets: ReferenceEntry[] = [
     {
         id: 'fairy-queen',
         title: 'The Fairy Queen',
-        summary: 'Fire and Ice Arrows, once Aryll is rescued.',
-        notes: ['Within the Mother and Child Isles, behind a wall of rock; the Ballad of Gales is the only way in.'],
+        summary: 'She gives your bow Fire and Ice Arrows.',
+        where: 'Within the Mother and Child Isles, behind a wall of rock; the Ballad of Gales is the only way in.',
         needs: ['ballad-of-gales', 'bow'],
+        needsText: 'Aryll rescued first.',
+        reward: 'Fire and Ice Arrows.',
         done: { any: [{ has: 'magic-arrows' }, { has: 'light-arrows' }] },
     },
     {
@@ -201,20 +219,26 @@ const secrets: ReferenceEntry[] = [
     {
         id: 'savage-labyrinth',
         title: 'Savage Labyrinth',
-        summary:
-            'A long run of fights under Outset Island, with a Triforce Chart partway down.',
-        notes: [
-            'Float over on the Deku Leaf to a remote clifftop, lift the big stone head there with the Power Bracelets and drop into the hole. Clear a floor’s enemies, then drop to the next. A rest floor comes after every ten fights, and you can leave there. The chart’s chest is after the thirtieth fight. A Piece of Heart waits in the chest at the bottom.',
-        ],
+        summary: 'A long run of fights under Outset Island, a floor at a time.',
+        where: 'Float over on the Deku Leaf to a remote clifftop, lift the big stone head there with the Power Bracelets and drop into the hole.',
         needs: ['power-bracelets'],
+        reward: [
+            { count: 30, text: 'A Triforce Chart' },
+            { count: 50, text: 'The bottom floor’s Piece of Heart' },
+        ],
+        notes: [
+            'Clear a floor’s enemies, then drop to the next. A rest floor comes after every ten fights, and you can leave there.',
+        ],
     },
     {
         id: 'joy-pendants',
         title: 'Joy Pendants',
-        summary:
-            'Mrs. Marie at Windfall’s school wants them: a first batch earns the Cabana Deed, a second the Hero’s Charm.',
-        notes: [
-            'Every Bokoblin carries one: steal it with the Grappling Hook. Some dungeon chests and pots hold them too.',
+        summary: 'Mrs. Marie at Windfall’s school trades for them.',
+        where: 'Every Bokoblin carries one: steal it with the Grappling Hook. Some dungeon chests and pots hold them too.',
+        needs: ['grappling-hook'],
+        reward: [
+            { count: 20, text: 'The Cabana Deed' },
+            { count: 40, text: 'The Hero’s Charm' },
         ],
         done: { has: 'heros-charm' },
     },
@@ -223,10 +247,10 @@ const secrets: ReferenceEntry[] = [
         title: 'Nintendo Gallery',
         summary:
             'A sculptor turns a colour pictograph into a figurine, ready the next day.',
-        notes: [
-            'On a tall island next to Forest Haven; a seagull (Hyoi Pear) flies into the switch that opens it. Only colour pictographs are taken, so you need the Deluxe Picto Box. Skip the wait with the Song of Passing.',
-        ],
+        where: 'On a tall island next to Forest Haven; a seagull (Hyoi Pear) flies into the switch that opens it.',
         needs: ['deluxe-picto-box'],
+        needsText: 'Colour pictographs only, so the Deluxe Picto Box.',
+        notes: ['Skip the wait with the Song of Passing.'],
     },
 ];
 

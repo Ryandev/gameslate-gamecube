@@ -184,7 +184,7 @@ confirmed on the game's screen shipped as not tracked.
   2026-12-16: "Yes we need the open sea map.").
 - **TWW-45** An opened row of the Great Fairies, Tingle Statues and chart checklists says what it
   gives on its own Reward line, never at the end of its where sentence: a fairy's upgrade (the
-  two sizes in order), the statue's payment from Tingle Island with its amounts (TWW-46;
+  two sizes in order), the statue's payment from Tingle Island with its amounts, in tiers (TWW-46, TWW-47;
   corrected 2026-12-16: it gave no amount), a Treasure Chart's sunken treasure and a Triforce Chart's shard. A chart's where also says
   the square its chest is sunk in, a Triforce Chart's row puts Tingle's fee for reading it on its
   Needs line, and a salvaged chart's row is named by its number alone (the
@@ -203,3 +203,12 @@ confirmed on the game's screen shipped as not tracked.
   ticking from its sector's salvage bit (the maintainer, 2026-12-16, gameslate-gamecube#5: switch
   it on and test it by hand). The sizes, the two pins and the sunken treasure were checked on
   screen on 2026-12-16 and leave Caveats; only the payment stays there, untested.
+- **TWW-47** A tapped item slot (Items, Equipment, a bag or a Triforce Shard) and a Ref entry say
+  where it is, what it takes and what it gives on their own Where, Needs and Reward lines, never
+  in one sentence: the Deku Leaf's magic meter is its Reward, Din's and Farore's Pearls name the
+  deed they wait on as Needs, and a letter's Piece of Heart is its Reward. A reward earned by a
+  count is tiers, count first: Joy Pendants (20 · The Cabana Deed, 40 · The Hero's Charm), the
+  Savage Labyrinth's floors (30 · A Triforce Chart, 50 · its Piece of Heart), Knight's Crests,
+  Golden Feathers and Skull Necklaces, and the Tingle Statues brought to Tingle Island (1 · 50
+  Rupees each, 5 · a 500-Rupee bonus). What an entry does stays in its uses and notes (the
+  maintainer, 2026-12-16, the core's ITEMS-34, ITEMS-35, QUEST-07 and design rule 10).

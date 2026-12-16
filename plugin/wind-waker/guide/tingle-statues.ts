@@ -1,3 +1,5 @@
+import type { RewardTier } from '@gameslate/sdk';
+
 /*
  * The five Tingle Statues, one per main dungeon: which dungeon, where in it, and how to make the
  * chest appear. Our own words, cut from the git-ignored private/wind-waker/master-tingle-statues.md
@@ -28,7 +30,11 @@ export const TINGLE_STATUE_RULE =
     'Each statue needs a Game Boy Advance linked to the GameCube with the Tingle Tuner in your pack. Steer Tingle’s aim to the red question mark on the small screen and drop one of his bombs (10 Rupees) on it to raise the chest.';
 
 /* the amounts are the ones the game's Tingle hands over (README, Caveats: not yet seen on screen) */
-export const TINGLE_STATUE_REWARD = 'Tingle Island pays 50 Rupees for each statue you bring, and a 500-Rupee bonus once all five are in.';
+/* counted by the statues brought to Tingle Island: 50 Rupees each, and a bonus with the fifth */
+export const TINGLE_STATUE_REWARD: readonly RewardTier[] = [
+    { count: 1, text: '50 Rupees on Tingle Island, and 50 for each statue after' },
+    { count: 5, text: 'A 500-Rupee bonus' },
+];
 
 const s = (
     no: number,

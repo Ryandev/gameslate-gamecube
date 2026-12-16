@@ -11,9 +11,10 @@ import { DECIPHER, SHARD_SUMMARY, SHARDS, shardSector } from './triforce.js';
  * draws only the best sword and shield. A place is a TWW_PLACES id (guide.test.ts).
  */
 
-/* a detail lists what an item is for one use a line: the summary's sentences, without the stops */
+/* a detail lists what an item is for one use a line: the summary's sentences, without the stops
+ * (a title's stop, as in "Mrs. Marie", ends no sentence) */
 export function usesOf(summary: string): string[] {
-    return summary.split(/(?<=\.)\s+/).map(s => s.replace(/\.$/, ''));
+    return summary.split(/(?<!\b(?:Mrs|Mr|Dr)\.)(?<=\.)\s+/).map(s => s.replace(/\.$/, ''));
 }
 
 export function item(
@@ -77,8 +78,8 @@ const items: ReferenceEntry[] = [
         'deku-leaf',
         'Deku Leaf',
         'Glide down from high places while magic lasts, and fan out gusts that stun enemies and spin pinwheels.',
-        'The Great Deku Tree gives it to you near his top, in Forest Haven. Your magic meter arrives with it.',
-        at('forest-haven'),
+        'The Great Deku Tree gives it to you near his top, in Forest Haven.',
+        { ...at('forest-haven'), reward: 'Your magic meter.' },
     ),
     item(
         'tingle-tuner',
@@ -98,22 +99,26 @@ const items: ReferenceEntry[] = [
         'deluxe-picto-box',
         'Deluxe Picto Box',
         'Takes pictures in full colour, which the Nintendo Gallery needs to make figurines.',
-        'Lenzo on Windfall Island upgrades your Picto Box once his photo tasks are done, and once you bring him a Forest Firefly from Forest Haven.',
-        at('windfall-island'),
+        'Lenzo on Windfall Island upgrades your Picto Box.',
+        {
+            ...at('windfall-island'),
+            needs: ['picto-box'],
+            needsText: 'His photo tasks done, and a Forest Firefly from Forest Haven brought to him.',
+        },
     ),
     item(
         'iron-boots',
         'Iron Boots',
         'Too heavy for strong wind to push around. Wear them on a springboard, then take them off to be launched high.',
         'In the cave inside Ice Ring Isle, west of Forest Haven. Thaw the island with a Fire Arrow before going in.',
-        at('ice-ring-isle'),
+        { ...at('ice-ring-isle'), needs: ['magic-arrows'] },
     ),
     item(
         'magic-armor',
         'Magic Armor',
         'Wraps you in a barrier that blocks all damage while your magic drains away.',
-        'Zunari on Windfall, as the reward for his flower-trading errand out to the island merchants.',
-        at('windfall-island'),
+        'Zunari on Windfall Island.',
+        { ...at('windfall-island'), needsText: 'His flower-trading errand out to the island merchants, finished.' },
     ),
     item(
         'bait-bag',
@@ -132,8 +137,13 @@ const items: ReferenceEntry[] = [
         'magic-arrows',
         'Fire and Ice Arrows',
         'Fire arrows melt ice and burn curtains; Ice arrows freeze enemies. Every shot costs some magic.',
-        'The Fairy Queen gives them to you inside the Mother and Child Isles. Warp there with the Ballad of Gales after you have freed Aryll.',
-        { ...at('mother-and-child-isles'), ...heldWith('magic-arrows', 'light-arrows') },
+        'The Fairy Queen gives them to you inside the Mother and Child Isles. Warp there with the Ballad of Gales.',
+        {
+            ...at('mother-and-child-isles'),
+            ...heldWith('magic-arrows', 'light-arrows'),
+            needs: ['ballad-of-gales', 'bow'],
+            needsText: 'Aryll freed first.',
+        },
     ),
     item(
         'light-arrows',
@@ -209,7 +219,7 @@ const equipment: ReferenceEntry[] = [
         'Power Bracelets',
         'Lift huge rocks and stone heads.',
         'Inside Fire Mountain: freeze the flames round the island with an Ice Arrow before you go in.',
-        at('fire-mountain'),
+        { ...at('fire-mountain'), needs: ['magic-arrows'] },
     ),
     item(
         'pirates-charm',
@@ -221,8 +231,12 @@ const equipment: ReferenceEntry[] = [
         'heros-charm',
         'Hero’s Charm',
         'Switch it on in Quest Status to see each enemy’s health bar.',
-        'Mrs. Marie at the school on Windfall: her second reward for Joy Pendants, after the Cabana Deed.',
-        at('windfall-island'),
+        'Mrs. Marie at the school on Windfall Island.',
+        {
+            ...at('windfall-island'),
+            needs: ['spoils-bag'],
+            needsText: 'Joy Pendants: a second batch, after the first earns the Cabana Deed.',
+        },
     ),
 ];
 
@@ -245,7 +259,8 @@ const shards: ReferenceEntry[] = SHARDS.map(s => ({
     title: `Triforce Shard ${s.no}`,
     item: `triforce-shard-${s.no}`,
     summary: SHARD_SUMMARY,
-    where: `Sunk at ${s.sunk}: haul it up with the Grappling Hook once its chart is deciphered.`,
+    where: `Sunk at ${s.sunk}: haul it up with the Grappling Hook.`,
+    needsText: 'Its Triforce Chart, deciphered.',
     rows: [
         { label: 'Chart', detail: s.chart },
         { label: 'Deciphering', detail: DECIPHER },

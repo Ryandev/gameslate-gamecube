@@ -82,3 +82,30 @@ describe('the bags (TWW-43)', () => {
         expect(getReferenceEntryStatus(letter, state, createEvaluationContext(catalogue, state))).toBe('done');
     });
 });
+
+/* a bag item's where, needs and reward apart, a counted reward in tiers (the old usedFor and
+ * foundAt sentences held them together: a row here fails on them) */
+describe('TWW-47: a bag item’s where, needs and reward on their own lines', () => {
+    const entry = (id: string) => {
+        const found = bagItemGuide().find(e => e.id === id);
+        if (!found) throw new Error(`no ${id}`);
+        return { where: found.where, needsText: found.needsText, reward: found.reward, uses: found.uses };
+    };
+    it.each<[string, Partial<ReturnType<typeof entry>>]>([
+        ['joy-pendant', { reward: [{ count: 20, text: 'The Cabana Deed' }, { count: 40, text: 'The Hero’s Charm' }], uses: ['Mrs. Marie trades for them, on Windfall Island'] }],
+        ['knights-crest', { reward: [{ count: 10, text: 'He teaches you the Hurricane Spin' }], uses: ['Bring them to Orca, back on Outset'] }],
+        ['golden-feather', { reward: [{ count: 20, text: 'A Piece of Heart, by post' }] }],
+        ['skull-necklace', { reward: [{ count: 3, text: 'A round of pig-catching, from the man by the Potion Shop' }, { count: 20, text: 'Treasure Chart 2, from the rich man' }] }],
+        ['note-to-mom', { where: 'Baito, on Dragon Roost Island.', needsText: 'He has joined the mail room, and you have sorted letters for him.', reward: 'A Piece of Heart, with her reply.' }],
+        ['maggies-letter', { where: 'Maggie, on Windfall Island.', needsText: 'The Fortress rescue done.', reward: undefined }],
+        ['moblins-letter', { where: 'Ilari, the Rito mailman, drinking at the Windfall cafe.', needsText: 'The day after you post Maggie’s Letter.', reward: 'A Piece of Heart.' }],
+        ['cabana-deed', { where: 'Mrs. Marie, at the school on Windfall Island.', needsText: '20 Joy Pendants.' }],
+        ['complimentary-id', { where: 'Beedle, on his shop ships.', needsText: '30 things bought across his shops.' }],
+        ['fill-up-coupon', { where: 'Beedle, on his shop ships.', needsText: '60 things bought across his shops.' }],
+    ])('TWW-47: %s', (id, want) => expect(entry(id)).toMatchObject(want));
+
+    it('TWW-47: no bag item’s uses names a count it is traded in or a Piece of Heart it earns', () => {
+        for (const e of bagItemGuide())
+            for (const use of e.uses ?? []) expect(use, e.id).not.toMatch(/\b(for (20|40|ten|twenty|three)|brings him ten|Piece of Heart)\b/);
+    });
+});

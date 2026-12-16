@@ -165,5 +165,9 @@ export const bagItemGuide = (): ReferenceEntry[] =>
         const route = g.from && g.to ? ` From ${g.from}, to ${g.to}.` : '';
         /* the bag itself is the slot's own grid: the needs are what getting the thing takes */
         const needs = g.needItems.filter(id => id !== it.bag);
-        return item(it.id, it.label, `${g.usedFor}${route}`, g.foundAt, needs.length > 0 ? { needs } : {});
+        return item(it.id, it.label, `${g.usedFor}${route}`, g.foundAt, {
+            ...(needs.length > 0 ? { needs } : {}),
+            ...(g.needsText ? { needsText: g.needsText } : {}),
+            ...(g.reward ? { reward: g.reward } : {}),
+        });
     });

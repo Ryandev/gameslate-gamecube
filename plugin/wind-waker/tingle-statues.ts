@@ -54,7 +54,7 @@ export function tingleStatueChecklist(): CollectibleSet {
             pinId: chestPinId(getTingleStatueTable(s.no), TINGLE_STATUE_CHEST),
             collectedBy: chestCollectedBy(getTingleStatueTable(s.no), TINGLE_STATUE_CHEST),
             where: `${s.where} ${TINGLE_STATUE_RULE}`,
-            reward: TINGLE_STATUE_REWARD,
+            reward: [...TINGLE_STATUE_REWARD],
             needItems: [...s.needItems],
             icon: 'tingle-statue',
         })),

@@ -213,14 +213,17 @@ The AI is told the place, the hearts, the rupees and the arrows.
   and the next-step card passes over them.
 - **Item guide** (`guide/item-guide.ts`): tapping an Items or Equipment slot shows what the item
   does and where to find it. An upgraded item counts as held through its upgrade (the bow with
-  Fire and Ice or Light Arrows, the Deluxe Picto Box, the Master Sword or Mirror Shield).
+  Fire and Ice or Light Arrows, the Deluxe Picto Box, the Master Sword or Mirror Shield). Here
+  and in Ref an entry's where, what it takes and what it gives sit on their own Where, Needs and
+  Reward lines, a reward earned by a count in tiers, count first (TWW-47).
 - **Quest** (Ref, `guide/reference.ts`): the six songs as slots, each with its beats (a direction
   on the C-Stick, or the centre) and its time (3/4, 4/4 or 6/4, set on the Control Stick), where
   it's learned and what it does; the three pearls with where each comes from and which Triangle
   Island takes it. Each song's beats and time are the game's own: `guide/reference.test.ts` holds
   them to the table the game judges a song by (Verification).
 - **Secrets** (Ref): the Great Fairies, the Fairy Queen, the eight Triforce Charts, the Savage
-  Labyrinth, Joy Pendants and the Nintendo Gallery.
+  Labyrinth (its chart at floor 30 and Piece of Heart at 50 as tiers), Joy Pendants (the Cabana
+  Deed at 20, the Hero's Charm at 40) and the Nintendo Gallery.
 - **Nintendo Gallery** (the Inventory tab's Nintendo Gallery card, `figurines.ts`,
   `guide/figurines.ts`): a tap opens the checklist of the 134 figurines, each named for its
   subject and grouped by the gallery hall it stands in (TWW-33). A figurine reads made or not
@@ -260,7 +263,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 - **The bags** (the Inventory tab's Spoils Bag, Bait Bag and Delivery Bag grids, `bags.ts`,
   `guide/bags.ts`): every kind each bag holds, with its count (a spoil's own count, the bait in
   all its slots, a pear or a delivery a slot), the game's own picture, and a tap for what it's
-  for and where it comes from (TWW-43), read from the save since runs cb3-ql1 and cb3-ql3
+  for and where it comes from (TWW-43), with what a count of it earns in tiers (TWW-47), read from the save since runs cb3-ql1 and cb3-ql3
   matched each bag's screen (Verification).
 - **Figurine pictures** (`figurine-models.ts`, `tools/assets.ts`, TWW-39): Build in the cog
   (an asset a gallery hall) draws each figurine from its own model in the gallery's archives on the player's disc (the one
