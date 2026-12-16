@@ -470,6 +470,12 @@ describe('Secrets', () => {
             ]),
         ));
 
+    it('draws a secret about one item with that item’s picture (design rule 1)', () => {
+        expect(getEntry('fairy-queen').item).toBe('magic-arrows');
+        expect(getEntry('joy-pendants').item).toBe('joy-pendant');
+        for (const id of ['fairy-queen', 'joy-pendants']) expect(catalogue.items.find(i => i.id === getEntry(id).item)?.icon, id).toBeTruthy();
+    });
+
     it('TWW-19: lists eight Triforce Charts', () =>
         expect(getEntry('triforce-charts').rows).toHaveLength(8));
 });

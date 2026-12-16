@@ -2,6 +2,7 @@ import { checkCatalogue, createEvaluationContext, findInventoryContradiction, Ga
 import { describe, expect, it } from 'vitest';
 import { bagCountId, TWW_BAG_ITEMS } from './bags.js';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
+import { FIGURINES_ICON } from './figurines.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES } from './icons.js';
 import { twwItems } from './inventory.js';
@@ -182,9 +183,10 @@ describe('TWW-24: the pictures the menus draw', () => {
             chartTreasure: 'chart-treasure',
             tingleStatues: 'tingle-statue',
             greatFairies: 'fairy',
+            figurines: FIGURINES_ICON,
             /* each bag item's count, with its own picture (TWW-43) */
             ...Object.fromEntries(TWW_BAG_ITEMS.map(i => [bagCountId(i.id), i.id])),
         });
-        for (const icon of Object.values(counters)) expect(TWW_ICON_TEXTURES).toHaveProperty(String(icon));
+        for (const icon of Object.values(counters)) if (icon !== FIGURINES_ICON) expect(TWW_ICON_TEXTURES).toHaveProperty(String(icon));
     });
 });

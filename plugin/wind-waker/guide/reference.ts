@@ -176,6 +176,8 @@ const secrets: ReferenceEntry[] = [
     {
         id: 'fairy-queen',
         title: 'The Fairy Queen',
+        /* the arrows' picture; `done` below, not owning them alone, crosses her off */
+        item: 'magic-arrows',
         summary: 'She gives your bow Fire and Ice Arrows.',
         where: 'Within the Mother and Child Isles, behind a wall of rock; the Ballad of Gales is the only way in.',
         needs: ['ballad-of-gales', 'bow'],
@@ -233,6 +235,7 @@ const secrets: ReferenceEntry[] = [
     {
         id: 'joy-pendants',
         title: 'Joy Pendants',
+        item: 'joy-pendant',
         summary: 'Mrs. Marie at Windfall’s school trades for them.',
         where: 'Every Bokoblin carries one: steal it with the Grappling Hook. Some dungeon chests and pots hold them too.',
         needs: ['grappling-hook'],

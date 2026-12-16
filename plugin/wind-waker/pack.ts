@@ -16,9 +16,9 @@ import { tingleStatueChecklist } from './tingle-statues.js';
 import { TINGLE_STATUES } from './guide/tingle-statues.js';
 import { TREASURE_CHARTS } from './guide/charts.js';
 import { TWW_FIGURINES_NOT_DRAWN } from './figurine-models.js';
-import { FIGURINE_SET, figurineCollectedBy, figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_HALL_NAMES } from './figurines.js';
+import { FIGURINE_SET, figurineCollectedBy, figurineId, FIGURINES_ICON, TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_HALL_NAMES } from './figurines.js';
 import { twwItems, twwLayouts } from './inventory.js';
-import { TWW_PEARLS, TWW_SONGS, TWW_TRIFORCE_SHARDS } from './items.js';
+import { shardIcon, TWW_PEARLS, TWW_SONGS, TWW_TRIFORCE_SHARDS } from './items.js';
 import { chips } from './guide/chips.js';
 import { COLLECT_SET } from './guide/conditions.js';
 import { FIGURINE_GUIDE, type FigurineGuide } from './guide/figurines.js';
@@ -44,6 +44,7 @@ export function figurineChecklist(
         title: 'Nintendo Gallery figurines',
         noun: 'figurine',
         counter: 'figurines',
+        icon: FIGURINES_ICON,
         entries: TWW_FIGURINES.map(f => {
             const guide = guides.get(f.no);
             /* every figurine has its guide entry (TWW-35): a miss is a bug */
@@ -78,7 +79,7 @@ export const catalogue: Catalogue = {
         { id: 'arrowsMax', label: 'Quiver' },
         { id: 'bombs', label: 'Bombs', max: 'bombsMax', icon: 'bombs' },
         { id: 'bombsMax', label: 'Bomb Bag' },
-        { id: 'figurines', label: 'Figurines', max: TWW_FIGURINE_COUNT },
+        { id: 'figurines', label: 'Figurines', max: TWW_FIGURINE_COUNT, icon: FIGURINES_ICON },
         { id: 'charts', label: 'Charts', max: TRIFORCE_CHART_COUNT + TREASURE_CHARTS.length, icon: 'chart-treasure' },
         { id: 'chartsDeciphered', label: 'Deciphered', max: TRIFORCE_CHART_COUNT, icon: 'chart-triforce' },
         { id: 'chartTreasure', label: 'Salvaged', max: TREASURE_CHARTS.length, icon: 'chart-treasure' },
@@ -98,11 +99,14 @@ export const catalogue: Catalogue = {
             title: 'Triforce Shards',
             noun: 'Triforce Shard',
             counter: 'triforceShards',
+            /* each row the shard's own picture, as the Triforce grid draws it (design rule 7) */
+            icon: shardIcon(1),
             entries: SHARDS.map(s => ({
                 id: `shard-${s.no}`,
                 name: s.name,
                 where: shardWhere(s),
                 needItems: [...s.needItems],
+                icon: shardIcon(s.no),
                 /* bit no - 1 of mTriforce is shard no (items.ts) */
                 collectedBy: { bit: { set: 'triforce', index: 0, mask: 1 << (s.no - 1) } },
             })),

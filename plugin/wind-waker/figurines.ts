@@ -111,6 +111,11 @@ export const TWW_FIGURINES: readonly TwwFigurine[] = HALLS.flatMap(([first, hall
 
 export const figurineId = (no: number): string => `figurine-${no}`;
 
+/* the gallery has no picture of its own: its set and counter show Carlov's figurine, the
+ * sculptor who makes them (one of the 131 drawn, figurine-models.ts) */
+const CARLOV_NO = 0x5e;
+export const FIGURINES_ICON = figurineId(CARLOV_NO);
+
 export const figurineCollectedBy = (no: number): Condition => ({
     bit: { set: FIGURINE_SET, index: Math.floor(no / BITS_PER_BYTE), mask: 1 << no % BITS_PER_BYTE },
 });

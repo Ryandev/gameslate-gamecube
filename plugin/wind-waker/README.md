@@ -301,10 +301,10 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |
 | Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, each row with where to take it and the items it needs | listed and written; 134 of 134 read made or not from the save, and the card counts the made |
-| Figurine pictures | the Nintendo Gallery checklist's rows, after Build in the cog: each figurine's picture, greyed until it's made | built from the disc; 131 of 134 |
+| Figurine pictures | the Nintendo Gallery checklist's rows, after Build in the cog: each figurine's picture, greyed until it's made; Carlov's on the card | built from the disc; 131 of 134 |
 | Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |
 | Pieces of Heart checklist | the Inventory tab: tap Pieces of Heart in the Link card; rows by island, each with where and the items it needs | written; 10 of 44 read taken from the save (chests and the one on the ground), the rest not tracked |
-| Triforce Shards' guide | the Inventory tab: tap a shard in the Triforce grid, or the Triforce checklist | written; each shard read from the save |
+| Triforce Shards' guide | the Inventory tab: tap a shard in the Triforce grid, or the Triforce checklist (each row with the shard's picture, as in the grid) | written; each shard read from the save |
 | Charts | the Inventory tab: the Charts card's Charts, Deciphered and Salvaged counts, each a checklist | written; read from the save |
 | Tingle Statues | the Inventory tab: the Tingle Statues card's checklist, a row a dungeon; its Reward line, Tingle Island's payment | written; read from the save (each statue's chest); the payment untested (Caveats) |
 | Great Fairies | the Inventory tab: the Great Fairies card's checklist, a row an island | written; read from the save's upgrade sizes; a pair one step up reads not tracked |
@@ -371,6 +371,12 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   the rest pose (arms out), not a stance, and take no colour animation; a figurine's picture
   shows the figurine's pose, and for a label of one kind, one of its kind (Olivio for the
   Koroks, Quill for the Rito).
+- **Not shown:** a picture on Link's Rupees card: the game's rupee (`get_rupy`) is a grey shape
+  it tints by the rupee's colour as it draws it, so there's no picture to build as is. Nor on four
+  Secrets in Ref (the Great Fairies, the Triforce Charts, the Savage Labyrinth and the Nintendo
+  Gallery): a Ref entry draws one item's picture, and none of them is about one item (the Fairy
+  Queen shows the Fire and Ice Arrows, Joy Pendants the pendant). The Nintendo Gallery card and
+  checklist show Carlov's figurine, the sculptor's: the gallery has no picture of its own.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
   a sea sector's own floors (only the Forsaken Fortress's sector has any); the
   special charts (Tingle's, the Ghost Ship's, the island charts); which of the 34 pieces of heart outside a chest or the ground are found (the pieces toward the next container are, as Quest Status draws them: max life's quarters past the last whole heart);

@@ -153,9 +153,12 @@ export function equipmentHeld(collect: (index: number) => number): CatalogueItem
 /** The Triforce shards: bit i of mTriforce is shard i + 1. */
 export const TWW_TRIFORCE_SHARDS = 8;
 
+/** Shard n's item, and its picture's icon id (icons.ts): the grid and the checklist draw it alike. */
+export const shardIcon = (no: number): string => `triforce-shard-${no}`;
+
 /** A shard as Quest Status draws it, one picture a piece: bit i is `triforce-shard-<i + 1>`. */
 export const TWW_SHARD_ITEMS: readonly CatalogueItem[] = Array.from({ length: TWW_TRIFORCE_SHARDS }, (_, i) => ({
-    id: `triforce-shard-${i + 1}`,
+    id: shardIcon(i + 1),
     label: `Triforce Shard ${i + 1}`,
     short: `T${i + 1}`,
     category: 'quest',

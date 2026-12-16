@@ -85,6 +85,14 @@ describe('the Triforce Shards', () => {
         }
     });
 
+    it('draws each checklist row with its shard’s own picture, the one the Triforce grid shows (design rule 7)', () => {
+        const triforce = set('triforce');
+        const gridIcon = (id: string) => catalogue.items.find(i => i.id === id)?.icon;
+        expect(triforce.entries.map(e => e.icon)).toEqual(TWW_SHARD_ITEMS.map(i => gridIcon(i.id)));
+        expect(triforce.icon).toBe(gridIcon('triforce-shard-1'));
+        for (const e of triforce.entries) expect(TWW_ICON_TEXTURES).toHaveProperty(String(e.icon));
+    });
+
     it('the catalogue with its checklists passes the pack contract', () => expect(checkCatalogue(catalogue)).toEqual([]));
 });
 
