@@ -465,9 +465,11 @@ const squareLoop = (e: Extent): Loop => [
     [e.xMin, e.zMax],
 ];
 
-/** The sea chart: the 7 × 7 grid, a highlighted sector, and islands' outlines. */
+/** The sea chart: the sea, the 7 × 7 grid, a highlighted sector, and islands' outlines. */
 export function chartDrawing(here: number | undefined, islands: ReadonlyArray<readonly Loop[]>): FloorplanDrawing {
     return drawing([
+        /* the sea is the chart's ground, drawn like a floor; no backdrop (MAP-08) */
+        ...filledShapes(CHART_AFFINE, [[squareLoop(SEA_EXTENT)]], COLOURS.sea, COLOURS.grid),
         ...(here === undefined
             ? []
             : filledShapes(CHART_AFFINE, [[squareLoop(sectorSquare(here))]], COLOURS.water, COLOURS.here)),

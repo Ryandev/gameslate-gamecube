@@ -69,6 +69,9 @@ export const linesPath = (a: Affine, lines: ReadonlyArray<readonly [[number, num
 /* the sea's blue and the islands' sand, in the theme's night-sea family */
 export const COLOURS = {
     grid: '#1b3350',
+    /* the open sea's own blue, the whole chart drawn in it: the page's dark blue behind read as
+     * night, not sea (the maintainer, 2026-12-16) */
+    sea: '#2a72b5',
     water: '#123a5c',
     waterEdge: '#2a6a99',
     floor: '#3d5a3a',

@@ -371,6 +371,14 @@ describe('the Great Sea', () => {
             { id: 'sector_11', label: 'Windfall Island', world: [0, ISLAND_Y, -200000], kind: 'poi' },
             { id: 'sector_44', label: 'Outset Island', world: [-200000, ISLAND_Y, 300000], kind: 'poi' },
         ]);
-        expect(built.floorplans[0]?.drawing.layers.find(l => l.fill)?.paths).toHaveLength(2);
+        expect(built.floorplans[0]?.drawing.layers.find(l => l.fill === COLOURS.floor)?.paths).toHaveLength(2);
+    });
+
+    it('draws the whole sea in sea blue under the grid and the islands, not the page behind it', () => {
+        const built = greatSeaMaps(SEA, [windfall, outset], [], placeOf);
+        const layers = built.floorplans[0]?.drawing.layers ?? [];
+        expect(layers[0]).toMatchObject({ fill: COLOURS.sea });
+        expect(layers[0]?.paths).toHaveLength(1);
+        expect(layers.findIndex(l => l.fill === COLOURS.floor)).toBeGreaterThan(0);
     });
 });
