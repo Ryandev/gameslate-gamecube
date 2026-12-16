@@ -406,6 +406,8 @@ describe('evidence groups', () => {
             bombs: 28,
             /* the chests' bits, five of them the Tingle Statues' (TWW-41) */
             tingleStatues: 0,
+            /* every figurine verified on its stand (TWW-34) */
+            figurines: 0,
         });
         expect(state.inventory).toEqual(['telescope', 'bow', 'bombs', 'triforce-shard-1']);
         expect(state.flagSets).toEqual({
@@ -654,14 +656,13 @@ describe('the Nintendo Gallery', () => {
         expect(twwState(raw, 1, TWW_ALL_GROUPS, short).counters).not.toHaveProperty('figurines');
     });
 
-    it('TWW-34: ships the set but not the count while some figurine is unverified', () => {
+    it('TWW-34: ships the set and the count, every figurine verified', () => {
         const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1({ stayNo: 3, event })), TWW_TRACKED);
         if (!raw) throw new Error('no read');
-        expect(TWW_VERIFIED_FIGURINES.size).toBeLessThan(TWW_FIGURINE_COUNT);
+        expect(TWW_VERIFIED_FIGURINES.size).toBe(TWW_FIGURINE_COUNT);
         const state = twwState(raw, 1, TWW_TRACKED);
         expect(state.flagSets?.['figurines']).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 0xff]);
-        expect(state.counters).not.toBeUndefined();
-        expect(state.counters).not.toHaveProperty('figurines');
+        expect(state.counters?.['figurines']).toBe(39);
     });
 
     it('TWW-34: streams neither the set nor the count with figurines off', () => {

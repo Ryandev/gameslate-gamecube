@@ -1,0 +1,100 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 3 of a save edited to return to one of
+# the Nintendo Gallery's halls (its one spawn point, by the door), its figurine registers set to a
+# sparse set of that hall's stands (no two near each other). The hall has no other spawn point, so
+# Link walks in, stopping twice; at each stop the view goes first person and turns left and
+# right across the hall, a shot a step, and back to where it began. Link's position and heading
+# at each shot come from the state log. Written before run walk-B0 (2026-12-16) and corrected
+# after it: the turns back to the middle come a step at a time, as the shots' turns do (turns
+# pressed close together turned less, so Link walked on 17 degrees off), and the walks are longer,
+# with a step to the side round the hall's middle stands. Corrected again after walk-B1: L after a
+# stop locked on to a visitor and turned Link round, so after the first stop he only walks on the
+# way he faces, and the third stop is gone. Followed blind, screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+Stick Down      # the next Quest Log
+wait 1s
+Stick Down      # the next Quest Log
+wait 1s
+A               # Quest Log 3
+wait 3s
+shot quest-log
+A               # its first choice: start the game
+wait 25s
+shot spawn      # the game has walked Link in at the door
+L               # the camera behind Link, down the hall
+wait 2s
+# stop 1: in to the first of the middle stands
+Stick Up 1s
+wait 2s
+shot stop1
+Right Stick Up 0.3s   # through his eyes
+wait 2s
+shot s1-c
+Stick Left 0.25s
+wait 1500ms
+shot s1-l1
+Stick Left 0.25s
+wait 1500ms
+shot s1-l2
+Stick Left 0.25s
+wait 1500ms
+shot s1-l3
+Stick Right 0.25s
+wait 1500ms
+Stick Right 0.25s
+wait 1500ms
+Stick Right 0.25s
+wait 1500ms
+Stick Right 0.25s
+wait 1500ms
+shot s1-r1
+Stick Right 0.25s
+wait 1500ms
+shot s1-r2
+Stick Right 0.25s
+wait 1500ms
+shot s1-r3
+Stick Left 0.25s
+wait 1500ms
+Stick Left 0.25s
+wait 1500ms
+Stick Left 0.25s
+wait 1500ms
+B               # back behind him
+wait 2s
+# stop 2: on the way he faces
+Stick Up 0.8s
+wait 2s
+shot stop2
+Right Stick Up 0.3s   # through his eyes
+wait 2s
+shot s2-c
+Stick Left 0.25s
+wait 1500ms
+shot s2-l1
+Stick Left 0.25s
+wait 1500ms
+shot s2-l2
+Stick Left 0.25s
+wait 1500ms
+shot s2-l3
+Stick Right 0.25s
+wait 1500ms
+Stick Right 0.25s
+wait 1500ms
+Stick Right 0.25s
+wait 1500ms
+Stick Right 0.25s
+wait 1500ms
+shot s2-r1
+Stick Right 0.25s
+wait 1500ms
+shot s2-r2
+Stick Right 0.25s
+wait 1500ms
+shot s2-r3
+B
+wait 2s
+shot after

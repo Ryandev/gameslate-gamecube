@@ -1,3 +1,5 @@
+import { TWW_FIGURINE_SIGHTINGS } from './figurine-sightings.js';
+
 /*
  * Which of the values the Wind Waker decoder reads ship as tracked. A group ships only once the
  * README's Verification names its evidence on the GameCube's route (memory-offsets.md, GameCube:
@@ -87,8 +89,8 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
      * in the save's own state, its bit going 0 to 1. A Piece of Heart on the ground is saved in
      * the same mItem word; bits past it (mVisitedRoom's) get no condition (tools/pins.ts) */
     'fieldItems',
-    /* runs fd2-A-even to fd2-G-odd (README, Verification): only TWW_VERIFIED_FIGURINES read
-     * their bit; the count waits for all 134 */
+    /* runs fd2-*, walk-* and look-* (README, Verification; figurine-sightings.ts): every figurine
+     * seen on its stand with its bit set and its stand empty with it clear, so the count ships */
     'figurines',
     /* runs <boss>-set and <boss>-clear (README, Verification): each boss's room empty with its
      * warp on the save's own bit, the boss there and fighting with only its bit cleared, for all
@@ -121,25 +123,8 @@ export const TWW_ALL_GROUPS: ReadonlySet<TwwEvidenceGroup> = new Set(TWW_EVIDENC
 
 /**
  * The figurines whose bit a run has seen set and clear against the gallery's own halls (README,
- * Verification). The rest read not tracked even with `figurines` on: the checklist gives them no
- * condition, and the count of figurines made is streamed only once every one is here.
+ * Verification), each with its sighting (figurine-sightings.ts). The rest read not tracked even
+ * with `figurines` on: the checklist gives them no condition, and the count of figurines made is
+ * streamed only once every one is here.
  */
-export const TWW_VERIFIED_FIGURINES: ReadonlySet<number> = new Set<number>([
-    /* runs fd2-<hall>-even and fd2-<hall>-odd (README, Verification): each one seen on its stand
-     * in its own save, recognisably its subject, and its stand empty in the other save, in one
-     * frame where no nearer stand covered it */
-    /* The Great Sea hall */
-    0x29, 0x2a, 0x2b, 0x2c, 0x2d, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x33, 0x34, 0x38, 0x3a, 0x3e, 0x3f,
-    /* Windfall Island hall */
-    0x0e, 0x15, 0x16, 0x18, 0x19, 0x1a, 0x1b, 0x21, 0x22, 0x23, 0x24,
-    /* Outset Island hall */
-    0x00, 0x01, 0x02, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d,
-    /* Bosses hall */
-    0x75, 0x76, 0x77, 0x78, 0x79, 0x7d, 0x80, 0x81, 0x82, 0x83, 0x85,
-    /* Enemies hall */
-    0x65, 0x66, 0x67, 0x69, 0x6b,
-    /* Dragon Roost Island hall */
-    0x42, 0x44, 0x45, 0x46, 0x48, 0x4a, 0x4b, 0x4c, 0x4e, 0x4f, 0x50, 0x51, 0x52,
-    /* Forest Haven hall */
-    0x53, 0x54, 0x5d, 0x5f, 0x60,
-]);
+export const TWW_VERIFIED_FIGURINES: ReadonlySet<number> = new Set<number>(TWW_FIGURINE_SIGHTINGS.keys());

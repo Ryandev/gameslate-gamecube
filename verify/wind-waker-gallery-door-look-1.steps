@@ -1,0 +1,43 @@
+# The Wind Waker (GameCube), headless profile: the same edited saves as wind-waker-gallery-walk-3
+# (Quest Log 3 returning to a Nintendo Gallery hall, a sparse set of its stands made), seen from
+# where the game walks Link in, without a step: first person down the hall, then two turns right
+# and, back past the middle, two turns left, a shot each. For the front stands, which the walk
+# passes beside, and the columns whose nearer stands the save leaves empty. Written before run
+# look-A0 (2026-12-16), followed blind, screens read after; Link's heading at each shot comes from
+# the state log, lined up on the first turn.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+Stick Down      # the next Quest Log
+wait 1s
+Stick Down      # the next Quest Log
+wait 1s
+A               # Quest Log 3
+wait 3s
+shot quest-log
+A               # its first choice: start the game
+wait 25s
+shot spawn      # the game has walked Link in at the door
+Right Stick Up 0.3s   # through his eyes
+wait 2s
+shot s0-c
+Stick Right 0.25s
+wait 1500ms
+shot s0-r1
+Stick Right 0.25s
+wait 1500ms
+shot s0-r2
+Stick Left 0.25s
+wait 1500ms
+Stick Left 0.25s
+wait 1500ms
+Stick Left 0.25s
+wait 1500ms
+shot s0-l1
+Stick Left 0.25s
+wait 1500ms
+shot s0-l2
+B
+wait 2s
+shot after

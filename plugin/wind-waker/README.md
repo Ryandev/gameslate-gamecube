@@ -279,7 +279,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Item guide | tap a slot in the Inventory tab's Items or Equipment grid | written |
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |
-| Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, each row with where to take it and the items it needs | listed and written; 73 of 134 read made or not from the save, the rest not tracked, and no count yet |
+| Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, each row with where to take it and the items it needs | listed and written; 134 of 134 read made or not from the save, and the card counts the made |
 | Figurine pictures | the Nintendo Gallery checklist's rows, after Build in the cog: each figurine's picture, greyed until it's made | built from the disc; 131 of 134 |
 | Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |
 | Pieces of Heart checklist | the Inventory tab: tap Pieces of Heart in the Link card; rows by island, each with where and the items it needs | written; 10 of 44 read taken from the save (chests and the one on the ground), the rest not tracked |
@@ -308,12 +308,6 @@ The AI is told the place, the hearts, the rupees and the arrows.
   held in its grid. The decoder lists those items in the state's `inventoryUnread`, so the AI is
   told they may be held, not that they aren't. An upgrade (the bow's arrows, the Picto Box, a
   sword, a shield, a bottle's content, the wallet, quiver and bomb bag) is one `chain` slot.
-- **Not tracked:** 61 of the Nintendo Gallery's 134 figurines, and so the card's count. The
-  checklist lists all 134 by hall, with notes; the 73 whose stands the runs saw filled and empty
-  (`TWW_VERIFIED_FIGURINES`) read made or not, the rest not tracked. From each hall's door the
-  back rows hide behind the front ones, neighbouring stands of one save's half can't be told
-  apart, and visitors walk through, so those stands were never seen both ways (Verification).
-  The count waits for all 134.
 - **Not tracked:** the tower's rise from the sea is never ticked (the save keeps the pearls once
   they're set), and no step marks a boss (the save keeps none). The Earth and Wind Temples'
   mission and the walkthrough's sword step read the Master Sword's power from the `collect` flag
@@ -868,9 +862,10 @@ The AI is told the place, the hearts, the rupees and the arrows.
   passed there: every creature picture, every figurine but the three, and every listed textured
   map, Bird's Peak Rock Cave's among them with its note. No number traced
   from the disc is in the tests.
-- **The Nintendo Gallery's figurines on the gaming PC (2026-12-15, `GZLE01.00`, TWW-34; 73 of
-  134 shipped).** Edited copies of `gcsaves-usa.gci` (above), made by a scratch save editor that
-  checks the original's checksums, rewrites both card copies and fixes each Quest Log's two sums,
+- **The Nintendo Gallery's figurines on the gaming PC (2026-12-15 and 16, `GZLE01.00`,
+  TWW-34, gameslate-gamecube#2; all 134 shipped, each run named in
+  `figurine-sightings.ts`).** Edited copies of `gcsaves-usa.gci` (above), made by a scratch
+  save editor that checks the original's checksums, rewrites both card copies and fixes each Quest Log's two sums,
   moved each Quest Log's return place into one of the seven halls and set Quest Log 3's figurine
   registers to every even figurine (`hallA` to `hallG`) or every odd one (`hallA-odd` to
   `hallG-odd`); each file's sha1 before (`d46efe2e…`) and after, and the bytes changed (the
@@ -889,10 +884,32 @@ The AI is told the place, the hearts, the rupees and the arrows.
     the frame from the hall's actor list on the player's disc (on the PC, never committed), and
     each figurine was cropped from the frame where the fewest nearer stands covered it, the two
     saves side by side. A figurine counts when its own save shows its subject on its stand and
-    the other shows that stand empty: 73 did (`TWW_VERIFIED_FIGURINES`, listed by hall). The
-    rest stay not tracked: back rows hidden behind front ones from the door, two stands of one
-    half side by side whose figures can't be told apart (the Koroks, the Rito, two old men),
-    and a visitor walking across a stand in one save's frames.
+    the other shows that stand empty: 73 did. The rest were hidden from the door: back rows
+    behind front ones, two stands of one half side by side whose figures can't be told apart
+    (the Koroks, the Rito, two old men), and a visitor walking across a stand in one save's frames.
+  - **walk-A0v3 to walk-G4v3, walk-B1, walk-D2v3 and look-A0 to look-E3** (2026-12-16,
+    `~/.local/share/gameslate-dev/runs/headless/20261216-08*` to `…-10*-3629939604`, state logs in
+    `~/.cache/gameslate-dev/ww-fig2/<run>/` on the PC; the same evidence build): the other 61,
+    split per hall into sparse sets, no two neighbouring stands in one save, so a back-row figure
+    shows above the empty stands before it, each set in its own copy of `gcsaves-usa.gci`
+    (`hA0` to `hG4` and `hD2`, Quest Log 3 returning to its hall with only that set made; sha1s
+    after `1a4cc3dd`, `c556a5ea`, `1efadd2f`, `e1f2c207`, `e863e89c`, `c93c858b`, `6ba70215`,
+    `f6a9ed4e`, `7afb821c`, `62c72484`, `fd2e3461`, `99ff0a22`, `069b0e51`, `e781e55d`,
+    `21e75cc3`, `397ceb67`, `857d8d19`, `9f16f5aa`, `dfaa16a0`, `3e77017b`, `ea20df38`,
+    `632d5c17`, `926de6ba`, `3a404058`, `6c7c8154`, in the scratchpad's edit log with the bytes
+    changed). A hall has one spawn point, so a deeper return place can't be set: the walk runs
+    (`verify/wind-waker-gallery-walk-3.steps`; walk-B1 ran its previous version, whose first
+    stop is the same) walk Link in from the door and look round in the first-person view from two
+    stops, and the look runs (`verify/wind-waker-gallery-door-look-1.steps`) look from the door
+    without a step, for the front stands the walk passes beside. Each frame's position and
+    heading came from the state log; each stand was cropped from every frame that showed it, the
+    figurine's own picture beside them. Each figurine's sighting names the run and frame that
+    show it on its stand and a run and frame that show that stand empty
+    (`figurine-sightings.ts`; `TWW_VERIFIED_FIGURINES` is its list), and
+    `figurine-sightings.test.ts`, with `TWW_FIGURINE_RUNS` set to a folder of the runs' state
+    logs, holds each run to its hall and to one figurine set in every state it logged, the
+    figurine's bit set in its made run and clear in its empty one. With all 134 verified, the
+    card counts the made.
   - The GameCube row asks for a change the game made; for figurines that would mean taking a
     pictograph and having Carlov make one, past what a blind recipe can do. The halls' stands are
     the game's own screen for the bits, both ways in one Quest Log, as the lead's brief asked
