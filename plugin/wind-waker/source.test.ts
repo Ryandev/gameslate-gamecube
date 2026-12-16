@@ -5,6 +5,7 @@ import { TWW_ALL_GROUPS, TWW_EVIDENCE_GROUPS, TWW_TRACKED, TWW_VERIFIED_FIGURINE
 import { FAKE_ACTORS_AT, fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { MEM1_START, TWW_SYMBOLS } from './addresses.js';
 import { readTwwRaw, twwPhase, twwSource, twwState } from './source.js';
+import { TWW_BAG_ITEMS } from './bags.js';
 import { SAVE_BITS_AT } from './save-flags.js';
 import { TWW_FIGURINE_COUNT } from './figurines.js';
 import { TWW_SLOT_HOLDS, TWW_PEARLS, TWW_SHARD_ITEMS, TWW_SONGS } from './items.js';
@@ -135,7 +136,18 @@ describe('counters', () => {
         });
         expect(state.flagSets?.['triforce']).toEqual([0xff]);
         expect(state.flagSets?.['collect']).toEqual([0]);
-        expect(Object.keys(state.flagSets ?? {}).sort()).toEqual(['bosses', 'collect', 'fieldItems', 'figurines', 'salvage', 'tbox', 'triforce']);
+        expect(Object.keys(state.flagSets ?? {}).sort()).toEqual([
+            'bosses',
+            'chartsDeciphered',
+            'chartsHeld',
+            'chartsSalvaged',
+            'collect',
+            'fieldItems',
+            'figurines',
+            'salvage',
+            'tbox',
+            'triforce',
+        ]);
     });
 
     it.each([
@@ -243,6 +255,8 @@ describe('inventory', () => {
     /* the shipped groups: the Wind Waker never seen not held, the upgrades off with the
      * capacities */
     const ALWAYS = ['wind-waker', 'wallet', 'wallet-1000', 'wallet-5000', 'quiver', 'quiver-60', 'quiver-99', 'bomb-bag', 'bomb-bag-60', 'bomb-bag-99'];
+    /* and the bags' contents, until their screens are matched (TWW-43) */
+    const BAGGED = TWW_BAG_ITEMS.map(i => i.id);
     const UNSEEN_CONTENTS = ['red-potion', 'green-potion', 'half-soup', 'soup', 'water', 'firefly', 'forest-water'];
     it.each<[string, FakeTww, string[]]>([
         ['nothing held', {}, ALWAYS],
@@ -255,14 +269,14 @@ describe('inventory', () => {
         ['the Wind Waker held', { items: { 2: 0x22 } }, ALWAYS],
     ])('ITEMS-25: lists what it leaves off that no read rules out as unread: %s', (_, f, unread) => {
         const state = decode(f, TWW_TRACKED);
-        expect([...(state.inventoryUnread ?? [])].sort()).toEqual([...unread].sort());
+        expect([...(state.inventoryUnread ?? [])].sort()).toEqual([...unread, ...BAGGED].sort());
         for (const id of unread) expect(state.inventory).not.toContain(id);
     });
 
     it('ITEMS-25: lists only the upgrades with every item read, only the unseen items with the capacities read, and nothing with both', () => {
-        expect(decode({ items: { 12: 0x36, 15: 0x51 } }, INVENTORY).inventoryUnread).toEqual(ALWAYS.slice(1));
+        expect(decode({ items: { 12: 0x36, 15: 0x51 } }, INVENTORY).inventoryUnread).toEqual([...ALWAYS.slice(1), ...BAGGED]);
         const capacities = decode({ walletSize: 1, arrowsMax: 30 }, new Set<TwwEvidenceGroup>([...TWW_TRACKED, 'capacities']));
-        expect(capacities.inventoryUnread).toEqual(ALWAYS.slice(0, 1));
+        expect(capacities.inventoryUnread).toEqual([...ALWAYS.slice(0, 1), ...BAGGED]);
         expect(capacities.inventory).toContain('wallet-1000');
         expect(decode({ items: { 12: 0x36, 15: 0x51 }, arrowsMax: 30, bombsMax: 30 }, TWW_ALL_GROUPS).inventoryUnread).toBeUndefined();
     });
@@ -390,6 +404,8 @@ describe('evidence groups', () => {
             songs: 0,
             arrows: 39,
             bombs: 28,
+            /* the chests' bits, five of them the Tingle Statues' (TWW-41) */
+            tingleStatues: 0,
         });
         expect(state.inventory).toEqual(['telescope', 'bow', 'bombs', 'triforce-shard-1']);
         expect(state.flagSets).toEqual({

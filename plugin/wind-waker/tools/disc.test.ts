@@ -18,6 +18,10 @@ import { SECTOR_SPAN } from './maps.js';
 import { heartPieceChecklist, UNMATCHED_HEART_PIECE_PINS } from '../heart-pieces.js';
 import { SHARDS, shardSector } from '../guide/triforce.js';
 import type { MapLandmark } from '@gameslate/sdk';
+import { chartCollectNo, TREASURE_CMAP_OFFSET, TRIFORCE_CHART_COUNT } from '../charts.js';
+import { CHARTS, squareRoom } from '../guide/charts.js';
+import { TINGLE_STATUES } from '../guide/tingle-statues.js';
+import { getTingleStatueTable, TINGLE_STATUE_CHEST } from '../tingle-statues.js';
 
 /*
  * The extractor on the player's own disc image (TWW_DISC, the US disc's first revision): skipped
@@ -82,8 +86,9 @@ function meanLuminance(icons: ReadonlyArray<{ pixels: Uint8Array }>): number {
 }
 
 /* the icons' mean luminance over their opaque pixels: the test below printed it from the US disc
- * on the gaming PC (2026-12-15, TWW_DISC set, `yarn vitest run plugin/wind-waker/tools/disc.test.ts`) */
-const TWW_ICON_LUMINANCE = 0.36;
+ * (2026-12-16, TWW_DISC set, `yarn vitest run plugin/wind-waker/tools/disc.test.ts`), after the
+ * charts', Tingle Statues' and bags' pictures joined (0.36 before) */
+const TWW_ICON_LUMINANCE = 0.3616;
 
 it('TWW-24: the icons stand at 3:1 or better off their slots', () =>
     expect(slotIconContrast(twwPack.theme ?? {}, TWW_ICON_LUMINANCE)).toBeGreaterThanOrEqual(MIN_ICON_CONTRAST));
@@ -436,5 +441,50 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         /* the island fills the middle of its frame, as its vector floorplan does */
         const row = Math.floor(render.height / 2) * render.width * 4;
         expect(solid(row + render.width, row + render.width * 3)).toBeGreaterThan(0.5);
+    });
+    /* d_menu_fmapSv.h's aramCmapDatPnt_t: a count, then 0x26-byte entries (gridNo, collectMapNo,
+     * cmapNo first, each an s8). Only ids are compared: which bit is which chart, and its square. */
+    const CMAP_ENTRY_BYTES = 0x26;
+    it('TWW-40: the chart table puts each chart at the collect-map bit the pack reads, in the square the guide names', () => {
+        const table = readArchive(openGcDisc(disc()).read('res/Msg/fmapres.arc')).get('data/cmapdat.bin');
+        if (!table) throw new Error('no data/cmapdat.bin in fmapres.arc');
+        const v = new DataView(table.buffer, table.byteOffset, table.byteLength);
+        const byCmap = new Map<number, { grid: number; collect: number }>();
+        for (let i = 0; i < v.getInt32(0); i++) {
+            const at = 4 + i * CMAP_ENTRY_BYTES;
+            byCmap.set(v.getInt8(at + 2), { grid: v.getInt8(at), collect: v.getInt8(at + 1) });
+        }
+        for (const c of CHARTS) {
+            const cmapNo = c.kind === 'triforce' ? c.no : c.no + TREASURE_CMAP_OFFSET;
+            expect(byCmap.get(cmapNo), c.id).toEqual({ grid: squareRoom(c.square), collect: chartCollectNo(c) });
+        }
+        expect(CHARTS).toHaveLength(TRIFORCE_CHART_COUNT + 41);
+    });
+
+    /* the dungeons' stages, by the save table the pack reads each statue from (d_save.h's STAGE_*) */
+    const STATUE_STAGES: ReadonlyMap<number, string> = new Map([
+        [3, 'M_NewD2'],
+        [4, 'kindan'],
+        [5, 'Siren'],
+        [6, 'M_Dai'],
+        [7, 'kaze'],
+    ]);
+    /* dItemNo_TINGLE_STATUE_1_e; a chest's item is its TRES entry's angle z high byte, its number
+     * bits 7 to 11 of its parameters (tools/pins.ts reads chests the same way) */
+    const TINGLE_STATUE_1 = 0xa3;
+    it('TWW-41: each dungeon puts its Tingle Statue in the chest the pack reads, and no other chest holds one', () => {
+        const gc = openGcDisc(disc());
+        const found: string[] = [];
+        for (const [table, stage] of STATUE_STAGES) {
+            const files = readArchive(gc.read(`res/Stage/${stage}/Stage.arc`));
+            const dzs = files.get('dzs/stage.dzs');
+            if (!dzs) throw new Error(`no stage.dzs in ${stage}`);
+            for (const a of parseActors(dzs).filter(x => x.chunk === 'TRES')) {
+                const itemNo = (a.angleZ >> 8) & 0xff;
+                if (itemNo >= TINGLE_STATUE_1 && itemNo < TINGLE_STATUE_1 + TINGLE_STATUES.length)
+                    found.push(`${itemNo - TINGLE_STATUE_1 + 1}:${table}:${(a.params >> 7) & 0x1f}`);
+            }
+        }
+        expect(found.sort()).toEqual(TINGLE_STATUES.map(s => `${s.no}:${getTingleStatueTable(s.no)}:${TINGLE_STATUE_CHEST}`).sort());
     });
 });

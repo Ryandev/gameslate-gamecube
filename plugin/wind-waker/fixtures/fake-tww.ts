@@ -49,6 +49,16 @@ export interface FakeTww {
     actors?: readonly FakeActor[];
     /** the queue's own count, when a test wants it to disagree with the list */
     queueSize?: number;
+    /** each bag's eight slots (dItemNo, the rest 0xFF) and counts */
+    beast?: readonly number[];
+    beastNum?: readonly number[];
+    bait?: readonly number[];
+    baitNum?: readonly number[];
+    reserve?: readonly number[];
+    /** charts by collect-map number: held, treasure salvaged; the deciphered byte */
+    chartsHeld?: readonly number[];
+    chartsSalvaged?: readonly number[];
+    chartsDeciphered?: number;
 }
 
 export interface FakeMemBit {
@@ -115,9 +125,29 @@ export function fakeTwwMem1(f: FakeTww = {}): Uint8Array {
     v.setUint8(p + O.itemMax + O.arrowMax, f.arrowsMax ?? 0);
     v.setUint8(p + O.itemRecord + O.bombNum, f.bombs ?? 0);
     v.setUint8(p + O.itemMax + O.bombMax, f.bombsMax ?? 0);
+    writeBagsAndCharts(v, p, f);
     writeSaveBits(v, at, f);
     writeActorQueue(v, at, f);
     return mem;
+}
+
+function writeBagsAndCharts(v: DataView, p: number, f: FakeTww): void {
+    const BAG_SLOTS = 8;
+    for (let i = 0; i < BAG_SLOTS; i++) {
+        v.setUint8(p + O.bagItem + O.beast + i, f.beast?.[i] ?? 0xff);
+        v.setUint8(p + O.bagItem + O.bait + i, f.bait?.[i] ?? 0xff);
+        v.setUint8(p + O.bagItem + O.reserve + i, f.reserve?.[i] ?? 0xff);
+        v.setUint8(p + O.bagItemRecord + O.beastNum + i, f.beastNum?.[i] ?? 0);
+        v.setUint8(p + O.bagItemRecord + O.baitNum + i, f.baitNum?.[i] ?? 0);
+    }
+    /* chart n is bit (n - 1) & 31 of big-endian word (n - 1) >> 5, as isGetMap reads it */
+    const setChart = (at: number, n: number) => {
+        const word = at + ((n - 1) >> 5) * 4;
+        v.setUint32(word, (v.getUint32(word) | (1 << ((n - 1) & 31))) >>> 0);
+    };
+    for (const n of f.chartsHeld ?? []) setChart(p + O.map + O.mapGet, n);
+    for (const n of f.chartsSalvaged ?? []) setChart(p + O.map + O.mapComplete, n);
+    v.setUint8(p + O.map + O.mapTriforce, f.chartsDeciphered ?? 0);
 }
 
 function writeMemBit(v: DataView, base: number, m: FakeMemBit): void {

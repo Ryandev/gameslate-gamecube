@@ -1,6 +1,20 @@
 import { themeFromSeeds, type Catalogue, type CollectibleSet, type GamePack, type GameState } from '@gameslate/sdk';
 import { TWW_VERIFIED_FIGURINES } from './evidence.js';
+import { bagCounters, bagItemGuide } from './bags.js';
+import {
+    CHARTS_DECIPHERED_SET,
+    CHARTS_HELD_SET,
+    CHARTS_SALVAGED_SET,
+    chartsDecipheredChecklist,
+    chartsHeldChecklist,
+    chartTreasureChecklist,
+    TRIFORCE_CHART_COUNT,
+} from './charts.js';
+import { greatFairyChecklist, TWW_GREAT_FAIRIES } from './great-fairies.js';
 import { heartPieceChecklist } from './heart-pieces.js';
+import { tingleStatueChecklist } from './tingle-statues.js';
+import { TINGLE_STATUES } from './guide/tingle-statues.js';
+import { TREASURE_CHARTS } from './guide/charts.js';
 import { TWW_FIGURINES_NOT_DRAWN } from './figurine-models.js';
 import { FIGURINE_SET, figurineCollectedBy, figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_HALL_NAMES } from './figurines.js';
 import { twwItems, twwLayouts } from './inventory.js';
@@ -65,9 +79,15 @@ export const catalogue: Catalogue = {
         { id: 'bombs', label: 'Bombs', max: 'bombsMax', icon: 'bombs' },
         { id: 'bombsMax', label: 'Bomb Bag' },
         { id: 'figurines', label: 'Figurines', max: TWW_FIGURINE_COUNT },
+        { id: 'charts', label: 'Charts', max: TRIFORCE_CHART_COUNT + TREASURE_CHARTS.length, icon: 'chart-treasure' },
+        { id: 'chartsDeciphered', label: 'Deciphered', max: TRIFORCE_CHART_COUNT, icon: 'chart-triforce' },
+        { id: 'chartTreasure', label: 'Salvaged', max: TREASURE_CHARTS.length, icon: 'chart-treasure' },
+        { id: 'tingleStatues', label: 'Tingle Statues', max: TINGLE_STATUES.length, icon: 'tingle-statue' },
+        { id: 'greatFairies', label: 'Great Fairies', max: TWW_GREAT_FAIRIES.length, icon: 'fairy' },
+        ...bagCounters(),
     ],
     /* collect: the sword's power bits the guide reads (guide/conditions.ts); not streamed yet */
-    flagSets: ['triforce', COLLECT_SET, ...TWW_FLAG_SETS, FIGURINE_SET],
+    flagSets: ['triforce', COLLECT_SET, ...TWW_FLAG_SETS, FIGURINE_SET, CHARTS_HELD_SET, CHARTS_SALVAGED_SET, CHARTS_DECIPHERED_SET],
     /* no counterRow: the Triforce and Pearls grids show the same counts (TWW-23) */
     inventoryLayouts: twwLayouts(),
     missions,
@@ -89,9 +109,14 @@ export const catalogue: Catalogue = {
         },
         figurineChecklist(TWW_VERIFIED_FIGURINES),
         heartPieceChecklist(),
+        chartsHeldChecklist(),
+        chartsDecipheredChecklist(),
+        chartTreasureChecklist(),
+        tingleStatueChecklist(),
+        greatFairyChecklist(),
     ],
     reference: REFERENCE,
-    itemGuide: ITEM_GUIDE,
+    itemGuide: [...ITEM_GUIDE, ...bagItemGuide()],
     walkthrough,
     chips,
     pinRules: [],

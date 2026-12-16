@@ -43,6 +43,9 @@ export const TWW_SIZES = {
     dSv_ocean_c: 0x64,
     dSv_event_c: 0x100,
     create_tag_class: 0x14,
+    dSv_player_bag_item_c: 0x18,
+    dSv_player_bag_item_record_c: 0x18,
+    dSv_player_map_c: 0x84,
 } as const;
 
 /** offsetof, as probed; each named by its struct and field. */
@@ -65,6 +68,9 @@ export const TWW_OFFSETS = {
     itemRecord: 0x66 /* mItemRecord */,
     itemMax: 0x6e /* mItemMax */,
     collect: 0xb4 /* mCollect */,
+    bagItem: 0x76 /* mBagItem: dSv_player_bag_item_c */,
+    bagItemRecord: 0x9c /* mBagItemRecord: dSv_player_bag_item_record_c */,
+    map: 0xc4 /* mMap: dSv_player_map_c */,
     /* dSv_player_status_a_c */
     maxLife: 0x0 /* mMaxLife, u16, quarter hearts */,
     life: 0x2 /* mLife, u16, quarter hearts */,
@@ -83,6 +89,17 @@ export const TWW_OFFSETS = {
     tact: 0x9 /* mTact: songs, bit i = item 0x6D + i */,
     triforce: 0xa /* mTriforce: shards, bit i = shard i + 1 */,
     symbol: 0xb /* mSymbol: pearls, bit 0 Nayru's, 1 Din's, 2 Farore's */,
+    /* dSv_player_bag_item_c: each bag's eight slots, a dItemNo each (0xFF empty) */
+    beast: 0x0 /* mBeast[8]: the Spoils Bag */,
+    bait: 0x8 /* mBait[8]: the Bait Bag */,
+    reserve: 0x10 /* mReserve[8]: the Delivery Bag */,
+    /* dSv_player_bag_item_record_c */
+    beastNum: 0x0 /* mBeastNum[8]: each spoil's count, by dBeastIdx (not by slot) */,
+    baitNum: 0x8 /* mBaitNum[8]: each bait slot's count */,
+    /* dSv_player_map_c: field_0x0[4][4], four 128-bit sets of collect-map numbers (bit n - 1) */
+    mapGet: 0x10 /* field_0x0[1]: charts held (isGetMap) */,
+    mapComplete: 0x30 /* field_0x0[3]: a chart's treasure salvaged (isCompleteMap, d_a_salvage) */,
+    mapTriforce: 0x81 /* field_0x81: Triforce Charts deciphered (isTriforce), bit n - 1 */,
     /* dComIfG_play_c */
     curStage: 0x3e94 /* mCurStage: dStage_startStage_c */,
     playerPtr: 0x48ac /* mpPlayerPtr[3]: 0 Link, 1 partner, 2 the ship */,

@@ -8,6 +8,8 @@
  * water's bottles are one picture in two files.
  */
 
+import { BAG_ICON_TEXTURES } from './bags.js';
+
 export const TWW_ICON_ARCHIVE = 'res/Msg/itemicon.arc';
 
 /** icon id → the texture's file name in the archive */
@@ -75,6 +77,15 @@ export const TWW_ICON_TEXTURES: Readonly<Record<string, string>> = {
     /* a Piece of Heart's get-item icon: item_resource[dItemNo_HEART_PIECE_e].mTexture is
      * TEXTURE_IDX_HEART_UP_02 (d_item_data.cpp), the container's TEXTURE_IDX_HEART_UP_01 */
     'heart-piece': 'heart_up_02.bti',
+    /* the charts' pictures, one a kind (d_item_data.cpp: item_resource[dItemNo_COLLECT_MAP_nn_e]
+     * is TEXTURE_IDX_CMAP_TRI2 for the Triforce Charts and CMAP_TREASURE2_0 for the Treasure
+     * Charts) */
+    'chart-triforce': 'cmap_tri2.bti',
+    'chart-treasure': 'cmap_treasure2.bti',
+    /* every Tingle Statue's (item_resource[dItemNo_TINGLE_STATUE_n_e]: TEXTURE_IDX_TINGLE_FIGURE) */
+    'tingle-statue': 'tingle_figure.bti',
+    /* what the bags hold (bags.ts) */
+    ...BAG_ICON_TEXTURES,
 };
 
 /**

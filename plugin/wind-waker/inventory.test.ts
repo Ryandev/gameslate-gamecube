@@ -1,5 +1,6 @@
 import { checkCatalogue, createEvaluationContext, findInventoryContradiction, GameStateSchema, layoutSlotViews, slotItemIds, type CatalogueLayout, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { bagCountId, TWW_BAG_ITEMS } from './bags.js';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES } from './icons.js';
@@ -55,8 +56,19 @@ describe('TWW-23: the pause menu as the Inventory tab', () => {
         const vitals = new Set(twwPack.catalogue.counters.filter(c => c.role !== undefined).map(c => c.id));
         const cards = twwPack.catalogue.inventoryLayouts.flatMap(l => (l.kind === 'counters' ? l.counters : []));
         expect(cards.filter(id => vitals.has(id))).toEqual([]);
-        /* Link's card, then the Nintendo Gallery's (TWW-33) */
-        expect(cards).toEqual(['heartPieces', 'rupees', 'arrows', 'bombs', 'figurines']);
+        /* Link's card, then the Nintendo Gallery's (TWW-33), the Charts', Tingle Statues' and Great Fairies' */
+        expect(cards).toEqual([
+            'heartPieces',
+            'rupees',
+            'arrows',
+            'bombs',
+            'figurines',
+            'charts',
+            'chartsDeciphered',
+            'chartTreasure',
+            'tingleStatues',
+            'greatFairies',
+        ]);
     });
 
     it('lays Items out in the item screen\'s order, six to a row for 44 px touch areas on a phone, a chain one slot', () => {
@@ -164,6 +176,13 @@ describe('TWW-24: the pictures the menus draw', () => {
             heartPieces: 'heart-piece',
             arrows: 'bow',
             bombs: 'bombs',
+            charts: 'chart-treasure',
+            chartsDeciphered: 'chart-triforce',
+            chartTreasure: 'chart-treasure',
+            tingleStatues: 'tingle-statue',
+            greatFairies: 'fairy',
+            /* each bag item's count, with its own picture (TWW-43) */
+            ...Object.fromEntries(TWW_BAG_ITEMS.map(i => [bagCountId(i.id), i.id])),
         });
         for (const icon of Object.values(counters)) expect(TWW_ICON_TEXTURES).toHaveProperty(String(icon));
     });

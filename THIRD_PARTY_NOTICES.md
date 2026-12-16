@@ -27,6 +27,17 @@ texture file names, and object archive and model file names:
   in `d_menu_collect.cpp`).
 - `plugin/gamecube/bmg.ts`: the BMG message file layout (`mesg_header`, `mesg_info` and
   `mesg_data` in `f_op_msg_mng.cpp`; `JMSMesgEntry_c`).
+- `plugin/wind-waker/bags.ts`: the bags' slots and counts (`dSv_player_bag_item_c` and
+  `dSv_player_bag_item_record_c` in `d_save.h`; `setBeastItem`, `setBaitItem` and `setReserveItem`
+  in `d_save.cpp`; `equipBeastItem` in `d_menu_item.cpp`; `dBeastIdx`), item ids
+  (`d_item_data.h`) and their pictures (`item_resource` in `d_item_data.cpp`).
+- `plugin/wind-waker/charts.ts`: the charts' save bits (`dSv_player_map_c`; `isGetMap`,
+  `isCompleteMap` and `isTriforce` in `d_save.cpp`; `onCompleteCollectMap` in `d_a_salvage.cpp`)
+  and the chart table's layout (`aramCmapDatPnt_t`).
+- `plugin/wind-waker/great-fairies.ts`: what each upgrade sets (`item_func_max_rupee_up1/2`,
+  `max_bomb_up1/2`, `max_arrow_up1/2` and `max_mp_up1` in `d_item.cpp`).
+- `plugin/wind-waker/tingle-statues.ts`: where the Tingle Statues are saved
+  (`dComIfGs_isStageTbox` in `d_a_npc_tc.cpp`; the `STAGE_*` numbers in `d_save.h`).
 - `plugin/wind-waker/figurines.ts`: the figurines' event registers, count and halls
   (`l_figure_comp`, `TOTAL_FIGURE_COUNT` and `isFigureGet` in `d_a_obj_figure.cpp`; `l_CharaData`'s
   figRoom in `d_snap.cpp`; `l_figure_room_name` in `d_a_npc_mt.cpp`).

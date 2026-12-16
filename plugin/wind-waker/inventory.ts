@@ -1,4 +1,5 @@
 import type { CatalogueItem, CatalogueLayout, CatalogueSlot } from '@gameslate/sdk';
+import { bagCatalogueItems, bagLayouts } from './bags.js';
 import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES } from './icons.js';
 import {
     bottleContentId,
@@ -59,6 +60,7 @@ export function twwItems(): CatalogueItem[] {
         ...TWW_PEARLS.map(withIcon),
         ...TWW_SHARD_ITEMS.map(withIcon),
         ...upgradeItems(),
+        ...bagCatalogueItems(),
     ];
 }
 
@@ -88,7 +90,12 @@ export function twwLayouts(): CatalogueLayout[] {
         { kind: 'slotGrid', id: 'pearls', title: 'Pearls', columns: 3, slots: TWW_PEARLS.map(p => p.id) },
         { kind: 'slotGrid', id: 'triforce', title: 'Triforce', columns: 4, slots: TWW_SHARD_ITEMS.map(s => s.id) },
         { kind: 'slotGrid', id: 'upgrades', title: 'Upgrades', columns: 3, slots: upgrades },
-        /* its card opens the figurines' checklist, counted or not */
+        /* each bag as a grid of what it can hold, with counts (bags.ts) */
+        ...bagLayouts(),
+        /* each card opens its checklists, counted or not */
         { kind: 'counters', id: 'gallery', title: 'Nintendo Gallery', counters: ['figurines'] },
+        { kind: 'counters', id: 'charts', title: 'Charts', counters: ['charts', 'chartsDeciphered', 'chartTreasure'] },
+        { kind: 'counters', id: 'tingle-statues', title: 'Tingle Statues', counters: ['tingleStatues'] },
+        { kind: 'counters', id: 'great-fairies', title: 'Great Fairies', counters: ['greatFairies'] },
     ];
 }

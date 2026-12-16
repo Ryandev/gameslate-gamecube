@@ -26,6 +26,10 @@ import {
     TWW_SLOT_HOLDS,
     TWW_SONGS,
 } from './items.js';
+import { readBags, TWW_BAG_ITEMS } from './bags.js';
+import { chartCounters, chartFlagSets } from './charts.js';
+import { greatFairiesVisited, greatFairyFlags } from './great-fairies.js';
+import { tingleStatuesTaken } from './tingle-statues.js';
 import { queuedCreatures, readActorQueue, type QueuedActor } from './live-actors.js';
 import { getLoadingPlace, getPlace, mapRoomId, TWW_MENUS } from './places.js';
 import { SAVE_BITS_AT, SAVE_BITS_BYTES, saveFlagSets } from './save-flags.js';
@@ -311,19 +315,25 @@ function upgradesHeld(counters: Readonly<Record<string, number>>): string[] {
 const INVENTORY_GROUPS: readonly TwwEvidenceGroup[] = ['items', 'equipment', 'songs', 'quest'];
 
 /** The inventory held, and what it can't say (`inventoryUnread`): the unseen ids no read rules
- * out, and the upgrades while the capacities are off. */
+ * out, the upgrades while the capacities are off, and the bags' contents while the bags are. */
 function twwInventoryState(
     p: Bytes,
     counters: Readonly<Record<string, number>>,
     tracked: ReadonlySet<TwwEvidenceGroup>,
 ): Pick<GameState, 'inventory' | 'inventoryUnread'> {
     const capacities = tracked.has('capacities');
+    const bags = tracked.has('bags');
     const unread = [
         ...(tracked.has('unseen') ? [] : twwUnseenUnread(p)),
         ...(capacities ? [] : Object.values(TWW_UPGRADES).flatMap(u => u.ids)),
+        ...(bags ? [] : TWW_BAG_ITEMS.map(i => i.id)),
     ];
     return {
-        inventory: [...twwInventory(p, tracked.has('unseen')), ...(capacities ? upgradesHeld(counters) : [])],
+        inventory: [
+            ...twwInventory(p, tracked.has('unseen')),
+            ...(capacities ? upgradesHeld(counters) : []),
+            ...(bags ? readBags(p).held : []),
+        ],
         ...(unread.length ? { inventoryUnread: unread } : {}),
     };
 }
@@ -369,6 +379,7 @@ function flagSetsOf(raw: TwwRaw, tracked: ReadonlySet<TwwEvidenceGroup>): Pick<G
         if (tracked.has('bosses')) sets['bosses'] = saved.bosses;
     }
     if (tracked.has('figurines')) sets[FIGURINE_SET] = figurineFlagSet(raw.saveBits);
+    if (tracked.has('charts')) Object.assign(sets, chartFlagSets(p));
     return Object.keys(sets).length ? { flagSets: sets } : {};
 }
 
@@ -381,6 +392,22 @@ function figurineCounter(
 ): Record<string, number> {
     if (!tracked.has('figurines') || !TWW_FIGURINES.every(f => verified.has(f.no))) return {};
     return { figurines: figurinesMade(figurineFlagSet(raw.saveBits)) };
+}
+
+/** The checklists' counts each group can give: charts, Tingle Statues, bags; the Great Fairies
+ * only once every size they rest on is read. */
+function checklistCounters(
+    raw: TwwRaw,
+    sizes: Readonly<Record<string, number>>,
+    tracked: ReadonlySet<TwwEvidenceGroup>,
+): Record<string, number> {
+    const fairies = greatFairiesVisited(sizes);
+    return {
+        ...(tracked.has('charts') ? chartCounters(chartFlagSets(raw.player)) : {}),
+        ...(tracked.has('chests') ? { tingleStatues: tingleStatuesTaken(saveFlagSets(raw.saveBits).tbox) } : {}),
+        ...(tracked.has('bags') ? readBags(raw.player).counts : {}),
+        ...(fairies === undefined ? {} : { greatFairies: fairies }),
+    };
 }
 
 /** The loaded enemies and characters, when the actor queue was read. */
@@ -407,10 +434,11 @@ export function twwState(
     }
     const p = raw.player;
     const inventory = INVENTORY_GROUPS.every(g => tracked.has(g));
+    const sizes = { ...statusCounters(p, tracked), ...collectCounters(p, tracked) };
     const counters = {
-        ...statusCounters(p, tracked),
-        ...collectCounters(p, tracked),
+        ...sizes,
         ...figurineCounter(raw, tracked, verifiedFigurines),
+        ...checklistCounters(raw, sizes, tracked),
     };
     return {
         phase,
@@ -422,7 +450,8 @@ export function twwState(
         ...flagSetsOf(raw, tracked),
         ...twwCreatures(raw, tracked),
         objectives: {},
-        flags: {},
+        /* a Great Fairy's visit, where the sizes read decide it (great-fairies.ts) */
+        flags: greatFairyFlags(sizes),
     };
 }
 

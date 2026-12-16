@@ -1,0 +1,55 @@
+# The Wind Waker (GameCube), headless profile: load Quest Log 1 of a shared save, then shoot the
+# three bags' screens and the Sea Chart's chart list, for the `bags` and `charts` groups
+# (gameslate-gamecube#6, #9). Run it on two saves whose bags and charts differ, sampling the state
+# (`gameslate drive peek` or the daemon) at each shot. Written before the run, followed blind;
+# screens read after. The cursor starts on the item screen's first slot (the Telescope) on a
+# fresh load; if the shots show otherwise, fix the moves for the next run.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+A               # Quest Log 1
+wait 3s
+A               # start the game
+wait 25s
+shot loaded
+Start           # the item screen
+wait 2s
+shot items
+Right 0.1s      # Telescope to the Spoils Bag: four slots right
+wait 0.5s
+Right 0.1s
+wait 0.5s
+Right 0.1s
+wait 0.5s
+Right 0.1s
+wait 0.5s
+A               # open the Spoils Bag
+wait 2s
+shot spoils-bag
+B
+wait 1s
+Down 0.1s       # the Bait Bag: the slot below
+wait 0.5s
+A
+wait 2s
+shot bait-bag
+B
+wait 1s
+Down 0.1s       # the Delivery Bag: row three, one slot left
+wait 0.5s
+Left 0.1s
+wait 0.5s
+A
+wait 2s
+shot delivery-bag
+B
+wait 1s
+Start           # close the menu
+wait 2s
+Z               # the Sea Chart
+wait 3s
+shot sea-chart
+R               # its chart list (or the next page: read the shot)
+wait 2s
+shot chart-list

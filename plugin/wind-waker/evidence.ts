@@ -51,6 +51,12 @@ export const TWW_EVIDENCE_GROUPS = [
      * gallery's halls show each one made. The set streams whole; only TWW_VERIFIED_FIGURINES get
      * a condition, and the count waits for all of them */
     'figurines',
+    /* the charts held, the Triforce Charts deciphered and the charts' treasure salvaged
+     * (dSv_player_map_c): the pause menu's chart screen */
+    'charts',
+    /* the Spoils, Bait and Delivery Bags' slots and counts (dSv_player_bag_item_c and its
+     * record): each bag's own screen in the pause menu */
+    'bags',
 ] as const;
 
 export type TwwEvidenceGroup = (typeof TWW_EVIDENCE_GROUPS)[number];

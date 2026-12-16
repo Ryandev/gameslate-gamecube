@@ -217,6 +217,28 @@ The AI is told the place, the hearts, the rupees and the arrows.
   says where its chart is, who deciphers it, where the shard is sunk, and the items the way takes,
   each shown held or not; the Triforce checklist names each shard for where it lies and says the
   same (TWW-38).
+- **Charts** (the Inventory tab's Charts card, `charts.ts`, `guide/charts.ts`): three counts,
+  each opening its checklist: the 49 charts held (41 Treasure Charts and 8 Triforce Charts, by
+  the game's own numbers), the Triforce Charts deciphered, and the Treasure Charts' chests
+  salvaged. Each row says where the chart is, the square its chest lies in and what it holds,
+  with the items it takes shown held or not (TWW-40). Each reads from its own bit of the save's
+  chart record (`dSv_player_map_c`: held, salvaged, deciphered); which bit is which chart comes
+  from the disc's chart table, pinned by the gated disc test. The `charts` group is off until the
+  chart screen is matched (Untracked).
+- **Tingle Statues** (the Tingle Statues card, `tingle-statues.ts`, `guide/tingle-statues.ts`):
+  the five statues, one a dungeon, each with where it is, what raising its chest takes and the
+  chest's map pin, read taken from that chest's opened bit (chest 15 of the dungeon's table,
+  checked against each dungeon's stage on the disc, TWW-41). The game keeps no statue bit of its
+  own: the chest is the record.
+- **Great Fairies** (the Great Fairies card, `great-fairies.ts`, `guide/great-fairies.ts`): the
+  seven fairies by island, each with how to reach her and what she gives, read from the upgrade
+  sizes the save holds (TWW-42): two fairies a wallet, bomb bag and quiver step, either of a pair
+  first, and Two-Eye Reef's the doubled magic. Only the magic reads until the capacities ship.
+- **The bags** (the Inventory tab's Spoils Bag, Bait Bag and Delivery Bag grids, `bags.ts`,
+  `guide/bags.ts`): every kind each bag holds, with its count (a spoil's own count, the bait in
+  all its slots, a pear or a delivery a slot), the game's own picture, and a tap for what it's
+  for and where it comes from (TWW-43). The `bags` group is off until the bag screens are
+  matched (Untracked).
 - **Figurine pictures** (`figurine-models.ts`, `tools/assets.ts`, TWW-39): Build in the cog
   (an asset a gallery hall) draws each figurine from its own model in the gallery's archives on the player's disc (the one
   `d_a_obj_figure.cpp` stands it as), as the map's creature pictures are drawn; its checklist row
@@ -254,10 +276,21 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |
 | Pieces of Heart checklist | the Inventory tab: tap Pieces of Heart in the Link card; rows by island, each with where and the items it needs | written; 10 of 44 read taken from the save (chests and the one on the ground), the rest not tracked |
 | Triforce Shards' guide | the Inventory tab: tap a shard in the Triforce grid, or the Triforce checklist | written; each shard read from the save |
+| Charts | the Inventory tab: the Charts card's Charts, Deciphered and Salvaged counts, each a checklist | written; not tracked until the chart screen is matched |
+| Tingle Statues | the Inventory tab: the Tingle Statues card's checklist, a row a dungeon | written; read from the save (each statue's chest) |
+| Great Fairies | the Inventory tab: the Great Fairies card's checklist, a row an island | written; Two-Eye Reef's read from the save, the rest not tracked until the capacities ship |
+| Bags | the Inventory tab: the Spoils Bag, Bait Bag and Delivery Bag grids, a count on each slot | written; not tracked until the bag screens are matched |
 | Pieces of Heart on the ground | the Map tab: each one's pin greyed once Link has taken it | read from the save |
 | AI chips | the Chat tab: in a dungeon, at sea, with low hearts or no magic | read live |
 
 ## Limitations
+
+- **Not tracked:** a Great Fairy of a pair (Outset and Northern for the wallet, Eastern and
+  Southern for the bomb bag, Western and Thorned for the quiver) while only one of the pair's
+  steps is taken: they give the same steps in whichever order Link visits them, and the save
+  keeps only the size, so neither row is known. The Queen of Fairies isn't on the Great Fairies
+  checklist (she gives no upgrade; she stays in Secrets). A bag's grid counts a kind, not a slot
+  (the menu's order of slots isn't shown).
 
 - **Not tracked:** the wallet's size (no run changed it, and the HUD's digits tell only the
   smallest wallet from the others), the quiver's and bomb bag's sizes (no screen shows them), and
@@ -304,12 +337,16 @@ The AI is told the place, the hearts, the rupees and the arrows.
   Hole, Gohma (its plates scattered), Phantom Ganon and Morth. The pictures hold the rest pose
   (arms out), not a stance, and take no colour animation.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
-  a sea sector's own floors (only the Forsaken Fortress's sector has any); what's in the
-  three bags (spoils, bait, delivery), the Tingle Statues, the charts, and which of the 34 pieces of heart outside a chest or the ground are found (the pieces toward the next container are, as Quest Status draws them: max life's quarters past the last whole heart);
+  a sea sector's own floors (only the Forsaken Fortress's sector has any); the
+  special charts (Tingle's, the Ghost Ship's, the island charts); which of the 34 pieces of heart outside a chest or the ground are found (the pieces toward the next container are, as Quest Status draws them: max life's quarters past the last whole heart);
   cutscenes and the pause menu read as play; a picture for the rupees (the game's is a grey shape
   it tints as it draws it) and of its own for the starting wallet, quiver and bomb bag (the game has none: they borrow the bow's, the bombs' and the Big Wallet's dimmed, gameslate-gamecube#3); a picture of its own for each Master Sword stage, each song,
   and forest water (the game draws the Master Sword with its first picture, every song with the
   Wind Waker's baton, and water and forest water with one picture in two files).
+- **Can be wrong:** facts written from fewer than three guides, worth checking on screen: where
+  the Tingle Statues of the Forbidden Woods, the Tower of the Gods, the Earth Temple and the Wind
+  Temple stand; Treasure Charts 5, 8 and 34; the Golden Feathers', the Complimentary ID's and
+  the Fill-Up Coupon's details.
 - **Can be wrong:** hearts count heart pieces only once they make a container, as the HUD does; a
   stage change reads as loading until Link's actor stands in the new stage's room; which shard,
   pearl and song is which rests on the decomp's bit order, since the shared saves' menus held none
@@ -836,4 +873,6 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 |---|---|---|---|
 | `unseen` | the Wind Waker, the Fire and Ice and Light Arrows, and red and green potions, soups, water, fireflies and forest water in a bottle (`TWW_UNSEEN_ITEMS`) | No two saves' menus showed each held in one and not in the other | A save whose menu shows each one held, beside one that hasn't it (the Wind Waker: a save from before Link is given it) |
 | `salvage` | the `salvage` flag set (each sea sector's treasure salvaged) | One night light seen there and gone with its bit, both values from an edited save; no run salvaged one | A run that salvages one, or a salvaged spot of the player's own seen dark |
+| `charts` | the `chartsHeld`, `chartsDeciphered` and `chartsSalvaged` flag sets and their counts | No run has read the chart screen beside the save | The Sea Chart's chart list on two saves, each chart held in one and not the other, and a deciphered and a salvaged chart (recipe `verify/wind-waker-charts-bags-1.steps`) |
+| `bags` | what the Spoils, Bait and Delivery Bags hold, and their counts | No run has read the bags' screens beside the save | The three bags' screens on two saves, each kind held in one and not the other, with its count (recipe `verify/wind-waker-charts-bags-1.steps`) |
 | `capacities` | `arrowsMax`, `bombsMax`, `walletCapacity` | No screen in the runs shows a quiver's or bag's size; the HUD's rupee counter has three digits in the smallest wallet and four in both others, and no run changed a wallet | A screen that shows them, across saves, and a run that changes one |

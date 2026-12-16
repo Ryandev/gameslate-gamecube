@@ -145,3 +145,21 @@ confirmed on the game's screen shipped as not tracked.
   the map's creature pictures are. A figurine whose model alone doesn't read as it has no
   picture, never another's (the maintainer, 2026-12-15: "could we have the enemy grayed out, and
   then in colour after completing it?").
+- **TWW-40** The Inventory tab's Charts card counts the charts held, the Triforce Charts
+  deciphered and the Treasure Charts' chests salvaged, and each count opens its checklist: every
+  Treasure Chart (1 to 41) and Triforce Chart (1 to 8) by the game's own number, saying where the
+  chart is, the square its chest lies in and what it holds, with the items it takes shown held or
+  not, each read from the save's own bit for that chart. Until the chart screen of two saves has
+  been matched, they read not tracked, never missing (gameslate-gamecube#6).
+- **TWW-41** The Tingle Statues card opens a checklist of the five statues, one a dungeon, each
+  saying where it is and what raising its chest takes, pointing at the chest's map pin, and read
+  taken from that chest's opened bit, which is all the game keeps of a statue
+  (gameslate-gamecube#7).
+- **TWW-42** The Great Fairies card opens a checklist of the seven Great Fairies, by island, each
+  saying how to reach her and what she gives, read from the upgrade sizes the save holds: a pair
+  of fairies (two wallet, two bomb bag, two quiver) whose upgrade has gone one step reads not
+  tracked for both, never one guessed (gameslate-gamecube#8).
+- **TWW-43** The Inventory tab draws the Spoils, Bait and Delivery Bags as grids of everything
+  each can hold, with the count held on each (a spoil's own count, the bait in all its slots),
+  each picture the game's own, and a tap says what it is for and where it comes from
+  (gameslate-gamecube#9).
