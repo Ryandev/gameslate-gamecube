@@ -21,7 +21,7 @@ export interface GreatFairyGuide {
     readonly square: string;
     /** what she gives, as the kind of upgrade */
     readonly upgrade: FairyUpgrade;
-    /** the upgrade in words, with the sizes it goes between */
+    /** the upgrade in words, with the sizes it goes between: the row's Reward line */
     readonly gives: string;
     /** how to get in and find her, one to three sentences, second person */
     readonly where: string;
@@ -31,9 +31,10 @@ export interface GreatFairyGuide {
     readonly missable?: boolean;
 }
 
-const WALLET = 'A bigger wallet: 1,000 Rupees on the first visit to a wallet fairy, 5,000 on the second.';
-const BOMB_BAG = 'A bigger bomb bag: 60 Bombs on the first visit to a bomb-bag fairy, 99 on the second.';
-const QUIVER = 'A bigger quiver: 60 arrows on the first visit to a quiver fairy, 99 on the second.';
+/* the first fairy of a kind you reach gives the first size, the second the next */
+const WALLET = 'A bigger wallet (1,000, then 5,000 Rupees).';
+const BOMB_BAG = 'A bigger bomb bag (60, then 99 Bombs).';
+const QUIVER = 'A bigger quiver (60, then 99 arrows).';
 
 export const GREAT_FAIRIES: readonly GreatFairyGuide[] = [
     {
@@ -108,7 +109,7 @@ export const GREAT_FAIRIES: readonly GreatFairyGuide[] = [
         island: 'Two-Eye Reef',
         square: 'D-7',
         upgrade: 'magic',
-        gives: 'Your magic meter doubles.',
+        gives: 'A magic meter twice as long.',
         where: 'A Big Octo swallowed her. Look for circling seagulls in the square and sail close. Then shoot out all of the Octo’s eyes with the boat’s cannon, the Boomerang or arrows to free her.',
         needItems: [],
     },

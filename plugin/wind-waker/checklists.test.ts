@@ -172,3 +172,54 @@ describe('the Pieces of Heart', () => {
     it('TWW-37: refuses a save slot for a piece the guide doesn’t list', () =>
         expect(() => heartPieceChecklist(new Map([['no-such-piece', { kind: 'chest', table: 0, no: 1 }]]))).toThrow(/no-such-piece/));
 });
+
+describe('TWW-45: a row’s reward on its own line, out of the where sentence', () => {
+    const rows = (id: string) => set(id).entries;
+
+    it.each(['great-fairies', 'tingle-statues', 'charts', 'deciphered-charts', 'chart-treasure'])(
+        'TWW-45: every %s row has a reward, and its where sentence does not end with it',
+        id => {
+            for (const e of rows(id)) {
+                expect(e.reward?.trim(), e.id).toBeTruthy();
+                expect(e.where?.includes(e.reward ?? ''), e.id).toBe(false);
+            }
+        },
+    );
+
+    it('TWW-45: a Great Fairy’s reward is her upgrade, read as the sizes in order', () => {
+        const byId = new Map(rows('great-fairies').map(e => [e.id, e]));
+        expect(byId.get('fairy-outset-island')?.reward).toBe('A bigger wallet (1,000, then 5,000 Rupees).');
+        expect(byId.get('fairy-western-fairy-island')?.reward).toBe('A bigger quiver (60, then 99 arrows).');
+        for (const e of byId.values()) expect(e.where, e.id).not.toMatch(/bigger|doubles|Arrows for the bow/);
+    });
+
+    it('TWW-45: a Tingle Statue’s reward is Tingle Island’s payment, with no amount', () => {
+        for (const e of rows('tingle-statues')) {
+            expect(e.reward).toMatch(/Tingle Island pays/);
+            expect(e.reward).not.toMatch(/\d/);
+            expect(e.where).not.toMatch(/pays/);
+        }
+    });
+
+    it('TWW-45: a chart’s reward is what its chest holds, and its where names the square it is sunk in', () => {
+        const held = new Map(rows('charts').map(e => [e.id, e]));
+        expect(held.get('treasure-chart-13')?.reward).toBe('The Secret Cave Chart, which marks every secret cave.');
+        expect(held.get('treasure-chart-13')?.where).toMatch(/Its sunken chest lies at Overlook Island \(G-1\)\.$/);
+        expect(held.get('triforce-chart-1')?.reward).toBe('Triforce Shard 1.');
+        expect(held.get('triforce-chart-1')?.where).toMatch(/Its sunken chest lies at Greatfish Isle \(B-4\)\.$/);
+        const salvaged = rows('chart-treasure');
+        expect(salvaged.find(e => e.id === 'treasure-chart-13-salvaged')?.name).toBe('Treasure Chart 13');
+        for (const e of salvaged) expect(e.name, e.id).toMatch(/^Treasure Chart \d+$/);
+    });
+});
+
+describe('TWW-45: Tingle’s fee on a Triforce Chart’s Needs line', () => {
+    it.each(['charts', 'deciphered-charts'])('TWW-45: each Triforce Chart row in %s names the fee under Needs, not in its where', id => {
+        const rows = set(id).entries.filter(e => e.id.startsWith('triforce-chart-'));
+        expect(rows).toHaveLength(8);
+        for (const e of rows) {
+            expect(e.needs?.flat().join(' '), e.id).toMatch(/398 Rupees/);
+            expect(e.where, e.id).not.toMatch(/Rupees/);
+        }
+    });
+});

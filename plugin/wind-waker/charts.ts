@@ -1,7 +1,7 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the charts' save bits (d_save.h's dSv_player_map_c, d_save.cpp's isGetMap, isCompleteMap and isTriforce, d_com_inf_game.h's collect-map accessors, d_item.cpp's item_func_collectmapNN, d_a_salvage.cpp's onCompleteCollectMap) and the chart table's layout (d_menu_fmapSv.h's aramCmapDatPnt_t) */
 import type { Bytes, CollectibleSet, Condition } from '@gameslate/sdk';
 import { TWW_OFFSETS as O } from './addresses.js';
-import { TREASURE_CHARTS, TRIFORCE_CHARTS, type ChartGuide } from './guide/charts.js';
+import { TINGLE_FEE, TREASURE_CHARTS, TRIFORCE_CHARTS, type ChartGuide } from './guide/charts.js';
 
 /*
  * The charts, by the save's own number for each (its "collect map" number, 1 to 61): chart n's
@@ -96,6 +96,13 @@ export const chartIcon = (c: Pick<ChartGuide, 'kind'>): string => (c.kind === 't
 
 const sorted = (charts: readonly ChartGuide[]): ChartGuide[] => [...charts].sort((a, b) => a.no - b.no);
 
+/** A row's where: the chart's own spot, then the square its chest is sunk in; what the chest holds
+ * is the row's Reward (ITEMS-32), never part of this sentence. */
+export const chartWhere = (c: ChartGuide): string => `${c.where} Its sunken chest lies at ${c.place} (${c.square}).`;
+
+/* a Triforce Chart's shard comes up only once Tingle has read it, for his fee */
+const chartNeeds = (c: ChartGuide): { needs?: string[][] } => (c.kind === 'triforce' ? { needs: [[TINGLE_FEE]] } : {});
+
 /** The charts held: the eight Triforce Charts, then the 41 Treasure Charts, each by its number. */
 export function chartsHeldChecklist(): CollectibleSet {
     return {
@@ -109,7 +116,9 @@ export function chartsHeldChecklist(): CollectibleSet {
             name: c.kind === 'triforce' ? `Triforce Chart ${c.no}` : `Treasure Chart ${c.no}`,
             locationName: c.kind === 'triforce' ? 'Triforce Charts' : 'Treasure Charts',
             collectedBy: chartBit(CHARTS_HELD_SET, chartCollectNo(c)),
-            where: c.where,
+            where: chartWhere(c),
+            reward: c.treasure,
+            ...chartNeeds(c),
             ...(c.needItems.length > 0 ? { needItems: [...c.needItems] } : {}),
             icon: chartIcon(c),
         })),
@@ -129,7 +138,9 @@ export function chartsDecipheredChecklist(): CollectibleSet {
             name: `Triforce Chart ${c.no}`,
             locationName: `${c.place} (${c.square})`,
             collectedBy: chartBit(CHARTS_DECIPHERED_SET, c.no),
-            where: c.where,
+            where: chartWhere(c),
+            reward: c.treasure,
+            ...chartNeeds(c),
             ...(c.needItems.length > 0 ? { needItems: [...c.needItems] } : {}),
             icon: chartIcon(c),
         })),
@@ -146,10 +157,12 @@ export function chartTreasureChecklist(): CollectibleSet {
         counter: 'chartTreasure',
         entries: sorted(TREASURE_CHARTS).map(c => ({
             id: `${c.id}-salvaged`,
-            name: `Treasure Chart ${c.no}: ${c.treasure.replace(/\.$/, '')}`,
+            name: `Treasure Chart ${c.no}`,
             locationName: `${c.place} (${c.square})`,
             collectedBy: chartBit(CHARTS_SALVAGED_SET, chartCollectNo(c)),
-            where: c.where,
+            where: chartWhere(c),
+            reward: c.treasure,
+            ...chartNeeds(c),
             ...(c.needItems.length > 0 ? { needItems: [...c.needItems] } : {}),
             icon: chartIcon(c),
         })),

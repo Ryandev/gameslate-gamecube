@@ -179,3 +179,10 @@ confirmed on the game's screen shipped as not tracked.
   the Pieces of Heart on the islands, the submarines, Lookout Platforms and Big Octos, each kind
   under its own toggle, each ticking by the condition its checklist reads (the maintainer,
   2026-12-16: "Yes we need the open sea map.").
+- **TWW-45** An opened row of the Great Fairies, Tingle Statues and chart checklists says what it
+  gives on its own Reward line, never at the end of its where sentence: a fairy's upgrade (the
+  two sizes in order), the statue's payment from Tingle Island (no amount: only one source gives
+  it), a Treasure Chart's sunken treasure and a Triforce Chart's shard. A chart's where also says
+  the square its chest is sunk in, a Triforce Chart's row puts Tingle's fee for reading it on its
+  Needs line, and a salvaged chart's row is named by its number alone (the
+  maintainer, 2026-12-16, the core's ITEMS-32 and design rule 10).

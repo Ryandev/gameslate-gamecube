@@ -110,7 +110,7 @@ export const TREASURE_CHARTS: readonly ChartGuide[] = [
     treasure(41, 'Chart 41: Five-Eye Reef', `${REEF} Then float across the cliffs with the Deku Leaf.`, 'A-2', 'Four-Eye Reef', 'The Great Fairy Chart, which marks every Great Fairy.', 'bombs', 'deku-leaf'),
 ];
 
-/** what Tingle asks for reading a Triforce Chart, as a rule the player reads */
+/** what Tingle asks for reading a Triforce Chart: a Triforce Chart row's Needs line, not its where */
 export const TINGLE_FEE =
     'Tingle on Tingle Island reads each Triforce Chart for 398 Rupees; all eight come to 3,184. The starting wallet is too small, so earn a wallet upgrade first.';
 
@@ -126,7 +126,7 @@ const triforce = (
     no,
     kind: 'triforce',
     name,
-    where: `${where} ${TINGLE_FEE}`,
+    where,
     square,
     place,
     treasure: `Triforce Shard ${no}.`,

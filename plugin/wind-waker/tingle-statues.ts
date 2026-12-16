@@ -1,6 +1,6 @@
 /*! Derived from zeldaret/tww (CC0-1.0): where the Tingle Statues are saved (d_a_npc_tc.cpp's dComIfGs_isStageTbox(STAGE_DRC … STAGE_ET, 0xF); d_save.h's dSv_save_c stage numbers) */
 import type { CollectibleSet } from '@gameslate/sdk';
-import { TINGLE_STATUE_RULE, TINGLE_STATUES } from './guide/tingle-statues.js';
+import { TINGLE_STATUE_REWARD, TINGLE_STATUE_RULE, TINGLE_STATUES } from './guide/tingle-statues.js';
 import { chestPinId } from './pin-ids.js';
 import { chestCollectedBy } from './save-flags.js';
 
@@ -54,6 +54,7 @@ export function tingleStatueChecklist(): CollectibleSet {
             pinId: chestPinId(getTingleStatueTable(s.no), TINGLE_STATUE_CHEST),
             collectedBy: chestCollectedBy(getTingleStatueTable(s.no), TINGLE_STATUE_CHEST),
             where: `${s.where} ${TINGLE_STATUE_RULE}`,
+            reward: TINGLE_STATUE_REWARD,
             needItems: [...s.needItems],
             icon: 'tingle-statue',
         })),

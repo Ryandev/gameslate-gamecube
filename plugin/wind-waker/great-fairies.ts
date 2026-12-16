@@ -99,7 +99,8 @@ export function greatFairyChecklist(): CollectibleSet {
                 name: f.name,
                 locationName: `${f.island} (${f.square})`,
                 collectedBy: { flag: f.id },
-                where: `${f.where} ${f.gives}`,
+                where: f.where,
+                reward: f.gives,
                 ...(f.needItems.length > 0 ? { needItems: [...f.needItems] } : {}),
                 ...(icon ? { icon } : {}),
             };
