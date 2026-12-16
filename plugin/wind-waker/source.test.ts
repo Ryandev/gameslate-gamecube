@@ -365,7 +365,7 @@ describe('evidence groups', () => {
             'bags',
             'bombs',
             'bosses',
-            /* untested on screen, shipped on the maintainer's word (2026-12-16, README, Caveats) */
+            /* checked on screen on 2026-12-16 (README, Verification, "Checked on screen") */
             'capacities',
             'charts',
             'chests',
@@ -378,7 +378,7 @@ describe('evidence groups', () => {
             'position',
             'quest',
             'rupees',
-            /* untested on screen, shipped on the maintainer's word (2026-12-16, #5, README, Caveats) */
+            /* checked on screen on 2026-12-16 (#5; README, Verification, "Checked on screen") */
             'salvage',
             'songs',
         ]);
@@ -548,7 +548,7 @@ describe('evidence groups', () => {
         ['in the biggest wallet', { rupee: 820, walletSize: 2 }, 820],
     ])('TWW-13: reads the rupees as the HUD counts them: %s', (_, f, rupees) =>
         expect(decode(f, TWW_TRACKED).counters?.['rupees']).toBe(rupees));
-    /* no screen tells the two big wallets apart, so this ships untested (the maintainer, 2026-12-16) */
+    /* checked on screen on 2026-12-16 (README, Verification, "Checked on screen") */
     it('TWW-13, TWW-46: reads the wallet in the shipped set, each size as the game sets it', () => {
         expect(decode({ rupee: 4, walletSize: 0 }, TWW_TRACKED).counters?.['walletCapacity']).toBe(200);
         expect(decode({ rupee: 4, walletSize: 1 }, TWW_TRACKED).counters?.['walletCapacity']).toBe(1000);
@@ -571,7 +571,7 @@ describe('evidence groups', () => {
         expect(listed.sort()).toEqual(TWW_EVIDENCE_GROUPS.filter(g => !TWW_TRACKED.has(g)).sort());
     });
 
-    it("TWW-46: the README's Caveats, before Limitations and pointing to it, mark each untested thing", () => {
+    it("TWW-46: the README's Caveats, before Limitations and pointing to it, mark what is still untested", () => {
         const readme = fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8');
         const start = readme.indexOf('\n## Caveats\n');
         const end = readme.indexOf('\n## Limitations\n');
@@ -587,11 +587,11 @@ describe('evidence groups', () => {
         };
         expect(item(/^\*\*Figurine pictures/)).toMatch(/Accepted as is/);
         expect(item(/^\*\*Puppet Ganon and Ganondorf/)).toMatch(/never tick/);
-        for (const untested of [/^\*\*Wallet, quiver and bomb bag/, /^\*\*Tingle Island's payment/, /^\*\*Two map pins/, /^\*\*Sunken treasure no chart marks/])
-            expect(item(untested)).toMatch(/\(untested\)/);
-        /* the capacities and the salvage ship only with their caveats */
-        expect(TWW_TRACKED.has('capacities')).toBe(true);
-        expect(TWW_TRACKED.has('salvage')).toBe(true);
+        /* only Tingle Island's payment is still untested; the rest were checked on screen on 2026-12-16 */
+        expect(item(/^\*\*Tingle Island's payment/)).toMatch(/\(untested\)/);
+        expect(item(/^\*\*Two map pins/)).toMatch(/position approximate/);
+        expect(items.filter(i => /\(untested\)/.test(i))).toHaveLength(1);
+        expect(items.filter(i => /^\*\*(Wallet, quiver and bomb bag|Sunken treasure)/.test(i))).toEqual([]);
     });
 
     it('TWW-04: reads no arrows without the bow (a count no screen shows)', () =>

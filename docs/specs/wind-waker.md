@@ -35,8 +35,9 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-12** Two doorways that share one exit each get their own pin (the review of v0.3.0, left
   open as low; the lead's brief for v0.5.0, 2026-12-15).
 - **TWW-13** Rupees show as the HUD counts them, once a run sees the counter change (the lead's
-  brief for v0.6.0, 2026-12-15); the wallet's size shows beside them, read from the save untested
-  (TWW-46; corrected 2026-12-16: it waited for a screen that shows it).
+  brief for v0.6.0, 2026-12-15); the wallet's size shows beside them, read from the save
+  (TWW-46; corrected 2026-12-16: it waited for a screen that shows it; checked on screen
+  2026-12-16).
 - **TWW-14** The Savage Labyrinth has a map: a layer for each room of its three stages, and the
   map shows the room Link is in, told apart by the stage the game holds; the place stays one,
   the Savage Labyrinth (the lead's brief for v0.7.0, overnight item 18, 2026-12-15).
@@ -195,9 +196,10 @@ confirmed on the game's screen shipped as not tracked.
   same with great fairies missing?"): the figurine pictures not drawn and the creatures' plain
   markers, accepted; Puppet Ganon and Ganondorf never ticking; the wallet, quiver and bomb bag
   sizes read from the save where the decomp puts them, so the Great Fairy pairs and the
-  Inventory's upgrade slots read, untested; Tingle Island's payment for the statues, with its
-  amounts, untested; and the two whole-sea pins with no doorway of their own, Outset's Great Fairy
-  at the Fairy Woods' doorway and the Tower of the Gods' Tingle Statue on the tower, each pin's
-  text saying its position is approximate and untested; and the sea's sunken treasure at the
-  spots no chart marks, ticking from its sector's salvage bit, untested (the maintainer,
-  2026-12-16, gameslate-gamecube#5: switch it on and test it by hand).
+  Inventory's upgrade slots read; Tingle Island's payment for the statues, with its amounts,
+  untested; and the two whole-sea pins with no doorway of their own, Outset's Great Fairy at the
+  Fairy Woods' doorway and the Tower of the Gods' Tingle Statue on the tower, each pin's text
+  saying its position is approximate; and the sea's sunken treasure at the spots no chart marks,
+  ticking from its sector's salvage bit (the maintainer, 2026-12-16, gameslate-gamecube#5: switch
+  it on and test it by hand). The sizes, the two pins and the sunken treasure were checked on
+  screen on 2026-12-16 and leave Caveats; only the payment stays there, untested.

@@ -120,7 +120,7 @@ describe('the save bits as flag sets', () => {
         expect(evaluate(fieldItemCollectedBy(3, 4), shipped)).toBe('unmet');
     });
 
-    /* shipped untested on screen (the maintainer, 2026-12-16, #5; README, Caveats) */
+    /* checked on screen on 2026-12-16 (#5; README, Verification, "Checked on screen") */
     it("TWW-26, TWW-46: ships the sea's salvage bits, so an unmarked spot's pin reads salvaged or not", () => {
         const shipped = twwState(readOrThrow({ ocean: { 23: 1 << 9 } }, TWW_TRACKED), 1, TWW_TRACKED);
         expect(shipped.flagSets).toHaveProperty('salvage');

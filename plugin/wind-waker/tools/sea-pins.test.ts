@@ -48,6 +48,8 @@ describe('TWW-44: the Great Fairies on the sea', () => {
         expect(outset).toMatchObject({ world: [1004, expect.any(Number), expect.any(Number)], collectedBy: { flag: 'fairy-outset-island' } });
         expect(outset?.context).toContain('Fairy Woods');
         expect(outset?.context).toContain(APPROXIMATE);
+        /* seen on the map on 2026-12-16: approximate, no longer untested */
+        expect(APPROXIMATE).toBe('Position approximate.');
         /* a doorway straight into her fountain's stage is not the way the game has in */
         const fountainDoor = fairyIslands([octo(5)]).map(s => (s.name === 'Outset Island' ? sector('Outset Island', 'Fairy04') : s));
         expect(greatFairyPins(fountainDoor).unplaced).toEqual([expect.stringMatching(/^.+: Outset Island has no doorway into her fountain/)]);

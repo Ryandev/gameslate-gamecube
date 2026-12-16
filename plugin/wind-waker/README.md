@@ -190,7 +190,7 @@ the pause menus of the shared saves showed them (Verification): the item grid, t
 sword and one shield, the best held, as Quest Status draws them; the bracelets and the charms),
 the six songs, the three pearls and the Triforce shards, less the items no two menus showed held
 in one and not in the other, which are drawn not tracked (Untracked below). The wallet's, the
-quiver's and the bomb bag's sizes are read from the save too, untested on screen (Caveats). The place is one of the stages and the Great Sea's 49 sectors (named for
+quiver's and the bomb bag's sizes are read from the save too, checked on screen (Verification). The place is one of the stages and the Great Sea's 49 sectors (named for
 their islands), the Great Sea while the sea loads, or Menus at the title and the file select.
 The AI is told the place, the hearts, the rupees and the arrows.
 
@@ -256,7 +256,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 - **Great Fairies** (the Great Fairies card, `great-fairies.ts`, `guide/great-fairies.ts`): the
   seven fairies by island, each with how to reach her and what she gives, read from the upgrade
   sizes the save holds (TWW-42): two fairies a wallet, bomb bag and quiver step, either of a pair
-  first, and Two-Eye Reef's the doubled magic. The sizes are untested on screen (Caveats).
+  first, and Two-Eye Reef's the doubled magic.
 - **The bags** (the Inventory tab's Spoils Bag, Bait Bag and Delivery Bag grids, `bags.ts`,
   `guide/bags.ts`): every kind each bag holds, with its count (a spoil's own count, the bait in
   all its slots, a pear or a delivery a slot), the game's own picture, and a tap for what it's
@@ -286,8 +286,8 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Link on the map | the Map tab: his pin, turned the way he faces | read live |
 | The whole Great Sea | the Map tab on the open sea: the "Great Sea" layer first (every island, his pin on it), the island's own layer second; toggles Treasure Chart spots, Triforce Chart spots, Great Fairies, Tingle Statues, Big Octos, Submarines, Lookout Platforms | built from the disc; pins tick from the save |
 | Magic | Link's counters: the magic left of the meter | read live |
-| Rupees | Link's counters, with the wallet's size beside them | read live; the wallet's size from the save, untested (Caveats) |
-| Wallet, quiver and bomb bag sizes | Link's counters (beside the rupees, arrows and bombs); the Inventory tab's wallet, quiver and bomb bag slots, at the stage held | read from the save, untested (Caveats) |
+| Rupees | Link's counters, with the wallet's size beside them | read live; the wallet's size from the save |
+| Wallet, quiver and bomb bag sizes | Link's counters (beside the rupees, arrows and bombs); the Inventory tab's wallet, quiver and bomb bag slots, at the stage held | read from the save |
 | Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | read from the save (the pause menus) |
 | The Wind Waker, the arrows' upgrades, six bottle contents | their slots in the grids | not tracked yet |
 | The pause menu's layout | the Inventory tab: Items in the item screen's order, six to a row (44 px touch areas on a phone), the Triforce shards four to a row, each bottle showing its content, an upgrade one slot at the stage held; Quest Status's grids | from the pack |
@@ -304,7 +304,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Triforce Shards' guide | the Inventory tab: tap a shard in the Triforce grid, or the Triforce checklist | written; each shard read from the save |
 | Charts | the Inventory tab: the Charts card's Charts, Deciphered and Salvaged counts, each a checklist | written; read from the save |
 | Tingle Statues | the Inventory tab: the Tingle Statues card's checklist, a row a dungeon; its Reward line, Tingle Island's payment | written; read from the save (each statue's chest); the payment untested (Caveats) |
-| Great Fairies | the Inventory tab: the Great Fairies card's checklist, a row an island | written; read from the save's upgrade sizes, untested (Caveats); a pair one step up reads not tracked |
+| Great Fairies | the Inventory tab: the Great Fairies card's checklist, a row an island | written; read from the save's upgrade sizes; a pair one step up reads not tracked |
 | Bags | the Inventory tab: the Spoils Bag, Bait Bag and Delivery Bag grids, a count on each slot | written; read from the save |
 | Pieces of Heart on the ground | the Map tab: each one's pin greyed once Link has taken it | read from the save |
 | AI chips | the Chat tab: in a dungeon, at sea, with low hearts or no magic | read live |
@@ -316,17 +316,11 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
 - **Figurine pictures:** three figurines (Puppet Ganon, the Queen of Fairies, Link & the King of
   Red Lions) show no picture, and 18 kinds of creature keep the plain map marker. Accepted as is.
 - **Puppet Ganon and Ganondorf** never tick in Missions: the game keeps no beaten flag for either.
-- **Wallet, quiver and bomb bag sizes (untested):** read from the save where the game's code keeps
-  them, but no menu shows the sizes, so no screen has checked them. They tick the Great Fairy rows
-  and fill the Inventory's wallet, quiver and bomb bag slots.
 - **Tingle Island's payment (untested):** the amounts on the Tingle Statues' Reward line haven't
   been seen paid on screen.
-- **Two map pins, position approximate (untested):** on the whole sea, Outset Island's Great Fairy
+- **Two map pins, position approximate:** on the whole sea, Outset Island's Great Fairy
   sits at the Fairy Woods' entrance (her fountain is beyond it), and the Tower of the Gods' Tingle
   Statue on the tower itself. Each pin's text says so.
-- **Sunken treasure no chart marks (untested):** a sunken-treasure pin away from the charts' spots
-  (on a sector's map, under Sunken treasure) ticks once Link salvages it, read from the save, but
-  no one has salvaged one on screen yet.
 
 ## Limitations
 
@@ -352,6 +346,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   have no bit that outlasts the room, so their pins carry no opened state. Nor does one saved
   past the save's one field-item word (bits 32 to 63, which the game reads from the rooms'
   first-visit bits): no run has seen one follow an item taken.
+- **Not tracked:** a sunken-treasure spot no chart marks saved under no bit (31) or past its
+  sector's word keeps no opened state.
 - **Not shown:** a picture for three figurines (TWW-39), whose model alone didn't read as the
   figurine on the PC (2026-12-15, 12-16): Puppet Ganon (only its strings: framed from the
   shoulders up they fill the square, and framed whole the puppet is a speck under them), the Queen
@@ -380,17 +376,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   and forest water (the game draws the Master Sword with its first picture, every song with the
   Wind Waker's baton, and water and forest water with one picture in two files).
 
-- **Can be wrong:** the wallet's, quiver's and bomb bag's sizes (`capacities`) ship untested, read from the
-  save (the maintainer, 2026-12-16), each at the offset the decomp's probe gives; the decoder
-  takes only the sizes the game's own item code sets and throws on any other. No screen
-  checked them: no run changed a wallet, the HUD's digits tell only the smallest wallet from the
-  others, and no screen shows the quiver's or bag's size.
-- **Can be wrong:** the sea's sunken treasure at the spots no chart marks (`salvage`) ships
-  untested (the maintainer, 2026-12-16, #5): each pin reads its sector's salvage bit, the one the
-  game sets as Link brings the spot up and checks before it lights the spot again (Verification,
-  "Shipped untested"), but no run has salvaged one. A spot saved under no bit (31) or past the
-  sector's word keeps no opened state.
-- **Can be wrong:** two of the whole sea's pins (TWW-46) stand, position approximate and untested,
+- **Can be wrong:** two of the whole sea's pins (TWW-46) stand, position approximate,
   where the way in starts, not at the place. Outset Island's Great Fairy: her fountain is entered
   from the Fairy Woods, a stage of its own whose frame isn't the sea's, so her pin is at Outset's
   doorway into the Woods. The Tower of the Gods' Tingle Statue: the tower is entered by its own
@@ -1069,6 +1055,21 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   none of these kinds there (every one is in a sector's own room, listed on the PC from a scratch
   script, 2026-12-16), so the two agree. Seen on screen so far: Two-Eye Reef's night light lit
   with its bit clear and gone with it set, both values from an edited save (col-salvA, col-salvB).
+- **Checked on screen (2026-12-16, `GZLE01`, gamecube 0.8.15, the gaming PC).** The maintainer
+  checked three of the things shipped untested above in their own game, so they leave Caveats:
+  - Sunken treasure no chart marks, in the maintainer's own run that evening: at Four-Eye Reef
+    (room 8), at night, they salvaged a Red Rupee spot. A read-only watcher of the daemon's live state saw
+    `flagSets.salvage[16]` go 0 to 1 at 17:04:57 (word 8, bit 0: save number 0), and the map's
+    Four-Eye Reef layer then showed that spot's pin collected and the other four uncollected. An
+    earlier try at 16:40 showed nothing: the game hung (an amdgpu GPU hang) before the salvage
+    scene ended, and `end_salvage` sets the bit only at the scene's end.
+  - The wallet, quiver and bomb bag sizes (`capacities`): in the retest of 0.8.14 the maintainer
+    checked the Inventory's wallet, quiver and bomb bag slots and the Great Fairies checklist's
+    rows against their game ("I think thats all ticked").
+  - The two approximate pins (Outset Island's Great Fairy, the Tower of the Gods' Tingle Statue):
+    seen on the whole sea's map in the same retest. They stay where their way in starts, and
+    their text still says the position is approximate.
+  Tingle Island's payment is still untested (Caveats).
 
 ### Untracked
 

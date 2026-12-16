@@ -102,14 +102,14 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     /* runs cb5-ql1 and cb5-ql3 (README, Verification): the Sea Chart's list paged chart by chart
      * on two shared saves, every chart held and every tick (treasure up) as the state's bits */
     'charts',
-    /* no screen shows the quiver's or bomb bag's size, nor tells the two big wallets apart, so
-     * these ship untested on screen (the maintainer, 2026-12-16): read where the probed offsets
-     * put them, each value one the decomp's item functions set (README, Caveats) */
+    /* read where the probed offsets put them, each value one the decomp's item functions set;
+     * checked on screen on 2026-12-16 against the Inventory's slots and the Great Fairy rows
+     * (README, Verification, "Checked on screen") */
     'capacities',
     /* the sea's sunken treasure at the spots no chart marks: d_a_salvage.cpp's end_salvage sets
      * the spot's bit in its sector's word as Link brings it up, and dSalvage_control_c::entry
-     * skips a spot whose bit is set. No run has salvaged one, so this ships untested on screen
-     * (the maintainer, 2026-12-16, gameslate-gamecube#5; README, Caveats) */
+     * skips a spot whose bit is set. Checked on screen on 2026-12-16: a salvage at Four-Eye Reef
+     * set its bit and ticked its pin (gameslate-gamecube#5; README, Verification) */
     'salvage',
 ]);
 

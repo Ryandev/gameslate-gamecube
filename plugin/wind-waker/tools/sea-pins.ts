@@ -15,13 +15,13 @@ import { doorways, type SeaSector } from './maps.js';
  * pins carry the checklists' own conditions, so they tick with them.
  *
  * Two have no doorway of their own, and are pinned where the way in starts, with a caveat in the
- * pin's text (the maintainer, 2026-12-16: ship it and say it's untested): Outset's fairy at the
+ * pin's text (the maintainer, 2026-12-16; both seen on the map that day): Outset's fairy at the
  * doorway into the Fairy Woods, whose frame isn't the sea's, so her fountain beyond it has no spot
  * here; and the Tower of the Gods' statue at the tower's own actor, which carries the way in.
  */
 
 /** What a pin placed at the start of the way in, not at the place itself, says. */
-export const APPROXIMATE = 'Position approximate, untested.';
+export const APPROXIMATE = 'Position approximate.';
 
 const BIG_OCTO = 'Big Octo';
 
