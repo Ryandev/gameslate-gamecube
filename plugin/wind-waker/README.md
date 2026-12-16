@@ -377,9 +377,14 @@ The AI is told the place, the hearts, the rupees and the arrows.
   (its Triforce Charts and Swift Sail differ).
 - **Can be wrong:** the textured maps follow the TEV through its colour and alpha stages, without its swap
   tables, indirect stages, texture matrices or clamp bits (every stage's result is clamped), and a material's other textures are sampled where
-  its main one is, so a surface whose textures scroll or scale apart shows them aligned; lava
-  and water show still. Lights placed in a room (torches) and the time of day aren't drawn: every
-  room is lit as at midday in clear weather. Actors draw nothing: doors, chests, trees and bushes
+  its main one is, so a surface whose textures scroll or scale apart shows them aligned. Lava
+  and water are drawn still, and every room is lit as at midday in clear weather, with no lights
+  placed in a room (torches) and no time of day. This is deliberate (gameslate-gamecube#11): the
+  map is for finding things, and midday shows the ground and pins best. Each hour drawn would be
+  another full build under the asset time limit, plus a clock read the decoder doesn't make yet.
+  Moving textures would make the map redraw every frame on the phone, where now it draws only when
+  something changes. Ocarina of Time's and Majora's Mask's maps are drawn still at one light too.
+  Actors draw nothing: doors, chests, trees and bushes
   stay as the bare models leave them. Outset's hilltop forest is a stage of its own, the Fairy
   Woods (`A_mori`), with its own textured map: the sea's stage holds neither a model nor ground
   for it (its island model and its collision both stop at the cliff's rim, the sector's actors
