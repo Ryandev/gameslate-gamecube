@@ -99,6 +99,9 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     /* runs cb3-ql1 and cb3-ql3 (README, Verification): each bag opened on two shared saves, every
      * kind and count on its screen as the state held it, and the kinds one save lacked absent */
     'bags',
+    /* runs cb5-ql1 and cb5-ql3 (README, Verification): the Sea Chart's list paged chart by chart
+     * on two shared saves, every chart held and every tick (treasure up) as the state's bits */
+    'charts',
 ]);
 
 /**

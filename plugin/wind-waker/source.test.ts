@@ -364,6 +364,7 @@ describe('evidence groups', () => {
             'bags',
             'bombs',
             'bosses',
+            'charts',
             'chests',
             'equipment',
             'fieldItems',
@@ -409,6 +410,10 @@ describe('evidence groups', () => {
             tingleStatues: 0,
             /* every figurine verified on its stand (TWW-34) */
             figurines: 0,
+            /* the charts (TWW-40) */
+            charts: 0,
+            chartsDeciphered: 0,
+            chartTreasure: 0,
         });
         expect(state.inventory).toEqual(['telescope', 'bow', 'bombs', 'triforce-shard-1']);
         expect(state.flagSets).toEqual({
@@ -418,6 +423,9 @@ describe('evidence groups', () => {
             fieldItems: Array(16 * 8).fill(0),
             figurines: Array(17).fill(0),
             bosses: [0, 0],
+            chartsHeld: Array(16).fill(0),
+            chartsSalvaged: Array(16).fill(0),
+            chartsDeciphered: [0],
         });
         expect(state.enemies).toEqual([]);
         expect(state.npcs).toEqual([]);

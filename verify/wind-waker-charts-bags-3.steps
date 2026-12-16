@@ -4,7 +4,8 @@
 # cb2-ql1 and cb2-ql3 of wind-waker-charts-bags-2: the stick moves the item cursor (four right from
 # the Telescope is the Spoils Bag, the Bait and Delivery Bags below it), but A shows a bag's note;
 # the note says Y, Z or X opens it. The D-pad's Up opens the Sea Chart, whose corner names Y for
-# Charts; R did nothing there. Quest Log 1, or 3 with two Stick Down lines after the file select.
+# Charts; R did nothing there. In the list, R focuses the chart panel and the stick pages a
+# chart at a time (runs cb4, cb5). Quest Log 1, or 3 with two Stick Down lines after the file select.
 # Followed blind, screens read after.
 wait 45s        # Nintendo logo, the title
 Start
@@ -54,6 +55,99 @@ shot sea-chart
 Y               # Charts: the list of charts held
 wait 2s
 shot chart-list
+R               # focus the chart panel: red arrows either side
+wait 1.5s
+shot chart-r
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n01
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n02
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n03
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n04
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n05
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n06
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n07
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n08
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n09
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n10
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n11
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n12
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n13
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n14
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n15
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n16
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n17
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n18
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n19
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n20
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n21
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n22
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n23
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n24
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n25
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n26
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n27
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n28
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n29
+Stick Right 0.15s  # the next chart held
+wait 1.2s
+shot chart-n30
 B
 wait 2s
 B

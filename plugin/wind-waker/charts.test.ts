@@ -66,13 +66,14 @@ describe('the charts (TWW-40)', () => {
         expect(state.counters?.['chartsDeciphered']).toBe(2);
     });
 
-    it('TWW-40: with the charts off (the shipped set, until the chart screen is matched) every chart reads not tracked', () => {
-        expect(TWW_TRACKED.has('charts')).toBe(false);
+    it('TWW-40: ships the charts, every row held, salvaged or deciphered or not (runs cb5-ql1 and cb5-ql3)', () => {
+        expect(TWW_TRACKED.has('charts')).toBe(true);
+        /* Treasure Chart 1 (collect map 24) held and its treasure up, Triforce Chart 1 deciphered */
         const state = decode({ chartsHeld: [24], chartsSalvaged: [24], chartsDeciphered: 1 }, TWW_TRACKED);
         expect(state).not.toBeNull();
         for (const set of [chartsHeldChecklist(), chartsDecipheredChecklist(), chartTreasureChecklist()])
-            for (const e of set.entries ?? []) expect(getCollectibleStatus(e, state), e.id).toBe('untracked');
-        expect(state.counters).not.toHaveProperty('charts');
+            for (const e of set.entries ?? []) expect(getCollectibleStatus(e, state), e.id).not.toBe('untracked');
+        expect(state.counters).toMatchObject({ charts: 1, chartsDeciphered: 1, chartTreasure: 1 });
     });
 
     it('TWW-40: every row says where, has its kind’s picture from the disc, and the Charts card opens all three', () => {

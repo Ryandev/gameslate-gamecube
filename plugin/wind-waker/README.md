@@ -230,8 +230,8 @@ The AI is told the place, the hearts, the rupees and the arrows.
   salvaged. Each row says where the chart is, the square its chest lies in and what it holds,
   with the items it takes shown held or not (TWW-40). Each reads from its own bit of the save's
   chart record (`dSv_player_map_c`: held, salvaged, deciphered); which bit is which chart comes
-  from the disc's chart table, pinned by the gated disc test. The `charts` group is off until the
-  chart screen is matched (Untracked).
+  from the disc's chart table, pinned by the gated disc test. Read from the save since runs
+  cb5-ql1 and cb5-ql3 matched the Sea Chart's list chart by chart (Verification).
 - **Tingle Statues** (the Tingle Statues card, `tingle-statues.ts`, `guide/tingle-statues.ts`):
   the five statues, one a dungeon, each with where it is, what raising its chest takes and the
   chest's map pin, read taken from that chest's opened bit (chest 15 of the dungeon's table,
@@ -284,7 +284,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |
 | Pieces of Heart checklist | the Inventory tab: tap Pieces of Heart in the Link card; rows by island, each with where and the items it needs | written; 10 of 44 read taken from the save (chests and the one on the ground), the rest not tracked |
 | Triforce Shards' guide | the Inventory tab: tap a shard in the Triforce grid, or the Triforce checklist | written; each shard read from the save |
-| Charts | the Inventory tab: the Charts card's Charts, Deciphered and Salvaged counts, each a checklist | written; not tracked until the chart screen is matched |
+| Charts | the Inventory tab: the Charts card's Charts, Deciphered and Salvaged counts, each a checklist | written; read from the save |
 | Tingle Statues | the Inventory tab: the Tingle Statues card's checklist, a row a dungeon | written; read from the save (each statue's chest) |
 | Great Fairies | the Inventory tab: the Great Fairies card's checklist, a row an island | written; Two-Eye Reef's read from the save, the rest not tracked until the capacities ship |
 | Bags | the Inventory tab: the Spoils Bag, Bait Bag and Delivery Bag grids, a count on each slot | written; read from the save |
@@ -315,7 +315,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 - **Not tracked:** whether a sunken treasure is salvaged (the Untracked table's `salvage`): its
   pins read not tracked, never unsalvaged.
   A Treasure or Triforce Chart's spots take the chart's own salvaged bit (the game keeps it on
-  the chart, not the sea), so they read not tracked until the `charts` group ships; a Heart
+  the chart, not the sea), so they tick with the charts; a Heart
   Container on the ground in a boss's room and a field item with no bit or one in a room's zone
   have no bit that outlasts the room, so their pins carry no opened state. Nor does one saved
   past the save's one field-item word (bits 32 to 63, which the game reads from the rooms'
@@ -754,7 +754,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
     cleared copy lit. A chart's spots (the Triforce and Treasure Charts' sunken treasure) don't
     use this byte: their pins take the chart's own salvaged bit (`chartSalvagedBy`, the `charts`
     group's), so they ship with that group.
-  - **The Sea Chart and the bags on two shared saves (2026-12-16, gameslate-gamecube#6, #9; not
+  - **The Sea Chart and the bags on two shared saves, a first try (2026-12-16, gameslate-gamecube#6, #9; not
     shipped).** Runs cb2-ql1 (`20261216-101341`, save `cf26f533`, Quest Log 1 at sea) and cb2-ql3
     (`20261216-101553`, `3c963f19`, Quest Log 3 returned to the sea), recipe
     `wind-waker-charts-bags-2` (scratch; corrected as `verify/wind-waker-charts-bags-3.steps`). On
@@ -777,6 +777,20 @@ The AI is told the place, the hearts, the rupees and the arrows.
     and none of the Blue Chu Jelly or Golden Feather Quest Log 1 held. Quest Log 3 has no Bait
     Bag (the state held none), so its cursor moves fell short and its Delivery Bag wasn't opened;
     the state held no delivery there.
+  - **The Sea Chart's list, shipped (2026-12-16, TWW-40, gameslate-gamecube#9).** Runs cb5-ql1
+    (`20261216-103558`, save `cf26f533`) and cb5-ql3 (`20261216-103834`, `3c963f19`), recipe
+    `verify/wind-waker-charts-bags-3.steps`: the Sea Chart, Y for its list, R to focus the chart
+    panel, then a stick press right a chart with a shot each. Quest Log 1's list paged through
+    Triforce Charts 1 to 8, each ticked (its treasure up); Treasure Charts 3, 8, 9, 10, 15, 18,
+    22, 24, 27, 28, 29, 30, 31, 33, 37, 38 and 39, of them 8, 15, 28, 29, 33 and 39 ticked; and
+    Beedle's, the Ghost Ship's, Tingle's and the IN-credible Chart. The state's held bits named
+    exactly those 25 Treasure and Triforce Charts (the four others on bits no checklist reads), its
+    salvaged bits exactly the ticked ones. Quest Log 3's list held Treasure Chart 34, unticked,
+    with Tingle's and Beedle's Charts, as the state held. The list marks no chart deciphered apart
+    from its tick: Quest Log 1's deciphered byte was every Triforce Chart (all eight up, which a
+    Triforce Chart needs deciphering for) and Quest Log 3's none (it held none); which bit is which
+    Triforce Chart comes from the source (`isTriforce`), not from a screen. Earlier attempts:
+    cb3 (Stick Down in the list didn't page), cb4 (R focused the panel; nothing paged).
   - The GameCube row asks for presses only to load a save; col-open1 also walked Link three
     seconds and pressed A to open the chest, and take-1 ran him to the rupee, because that is the
     change the game makes. The lead's brief (2026-12-15) allows exactly that: presses to load a
@@ -964,5 +978,4 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 |---|---|---|---|
 | `unseen` | the Wind Waker, the Fire and Ice and Light Arrows, and red and green potions, soups, water, fireflies and forest water in a bottle (`TWW_UNSEEN_ITEMS`) | No two saves' menus showed each held in one and not in the other | A save whose menu shows each one held, beside one that hasn't it (the Wind Waker: a save from before Link is given it) |
 | `salvage` | the `salvage` flag set (each sea sector's treasure salvaged) | One night light seen there and gone with its bit, both values from an edited save; no run salvaged one, and the player's own salvaged spots weren't in frame (salv-* runs) | A run that salvages one, or a salvaged spot of the player's own seen dark |
-| `charts` | the `chartsHeld`, `chartsDeciphered` and `chartsSalvaged` flag sets and their counts | The Sea Chart's counts of charts held and treasure brought up matched the save on two saves (cb2-ql1, cb2-ql3); the chart list wasn't reached | The Sea Chart's chart list on two saves, each chart held in one and not the other, and a deciphered and a salvaged chart (recipe `verify/wind-waker-charts-bags-3.steps`) |
 | `capacities` | `arrowsMax`, `bombsMax`, `walletCapacity` | No screen in the runs shows a quiver's or bag's size; the HUD's rupee counter has three digits in the smallest wallet and four in both others, and no run changed a wallet | A screen that shows them, across saves, and a run that changes one |
