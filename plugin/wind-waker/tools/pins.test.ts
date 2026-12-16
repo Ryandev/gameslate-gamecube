@@ -21,11 +21,11 @@ describe('TWW-25: chests', () => {
     it.each([
         ['a Piece of Heart', chest(10, 0, 0x07), { id: 'chest_3_10', label: 'Piece of Heart Chest', category: 'heart-pieces', collectedBy: { bit: { set: 'tbox', index: 3 * 4 + 1, mask: 1 << 2 } } }],
         ['a Heart Container', chest(0, 0, 0x08), { id: 'chest_3_0', label: 'Heart Container Chest', category: 'heart-pieces', collectedBy: { bit: { set: 'tbox', index: 12, mask: 1 } } }],
-        ['a dungeon map', chest(31, 1, 0x4c), { id: 'chest_3_31', label: 'Chest', category: 'chests', collectedBy: { bit: { set: 'tbox', index: 15, mask: 0x80 } } }],
+        ['a dungeon map', chest(31, 1, 0x4c), { id: 'chest_3_31', label: 'Chest', category: 'chests', collectedBy: { bit: { set: 'tbox', index: 15, mask: 0x80 } }, context: 'Inside: Dungeon Map.', contextRevealWhen: { bit: { set: 'tbox', index: 15, mask: 0x80 } } }],
         ['an item the table lacks', chest(4, 0, 0x99), { id: 'chest_3_4', label: 'Chest', category: 'chests', collectedBy: { bit: { set: 'tbox', index: 12, mask: 0x10 } } }],
-        ['a treasure chart, saved in the second sea table (function 7)', chest(6, 7, 0xd0), { id: 'chest_1_6', label: 'Chest', category: 'chests', collectedBy: { bit: { set: 'tbox', index: 4, mask: 0x40 } } }],
-        ['one that spawns, saved in the second sea table (function 8)', chest(9, 8, 0x01), { id: 'chest_1_9', label: 'Chest', category: 'chests', collectedBy: { bit: { set: 'tbox', index: 5, mask: 0x02 } } }],
-    ])('TWW-48: pins %s, naming only a heart it holds, and says which bit opens it', (_, actor, pin) => {
+        ['a treasure chart, saved in the second sea table (function 7)', chest(6, 7, 0xd0), { id: 'chest_1_6', label: 'Chest', category: 'chests', collectedBy: { bit: { set: 'tbox', index: 4, mask: 0x40 } }, context: 'Inside: Treasure Chart.', contextRevealWhen: { bit: { set: 'tbox', index: 4, mask: 0x40 } } }],
+        ['one that spawns, saved in the second sea table (function 8)', chest(9, 8, 0x01), { id: 'chest_1_9', label: 'Chest', category: 'chests', collectedBy: { bit: { set: 'tbox', index: 5, mask: 0x02 } }, context: 'Inside: Green Rupee.', contextRevealWhen: { bit: { set: 'tbox', index: 5, mask: 0x02 } } }],
+    ])('TWW-48, TWW-49: pins %s, naming only a heart it holds, saying what else it holds once opened, and which bit opens it', (_, actor, pin) => {
         expect(actorPins([actor], ctx)).toEqual([{ ...pin, kind: 'poi', world: [100, 50, -200] }]);
     });
 

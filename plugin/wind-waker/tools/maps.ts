@@ -197,6 +197,22 @@ const layerOf = (l: LayerInput): MapLayer => ({
     landmarks: [...calibration(l.affine, l.refY), ...l.pins],
 });
 
+/* the core's calibration pins (calibration(), `ref_` ids) are never drawn, so they have no place */
+const CALIBRATION_PREFIX = 'ref_';
+
+/** A place's pins, each said to be in `area` unless it names its own: on the map of a place the
+ * player hasn't been to, they're unseen (the core's SPOILERS-12, TWW-49). */
+export const layersInArea = (layers: readonly MapLayer[], area: string): MapLayer[] =>
+    layers.map(l => ({
+        ...l,
+        landmarks: l.landmarks.map(p => (p.id.startsWith(CALIBRATION_PREFIX) || p.area !== undefined ? p : { ...p, area })),
+    }));
+
+/** A place's whole map with its pins in `area` (layersInArea). */
+export function pinsInArea(location: LocationMeta, area: string): LocationMeta {
+    return location.map ? { ...location, map: { ...location.map, layers: layersInArea(location.map.layers, area) } } : location;
+}
+
 const locationOf = (name: string, layers: MapLayer[]): LocationMeta => ({
     name,
     map: { viewBox: [VIEW_W, VIEW_H], hysteresisMs: HYSTERESIS_MS, layers },
@@ -546,7 +562,8 @@ export function greatSeaMaps(
     for (const s of sectors) {
         const ground = groundOf(withoutSea(s.room).tris);
         const extent = extentOfTris(ground);
-        for (const p of s.room.pins) if (onSea(p)) pins.push(p);
+        /* a sector's pins and name wait for the player to sail into it (TWW-49) */
+        for (const p of s.room.pins) if (onSea(p)) pins.push({ ...p, area: p.area ?? s.locationId });
         if (!extent) continue;
         islands.push(cellLoops(trianglesToCells(ground, g), g));
         pins.push({
@@ -554,6 +571,7 @@ export function greatSeaMaps(
             label: s.name,
             world: roundWorld({ x: (extent.xMin + extent.xMax) / 2, y: medianY(ground), z: (extent.zMin + extent.zMax) / 2 }),
             kind: 'poi',
+            area: s.locationId,
         });
     }
     for (const p of extraPins) if (onSea(p)) pins.push(p);
@@ -573,7 +591,7 @@ export function greatSeaMaps(
                 id: s.locationId,
                 location: locationOf(s.name, [
                     seaLayer(seaLayerId(s.locationId), [s.room.room]),
-                    ...(island ? [{ ...island.layer, priority: 2 }] : []),
+                    ...(island ? layersInArea([{ ...island.layer, priority: 2 }], s.locationId) : []),
                 ]),
             })),
         ],

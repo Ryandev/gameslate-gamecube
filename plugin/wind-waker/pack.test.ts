@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { checkCatalogue, getCollectibleStatus, type GameState } from '@gameslate/sdk';
+import { checkCatalogue, getCollectibleStatus, spoilerProblems, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_TRACKED, TWW_VERIFIED_FIGURINES } from './evidence.js';
 import { TWW_FIGURINES_NOT_DRAWN } from './figurine-models.js';
@@ -14,6 +14,11 @@ const UNMEASURED_UNITS_PER_METER = 1;
 describe('the Wind Waker pack', () => {
     it('names only what its catalogue declares', () =>
         expect(checkCatalogue(twwPack.catalogue)).toEqual([]));
+
+    /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the core's
+     * spoiler level would hold the gated thing back and the text would give it away (TWW-49) */
+    it('TWW-49: gives no gated name away in always-drawn text', () =>
+        expect(spoilerProblems(twwPack.catalogue)).toEqual([]));
 
     it('ships no position while the world scale is unmeasured', () => {
         if (twwPack.world.unitsPerMeter === UNMEASURED_UNITS_PER_METER)

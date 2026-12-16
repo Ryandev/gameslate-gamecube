@@ -1,4 +1,14 @@
-import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import type { Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import {
+    ALL_PEARLS,
+    BATON_HELD,
+    BOW_HELD,
+    DINS_PEARL_TOLD,
+    FARORES_PEARL_TOLD,
+    MASTER_SWORD_HELD,
+    NAYRUS_PEARL_TOLD,
+    TRIFORCE_QUEST_STARTED,
+} from './conditions.js';
 import { usesOf } from './item-guide.js';
 
 /*
@@ -19,6 +29,8 @@ interface Song {
     where: string;
     /** catalogue item ids learning it takes */
     needs?: string[];
+    /** when its name is safe to show before it's learned (TWW-49) */
+    revealWhen: Condition;
 }
 
 /* the Control Stick picks the time: 3/4 as it rests, 4/4 to the left, 6/4 to the right */
@@ -32,6 +44,7 @@ const TIME_HOW: Record<number, string> = {
 const SONGS: Song[] = [
     {
         id: 'winds-requiem',
+        revealWhen: BATON_HELD,
         title: 'Wind’s Requiem',
         beats: ['up', 'left', 'right'],
         effect: 'Changes which way the wind blows. Played on a wind crest, it raises a chest.',
@@ -39,6 +52,7 @@ const SONGS: Song[] = [
     },
     {
         id: 'ballad-of-gales',
+        revealWhen: BOW_HELD,
         title: 'Ballad of Gales',
         beats: ['down', 'right', 'left', 'up'],
         effect: 'Calls a whirlwind that carries you to another island of the sea.',
@@ -47,6 +61,7 @@ const SONGS: Song[] = [
     },
     {
         id: 'command-melody',
+        revealWhen: ALL_PEARLS,
         title: 'Command Melody',
         beats: ['left', 'centre', 'right', 'centre'],
         effect: 'Lets you steer a companion or certain statues yourself.',
@@ -54,6 +69,7 @@ const SONGS: Song[] = [
     },
     {
         id: 'earth-gods-lyric',
+        revealWhen: MASTER_SWORD_HELD,
         title: 'Earth God’s Lyric',
         beats: ['down', 'down', 'centre', 'right', 'left', 'centre'],
         effect: 'The Earth Temple’s song. In the temple it breaks the tablets marked with music.',
@@ -62,6 +78,7 @@ const SONGS: Song[] = [
     },
     {
         id: 'wind-gods-aria',
+        revealWhen: MASTER_SWORD_HELD,
         title: 'Wind God’s Aria',
         beats: ['up', 'up', 'down', 'right', 'left', 'right'],
         effect: 'The Wind Temple’s song. In the temple it breaks the tablets marked with music.',
@@ -70,6 +87,7 @@ const SONGS: Song[] = [
     },
     {
         id: 'song-of-passing',
+        revealWhen: BATON_HELD,
         title: 'Song of Passing',
         beats: ['right', 'left', 'down'],
         effect: 'Jumps the sky forward to the following day or night.',
@@ -89,6 +107,7 @@ const songEntry = (s: Song): ReferenceEntry => {
         where: s.where,
         ...(s.needs ? { needs: s.needs } : {}),
         uses: usesOf(s.effect),
+        revealWhen: s.revealWhen,
     };
 };
 
@@ -100,10 +119,12 @@ const pearl = (
     where: string,
     statue: string,
     facts: Pick<ReferenceEntry, 'needs' | 'needsText'>,
+    revealWhen: Condition,
 ): ReferenceEntry => ({
     id,
     title,
     item: id,
+    revealWhen,
     where,
     ...facts,
     uses: [PEARL_USE, statue],
@@ -130,6 +151,7 @@ export const QUEST: ReferenceSection[] = [
                 'Jabun, the water spirit, in a sea cave behind Outset Island; blast open its stone door first.',
                 'Its statue stands on Southern Triangle Island',
                 { needs: ['bombs'] },
+                NAYRUS_PEARL_TOLD,
             ),
             pearl(
                 'dins-pearl',
@@ -137,6 +159,7 @@ export const QUEST: ReferenceSection[] = [
                 'On Dragon Roost Island, from Prince Komali.',
                 'Its statue stands on Northern Triangle Island',
                 { needsText: 'Dragon Roost Cavern cleared.' },
+                DINS_PEARL_TOLD,
             ),
             pearl(
                 'farores-pearl',
@@ -144,6 +167,7 @@ export const QUEST: ReferenceSection[] = [
                 'The Great Deku Tree, in Forest Haven.',
                 'Its statue stands on Eastern Triangle Island',
                 { needsText: 'The Forbidden Woods cleared.' },
+                FARORES_PEARL_TOLD,
             ),
         ],
     },
@@ -188,6 +212,8 @@ const secrets: ReferenceEntry[] = [
     {
         id: 'triforce-charts',
         title: 'Triforce Charts',
+        /* the charts lead to the shards, whose hunt the save sets late (TWW-48) */
+        revealWhen: TRIFORCE_QUEST_STARTED,
         summary: 'Eight charts, each read by Tingle for a fee, point to a shard.',
         rows: [
             {

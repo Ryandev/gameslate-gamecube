@@ -8,7 +8,7 @@ import { parseDzb } from './dzb.js';
 import { parseActors, stageChestRoom, type ActorEntry } from './actors.js';
 import { middayPaletteSlot, parseActorLight, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, roomLightInFile, type BgLight, type ExitDestination, type FloorEntry, type RoomPlacement } from './dzx.js';
 import { buildIcons } from './icons.js';
-import { greatSeaMaps, islandMap, layerSurfaces, partsMap, stageFloors, stageMap, withoutSea, type BuiltMap, type BuiltSea, type RoomData, type SeaSector } from './maps.js';
+import { greatSeaMaps, islandMap, layerSurfaces, partsMap, pinsInArea, stageFloors, stageMap, withoutSea, type BuiltMap, type BuiltSea, type RoomData, type SeaSector } from './maps.js';
 import { greatFairyPins, tingleStatuePins } from './sea-pins.js';
 import { SHIP_ARCHIVE, submarineTypes } from './ships.js';
 import { actorPins } from './pins.js';
@@ -518,7 +518,7 @@ export function twwExtractor(): AssetExtractor {
             const arcs = archivesOf(disc);
             const built = buildMap(arcs, spec);
             if (!built) throw new Error(`${spec.name}: its rooms have nothing to draw`);
-            if (map) return outputsOf(built, spec.locationId);
+            if (map) return outputsOf({ ...built, location: pinsInArea(built.location, spec.locationId) }, spec.locationId);
             const of = sceneryOf(arcs, spec);
             const outputs = texturedOutputs(built, layer => (render?.room === undefined || layer.rooms[0] === render.room ? of(layer) : undefined));
             /* a listed textured map with nothing drawn is a broken read, not a bare place */

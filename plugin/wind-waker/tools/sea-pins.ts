@@ -91,6 +91,8 @@ export function greatFairyPins(sectors: readonly SeaSector[]): SeaPins {
             world,
             kind: 'poi',
             category: 'great-fairies',
+            /* unseen until her island's sector is sailed into (TWW-49) */
+            area: sector.locationId,
             ...(via ? { context: via.context } : {}),
             collectedBy: { flag: f.id },
         });
@@ -141,6 +143,7 @@ export function tingleStatuePins(sectors: readonly SeaSector[]): SeaPins {
             world,
             kind: 'poi',
             category: 'tingle-statues',
+            area: sector.locationId,
             context: door || !way.actor ? `In ${s.dungeon}, reached from here.` : `In ${s.dungeon}; this pin is ${way.actor.is}. ${APPROXIMATE}`,
             collectedBy: chestCollectedBy(table, TINGLE_STATUE_CHEST),
         });

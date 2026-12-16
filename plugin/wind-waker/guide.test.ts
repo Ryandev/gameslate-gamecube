@@ -788,13 +788,13 @@ describe('TWW-47: an item’s or Ref entry’s where, needs and reward on their 
 
 /*
  * The story's twists stay out of what shows before the player reaches them (the maintainer,
- * 2026-12-16: a spoiler level per game is coming; this text is wrong under any level). Always
- * shown: Ref (no entry has a revealWhen), the missions' titles, places, steps and asks, the
+ * 2026-12-16: a spoiler level per game is coming; this text is wrong under any level). Shown at
+ * the Everything level whatever the gates (TWW-49): Ref, the missions' titles, places, steps and asks, the
  * section notes, the walkthrough's chapter titles (listed as "Still ahead"), the chips, the item
  * and checklist lines and the figurine guide. A walkthrough step's own title and text show only
  * once its chapter is reached or tapped open, so they're left out, all but the last step's text,
  * which names the ally it describes. Figurine names ("Princess Zelda") and pins are the game's
- * own names, waiting on the sdk's per-level gating.
+ * own names: they wait for their meeting by revealWhen instead (TWW-49, spoilers.test.ts).
  */
 describe('TWW-48: always-shown text names no late-game reveal', () => {
     const REVEALS: readonly RegExp[] = [/Hyrule/, /\bGanon/, /Zelda/, /\bsages?\b/i, /\bLaruto\b/, /\bFado\b/];

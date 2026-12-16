@@ -13,6 +13,7 @@ import {
     TWW_SONGS,
     TWW_UPGRADES,
 } from './items.js';
+import { BATON_HELD, DINS_PEARL_TOLD, TRIFORCE_QUEST_STARTED } from './guide/conditions.js';
 
 /*
  * The Inventory tab as the pause menu lays it out (TWW-23): Items, the 21 slots of the item
@@ -86,9 +87,10 @@ export function twwLayouts(): CatalogueLayout[] {
         { kind: 'counters', id: 'link', title: 'Link', counters: ['heartPieces', 'rupees', 'arrows', 'bombs'] },
         { kind: 'slotGrid', id: 'items', title: 'Items', columns: 6, slots: items },
         { kind: 'slotGrid', id: 'equipment', title: 'Equipment', columns: 5, slots: equipment },
-        { kind: 'slotGrid', id: 'songs', title: 'Songs', columns: 6, slots: TWW_SONGS.map(s => s.id) },
-        { kind: 'slotGrid', id: 'pearls', title: 'Pearls', columns: 3, slots: TWW_PEARLS.map(p => p.id) },
-        { kind: 'slotGrid', id: 'triforce', title: 'Triforce', columns: 4, slots: TWW_SHARD_ITEMS.map(s => s.id) },
+        /* a grid naming a hunt the story hasn't set is one "?" until it is, or until one is held (TWW-49) */
+        { kind: 'slotGrid', id: 'songs', title: 'Songs', columns: 6, slots: TWW_SONGS.map(s => s.id), revealWhen: BATON_HELD },
+        { kind: 'slotGrid', id: 'pearls', title: 'Pearls', columns: 3, slots: TWW_PEARLS.map(p => p.id), revealWhen: DINS_PEARL_TOLD },
+        { kind: 'slotGrid', id: 'triforce', title: 'Triforce', columns: 4, slots: TWW_SHARD_ITEMS.map(s => s.id), revealWhen: TRIFORCE_QUEST_STARTED },
         { kind: 'slotGrid', id: 'upgrades', title: 'Upgrades', columns: 3, slots: upgrades },
         /* each bag as a grid of what it can hold, with counts (bags.ts) */
         ...bagLayouts(),

@@ -2,6 +2,7 @@ import type { MapLandmark } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { buildDzb, wall } from '../fixtures/fake-stage.js';
 import { TWW_GREAT_FAIRIES } from '../great-fairies.js';
+import { placeId } from '../places.js';
 import { TWW_SEA_ROOMS } from '../stages.js';
 import { parseDzb } from './dzb.js';
 import type { ActorEntry } from './actors.js';
@@ -17,7 +18,7 @@ const sector = (island: string, into: string | undefined, x = 1000, pins: MapLan
         pins,
     },
     name: island,
-    locationId: island,
+    locationId: placeId(island),
     actors,
 });
 const actor = (name: string, x: number, z: number): ActorEntry => ({ name, chunk: 'ACTR', params: 0, x, y: 0, z, angleX: 0, angleY: 0, angleZ: 0 });
@@ -36,7 +37,8 @@ describe('TWW-44: the Great Fairies on the sea', () => {
         expect(unplaced).toEqual([]);
         expect(pins).toHaveLength(TWW_GREAT_FAIRIES.length);
         const northern = pins.find(p => p.id === 'great_fairy_fairy-northern-fairy-island');
-        expect(northern).toMatchObject({ category: 'great-fairies', collectedBy: { flag: 'fairy-northern-fairy-island' } });
+        /* unseen until her island's sector is sailed into (TWW-49) */
+        expect(northern).toMatchObject({ category: 'great-fairies', collectedBy: { flag: 'fairy-northern-fairy-island' }, area: 'northern-fairy-island' });
         expect(northern?.world[0]).toBe(1001);
         expect(northern?.context).toBeUndefined();
         expect(pins.find(p => p.id === 'great_fairy_fairy-two-eye-reef')?.world).toEqual([5, 0, 0]);
@@ -84,7 +86,7 @@ describe('TWW-44: the Tingle Statues on the sea', () => {
         const { pins, unplaced } = tingleStatuePins(islands('Gale Isle'));
         expect(pins.map(p => p.id)).toEqual(['tingle_statue_1', 'tingle_statue_2', 'tingle_statue_3', 'tingle_statue_4']);
         /* the Dragon Tingle Statue lies in chest 15 of Dragon Roost Cavern's table (3) */
-        expect(pins[0]).toMatchObject({ label: 'Dragon Tingle Statue', category: 'tingle-statues', collectedBy: { bit: { set: 'tbox', index: 3 * 4 + 1, mask: 0x80 } } });
+        expect(pins[0]).toMatchObject({ label: 'Dragon Tingle Statue', category: 'tingle-statues', collectedBy: { bit: { set: 'tbox', index: 3 * 4 + 1, mask: 0x80 } }, area: 'dragon-roost-island' });
         expect(pins[0]?.context).not.toContain(APPROXIMATE);
         expect(unplaced).toEqual(['Wind Tingle Statue: Gale Isle has no doorway into Wind Temple, so no pin on the sea']);
     });

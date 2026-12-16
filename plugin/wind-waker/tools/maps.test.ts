@@ -6,7 +6,7 @@ import { ATTRIBUTE, parseDzb } from './dzb.js';
 import type { ActorEntry } from './actors.js';
 import { actorPins } from './pins.js';
 import { salvageCollectedBy } from '../save-flags.js';
-import { floorAt, floorLabel, greatSeaMaps, islandMap, sectorSquare, stageMap, exitPins, withoutSea, type RoomData, type SeaSector } from './maps.js';
+import { floorAt, floorLabel, greatSeaMaps, islandMap, pinsInArea, sectorSquare, stageMap, exitPins, withoutSea, type RoomData, type SeaSector } from './maps.js';
 
 /* islands stand above the sea's surface (y = 1), which the maps leave as sea */
 const ISLAND_Y = 200;
@@ -331,6 +331,31 @@ describe('the Great Sea', () => {
         expect(locationOf(built, 'outset-island')?.map?.layers[1]?.landmarks.map(l => l.id)).toContain('chest_0_4');
     });
 
+    it("TWW-49: puts each sector's pins, on the whole sea and on its island, in the sector's area, leaving a pin's own area and the calibration be", () => {
+        const pin = (id: string, category: string, area?: string): MapLandmark => ({ id, label: id, world: [-200000, 0, 300000], kind: 'poi', category, ...(area ? { area } : {}) });
+        const withPins = sector(44, 'Outset Island', square(-205000, 295000, -195000, 305000, ISLAND_Y), [pin('chart_44_9_0', 'treasure-charts'), pin('chest_0_4', 'chests'), pin('chest_0_5', 'chests', 'elsewhere')]);
+        const built = greatSeaMaps(SEA, [withPins, windfall], [pin('great_fairy_x', 'great-fairies', 'outset-island')], placeOf);
+        const areas = (layer: MapLayer | undefined) => Object.fromEntries((layer?.landmarks ?? []).filter(l => !l.id.startsWith('ref_')).map(l => [l.id, l.area]));
+        expect(areas(locationOf(built, 'the-great-sea')?.map?.layers[0])).toEqual({
+            chart_44_9_0: 'outset-island',
+            sector_44: 'outset-island',
+            sector_11: 'windfall-island',
+            great_fairy_x: 'outset-island',
+        });
+        const island = locationOf(built, 'outset-island')?.map?.layers[1];
+        expect(areas(island)).toMatchObject({ chest_0_4: 'outset-island', chest_0_5: 'elsewhere' });
+        expect(island?.landmarks.filter(l => l.id.startsWith('ref_')).every(l => l.area === undefined)).toBe(true);
+    });
+
+    it('TWW-49: puts every pin of a place in the place, but for the calibration', () => {
+        const built = stageMap('dragon-roost-cavern', 'Dragon Roost Cavern', [room(0, square(0, 0, 1000, 1000), [], [{ id: 'chest_9_1', label: 'Chest', world: [500, 0, 500], kind: 'poi', category: 'chests' }])], NO_FLOORS, placeOf);
+        if (!built) throw new Error('no map');
+        const landmarks = pinsInArea(built.location, 'dragon-roost-cavern').map?.layers.flatMap(l => l.landmarks) ?? [];
+        expect(landmarks.find(l => l.id === 'chest_9_1')?.area).toBe('dragon-roost-cavern');
+        expect(landmarks.filter(l => l.id.startsWith('ref_')).map(l => l.area)).toEqual(landmarks.filter(l => l.id.startsWith('ref_')).map(() => undefined));
+        expect(landmarks.some(l => l.id.startsWith('ref_'))).toBe(true);
+    });
+
     it("TWW-44: pins on the whole sea every sunken-treasure spot, each ticking by its sector's salvage bit, though its island's close-up leaves it off", () => {
         /* daSalvage_prm, as tools/pins.ts reads it: kind, save number, sector (for the sea's own file) and item */
         const salvage = (kind: number, saveNo: number, sectorNo: number, x: number, z: number): ActorEntry => ({
@@ -396,13 +421,13 @@ describe('the Great Sea', () => {
         expect(islandMap('six-eye-reef', 'Six-Eye Reef', reef.room, placeOf)).toBeUndefined();
     });
 
-    it('draws every island on the whole chart, with a pin naming each sector', () => {
+    it('draws every island on the whole chart, with a pin naming each sector, unseen until the sector is sailed into (TWW-49)', () => {
         const built = greatSeaMaps(SEA, [windfall, outset, sector(25, 'Six-Eye Reef', [wall(0, 0, NO_EXIT)])], [], placeOf);
         const layer = locationOf(built, 'the-great-sea')?.map?.layers[0];
         expect(layer).toMatchObject({ id: 'the-great-sea', rooms: [], priority: 1 });
         expect(layer?.landmarks.filter(l => l.kind === 'poi')).toEqual([
-            { id: 'sector_11', label: 'Windfall Island', world: [0, ISLAND_Y, -200000], kind: 'poi' },
-            { id: 'sector_44', label: 'Outset Island', world: [-200000, ISLAND_Y, 300000], kind: 'poi' },
+            { id: 'sector_11', label: 'Windfall Island', world: [0, ISLAND_Y, -200000], kind: 'poi', area: 'windfall-island' },
+            { id: 'sector_44', label: 'Outset Island', world: [-200000, ISLAND_Y, 300000], kind: 'poi', area: 'outset-island' },
         ]);
         expect(built.floorplans[0]?.drawing.layers.find(l => l.fill === COLOURS.floor)?.paths).toHaveLength(2);
     });

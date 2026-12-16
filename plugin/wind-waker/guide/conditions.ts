@@ -45,3 +45,70 @@ export const BOSS_BEATEN = {
     jalhalla: bossBeatenBy(TWW_BOSS_TABLES.jalhalla),
     molgera: bossBeatenBy(TWW_BOSS_TABLES.molgera),
 } as const satisfies Record<keyof typeof TWW_BOSS_TABLES, Condition>;
+
+/*
+ * When a name is safe to show before it's found (sdk 0.6.0's revealWhen, design rule 11, TWW-49):
+ * the moment the player meets it, read from what the save keeps of the step just before. A boss
+ * is met once its dungeon's own item is held, since each lies on the way to its boss's door; a
+ * character of a twist once the event that shows them has passed. Each gate is one object, shared
+ * by every text naming the same thing, so spoilerProblems sees one gate.
+ */
+/* the King of Red Lions sets the hunt for the pearls as Link takes his sail at Windfall, Din's
+ * first; each of the others is named once the one before is held */
+export const DINS_PEARL_TOLD: Condition = { has: 'sail' };
+export const FARORES_PEARL_TOLD: Condition = { has: 'dins-pearl' };
+export const NAYRUS_PEARL_TOLD: Condition = { has: 'farores-pearl' };
+/* the songs (Quest Status's staff) mean nothing before the baton they're played on */
+export const BATON_HELD: Condition = { has: 'wind-waker' };
+/* Cyclos teaches the Ballad only to an archer */
+export const BOW_HELD: Condition = { has: 'bow' };
+/* the two temples, their songs and their sages come after the sword is drawn */
+export const MASTER_SWORD_HELD: Condition = { has: 'master-sword' };
+
+/** Each story name the pack draws (a figurine, a character's or boss's pin, a walkthrough step),
+ * and when it's met. */
+export const MET = {
+    gohma: { has: 'grappling-hook' },
+    kalleDemos: { has: 'boomerang' },
+    gohdan: BOW_HELD,
+    /* Phantom Ganon guards the Skull Hammer in the fortress the sword opens */
+    phantomGanon: MASTER_SWORD_HELD,
+    helmarocKing: { has: 'skull-hammer' },
+    /* past the Helmaroc King, Ganondorf shows himself, and beneath the sea Tetra and the King of
+     * Red Lions show who they are */
+    ganondorf: BOSS_BEATEN.helmarocKing,
+    zelda: BOSS_BEATEN.helmarocKing,
+    kingOfHyrule: BOSS_BEATEN.helmarocKing,
+    /* a sage's ghost shows itself only once their temple's song is played, after it's learned */
+    laruto: { has: 'earth-gods-lyric' },
+    fado: { has: 'wind-gods-aria' },
+    jalhalla: { has: 'mirror-shield' },
+    molgera: { has: 'hookshot' },
+    /* the Light Arrows are won just before Puppet Ganon's room */
+    puppetGanon: { has: 'light-arrows' },
+} as const satisfies Record<string, Condition>;
+
+/** The names, as the figurines and the actors' pins write them, that wait for their meeting. */
+export const STORY_NAMES: ReadonlyMap<string, Condition> = new Map([
+    ['Gohma', MET.gohma],
+    ['Kalle Demos', MET.kalleDemos],
+    ['Gohdan', MET.gohdan],
+    ['Phantom Ganon', MET.phantomGanon],
+    ['Helmaroc King', MET.helmarocKing],
+    ['Ganondorf', MET.ganondorf],
+    ['Princess Zelda', MET.zelda],
+    ['King of Hyrule', MET.kingOfHyrule],
+    ['Laruto', MET.laruto],
+    ['Fado', MET.fado],
+    ['Jalhalla', MET.jalhalla],
+    ['Molgera', MET.molgera],
+    ['Puppet Ganon', MET.puppetGanon],
+]);
+
+/** The gate on a label that names a story name as a whole word ("Molgera Larva" is Molgera's);
+ * undefined for a label naming none. */
+export function findStoryReveal(label: string): Condition | undefined {
+    for (const [name, gate] of STORY_NAMES)
+        if (new RegExp(`(?<![\\p{L}\\p{N}])${name}(?![\\p{L}\\p{N}])`, 'u').test(label)) return gate;
+    return undefined;
+}

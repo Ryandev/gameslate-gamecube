@@ -20,7 +20,7 @@ import { FIGURINE_SET, figurineCollectedBy, figurineId, FIGURINES_ICON, TWW_FIGU
 import { twwItems, twwLayouts } from './inventory.js';
 import { shardIcon, TWW_PEARLS, TWW_SONGS, TWW_TRIFORCE_SHARDS } from './items.js';
 import { chips } from './guide/chips.js';
-import { COLLECT_SET, TRIFORCE_QUEST_STARTED } from './guide/conditions.js';
+import { BATON_HELD, COLLECT_SET, DINS_PEARL_TOLD, findStoryReveal, TRIFORCE_QUEST_STARTED } from './guide/conditions.js';
 import { FIGURINE_GUIDE, type FigurineGuide } from './guide/figurines.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
 import { missions, missionSections } from './guide/missions.js';
@@ -30,6 +30,11 @@ import { walkthrough } from './guide/walkthrough.js';
 import { TWW_PLACES } from './places.js';
 import { TWW_FLAG_SETS } from './save-flags.js';
 import { TWW_GAME_ID } from './source.js';
+
+const revealOf = (name: string) => {
+    const gate = findStoryReveal(name);
+    return gate ? { revealWhen: gate } : {};
+};
 
 /** The gallery's checklist, grouped by hall: a figurine whose bit no run verified has no
  * condition, so it reads not tracked (TWW-34). */
@@ -57,6 +62,8 @@ export function figurineChecklist(
                 where: guide.where,
                 needItems: [...guide.needItems],
                 ...(TWW_FIGURINES_NOT_DRAWN.has(f.no) ? {} : { icon: figurineId(f.no) }),
+                /* a boss's or a twist's name waits for the meeting, made or not (TWW-49) */
+                ...revealOf(f.name),
             };
         }),
     };
@@ -72,16 +79,18 @@ export const catalogue: Catalogue = {
         { id: 'walletCapacity', label: 'Wallet' },
         { id: 'magic', label: 'Magic', role: 'magic', max: 'magicMax' },
         { id: 'magicMax', label: 'Magic Meter' },
-        { id: 'triforceShards', label: 'Triforce Shards', max: TWW_TRIFORCE_SHARDS },
-        { id: 'pearls', label: 'Pearls', max: TWW_PEARLS.length },
-        { id: 'songs', label: 'Songs', max: TWW_SONGS.length },
+        /* a count of a hunt not yet set tells of it: a "?" until it is, or one is held (TWW-49) */
+        { id: 'triforceShards', label: 'Triforce Shards', max: TWW_TRIFORCE_SHARDS, revealWhen: TRIFORCE_QUEST_STARTED },
+        { id: 'pearls', label: 'Pearls', max: TWW_PEARLS.length, revealWhen: DINS_PEARL_TOLD },
+        { id: 'songs', label: 'Songs', max: TWW_SONGS.length, revealWhen: BATON_HELD },
         { id: 'arrows', label: 'Arrows', max: 'arrowsMax', icon: 'bow' },
         { id: 'arrowsMax', label: 'Quiver' },
         { id: 'bombs', label: 'Bombs', max: 'bombsMax', icon: 'bombs' },
         { id: 'bombsMax', label: 'Bomb Bag' },
         { id: 'figurines', label: 'Figurines', max: TWW_FIGURINE_COUNT, icon: FIGURINES_ICON },
-        { id: 'charts', label: 'Charts', max: TRIFORCE_CHART_COUNT + TREASURE_CHARTS.length, icon: 'chart-treasure' },
-        { id: 'chartsDeciphered', label: 'Deciphered', max: TRIFORCE_CHART_COUNT, icon: 'chart-triforce' },
+        /* its total counts the Triforce Charts, so with none held it waits for their hunt */
+        { id: 'charts', label: 'Charts', max: TRIFORCE_CHART_COUNT + TREASURE_CHARTS.length, icon: 'chart-treasure', revealWhen: TRIFORCE_QUEST_STARTED },
+        { id: 'chartsDeciphered', label: 'Deciphered', max: TRIFORCE_CHART_COUNT, icon: 'chart-triforce', revealWhen: TRIFORCE_QUEST_STARTED },
         { id: 'chartTreasure', label: 'Salvaged', max: TREASURE_CHARTS.length, icon: 'chart-treasure' },
         { id: 'tingleStatues', label: 'Tingle Statues', max: TINGLE_STATUES.length, icon: 'tingle-statue' },
         { id: 'greatFairies', label: 'Great Fairies', max: TWW_GREAT_FAIRIES.length, icon: 'fairy' },
@@ -99,6 +108,7 @@ export const catalogue: Catalogue = {
             title: 'Triforce Shards',
             noun: 'Triforce Shard',
             counter: 'triforceShards',
+            revealWhen: TRIFORCE_QUEST_STARTED,
             /* each row the shard's own picture, as the Triforce grid draws it (design rule 7) */
             icon: shardIcon(1),
             entries: SHARDS.map(s => ({

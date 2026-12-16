@@ -2,6 +2,7 @@
 import type { Bytes, CollectibleSet, Condition } from '@gameslate/sdk';
 import { TWW_OFFSETS as O } from './addresses.js';
 import { TINGLE_FEE, TREASURE_CHARTS, TRIFORCE_CHARTS, type ChartGuide } from './guide/charts.js';
+import { TRIFORCE_QUEST_STARTED } from './guide/conditions.js';
 
 /*
  * The charts, by the save's own number for each (its "collect map" number, 1 to 61): chart n's
@@ -111,6 +112,8 @@ export function chartsHeldChecklist(): CollectibleSet {
         noun: 'chart',
         icon: 'chart-treasure',
         counter: 'charts',
+        /* the set counts the Triforce Charts, as its counter does (pack.ts) */
+        revealWhen: TRIFORCE_QUEST_STARTED,
         entries: [...sorted(TRIFORCE_CHARTS), ...sorted(TREASURE_CHARTS)].map(c => ({
             id: c.id,
             name: c.kind === 'triforce' ? `Triforce Chart ${c.no}` : `Treasure Chart ${c.no}`,
@@ -129,10 +132,12 @@ export function chartsHeldChecklist(): CollectibleSet {
 export function chartsDecipheredChecklist(): CollectibleSet {
     return {
         id: 'deciphered-charts',
-        title: 'Triforce Charts deciphered',
-        noun: 'deciphered Triforce Chart',
+        /* the title is drawn at every level, so it names no Triforce (Ref's Triforce Charts wait for their hunt) */
+        title: 'Charts deciphered',
+        noun: 'deciphered chart',
         icon: 'chart-triforce',
         counter: 'chartsDeciphered',
+        revealWhen: TRIFORCE_QUEST_STARTED,
         entries: sorted(TRIFORCE_CHARTS).map(c => ({
             id: `${c.id}-deciphered`,
             name: `Triforce Chart ${c.no}`,

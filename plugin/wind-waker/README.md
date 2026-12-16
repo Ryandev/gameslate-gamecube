@@ -199,6 +199,21 @@ their islands), the Great Sea while the sea loads, or Menus at the title and the
 The AI is told the place, the hearts, the rupees and the arrows, and the Triforce shards once
 their hunt has begun (both temples done, or a shard held: TWW-48).
 
+**Spoilers** (TWW-49, the core's spoiler level per game, sdk 0.6.0): what the story hasn't set
+yet waits for its moment, read from the save. Ref's pearls wait for the sail (Din's) or the
+pearl before; its songs for the baton, the Ballad for the bow, the Command Melody for all three
+pearls and the temples' songs for the Master Sword; its Triforce Charts for the shards' hunt.
+The Master Sword's quest waits for all three pearls, the Triforce's for the hunt and the Light
+Arrows' for all eight shards; their section headings name places. The walkthrough holds back a
+chapter or step ahead that would name one of these, and a boss's step until its dungeon's item is
+held. The Triforce, Songs and Pearls grids and the Triforce Shards, Songs, Pearls, Charts and
+Deciphered counters are one "?" at nought until then. A figurine or a map pin naming a boss or a
+twist (Princess Zelda, the King of Hyrule, Ganondorf, Laruto, Fado) waits for the meeting
+(`guide/conditions.ts`, `MET`). On the map a chest says what it holds once opened, and a sea
+sector's name and pins, a Great Fairy's and Tingle Statue's pin, and every pin of a place's own
+map wait for the player to have been there (each pin's `area`). Each gate's three levels are in
+`spoilers.test.ts`, and the pack test holds `spoilerProblems` empty.
+
 - **Missions** (`guide/missions.ts`): Main Quests (the three Goddess Pearls; the Master Sword,
   Tower of the Gods first; both temples, Earth and Wind; the Triforce of Courage; Ganon's
   Tower's Light Arrows) and Side Quests (Fire and Ice Arrows, Song of Passing, freeing Tingle,
@@ -416,7 +431,10 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   once Link's actor stands in the new stage's room); no run has watched that switch.
 - **Can be wrong:** a creature the story adds or takes away (a story layer) is pinned at every
   spawn the disc lists for its room, whichever layer the save is on; the live tokens show only
-  what the game has loaded. Characters the game draws with one process for several people (the
+  what the game has loaded. The pack doesn't read which layer the room loaded: no read of it is
+  proved against the decomp and seen on screen yet (`memory-offsets.md`), so no pin carries a
+  `storyLayer`; the twist's characters wait for their meeting instead (TWW-49). A pin on the
+  open sea that the sea's own file places (room 0) has no sector, so no `area`. Characters the game draws with one process for several people (the
   townsfolk, the auction's bidders, the Killer Bees) share one name, as do the Rito and the
   Koroks. Bosses that are several actors show only their main one.
 - **Can be wrong:** the walkthrough and the guide follow the GameCube game, not the HD remake

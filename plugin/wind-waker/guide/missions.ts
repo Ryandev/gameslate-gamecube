@@ -1,12 +1,17 @@
-import type { CatalogueMission, MissionSection } from '@gameslate/sdk';
+import type { CatalogueMission, Condition, MissionSection } from '@gameslate/sdk';
 import { TWW_TRIFORCE_SHARDS } from '../items.js';
 import {
     ALL_PEARLS,
     ALL_SHARDS,
+    BATON_HELD,
     BOSS_BEATEN,
+    DINS_PEARL_TOLD,
+    FARORES_PEARL_TOLD,
     FIRE_AND_ICE_HELD,
+    NAYRUS_PEARL_TOLD,
     SAGES_DONE,
     SWORD_HALF_POWER_OR_MORE,
+    TRIFORCE_QUEST_STARTED,
 } from './conditions.js';
 
 /*
@@ -14,12 +19,15 @@ import {
  * a count, a boss beaten, or the sword's power. A quest whose end leaves no mark the pack reads
  * isn't here as a mission (the last boss): the walkthrough carries it, untracked. Our own words.
  * Always-shown text names places, never a boss or a story twist (TWW-48): a step is "Clear
- * Dragon Roost Cavern", not the boss that clears it.
+ * Dragon Roost Cavern", not the boss that clears it. A quest the story hasn't set yet is held
+ * back by its `revealWhen` until it is (TWW-49), and a section's heading, drawn whatever its
+ * quests show, names a place: the Master Sword's is the tower's, the shards' the sea's.
  */
 
-const pearl = (id: string, title: string, where: string, steps: CatalogueMission['steps']) => ({
+const pearl = (id: string, title: string, where: string, revealWhen: Condition, steps: CatalogueMission['steps']) => ({
     id,
     title,
+    revealWhen,
     group: 'main' as const,
     section: 'Goddess Pearls',
     location: where,
@@ -38,28 +46,29 @@ export const missionSections: MissionSection[] = [
 ];
 
 export const missions: CatalogueMission[] = [
-    pearl('dins-pearl', 'Din’s Pearl', 'Dragon Roost Island', [
+    pearl('dins-pearl', 'Din’s Pearl', 'Dragon Roost Island', DINS_PEARL_TOLD, [
         step('wind-waker', 'Wind Waker'),
         step('winds-requiem', 'Wind’s Requiem'),
         step('grappling-hook', 'Grappling Hook (Dragon Roost Cavern)'),
         { id: 'gohma', label: 'Clear Dragon Roost Cavern', done: BOSS_BEATEN.gohma },
     ]),
-    pearl('farores-pearl', 'Farore’s Pearl', 'Forest Haven', [
+    pearl('farores-pearl', 'Farore’s Pearl', 'Forest Haven', FARORES_PEARL_TOLD, [
         step('deku-leaf', 'Deku Leaf'),
         step('boomerang', 'Boomerang (Forbidden Woods)'),
         { id: 'kalle-demos', label: 'Clear the Forbidden Woods', done: BOSS_BEATEN.kalleDemos },
     ]),
-    pearl('nayrus-pearl', 'Nayru’s Pearl', 'Outset Island', [
+    pearl('nayrus-pearl', 'Nayru’s Pearl', 'Outset Island', NAYRUS_PEARL_TOLD, [
         step('bombs', 'Bombs (Tetra’s ship)'),
     ]),
     {
         id: 'master-sword',
         title: 'The Master Sword',
         group: 'main',
-        section: 'The Master Sword',
+        section: 'Tower of the Gods',
         location: 'Tower of the Gods',
         done: { has: 'master-sword' },
-        progress: { counter: 'pearls', target: 3 },
+        /* reached with the tower: no pearls count, which would reach it with the first pearl */
+        revealWhen: ALL_PEARLS,
         steps: [
             { id: 'pearls', label: 'All three pearls', done: ALL_PEARLS },
             step('command-melody', 'Command Melody'),
@@ -93,9 +102,10 @@ export const missions: CatalogueMission[] = [
         id: 'triforce',
         title: 'The Triforce of Courage',
         group: 'main',
-        section: 'The Triforce of Courage',
+        section: 'The Great Sea',
         location: 'The Great Sea',
         done: ALL_SHARDS,
+        revealWhen: TRIFORCE_QUEST_STARTED,
         progress: { counter: 'triforceShards', target: TWW_TRIFORCE_SHARDS },
         ask: 'Which Triforce shard is easiest to get next from here, and what do I need for it?',
     },
@@ -106,6 +116,7 @@ export const missions: CatalogueMission[] = [
         section: 'The Last Tower',
         location: 'The last tower',
         done: { has: 'light-arrows' },
+        revealWhen: ALL_SHARDS,
         steps: [{ id: 'shards', label: 'All eight Triforce shards', done: ALL_SHARDS }],
         ask: 'How do I get through the last tower from here?',
     },
@@ -127,6 +138,8 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         location: 'Windfall Island',
         done: { has: 'song-of-passing' },
+        /* the song's own gate in Ref: its name is the quest's */
+        revealWhen: BATON_HELD,
         steps: [step('wind-waker', 'Wind Waker')],
         ask: 'How do I learn the Song of Passing?',
     },

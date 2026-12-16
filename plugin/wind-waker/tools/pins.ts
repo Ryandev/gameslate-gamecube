@@ -1,15 +1,17 @@
 /*! Derived from zeldaret/tww (CC0-1.0): a chest's parameters and save table (d_a_tbox.h, d_a_tbox.cpp: getTboxNo, getItemNo, getFuncType, checkOpen), a field item's (d_a_item.h's daItem_prm), a salvage spot's (d_salvage.cpp's daSalvage_prm, dSalvage_control_c::entry), a ship's kind (d_a_obj_ikada.cpp's mType, d_stage.cpp's l_objectName) and where each is saved (d_save.cpp: isTbox, isItem, isOceanSvBit) */
 import type { MapLandmark } from '@gameslate/sdk';
-import { findActorByName, TWW_COLLECTIBLE_PROCS } from '../actors.js';
+import { findActorByName, TWW_COLLECTIBLE_PROCS, type TwwActor } from '../actors.js';
 import { chartSalvagedBy, TREASURE_CHART_COLLECT_NO, TRIFORCE_CHART_COUNT } from '../charts.js';
 import { chestCollectedBy, fieldItemCollectedBy, salvageCollectedBy, SEA_SECTORS, STAGE_SEA2 } from '../save-flags.js';
 import { chestPinId, fieldItemPinId } from '../pin-ids.js';
 import { findTreasureName, getTreasureName, isHeart } from '../treasure.js';
+import { findStoryReveal, TRIFORCE_QUEST_STARTED } from '../guide/conditions.js';
 import type { ActorEntry } from './actors.js';
 
 /*
  * Map pins for what a room's actor lists place: the chests (a plain "Chest": what one holds can
- * give away what's ahead, so only a Piece of Heart or Heart Container's names it, TWW-48), the
+ * give away what's ahead, so only a Piece of Heart or Heart Container's names it, TWW-48; the
+ * rest say what they hold in their context, held back until opened, TWW-49), the
  * Pieces of Heart and Heart Containers left on the ground, the sea's sunken treasure, and the
  * enemies and characters where they spawn. A collectible's pin says which save bit marks it taken,
  * so the map can tick it once the pack reads that bit (evidence.ts).
@@ -70,13 +72,18 @@ function chestPin(a: ActorEntry, ctx: PinContext): MapLandmark {
     const func = a.params & 0x7f;
     const table = func === FUNC_EXTRA_SAVE_INFO || func === FUNC_EXTRA_SAVE_INFO_SPAWN ? STAGE_SEA2 : ctx.saveTable;
     const itemNo = (a.angleZ >> 8) & 0xff;
+    const opened = chestCollectedBy(table, no);
+    /* an item the table lacks is still a chest, with nothing said of what's in it */
+    const inside = isHeart(itemNo) ? undefined : findTreasureName(itemNo);
     return {
         id: chestPinId(table, no),
         label: isHeart(itemNo) ? `${getTreasureName(itemNo)} Chest` : 'Chest',
         world: worldOf(a),
         kind: 'poi',
         ...(isHeart(itemNo) ? { category: 'heart-pieces' } : { category: 'chests' }),
-        collectedBy: chestCollectedBy(table, no),
+        collectedBy: opened,
+        /* what it holds shows once it's opened (or the player taps Reveal) */
+        ...(inside === undefined ? {} : { context: `Inside: ${inside}.`, contextRevealWhen: opened }),
     };
 }
 
@@ -117,7 +124,8 @@ function salvagePin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
             ...(chart === undefined
                 ? { category: 'sunken-treasure', context: `A treasure chart's spot: ${pick}` }
                 : chart.kind === 'triforce'
-                  ? { category: 'triforce-charts', context: `Triforce Chart ${chart.no}'s spot: ${pick}` }
+                  ? /* the shards' spots wait for their hunt (TWW-48, TWW-49) */
+                    { category: 'triforce-charts', context: `Triforce Chart ${chart.no}'s spot: ${pick}`, revealWhen: TRIFORCE_QUEST_STARTED }
                   : { category: 'treasure-charts', context: `Treasure Chart ${chart.no}'s spot: ${pick}` }),
             /* saveNo is the chart's collect-map number: once its treasure is up, no spot of it comes back */
             collectedBy: chartSalvagedBy(saveNo),
@@ -168,6 +176,13 @@ const platformPin = (a: ActorEntry, ctx: PinContext): MapLandmark => ({
 function creaturePin(a: ActorEntry, index: number, ctx: PinContext): MapLandmark | undefined {
     const actor = findActorByName(a.name);
     if (!actor) return undefined;
+    const pin = creatureKindPin(actor, a, index, ctx);
+    /* a boss or a twist's character waits for the meeting (TWW-49) */
+    const reveal = findStoryReveal(actor.label);
+    return reveal ? { ...pin, revealWhen: reveal } : pin;
+}
+
+function creatureKindPin(actor: TwwActor, a: ActorEntry, index: number, ctx: PinContext): MapLandmark {
     if (actor.label === BIG_OCTO) return { id: `enemy_${ctx.room}_${index}`, label: actor.label, world: worldOf(a), kind: 'enemy', category: 'big-octos' };
     return actor.kind === 'enemy'
         ? { id: `enemy_${ctx.room}_${index}`, label: actor.label, world: worldOf(a), kind: 'enemy', category: 'enemies' }

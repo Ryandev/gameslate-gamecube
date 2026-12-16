@@ -1,11 +1,20 @@
 import type { Walkthrough } from '@gameslate/sdk';
 import {
+    ALL_PEARLS,
     ALL_SHARDS,
+    BATON_HELD,
     BOSS_BEATEN,
+    BOW_HELD,
+    DINS_PEARL_TOLD,
+    FARORES_PEARL_TOLD,
     FIRE_AND_ICE_HELD,
+    MASTER_SWORD_HELD,
+    MET,
+    NAYRUS_PEARL_TOLD,
     SHIELD_HELD,
     SAGES_DONE,
     SWORD_HELD,
+    TRIFORCE_QUEST_STARTED,
 } from './conditions.js';
 
 /*
@@ -14,6 +23,8 @@ import {
  * overlap`. A step ticks from an item, a song, a pearl, a count or a boss bit the save holds; a
  * boss the save keeps no mark of (Puppet Ganon, Ganondorf) has no `done`, so it reads not tracked
  * and the next-step card passes over it. Chapter places are TWW_PLACES ids (guide.test.ts).
+ * A chapter or step ahead whose title would name what the player hasn't met (a boss, a pearl, a
+ * song, the tower's sword) carries the same `revealWhen` as the thing it names (TWW-49).
  */
 export const walkthrough: Walkthrough = {
     chapters: [
@@ -91,6 +102,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'winds_requiem',
+                    revealWhen: BATON_HELD,
                     title: 'Learn the Wind’s Requiem',
                     text: 'Swim out from the shore to the small island with stone slabs and conduct the tune carved on one of them. The song turns the wind to any direction you choose.',
                     done: { has: 'winds-requiem' },
@@ -116,12 +128,14 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'gohma',
+                    revealWhen: MET.gohma,
                     title: 'Defeat Gohma',
                     text: 'Grab the dragon’s tail on the ceiling with the hook and swing off it: falling rock cracks Gohma’s shell. Repeat until it breaks, then hook its eye and slash it.',
                     done: BOSS_BEATEN.gohma,
                 },
                 {
                     id: 'dins_pearl',
+                    revealWhen: DINS_PEARL_TOLD,
                     title: 'Take Din’s Pearl',
                     text: 'Leave by the glowing warp that opens after the fight. Back on Dragon Roost Island, the first pearl is yours.',
                     done: { has: 'dins-pearl' },
@@ -154,12 +168,14 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'kalle_demos',
+                    revealWhen: MET.kalleDemos,
                     title: 'Defeat Kalle Demos',
                     text: 'With the Boomerang, cut the thin vines that hold the plant up. When it falls and opens, slash its core before it shuts. Makar, the lost Korok, is freed.',
                     done: BOSS_BEATEN.kalleDemos,
                 },
                 {
                     id: 'farores_pearl',
+                    revealWhen: FARORES_PEARL_TOLD,
                     title: 'Take Farore’s Pearl',
                     text: 'When Makar is safe, the warp returns you to the Great Deku Tree, who hands you the second pearl.',
                     done: { has: 'farores-pearl' },
@@ -186,6 +202,7 @@ export const walkthrough: Walkthrough = {
             steps: [
                 {
                     id: 'nayrus_pearl',
+                    revealWhen: NAYRUS_PEARL_TOLD,
                     title: 'Take Nayru’s Pearl',
                     text: 'Greatfish Isle lies wrecked and the water spirit has fled. He hides in a cave behind Outset: a whirlpool pulls your boat before a stone gate, which you blast apart with bombs from the boat. Then go in and meet him.',
                     done: { has: 'nayrus-pearl' },
@@ -194,6 +211,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'tower_of_the_gods',
+            revealWhen: ALL_PEARLS,
             title: 'The Tower of the Gods',
             locationId: 'tower-of-the-gods',
             steps: [
@@ -217,6 +235,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'gohdan',
+                    revealWhen: MET.gohdan,
                     title: 'Defeat Gohdan',
                     text: 'Shoot the eyes in its hands, then the eyes in its face. When the head drops, throw bombs into its mouth. After the fight, climb to the top and swing on the bell with your hook.',
                     done: BOSS_BEATEN.gohdan,
@@ -225,6 +244,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'hyrule',
+            revealWhen: ALL_PEARLS,
             title: 'The bell’s portal',
             locationId: 'hyrule-castle',
             steps: [
@@ -249,6 +269,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'helmaroc',
+                    revealWhen: MET.helmarocKing,
                     title: 'Defeat the Helmaroc King',
                     text: 'Run up the tower as the path breaks behind you. At the top, hit the bird’s mask with the hammer until it cracks, then cut at its head.',
                     done: BOSS_BEATEN.helmarocKing,
@@ -262,6 +283,7 @@ export const walkthrough: Walkthrough = {
             steps: [
                 {
                     id: 'ballad_of_gales',
+                    revealWhen: BOW_HELD,
                     title: 'Learn the Ballad of Gales',
                     text: 'Cyclos, a wind god, hides in a big tornado at sea. As its pull drags your boat toward it, aim high and shoot him before you’re sucked in; beaten, he teaches a song that warps you to places across the sea.',
                     done: { has: 'ballad-of-gales' },
@@ -290,6 +312,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'earth_temple',
+            revealWhen: MASTER_SWORD_HELD,
             title: 'The Earth Temple',
             locationId: 'earth-temple',
             steps: [
@@ -308,6 +331,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'jalhalla',
+                    revealWhen: MET.jalhalla,
                     title: 'Defeat Jalhalla',
                     text: 'Bounce light at the huge Poe until it goes solid. Lift it and hurl it into a spiked pillar, then cut down the small Poes it splits into.',
                     done: BOSS_BEATEN.jalhalla,
@@ -316,6 +340,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'wind_temple',
+            revealWhen: MASTER_SWORD_HELD,
             title: 'The Wind Temple',
             locationId: 'wind-temple',
             steps: [
@@ -334,13 +359,14 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'molgera',
+                    revealWhen: MET.molgera,
                     title: 'Defeat Molgera',
                     text: 'Hookshot its tongue when it rises from the sand and slash as you are pulled in. Pull its small followers out of the sand the same way.',
                     done: BOSS_BEATEN.molgera,
                 },
                 {
                     id: 'sword_woken',
-                    title: 'Wake the Master Sword',
+                    title: 'Wake the sword',
                     text: 'Clear both temples. With both done, the sword gets its full power back.',
                     done: SAGES_DONE,
                 },
@@ -348,6 +374,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'triforce',
+            revealWhen: TRIFORCE_QUEST_STARTED,
             title: 'The Triforce of Courage',
             locationId: 'tingle-island',
             steps: [
@@ -372,6 +399,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'ganons_tower',
+            revealWhen: ALL_SHARDS,
             title: 'The last tower',
             locationId: 'ganons-tower-entrance',
             steps: [
@@ -393,11 +421,13 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'puppet_ganon',
+                    revealWhen: MET.puppetGanon,
                     title: 'Defeat Puppet Ganon',
                     text: 'In each of its three forms, aim a Light Arrow at the glowing orb at the end of its tail. The Boomerang cuts the strings of the first form.',
                 },
                 {
                     id: 'ganondorf',
+                    revealWhen: MET.ganondorf,
                     title: 'Defeat Ganondorf',
                     text: 'Your ally fires Light Arrows that stun him; strike while he reels. Later, when he starts dodging, hold up the Mirror Shield so the arrow bounces into him, then finish the fight.',
                 },
