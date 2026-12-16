@@ -93,6 +93,9 @@ texture file names, and object archive and model file names:
   stage chest's room (`daTbox_c`).
 - `plugin/wind-waker/tools/pins.ts`: a chest's parameters and save table (`d_a_tbox.cpp`), a field
   item's (`daItem_prm`) and a salvage spot's (`daSalvage_prm`, `dSalvage_control_c::entry`).
+- `plugin/wind-waker/tools/ships.ts`: each ship kind's collision (`d_a_obj_ikada.cpp`'s
+  `_createHeap`, `res/Object/IkadaH.h`) and the exit into the submarines
+  (`dStage_changeSceneExitId`).
 - `tools/probes/tww-probe.cpp`: names the decomp's structs and fields to probe; it includes the
   decomp's headers from a checkout and copies none of them.
 

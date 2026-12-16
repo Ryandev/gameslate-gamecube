@@ -101,10 +101,25 @@ The place the pack reads picks the map:
   doorways. The map shows the room Link is in by the stage the game holds
   (`dComIfG_play_c::mCurStage`'s name, the read the place already rests on) and his room: the
   state's room is the game's own elsewhere, and in the Labyrinth part × 100 + room (`mapRoomId`).
-- **A Great Sea sector**: its island, framed on its ground, with the exits to its houses and
-  caves; and a second layer, "Sea chart", the 7 × 7 grid with the sector marked.
-- **The Great Sea** (while the sea loads): the chart with every sector's island and a pin naming
-  each sector.
+- **The Great Sea** (any sector, TWW-44): the map opens on the whole sea, as the game's Sea
+  Chart shows it: the 7 × 7 grid of 100,000-unit squares centred on the sea's origin
+  (`dComIfGd_getMeshSceneList`), every sector's island drawn in its square from its own collision,
+  a pin naming each sector, and Link on it where the game has him, facing his way. The second
+  layer is the sector's island, framed on its ground, with the exits to its houses and caves. The
+  sea is one drawing every sector shares, so one asset, "Map: The Great Sea and its 49 sectors",
+  builds the sea and every sector's map. While the sea loads (no sector yet) the map is the whole
+  sea alone.
+- **The whole sea's pins** (`tools/sea-pins.ts`, `tools/ships.ts`): every Treasure Chart's and
+  Triforce Chart's sunken spots (each chart's own salvaged bit, from the `charts` group), the
+  Great Fairies (each at her island's doorway into her fountain, `Fairy01` to `Fairy06`, and Two-Eye
+  Reef's at its Big Octo; ticked as her checklist row is; Outset's has none, see Limitations), the
+  Tingle Statues (at the doorway on their dungeon's island into the dungeon, or the place on the
+  way in; ticked by the statue's chest bit), the
+  Pieces of Heart on the islands, the submarines, Lookout Platforms and Big Octos, each kind under
+  its own toggle: Treasure Chart spots, Triforce Chart spots, Great Fairies, Tingle Statues, Big
+  Octos, Submarines and Lookout Platforms (off by default). A ship is a submarine when its kind's
+  own collision on the disc (`IkadaH.arc`, the kind `d_a_obj_ikada.cpp` picks by its params) carries
+  the exit the game takes into the submarines (0x3B, `dStage_changeSceneExitId`).
 
 **Textured maps** (Build in the cog builds them beside the vector maps: a "Textured map" per
 place, and in the Savage Labyrinth one a room, as its rooms' images together pass what one asset
@@ -129,15 +144,16 @@ Ground is what the game itself stands Link on: collision facing up at least half
 (`cBgW_CheckBGround`), less voids, falls that restart the room (ground code 4) and surfaces Link
 passes through; on the sea, less the ground at or under the sea's surface (the sea's own plane,
 the shallows and the seabed). Link is the map's pin, facing his way, read from his actor (his
-position, heading and room): a sector's island while he's in its room.
+position, heading and room): on the sea, the whole sea and his sector's island while he's in its room.
 
 **Pins from the disc** (`tools/actors.ts`, `tools/pins.ts`): each room's actor lists (`room.dzr`'s
 ACTR, TRES and SCOB and their story layers, and the chests a stage's own `stage.dzs` places in
 it) give a pin for every chest, named for what it holds ("Piece of Heart Chest", "Dungeon Map
 Chest"), the Pieces of Heart and Heart Containers lying on the ground, the sea's sunken treasure
-(a salvage spot, and each of the spots a Treasure Chart may send Link to: the game picks one),
-and each enemy and character where it spawns. They sit under Chests, Pieces of Heart, Sunken
-treasure (off by default), Enemies (off by default) and Characters. A pin falling off its map's
+(a salvage spot, and each of the spots a Treasure or Triforce Chart may send Link to: the game
+picks one), and each enemy and character where it spawns. They sit under Chests, Pieces of Heart,
+Treasure Chart spots, Triforce Chart spots, Sunken treasure (off by default), Big Octos, Enemies
+(off by default) and Characters. A pin falling off its map's
 canvas is left out (a sector's ships far out at sea), and in a dungeon a pin goes on the floor
 its height is in. The names of enemies and characters are ours (`actors.ts`), keyed by the
 game's process ids and object names; nothing of the game's text is used.
@@ -268,6 +284,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | Where Link is | the location, all tabs | read live |
 | The place's map | the Map tab, after Build in the cog | built from the disc |
 | Link on the map | the Map tab: his pin, turned the way he faces | read live |
+| The whole Great Sea | the Map tab on the open sea: the "Great Sea" layer first (every island, his pin on it), the island's own layer second; toggles Treasure Chart spots, Triforce Chart spots, Great Fairies, Tingle Statues, Big Octos, Submarines, Lookout Platforms | built from the disc; pins tick from the save |
 | Magic | Link's counters: the magic left of the meter | read live |
 | Rupees | Link's counters (no wallet size beside them) | read live |
 | Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | read from the save (the pause menus) |
@@ -347,6 +364,13 @@ The AI is told the place, the hearts, the rupees and the arrows.
   it tints as it draws it) and of its own for the starting wallet, quiver and bomb bag (the game has none: they borrow the bow's, the bombs' and the Big Wallet's dimmed, gameslate-gamecube#3); a picture of its own for each Master Sword stage, each song,
   and forest water (the game draws the Master Sword with its first picture, every song with the
   Wind Waker's baton, and water and forest water with one picture in two files).
+- **Not shown:** two of the whole sea's pins (TWW-44) have no spot on it. Outset Island's Great Fairy: her
+  fountain is entered from the Fairy Woods, a stage of its own whose frame isn't the sea's, so the
+  island has no doorway into it. The Tower of the Gods' Tingle Statue: the tower is entered by its
+  own actor, not a doorway. `disc.test.ts` names both (TWW-44); both stay on their checklists. The
+  island close-up of a sector the live session sailed through but didn't land on hasn't had a live
+  position on its ground yet (the sea grid is checked; the island frames are TWW-09's).
+
 - **Can be wrong:** facts written from fewer than three guides, worth checking on screen: where
   the Tingle Statues of the Forbidden Woods, the Tower of the Gods, the Earth Temple and the Wind
   Temple stand; Treasure Charts 5, 8 and 34; the Golden Feathers', the Complimentary ID's and
@@ -966,6 +990,21 @@ The AI is told the place, the hearts, the rupees and the arrows.
     pictograph and having Carlov make one, past what a blind recipe can do. The halls' stands are
     the game's own screen for the bits, both ways in one Quest Log, as the lead's brief asked
     (2026-12-15).
+
+- **The whole Great Sea, live and from the disc (2026-12-16, `GZLE01.00`, TWW-44).** The
+  maintainer sailed in their own game while a recorder read the daemon's WebSocket, read-only
+  (sector, position and heading, about one sample a second for 18 minutes, until the game's GPU
+  hang): six sectors, Tower of the Gods, Six-Eye Reef, Cyclops Reef, Greatfish Isle, Western Fairy
+  Island and Four-Eye Reef. Then, with the game closed, a scratch build of this source built "Map:
+  The Great Sea and its 49 sectors" from the disc on the PC (in under a second) and put every sample
+  through the sdk's own layer choice and projection: in every sector the whole sea was the layer
+  shown, and every sample but one landed in its own sector's square on the sea chart. The one is
+  the first sample after a load, the spawn before the game places Link. The same build pinned 7
+  submarines (the game has 7: only the `ikadaS` kind's collision carries exit 0x3B; the
+  Beedle-shop ships carry 0x3E), 6 Big Octos, 6 Great Fairies (Outset's unplaced) each in her own
+  square, the Dragon, Forbidden, Earth and Wind Tingle Statues, every Triforce Chart's and Treasure
+  Chart's spots, and the Lookout Platforms. `disc.test.ts` (TWW-44, gated on `TWW_DISC`) holds those
+  from the disc at test time; the samples and the scratch build stay off the repo.
 
 ### Untracked
 

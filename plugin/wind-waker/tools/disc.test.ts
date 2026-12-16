@@ -4,7 +4,7 @@ import { twwPack } from '../pack.js';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { openGcDisc, readBuildId } from '../../gamecube/disc.js';
-import { mapRoomId, placeId, stagesSharingPlace } from '../places.js';
+import { mapRoomId, placeId, stagesSharingPlace, TWW_SEA_LOADING } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES } from '../icons.js';
 import { figurinesAssetId, ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
@@ -14,7 +14,8 @@ import { readBmg } from '../../gamecube/bmg.js';
 import { readArchive } from '../../gamecube/rarc.js';
 import { figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_GALLERY_HALLS } from '../figurines.js';
 import { TWW_FIGURINES_NOT_DRAWN } from '../figurine-models.js';
-import { SECTOR_SPAN } from './maps.js';
+import { SEA_LAYER_NAME, SECTOR_SPAN } from './maps.js';
+import { TWW_GREAT_FAIRIES } from '../great-fairies.js';
 import { heartPieceChecklist, UNMATCHED_HEART_PIECE_PINS } from '../heart-pieces.js';
 import { SHARDS, shardSector } from '../guide/triforce.js';
 import type { MapLandmark } from '@gameslate/sdk';
@@ -47,6 +48,10 @@ const MIN_DARK_LIT_SHARE = 0.25;
 const DARK = 32;
 /* the least distance two doorways of one exit stand apart: wider than any one doorway */
 const DOORWAYS_APART = 500;
+/* the Tingle Statues whose dungeon's island has a doorway into it on the sea (tools/sea-pins.ts) */
+const TWW_SEA_STATUES_PLACED = ['Dragon Tingle Statue', 'Forbidden Tingle Statue', 'Earth Tingle Statue', 'Wind Tingle Statue'];
+/* the Great Fairy whose fountain is entered from another stage (Outset's, from the Fairy Woods), so has no spot on the sea */
+const TWW_SEA_FAIRIES_UNPLACED = ['fairy-outset-island'];
 
 function openInput(file: string): InputFile {
     const fd = fs.openSync(file, 'r');
@@ -142,18 +147,56 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         for (const f of TWW_FIGURINES) expect(standing.get(f.no), `figurine ${f.no}`).toBe(f.hall);
     });
 
+    /* the whole sea's asset, built once: every sector's map is in it */
+    let seaOutputs: ReturnType<typeof extractor.buildAsset> | undefined;
+    const sea = () => (seaOutputs ??= extractor.buildAsset(`map.${TWW_SEA_LOADING.id}`, [disc()]));
+    const locationLayers = (id: string): MapLayer[] => {
+        const o = sea().find(x => x.kind === 'location' && x.id === id);
+        if (o?.kind !== 'location') throw new Error(`the sea's asset has no place ${id}`);
+        return o.location.map?.layers ?? [];
+    };
+
     it("draws Outset's and Windfall's islands, each well inside its sector, with their exits named", () => {
+        expect(sea().every(isValidAssetOutput)).toBe(true);
         for (const id of ['outset-island', 'windfall-island']) {
-            const outputs = extractor.buildAsset(`map.${id}`, [disc()]);
-            expect(outputs.every(isValidAssetOutput)).toBe(true);
-            const [island, chart] = layersOf(outputs);
+            const [whole, island] = locationLayers(id);
             expect(island?.id).toBe(id);
-            expect(chart?.id).toBe(`${id}.chart`);
+            expect(whole?.id).toBe(`${id}.sea`);
             expect(island?.rooms).toEqual([TWW_SEA_ROOMS.indexOf(id === 'outset-island' ? 'Outset Island' : 'Windfall Island') + 1]);
             /* the sea's own plane spans the whole sector; without it the island is far smaller */
             expect(framedSpan(island)).toBeLessThan(SECTOR_SPAN / 2);
             expect(island?.landmarks.filter(l => l.kind === 'exit').length).toBeGreaterThan(0);
         }
+    });
+
+    it('TWW-44: opens every sector on the whole sea, one drawing, with its island second', () => {
+        TWW_SEA_ROOMS.forEach((name, i) => {
+            const [whole, island] = locationLayers(placeId(name));
+            expect(whole, name).toMatchObject({ id: `${placeId(name)}.sea`, name: SEA_LAYER_NAME, rooms: [i + 1], priority: 1, svg: `maps/${TWW_SEA_LOADING.id}.svg` });
+            if (island) expect(island, name).toMatchObject({ id: placeId(name), rooms: [i + 1], priority: 2 });
+        });
+    });
+
+    it("TWW-44: pins on the whole sea every chart's spots, each Great Fairy, the Tingle Statues, submarines, Lookout Platforms and Big Octos", () => {
+        const [whole] = locationLayers(TWW_SEA_LOADING.id);
+        const pins = whole?.landmarks ?? [];
+        const of = (category: string) => pins.filter(p => p.category === category);
+        const chartsWithSpots = (category: string, kind: string) =>
+            new Set(of(category).map(p => Number(new RegExp(`^${kind} Chart (\\d+)'s spot`).exec(p.context ?? '')?.[1])));
+        expect([...chartsWithSpots('triforce-charts', 'Triforce')].sort((a, b) => a - b)).toEqual(Array.from({ length: TRIFORCE_CHART_COUNT }, (_, i) => i + 1));
+        expect(chartsWithSpots('treasure-charts', 'Treasure').size).toBe(CHARTS.filter(c => c.kind === 'treasure').length);
+        const placed = TWW_GREAT_FAIRIES.filter(f => !TWW_SEA_FAIRIES_UNPLACED.includes(f.id));
+        expect(of('great-fairies').map(p => p.id).sort()).toEqual(placed.map(f => `great_fairy_${f.id}`).sort());
+        /* every fairy stands in her own sector's square */
+        for (const f of placed) {
+            const pin = of('great-fairies').find(p => p.id === `great_fairy_${f.id}`);
+            const room = TWW_SEA_ROOMS.indexOf(f.island) + 1;
+            const col = Math.floor(((pin?.world[0] ?? NaN) + 3.5 * SECTOR_SPAN) / SECTOR_SPAN);
+            const row = Math.floor(((pin?.world[2] ?? NaN) + 3.5 * SECTOR_SPAN) / SECTOR_SPAN);
+            expect(row * 7 + col + 1, f.id).toBe(room);
+        }
+        expect(of('tingle-statues').map(p => p.label)).toEqual(TWW_SEA_STATUES_PLACED);
+        for (const c of ['submarines', 'platforms', 'big-octos', 'heart-pieces']) expect(of(c).length, c).toBeGreaterThan(0);
     });
 
     it("TWW-11: gives each dungeon a layer per floor, top first, each with rooms and its height band above the one below; a boss's room one layer", () => {
@@ -215,7 +258,7 @@ describe.runIf(discPath)('on the player’s disc image', () => {
             const shardMaps: [number, string][] = [];
             /* the textured maps have their own test below */
             for (const asset of list.assets.filter(a => !a.id.startsWith('render.'))) {
-                const outputs = extractor.buildAsset(asset.id, [disc()]);
+                const outputs = asset.id === `map.${TWW_SEA_LOADING.id}` ? sea() : extractor.buildAsset(asset.id, [disc()]);
                 expect(outputs.length, asset.id).toBeGreaterThan(0);
                 expect(outputs.every(isValidAssetOutput), asset.id).toBe(true);
                 /* every exit leads to a place the pack names */
@@ -230,13 +273,17 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                     for (const pin of layer.landmarks)
                         if (pin.category !== undefined) expect(categories.has(pin.category), `${layer.id}: ${pin.id}`).toBe(true);
                 }
-                for (const pin of layersOf(outputs).flatMap(l => l.landmarks)) {
-                    if (pin.category) pinned.add(pin.category);
-                    const shard = /^Sunken Triforce Shard (\d)$/.exec(pin.label)?.[1];
-                    if (shard !== undefined) shardMaps.push([Number(shard), asset.id]);
-                    if (pin.category === 'heart-pieces') {
-                        heartPins.set(pin.id, pin);
-                        heartPinMaps.set(pin.id, [...(heartPinMaps.get(pin.id) ?? []), asset.id]);
+                for (const pin of layersOf(outputs).flatMap(l => l.landmarks)) if (pin.category) pinned.add(pin.category);
+                /* a pin's place is the map it's on, the whole sea's layer aside (every sector shows it) */
+                for (const o of outputs) {
+                    if (o.kind !== 'location') continue;
+                    for (const pin of (o.location.map?.layers ?? []).filter(l => l.name !== SEA_LAYER_NAME).flatMap(l => l.landmarks)) {
+                        const shard = /^Sunken Triforce Shard (\d)$/.exec(pin.label)?.[1];
+                        if (shard !== undefined) shardMaps.push([Number(shard), `map.${o.id}`]);
+                        if (pin.category === 'heart-pieces') {
+                            heartPins.set(pin.id, pin);
+                            heartPinMaps.set(pin.id, [...(heartPinMaps.get(pin.id) ?? []), `map.${o.id}`]);
+                        }
                     }
                 }
                 /* TWW-12: an exit's doorways are far apart, never one doorway split by its triangles */

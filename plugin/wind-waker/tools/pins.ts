@@ -1,7 +1,7 @@
-/*! Derived from zeldaret/tww (CC0-1.0): a chest's parameters and save table (d_a_tbox.h, d_a_tbox.cpp: getTboxNo, getItemNo, getFuncType, checkOpen), a field item's (d_a_item.h's daItem_prm), a salvage spot's (d_salvage.cpp's daSalvage_prm, dSalvage_control_c::entry) and where each is saved (d_save.cpp: isTbox, isItem, isOceanSvBit) */
+/*! Derived from zeldaret/tww (CC0-1.0): a chest's parameters and save table (d_a_tbox.h, d_a_tbox.cpp: getTboxNo, getItemNo, getFuncType, checkOpen), a field item's (d_a_item.h's daItem_prm), a salvage spot's (d_salvage.cpp's daSalvage_prm, dSalvage_control_c::entry), a ship's kind (d_a_obj_ikada.cpp's mType, d_stage.cpp's l_objectName) and where each is saved (d_save.cpp: isTbox, isItem, isOceanSvBit) */
 import type { MapLandmark } from '@gameslate/sdk';
 import { findActorByName, TWW_COLLECTIBLE_PROCS } from '../actors.js';
-import { chartSalvagedBy } from '../charts.js';
+import { chartSalvagedBy, TREASURE_CHART_COLLECT_NO, TRIFORCE_CHART_COUNT } from '../charts.js';
 import { chestCollectedBy, fieldItemCollectedBy, salvageCollectedBy, SEA_SECTORS, STAGE_SEA2 } from '../save-flags.js';
 import { chestPinId, fieldItemPinId } from '../pin-ids.js';
 import { findTreasureName, getTreasureName, isHeart } from '../treasure.js';
@@ -32,8 +32,18 @@ const SALVAGE_KIND_CHART = 0;
 const SALVAGE_SAVED_KINDS: ReadonlySet<number> = new Set([2, 3, 4]);
 const SALVAGE_NO_BIT = 31;
 const SALVAGE_SAVE_BITS = 16;
-/* the same creature placed on two story layers at one spot is one pin */
+/* the same creature placed on two story layers at one spot is one pin; a ship or a platform
+ * placed by two layers at one spot has one id, so one pin */
 const CREATURE_SAME_SPOT = 100;
+
+/* the sea's ships (d_a_obj_ikada.cpp): every name l_objectName gives fpcNm_OBJ_IKADA_e; which
+ * kind a ship is comes from its params (mType, bits 0..3) and that kind's own collision, read from
+ * the disc (ShipKinds) */
+const SHIP_NAMES: ReadonlySet<string> = new Set(['Ikada', 'ikada_h', 'ikadaS', 'ikada_u', 'Svsp']);
+const SHIP_TYPE_MASK = 0xf;
+/* d_a_obj_aygr.cpp: "Object - Lookout Platform" */
+const LOOKOUT_PLATFORM_NAMES: ReadonlySet<string> = new Set(['Aygr']);
+const BIG_OCTO = 'Big Octo';
 
 const CHEST_NAMES: ReadonlySet<string> = new Set(TWW_COLLECTIBLE_PROCS.chest.names);
 const FIELD_ITEM_NAMES: ReadonlySet<string> = new Set(TWW_COLLECTIBLE_PROCS.fieldItem.names);
@@ -49,6 +59,9 @@ const worldOf = (a: ActorEntry): [number, number, number] => [
 export interface PinContext {
     readonly saveTable: number;
     readonly room: number;
+    /** the ship kinds (mType) Link boards into a submarine, read from the disc's IkadaH.arc
+     * (tools/ships.ts) when a room first places a ship */
+    readonly submarineTypes?: () => ReadonlySet<number>;
 }
 
 function chestPin(a: ActorEntry, ctx: PinContext): MapLandmark {
@@ -91,13 +104,21 @@ function salvagePin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
     const name = findTreasureName(itemNo) ?? 'treasure';
     const saveNo = (a.params >>> 20) & 0xff;
     if (kind === SALVAGE_KIND_CHART) {
-        return {
+        const chart = chartOfCollectNo(saveNo);
+        const common = {
             id: `chart_${ctx.room}_${saveNo}_${a.angleZ & 0x03}`,
             label: `Sunken ${name}`,
             world: worldOf(a),
-            kind: 'poi',
-            category: 'sunken-treasure',
-            context: "A treasure chart's spot: each chart has several, and the game picks one of them for the file.",
+            kind: 'poi' as const,
+        };
+        const pick = 'each chart has several, and the game picks one of them for the file.';
+        return {
+            ...common,
+            ...(chart === undefined
+                ? { category: 'sunken-treasure', context: `A treasure chart's spot: ${pick}` }
+                : chart.kind === 'triforce'
+                  ? { category: 'triforce-charts', context: `Triforce Chart ${chart.no}'s spot: ${pick}` }
+                  : { category: 'treasure-charts', context: `Treasure Chart ${chart.no}'s spot: ${pick}` }),
             /* saveNo is the chart's collect-map number: once its treasure is up, no spot of it comes back */
             collectedBy: chartSalvagedBy(saveNo),
         };
@@ -118,9 +139,36 @@ function salvagePin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
     };
 }
 
+/** The chart a collect-map number is (charts.ts); undefined for a number no Treasure or
+ * Triforce Chart has. */
+function chartOfCollectNo(collectNo: number): { kind: 'triforce' | 'treasure'; no: number } | undefined {
+    if (collectNo >= 1 && collectNo <= TRIFORCE_CHART_COUNT) return { kind: 'triforce', no: collectNo };
+    const at = TREASURE_CHART_COLLECT_NO.indexOf(collectNo);
+    return at < 0 ? undefined : { kind: 'treasure', no: at + 1 };
+}
+
+const SHIP_TYPES = 5;
+
+function shipPin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
+    const type = a.params & SHIP_TYPE_MASK;
+    if (type >= SHIP_TYPES) throw new Error(`wind-waker: a ship in room ${ctx.room} is of type ${type}, which d_a_obj_ikada.cpp has none of`);
+    if (!ctx.submarineTypes) throw new Error(`wind-waker: a ship in room ${ctx.room}, where no ship kinds were read`);
+    if (!ctx.submarineTypes().has(type)) return undefined;
+    return { id: `submarine_${ctx.room}_${Math.round(a.x)}_${Math.round(a.z)}`, label: 'Submarine', world: worldOf(a), kind: 'poi', category: 'submarines' };
+}
+
+const platformPin = (a: ActorEntry, ctx: PinContext): MapLandmark => ({
+    id: `platform_${ctx.room}_${Math.round(a.x)}_${Math.round(a.z)}`,
+    label: 'Lookout Platform',
+    world: worldOf(a),
+    kind: 'poi',
+    category: 'platforms',
+});
+
 function creaturePin(a: ActorEntry, index: number, ctx: PinContext): MapLandmark | undefined {
     const actor = findActorByName(a.name);
     if (!actor) return undefined;
+    if (actor.label === BIG_OCTO) return { id: `enemy_${ctx.room}_${index}`, label: actor.label, world: worldOf(a), kind: 'enemy', category: 'big-octos' };
     return actor.kind === 'enemy'
         ? { id: `enemy_${ctx.room}_${index}`, label: actor.label, world: worldOf(a), kind: 'enemy', category: 'enemies' }
         : { id: `npc_${ctx.room}_${index}`, label: actor.label, world: worldOf(a), kind: 'npc', category: 'npcs', spoilerFree: true };
@@ -153,6 +201,8 @@ export function actorPins(actors: readonly ActorEntry[], ctx: PinContext): MapLa
         if (CHEST_NAMES.has(a.name)) add(chestPin(a, ctx), a.layer);
         else if (FIELD_ITEM_NAMES.has(a.name)) add(fieldItemPin(a, ctx), a.layer);
         else if (SALVAGE_NAMES.has(a.name)) add(salvagePin(a, ctx), a.layer);
+        else if (SHIP_NAMES.has(a.name)) add(shipPin(a, ctx), a.layer);
+        else if (LOOKOUT_PLATFORM_NAMES.has(a.name)) add(platformPin(a, ctx), a.layer);
         else add(creaturePin(a, i, ctx), a.layer);
     });
     return placed.map(p => p.pin);

@@ -1,7 +1,7 @@
 import { isValidAssetOutput } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { inputFile, writer } from '../../gamecube/fixtures/fake-disc.js';
-import { buildStageDisc, floorModel, lightChunks, multEntry, paleEntry, square, wall } from '../fixtures/fake-stage.js';
+import { buildStageDisc, floorModel, lightChunks, multEntry, paleEntry, SEA_POI_ROOMS, square, wall } from '../fixtures/fake-stage.js';
 import { TWW_ALL_GROUPS } from '../evidence.js';
 import { TWW_GALLERY_HALLS } from '../figurines.js';
 import { fakeTwwMem1, fakeTwwMemory } from '../fixtures/fake-tww.js';
@@ -19,7 +19,8 @@ const ISLAND_Y = 200;
 
 /* a hand-made disc: Link's House (one room, its door out to Windfall's sector: the pairings are
  * the test's, not the game's), two of the Savage Labyrinth's stages, a stage whose one room has no
- * collision, and three sea rooms: the open sea (0), Windfall (11) and Outset (44) */
+ * collision, and the sea's rooms: the open sea (0), Windfall (11) and Outset (44), and those the
+ * whole sea's fairies and statues stand in (SEA_POI_ROOMS) */
 const disc = buildStageDisc('GZLE01.00', {
     LinkRM: { 0: { tris: [...square(0, 0, 500, 500), wall(500, 200, 0)], exits: [{ stage: 'sea', room: 11 }] } },
     Abesso: { 0: { exits: [] } },
@@ -29,28 +30,28 @@ const disc = buildStageDisc('GZLE01.00', {
     Cave10: { 1: { tris: [...square(0, 0, 100, 100), wall(100, 50, 0)], exits: [{ stage: 'sea', room: 44 }] } },
     Cave11: { 0: { tris: square(0, 0, 100, 100) } },
     sea: {
+        ...SEA_POI_ROOMS,
         0: { tris: square(-1000, -1000, 1000, 1000, -500) },
         11: { tris: square(-1000, -201000, 1000, -199000, ISLAND_Y), exits: [] },
         44: {
-            tris: [...square(-205000, 295000, -195000, 305000, ISLAND_Y), wall(-200000, 296000, 0), wall(-199000, 296000, 1)],
-            exits: [{ stage: 'Obshop', room: 0 }, { stage: 'sea', room: -1 }],
+            tris: [...square(-205000, 295000, -195000, 305000, ISLAND_Y), wall(-200000, 296000, 0), wall(-199000, 296000, 1), wall(-198000, 296000, 2)],
+            exits: [{ stage: 'Obshop', room: 0 }, { stage: 'sea', room: -1 }, { stage: 'Fairy04', room: 0 }],
         },
     },
 });
 const inputs = [inputFile('notes.txt', new Uint8Array(4)), inputFile('Wind Waker.iso', disc)];
 
 describe('The Wind Waker extractor', () => {
-    it('TWW-07, TWW-14: lists a map for each place with rooms, each sector with an island and the whole sea', () => {
+    it('TWW-07, TWW-14, TWW-44: lists a map for each place with rooms, and one for the whole sea that builds every sector', () => {
         const list = twwExtractor().listAssets(inputs, 'folder');
         expect(list.assets.map(a => a.id).filter(id => !id.startsWith('render.') && !id.startsWith('actor.') && !id.startsWith('figurines.')).sort()).toEqual([
             'icons',
             'map.cabana-interior',
             'map.links-house',
-            'map.outset-island',
             'map.savage-labyrinth',
             'map.the-great-sea',
-            'map.windfall-island',
         ]);
+        expect(list.assets.find(a => a.id === 'map.the-great-sea')?.label).toBe('Map: The Great Sea and its 49 sectors');
         expect(list.assets.find(a => a.id === 'map.links-house')?.label).toBe("Map: Link's House");
         expect(list.notes).toContain("Beedle's Shop Ship: no rooms on the disc, so no map");
         expect(list.notes).not.toContain("Link's House: no rooms on the disc, so no map");
@@ -60,17 +61,30 @@ describe('The Wind Waker extractor', () => {
         ]);
     });
 
-    it("TWW-07, TWW-08: builds a sector's island and chart, its exits named for the places they lead to", () => {
-        const outputs = twwExtractor().buildAsset('map.outset-island', inputs);
-        expect(outputs.map(o => `${o.kind}:${o.id}`)).toEqual([
-            'floorplan:outset-island',
-            'floorplan:outset-island.chart',
-            'location:outset-island',
-        ]);
+    it("TWW-07, TWW-08, TWW-44: builds every sector's map with the whole sea, the sea first and its island second, its exits named for the places they lead to", () => {
+        const outputs = twwExtractor().buildAsset('map.the-great-sea', inputs);
         expect(outputs.every(isValidAssetOutput)).toBe(true);
-        const location = outputs.find(o => o.kind === 'location');
-        const labels = location?.kind === 'location' ? location.location.map?.layers[0]?.landmarks.filter(l => l.kind === 'exit').map(l => l.label) : [];
-        expect(labels).toEqual(["To Beedle's Shop Ship", 'To The Great Sea']);
+        const floorplans = outputs.filter(o => o.kind === 'floorplan').map(o => o.id);
+        expect(floorplans).toEqual(['the-great-sea', 'windfall-island', 'outset-island']);
+        const outset = outputs.find(o => o.kind === 'location' && o.id === 'outset-island');
+        if (outset?.kind !== 'location') throw new Error('no Outset');
+        const [sea, island] = outset.location.map?.layers ?? [];
+        expect([sea?.id, sea?.svg, island?.id]).toEqual(['outset-island.sea', 'maps/the-great-sea.svg', 'outset-island']);
+        expect(island?.landmarks.filter(l => l.kind === 'exit').map(l => l.label)).toEqual(["To Beedle's Shop Ship", 'To The Great Sea', 'To Outset Island Fairy Fountain']);
+        /* every sector the disc has a room for is a place with the sea on it, the open sea's room none */
+        const places = outputs.filter(o => o.kind === 'location').map(o => o.id);
+        expect(places).toHaveLength(1 + Object.keys(SEA_POI_ROOMS).length + 1);
+        expect(places).toContain('two-eye-reef');
+    });
+
+    it('TWW-44: pins on the whole sea each Great Fairy, each Tingle Statue with a doorway, and the Big Octo', () => {
+        const outputs = twwExtractor().buildAsset('map.the-great-sea', inputs);
+        const sea = outputs.find(o => o.kind === 'location' && o.id === 'the-great-sea');
+        if (sea?.kind !== 'location') throw new Error('no sea');
+        const byCategory = (c: string) => sea.location.map?.layers[0]?.landmarks.filter(l => l.category === c).map(l => l.label);
+        expect(byCategory('great-fairies')).toHaveLength(7);
+        expect(byCategory('tingle-statues')).toEqual(['Dragon Tingle Statue', 'Forbidden Tingle Statue', 'Earth Tingle Statue', 'Wind Tingle Statue']);
+        expect(byCategory('big-octos')).toEqual(['Big Octo']);
     });
 
     /* the labels of one kind of pin on a built map's first layer */
@@ -86,7 +100,7 @@ describe('The Wind Waker extractor', () => {
         expect(pinLabels('map.links-house', 'exit')).toEqual(['To Windfall Island']));
 
     it('builds the whole chart, a pin for each sector with an island and none for the open sea', () =>
-        expect(pinLabels('map.the-great-sea', 'poi')).toEqual(['Windfall Island', 'Outset Island']));
+        expect(pinLabels('map.the-great-sea', 'poi')?.filter(l => l.endsWith('Island'))).toEqual(['Windfall Island', 'Outset Island']));
 
     it('refuses to build a listed map whose rooms have nothing to draw', () =>
         expect(() => twwExtractor().buildAsset('map.cabana-interior', inputs)).toThrow(
@@ -191,9 +205,9 @@ describe('The Wind Waker extractor', () => {
         );
         /* a sea sector's own floors don't stop its map */
         const sector = buildStageDisc('GZLE01.00', {
-            sea: { 1: { tris: square(-345000, -345000, -340000, -340000, ISLAND_Y), floors: [{ lowerY: 0, floorNo: 128, rooms: [1] }] } },
+            sea: { ...SEA_POI_ROOMS, 1: { tris: square(-345000, -345000, -340000, -340000, ISLAND_Y), floors: [{ lowerY: 0, floorNo: 128, rooms: [1] }] } },
         });
-        expect(twwExtractor().buildAsset('map.forsaken-fortress-sector', [inputFile('ww.iso', sector)]).every(isValidAssetOutput)).toBe(true);
+        expect(twwExtractor().buildAsset('map.the-great-sea', [inputFile('ww.iso', sector)]).every(isValidAssetOutput)).toBe(true);
     });
 
     it("TWW-14: draws the Savage Labyrinth's rooms a layer each, numbered as the state reports them", () => {
@@ -349,7 +363,7 @@ describe('textured maps', () => {
         ]);
         expect(ids.find(a => a.id === 'render.links-house')?.label).toBe("Textured map: Link's House");
         expect(ids.map(a => a.id)).not.toContain('render.windfall-island');
-        expect(list.assets.map(a => a.id)).toContain('map.windfall-island');
+        expect(list.assets.map(a => a.id)).toContain('map.the-great-sea');
         expect(list.notes).toContain('Windfall Island: no model in its room (an actor draws its island), so no textured map');
     });
 
@@ -363,7 +377,7 @@ describe('textured maps', () => {
         expect(ids).toContain('map.savage-labyrinth');
         expect(ids).toContain('render.savage-labyrinth.100');
         expect(ids).not.toContain('render.savage-labyrinth.101');
-        expect(ids).toContain('map.outset-island');
+        expect(ids).toContain('map.the-great-sea');
         expect(ids).not.toContain('render.outset-island');
         expect(list.notes).toContain('Savage Labyrinth room 101: its lighting is read from past the end of its stage file, so no textured map');
         expect(list.notes).toContain('Outset Island: its lighting is read from past the end of its stage file, so no textured map');

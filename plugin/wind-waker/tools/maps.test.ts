@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildDzb, square, wall, type FakeTri } from '../fixtures/fake-stage.js';
 import { COLOURS } from './drawing.js';
 import { ATTRIBUTE, parseDzb } from './dzb.js';
-import { floorAt, floorLabel, greatSeaMap, sectorMap, sectorSquare, stageMap, exitPins, withoutSea, type RoomData } from './maps.js';
+import { floorAt, floorLabel, greatSeaMaps, islandMap, sectorSquare, stageMap, exitPins, withoutSea, type RoomData, type SeaSector } from './maps.js';
 
 /* islands stand above the sea's surface (y = 1), which the maps leave as sea */
 const ISLAND_Y = 200;
@@ -108,8 +108,8 @@ describe("the pins a room's actors place", () => {
     });
 
     it("TWW-25: leaves off a pin that would fall outside the canvas (a ship out at sea round an island's map)", () => {
-        const built = sectorMap('outset-island', 'Outset Island', room(44, square(-205000, 295000, -195000, 305000, ISLAND_Y), [], [pin('on', -200000, 0, 300000), pin('off', -150000, 0, 300000)]), placeOf);
-        expect(built.location.map?.layers[0]?.landmarks.filter(l => l.kind === 'poi').map(l => l.id)).toEqual(['on']);
+        const built = islandMap('outset-island', 'Outset Island', room(44, square(-205000, 295000, -195000, 305000, ISLAND_Y), [], [pin('on', -200000, 0, 300000), pin('off', -150000, 0, 300000)]), placeOf);
+        expect(built?.location.map?.layers[0]?.landmarks.filter(l => l.kind === 'poi').map(l => l.id)).toEqual(['on']);
     });
 
     it("TWW-25: puts a pin on a dungeon's floor by its height", () => {
@@ -247,37 +247,93 @@ describe('the Great Sea', () => {
         expect(() => sectorSquare(50)).toThrow(/no sector 50/);
     });
 
-    it("gives a sector its island first and the chart second, the sector marked on it", () => {
-        const built = sectorMap('outset-island', 'Outset Island', room(44, square(-205000, 295000, -195000, 305000, ISLAND_Y)), placeOf);
-        const [island, chart] = built.location.map?.layers ?? [];
-        expect(island).toMatchObject({ id: 'outset-island', rooms: [44], priority: 1 });
-        expect(chart).toMatchObject({ id: 'outset-island.chart', rooms: [], priority: 2, name: 'Sea chart' });
-        expect(built.floorplans.map(f => f.id)).toEqual(['outset-island', 'outset-island.chart']);
-        /* on the chart the sea's corners are the canvas's framed corners, and Outset's sector second from the left on the bottom row */
-        expect(at(chart, -350000, -350000)).toEqual([105, 80]);
-        expect(at(chart, 350000, 350000)).toEqual([895, 870]);
-        expect(at(chart, -200000, 300000)).toEqual([274, 814]);
-        const marked = built.floorplans[1]?.drawing.layers.find(l => l.fill);
-        expect(marked?.paths).toEqual(['M217.9,757.2L330.7,757.2L330.7,870L217.9,870Z']);
+    const SEA = { locationId: 'the-great-sea', name: 'The Great Sea' };
+    const sector = (n: number, name: string, tris: FakeTri[], pins: RoomData['pins'] = []): SeaSector => ({
+        room: room(n, tris, [], pins),
+        name,
+        locationId: name.toLowerCase().replace(/ /g, '-'),
+    });
+    const outset = sector(44, 'Outset Island', square(-205000, 295000, -195000, 305000, ISLAND_Y));
+    const windfall = sector(11, 'Windfall Island', square(-1000, -201000, 1000, -199000, ISLAND_Y));
+    const locationOf = (built: ReturnType<typeof greatSeaMaps>, id: string) => built.locations.find(l => l.id === id)?.location;
+
+    it('TWW-44: opens each sector on the whole sea, the one drawing every sector shares, its island second', () => {
+        const built = greatSeaMaps(SEA, [outset, windfall], [], placeOf);
+        const map = locationOf(built, 'outset-island')?.map;
+        expect(LocationMetaSchema.safeParse(locationOf(built, 'outset-island')).success).toBe(true);
+        const [sea, island] = map?.layers ?? [];
+        expect(sea).toMatchObject({ id: 'outset-island.sea', name: 'Great Sea', rooms: [44], priority: 1, svg: 'maps/the-great-sea.svg' });
+        expect(island).toMatchObject({ id: 'outset-island', name: 'Outset Island', rooms: [44], priority: 2, svg: 'maps/outset-island.svg' });
+        expect(locationOf(built, 'windfall-island')?.map?.layers[0]?.svg).toBe('maps/the-great-sea.svg');
+        /* one drawing of the sea, and one of each island: what the core's writer asks of one asset */
+        expect(built.floorplans.map(f => f.id)).toEqual(['the-great-sea', 'outset-island', 'windfall-island']);
+        for (const layer of built.locations.flatMap(l => l.location.map?.layers ?? []))
+            expect(built.floorplans.some(f => layer.svg === `maps/${f.id}.svg`)).toBe(true);
+        /* on the sea the sea's corners are the canvas's framed corners, and Outset's sector second from the left on the bottom row */
+        expect(at(sea, -350000, -350000)).toEqual([105, 80]);
+        expect(at(sea, 350000, 350000)).toEqual([895, 870]);
+        expect(at(sea, -200000, 300000)).toEqual([274, 814]);
+    });
+
+    it("TWW-44: shows Link on the whole sea by default, and on his island once the player picks it", () => {
+        const map = locationOf(greatSeaMaps(SEA, [outset], [], placeOf), 'outset-island')?.map;
+        if (!map) throw new Error('no map');
+        const link = { x: -200000, y: ISLAND_Y, z: 300000, headingDeg: 90, roomId: 44 };
+        expect(selectMapLayer(map, link, null, 0).layerId).toBe('outset-island.sea');
+        expect(selectMapLayer(map, null, null, 0).layerId).toBe('outset-island.sea');
+        const sea = map.layers[0];
+        const island = map.layers[1];
+        if (!sea || !island) throw new Error('no layers');
+        /* in his sector's square on the sea, and in the middle of his island's close-up */
+        const onSea = worldToMapPoint(sea, link);
+        expect([Math.round(onSea.u), Math.round(onSea.v), onSea.screenHeadingDeg]).toEqual([274, 814, 90]);
+        const onIsland = worldToMapPoint(island, link);
+        expect([Math.round(onIsland.u), Math.round(onIsland.v)]).toEqual([500, 475]);
     });
 
     it("TWW-09: puts Link on his sector's island, facing his way", () => {
-        const built = sectorMap('outset-island', 'Outset Island', room(44, square(-205000, 295000, -195000, 305000, ISLAND_Y)), placeOf);
-        const map = built.location.map;
-        if (!map) throw new Error('no map');
+        const built = islandMap('outset-island', 'Outset Island', room(44, square(-205000, 295000, -195000, 305000, ISLAND_Y)), placeOf);
+        const layer = built?.location.map?.layers[0];
+        if (!layer) throw new Error('no layer');
         /* yaw 0x4000 faces +x: right on the page */
         const link = { x: -200000, y: ISLAND_Y, z: 300000, headingDeg: 90, roomId: 44 };
-        const layer = map.layers.find(l => l.id === selectMapLayer(map, link, null, 0).layerId);
-        expect(layer?.id).toBe('outset-island');
-        if (!layer) throw new Error('no layer');
         const pin = worldToMapPoint(layer, link);
         expect([Math.round(pin.u), Math.round(pin.v), pin.screenHeadingDeg]).toEqual([500, 475, 90]);
         /* yaw 0 faces +z: down the page */
         expect(worldToMapPoint(layer, { ...link, headingDeg: 0 }).screenHeadingDeg).toBe(180);
     });
 
+    it('TWW-44: pins on the whole sea what lies out there and on its islands, from every sector, and nothing else', () => {
+        const p = (id: string, category: string, x: number, z: number): MapLandmark => ({ id, label: id, world: [x, 0, z], kind: 'poi', category });
+        const withPins = sector(44, 'Outset Island', square(-205000, 295000, -195000, 305000, ISLAND_Y), [
+            p('chart_44_9_0', 'treasure-charts', -230000, 280000),
+            p('chart_44_1_0', 'triforce-charts', -220000, 280000),
+            p('chest_0_3', 'heart-pieces', -200000, 300000),
+            p('enemy_44_1', 'big-octos', -210000, 310000),
+            p('submarine_44_1_1', 'submarines', -260000, 260000),
+            p('platform_44_2_2', 'platforms', -240000, 260000),
+            p('chest_0_4', 'chests', -201000, 300000),
+            p('enemy_44_2', 'enemies', -202000, 300000),
+            { id: 'npc_44_3', label: 'Orca', world: [-203000, 0, 300000], kind: 'npc', category: 'npcs' },
+        ]);
+        const extra = [p('great_fairy_fairy-outset-island', 'great-fairies', -199000, 301000), p('tingle_statue_1', 'tingle-statues', 0, 0), p('enemy_0_7', 'enemies', 0, 0)];
+        const built = greatSeaMaps(SEA, [withPins, windfall], extra, placeOf);
+        const ids = (id: string) => locationOf(built, id)?.map?.layers[0]?.landmarks.filter(l => l.kind !== 'calibration').map(l => l.id);
+        const expected = ['chart_44_9_0', 'chart_44_1_0', 'chest_0_3', 'enemy_44_1', 'submarine_44_1_1', 'platform_44_2_2', 'sector_44', 'sector_11', 'great_fairy_fairy-outset-island', 'tingle_statue_1'];
+        expect(ids('outset-island')).toEqual(expected);
+        expect(ids('windfall-island')).toEqual(expected);
+        expect(ids('the-great-sea')).toEqual(expected);
+        /* the island's own close-up keeps its own pins */
+        expect(locationOf(built, 'outset-island')?.map?.layers[1]?.landmarks.map(l => l.id)).toContain('chest_0_4');
+    });
+
+    it("refuses two sectors' pins of one id: one id is one save bit", () => {
+        const twin = (n: number, name: string) => sector(n, name, [], [{ id: 'chest_0_3', label: 'Piece of Heart Chest', world: [n, 0, 0], kind: 'poi', category: 'heart-pieces' }]);
+        expect(() => greatSeaMaps(SEA, [twin(1, 'A'), twin(2, 'B')], [], placeOf)).toThrow(/chest_0_3 twice/);
+    });
+
     it("leaves as sea the ground at or under the sea's surface: its own plane, shallows and seabed", () => {
-        const built = sectorMap(
+        const built = islandMap(
             'outset-island',
             'Outset Island',
             room(44, [
@@ -287,7 +343,7 @@ describe('the Great Sea', () => {
             ]),
             placeOf,
         );
-        const [island] = built.location.map?.layers ?? [];
+        const [island] = built?.location.map?.layers ?? [];
         /* framed on the island alone: its 10000 units fill the canvas's 790 of height */
         expect(island?.affine[0]).toBeCloseTo(790 / 10000, 6);
     });
@@ -299,18 +355,17 @@ describe('the Great Sea', () => {
         expect(slope.tris).toHaveLength(1);
     });
 
-    it('keeps the chart for a sector with no ground', () => {
-        const built = sectorMap('open', 'Open', room(25, [wall(0, 0, 0)], [{ stage: 'x', room: 0 }]), placeOf);
-        expect(built.location.map?.layers.map(l => [l.id, l.priority])).toEqual([['open.chart', 1]]);
+    it('keeps the whole sea for a sector with no ground, and no island layer', () => {
+        const reef = sector(25, 'Six-Eye Reef', [wall(0, 0, NO_EXIT)]);
+        const built = greatSeaMaps(SEA, [reef], [], placeOf);
+        expect(locationOf(built, 'six-eye-reef')?.map?.layers.map(l => [l.id, l.priority])).toEqual([['six-eye-reef.sea', 1]]);
+        expect(islandMap('six-eye-reef', 'Six-Eye Reef', reef.room, placeOf)).toBeUndefined();
     });
 
     it('draws every island on the whole chart, with a pin naming each sector', () => {
-        const built = greatSeaMap('the-great-sea', 'The Great Sea', [
-            { room: room(11, square(-1000, -201000, 1000, -199000, ISLAND_Y)), name: 'Windfall Island' },
-            { room: room(44, square(-205000, 295000, -195000, 305000, ISLAND_Y)), name: 'Outset Island' },
-            { room: room(25, [wall(0, 0, NO_EXIT)]), name: 'Six-Eye Reef' },
-        ]);
-        const layer = built.location.map?.layers[0];
+        const built = greatSeaMaps(SEA, [windfall, outset, sector(25, 'Six-Eye Reef', [wall(0, 0, NO_EXIT)])], [], placeOf);
+        const layer = locationOf(built, 'the-great-sea')?.map?.layers[0];
+        expect(layer).toMatchObject({ id: 'the-great-sea', rooms: [], priority: 1 });
         expect(layer?.landmarks.filter(l => l.kind === 'poi')).toEqual([
             { id: 'sector_11', label: 'Windfall Island', world: [0, ISLAND_Y, -200000], kind: 'poi' },
             { id: 'sector_44', label: 'Outset Island', world: [-200000, ISLAND_Y, 300000], kind: 'poi' },

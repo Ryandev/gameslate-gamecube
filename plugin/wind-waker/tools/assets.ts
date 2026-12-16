@@ -8,7 +8,9 @@ import { parseDzb } from './dzb.js';
 import { parseActors, stageChestRoom, type ActorEntry } from './actors.js';
 import { middayPaletteSlot, parseActorLight, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, roomLightInFile, type BgLight, type ExitDestination, type FloorEntry, type RoomPlacement } from './dzx.js';
 import { buildIcons } from './icons.js';
-import { greatSeaMap, layerSurfaces, partsMap, sectorMap, stageFloors, stageMap, withoutSea, type BuiltMap, type RoomData } from './maps.js';
+import { greatSeaMaps, islandMap, layerSurfaces, partsMap, stageFloors, stageMap, withoutSea, type BuiltMap, type BuiltSea, type RoomData, type SeaSector } from './maps.js';
+import { greatFairyPins, tingleStatuePins } from './sea-pins.js';
+import { SHIP_ARCHIVE, submarineTypes } from './ships.js';
 import { actorPins } from './pins.js';
 import { hasScenery, joinScenery, roomScenery } from './scenery.js';
 import { texturedOutputs, type LayerScenery } from './textured.js';
@@ -130,18 +132,39 @@ export function mapSpecs(disc: GcDisc): { specs: MapSpec[]; notes: string[] } {
 interface Archives {
     readonly disc: GcDisc;
     get(path: string): RarcFiles;
+    /** the ship kinds that are submarines (tools/ships.ts), read once */
+    submarineTypes(): ReadonlySet<number>;
+}
+
+/** A file of an archive by its name, whatever folder and case the disc gives it. */
+function getArchiveFile(files: RarcFiles, arc: string, name: string): Uint8Array {
+    const found = [...files.keys()].filter(k => k.toLowerCase().endsWith(`/${name}`));
+    if (found.length !== 1) throw new Error(`${arc}.arc has ${found.length} files named ${name}`);
+    const data = found[0] === undefined ? undefined : files.get(found[0]);
+    if (!data) throw new Error(`${arc}.arc has no ${name}`);
+    return data;
 }
 
 function archivesOf(disc: GcDisc): Archives {
     const unpacked = new Map<string, RarcFiles>();
+    let submarines: ReadonlySet<number> | undefined;
+    const get = (path: string): RarcFiles => {
+        const known = unpacked.get(path);
+        if (known) return known;
+        const files = readArchive(disc.read(path));
+        unpacked.set(path, files);
+        return files;
+    };
     return {
         disc,
-        get(path) {
-            const known = unpacked.get(path);
-            if (known) return known;
-            const files = readArchive(disc.read(path));
-            unpacked.set(path, files);
-            return files;
+        get,
+        submarineTypes() {
+            if (submarines) return submarines;
+            const path = objectArchive(disc, SHIP_ARCHIVE);
+            if (path === undefined) throw new Error(`the disc has no ${OBJECT_DIR}${SHIP_ARCHIVE}.arc`);
+            const files = get(path);
+            submarines = submarineTypes(file => parseDzb(getArchiveFile(files, SHIP_ARCHIVE, file)));
+            return submarines;
         },
     };
 }
@@ -212,7 +235,7 @@ function readRoom(arcs: Archives, { room, path }: { room: number; path: string }
         room,
         tris: dzb ? parseDzb(dzb) : [],
         exits: dzr ? parseExits(dzr) : [],
-        pins: actorPins(actors, { saveTable: stage.saveTable, room: pinRoom }),
+        pins: actorPins(actors, { saveTable: stage.saveTable, room: pinRoom, submarineTypes: () => arcs.submarineTypes() }),
     };
 }
 
@@ -252,19 +275,34 @@ function buildMap(arcs: Archives, spec: MapSpec): BuiltMap | undefined {
         case 'sector': {
             const room = stageRooms(disc, TWW_SEA_STAGE).find(r => r.room === spec.room);
             if (!room) throw new Error(`the disc has no sea room ${spec.room}`);
-            return sectorMap(spec.locationId, spec.name, readRoom(arcs, room, stageInfo(arcs, TWW_SEA_STAGE)), placeOfExit);
+            return islandMap(spec.locationId, spec.name, readRoom(arcs, room, stageInfo(arcs, TWW_SEA_STAGE)), placeOfExit);
         }
-        case 'sea': {
-            const sea = stageInfo(arcs, TWW_SEA_STAGE);
-            const sectors = stageRooms(disc, TWW_SEA_STAGE).flatMap(r => {
-                if (r.room === SEA_OPEN_ROOM) return [];
-                const name = TWW_SEA_ROOMS[r.room - 1];
-                if (name === undefined) throw new Error(`the sea's room ${r.room} is no sector`);
-                return [{ room: readRoom(arcs, r, sea), name }];
-            });
-            return greatSeaMap(spec.locationId, spec.name, sectors);
-        }
+        case 'sea':
+            throw new Error('the Great Sea is built with its sectors (buildSea)');
     }
+}
+
+/** The Great Sea's every sector, read once: its room, its name and its place. */
+function seaSectors(arcs: Archives): { sectors: SeaSector[]; openSea: RoomData | undefined } {
+    const sea = stageInfo(arcs, TWW_SEA_STAGE);
+    let openSea: RoomData | undefined;
+    const sectors = stageRooms(arcs.disc, TWW_SEA_STAGE).flatMap(r => {
+        if (r.room === SEA_OPEN_ROOM) {
+            openSea = readRoom(arcs, r, sea);
+            return [];
+        }
+        const name = TWW_SEA_ROOMS[r.room - 1];
+        if (name === undefined) throw new Error(`the sea's room ${r.room} is no sector`);
+        return [{ room: readRoom(arcs, r, sea), name, locationId: placeId(name) }];
+    });
+    return { sectors, openSea };
+}
+
+/** The whole sea's maps: the sea's own place and every sector's, the sea drawn once for all. */
+function buildSea(arcs: Archives): BuiltSea {
+    const { sectors, openSea } = seaSectors(arcs);
+    const extra = [...(openSea?.pins ?? []), ...greatFairyPins(sectors).pins, ...tingleStatuePins(sectors).pins];
+    return greatSeaMaps({ locationId: TWW_SEA_LOADING.id, name: TWW_SEA_LOADING.name }, sectors, extra, placeOfExit);
 }
 
 /** What each layer of a map is drawn from: a stage's rooms, a Labyrinth room's own, a sector's
@@ -355,6 +393,11 @@ function sectorHasScenery(disc: GcDisc, room: number): boolean {
     return hasScenery(readArchive(disc.read(found.path)));
 }
 
+const seaOutputs = (built: BuiltSea): AssetOutput[] => [
+    ...built.floorplans.map((f): AssetOutput => ({ kind: 'floorplan', id: f.id, drawing: f.drawing })),
+    ...built.locations.map((l): AssetOutput => ({ kind: 'location', id: l.id, location: l.location })),
+];
+
 const outputsOf = (built: BuiltMap, locationId: string): AssetOutput[] => [
     ...built.floorplans.map((f): AssetOutput => ({ kind: 'floorplan', id: f.id, drawing: f.drawing })),
     { kind: 'location', id: locationId, location: built.location },
@@ -419,7 +462,10 @@ export function twwExtractor(): AssetExtractor {
             const disc = discOf(inputs);
             if (!disc) return { assets: [], notes: [noDisc(inputs)] };
             const { specs, notes } = mapSpecs(disc);
-            const maps = specs.map(s => ({ id: `${MAP}${s.locationId}`, label: `Map: ${s.name}` }));
+            /* the sea's map builds every sector's too: they share its drawing, which one asset must write */
+            const maps = specs
+                .filter(s => s.kind !== 'sector')
+                .map(s => ({ id: `${MAP}${s.locationId}`, label: s.kind === 'sea' ? `Map: ${s.name} and its ${TWW_SEA_ROOMS.length} sectors` : `Map: ${s.name}` }));
             const textured = specs.filter(s => s.kind !== 'sector' || sectorHasScenery(disc, s.room));
             for (const s of specs) if (!textured.includes(s)) notes.push(`${s.name}: no model in its room (an actor draws its island), so no textured map`);
             /* a stage with no stage.dzs or no palettes refuses the whole list, as a disc that isn't the
@@ -463,7 +509,8 @@ export function twwExtractor(): AssetExtractor {
                 return [webpImage(token.slug, 'actor', drawObjectModel(arcs, token.model, pictureLight(arcs), token.framing))];
             }
             const { specs } = mapSpecs(disc);
-            const map = id.startsWith(MAP) ? specs.find(s => `${MAP}${s.locationId}` === id) : undefined;
+            const map = id.startsWith(MAP) ? specs.find(s => s.kind !== 'sector' && `${MAP}${s.locationId}` === id) : undefined;
+            if (map?.kind === 'sea') return seaOutputs(buildSea(archivesOf(disc)));
             const render = map ? undefined : specs.flatMap(s => renderAssets(disc, s).map(a => ({ ...a, spec: s }))).find(a => a.id === id);
             const spec = map ?? render?.spec;
             if (!spec) throw new Error(`no asset ${id}`);

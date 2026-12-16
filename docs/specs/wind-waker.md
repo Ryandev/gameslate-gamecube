@@ -172,3 +172,10 @@ confirmed on the game's screen shipped as not tracked.
   each can hold, with the count held on each (a spoil's own count, the bait in all its slots),
   each picture the game's own, and a tap says what it is for and where it comes from
   (gameslate-gamecube#9).
+- **TWW-44** On the open sea the Map tab opens on the whole Great Sea, all 49 squares at once as
+  the game's Sea Chart draws them, every island in its square and Link on it where the game has
+  him, facing his way; his island's close-up is the map's second layer. The whole sea pins the
+  Treasure and Triforce Charts' sunken spots, the Great Fairies, the Tingle Statues' dungeons,
+  the Pieces of Heart on the islands, the submarines, Lookout Platforms and Big Octos, each kind
+  under its own toggle, each ticking by the condition its checklist reads (the maintainer,
+  2026-12-16: "Yes we need the open sea map.").

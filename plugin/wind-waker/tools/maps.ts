@@ -20,7 +20,7 @@ import { cellLoops, gridSize, trianglesToCells, type Loop, type Triangle } from 
 /*
  * The Wind Waker's maps, from its collision: a stage's rooms drawn together (each room's ground
  * outlined), on one layer or, in a dungeon, a layer per floor; a Great Sea sector's island with
- * the sea chart beside it, and the whole chart.
+ * the whole sea chart over it, and the whole chart.
  */
 
 /** One room's collision, its exits' destinations (the room's SCLS list) and the pins its actor
@@ -144,7 +144,7 @@ const meanOf = (tris: readonly CollisionTri[]): Vec3 => {
  * several places (two doorways out to one island) gets a pin at each, numbered from the left
  * after the first. The game's special exits (a boat's shop, the submarines) lead by an actor, so
  * get none. */
-export function doorways(room: RoomData, placeOf: (dest: ExitDestination) => string): Array<{ pin: MapLandmark; sillY: number }> {
+export function doorways(room: RoomData, placeOf: (dest: ExitDestination) => string): Array<{ pin: MapLandmark; sillY: number; dest: ExitDestination }> {
     const byExit = new Map<number, CollisionTri[]>();
     for (const t of room.tris) {
         if (t.exitId >= EXIT_SPECIAL_FIRST) continue;
@@ -162,6 +162,7 @@ export function doorways(room: RoomData, placeOf: (dest: ExitDestination) => str
         return pieces.map(({ at, sillY }, i) => ({
             pin: { id: i === 0 ? id : `${id}_${i + 1}`, label: `To ${placeOf(dest)}`, world: roundWorld(at), kind: 'exit' },
             sillY,
+            dest,
         }));
     });
 }
@@ -178,6 +179,8 @@ interface LayerInput {
     affine: Affine;
     refY: number;
     pins: MapLandmark[];
+    /** the floorplan it draws, when it isn't its own (every sector's whole-sea layer draws the sea's) */
+    floorplan?: string;
 }
 
 const layerOf = (l: LayerInput): MapLayer => ({
@@ -186,7 +189,7 @@ const layerOf = (l: LayerInput): MapLayer => ({
     priority: l.priority,
     rooms: l.rooms,
     ...(l.yRange ? { yRange: l.yRange } : {}),
-    svg: `maps/${l.id}.svg`,
+    svg: `maps/${l.floorplan ?? l.id}.svg`,
     affine: affineMatrix(l.affine),
     headingOffsetDeg: HEADING_OFFSET_DEG,
     headingSign: HEADING_SIGN,
@@ -472,38 +475,71 @@ export function chartDrawing(here: number | undefined, islands: ReadonlyArray<re
     ]);
 }
 
-/** A sector's map: its island first, then the chart with the sector marked. */
-export function sectorMap(
+/** A sector's island, framed on its ground, with its exits; nothing for a sector with no ground. */
+export function islandMap(
     locationId: string,
     name: string,
     room: RoomData,
     placeOf: (dest: ExitDestination) => string,
-): BuiltMap {
-    const chartId = `${locationId}.chart`;
-    const chart = layerOf({ id: chartId, name: 'Sea chart', priority: 2, rooms: [], affine: CHART_AFFINE, refY: 0, pins: [] });
+): BuiltMap | undefined {
     const island = roomsLayer(locationId, name, [withoutSea(room)], placeOf);
-    const layers = island ? [island.layer, chart] : [{ ...chart, priority: 1 }];
+    if (!island) return undefined;
     return {
-        location: locationOf(name, layers),
-        floorplans: [
-            ...(island ? [{ id: locationId, drawing: island.drawing }] : []),
-            { id: chartId, drawing: chartDrawing(room.room, []) },
-        ],
+        location: locationOf(name, [island.layer]),
+        floorplans: [{ id: locationId, drawing: island.drawing }],
     };
 }
 
-/** The whole Great Sea: every sector's island on the chart, a pin on each named for its sector. */
-export function greatSeaMap(
-    locationId: string,
-    name: string,
-    sectors: ReadonlyArray<{ room: RoomData; name: string }>,
-): BuiltMap {
+/** One sector of the sea: its room's collision, exits and pins, its name and its place's id. */
+export interface SeaSector {
+    readonly room: RoomData;
+    readonly name: string;
+    readonly locationId: string;
+}
+
+/** The pin categories the whole sea shows: what's out on the open sea and on its islands. */
+export const SEA_PIN_CATEGORIES: ReadonlySet<string> = new Set([
+    'heart-pieces',
+    'treasure-charts',
+    'triforce-charts',
+    'great-fairies',
+    'tingle-statues',
+    'big-octos',
+    'submarines',
+    'platforms',
+]);
+
+const onSea = (p: MapLandmark): boolean => p.category !== undefined && SEA_PIN_CATEGORIES.has(p.category);
+
+export interface BuiltSea {
+    locations: Array<{ id: string; location: LocationMeta }>;
+    floorplans: Array<{ id: string; drawing: FloorplanDrawing }>;
+}
+
+/** The layer name the whole sea goes by, in every sector. */
+export const SEA_LAYER_NAME = 'Great Sea';
+export const seaLayerId = (sectorLocationId: string): string => `${sectorLocationId}.sea`;
+
+/**
+ * The whole Great Sea, as the game's Sea Chart shows it: every sector's island on the 7 × 7 grid,
+ * a pin naming each sector, and the pins out on the open sea and on its islands (SEA_PIN_CATEGORIES
+ * of every sector's pins, and `extraPins`). It's one drawing, the sea's own place's, and every
+ * sector's first layer: the layer the map opens on while Link is in that sector, his island's
+ * close-up second. Its frame is the sea's own coordinates, so Link stands on it where he is.
+ */
+export function greatSeaMaps(
+    sea: { locationId: string; name: string },
+    sectors: readonly SeaSector[],
+    extraPins: readonly MapLandmark[],
+    placeOf: (dest: ExitDestination) => string,
+): BuiltSea {
     const g = gridSize(2 * SEA_HALF, 2 * SEA_HALF, 700);
     const islands: Loop[][] = [];
     const pins: MapLandmark[] = [];
     for (const s of sectors) {
         const ground = groundOf(withoutSea(s.room).tris);
         const extent = extentOfTris(ground);
+        for (const p of s.room.pins) if (onSea(p)) pins.push(p);
         if (!extent) continue;
         islands.push(cellLoops(trianglesToCells(ground, g), g));
         pins.push({
@@ -513,9 +549,30 @@ export function greatSeaMap(
             kind: 'poi',
         });
     }
-    const layer = layerOf({ id: locationId, name: 'Sea chart', priority: 1, rooms: [], affine: CHART_AFFINE, refY: 0, pins });
+    for (const p of extraPins) if (onSea(p)) pins.push(p);
+    /* one id is one spot (a chest's save bit): two sectors giving one id is a wrong read */
+    const seen = new Set<string>();
+    for (const p of pins) {
+        if (seen.has(p.id)) throw new Error(`the sea's pins give ${p.id} twice`);
+        seen.add(p.id);
+    }
+    const seaLayer = (id: string, rooms: number[]): MapLayer =>
+        layerOf({ id, name: SEA_LAYER_NAME, priority: 1, rooms, affine: CHART_AFFINE, refY: 0, pins, floorplan: sea.locationId });
+    const islandLayers = sectors.map(s => ({ s, island: roomsLayer(s.locationId, s.name, [withoutSea(s.room)], placeOf) }));
     return {
-        location: locationOf(name, [layer]),
-        floorplans: [{ id: locationId, drawing: chartDrawing(undefined, islands) }],
+        locations: [
+            { id: sea.locationId, location: locationOf(sea.name, [seaLayer(sea.locationId, [])]) },
+            ...islandLayers.map(({ s, island }) => ({
+                id: s.locationId,
+                location: locationOf(s.name, [
+                    seaLayer(seaLayerId(s.locationId), [s.room.room]),
+                    ...(island ? [{ ...island.layer, priority: 2 }] : []),
+                ]),
+            })),
+        ],
+        floorplans: [
+            { id: sea.locationId, drawing: chartDrawing(undefined, islands) },
+            ...islandLayers.flatMap(({ s, island }) => (island ? [{ id: s.locationId, drawing: island.drawing }] : [])),
+        ],
     };
 }

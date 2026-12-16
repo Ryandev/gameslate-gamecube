@@ -124,6 +124,16 @@ describe('sunken treasure', () => {
         expect(pins[0]?.context).toMatch(/picks one of them/);
     });
 
+    it.each([
+        ['a Triforce Chart (collect map 1 to 8)', 3, 'triforce-charts', /^Triforce Chart 3's spot/],
+        ['a Treasure Chart, by its number on the chart screen (collect map 24 is Treasure Chart 1)', 24, 'treasure-charts', /^Treasure Chart 1's spot/],
+        ['a collect map no chart has', 60, 'sunken-treasure', /^A treasure chart's spot/],
+    ])("TWW-44: files a chart spot under %s", (_, collectNo, category, context) => {
+        const [pin] = actorPins([salvage(0, collectNo, 0, 0x61)], { saveTable: 0, room: 30 });
+        expect(pin?.category).toBe(category);
+        expect(pin?.context).toMatch(context);
+    });
+
     it('leaves out a spot holding nothing, and the kinds the pack does not read', () => {
         expect(actorPins([salvage(3, 1, 0, 0xff), salvage(5, 1, 0, 0x07), salvage(6, 1, 0, 0x07)], ctx)).toEqual([]);
     });
@@ -142,6 +152,36 @@ describe('sunken treasure', () => {
 
     it('refuses a spot the sea places under a sector the sea has none of', () =>
         expect(() => actorPins([salvage(3, 1, 50, 0x07)], { saveTable: 0, room: 0 })).toThrow(/sector 50, not 0..49/));
+});
+
+describe('TWW-44: what sails the open sea', () => {
+    const sea = { saveTable: 0, room: 30, submarineTypes: () => new Set([2]) };
+
+    it('pins a ship of a kind whose deck leads into the submarines as a submarine, and no other ship', () => {
+        expect(actorPins([entry('ikadaS', 0x2), entry('Ikada', 0x0), entry('Svsp', 0x4)], sea)).toEqual([
+            { id: 'submarine_30_100_-200', label: 'Submarine', world: [100, 50, -200], kind: 'poi', category: 'submarines' },
+        ]);
+    });
+
+    it('takes the kind from the params, not the name', () =>
+        expect(actorPins([entry('ikada_h', 0x2)], sea).map(p => p.category)).toEqual(['submarines']));
+
+    it('is one submarine however many story layers place it', () =>
+        expect(actorPins([entry('ikadaS', 0x2), { ...entry('ikadaS', 0x2), layer: '1' }], sea)).toHaveLength(1));
+
+    it('refuses a ship of a kind the game has none of, or where no kinds were read', () => {
+        expect(() => actorPins([entry('Ikada', 0x5)], sea)).toThrow(/type 5/);
+        expect(() => actorPins([entry('Ikada', 0x2)], ctx)).toThrow(/no ship kinds were read/);
+    });
+
+    it('pins each Lookout Platform', () =>
+        expect(actorPins([entry('Aygr')], sea)).toEqual([{ id: 'platform_30_100_-200', label: 'Lookout Platform', world: [100, 50, -200], kind: 'poi', category: 'platforms' }]));
+
+    it('files the Big Octo apart from the other enemies', () =>
+        expect(actorPins([entry('Daiocta'), entry('Bk', 0, 0, [900, 0, 900])], sea).map(p => [p.label, p.category])).toEqual([
+            ['Big Octo', 'big-octos'],
+            ['Bokoblin', 'enemies'],
+        ]));
 });
 
 describe('enemies and characters', () => {
