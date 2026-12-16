@@ -194,7 +194,8 @@ The AI is told the place, the hearts, the rupees and the arrows.
 - **Quest** (Ref, `guide/reference.ts`): the six songs as slots, each with its beats (a direction
   on the C-Stick, or the centre) and its time (3/4, 4/4 or 6/4, set on the Control Stick), where
   it's learned and what it does; the three pearls with where each comes from and which Triangle
-  Island takes it.
+  Island takes it. Each song's beats and time are the game's own: `guide/reference.test.ts` holds
+  them to the table the game judges a song by (Verification).
 - **Secrets** (Ref): the Great Fairies, the Fairy Queen, the eight Triforce Charts, the Savage
   Labyrinth, Joy Pendants and the Nintendo Gallery.
 - **Nintendo Gallery** (the Inventory tab's Nintendo Gallery card, `figurines.ts`,
@@ -747,6 +748,14 @@ The AI is told the place, the hearts, the rupees and the arrows.
   item number (five of the eight charts' spots are on the sea's maps: 1, 2, 4, 7 and 8) lies at
   the place its Triforce row is named for (TWW-38). Swapping two islands' chests, and then two
   shards' places, each failed it.
+- **The songs' beats (2026-12-16, gameslate-gamecube#13):** our sources disagreed on the Earth
+  God's Lyric. The decomp settles it: the game judges a song by `JAIZelInst::mMelodyPattern`
+  (each row the beats to the bar, then each beat as the C-Stick's arm, `mDoAud_ARM_*_e`, as
+  `mDoAud_getTactDirection` reads it), and `setBeat` takes the time from the Control Stick's arm.
+  Its Earth God's Lyric is down, down, centre, right, left, centre in 6/4, as the Ref shows.
+  `guide/reference.test.ts` reads that table from zeldaret/tww with `TWW_DECOMP` set and checks
+  all six songs' beats and times (passed 2026-12-16; with the Lyric's right and left swapped it
+  failed). No screen was needed: the table is the code that decides whether a song was played.
 - Unit tests: `source.test.ts` (the decoder on hand-made memory), `tools/*.test.ts` and
   `../gamecube/*.test.ts` (the disc, RARC, Yaz0, collision, exit and map code on hand-made
   files, and the extractor in the sandbox: `plugin/assets.sandbox.test.ts`), `places.test.ts` (the place
