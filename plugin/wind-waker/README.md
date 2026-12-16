@@ -1044,6 +1044,12 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     these, saying their position is approximate. Its textured-map test failed there on
     `render.forsaken-fortress-sector`, as it does on `0fa5434` before this change (the sectors'
     maps moved into the whole sea's asset).
+  - That failure was the test's, not the maps': it looked for a `map.<place>` asset beside each
+    `render.<place>`, and since TWW-44 a sector's island layer is built by the whole sea's asset
+    (the same layer, by the same code), where the core finds it by its id. The first sector
+    listed stopped the test, so only the Forsaken Fortress's was named. The test now finds the
+    place in whichever vector asset builds it; run on the PC from a scratch copy (niced, deleted
+    after, 2026-12-16) the whole gated disc test passed, 17 of 17.
 
 ### Untracked
 

@@ -296,7 +296,8 @@ const model = (data: Uint8Array) => new Map([['bdl/model.bdl', data]]);
 const lit = lightChunks([paleEntry([])], Array.from({ length: 45 }, () => 0));
 
 /* the hand-made disc again, its rooms with models: Link's House's floor as its collision, Outset's
- * island modelled about its sector's middle and placed there by the sea's MULT, a Labyrinth room */
+ * island modelled about its sector's middle and placed there by the sea's MULT, a Labyrinth room;
+ * the sea's pin rooms too, so its whole map builds */
 const texturedDisc = buildStageDisc(
     'GZLE01.00',
     {
@@ -305,8 +306,13 @@ const texturedDisc = buildStageDisc(
         Cave10: { 1: { tris: square(0, 0, 100, 100) } },
         Cave11: { 0: { tris: square(0, 0, 100, 100) } },
         sea: {
+            ...SEA_POI_ROOMS,
             0: { tris: square(-1000, -1000, 1000, 1000, -500) },
-            44: { tris: square(-205000, 295000, -195000, 305000, ISLAND_Y), exits: [], models: model(floorModel(-5000, -5000, 5000, 5000, ISLAND_Y)) },
+            44: {
+                tris: [...square(-205000, 295000, -195000, 305000, ISLAND_Y), wall(-200000, 296000, 0)],
+                exits: [{ stage: 'A_mori', room: 0 }],
+                models: model(floorModel(-5000, -5000, 5000, 5000, ISLAND_Y)),
+            },
             /* an island with collision and no model, as the Tower of the Gods' sector has */
             11: { tris: square(-1000, -201000, 1000, -199000, ISLAND_Y), exits: [] },
         },
@@ -422,6 +428,21 @@ describe('textured maps', () => {
         const middle = (Math.floor(render.height / 2) * render.width + Math.floor(render.width / 2)) * 4;
         expect(render.pixels[middle + 3]).toBe(255);
         expect(render.pixels[middle]).not.toBe(0x3d);
+    });
+
+    it("TWW-28, TWW-44: gives each textured layer a vector layer of its id in its place, a sector's in the whole sea's asset", () => {
+        /* the core pairs them by layer id across every asset's places, so a sector's island,
+         * built by the sea's asset since TWW-44, is found there and not in a map of its own */
+        const extractor = twwExtractor();
+        const listed = extractor.listAssets(texturedInputs, 'folder').assets.map(a => a.id);
+        const placeLayers = new Map<string, string[]>();
+        for (const id of listed.filter(a => a.startsWith('map.')))
+            for (const o of extractor.buildAsset(id, texturedInputs)) if (o.kind === 'location') placeLayers.set(o.id, (o.location.map?.layers ?? []).map(l => l.id));
+        expect(listed).not.toContain('map.outset-island');
+        for (const id of listed.filter(a => a.startsWith('render.'))) {
+            const place = /^render\.([a-z0-9-]+)/.exec(id)?.[1] ?? '';
+            for (const o of extractor.buildAsset(id, texturedInputs)) expect(placeLayers.get(place), `${id} ${o.id}`).toContain(o.id);
+        }
     });
 
     it("TWW-28: renders each floor of a dungeon from its own height band, not the floor above's or below's", () => {

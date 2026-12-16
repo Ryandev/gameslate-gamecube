@@ -448,7 +448,20 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         'TWW-28, TWW-29, TWW-30: builds every textured map it lists, each one the core takes: a layer its atlas, mesh and render, framed as its vector map',
         () => {
             const list = extractor.listAssets([disc()], 'files').assets.filter(a => a.id.startsWith('render.'));
-            const maps = new Map(extractor.listAssets([disc()], 'files').assets.filter(a => a.id.startsWith('map.')).map(a => [a.id, a]));
+            /* the core pairs a textured layer with the vector layer of its id, in whichever asset's
+             * place it is (the whole sea's asset builds every sector's): each place's layers, the
+             * vector assets built only until the place turns up */
+            const placeLayers = new Map<string, string[]>();
+            const unbuilt = extractor.listAssets([disc()], 'files').assets.filter(a => a.id.startsWith('map.')).map(a => a.id);
+            const vectorLayersOf = (place: string): string[] | undefined => {
+                while (!placeLayers.has(place)) {
+                    const id = unbuilt.shift();
+                    if (id === undefined) return undefined;
+                    const outputs = id === `map.${TWW_SEA_LOADING.id}` ? sea() : extractor.buildAsset(id, [disc()]);
+                    for (const o of outputs) if (o.kind === 'location') placeLayers.set(o.id, (o.location.map?.layers ?? []).map(l => l.id));
+                }
+                return placeLayers.get(place);
+            };
             let layers = 0;
             const failed: string[] = [];
             for (const asset of list) {
@@ -469,8 +482,9 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                 layers += ids.length;
                 /* each textured layer is a layer of the place's vector map */
                 const place = /^render\.([a-z0-9-]+)/.exec(asset.id)?.[1];
-                expect(maps.has(`map.${place}`), asset.id).toBe(true);
-                const vector = layersOf(extractor.buildAsset(`map.${place}`, [disc()])).map(l => l.id);
+                if (place === undefined) throw new Error(`${asset.id} names no place`);
+                const vector = vectorLayersOf(place);
+                expect(vector, `${asset.id}: no vector map builds ${place}`).toBeDefined();
                 for (const id of ids) expect(vector, `${asset.id} ${id}`).toContain(id);
             }
             /* a failed asset fails the whole build, so its asset code is never recorded as built */
