@@ -86,7 +86,8 @@ confirmed on the game's screen shipped as not tracked.
   lead's brief, 2026-12-15: "map support akin to OOT or MM").
 - **TWW-26** A collectible's pin reads opened or taken from the save's own bit once a run backs
   the read; until then, and while its set isn't streamed, it reads not tracked, never unopened
-  (the lead's brief, 2026-12-15; TWW-04).
+  (the lead's brief, 2026-12-15; TWW-04), unless the maintainer ships it untested with a caveat
+  (TWW-46; corrected 2026-12-16: the sea's sunken treasure).
 - **TWW-27** The enemies and characters loaded around Link show live on the map, each where the
   game has it, facing its way, enemies apart from characters (the lead's brief, 2026-12-15).
 - **TWW-28** The Map tab can show each island, dungeon floor and room textured, as OoT's and
@@ -197,4 +198,6 @@ confirmed on the game's screen shipped as not tracked.
   Inventory's upgrade slots read, untested; Tingle Island's payment for the statues, with its
   amounts, untested; and the two whole-sea pins with no doorway of their own, Outset's Great Fairy
   at the Fairy Woods' doorway and the Tower of the Gods' Tingle Statue on the tower, each pin's
-  text saying its position is approximate and untested.
+  text saying its position is approximate and untested; and the sea's sunken treasure at the
+  spots no chart marks, ticking from its sector's salvage bit, untested (the maintainer,
+  2026-12-16, gameslate-gamecube#5: switch it on and test it by hand).

@@ -106,6 +106,11 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
      * these ship untested on screen (the maintainer, 2026-12-16): read where the probed offsets
      * put them, each value one the decomp's item functions set (README, Caveats) */
     'capacities',
+    /* the sea's sunken treasure at the spots no chart marks: d_a_salvage.cpp's end_salvage sets
+     * the spot's bit in its sector's word as Link brings it up, and dSalvage_control_c::entry
+     * skips a spot whose bit is set. No run has salvaged one, so this ships untested on screen
+     * (the maintainer, 2026-12-16, gameslate-gamecube#5; README, Caveats) */
+    'salvage',
 ]);
 
 /**

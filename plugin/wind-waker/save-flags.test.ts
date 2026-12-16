@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { TWW_SYMBOLS } from './addresses.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
-import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
+import { TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
 import { readTwwRaw, twwState } from './source.js';
 import { bossBeatenBy, chestCollectedBy, fieldItemCollectedBy, salvageCollectedBy, SAVE_BITS_AT, SAVE_BITS_BYTES, saveFlagSets, STAGE_BOSS_ENEMY, TWW_BOSS_TABLES } from './save-flags.js';
 
@@ -106,7 +106,7 @@ describe('the save bits as flag sets', () => {
         expect(evaluate(salvageCollectedBy(22, 9), state)).toBe('unmet');
     });
 
-    it('TWW-26: ships the chests and field items, verified on screen, the stage Link is in read from its own copy; salvage stays unknown', () => {
+    it('TWW-26: ships the chests and field items, verified on screen, the stage Link is in read from its own copy', () => {
         const f: FakeTww = {
             savedTables: { 3: { tbox: 1 << 9 } },
             currentTable: { tbox: 1 << 10, item: [1 << 5, 0] },
@@ -118,10 +118,15 @@ describe('the save bits as flag sets', () => {
         expect(evaluate(chestCollectedBy(3, 9), shipped)).toBe('unmet');
         expect(evaluate(fieldItemCollectedBy(3, 5), shipped)).toBe('met');
         expect(evaluate(fieldItemCollectedBy(3, 4), shipped)).toBe('unmet');
-        expect(shipped.flagSets).not.toHaveProperty('salvage');
-        expect(evaluate(salvageCollectedBy(23, 9), shipped)).toBe('unknown');
-        const streamed = twwState(readOrThrow(f, TWW_ALL_GROUPS), 1, TWW_ALL_GROUPS);
-        expect(evaluate(salvageCollectedBy(23, 9), streamed)).toBe('met');
+    });
+
+    /* shipped untested on screen (the maintainer, 2026-12-16, #5; README, Caveats) */
+    it("TWW-26, TWW-46: ships the sea's salvage bits, so an unmarked spot's pin reads salvaged or not", () => {
+        const shipped = twwState(readOrThrow({ ocean: { 23: 1 << 9 } }, TWW_TRACKED), 1, TWW_TRACKED);
+        expect(shipped.flagSets).toHaveProperty('salvage');
+        expect(evaluate(salvageCollectedBy(23, 9), shipped)).toBe('met');
+        expect(evaluate(salvageCollectedBy(23, 8), shipped)).toBe('unmet');
+        expect(evaluate(salvageCollectedBy(22, 9), shipped)).toBe('unmet');
     });
 });
 

@@ -378,6 +378,8 @@ describe('evidence groups', () => {
             'position',
             'quest',
             'rupees',
+            /* untested on screen, shipped on the maintainer's word (2026-12-16, #5, README, Caveats) */
+            'salvage',
             'songs',
         ]);
         const state = decode(
@@ -430,6 +432,8 @@ describe('evidence groups', () => {
             collect: [0],
             tbox: Array(16 * 4).fill(0),
             fieldItems: Array(16 * 8).fill(0),
+            /* each sea sector's salvage word (#5) */
+            salvage: Array(50 * 2).fill(0),
             figurines: Array(17).fill(0),
             bosses: [0, 0],
             chartsHeld: Array(16).fill(0),
@@ -583,10 +587,11 @@ describe('evidence groups', () => {
         };
         expect(item(/^\*\*Figurine pictures/)).toMatch(/Accepted as is/);
         expect(item(/^\*\*Puppet Ganon and Ganondorf/)).toMatch(/never tick/);
-        for (const untested of [/^\*\*Wallet, quiver and bomb bag/, /^\*\*Tingle Island's payment/, /^\*\*Two map pins/])
+        for (const untested of [/^\*\*Wallet, quiver and bomb bag/, /^\*\*Tingle Island's payment/, /^\*\*Two map pins/, /^\*\*Sunken treasure no chart marks/])
             expect(item(untested)).toMatch(/\(untested\)/);
-        /* the capacities ship only with their caveat */
+        /* the capacities and the salvage ship only with their caveats */
         expect(TWW_TRACKED.has('capacities')).toBe(true);
+        expect(TWW_TRACKED.has('salvage')).toBe(true);
     });
 
     it('TWW-04: reads no arrows without the bow (a count no screen shows)', () =>

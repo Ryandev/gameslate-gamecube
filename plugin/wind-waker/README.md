@@ -324,6 +324,9 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
 - **Two map pins, position approximate (untested):** on the whole sea, Outset Island's Great Fairy
   sits at the Fairy Woods' entrance (her fountain is beyond it), and the Tower of the Gods' Tingle
   Statue on the tower itself. Each pin's text says so.
+- **Sunken treasure no chart marks (untested):** a sunken-treasure pin away from the charts' spots
+  (on a sector's map, under Sunken treasure) ticks once Link salvages it, read from the save, but
+  no one has salvaged one on screen yet.
 
 ## Limitations
 
@@ -344,10 +347,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   they're set), and no step marks a boss (the save keeps none). The Earth and Wind Temples'
   mission and the walkthrough's sword step read the Master Sword's power from the `collect` flag
   set (byte 0 of the collect bytes, bits 2 and 3), streamed with the `equipment` group.
-- **Not tracked:** whether a sunken treasure is salvaged (the Untracked table's `salvage`): its
-  pins read not tracked, never unsalvaged.
-  A Treasure or Triforce Chart's spots take the chart's own salvaged bit (the game keeps it on
-  the chart, not the sea), so they tick with the charts; a Heart
+- **Not tracked:** a Heart
   Container on the ground in a boss's room and a field item with no bit or one in a room's zone
   have no bit that outlasts the room, so their pins carry no opened state. Nor does one saved
   past the save's one field-item word (bits 32 to 63, which the game reads from the rooms'
@@ -385,6 +385,11 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   takes only the sizes the game's own item code sets and throws on any other. No screen
   checked them: no run changed a wallet, the HUD's digits tell only the smallest wallet from the
   others, and no screen shows the quiver's or bag's size.
+- **Can be wrong:** the sea's sunken treasure at the spots no chart marks (`salvage`) ships
+  untested (the maintainer, 2026-12-16, #5): each pin reads its sector's salvage bit, the one the
+  game sets as Link brings the spot up and checks before it lights the spot again (Verification,
+  "Shipped untested"), but no run has salvaged one. A spot saved under no bit (31) or past the
+  sector's word keeps no opened state.
 - **Can be wrong:** two of the whole sea's pins (TWW-46) stand, position approximate and untested,
   where the way in starts, not at the place. Outset Island's Great Fairy: her fountain is entered
   from the Fairy Woods, a stage of its own whose frame isn't the sea's, so her pin is at Outset's
@@ -1050,6 +1055,20 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     listed stopped the test, so only the Forsaken Fortress's was named. The test now finds the
     place in whichever vector asset builds it; run on the PC from a scratch copy (niced, deleted
     after, 2026-12-16) the whole gated disc test passed, 17 of 17.
+- **Sunken treasure shipped untested (2026-12-16, gameslate-gamecube#5). Decided (the maintainer,
+  2026-12-16):** switch it on and test it by hand; until that test passes it carries its Caveats
+  line. A Treasure or Triforce Chart's spots keep the chart's own salvaged bit (the `charts`
+  group); the other spots (kinds 2, 3 and 4) read the `salvage` set. The decomp (zeldaret/tww
+  `ebb9a6cc`): `dSv_ocean_c` is 50 `u16` words, one a sector (`isOceanSvBit` asserts the grid
+  0..0x31 and the bit 0..15); `d_a_salvage.cpp`'s `end_salvage` calls `onOceanSvBit(room,
+  saveNo)` for kinds 2, 3 and 4 as the treasure comes up; `dSalvage_control_c::entry` skips a
+  spot of those kinds whose bit is set (save number 31 has none), so a salvaged spot never lights
+  again. The word sits at `g_dComIfG_gameInfo + 0x5C0` (`addresses.test.ts`'s `offsetof` probe,
+  passed 2026-12-15). `entry` checks a spot the sea's own file places under the sector its params
+  name, while `end_salvage` sets the bit under the room it stands in; the player's disc places
+  none of these kinds there (every one is in a sector's own room, listed on the PC from a scratch
+  script, 2026-12-16), so the two agree. Seen on screen so far: Two-Eye Reef's night light lit
+  with its bit clear and gone with it set, both values from an edited save (col-salvA, col-salvB).
 
 ### Untracked
 
@@ -1061,4 +1080,3 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 | Group | Fields left out | Why | What would lift it |
 |---|---|---|---|
 | `unseen` | the Wind Waker, the Fire and Ice and Light Arrows, and red and green potions, soups, water, fireflies and forest water in a bottle (`TWW_UNSEEN_ITEMS`) | No two saves' menus showed each held in one and not in the other | A save whose menu shows each one held, beside one that hasn't it (the Wind Waker: a save from before Link is given it) |
-| `salvage` | the `salvage` flag set (each sea sector's treasure salvaged) | One night light seen there and gone with its bit, both values from an edited save; no run salvaged one, and the player's own salvaged spots weren't in frame (salv-* runs) | A run that salvages one, or a salvaged spot of the player's own seen dark |
