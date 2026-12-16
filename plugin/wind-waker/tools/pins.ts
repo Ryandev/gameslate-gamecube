@@ -1,6 +1,7 @@
 /*! Derived from zeldaret/tww (CC0-1.0): a chest's parameters and save table (d_a_tbox.h, d_a_tbox.cpp: getTboxNo, getItemNo, getFuncType, checkOpen), a field item's (d_a_item.h's daItem_prm), a salvage spot's (d_salvage.cpp's daSalvage_prm, dSalvage_control_c::entry) and where each is saved (d_save.cpp: isTbox, isItem, isOceanSvBit) */
 import type { MapLandmark } from '@gameslate/sdk';
 import { findActorByName, TWW_COLLECTIBLE_PROCS } from '../actors.js';
+import { chartSalvagedBy } from '../charts.js';
 import { chestCollectedBy, fieldItemCollectedBy, salvageCollectedBy, SEA_SECTORS, STAGE_SEA2 } from '../save-flags.js';
 import { chestPinId, fieldItemPinId } from '../pin-ids.js';
 import { findTreasureName, getTreasureName, isHeart } from '../treasure.js';
@@ -97,6 +98,8 @@ function salvagePin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
             kind: 'poi',
             category: 'sunken-treasure',
             context: "A treasure chart's spot: each chart has several, and the game picks one of them for the file.",
+            /* saveNo is the chart's collect-map number: once its treasure is up, no spot of it comes back */
+            collectedBy: chartSalvagedBy(saveNo),
         };
     }
     if (!SALVAGE_SAVED_KINDS.has(kind)) return undefined;

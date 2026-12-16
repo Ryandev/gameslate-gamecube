@@ -1,0 +1,61 @@
+# The Wind Waker (GameCube), headless profile: the bags' contents and the Sea Chart's chart list, for
+# the `bags` and `charts` groups (gameslate-gamecube#6, #9), on a shared save whose Quest Log
+# returns to the Great Sea (the chart is the sea's; a dungeon shows its own map). Written after runs
+# cb2-ql1 and cb2-ql3 of wind-waker-charts-bags-2: the stick moves the item cursor (four right from
+# the Telescope is the Spoils Bag, the Bait and Delivery Bags below it), but A shows a bag's note;
+# the note says Y, Z or X opens it. The D-pad's Up opens the Sea Chart, whose corner names Y for
+# Charts; R did nothing there. Quest Log 1, or 3 with two Stick Down lines after the file select.
+# Followed blind, screens read after.
+wait 45s        # Nintendo logo, the title
+Start
+wait 8s
+shot file-select
+A               # Quest Log 1 (the cursor starts on it)
+wait 3s
+A               # start the game
+wait 25s
+shot loaded
+Start           # the item screen
+wait 2s
+shot items
+Stick Right 0.15s  # Telescope to the Spoils Bag: four slots right
+wait 1s
+Stick Right 0.15s
+wait 1s
+Stick Right 0.15s
+wait 1s
+Stick Right 0.15s
+wait 1s
+shot cursor-spoils
+Y               # open it: its note names Y, Z or X
+wait 2s
+shot spoils-bag
+B
+wait 1s
+Stick Down 0.15s   # the Bait Bag, below
+wait 1s
+Y
+wait 2s
+shot bait-bag
+B
+wait 1s
+Stick Down 0.15s   # the Delivery Bag, below again
+wait 1s
+Y
+wait 2s
+shot delivery-bag
+B
+wait 1s
+Start           # close the menu
+wait 2s
+Up              # the D-pad: the Sea Chart
+wait 3s
+shot sea-chart
+Y               # Charts: the list of charts held
+wait 2s
+shot chart-list
+B
+wait 2s
+B
+wait 2s
+shot after

@@ -49,6 +49,11 @@ const chartBit = (set: string, collectNo: number): Condition => ({
     bit: { set, index: (collectNo - 1) >> 3, mask: 1 << ((collectNo - 1) & 7) },
 });
 
+/** A chart's sunken treasure brought up, by its collect-map number: what a chart spot's salvage
+ * sets (d_a_salvage.cpp's end_salvage) and what stops every spot of that chart appearing again
+ * (d_salvage.cpp's entry). */
+export const chartSalvagedBy = (collectNo: number): Condition => chartBit(CHARTS_SALVAGED_SET, collectNo);
+
 /** One of the 128-bit sets, as the bytes a flag set numbers its bits by: bit n - 1 is chart n's. */
 function readChartBits(p: Bytes, at: number): number[] {
     const out: number[] = [];

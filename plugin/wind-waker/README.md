@@ -314,7 +314,8 @@ The AI is told the place, the hearts, the rupees and the arrows.
   set (byte 0 of the collect bytes, bits 2 and 3), streamed with the `equipment` group.
 - **Not tracked:** whether a sunken treasure is salvaged (the Untracked table's `salvage`): its
   pins read not tracked, never unsalvaged.
-  A Treasure Chart's spots never tick (the game keeps them on the chart, not the sea); a Heart
+  A Treasure or Triforce Chart's spots take the chart's own salvaged bit (the game keeps it on
+  the chart, not the sea), so they read not tracked until the `charts` group ships; a Heart
   Container on the ground in a boss's room and a field item with no bit or one in a room's zone
   have no bit that outlasts the room, so their pins carry no opened state. Nor does one saved
   past the save's one field-item word (bits 32 to 63, which the game reads from the rooms'
@@ -739,6 +740,31 @@ The AI is told the place, the hearts, the rupees and the arrows.
     out to turn the boat, paddle to a night light and salvage it, but two seconds into the turn
     something knocked Link out of the boat (a quarter heart lost) and he swam until the game put
     him back at the start: no spot was salvaged, and no run has yet.
+  - **Sunken treasure, the player's own salvaged spots (2026-12-16, gameslate-gamecube#5; not
+    shipped).** Quest Log 1 of `gcsaves-usa.gci` has salvaged spots of its own. Runs salv-s37own
+    and salv-s37clr (spawn 0 by the island) and salv-s22own and salv-s22clr
+    (`verify/wind-waker-look-2.steps`, midnight; save sha1s after `bbc6f067`, `a2a15d7e`,
+    `cf26f533`, `d7da189d`: the return place and the clock moved, and in each `clr` copy the
+    sector's salvage byte cleared) logged the byte as edited (251 and 3 in sector 37, 160 and 32
+    in sector 22). But the island's rock hid sector 37's lights in both runs, and sector 22 showed
+    one light behind the rock in both (its unsalvaged spots). Runs salv-s37own100 and
+    salv-s37clr100 (`20261216-1010*`, `…-1011*`; `fed2e417`, `283261d1`: the ship start, room 37
+    point 100) put Link in the water and in a Gyorg's way before the camera turned, and no light
+    was in frame in either. So no frame yet shows the player's own salvaged spot dark beside its
+    cleared copy lit. A chart's spots (the Triforce and Treasure Charts' sunken treasure) don't
+    use this byte: their pins take the chart's own salvaged bit (`chartSalvagedBy`, the `charts`
+    group's), so they ship with that group.
+  - **The Sea Chart and the bags on two shared saves (2026-12-16, gameslate-gamecube#6, #9; not
+    shipped).** Runs cb2-ql1 (`20261216-101341`, save `cf26f533`, Quest Log 1 at sea) and cb2-ql3
+    (`20261216-101553`, `3c963f19`, Quest Log 3 returned to the sea), recipe
+    `wind-waker-charts-bags-2` (scratch; corrected as `verify/wind-waker-charts-bags-3.steps`). On
+    both, the Sea Chart's corner counts matched the state: charts held 25 and 1 (the `charts`
+    count), treasure brought up 14 and 0 (the `chartsSalvaged` set's 14 bits: the six Treasure
+    Charts the `chartTreasure` count lists and the eight Triforce Charts). Two totals can't show a
+    bit given to the wrong chart, and the chart list wasn't reached (R did nothing; the screen
+    names Y for it). The bags' runs showed only their notes: A on a bag shows its note, which
+    says Y, Z or X opens it. The item screen shows the arrows and bombs held, not the quiver's or
+    the bag's size, and no menu showed the wallet's.
   - The GameCube row asks for presses only to load a save; col-open1 also walked Link three
     seconds and pressed A to open the chest, and take-1 ran him to the rupee, because that is the
     change the game makes. The lead's brief (2026-12-15) allows exactly that: presses to load a
@@ -925,7 +951,7 @@ change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 | Group | Fields left out | Why | What would lift it |
 |---|---|---|---|
 | `unseen` | the Wind Waker, the Fire and Ice and Light Arrows, and red and green potions, soups, water, fireflies and forest water in a bottle (`TWW_UNSEEN_ITEMS`) | No two saves' menus showed each held in one and not in the other | A save whose menu shows each one held, beside one that hasn't it (the Wind Waker: a save from before Link is given it) |
-| `salvage` | the `salvage` flag set (each sea sector's treasure salvaged) | One night light seen there and gone with its bit, both values from an edited save; no run salvaged one | A run that salvages one, or a salvaged spot of the player's own seen dark |
-| `charts` | the `chartsHeld`, `chartsDeciphered` and `chartsSalvaged` flag sets and their counts | No run has read the chart screen beside the save | The Sea Chart's chart list on two saves, each chart held in one and not the other, and a deciphered and a salvaged chart (recipe `verify/wind-waker-charts-bags-1.steps`) |
-| `bags` | what the Spoils, Bait and Delivery Bags hold, and their counts | No run has read the bags' screens beside the save | The three bags' screens on two saves, each kind held in one and not the other, with its count (recipe `verify/wind-waker-charts-bags-1.steps`) |
+| `salvage` | the `salvage` flag set (each sea sector's treasure salvaged) | One night light seen there and gone with its bit, both values from an edited save; no run salvaged one, and the player's own salvaged spots weren't in frame (salv-* runs) | A run that salvages one, or a salvaged spot of the player's own seen dark |
+| `charts` | the `chartsHeld`, `chartsDeciphered` and `chartsSalvaged` flag sets and their counts | The Sea Chart's counts of charts held and treasure brought up matched the save on two saves (cb2-ql1, cb2-ql3); the chart list wasn't reached | The Sea Chart's chart list on two saves, each chart held in one and not the other, and a deciphered and a salvaged chart (recipe `verify/wind-waker-charts-bags-3.steps`) |
+| `bags` | what the Spoils, Bait and Delivery Bags hold, and their counts | No run has opened a bag: A shows its note (cb2-ql1, cb2-ql3) | The three bags' screens on two saves, each kind held in one and not the other, with its count (recipe `verify/wind-waker-charts-bags-3.steps`, which opens them with Y) |
 | `capacities` | `arrowsMax`, `bombsMax`, `walletCapacity` | No screen in the runs shows a quiver's or bag's size; the HUD's rupee counter has three digits in the smallest wallet and four in both others, and no run changed a wallet | A screen that shows them, across saves, and a run that changes one |
