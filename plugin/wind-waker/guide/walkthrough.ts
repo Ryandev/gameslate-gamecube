@@ -149,7 +149,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'boomerang',
                     title: 'Find the Boomerang',
-                    text: 'Glide from the haven’s high ledge to the woods. A winged Mothula guards the Boomerang: blow it out of the air with the leaf and finish it. The Boomerang locks on to several targets at once.',
+                    text: 'Glide from the haven’s high ledge to the woods. A winged Mothula guards the Boomerang: knock it down with a gust from the leaf and finish it. Aimed, the Boomerang marks as many as five targets for one throw.',
                     done: { has: 'boomerang' },
                 },
                 {
@@ -354,7 +354,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'bigger_wallet',
                     title: 'Get a bigger wallet',
-                    text: 'Tingle’s price for reading a chart is more than the smallest wallet holds. Great Fairies on Outset Island and Northern Fairy Island each enlarge it.',
+                    text: 'Tingle charges 398 Rupees to read a chart, more than the smallest wallet holds. Great Fairies on Outset Island and Northern Fairy Island each enlarge it.',
                     done: { counter: 'walletCapacity', gte: 1000 },
                 },
                 {

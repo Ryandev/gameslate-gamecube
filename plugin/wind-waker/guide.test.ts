@@ -669,11 +669,11 @@ describe('curated hints', () => {
     });
 });
 
-describe('guide text holds no table values', () => {
-    /* Prices, payouts and the counts a trade asks for are gameplay values (data-licensing.md,
-     * local tier). The guide says them in words ("more than your first wallet holds"); this
-     * catches a digit amount of rupees or of a traded item coming back. Counts spelled out in
-     * words are still the reviewer's to catch. */
+describe('guide text states amounts, never a table of them', () => {
+    /* A price, payout or trade count written into our own sentence may be committed; a whole
+     * table from the disc stays on the PC (data-licensing.md, decided 2026-12-16, which replaced
+     * the 2026-12-15 ban on any amount here). A line listing more amounts than a sentence needs
+     * is that table pasted in: this catches it in any guide string or hint. */
     const strings = (value: unknown): string[] =>
         typeof value === 'string'
             ? [value]
@@ -689,19 +689,26 @@ describe('guide text holds no table values', () => {
         ),
     );
     const text = strings([walkthrough, ITEM_GUIDE, QUEST, REFERENCE, missions, chips, hints, [...FIGURINE_GUIDE.values()], HEART_PIECES, SHARDS, DECIPHER]);
-    const amount = /\b\d+\s*(rupees?|joy pendants?|pendants?|skull necklaces?|knight[’']s crests?)\b/i;
+    const amounts = /\b\d+\s*(rupees?|joy pendants?|pendants?|skull necklaces?|knight[’']s crests?)\b/gi;
+    /* two: a price and a total, or this trade and the one before it */
+    const maxAmountsPerLine = 2;
 
     it('reads every guide string', () => expect(text.length).toBeGreaterThan(300));
 
+    const amountsIn = (line: string): number => line.match(amounts)?.length ?? 0;
+    const asTable = (line: string): boolean => amountsIn(line) > maxAmountsPerLine;
+
     it.each([
-        ['Zunari sells the sail for 80 rupees.', true],
-        ['Bring her 20 Joy Pendants.', true],
+        ['Zunari sells the sail for 80 rupees.', false],
+        ['40 Joy Pendants, given after the 20 that earn the Cabana Deed.', false],
         ['The fee is more than your first wallet holds.', false],
         ['In 3/4: up, left, right.', false],
-    ])('flags %j: %s', (line, flagged) => expect(amount.test(line)).toBe(flagged));
+        ['Sail 80 rupees; Bait Bag 20 rupees; Hyoi Pear 40 rupees.', true],
+        ['10 Joy Pendants: a shield; 20 pendants: a deed; 40 pendants: a charm.', true],
+    ])('flags %j as a table: %s', (line, flagged) => expect(asTable(line)).toBe(flagged));
 
-    it('names no amount of rupees or traded items', () => {
-        expect(text.filter(s => amount.test(s))).toEqual([]);
+    it('lists no table of amounts in one line', () => {
+        expect(text.filter(asTable)).toEqual([]);
     });
 
     it('keeps the player’s place in the tower chip’s prompt', () => {
@@ -718,7 +725,7 @@ describe('TWW-47: an item’s or Ref entry’s where, needs and reward on their 
         ['deluxe-picto-box', { where: 'Lenzo on Windfall Island upgrades your Picto Box.', needs: ['picto-box'], needsText: 'His photo tasks done, and a Forest Firefly from Forest Haven brought to him.', reward: undefined }],
         ['magic-armor', { where: 'Zunari on Windfall Island.', needs: undefined, needsText: 'His flower-trading errand out to the island merchants, finished.', reward: undefined }],
         ['magic-arrows', { where: 'The Fairy Queen gives them to you inside the Mother and Child Isles. Warp there with the Ballad of Gales.', needs: ['ballad-of-gales', 'bow'], needsText: 'Aryll freed first.', reward: undefined }],
-        ['heros-charm', { where: 'Mrs. Marie at the school on Windfall Island.', needs: ['spoils-bag'], needsText: 'Joy Pendants: a second batch, after the first earns the Cabana Deed.', reward: undefined }],
+        ['heros-charm', { where: 'Mrs. Marie at the school on Windfall Island.', needs: ['spoils-bag'], needsText: '40 Joy Pendants, given after the 20 that earn the Cabana Deed.', reward: undefined }],
         ['triforce-shard-1', { where: 'Sunk at Greatfish Isle: haul it up with the Grappling Hook.', needs: ['bombs', 'grappling-hook', 'wind-waker', 'winds-requiem'], needsText: 'Its Triforce Chart, deciphered.', reward: undefined }],
         ['dins-pearl', { where: 'On Dragon Roost Island, from Prince Komali.', needs: undefined, needsText: 'Gohma beaten in Dragon Roost Cavern.', reward: undefined }],
         ['farores-pearl', { where: 'The Great Deku Tree, in Forest Haven.', needs: undefined, needsText: 'Makar rescued from the Forbidden Woods.', reward: undefined }],

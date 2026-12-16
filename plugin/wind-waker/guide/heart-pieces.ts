@@ -209,7 +209,7 @@ export const HEART_PIECES: readonly HeartPieceGuide[] = [
         id: 'rock-spire-beedle-ship',
         name: 'Beedle’s shop ship',
         locationName: 'Rock Spire Isle',
-        where: 'Beedle’s boat sells it for rupees, but only for a limited time once you step inside.',
+        where: 'Beedle’s boat sells it for 950 Rupees, but only for a limited time once you step inside.',
         needItems: [],
     },
     {
@@ -223,7 +223,7 @@ export const HEART_PIECES: readonly HeartPieceGuide[] = [
         id: 'rock-spire-sunken-chart-2',
         name: 'Sunken chest (Chart 2)',
         locationName: 'Rock Spire Isle',
-        where: 'Treasure Chart 2 is the rich man’s thanks on Windfall for a pile of Skull Necklaces. Salvage the chest with the Grappling Hook.',
+        where: 'Treasure Chart 2 is the rich man’s thanks on Windfall for 20 Skull Necklaces. Salvage the chest with the Grappling Hook.',
         needItems: ['grappling-hook'],
     },
     {
