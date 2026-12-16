@@ -225,7 +225,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'hyrule',
-            title: 'Hyrule beneath the sea',
+            title: 'The bell’s portal',
             locationId: 'hyrule-castle',
             steps: [
                 {
@@ -341,7 +341,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'sword_woken',
                     title: 'Wake the Master Sword',
-                    text: 'Clear both temples. With Medli and Makar as sages, the sword gets its full power back.',
+                    text: 'Clear both temples. With both done, the sword gets its full power back.',
                     done: SAGES_DONE,
                 },
             ],
@@ -372,12 +372,12 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'ganons_tower',
-            title: 'Ganon’s Tower',
+            title: 'The last tower',
             locationId: 'ganons-tower-entrance',
             steps: [
                 {
                     id: 'return_to_hyrule',
-                    title: 'Return to Hyrule',
+                    title: 'Return to the sunken castle',
                     text: 'With the shards whole, go back down to the sunken castle. Two tough Darknuts attack in the basement. Then cut through the red barrier outside with the Master Sword and cross to the tower.',
                 },
                 {
@@ -399,7 +399,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'ganondorf',
                     title: 'Defeat Ganondorf',
-                    text: 'Zelda fires Light Arrows that stun him; strike while he reels. Later, when he starts dodging, hold up the Mirror Shield so her arrow bounces into him, then finish the fight.',
+                    text: 'Your ally fires Light Arrows that stun him; strike while he reels. Later, when he starts dodging, hold up the Mirror Shield so the arrow bounces into him, then finish the fight.',
                 },
             ],
         },

@@ -148,8 +148,8 @@ const items: ReferenceEntry[] = [
     item(
         'light-arrows',
         'Light Arrows',
-        'Kill any ordinary enemy in one shot, and are needed for Phantom Ganon’s last duel and against Puppet Ganon.',
-        'Ganon’s Tower: a chest appears after you beat Phantom Ganon in the maze of doors.',
+        'Kill any ordinary enemy in one shot, and are needed for the phantom swordsman’s last duel and against the marionette at the tower’s top.',
+        'The last tower: a chest appears after you beat the phantom swordsman in the maze of doors.',
         at('ganons-tower-entrance'),
     ),
     item(
@@ -183,7 +183,7 @@ const items: ReferenceEntry[] = [
         'skull-hammer',
         'Skull Hammer',
         'Pounds peg switches flat and stuns everything nearby. Breaks the Helmaroc King’s mask.',
-        'The Forsaken Fortress on your second visit: beat Phantom Ganon and a chest opens.',
+        'The Forsaken Fortress on your second visit: beat the boss in the courtyard and a chest opens.',
         at('forsaken-fortress-sector'),
     ),
 ];
@@ -196,8 +196,8 @@ const equipment: ReferenceEntry[] = [
     item(
         'master-sword',
         'Master Sword',
-        'The blade that drives off evil. It is not at full power until both temple sages are awakened.',
-        'Its pedestal in the hidden chamber beneath the sunken Hyrule Castle.',
+        'The blade that drives off evil. It is not at full power until both temples are cleared.',
+        'Its pedestal in a hidden chamber, through the portal the Tower of the Gods’ bell opens.',
         at('hyrule-castle'),
     ),
     item(
@@ -210,7 +210,7 @@ const equipment: ReferenceEntry[] = [
     item(
         'mirror-shield',
         'Mirror Shield',
-        'Bounces light onto sun symbols and at Poes to make them solid, and sends Zelda’s arrows back at Ganondorf.',
+        'Bounces light onto sun symbols and at Poes to make them solid, and in the last fight bounces an ally’s Light Arrows into the foe.',
         'The Earth Temple, in the chest you reach after the Stalfos fight.',
         at('earth-temple'),
     ),

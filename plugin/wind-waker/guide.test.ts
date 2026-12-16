@@ -21,12 +21,13 @@ import { DUNGEON_NAMES, DUNGEON_PLACES, chips } from './guide/chips.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
 import { FIGURINE_GUIDE } from './guide/figurines.js';
 import { HEART_PIECES } from './guide/heart-pieces.js';
-import { SHARDS, DECIPHER } from './guide/triforce.js';
-import { missions } from './guide/missions.js';
+import { SHARDS, DECIPHER, SHARD_SUMMARY } from './guide/triforce.js';
+import { TREASURE_CHARTS } from './guide/charts.js';
+import { missions, missionSections } from './guide/missions.js';
 import { QUEST, REFERENCE } from './guide/reference.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { TWW_PEARLS, TWW_SONGS } from './items.js';
-import { catalogue } from './pack.js';
+import { catalogue, twwPack } from './pack.js';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { placeId, TWW_PLACES } from './places.js';
@@ -575,9 +576,16 @@ describe('AI chips', () => {
         ],
         [
             'next-shard',
-            'the sword and no shards',
-            base({ inventory: ['master-sword'], counters: { triforceShards: 0 } }),
+            'the sword fully woken and no shards',
+            base({ inventory: ['master-sword'], flagSets: { collect: [0x08] }, counters: { triforceShards: 0 } }),
             true,
+        ],
+        [
+            /* the hunt isn't set yet: the chip would tell of it (TWW-48) */
+            'next-shard',
+            'the sword asleep and no shards',
+            base({ inventory: ['master-sword'], flagSets: { collect: [0x00] }, counters: { triforceShards: 0 } }),
+            false,
         ],
         [
             'next-shard',
@@ -612,9 +620,15 @@ describe('AI chips', () => {
         expect(chip?.prompt).toMatch(/^I have 1 of the three goddess pearls/);
     });
 
-    it('TWW-20: on a decoded mid-game save, offers the next shard and not the tower', () => {
-        expect(ids(midGame)).toContain('next-shard');
+    it('TWW-20: on a decoded mid-game save, offers neither the tower nor a shard before the shards are sought (TWW-48)', () => {
         expect(ids(midGame)).not.toContain('raise-tower');
+        expect(ids(midGame)).not.toContain('next-shard');
+    });
+
+    it('TWW-20: offers the next shard once both temples are done, or once a shard is held', () => {
+        expect(ids(withSword(0x08))).toContain('next-shard');
+        const oneShard = decode({ ...MID_GAME, triforce: 0x01 }, TWW_ALL_GROUPS);
+        expect(ids(oneShard)).toContain('next-shard');
     });
 });
 
@@ -733,8 +747,8 @@ describe('TWW-47: an item’s or Ref entry’s where, needs and reward on their 
         ['magic-arrows', { where: 'The Fairy Queen gives them to you inside the Mother and Child Isles. Warp there with the Ballad of Gales.', needs: ['ballad-of-gales', 'bow'], needsText: 'Aryll freed first.', reward: undefined }],
         ['heros-charm', { where: 'Mrs. Marie at the school on Windfall Island.', needs: ['spoils-bag'], needsText: '40 Joy Pendants, given after the 20 that earn the Cabana Deed.', reward: undefined }],
         ['triforce-shard-1', { where: 'Sunk at Greatfish Isle: haul it up with the Grappling Hook.', needs: ['bombs', 'grappling-hook', 'wind-waker', 'winds-requiem'], needsText: 'Its Triforce Chart, deciphered.', reward: undefined }],
-        ['dins-pearl', { where: 'On Dragon Roost Island, from Prince Komali.', needs: undefined, needsText: 'Gohma beaten in Dragon Roost Cavern.', reward: undefined }],
-        ['farores-pearl', { where: 'The Great Deku Tree, in Forest Haven.', needs: undefined, needsText: 'Makar rescued from the Forbidden Woods.', reward: undefined }],
+        ['dins-pearl', { where: 'On Dragon Roost Island, from Prince Komali.', needs: undefined, needsText: 'Dragon Roost Cavern cleared.', reward: undefined }],
+        ['farores-pearl', { where: 'The Great Deku Tree, in Forest Haven.', needs: undefined, needsText: 'The Forbidden Woods cleared.', reward: undefined }],
         ['fairy-queen', { where: 'Within the Mother and Child Isles, behind a wall of rock; the Ballad of Gales is the only way in.', needs: ['ballad-of-gales', 'bow'], needsText: 'Aryll rescued first.', reward: 'Fire and Ice Arrows.' }],
         ['savage-labyrinth', {
             where: 'Float over on the Deku Leaf to a remote clifftop, lift the big stone head there with the Power Bracelets and drop into the hole.',
@@ -770,4 +784,75 @@ describe('TWW-47: an item’s or Ref entry’s where, needs and reward on their 
 
     it('TWW-47: the Grappling Hook is Medli’s gift at the top of Dragon Roost Cavern, not a chest (d_a_npc_md.cpp hands over dItemNo_GRAPPLING_HOOK_e)', () =>
         expect(getEntry('grappling-hook').where).toMatch(/^Medli gives it to you at the top of Dragon Roost Cavern/));
+});
+
+/*
+ * The story's twists stay out of what shows before the player reaches them (the maintainer,
+ * 2026-12-16: a spoiler level per game is coming; this text is wrong under any level). Always
+ * shown: Ref (no entry has a revealWhen), the missions' titles, places, steps and asks, the
+ * section notes, the walkthrough's chapter titles (listed as "Still ahead"), the chips, the item
+ * and checklist lines and the figurine guide. A walkthrough step's own title and text show only
+ * once its chapter is reached or tapped open, so they're left out, all but the last step's text,
+ * which names the ally it describes. Figurine names ("Princess Zelda") and pins are the game's
+ * own names, waiting on the sdk's per-level gating.
+ */
+describe('TWW-48: always-shown text names no late-game reveal', () => {
+    const REVEALS: readonly RegExp[] = [/Hyrule/, /\bGanon/, /Zelda/, /\bsages?\b/i, /\bLaruto\b/, /\bFado\b/];
+    /* ids, conditions and picture keys aren't text a player reads */
+    const NOT_TEXT: ReadonlySet<string> = new Set(['id', 'item', 'locationId', 'needs', 'needItems', 'done', 'revealWhen', 'when', 'icon', 'sequence', 'progress', 'steps']);
+    const prose = (value: unknown): string[] =>
+        typeof value === 'string'
+            ? [value]
+            : Array.isArray(value)
+              ? value.flatMap(prose)
+              : value !== null && typeof value === 'object'
+                ? Object.entries(value).flatMap(([k, v]) => (NOT_TEXT.has(k) ? [] : prose(v)))
+                : [];
+    const lastStep = walkthrough.chapters.at(-1)?.steps.at(-1);
+    if (!lastStep) throw new Error('no last step');
+    const shown: readonly [string, string][] = [
+        ...prose(REFERENCE).map(t => ['Ref', t] as [string, string]),
+        ...missions.flatMap(m => [...prose(m), ...(m.steps ?? []).map(s => s.label)].map(t => [`mission ${m.id}`, t] as [string, string])),
+        ...prose(missionSections).map(t => ['mission section', t] as [string, string]),
+        ...walkthrough.chapters.map(c => [`chapter ${c.id}`, c.title] as [string, string]),
+        ['last step', lastStep.text],
+        ...prose(chips).map(t => ['chip', t] as [string, string]),
+        ...prose(ITEM_GUIDE).map(t => ['item guide', t] as [string, string]),
+        ['shard summary', SHARD_SUMMARY],
+        ...prose(TREASURE_CHARTS).map(t => ['chart', t] as [string, string]),
+        ...[...FIGURINE_GUIDE].map(([no, g]) => [`figurine ${no}`, g.where] as [string, string]),
+    ];
+
+    it('reads the text it checks', () => {
+        expect(shown.length).toBeGreaterThan(300);
+        expect(shown.map(([, t]) => t)).toContain('Clear Dragon Roost Cavern');
+    });
+
+    it.each(REVEALS.map(r => [String(r), r]))('names no %s', (_, reveal) =>
+        expect(shown.filter(([, t]) => reveal.test(t))).toEqual([]),
+    );
+
+    it.each<[string, string]>([
+        ['Wakes Medli as the Earth Sage.', '/\\bsages?\\b/i'],
+        ['Draw the sword in Hyrule', '/Hyrule/'],
+        ['How do I get through Ganon’s Tower from here?', '/\\bGanon/'],
+        ['Zelda fires Light Arrows', '/Zelda/'],
+        ['She becomes the passage’s keeper.', ''],
+    ])('flags %j: %s', (line, want) => expect(REVEALS.filter(r => r.test(line)).map(String).join()).toBe(want));
+
+    it('a pearl quest names its dungeon, not the boss inside, before the dungeon', () => {
+        for (const id of ['dins-pearl', 'farores-pearl']) {
+            const labels = missions.find(m => m.id === id)?.steps?.map(s => s.label) ?? [];
+            expect(labels.join(' '), id).not.toMatch(/Defeat|Gohma|Kalle Demos/);
+        }
+    });
+
+    it('tells the AI the shards only once their hunt has begun', () => {
+        const facts = (s: GameState) => twwPack.describeState?.(s) ?? [];
+        expect(facts(midGame).join(' ')).not.toMatch(/Triforce/);
+        expect(facts(withSword(0x08))).toContain('0/8 Triforce shards');
+        expect(facts(decode({ ...MID_GAME, triforce: 0x01 }, TWW_ALL_GROUPS))).toContain('1/8 Triforce shards');
+        /* the sword's power unread and no shard: not known to have begun, so not told */
+        expect(facts(base({ counters: { triforceShards: 0 } })).join(' ')).not.toMatch(/Triforce/);
+    });
 });

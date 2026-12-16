@@ -1,7 +1,7 @@
 import type { CatalogueChip, Condition } from '@gameslate/sdk';
 import { placeId, TWW_MENUS, TWW_PLACES } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
-import { ALL_PEARLS } from './conditions.js';
+import { ALL_PEARLS, TRIFORCE_QUEST_STARTED } from './conditions.js';
 
 /*
  * Chips for the moment the player is in. A chip shows only while its `when` is met, so one that
@@ -46,7 +46,7 @@ export const chips: CatalogueChip[] = [
     {
         id: 'where-next',
         label: 'Where next?',
-        prompt: 'From my items, songs, pearls and Triforce shards, where should I head next from {location}, and what do I need there?',
+        prompt: 'From what I have so far, where should I head next from {location}, and what do I need there?',
         /* the pearls' count stands for the progress the prompt names: unread, the chip stays hidden */
         when: { all: [{ not: { at: TWW_MENUS.id } }, { counter: 'pearls', gte: 0 }] },
     },
@@ -101,6 +101,6 @@ export const chips: CatalogueChip[] = [
         id: 'next-shard',
         label: 'Next Triforce shard',
         prompt: 'I have {counter:triforceShards} of the eight Triforce shards. Which one is easiest from {location}, and what do I need?',
-        when: { all: [{ has: 'master-sword' }, { counter: 'triforceShards', lte: 7 }] },
+        when: { all: [TRIFORCE_QUEST_STARTED, { counter: 'triforceShards', lte: 7 }] },
     },
 ];

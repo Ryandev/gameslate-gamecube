@@ -1,4 +1,4 @@
-import { themeFromSeeds, type Catalogue, type CollectibleSet, type GamePack, type GameState } from '@gameslate/sdk';
+import { evaluate, themeFromSeeds, type Catalogue, type CollectibleSet, type GamePack, type GameState } from '@gameslate/sdk';
 import { TWW_VERIFIED_FIGURINES } from './evidence.js';
 import { bagCounters, bagItemGuide } from './bags.js';
 import {
@@ -20,7 +20,7 @@ import { FIGURINE_SET, figurineCollectedBy, figurineId, FIGURINES_ICON, TWW_FIGU
 import { twwItems, twwLayouts } from './inventory.js';
 import { shardIcon, TWW_PEARLS, TWW_SONGS, TWW_TRIFORCE_SHARDS } from './items.js';
 import { chips } from './guide/chips.js';
-import { COLLECT_SET } from './guide/conditions.js';
+import { COLLECT_SET, TRIFORCE_QUEST_STARTED } from './guide/conditions.js';
 import { FIGURINE_GUIDE, type FigurineGuide } from './guide/figurines.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
 import { missions, missionSections } from './guide/missions.js';
@@ -141,7 +141,8 @@ export const catalogue: Catalogue = {
     ],
 };
 
-/** Where Link is, for the AI: the place, then what the state holds. */
+/** Where Link is, for the AI: the place, then what the state holds. The shards only once their
+ * hunt has begun, by what the save shows: before, a count of them tells of a quest ahead (TWW-48). */
 function describeState(state: GameState): string[] {
     const c = state.counters ?? {};
     const place = TWW_PLACES.get(state.locationId);
@@ -153,7 +154,7 @@ function describeState(state: GameState): string[] {
             ? [`${c['hearts']}/${c['heartsMax']} hearts`]
             : []),
         ...(c['rupees'] !== undefined ? [`${c['rupees']} rupees`] : []),
-        ...(c['triforceShards'] !== undefined
+        ...(c['triforceShards'] !== undefined && evaluate(TRIFORCE_QUEST_STARTED, state) === 'met'
             ? [`${c['triforceShards']}/${TWW_TRIFORCE_SHARDS} Triforce shards`]
             : []),
         ...(c['arrows'] !== undefined ? [`${c['arrows']} arrows`] : []),

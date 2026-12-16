@@ -20,7 +20,7 @@ const COMES_WITH_TETRA = 'No picture of its own: it comes with Tetra’s.';
 const FROM_LENZO = 'Buy its Legendary Pictograph from Lenzo on Windfall Island; no photo of your own is needed. Lenzo’s stock changes with the moon, so let time pass with the Song of Passing to see the rest.';
 const ANY_ENEMY = 'wherever it appears once you hold the Deluxe Picto Box';
 const KOROK_LATER = 'once the Forbidden Woods is cleared';
-const TOWER_REMATCH = 'the rematch in Ganon’s Tower';
+const TOWER_REMATCH = 'the rematch in the last tower';
 
 const g = (where: string, ...needItems: string[]): FigurineGuide => ({ where, needItems: [BOX, ...needItems] });
 
@@ -92,17 +92,17 @@ export const FIGURINE_GUIDE: ReadonlyMap<number, FigurineGuide> = new Map<number
     [0x3b, g('Fairies live in the fairy wells and in pots: shoot one once you hold the Deluxe Picto Box.')],
     [0x3c, g(FROM_LENZO)],
     [0x3d, g(FROM_LENZO)],
-    [0x3e, g('No picture of her own: it comes with the King of Hyrule’s. The last fight also lets you photograph her.')],
+    [0x3e, g('No picture of her own: it comes with the next one in this hall, a Legendary Pictograph from Lenzo. The last fight also lets you photograph her.')],
     [0x3f, g(FROM_LENZO)],
     [0x40, g('A bonus for completing the gallery: you get it once every other figurine except Knuckle’s is made. Missable: if this one comes first, Knuckle’s can’t be made.')],
 
     /* Dragon Roost Island hall */
-    [0x41, g('Dragon Roost Island: she is in the Rito village, and later she is the Earth Sage in the Earth Temple’s boss room.')],
+    [0x41, g('Dragon Roost Island: she is in the Rito village, and later in the Earth Temple’s boss room.')],
     [0x42, g('Dragon Roost Island: he is in his room on the bottom floor, and after the Earth Temple he is on the cliffs.')],
     [0x43, g('Dragon Roost Island: he is in his chamber in the Rito village. A picture of him also gives you Quill’s figurine.')],
     [0x44, g('No picture of his own: it comes with the Rito Chieftain’s.')],
     [0x45, g('Dragon Roost Island: the Chieftain’s two guards. A picture of either gives you both.')],
-    [0x46, g('Dragon Roost Island: he is the delivery man on the right launch platform outside. Missable: take it before you play Earth God’s Lyric to Medli.')],
+    [0x46, g('Dragon Roost Island: he is the delivery man on the right launch platform outside. Missable: take it before you conduct the Earth God’s Lyric on Dragon Roost Island.')],
     [0x47, g('Dragon Roost Island: he is on the left launch platform, or at the Windfall cafe.')],
     [0x48, g('Dragon Roost Island: the guard who stands outside the upper room by the mail counter.')],
     [0x49, g('Dragon Roost Island: the Rito who paces the mail station carrying a clipboard.')],
@@ -158,8 +158,8 @@ export const FIGURINE_GUIDE: ReadonlyMap<number, FigurineGuide> = new Map<number
     [0x75, g('One picture covers both. Mothula appears in caves and dungeons, for example the Forbidden Woods.')],
     [0x76, g('The plain Darknut in dungeons and caves. Each kind of Darknut is a separate figurine, so it needs its own picture.')],
     [0x77, g('The Darknut with a shield in dungeons and caves. Each kind of Darknut is a separate figurine, so it needs its own picture.')],
-    [0x78, g('Two chances: the fight in the Hyrule Castle basement on your way to Ganon’s Tower, and the stairs inside the tower. Each kind of Darknut is a separate figurine.', MASTER_SWORD)],
-    [0x79, g('The Forsaken Fortress courtyard on your second visit, or one of a few fights in Ganon’s Tower. Missable: only a few fights allow it.', 'bombs')],
+    [0x78, g('Two chances: the fight in the sunken castle’s basement on your way to the last tower, and the stairs inside the tower. Each kind of Darknut is a separate figurine.', MASTER_SWORD)],
+    [0x79, g('The Forsaken Fortress courtyard on your second visit, or one of a few fights in the last tower. Missable: only a few fights allow it.', 'bombs')],
     [0x7a, g(`A skeleton in dungeons, such as Headstone Island and the Earth Temple: shoot one ${ANY_ENEMY}.`)],
     [0x7b, g('The ordinary Wizzrobe in dungeons, caves and on lookout platforms. The Wind Temple’s one is its own figurine.')],
     [0x7c, g('The Wind Temple’s mini-boss; shoot it in its fight. Missable: one chance only, before you defeat it.', 'iron-boots', 'skull-hammer', 'wind-gods-aria', 'bow')],
@@ -170,6 +170,6 @@ export const FIGURINE_GUIDE: ReadonlyMap<number, FigurineGuide> = new Map<number
     [0x81, g('The boss atop the Forsaken Fortress on your second visit. Missable: one chance only, before you defeat him.', 'bombs', 'skull-hammer')],
     [0x82, g(`The Earth Temple boss fight, or ${TOWER_REMATCH}.`, 'power-bracelets', 'earth-gods-lyric', 'mirror-shield')],
     [0x83, g(`The Wind Temple boss fight, or ${TOWER_REMATCH}.`, 'iron-boots', 'skull-hammer', 'wind-gods-aria', 'hookshot')],
-    [0x84, g('The marionette at the top of Ganon’s Tower. Missable: one chance only, before you defeat him.', MASTER_SWORD, 'light-arrows')],
+    [0x84, g('The marionette at the top of the last tower. Missable: one chance only, before you defeat him.', MASTER_SWORD, 'light-arrows')],
     [0x85, g('Buy his Legendary Pictograph from Lenzo on Windfall Island, or photograph him in the final fight. Lenzo’s stock changes with the moon, so let time pass with the Song of Passing to see the rest.')],
 ]);

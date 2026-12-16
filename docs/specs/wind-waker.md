@@ -81,8 +81,8 @@ confirmed on the game's screen shipped as not tracked.
   "assets loaded in like it too"). A bottle slot not yet found draws the empty bottle, dimmed,
   never its short label, and the Pieces of Heart draw a piece's own picture, on the counter card
   and as the checklist's marker (the maintainer, 2026-12-15: "use an icon when you have one").
-- **TWW-25** The Map tab pins what the player's disc places in each room: chests, named for what
-  they hold, Pieces of Heart and Heart Containers (in a chest or on the ground), the sea's sunken
+- **TWW-25** The Map tab pins what the player's disc places in each room: chests (named only for
+  a heart they hold: TWW-48), Pieces of Heart and Heart Containers (in a chest or on the ground), the sea's sunken
   treasure, and the enemies and characters where they spawn, each kind under its own toggle (the
   lead's brief, 2026-12-15: "map support akin to OOT or MM").
 - **TWW-26** A collectible's pin reads opened or taken from the save's own bit once a run backs
@@ -214,3 +214,13 @@ confirmed on the game's screen shipped as not tracked.
   Golden Feathers and Skull Necklaces, and the Tingle Statues brought to Tingle Island (1 · 50
   Rupees each, 5 · a 500-Rupee bonus). What an entry does stays in its uses and notes (the
   maintainer, 2026-12-16, the core's ITEMS-34, ITEMS-35, QUEST-07 and design rule 10).
+- **TWW-48** What shows before the player reaches it gives away no story twist: Ref, the
+  missions' titles, places, steps and asks, the section notes, the walkthrough's chapter titles,
+  the chips, the item and chart lines and the figurine guide name no Hyrule, Ganon, Ganondorf,
+  Zelda, sage, Laruto or Fado, and the walkthrough's last step names no Zelda. A mission step
+  names the dungeon to clear, not its boss ("Clear Dragon Roost Cavern"). A chest's map pin is a
+  plain "Chest" unless it holds a Piece of Heart or a Heart Container. The "Where next?" chip
+  names no pearls or shards, and the Triforce shards reach the AI and the "Next Triforce shard"
+  chip only once their hunt has begun, by the save: both temples done, or a shard held (the
+  maintainer, 2026-12-16: a spoiler level per game is coming, and this text was wrong under any
+  level).

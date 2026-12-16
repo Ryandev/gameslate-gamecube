@@ -8,7 +8,8 @@ import { findTreasureName, getTreasureName, isHeart } from '../treasure.js';
 import type { ActorEntry } from './actors.js';
 
 /*
- * Map pins for what a room's actor lists place: the chests (named for what they hold), the
+ * Map pins for what a room's actor lists place: the chests (a plain "Chest": what one holds can
+ * give away what's ahead, so only a Piece of Heart or Heart Container's names it, TWW-48), the
  * Pieces of Heart and Heart Containers left on the ground, the sea's sunken treasure, and the
  * enemies and characters where they spawn. A collectible's pin says which save bit marks it taken,
  * so the map can tick it once the pack reads that bit (evidence.ts).
@@ -69,10 +70,9 @@ function chestPin(a: ActorEntry, ctx: PinContext): MapLandmark {
     const func = a.params & 0x7f;
     const table = func === FUNC_EXTRA_SAVE_INFO || func === FUNC_EXTRA_SAVE_INFO_SPAWN ? STAGE_SEA2 : ctx.saveTable;
     const itemNo = (a.angleZ >> 8) & 0xff;
-    const name = findTreasureName(itemNo);
     return {
         id: chestPinId(table, no),
-        label: name === undefined ? 'Chest' : `${name} Chest`,
+        label: isHeart(itemNo) ? `${getTreasureName(itemNo)} Chest` : 'Chest',
         world: worldOf(a),
         kind: 'poi',
         ...(isHeart(itemNo) ? { category: 'heart-pieces' } : { category: 'chests' }),

@@ -151,8 +151,8 @@ position, heading and room): on the sea, the whole sea and his sector's island w
 
 **Pins from the disc** (`tools/actors.ts`, `tools/pins.ts`): each room's actor lists (`room.dzr`'s
 ACTR, TRES and SCOB and their story layers, and the chests a stage's own `stage.dzs` places in
-it) give a pin for every chest, named for what it holds ("Piece of Heart Chest", "Dungeon Map
-Chest"), the Pieces of Heart and Heart Containers lying on the ground, the sea's sunken treasure
+it) give a pin for every chest, a plain "Chest" unless it holds a Piece of Heart or a Heart
+Container ("Piece of Heart Chest"), so a pin gives away no dungeon's item, the Pieces of Heart and Heart Containers lying on the ground, the sea's sunken treasure
 (a salvage spot, and each of the spots a Treasure or Triforce Chart may send Link to: the game
 picks one), and each enemy and character where it spawns. They sit under Chests, Pieces of Heart,
 Treasure Chart spots, Triforce Chart spots, Sunken treasure (off by default), Big Octos, Enemies
@@ -196,7 +196,8 @@ the six songs, the three pearls and the Triforce shards, less the items no two m
 in one and not in the other, which are drawn not tracked (Untracked below). The wallet's, the
 quiver's and the bomb bag's sizes are read from the save too, checked on screen (Verification). The place is one of the stages and the Great Sea's 49 sectors (named for
 their islands), the Great Sea while the sea loads, or Menus at the title and the file select.
-The AI is told the place, the hearts, the rupees and the arrows.
+The AI is told the place, the hearts, the rupees and the arrows, and the Triforce shards once
+their hunt has begun (both temples done, or a shard held: TWW-48).
 
 - **Missions** (`guide/missions.ts`): Main Quests (the three Goddess Pearls; the Master Sword,
   Tower of the Gods first; both temples, Earth and Wind; the Triforce of Courage; Ganon's
@@ -300,7 +301,7 @@ The AI is told the place, the hearts, the rupees and the arrows.
 | The pause menu's layout | the Inventory tab: Items in the item screen's order, six to a row (44 px touch areas on a phone), the Triforce shards four to a row, each bottle showing its content, an upgrade one slot at the stage held; Quest Status's grids | from the pack |
 | Item pictures | every slot, and the hearts', arrows' and bombs' counters, after Build in the cog | built from the disc |
 | Missions and walkthrough | the Missions tab | written; ticked from the save |
-| Bosses beaten | the Missions tab: the walkthrough's "Defeat Gohma" … "Defeat Molgera" steps, and the boss step in Din's Pearl, Farore's Pearl, The Master Sword and The Earth and Wind Temples | read from the save; Puppet Ganon and Ganondorf not tracked |
+| Bosses beaten | the Missions tab: the walkthrough's "Defeat Gohma" … "Defeat Molgera" steps, and the dungeon steps ("Clear Dragon Roost Cavern") in Din's Pearl, Farore's Pearl, The Master Sword and The Earth and Wind Temples | read from the save; Puppet Ganon and Ganondorf not tracked |
 | Item guide | tap a slot in the Inventory tab's Items or Equipment grid | written |
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |

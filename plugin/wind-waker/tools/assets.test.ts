@@ -156,8 +156,8 @@ describe('The Wind Waker extractor', () => {
             ['npc_0_0', 'Aryll', 'npcs', undefined],
             ['enemy_0_2', 'Bokoblin', 'enemies', undefined],
             ['chest_11_3', 'Piece of Heart Chest', 'heart-pieces', { bit: { set: 'tbox', index: 44, mask: 0x08 } }],
-            ['chest_11_4', 'Dungeon Map Chest', 'chests', { bit: { set: 'tbox', index: 44, mask: 0x10 } }],
-            ['chest_11_5', 'Green Rupee Chest', 'chests', { bit: { set: 'tbox', index: 44, mask: 0x20 } }],
+            ['chest_11_4', 'Chest', 'chests', { bit: { set: 'tbox', index: 44, mask: 0x10 } }],
+            ['chest_11_5', 'Chest', 'chests', { bit: { set: 'tbox', index: 44, mask: 0x20 } }],
         ]);
     });
 

@@ -12,7 +12,9 @@ import {
 /*
  * The main quest and the side quests, each done by what the save holds: an item, a song, a pearl,
  * a count, a boss beaten, or the sword's power. A quest whose end leaves no mark the pack reads
- * isn't here as a mission (Ganondorf): the walkthrough carries it, untracked. Our own words.
+ * isn't here as a mission (the last boss): the walkthrough carries it, untracked. Our own words.
+ * Always-shown text names places, never a boss or a story twist (TWW-48): a step is "Clear
+ * Dragon Roost Cavern", not the boss that clears it.
  */
 
 const pearl = (id: string, title: string, where: string, steps: CatalogueMission['steps']) => ({
@@ -40,12 +42,12 @@ export const missions: CatalogueMission[] = [
         step('wind-waker', 'Wind Waker'),
         step('winds-requiem', 'Wind’s Requiem'),
         step('grappling-hook', 'Grappling Hook (Dragon Roost Cavern)'),
-        { id: 'gohma', label: 'Defeat Gohma', done: BOSS_BEATEN.gohma },
+        { id: 'gohma', label: 'Clear Dragon Roost Cavern', done: BOSS_BEATEN.gohma },
     ]),
     pearl('farores-pearl', 'Farore’s Pearl', 'Forest Haven', [
         step('deku-leaf', 'Deku Leaf'),
         step('boomerang', 'Boomerang (Forbidden Woods)'),
-        { id: 'kalle-demos', label: 'Defeat Kalle Demos', done: BOSS_BEATEN.kalleDemos },
+        { id: 'kalle-demos', label: 'Clear the Forbidden Woods', done: BOSS_BEATEN.kalleDemos },
     ]),
     pearl('nayrus-pearl', 'Nayru’s Pearl', 'Outset Island', [
         step('bombs', 'Bombs (Tetra’s ship)'),
@@ -55,15 +57,15 @@ export const missions: CatalogueMission[] = [
         title: 'The Master Sword',
         group: 'main',
         section: 'The Master Sword',
-        location: 'Tower of the Gods → Hyrule',
+        location: 'Tower of the Gods',
         done: { has: 'master-sword' },
         progress: { counter: 'pearls', target: 3 },
         steps: [
             { id: 'pearls', label: 'All three pearls', done: ALL_PEARLS },
             step('command-melody', 'Command Melody'),
             { id: 'bow', label: 'Hero’s Bow', done: { has: 'bow' } },
-            { id: 'gohdan', label: 'Defeat Gohdan', done: BOSS_BEATEN.gohdan },
-            step('master-sword', 'Draw the sword in Hyrule'),
+            { id: 'gohdan', label: 'Clear the Tower of the Gods', done: BOSS_BEATEN.gohdan },
+            step('master-sword', 'Draw the sword from its pedestal'),
         ],
         ask: 'How do I clear the Tower of the Gods, then reach the Master Sword from here?',
     },
@@ -71,19 +73,19 @@ export const missions: CatalogueMission[] = [
         id: 'sages',
         title: 'The Earth and Wind Temples',
         group: 'main',
-        section: 'The Sages',
+        section: 'The Two Temples',
         location: 'Headstone Island and Gale Isle',
         done: SAGES_DONE,
         steps: [
             step('power-bracelets', 'Power Bracelets (Fire Mountain)'),
             step('earth-gods-lyric', 'Earth God’s Lyric'),
             step('mirror-shield', 'Mirror Shield (Earth Temple)'),
-            { id: 'jalhalla', label: 'Defeat Jalhalla', done: BOSS_BEATEN.jalhalla },
+            { id: 'jalhalla', label: 'Clear the Earth Temple', done: BOSS_BEATEN.jalhalla },
             step('iron-boots', 'Iron Boots (Ice Ring Isle)'),
             step('wind-gods-aria', 'Wind God’s Aria'),
             step('hookshot', 'Hookshot (Wind Temple)'),
-            { id: 'molgera', label: 'Defeat Molgera', done: BOSS_BEATEN.molgera },
-            { id: 'one-sage', label: 'One sage awake', done: SWORD_HALF_POWER_OR_MORE },
+            { id: 'molgera', label: 'Clear the Wind Temple', done: BOSS_BEATEN.molgera },
+            { id: 'one-sage', label: 'The sword half woken', done: SWORD_HALF_POWER_OR_MORE },
         ],
         ask: 'Which of the Earth and Wind Temples should I do next, and how do I reach it from here?',
     },
@@ -101,11 +103,11 @@ export const missions: CatalogueMission[] = [
         id: 'light-arrows',
         title: 'The Light Arrows',
         group: 'main',
-        section: 'Ganon’s Tower',
-        location: 'Ganon’s Tower',
+        section: 'The Last Tower',
+        location: 'The last tower',
         done: { has: 'light-arrows' },
         steps: [{ id: 'shards', label: 'All eight Triforce shards', done: ALL_SHARDS }],
-        ask: 'How do I get through Ganon’s Tower from here?',
+        ask: 'How do I get through the last tower from here?',
     },
     {
         id: 'fire-and-ice-arrows',

@@ -92,7 +92,7 @@ export const TREASURE_CHARTS: readonly ChartGuide[] = [
     treasure(23, 'Chart 23: Battleship record', 'Windfall Island, the cannonball game again: beat the best score.', 'A-6', 'Diamond Steppe Island', HEART),
     treasure(24, 'Chart 24: Lenzo’s secret', 'Windfall Island: enter Lenzo’s studio by the upper outer door, crawl through the wall hole, photograph Lenzo with Minenco and show it to the gossiping ladies near Zunari’s shop.', 'C-1', 'Northern Fairy Island', SILVER, 'picto-box'),
     treasure(25, 'Chart 25: Aldo’s ledge', 'Cliff Plateau Isles: the chest by Aldo’s spot, which Bombs or Fire Arrows open.', 'A-1', 'Forsaken Fortress', SILVER),
-    treasure(26, 'Chart 26: Six-Eye Reef', `${REEF} The cannons here only wake once Phantom Ganon is beaten. Then glide across with the Deku Leaf.`, 'D-3', 'Northern Triangle Island', 'The Octo Chart, which marks every Big Octo.', 'bombs', 'deku-leaf'),
+    treasure(26, 'Chart 26: Six-Eye Reef', `${REEF} The cannons here stay quiet until your return to the Forsaken Fortress is behind you. Then glide across with the Deku Leaf.`, 'D-3', 'Northern Triangle Island', 'The Octo Chart, which marks every Big Octo.', 'bombs', 'deku-leaf'),
     treasure(27, 'Chart 27: Private Oasis ledge', 'Private Oasis: the high plateau, reached with the Deku Leaf or, more easily, the Hookshot.', 'G-3', 'Star Belt Archipelago', SILVER, 'deku-leaf'),
     treasure(28, 'Chart 28: Horseshoe chest', 'Horseshoe Island: a chest on a high spot the Deku Leaf reaches, beside the golf puzzle.', 'A-5', 'Needle Rock Isle', SILVER, 'deku-leaf'),
     treasure(29, 'Chart 29: Lenzo’s balcony', 'Windfall Island: ride the windmill gondolas to the balcony above Lenzo’s studio and open the chest.', 'B-2', 'Mother and Child Isles', SILVER),

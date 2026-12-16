@@ -82,7 +82,7 @@ export const DECIPHER =
     'Take each chart to Tingle on Tingle Island to be deciphered; he charges for every one.';
 
 /** one-line summary of what a shard is for, for the item guide */
-export const SHARD_SUMMARY = 'One of eight fragments of the Courage Triforce; all eight open the way back to Hyrule.';
+export const SHARD_SUMMARY = 'One of eight shards; together they make the Triforce of Courage whole.';
 
 /** The sea sector a shard is sunk in, by its place's name (TWW_PLACES). */
 export const shardSector = (s: ShardGuide): string => s.sunk.split(',')[0] ?? s.sunk;

@@ -31,6 +31,10 @@ export const SWORD_HALF_POWER_OR_MORE: Condition = { any: [swordBit(0x04), SWORD
 export const ALL_PEARLS: Condition = { counter: 'pearls', gte: 3 };
 export const ALL_SHARDS: Condition = { counter: 'triforceShards', gte: 8 };
 
+/* the hunt for the shards is set once both temples are done; a save holding a shard has begun it
+ * whatever the sword says. Before then the guide and the AI keep the Triforce out of sight (TWW-48) */
+export const TRIFORCE_QUEST_STARTED: Condition = { any: [SAGES_DONE, { counter: 'triforceShards', gte: 1 }] };
+
 /* each dungeon boss beaten, from its save table's boss bit (save-flags.ts); without the `bosses`
  * group these read not tracked. Puppet Ganon and Ganondorf leave no such bit */
 export const BOSS_BEATEN = {
