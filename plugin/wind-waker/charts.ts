@@ -77,15 +77,15 @@ export function chartFlagSets(p: Bytes): Record<string, number[]> {
 const has = (set: readonly number[], collectNo: number): boolean =>
     ((set[(collectNo - 1) >> 3] ?? 0) & (1 << ((collectNo - 1) & 7))) !== 0;
 
-const CHART_GUIDES: readonly ChartGuide[] = [...TRIFORCE_CHARTS, ...TREASURE_CHARTS];
-
-/** The checklists' counts: charts held, Triforce Charts deciphered, treasure salvaged. */
+/** The checklists' counts: Treasure and Triforce Charts held, apart (a total of both would count the
+ * Triforce Charts before their hunt, TWW-49), Triforce Charts deciphered, treasure salvaged. */
 export function chartCounters(sets: Readonly<Record<string, readonly number[]>>): Record<string, number> {
     const held = sets[CHARTS_HELD_SET] ?? [];
     const salvaged = sets[CHARTS_SALVAGED_SET] ?? [];
     const deciphered = sets[CHARTS_DECIPHERED_SET] ?? [];
     return {
-        charts: CHART_GUIDES.filter(c => has(held, chartCollectNo(c))).length,
+        treasureCharts: TREASURE_CHARTS.filter(c => has(held, chartCollectNo(c))).length,
+        triforceCharts: TRIFORCE_CHARTS.filter(c => has(held, chartCollectNo(c))).length,
         chartsDeciphered: TRIFORCE_CHARTS.filter(c => has(deciphered, c.no)).length,
         chartTreasure: TREASURE_CHARTS.filter(c => has(salvaged, chartCollectNo(c))).length,
     };
@@ -104,27 +104,42 @@ export const chartWhere = (c: ChartGuide): string => `${c.where} Its sunken ches
 /* a Triforce Chart's shard comes up only once Tingle has read it, for his fee */
 const chartNeeds = (c: ChartGuide): { needs?: string[][] } => (c.kind === 'triforce' ? { needs: [[TINGLE_FEE]] } : {});
 
-/** The charts held: the eight Triforce Charts, then the 41 Treasure Charts, each by its number. */
-export function chartsHeldChecklist(): CollectibleSet {
+/* a chart held: its row in its kind's checklist */
+const heldRow = (c: ChartGuide) => ({
+    id: c.id,
+    name: c.kind === 'triforce' ? `Triforce Chart ${c.no}` : `Treasure Chart ${c.no}`,
+    collectedBy: chartBit(CHARTS_HELD_SET, chartCollectNo(c)),
+    where: chartWhere(c),
+    reward: c.treasure,
+    ...chartNeeds(c),
+    ...(c.needItems.length > 0 ? { needItems: [...c.needItems] } : {}),
+    icon: chartIcon(c),
+});
+
+/** The 41 Treasure Charts held, each by its number. */
+export function treasureChartsHeldChecklist(): CollectibleSet {
     return {
-        id: 'charts',
-        title: 'Charts',
-        noun: 'chart',
+        id: 'treasure-charts-held',
+        title: 'Treasure Charts',
+        noun: 'Treasure Chart',
         icon: 'chart-treasure',
-        counter: 'charts',
-        /* the set counts the Triforce Charts, as its counter does (pack.ts) */
+        counter: 'treasureCharts',
+        entries: sorted(TREASURE_CHARTS).map(heldRow),
+    };
+}
+
+/** The eight Triforce Charts held: a set of their own, so no count drawn before their hunt
+ * includes them (TWW-49). */
+export function triforceChartsHeldChecklist(): CollectibleSet {
+    return {
+        id: 'triforce-charts-held',
+        /* the title is drawn at every level, so it names no Triforce, as "Charts deciphered" doesn't */
+        title: 'Charts to decipher',
+        noun: 'Triforce Chart',
+        icon: 'chart-triforce',
+        counter: 'triforceCharts',
         revealWhen: TRIFORCE_QUEST_STARTED,
-        entries: [...sorted(TRIFORCE_CHARTS), ...sorted(TREASURE_CHARTS)].map(c => ({
-            id: c.id,
-            name: c.kind === 'triforce' ? `Triforce Chart ${c.no}` : `Treasure Chart ${c.no}`,
-            locationName: c.kind === 'triforce' ? 'Triforce Charts' : 'Treasure Charts',
-            collectedBy: chartBit(CHARTS_HELD_SET, chartCollectNo(c)),
-            where: chartWhere(c),
-            reward: c.treasure,
-            ...chartNeeds(c),
-            ...(c.needItems.length > 0 ? { needItems: [...c.needItems] } : {}),
-            icon: chartIcon(c),
-        })),
+        entries: sorted(TRIFORCE_CHARTS).map(heldRow),
     };
 }
 

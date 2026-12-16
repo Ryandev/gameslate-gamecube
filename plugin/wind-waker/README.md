@@ -206,10 +206,14 @@ pearls and the temples' songs for the Master Sword; its Triforce Charts for the 
 The Master Sword's quest waits for all three pearls, the Triforce's for the hunt and the Light
 Arrows' for all eight shards; their section headings name places. The walkthrough holds back a
 chapter or step ahead that would name one of these, and a boss's step until its dungeon's item is
-held. The Triforce, Songs and Pearls grids and the Triforce Shards, Songs, Pearls, Charts and
-Deciphered counters are one "?" at nought until then. A figurine or a map pin naming a boss or a
+held. The Triforce, Songs and Pearls grids and the Triforce Shards, Songs, Pearls, Triforce Charts
+and Deciphered counters are one "?" at nought until then; the Treasure and Triforce Charts held are
+counted apart, so no total drawn before the hunt counts the Triforce Charts. A figurine or a map pin naming a boss or a
 twist (Princess Zelda, the King of Hyrule, Ganondorf, Laruto, Fado) waits for the meeting
-(`guide/conditions.ts`, `MET`). On the map a chest says what it holds once opened, and a sea
+(`guide/conditions.ts`, `MET`). On the map a chest says what it holds once opened, and a sunken
+treasure once it's brought up: its pin is a plain "Sunken treasure" (a chart's spot is "Treasure
+Chart 12's treasure"), naming only a Piece of Heart or Heart Container, which sits under Pieces of
+Heart as a chest's does. A sea
 sector's name and pins, a Great Fairy's and Tingle Statue's pin, and every pin of a place's own
 map wait for the player to have been there (each pin's `area`). Each gate's three levels are in
 `spoilers.test.ts`, and the pack test holds `spoilerProblems` empty.

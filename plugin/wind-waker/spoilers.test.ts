@@ -256,7 +256,7 @@ describe('TWW-49: Items holds back the counts of a hunt not yet set', () => {
         ['triforceShards', AT.sword, AT.woken],
         ['songs', AT.sail, AT.baton],
         ['pearls', fresh, AT.sail],
-        ['charts', AT.sword, AT.woken],
+        ['triforceCharts', AT.sword, AT.woken],
         ['chartsDeciphered', AT.sword, AT.woken],
     ])('the %s counter: held back at 0 before, drawn after', (id, before, after) => {
         expect(counterViews(id, before)).toEqual(HELD_BACK);
@@ -264,10 +264,45 @@ describe('TWW-49: Items holds back the counts of a hunt not yet set', () => {
     });
 
     it('draws a gated count once it is above nought, before its moment', () =>
-        expect(counterViews('charts', save({ chartsHeld: [24] }))).toEqual(DRAWN));
+        expect(counterViews('triforceCharts', save({ chartsHeld: [3] }))).toEqual(DRAWN));
 
-    it.each(['triforce', 'charts', 'deciphered-charts'])('the %s checklist waits for the hunt with its counter', id =>
+    it.each(['triforce', 'triforce-charts-held', 'deciphered-charts'])('the %s checklist waits for the hunt with its counter', id =>
         expect(cat.collectibles.find(c => c.id === id)?.revealWhen).toEqual(getLayoutGate()));
+
+    /* the Charts card's counts each level draws, with the total each gives, and the same of the
+     * checklists the card opens: a Treasure Chart held, before the shards' hunt */
+    const chartsCard = getLayout('charts');
+    if (chartsCard.kind !== 'counters') throw new Error('the Charts card is no counters row');
+    const drawnTotals = (s: GameState): Array<Array<[string, number | string | undefined]>> =>
+        LEVELS.map((_, level) => [
+            ...chartsCard.counters
+                .filter(id => counterViews(id, s)[level] === 'shown')
+                .map((id): [string, number | string | undefined] => [id, cat.counters.find(c => c.id === id)?.max]),
+            ...cat.collectibles
+                .filter(set => set.counter !== undefined && chartsCard.counters.includes(set.counter) && counterViews(set.counter, s)[level] === 'shown')
+                .map((set): [string, number] => [set.id, set.entries?.length ?? 0]),
+        ]);
+    const treasureOnly: Array<[string, number]> = [
+        ['treasureCharts', 41],
+        ['chartTreasure', 41],
+        ['treasure-charts-held', 41],
+        ['chart-treasure', 41],
+    ];
+
+    it('counts no Triforce Chart in a total drawn before their hunt, with a Treasure Chart held', () => {
+        const [found, left, all] = drawnTotals(save({ chartsHeld: [24] }));
+        expect(found).toEqual(treasureOnly);
+        expect(left).toEqual(treasureOnly);
+        /* Everything draws all four, as before */
+        expect(all?.map(([id]) => id).sort()).toEqual(
+            ['chartTreasure', 'chartsDeciphered', 'treasureCharts', 'triforceCharts', 'chart-treasure', 'deciphered-charts', 'treasure-charts-held', 'triforce-charts-held'].sort(),
+        );
+    });
+
+    it('draws the Triforce Charts\' own count of 8 once their hunt is set', () => {
+        const [found, left] = drawnTotals(AT.woken);
+        for (const drawn of [found, left]) expect(drawn).toEqual(expect.arrayContaining([['triforceCharts', 8], ['triforce-charts-held', 8]]));
+    });
 });
 const getLayoutGate = () => getLayout('triforce').revealWhen;
 
@@ -302,6 +337,7 @@ describe('TWW-49: a figurine naming a boss or a twist waits for the meeting', ()
         expect(set.entries?.find(e => e.name === 'Aryll')).not.toHaveProperty('revealWhen'));
 });
 
+type PinContextOf = Parameters<typeof actorPins>[1];
 const entry = (name: string, params = 0, angleZ = 0): ActorEntry => ({ name, chunk: 'ACTR', params, x: 100, y: 50, z: -200, angleX: 0, angleY: 0, angleZ });
 /* what the core draws of a pin (pinSpoilers.ts): a collected state makes it a find, the rest
  * (a person, a boss) nobody finds; an unvisited area hides it as a name of it would */
@@ -348,6 +384,44 @@ describe('TWW-49: the map', () => {
 
     it("leaves a character pin naming nothing ahead ungated", () =>
         expect(pinOf(entry('Ko1'))).not.toHaveProperty('revealWhen'));
+
+    /* daSalvage_prm: kind, save number, room and item (tools/pins.ts) */
+    const salvage = (kind: number, saveNo: number, itemNo: number, angleZ = 0) =>
+        entry('Salvag2', ((kind << 28) | (saveNo << 20) | (itemNo << 4)) >>> 0, angleZ);
+    const PURPLE_RUPEE = 0x05;
+    const HEART_PIECE = 0x07;
+
+    it('holds back what a sunken treasure holds, and says it once brought up', () => {
+        /* sector 23's spot 9 */
+        const spot = pinOf(salvage(3, 9, PURPLE_RUPEE), { saveTable: 0, room: 23 });
+        expect(spot.label).toBe('Sunken treasure');
+        expect(spot.context).toBe('Inside: Purple Rupee.');
+        const sunk = save({});
+        const up = save({ ocean: { 23: 1 << 9 } });
+        expect(contextViews(spot, sunk)).toEqual(HELD_BACK);
+        expect(contextViews(spot, up)).toEqual(DRAWN);
+        /* the pin itself is drawn either way at level 2: "Sunken treasure" names nothing */
+        expect(pinViews(spot, sunk)[1]).toBe('shown');
+    });
+
+    it("holds back what a chart's spot holds until its treasure is up, the chart named all along", () => {
+        /* Treasure Chart 1 (collect map 24) holding a Purple Rupee */
+        const spot = pinOf(salvage(0, 24, PURPLE_RUPEE), { saveTable: 0, room: 30 });
+        expect(spot.label).toBe("Treasure Chart 1's treasure");
+        expect(contextViews(spot, save({ chartsHeld: [24] }))).toEqual(HELD_BACK);
+        expect(contextViews(spot, save({ chartsHeld: [24], chartsSalvaged: [24] }))).toEqual(DRAWN);
+        expect(pinViews(spot, fresh)[1]).toBe('shown');
+    });
+
+    it.each<[string, ActorEntry, PinContextOf]>([
+        ['a sunken Piece of Heart', salvage(3, 9, HEART_PIECE), { saveTable: 0, room: 23 }],
+        ["a chart's Piece of Heart", salvage(0, 24, HEART_PIECE), { saveTable: 0, room: 30 }],
+    ])('names %s on its pin, as a chest pin does, so it stays findable', (_, actor, at) => {
+        const pin = pinOf(actor, at);
+        expect(pin.label).toMatch(/Piece of Heart$/);
+        expect(pin).not.toHaveProperty('contextRevealWhen');
+        expect(pinViews(pin, fresh)).toEqual(['withheld', 'shown', 'shown']);
+    });
 
     it('holds back a Triforce Chart spot until the hunt is set', () => {
         /* a chart spot (kind 0) of collect map 3 holding shard 1 */

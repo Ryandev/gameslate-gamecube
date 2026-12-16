@@ -184,7 +184,7 @@ describe('the Pieces of Heart', () => {
 describe('TWW-45: a row’s reward on its own line, out of the where sentence', () => {
     const rows = (id: string) => set(id).entries;
 
-    it.each(['great-fairies', 'tingle-statues', 'charts', 'deciphered-charts', 'chart-treasure'])(
+    it.each(['great-fairies', 'tingle-statues', 'treasure-charts-held', 'triforce-charts-held', 'deciphered-charts', 'chart-treasure'])(
         'TWW-45: every %s row has a reward, and its where sentence does not end with it',
         id => {
             for (const e of rows(id)) {
@@ -213,7 +213,7 @@ describe('TWW-45: a row’s reward on its own line, out of the where sentence', 
     });
 
     it('TWW-45: a chart’s reward is what its chest holds, and its where names the square it is sunk in', () => {
-        const held = new Map(rows('charts').map(e => [e.id, e]));
+        const held = new Map([...rows('treasure-charts-held'), ...rows('triforce-charts-held')].map(e => [e.id, e]));
         expect(held.get('treasure-chart-13')?.reward).toBe('The Secret Cave Chart, which marks every secret cave.');
         expect(held.get('treasure-chart-13')?.where).toMatch(/Its sunken chest lies at Overlook Island \(G-1\)\.$/);
         expect(held.get('triforce-chart-1')?.reward).toBe('Triforce Shard 1.');
@@ -225,7 +225,7 @@ describe('TWW-45: a row’s reward on its own line, out of the where sentence', 
 });
 
 describe('TWW-45: Tingle’s fee on a Triforce Chart’s Needs line', () => {
-    it.each(['charts', 'deciphered-charts'])('TWW-45: each Triforce Chart row in %s names the fee under Needs, not in its where', id => {
+    it.each(['triforce-charts-held', 'deciphered-charts'])('TWW-45: each Triforce Chart row in %s names the fee under Needs, not in its where', id => {
         const rows = set(id).entries.filter(e => e.id.startsWith('triforce-chart-'));
         expect(rows).toHaveLength(8);
         for (const e of rows) {

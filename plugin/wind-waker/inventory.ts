@@ -96,7 +96,7 @@ export function twwLayouts(): CatalogueLayout[] {
         ...bagLayouts(),
         /* each card opens its checklists, counted or not */
         { kind: 'counters', id: 'gallery', title: 'Nintendo Gallery', counters: ['figurines'] },
-        { kind: 'counters', id: 'charts', title: 'Charts', counters: ['charts', 'chartsDeciphered', 'chartTreasure'] },
+        { kind: 'counters', id: 'charts', title: 'Charts', counters: ['treasureCharts', 'chartTreasure', 'triforceCharts', 'chartsDeciphered'] },
         { kind: 'counters', id: 'tingle-statues', title: 'Tingle Statues', counters: ['tingleStatues'] },
         { kind: 'counters', id: 'great-fairies', title: 'Great Fairies', counters: ['greatFairies'] },
     ];

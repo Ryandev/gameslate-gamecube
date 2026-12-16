@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): a chest's parameters and save table (d_a_tbox.h, d_a_tbox.cpp: getTboxNo, getItemNo, getFuncType, checkOpen), a field item's (d_a_item.h's daItem_prm), a salvage spot's (d_salvage.cpp's daSalvage_prm, dSalvage_control_c::entry), a ship's kind (d_a_obj_ikada.cpp's mType, d_stage.cpp's l_objectName) and where each is saved (d_save.cpp: isTbox, isItem, isOceanSvBit) */
-import type { MapLandmark } from '@gameslate/sdk';
+import type { Condition, MapLandmark } from '@gameslate/sdk';
 import { findActorByName, TWW_COLLECTIBLE_PROCS, type TwwActor } from '../actors.js';
 import { chartSalvagedBy, TREASURE_CHART_COLLECT_NO, TRIFORCE_CHART_COUNT } from '../charts.js';
 import { chestCollectedBy, fieldItemCollectedBy, salvageCollectedBy, SEA_SECTORS, STAGE_SEA2 } from '../save-flags.js';
@@ -103,47 +103,62 @@ function fieldItemPin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
     return { id: fieldItemPinId(ctx.saveTable, bit), ...common, collectedBy: fieldItemCollectedBy(ctx.saveTable, bit) };
 }
 
+/* a sunken treasure's label: a heart it holds is named, as a chest's is (TWW-48); the rest is
+ * plain, what it holds said in its context once it's up (TWW-49) */
+const sunkenLabel = (itemNo: number): string => (isHeart(itemNo) ? `Sunken ${getTreasureName(itemNo)}` : 'Sunken treasure');
+
+/* what it holds, held back with the note after it until it's brought up (or the player taps
+ * Reveal); an item the table lacks, or a heart the label already names, says nothing */
+function sunkenContents(itemNo: number, salvaged: Condition, note?: string): Pick<MapLandmark, 'context' | 'contextRevealWhen'> {
+    const inside = isHeart(itemNo) ? undefined : findTreasureName(itemNo);
+    if (inside === undefined) return note === undefined ? {} : { context: note };
+    return { context: note === undefined ? `Inside: ${inside}.` : `Inside: ${inside}. ${note}`, contextRevealWhen: salvaged };
+}
+
+const CHART_SPOT_PICK = 'Each chart has several spots, and the game picks one of them for the file.';
+
+/* a chart spot is labelled by its chart, which names nothing ahead (a Triforce Chart's spot waits
+ * for its hunt), and what it holds by its heart, as a sunken treasure's is */
+const chartSpotLabel = (chart: { kind: 'triforce' | 'treasure'; no: number }, itemNo: number): string =>
+    `${chart.kind === 'triforce' ? 'Triforce' : 'Treasure'} Chart ${chart.no}'s ${isHeart(itemNo) ? getTreasureName(itemNo) : 'treasure'}`;
+
+function chartSpotPin(a: ActorEntry, ctx: PinContext, itemNo: number, saveNo: number): MapLandmark {
+    const chart = chartOfCollectNo(saveNo);
+    /* saveNo is the chart's collect-map number: once its treasure is up, no spot of it comes back */
+    const salvaged = chartSalvagedBy(saveNo);
+    const common = { id: `chart_${ctx.room}_${saveNo}_${a.angleZ & 0x03}`, world: worldOf(a), kind: 'poi' as const, collectedBy: salvaged };
+    if (chart === undefined)
+        return { ...common, label: sunkenLabel(itemNo), category: 'sunken-treasure', ...sunkenContents(itemNo, salvaged, `A treasure chart's spot. ${CHART_SPOT_PICK}`) };
+    const pin = { ...common, label: chartSpotLabel(chart, itemNo), ...sunkenContents(itemNo, salvaged, CHART_SPOT_PICK) };
+    return chart.kind === 'triforce'
+        ? /* the shards' spots wait for their hunt (TWW-48, TWW-49) */
+          { ...pin, category: 'triforce-charts', revealWhen: TRIFORCE_QUEST_STARTED }
+        : { ...pin, category: 'treasure-charts' };
+}
+
 function salvagePin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
     const kind = a.params >>> 28;
     const itemNo = (a.params >> 4) & 0xff;
     if (itemNo === ITEM_NONE) return undefined;
-    /* an item the table lacks is still sunken treasure, never a guess (as a chest is) */
-    const name = findTreasureName(itemNo) ?? 'treasure';
     const saveNo = (a.params >>> 20) & 0xff;
-    if (kind === SALVAGE_KIND_CHART) {
-        const chart = chartOfCollectNo(saveNo);
-        const common = {
-            id: `chart_${ctx.room}_${saveNo}_${a.angleZ & 0x03}`,
-            label: `Sunken ${name}`,
-            world: worldOf(a),
-            kind: 'poi' as const,
-        };
-        const pick = 'each chart has several, and the game picks one of them for the file.';
-        return {
-            ...common,
-            ...(chart === undefined
-                ? { category: 'sunken-treasure', context: `A treasure chart's spot: ${pick}` }
-                : chart.kind === 'triforce'
-                  ? /* the shards' spots wait for their hunt (TWW-48, TWW-49) */
-                    { category: 'triforce-charts', context: `Triforce Chart ${chart.no}'s spot: ${pick}`, revealWhen: TRIFORCE_QUEST_STARTED }
-                  : { category: 'treasure-charts', context: `Treasure Chart ${chart.no}'s spot: ${pick}` }),
-            /* saveNo is the chart's collect-map number: once its treasure is up, no spot of it comes back */
-            collectedBy: chartSalvagedBy(saveNo),
-        };
-    }
+    if (kind === SALVAGE_KIND_CHART) return chartSpotPin(a, ctx, itemNo, saveNo);
     if (!SALVAGE_SAVED_KINDS.has(kind)) return undefined;
     /* the sector a sea room's spot is saved under is its room; a spot the sea's own file places
      * names it (dSalvage_control_c::entry's cmapNo) */
     const sector = ctx.room !== 0 ? ctx.room : (a.params >> 12) & 0xff;
     if (sector < 0 || sector >= SEA_SECTORS) throw new Error(`wind-waker: a salvage spot in room ${ctx.room} is saved under sector ${sector}, not 0..${SEA_SECTORS - 1}`);
     const saved = saveNo !== SALVAGE_NO_BIT && saveNo < SALVAGE_SAVE_BITS;
+    const salvaged = saved ? salvageCollectedBy(sector, saveNo) : undefined;
     return {
         id: `salvage_${sector}_${saveNo}_${Math.round(a.x)}_${Math.round(a.z)}`,
-        label: `Sunken ${name}`,
+        label: sunkenLabel(itemNo),
         world: worldOf(a),
         kind: 'poi',
-        category: 'sunken-treasure',
-        ...(saved ? { collectedBy: salvageCollectedBy(sector, saveNo) } : {}),
+        /* a heart is filed with the hearts, as a chest's is (TWW-48) */
+        ...(isHeart(itemNo) ? { category: 'heart-pieces' } : { category: 'sunken-treasure' }),
+        /* a spot saved under no bit comes back each visit, so no bit could ever show what it holds:
+         * it says nothing of it */
+        ...(salvaged ? { collectedBy: salvaged, ...sunkenContents(itemNo, salvaged) } : {}),
     };
 }
 

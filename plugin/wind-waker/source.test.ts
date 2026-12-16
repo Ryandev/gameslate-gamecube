@@ -416,7 +416,8 @@ describe('evidence groups', () => {
             /* every figurine verified on its stand (TWW-34) */
             figurines: 0,
             /* the charts (TWW-40) */
-            charts: 0,
+            treasureCharts: 0,
+            triforceCharts: 0,
             chartsDeciphered: 0,
             chartTreasure: 0,
             /* the capacities (TWW-46): the smallest wallet, the first quiver upgrade, the first

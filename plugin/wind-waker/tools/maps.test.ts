@@ -361,7 +361,8 @@ describe('the Great Sea', () => {
         const salvage = (kind: number, saveNo: number, sectorNo: number, x: number, z: number): ActorEntry => ({
             name: 'Salvag2',
             chunk: 'ACTR',
-            params: ((kind << 28) | (saveNo << 20) | (sectorNo << 12) | (0x07 << 4)) >>> 0,
+            /* a Red Rupee: a heart would be filed with the hearts (TWW-49) */
+            params: ((kind << 28) | (saveNo << 20) | (sectorNo << 12) | (0x04 << 4)) >>> 0,
             x,
             y: 0,
             z,

@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
     chartCollectNo,
     chartsDecipheredChecklist,
-    chartsHeldChecklist,
     chartTreasureChecklist,
     TREASURE_CHART_COLLECT_NO,
+    treasureChartsHeldChecklist,
+    triforceChartsHeldChecklist,
 } from './charts.js';
 import { TREASURE_CHARTS, TRIFORCE_CHARTS } from './guide/charts.js';
 import { TWW_ALL_GROUPS, TWW_TRACKED } from './evidence.js';
@@ -41,12 +42,14 @@ describe('the charts (TWW-40)', () => {
     it('TWW-40: a chart reads held from its own bit, and no other chart does', () => {
         /* Treasure Chart 1 is collect map 24, Triforce Chart 3 is 3: past the first word and in it */
         const state = decode({ chartsHeld: [24, 3] });
-        const held = chartsHeldChecklist();
-        expect(statusIn(held, state, 'treasure-chart-1')).toBe('collected');
-        expect(statusIn(held, state, 'triforce-chart-3')).toBe('collected');
-        const others = held.entries?.filter(e => !['treasure-chart-1', 'triforce-chart-3'].includes(e.id)) ?? [];
+        const treasure = treasureChartsHeldChecklist();
+        const triforce = triforceChartsHeldChecklist();
+        expect(statusIn(treasure, state, 'treasure-chart-1')).toBe('collected');
+        expect(statusIn(triforce, state, 'triforce-chart-3')).toBe('collected');
+        const others = [...(treasure.entries ?? []), ...(triforce.entries ?? [])].filter(e => !['treasure-chart-1', 'triforce-chart-3'].includes(e.id));
         expect(others.filter(e => getCollectibleStatus(e, state) !== 'missing').map(e => e.id)).toEqual([]);
-        expect(state.counters?.['charts']).toBe(2);
+        /* each kind counted apart (TWW-49) */
+        expect(state.counters).toMatchObject({ treasureCharts: 1, triforceCharts: 1 });
     });
 
     it('TWW-40: a chart’s treasure reads salvaged from the salvage set, not the held one', () => {
@@ -71,13 +74,13 @@ describe('the charts (TWW-40)', () => {
         /* Treasure Chart 1 (collect map 24) held and its treasure up, Triforce Chart 1 deciphered */
         const state = decode({ chartsHeld: [24], chartsSalvaged: [24], chartsDeciphered: 1 }, TWW_TRACKED);
         expect(state).not.toBeNull();
-        for (const set of [chartsHeldChecklist(), chartsDecipheredChecklist(), chartTreasureChecklist()])
+        for (const set of [treasureChartsHeldChecklist(), triforceChartsHeldChecklist(), chartsDecipheredChecklist(), chartTreasureChecklist()])
             for (const e of set.entries ?? []) expect(getCollectibleStatus(e, state), e.id).not.toBe('untracked');
-        expect(state.counters).toMatchObject({ charts: 1, chartsDeciphered: 1, chartTreasure: 1 });
+        expect(state.counters).toMatchObject({ treasureCharts: 1, triforceCharts: 0, chartsDeciphered: 1, chartTreasure: 1 });
     });
 
-    it('TWW-40: every row says where, has its kind’s picture from the disc, and the Charts card opens all three', () => {
-        for (const set of [chartsHeldChecklist(), chartsDecipheredChecklist(), chartTreasureChecklist()]) {
+    it('TWW-40: every row says where, has its kind’s picture from the disc, and the Charts card opens all four', () => {
+        for (const set of [treasureChartsHeldChecklist(), triforceChartsHeldChecklist(), chartsDecipheredChecklist(), chartTreasureChecklist()]) {
             for (const e of set.entries ?? []) {
                 expect(e.where, e.id).toBeTruthy();
                 expect(TWW_ICON_TEXTURES[e.icon ?? ''], e.id).toBeDefined();
@@ -85,7 +88,7 @@ describe('the charts (TWW-40)', () => {
             expect(catalogue.collectibles.some(c => c.id === set.id)).toBe(true);
         }
         const card = catalogue.inventoryLayouts?.find(l => l.id === 'charts');
-        expect(card).toMatchObject({ kind: 'counters', counters: ['charts', 'chartsDeciphered', 'chartTreasure'] });
+        expect(card).toMatchObject({ kind: 'counters', counters: ['treasureCharts', 'chartTreasure', 'triforceCharts', 'chartsDeciphered'] });
         expect(checkCatalogue(catalogue)).toEqual([]);
     });
 });

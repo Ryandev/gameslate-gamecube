@@ -6,9 +6,10 @@ import {
     CHARTS_HELD_SET,
     CHARTS_SALVAGED_SET,
     chartsDecipheredChecklist,
-    chartsHeldChecklist,
     chartTreasureChecklist,
+    treasureChartsHeldChecklist,
     TRIFORCE_CHART_COUNT,
+    triforceChartsHeldChecklist,
 } from './charts.js';
 import { greatFairyChecklist, TWW_GREAT_FAIRIES } from './great-fairies.js';
 import { heartPieceChecklist } from './heart-pieces.js';
@@ -88,8 +89,10 @@ export const catalogue: Catalogue = {
         { id: 'bombs', label: 'Bombs', max: 'bombsMax', icon: 'bombs' },
         { id: 'bombsMax', label: 'Bomb Bag' },
         { id: 'figurines', label: 'Figurines', max: TWW_FIGURINE_COUNT, icon: FIGURINES_ICON },
-        /* its total counts the Triforce Charts, so with none held it waits for their hunt */
-        { id: 'charts', label: 'Charts', max: TRIFORCE_CHART_COUNT + TREASURE_CHARTS.length, icon: 'chart-treasure', revealWhen: TRIFORCE_QUEST_STARTED },
+        /* the Treasure Charts' total names nothing ahead; the Triforce Charts' waits for their hunt, so
+         * no count drawn before it includes them (TWW-49) */
+        { id: 'treasureCharts', label: 'Treasure Charts', max: TREASURE_CHARTS.length, icon: 'chart-treasure' },
+        { id: 'triforceCharts', label: 'Triforce Charts', max: TRIFORCE_CHART_COUNT, icon: 'chart-triforce', revealWhen: TRIFORCE_QUEST_STARTED },
         { id: 'chartsDeciphered', label: 'Deciphered', max: TRIFORCE_CHART_COUNT, icon: 'chart-triforce', revealWhen: TRIFORCE_QUEST_STARTED },
         { id: 'chartTreasure', label: 'Salvaged', max: TREASURE_CHARTS.length, icon: 'chart-treasure' },
         { id: 'tingleStatues', label: 'Tingle Statues', max: TINGLE_STATUES.length, icon: 'tingle-statue' },
@@ -123,9 +126,10 @@ export const catalogue: Catalogue = {
         },
         figurineChecklist(TWW_VERIFIED_FIGURINES),
         heartPieceChecklist(),
-        chartsHeldChecklist(),
-        chartsDecipheredChecklist(),
+        treasureChartsHeldChecklist(),
         chartTreasureChecklist(),
+        triforceChartsHeldChecklist(),
+        chartsDecipheredChecklist(),
         tingleStatueChecklist(),
         greatFairyChecklist(),
     ],

@@ -91,17 +91,41 @@ describe('sunken treasure', () => {
     const salvage = (kind: number, saveNo: number, roomNo: number, itemNo: number, angleZ = 0) =>
         entry('Salvag2', ((kind << 28) | (saveNo << 20) | (roomNo << 12) | (itemNo << 4)) >>> 0, angleZ);
 
-    it("pins a saved spot with its sector's bit: the room's own sector", () => {
-        expect(actorPins([salvage(3, 9, 0, 0x07)], { saveTable: 0, room: 23 })).toEqual([
+    it("TWW-49: pins a saved spot with its sector's bit (the room's own sector), plainly, what it holds held back until it's up", () => {
+        const salvaged = { bit: { set: 'salvage', index: 23 * 2 + 1, mask: 0x02 } };
+        expect(actorPins([salvage(3, 9, 0, 0x05)], { saveTable: 0, room: 23 })).toEqual([
             {
                 id: 'salvage_23_9_100_-200',
-                label: 'Sunken Piece of Heart',
+                label: 'Sunken treasure',
                 world: [100, 50, -200],
                 kind: 'poi',
                 category: 'sunken-treasure',
-                collectedBy: { bit: { set: 'salvage', index: 23 * 2 + 1, mask: 0x02 } },
+                collectedBy: salvaged,
+                context: 'Inside: Purple Rupee.',
+                contextRevealWhen: salvaged,
             },
         ]);
+    });
+
+    it.each([
+        ['a Piece of Heart', 0x07, 'Sunken Piece of Heart'],
+        ['a Heart Container', 0x08, 'Sunken Heart Container'],
+    ])('TWW-48, TWW-49: names %s it holds and files it with the hearts, as a chest pin does', (_, itemNo, label) => {
+        const [pin] = actorPins([salvage(3, 9, 0, itemNo)], { saveTable: 0, room: 23 });
+        expect(pin).toEqual({
+            id: 'salvage_23_9_100_-200',
+            label,
+            world: [100, 50, -200],
+            kind: 'poi',
+            category: 'heart-pieces',
+            collectedBy: { bit: { set: 'salvage', index: 23 * 2 + 1, mask: 0x02 } },
+        });
+    });
+
+    it('TWW-49: says nothing of what a spot holds when the table lacks its item, or no bit saves it', () => {
+        const [unnamed, unsaved] = actorPins([salvage(3, 9, 0, 0x99), salvage(3, 31, 0, 0x05)], { saveTable: 0, room: 23 });
+        expect([unnamed?.label, unnamed?.context]).toEqual(['Sunken treasure', undefined]);
+        expect([unsaved?.label, unsaved?.context]).toEqual(['Sunken treasure', undefined]);
     });
 
     it("takes the sector from the params for a spot the sea's own file places (room 0)", () => {
@@ -118,20 +142,31 @@ describe('sunken treasure', () => {
     it("pins each of a chart's spots with the chart's salvaged bit: the game picks one of them, and none comes back once its treasure is up", () => {
         const pins = actorPins([salvage(0, 12, 0, 0x61, 0), salvage(0, 12, 0, 0x61, 1)], { saveTable: 0, room: 30 });
         expect(pins.map(p => [p.id, p.label, p.collectedBy])).toEqual([
-            ['chart_30_12_0', 'Sunken Triforce Shard 1', { bit: { set: 'chartsSalvaged', index: 1, mask: 0x08 } }],
-            ['chart_30_12_1', 'Sunken Triforce Shard 1', { bit: { set: 'chartsSalvaged', index: 1, mask: 0x08 } }],
+            ["chart_30_12_0", "Treasure Chart 20's treasure", { bit: { set: 'chartsSalvaged', index: 1, mask: 0x08 } }],
+            ["chart_30_12_1", "Treasure Chart 20's treasure", { bit: { set: 'chartsSalvaged', index: 1, mask: 0x08 } }],
         ]);
         expect(pins[0]?.context).toMatch(/picks one of them/);
+        /* what it holds waits for the chart's salvaged bit (TWW-49) */
+        expect(pins[0]?.context).toMatch(/^Inside: Triforce Shard 1\. /);
+        expect(pins[0]?.contextRevealWhen).toEqual(pins[0]?.collectedBy);
     });
 
     it.each([
-        ['a Triforce Chart (collect map 1 to 8)', 3, 'triforce-charts', /^Triforce Chart 3's spot/],
-        ['a Treasure Chart, by its number on the chart screen (collect map 24 is Treasure Chart 1)', 24, 'treasure-charts', /^Treasure Chart 1's spot/],
-        ['a collect map no chart has', 60, 'sunken-treasure', /^A treasure chart's spot/],
-    ])("TWW-44: files a chart spot under %s", (_, collectNo, category, context) => {
+        ['a Triforce Chart (collect map 1 to 8)', 3, 'triforce-charts', "Triforce Chart 3's treasure", /^Inside: Triforce Shard 1\. Each chart has several spots/],
+        ['a Treasure Chart, by its number on the chart screen (collect map 24 is Treasure Chart 1)', 24, 'treasure-charts', "Treasure Chart 1's treasure", /^Inside: Triforce Shard 1\. Each chart has several spots/],
+        ['a collect map no chart has', 60, 'sunken-treasure', 'Sunken treasure', /^Inside: Triforce Shard 1\. A treasure chart's spot\./],
+    ])("TWW-44, TWW-49: files a chart spot under %s, labelled by its chart, never by what it holds", (_, collectNo, category, label, context) => {
         const [pin] = actorPins([salvage(0, collectNo, 0, 0x61)], { saveTable: 0, room: 30 });
         expect(pin?.category).toBe(category);
+        expect(pin?.label).toBe(label);
         expect(pin?.context).toMatch(context);
+    });
+
+    it("TWW-48, TWW-49: names a heart a chart spot holds, and says it outright", () => {
+        const [pin] = actorPins([salvage(0, 24, 0, 0x07)], { saveTable: 0, room: 30 });
+        expect(pin?.label).toBe("Treasure Chart 1's Piece of Heart");
+        expect(pin?.context).toMatch(/picks one of them/);
+        expect(pin).not.toHaveProperty('contextRevealWhen');
     });
 
     it('leaves out a spot holding nothing, and the kinds the pack does not read', () => {

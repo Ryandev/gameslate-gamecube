@@ -232,10 +232,13 @@ confirmed on the game's screen shipped as not tracked.
   pearls (no pearl count reaches it early), the Triforce's until both temples are done or a shard
   is held, the Light Arrows' until all eight shards; the walkthrough's chapters and steps ahead
   that would name one of these, or a boss before its dungeon's item is held; the Triforce, Songs
-  and Pearls grids and the Triforce Shards, Songs, Pearls, Charts and Deciphered counters at
-  nought; a figurine and a character's or boss's map pin naming a boss or a twist (Princess
+  and Pearls grids and the Triforce Shards, Songs, Pearls, Triforce Charts and Deciphered counters
+  at nought, and no count drawn before the shards' hunt includes the Triforce Charts (the Treasure
+  and Triforce Charts held are counted apart); a figurine and a character's or boss's map pin naming a boss or a twist (Princess
   Zelda, the King of Hyrule, Ganondorf, the sages Laruto and Fado) until the meeting; what a
-  chest holds until it's opened; and a sea sector's name and pins, a Great Fairy's and a Tingle
+  chest holds until it's opened, and what a sunken treasure holds until it's brought up (its pin
+  a plain "Sunken treasure", or its chart's, unless it holds a Piece of Heart or a Heart
+  Container, which it names and files with the hearts as a chest's pin does); and a sea sector's name and pins, a Great Fairy's and a Tingle
   Statue's pin, and every pin of a place's own map until the player has been there. A gated
   quest's section heading names a place ("Tower of the Gods", "The Great Sea"). The pack test
   holds `spoilerProblems` empty (the lead's brief, 2026-12-16: "finish The Wind Waker's spoiler
