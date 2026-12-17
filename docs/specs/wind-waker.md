@@ -240,6 +240,9 @@ confirmed on the game's screen shipped as not tracked.
   a plain "Sunken treasure", or its chart's, unless it holds a Piece of Heart or a Heart
   Container, which it names and files with the hearts as a chest's pin does); and a sea sector's name and pins, a Great Fairy's and a Tingle
   Statue's pin, and every pin of a place's own map until the player has been there. A gated
-  quest's section heading names a place ("Tower of the Gods", "The Great Sea"). The pack test
+  quest's section heading names a place ("Tower of the Gods", "The Great Sea"), and no heading or
+  section note names what a gate holds back (the Light Arrows sit under "The Great Sea", since "the
+  last tower" is a chapter held back with the shards, and the pearls' note doesn't name the tower
+  they raise: sdk 0.7.0 checks headings and notes). The pack test
   holds `spoilerProblems` empty (the lead's brief, 2026-12-16: "finish The Wind Waker's spoiler
   work with sdk 0.6.0's new fields").

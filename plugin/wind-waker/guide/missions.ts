@@ -21,7 +21,9 @@ import {
  * Always-shown text names places, never a boss or a story twist (TWW-48): a step is "Clear
  * Dragon Roost Cavern", not the boss that clears it. A quest the story hasn't set yet is held
  * back by its `revealWhen` until it is (TWW-49), and a section's heading, drawn whatever its
- * quests show, names a place: the Master Sword's is the tower's, the shards' the sea's.
+ * quests show, names a place no gate holds back: the Master Sword's is the tower's, the shards'
+ * and the Light Arrows' the sea's (the last tower is its chapter's title, held back with the
+ * shards, so `spoilerProblems` refuses it as a heading).
  */
 
 const pearl = (id: string, title: string, where: string, revealWhen: Condition, steps: CatalogueMission['steps']) => ({
@@ -41,7 +43,8 @@ const step = (id: string, label: string) => ({ id, label, done: { has: id } });
 export const missionSections: MissionSection[] = [
     {
         section: 'Goddess Pearls',
-        note: 'Three pearls, one from each spirit of the sea; once all three are set, the Tower of the Gods surfaces.',
+        /* drawn from the start, so it names nothing the pearls lead to (the tower's chapter waits for them) */
+        note: 'Three pearls, one from each spirit of the sea.',
     },
 ];
 
@@ -113,7 +116,8 @@ export const missions: CatalogueMission[] = [
         id: 'light-arrows',
         title: 'The Light Arrows',
         group: 'main',
-        section: 'The Last Tower',
+        /* the last tower's own name is its chapter's, held back with the shards: the sea's heading names none */
+        section: 'The Great Sea',
         location: 'The last tower',
         done: { has: 'light-arrows' },
         revealWhen: ALL_SHARDS,
