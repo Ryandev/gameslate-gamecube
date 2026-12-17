@@ -323,7 +323,7 @@ describe('the Great Sea', () => {
         const extra = [p('great_fairy_fairy-outset-island', 'great-fairies', -199000, 301000), p('tingle_statue_1', 'tingle-statues', 0, 0), p('enemy_0_7', 'enemies', 0, 0)];
         const built = greatSeaMaps(SEA, [withPins, windfall], extra, placeOf);
         const ids = (id: string) => locationOf(built, id)?.map?.layers[0]?.landmarks.filter(l => l.kind !== 'calibration').map(l => l.id);
-        const expected = ['chart_44_9_0', 'chart_44_1_0', 'chest_0_3', 'enemy_44_1', 'submarine_44_1_1', 'platform_44_2_2', 'sector_44', 'sector_11', 'great_fairy_fairy-outset-island', 'tingle_statue_1'];
+        const expected = ['chart_44_9_0', 'chart_44_1_0', 'chest_0_3', 'enemy_44_1', 'submarine_44_1_1', 'platform_44_2_2', 'great_fairy_fairy-outset-island', 'tingle_statue_1'];
         expect(ids('outset-island')).toEqual(expected);
         expect(ids('windfall-island')).toEqual(expected);
         expect(ids('the-great-sea')).toEqual(expected);
@@ -338,8 +338,6 @@ describe('the Great Sea', () => {
         const areas = (layer: MapLayer | undefined) => Object.fromEntries((layer?.landmarks ?? []).filter(l => !l.id.startsWith('ref_')).map(l => [l.id, l.area]));
         expect(areas(locationOf(built, 'the-great-sea')?.map?.layers[0])).toEqual({
             chart_44_9_0: 'outset-island',
-            sector_44: 'outset-island',
-            sector_11: 'windfall-island',
             great_fairy_x: 'outset-island',
         });
         const island = locationOf(built, 'outset-island')?.map?.layers[1];
@@ -422,14 +420,17 @@ describe('the Great Sea', () => {
         expect(islandMap('six-eye-reef', 'Six-Eye Reef', reef.room, placeOf)).toBeUndefined();
     });
 
-    it('draws every island on the whole chart, with a pin naming each sector, unseen until the sector is sailed into (TWW-49)', () => {
+    it('draws every island on the whole chart, each sector named over it, unseen until the sector is sailed into (TWW-49, MAP-31)', () => {
         const built = greatSeaMaps(SEA, [windfall, outset, sector(25, 'Six-Eye Reef', [wall(0, 0, NO_EXIT)])], [], placeOf);
         const layer = locationOf(built, 'the-great-sea')?.map?.layers[0];
         expect(layer).toMatchObject({ id: 'the-great-sea', rooms: [], priority: 1 });
-        expect(layer?.landmarks.filter(l => l.kind === 'poi')).toEqual([
-            { id: 'sector_11', label: 'Windfall Island', world: [0, ISLAND_Y, -200000], kind: 'poi', area: 'windfall-island' },
-            { id: 'sector_44', label: 'Outset Island', world: [-200000, ISLAND_Y, 300000], kind: 'poi', area: 'outset-island' },
+        expect(layer?.placeNames).toEqual([
+            { label: 'Windfall Island', world: [0, ISLAND_Y, -200000], area: 'windfall-island' },
+            { label: 'Outset Island', world: [-200000, ISLAND_Y, 300000], area: 'outset-island' },
         ]);
+        /* a name, never a pin the core would fold into a count */
+        expect(layer?.landmarks.filter(l => l.kind === 'poi')).toEqual([]);
+        expect(locationOf(built, 'outset-island')?.map?.layers[0]?.placeNames).toEqual(layer?.placeNames);
         expect(built.floorplans[0]?.drawing.layers.find(l => l.fill === COLOURS.floor)?.paths).toHaveLength(2);
     });
 

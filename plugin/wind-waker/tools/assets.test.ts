@@ -99,8 +99,13 @@ describe('The Wind Waker extractor', () => {
     it("builds a stage, its door named for the sector it opens on", () =>
         expect(pinLabels('map.links-house', 'exit')).toEqual(['To Windfall Island']));
 
-    it('builds the whole chart, a pin for each sector with an island and none for the open sea', () =>
-        expect(pinLabels('map.the-great-sea', 'poi')?.filter(l => l.endsWith('Island'))).toEqual(['Windfall Island', 'Outset Island']));
+    it('builds the whole chart, a name for each sector with an island and none for the open sea (MAP-31)', () => {
+        const outputs = twwExtractor().buildAsset('map.the-great-sea', inputs);
+        const location = outputs.find(o => o.kind === 'location');
+        if (location?.kind !== 'location') throw new Error('the sea built no location');
+        expect(location.location.map?.layers[0]?.placeNames?.map(n => n.label).filter(l => l.endsWith('Island'))).toEqual(['Windfall Island', 'Outset Island']);
+        expect(pinLabels('map.the-great-sea', 'poi')?.filter(l => l.endsWith('Island'))).toEqual([]);
+    });
 
     it('refuses to build a listed map whose rooms have nothing to draw', () =>
         expect(() => twwExtractor().buildAsset('map.cabana-interior', inputs)).toThrow(

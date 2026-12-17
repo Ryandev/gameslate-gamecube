@@ -109,7 +109,7 @@ The place the pack reads picks the map:
 - **The Great Sea** (any sector, TWW-44): the map opens on the whole sea, as the game's Sea
   Chart shows it: the 7 × 7 grid of 100,000-unit squares centred on the sea's origin
   (`dComIfGd_getMeshSceneList`), every sector's island drawn in its square from its own collision,
-  a pin naming each sector, and Link on it where the game has him, facing his way. The second
+  each sector's name written over its island (the core's place names, MAP-31), and Link on it where the game has him, facing his way. The second
   layer is the sector's island, framed on its ground, with the exits to its houses and caves. The
   sea is one drawing every sector shares, so one asset, "Map: The Great Sea and its 49 sectors",
   builds the sea and every sector's map. While the sea loads (no sector yet) the map is the whole

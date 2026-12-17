@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the Great Sea's sector grid (dComIfGd_getMeshSceneList) and surface (daSea_packet_c::BASE_HEIGHT), and a dungeon's floor by height (dMap_GetFloorNo, dMap_GetFloorInfoDtP) */
-import type { FloorplanDrawing, LocationMeta, MapLandmark, MapLayer } from '@gameslate/sdk';
+import type { FloorplanDrawing, LocationMeta, MapLandmark, MapLayer, PlaceName } from '@gameslate/sdk';
 import type { ActorEntry } from './actors.js';
 import { ATTRIBUTE, EXIT_SPECIAL_FIRST, isGround, type CollisionTri, type Vec3 } from './dzb.js';
 import { FLOOR_1F, STAGE_TYPE, type ExitDestination, type FloorEntry } from './dzx.js';
@@ -180,6 +180,8 @@ interface LayerInput {
     affine: Affine;
     refY: number;
     pins: MapLandmark[];
+    /** the places it names as text over them (the core's MAP-31) */
+    placeNames?: PlaceName[];
     /** the floorplan it draws, when it isn't its own (every sector's whole-sea layer draws the sea's) */
     floorplan?: string;
 }
@@ -195,6 +197,7 @@ const layerOf = (l: LayerInput): MapLayer => ({
     headingOffsetDeg: HEADING_OFFSET_DEG,
     headingSign: HEADING_SIGN,
     landmarks: [...calibration(l.affine, l.refY), ...l.pins],
+    ...(l.placeNames ? { placeNames: l.placeNames } : {}),
 });
 
 /* the core's calibration pins (calibration(), `ref_` ids) are never drawn, so they have no place */
@@ -545,7 +548,7 @@ export const seaLayerId = (sectorLocationId: string): string => `${sectorLocatio
 
 /**
  * The whole Great Sea, as the game's Sea Chart shows it: every sector's island on the 7 × 7 grid,
- * a pin naming each sector, and the pins out on the open sea and on its islands (SEA_PIN_CATEGORIES
+ * each sector's name over its island, and the pins out on the open sea and on its islands (SEA_PIN_CATEGORIES
  * of every sector's pins, and `extraPins`). It's one drawing, the sea's own place's, and every
  * sector's first layer: the layer the map opens on while Link is in that sector, his island's
  * close-up second. Its frame is the sea's own coordinates, so Link stands on it where he is.
@@ -559,6 +562,7 @@ export function greatSeaMaps(
     const g = gridSize(2 * SEA_HALF, 2 * SEA_HALF, 700);
     const islands: Loop[][] = [];
     const pins: MapLandmark[] = [];
+    const names: PlaceName[] = [];
     for (const s of sectors) {
         const ground = groundOf(withoutSea(s.room).tris);
         const extent = extentOfTris(ground);
@@ -566,11 +570,11 @@ export function greatSeaMaps(
         for (const p of s.room.pins) if (onSea(p)) pins.push({ ...p, area: p.area ?? s.locationId });
         if (!extent) continue;
         islands.push(cellLoops(trianglesToCells(ground, g), g));
-        pins.push({
-            id: `sector_${s.room.room}`,
+        /* a name, not a pin: the core draws it as text, never folded into a count at the chart's
+         * zoom as the pins it was until 0.8.23 were (MAP-31) */
+        names.push({
             label: s.name,
             world: roundWorld({ x: (extent.xMin + extent.xMax) / 2, y: medianY(ground), z: (extent.zMin + extent.zMax) / 2 }),
-            kind: 'poi',
             area: s.locationId,
         });
     }
@@ -582,7 +586,7 @@ export function greatSeaMaps(
         seen.add(p.id);
     }
     const seaLayer = (id: string, rooms: number[]): MapLayer =>
-        layerOf({ id, name: SEA_LAYER_NAME, priority: 1, rooms, affine: CHART_AFFINE, refY: 0, pins, floorplan: sea.locationId });
+        layerOf({ id, name: SEA_LAYER_NAME, priority: 1, rooms, affine: CHART_AFFINE, refY: 0, pins, placeNames: names, floorplan: sea.locationId });
     const islandLayers = sectors.map(s => ({ s, island: roomsLayer(s.locationId, s.name, [withoutSea(s.room)], placeOf) }));
     return {
         locations: [
