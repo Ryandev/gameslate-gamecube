@@ -6,7 +6,7 @@ import { buildBlo, PLAIN_TITLE, titleArchive, type FakeTitle } from '../fixtures
 import { TWW_LOGO_ICON } from '../icons.js';
 import { twwPack } from '../pack.js';
 import { TWW_DISC_BUILD } from './assets.js';
-import { buildLogo, readPane, SUBTITLE_OFFSET, TWW_SUBTITLE_MODEL, TWW_TITLE_ARCHIVE, TWW_TITLE_LAYOUT, TWW_TITLE_TEXTURE } from './logo.js';
+import { buildLogo, drawOver, readPane, SUBTITLE_OFFSET, TWW_SUBTITLE_MODEL, TWW_TITLE_ARCHIVE, TWW_TITLE_LAYOUT, TWW_TITLE_TEXTURE } from './logo.js';
 import { openGcDisc } from '../../gamecube/disc.js';
 
 const titleDisc = (t: FakeTitle) => buildDisc(TWW_DISC_BUILD, new Map([[TWW_TITLE_ARCHIVE, titleArchive(t)]]));
@@ -62,6 +62,13 @@ describe('TWW-50: the header’s logo from the title screen', () => {
     it('throws when the pane isn’t the title texture’s size', () =>
         expect(() => logoOf({ ...APART, textureSize: { width: 12, height: 4 } })).toThrow(/pane is 8×4 but logo_zelda_main\.bti is 12×4/));
 
+    it.each([
+        ['two materials', { materials: 'two' }, /has 2 materials, not one/],
+        ['an untextured material', { materials: 'untextured' }, /samples no texture/],
+        ['the layout twice', { twin: `scrn/${TWW_TITLE_LAYOUT}` }, /has title_logo_e\.blo twice/],
+        ['the title texture twice', { twin: `timg/${TWW_TITLE_TEXTURE}` }, /has logo_zelda_main\.bti twice/],
+    ] as const)('throws on a subtitle model or archive with %s', (_, change, error) => expect(() => logoOf({ ...APART, ...change })).toThrow(error));
+
     it('throws when the subtitle’s quad isn’t its texture’s size', () =>
         expect(() => logoOf({ ...APART, quadHalf: 4 })).toThrow(/quad is 8×8 but its texture 4×4/));
 });
@@ -84,5 +91,72 @@ describe('readPane', () => {
         expect(() => readPane(twice, 'zeld')).toThrow(/two zeld panes/);
     });
 
+    it('reads a pane grouped under another from that pane’s corner, and stops at the last block, past any padding', () => {
+        const grouped = buildBlo(
+            { width: 640, height: 480 },
+            [
+                { tag: 'ROOT', rect: { x: 10, y: 20, width: 640, height: 480 }, kind: 'PAN1' },
+                'BGN1',
+                { tag: 'nint', rect: { x: 100, y: 100, width: 8, height: 8 } },
+                'BGN1',
+                { tag: 'zeld', rect: { x: 1, y: 2, width: 336, height: 144 } },
+                'END1',
+                'END1',
+                { tag: 'pres', rect: { x: 5, y: 6, width: 8, height: 8 } },
+            ],
+            16,
+        );
+        expect(readPane(grouped, 'zeld').pane).toEqual({ x: 111, y: 122, width: 336, height: 144 });
+        /* after the groups close, a pane is the screen's again */
+        expect(readPane(grouped, 'pres').pane).toEqual({ x: 5, y: 6, width: 8, height: 8 });
+    });
+
+    it('throws on a pane with an angle or anchor, and on a group closed twice', () => {
+        expect(() => readPane(buildBlo({ width: 640, height: 480 }, [{ tag: 'zeld', rect: { x: 0, y: 0, width: 4, height: 4 }, params: 8 }]), 'zeld')).toThrow(/zeld pane has 8 fields/);
+        expect(() => readPane(buildBlo({ width: 640, height: 480 }, ['END1', { tag: 'zeld', rect: { x: 0, y: 0, width: 4, height: 4 } }]), 'zeld')).toThrow(/END1 block at \d+ closes no group/);
+    });
+
+    it('throws on a block that runs past the file’s end, and on a layout with no INF1', () => {
+        const cut = blo.slice(0, blo.length - 4);
+        expect(() => readPane(cut, 'zeld')).toThrow(/block at \d+ runs off the end/);
+        /* the INF1 tag renamed: its block read past as one the reader doesn't know */
+        const noInf = blo.slice();
+        noInf.set([0x58, 0x58, 0x58, 0x58], 0x20);
+        expect(() => readPane(noInf, 'zeld')).toThrow(/no INF1 block/);
+    });
+
+    it('throws on a block too short for the fields it holds', () => {
+        /* the zeld block's size made 0x10, its rectangle then cut off; the rest of it read as a
+         * block that runs off the end, were the size not refused first */
+        const short = blo.slice();
+        const zeldAt = 0x20 + 0x10 + 0x20;
+        new DataView(short.buffer).setUint32(zeldAt + 4, 0x10);
+        expect(() => readPane(short, 'zeld')).toThrow(/PIC1 block at \d+ is 16 bytes, too short/);
+        const shortInf = blo.slice();
+        new DataView(shortInf.buffer).setUint32(0x20 + 4, 8);
+        expect(() => readPane(shortInf, 'zeld')).toThrow(/INF1 block at 32 is 8 bytes, too short/);
+    });
+
     it('throws on a file that isn’t a layout', () => expect(() => readPane(new Uint8Array(64), 'zeld')).toThrow(/not a BLO1/));
+});
+
+describe('drawOver', () => {
+    const one = (r: number, g: number, b: number, a: number) => ({ width: 1, height: 1, pixels: Uint8Array.from([r, g, b, a]) });
+    /* source over: a = sa + da(1 - sa), each colour (c·sa + c'·da(1 - sa)) / a */
+    it.each([
+        ['clear over opaque', one(255, 0, 0, 0), one(0, 0, 255, 255), [0, 0, 255, 255]],
+        ['opaque over opaque', one(255, 0, 0, 255), one(0, 0, 255, 255), [255, 0, 0, 255]],
+        ['half over clear', one(255, 0, 0, 128), one(0, 0, 255, 0), [255, 0, 0, 128]],
+        ['half over opaque', one(255, 0, 0, 102), one(0, 0, 255, 255), [102, 0, 153, 255]],
+        ['clear over clear', one(255, 0, 0, 0), one(0, 0, 255, 0), [0, 0, 0, 0]],
+    ])('%s', (_, top, canvas, want) => {
+        drawOver(canvas, top, 0, 0);
+        expect([...canvas.pixels]).toEqual(want);
+    });
+
+    it('throws on a picture placed off the canvas', () => {
+        const canvas = { width: 4, height: 4, pixels: new Uint8Array(64) };
+        expect(() => drawOver(canvas, one(0, 0, 0, 255), 4, 0)).toThrow(/at \(4, 0\) runs off a 4×4 canvas/);
+        expect(() => drawOver(canvas, one(0, 0, 0, 255), 0, -1)).toThrow(/runs off/);
+    });
 });

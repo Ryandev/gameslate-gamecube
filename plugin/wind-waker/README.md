@@ -612,7 +612,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   `TWW_DISC` set passed (the logo wider than tall, its edges clear, "Zelda" red over the top
   third and "the Wind Waker" gold over the bottom), and failed with the subtitle's drawing taken
   out; the icons asset built in the QuickJS asset sandbox from the disc with the logo among its
-  outputs (367 × 179). The picture was laid beside a headless screenshot of the title screen
+  outputs. The picture was laid beside a headless screenshot of the title screen
   (`gs-game headless`, no input): the subtitle sits under "Zelda", its "the" over the Z's foot,
   as there. The disc, the screenshot and the logo stayed on the PC and in the dev machine's
   scratch folder.

@@ -28,11 +28,25 @@ const MARGIN_SHARE = 4 / 120;
 
 const BLO_MAGIC = 'SCRNblo1';
 const BLO_BLOCKS_AT = 0x20;
+/* the header's count of blocks: what follows the last is padding */
+const BLO_COUNT_AT = 0xc;
 const INF1 = 'INF1';
 const PIC1 = 'PIC1';
+/* the panes' blocks (J2DPane and its kinds), each opening with the pane's own fields */
+const PANE_KINDS: ReadonlySet<string> = new Set(['PAN1', PIC1, 'WIN1', 'TBX1']);
+/* a group of the last pane's children opens and closes: their rectangles are from its corner */
+const BGN1 = 'BGN1';
+const END1 = 'END1';
+/* a pane's field count: visible, tag and its rectangle's four; more set its angle and anchor,
+ * which this doesn't apply */
+const PANE_PARAMS_AT = 0x8;
+const PLAIN_PANE_PARAMS = 6;
 /* a pane's tag and rectangle (x, y, width, height, s16 each), from its block's start */
 const PANE_TAG_AT = 0xc;
 const PANE_RECT_AT = 0x10;
+const PANE_END = PANE_RECT_AT + 8;
+/* INF1's width and height (u16 each), from its block's start */
+const INF1_END = 0xc;
 
 interface Rect {
     x: number;
@@ -49,21 +63,47 @@ function asciiAt(data: Uint8Array, at: number, length: number): string {
 const tagAt = (data: Uint8Array, at: number) => asciiAt(data, at, 4);
 const view = (data: Uint8Array) => new DataView(data.buffer, data.byteOffset, data.byteLength);
 
-/** A BLO1 layout's screen size (INF1) and the rectangle of the picture pane tagged `tag`. */
+/** A BLO1 layout's screen size (INF1) and the rectangle, on the screen, of the picture pane
+ * tagged `tag`: its own rectangle moved by every pane it's grouped under. */
 export function readPane(data: Uint8Array, tag: string): { screen: { width: number; height: number }; pane: Rect } {
     if (data.length < BLO_BLOCKS_AT || asciiAt(data, 0, BLO_MAGIC.length) !== BLO_MAGIC) throw new Error('not a BLO1 layout');
     const v = view(data);
+    const count = v.getUint32(BLO_COUNT_AT);
     let screen: { width: number; height: number } | undefined;
     let pane: Rect | undefined;
-    for (let at = BLO_BLOCKS_AT; at + 8 <= data.length; ) {
+    /* the corner of each open group's pane on the screen, and the last pane's */
+    const groups: Array<{ x: number; y: number }> = [{ x: 0, y: 0 }];
+    let last = { x: 0, y: 0 };
+    let at = BLO_BLOCKS_AT;
+    for (let n = 0; n < count; n++) {
+        if (at + 8 > data.length) throw new Error(`a BLO block at ${at} runs off the end`);
         const size = v.getUint32(at + 4);
         if (size < 8 || at + size > data.length) throw new Error(`a BLO block at ${at} runs off the end`);
         const kind = tagAt(data, at);
-        if (kind === INF1) screen = { width: v.getUint16(at + 8), height: v.getUint16(at + 10) };
+        const short = (end: number) => {
+            if (size < end) throw new Error(`the ${kind} block at ${at} is ${size} bytes, too short to hold its fields (${end})`);
+        };
+        const parent = groups[groups.length - 1] ?? { x: 0, y: 0 };
+        if (kind === INF1) {
+            short(INF1_END);
+            screen = { width: v.getUint16(at + 8), height: v.getUint16(at + 10) };
+        }
+        if (kind === BGN1) groups.push(last);
+        if (kind === END1) {
+            if (groups.length < 2) throw new Error(`the END1 block at ${at} closes no group`);
+            groups.pop();
+        }
+        if (PANE_KINDS.has(kind)) {
+            short(PANE_END);
+            const r = at + PANE_RECT_AT;
+            last = { x: parent.x + v.getInt16(r), y: parent.y + v.getInt16(r + 2) };
+        }
         if (kind === PIC1 && tagAt(data, at + PANE_TAG_AT) === tag) {
             if (pane) throw new Error(`the layout has two ${tag} panes`);
+            const params = v.getUint8(at + PANE_PARAMS_AT);
+            if (params !== PLAIN_PANE_PARAMS) throw new Error(`the ${tag} pane has ${params} fields: an angle or anchor this doesn't apply`);
             const r = at + PANE_RECT_AT;
-            pane = { x: v.getInt16(r), y: v.getInt16(r + 2), width: v.getInt16(r + 4), height: v.getInt16(r + 6) };
+            pane = { ...last, width: v.getInt16(r + 4), height: v.getInt16(r + 6) };
         }
         at += size;
     }
@@ -100,12 +140,14 @@ function subtitleTexture(model: Uint8Array): RgbaImage {
 }
 
 /** `top` laid over `canvas` at (x, y), each pixel blended by its alpha (source over). */
-function drawOver(canvas: RgbaImage, top: RgbaImage, x: number, y: number): void {
+export function drawOver(canvas: RgbaImage, top: RgbaImage, x: number, y: number): void {
+    if (x < 0 || y < 0 || x + top.width > canvas.width || y + top.height > canvas.height) {
+        throw new Error(`a ${top.width}×${top.height} picture at (${x}, ${y}) runs off a ${canvas.width}×${canvas.height} canvas`);
+    }
     for (let ty = 0; ty < top.height; ty++) {
         for (let tx = 0; tx < top.width; tx++) {
             const cx = x + tx;
             const cy = y + ty;
-            if (cx < 0 || cy < 0 || cx >= canvas.width || cy >= canvas.height) continue;
             const s = (ty * top.width + tx) * 4;
             const d = (cy * canvas.width + cx) * 4;
             const sa = (top.pixels[s + 3] ?? 0) / 255;

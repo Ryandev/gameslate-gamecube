@@ -459,8 +459,8 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         expect(extractor.listAssets([disc()], 'files').assets.map(a => a.id)).toContain(ICONS_ASSET);
         const built = extractor.buildAsset(ICONS_ASSET, [disc()]).flatMap(o => (o.kind === 'image' ? [o] : []));
         /* the header's logo comes last, and sits on the bar, not a slot (the test after this) */
+        expect(built.map(o => o.id)).toEqual([...Object.keys(TWW_ICON_TEXTURES), ...Object.keys(TWW_BORROWED_ICONS), TWW_LOGO_ICON]);
         const icons = built.filter(o => o.id !== TWW_LOGO_ICON);
-        expect([...icons, ...built.filter(o => o.id === TWW_LOGO_ICON)].map(o => o.id)).toEqual([...Object.keys(TWW_ICON_TEXTURES), ...Object.keys(TWW_BORROWED_ICONS), TWW_LOGO_ICON]);
         const byPicture = new Map<string, string[]>();
         for (const o of icons) {
             expect(isValidAssetOutput(o), o.id).toBe(true);
