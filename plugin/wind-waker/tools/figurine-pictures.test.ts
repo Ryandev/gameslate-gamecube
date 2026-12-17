@@ -17,6 +17,9 @@ const A_ZERO = 7;
 const K0_SEL = 12;
 const GX_TG_TEX0 = 4;
 const SIDE = 128;
+/* drawing every figurine is a slow synchronous test, not a budget: it passed alone and ran past
+ * vitest's 5 s in a release check at a load average of 25 (2026-12-17); room for a loaded machine */
+const BUILD_ALL_TIMEOUT_MS = 60_000;
 
 /* the sea's room 0 lights an actor with K0 255:255:255, so a picture's colour is its texel's, shaded */
 const bgOnly = [0, 1, 2, 3].map(() => ({ c0: [0, 0, 0], k0: [10, 250, 10] }));
@@ -98,7 +101,7 @@ describe('the figurines’ pictures', () => {
             expect(Math.abs(r - texel(no)[0]), o.id).toBeLessThanOrEqual(SHADE_SLACK);
             expect(Math.abs(g - texel(no)[1]), o.id).toBeLessThanOrEqual(SHADE_SLACK);
         });
-    });
+    }, BUILD_ALL_TIMEOUT_MS);
 
     it('TWW-39: refuses the whole asset when a drawn figurine’s model or archive is missing', () => {
         const drawn = TWW_FIGURINES.find(f => !TWW_FIGURINES_NOT_DRAWN.has(f.no))?.no ?? -1;
