@@ -73,6 +73,11 @@ traced from the disc is committed (Map). The same Build makes the menus' picture
 Quest Status entry and the hearts' counter gets the icon the pause menu draws, decoded from the
 disc's `res/Msg/itemicon.arc` (the textures named as zeldaret/tww's tables name them, `icons.ts`;
 the BTI decoder is `../gamecube/bti.ts`) and set on a 128 px square at a whole-pixel scale.
+It also makes the header's logo (TWW-50, `tools/logo.ts`): the title screen's "Zelda" picture
+from `res/Object/TlogoE.arc`, placed where its layout's `zeld` pane puts it, with the subtitle
+model's "the Wind Waker" texture over it where `d_a_title.cpp`'s `set_mtx` places the model; the
+ship, the flashes and the clouds round them are left out. It keeps the textures' own pixels, with
+the margin SoH's logo has (4 px in 120 of height each side).
 
 Decomp search (2026-12-14): zeldaret/tww decompiles The Wind Waker (GZLE01, GZLJ01, GZLP01) and
 its GZLE01 target hashes match the maintainer's disc; this pack reads its addresses.
@@ -603,6 +608,14 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     `unseen` on listed `heros-shield` in the first and no shield in the second. The bit's other
     value is the shared save's own (`0x03`, both shields, the Mirror Shield drawn: run ww14).
   - Held by `source.test.ts` (`TWW-22`) and `inventory.test.ts` (their slots drawn not tracked).
+- **The header's logo (2026-12-17, TWW-50):** on the gaming PC, `tools/disc.test.ts` with
+  `TWW_DISC` set passed (the logo wider than tall, its edges clear, "Zelda" red over the top
+  third and "the Wind Waker" gold over the bottom), and failed with the subtitle's drawing taken
+  out; the icons asset built in the QuickJS asset sandbox from the disc with the logo among its
+  outputs (367 × 179). The picture was laid beside a headless screenshot of the title screen
+  (`gs-game headless`, no input): the subtitle sits under "Zelda", its "the" over the Z's foot,
+  as there. The disc, the screenshot and the logo stayed on the PC and in the dev machine's
+  scratch folder.
 - **Icons (2026-12-15, TWW-24):** on the gaming PC, `gameslate extract-assets wind-waker` with
   this plugin's build built `Icons: Items and Quest Status` (55 pictures, the rupee's then among them) beside the 158 maps,
   none failing; `tools/disc.test.ts` there passed, and failed with the sail's texture swapped for

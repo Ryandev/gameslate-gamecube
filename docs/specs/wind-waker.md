@@ -246,3 +246,7 @@ confirmed on the game's screen shipped as not tracked.
   they raise: sdk 0.7.0 checks headings and notes). The pack test
   holds `spoilerProblems` empty (the lead's brief, 2026-12-16: "finish The Wind Waker's spoiler
   work with sdk 0.6.0's new fields").
+- **TWW-50** The header shows the game's own logo, "The Legend of Zelda" with "the Wind Waker"
+  under it as the title screen lays them out, built from the player's disc with the icons by
+  Build in the cog (the maintainer, 2026-12-17: "I didn't see the logo on the header for ...
+  wind waker").

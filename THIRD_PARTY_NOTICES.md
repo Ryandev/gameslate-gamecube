@@ -25,6 +25,9 @@ texture file names, and object archive and model file names:
 - `plugin/wind-waker/icons.ts`: the icon texture file names in `res/Msg/itemicon.arc`
   (`item_texture_tbl` and `item_resource` in `d_item_data.cpp`; `triTex`, `symTex` and `wepTex`
   in `d_menu_collect.cpp`).
+- `plugin/wind-waker/tools/logo.ts`: the title screen's archive, layout, pane, texture and
+  subtitle model names, and the subtitle's offset (`ARCNAME`, `proc_init2D`, `proc_init3D`,
+  `set_mtx` and `L_attr` in `d_a_title.cpp`).
 - `plugin/gamecube/bmg.ts`: the BMG message file layout (`mesg_header`, `mesg_info` and
   `mesg_data` in `f_op_msg_mng.cpp`; `JMSMesgEntry_c`).
 - `plugin/wind-waker/bags.ts`: the bags' slots and counts (`dSv_player_bag_item_c` and

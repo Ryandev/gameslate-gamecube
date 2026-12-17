@@ -6,7 +6,7 @@ import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { openGcDisc, readBuildId } from '../../gamecube/disc.js';
 import { mapRoomId, placeId, stagesSharingPlace, TWW_SEA_LOADING, TWW_SEA_STAGE } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
-import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES } from '../icons.js';
+import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES, TWW_LOGO_ICON } from '../icons.js';
 import { figurinesAssetId, ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { tokenSpecs, TWW_TOKEN_FIGURINES } from './token-models.js';
 import { parseActors } from './actors.js';
@@ -457,8 +457,10 @@ describe.runIf(discPath)('on the player’s disc image', () => {
 
     it('TWW-24: builds every icon the pack names, each a picture, one per texture', () => {
         expect(extractor.listAssets([disc()], 'files').assets.map(a => a.id)).toContain(ICONS_ASSET);
-        const icons = extractor.buildAsset(ICONS_ASSET, [disc()]).flatMap(o => (o.kind === 'image' ? [o] : []));
-        expect(icons.map(o => o.id)).toEqual([...Object.keys(TWW_ICON_TEXTURES), ...Object.keys(TWW_BORROWED_ICONS)]);
+        const built = extractor.buildAsset(ICONS_ASSET, [disc()]).flatMap(o => (o.kind === 'image' ? [o] : []));
+        /* the header's logo comes last, and sits on the bar, not a slot (the test after this) */
+        const icons = built.filter(o => o.id !== TWW_LOGO_ICON);
+        expect([...icons, ...built.filter(o => o.id === TWW_LOGO_ICON)].map(o => o.id)).toEqual([...Object.keys(TWW_ICON_TEXTURES), ...Object.keys(TWW_BORROWED_ICONS), TWW_LOGO_ICON]);
         const byPicture = new Map<string, string[]>();
         for (const o of icons) {
             expect(isValidAssetOutput(o), o.id).toBe(true);
@@ -486,6 +488,38 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         }
         /* the slots' contrast below rests on this figure */
         expect(meanLuminance(icons)).toBeCloseTo(TWW_ICON_LUMINANCE, 3);
+    });
+
+    it('TWW-50: builds the header’s logo from the title screen: the title and the subtitle, wider than tall, on a clear margin', () => {
+        const logo = extractor.buildAsset(ICONS_ASSET, [disc()]).find(o => o.id === TWW_LOGO_ICON);
+        if (logo?.kind !== 'image') throw new Error('no logo picture');
+        expect(isValidAssetOutput(logo)).toBe(true);
+        expect(logo.width).toBeGreaterThan(logo.height);
+        const alpha = (x: number, y: number) => logo.pixels[(y * logo.width + x) * 4 + 3];
+        const rowOpaque = (y: number) => Array.from({ length: logo.width }, (_, x) => alpha(x, y) ?? 0).some(a => a > 0);
+        const columnOpaque = (x: number) => Array.from({ length: logo.height }, (_, y) => alpha(x, y) ?? 0).some(a => a > 0);
+        /* the edges clear, the lettering in the middle */
+        expect([rowOpaque(0), rowOpaque(logo.height - 1), columnOpaque(0), columnOpaque(logo.width - 1)]).toEqual([false, false, false, false]);
+        let opaque = 0;
+        for (let i = 3; i < logo.pixels.length; i += 4) if ((logo.pixels[i] ?? 0) >= 128) opaque++;
+        expect(opaque / (logo.width * logo.height)).toBeGreaterThan(0.2);
+        /* "Zelda" red over the top third, "the Wind Waker" gold in the bottom third: a picture
+         * missing either, or the two swapped, fails */
+        const count = (y0: number, y1: number, is: (r: number, g: number, b: number) => boolean) => {
+            let n = 0;
+            for (let y = Math.floor(y0); y < y1; y++) {
+                for (let x = 0; x < logo.width; x++) {
+                    const i = (y * logo.width + x) * 4;
+                    if ((logo.pixels[i + 3] ?? 0) >= 128 && is(logo.pixels[i] ?? 0, logo.pixels[i + 1] ?? 0, logo.pixels[i + 2] ?? 0)) n++;
+                }
+            }
+            return n;
+        };
+        const red = (r: number, g: number, b: number) => r > 150 && g < 60 && b < 60;
+        const gold = (r: number, g: number, b: number) => r > 180 && g > 140 && b < 100;
+        const third = logo.height / 3;
+        expect(count(0, third, red)).toBeGreaterThan(count(0, third, gold));
+        expect(count(2 * third, logo.height, gold)).toBeGreaterThan(count(2 * third, logo.height, red));
     });
 
     it(

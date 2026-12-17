@@ -2,7 +2,9 @@ import { isValidAssetOutput, type AssetOutput } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { GX_TF, rgb5a3 } from '../../gamecube/bti.js';
 import { buildDisc, buildRarc, inputFile, writer, yaz0Literal } from '../../gamecube/fixtures/fake-disc.js';
-import { TWW_BORROWED_ICONS, TWW_ICON_ARCHIVE, TWW_ICON_TEXTURES } from '../icons.js';
+import { TWW_BORROWED_ICONS, TWW_ICON_ARCHIVE, TWW_ICON_TEXTURES, TWW_LOGO_ICON } from '../icons.js';
+import { PLAIN_TITLE, titleArchive } from '../fixtures/fake-title.js';
+import { TWW_TITLE_ARCHIVE } from './logo.js';
 import { ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { fitIcon, ICON_PX } from './icons.js';
 
@@ -24,7 +26,13 @@ function iconDisc(drop?: string, twin?: string): Uint8Array {
             .map((name, i) => [`timg/${name}`, solidTexture(colourOf(i))]),
     );
     if (twin) files.set(`other/${twin}`, solidTexture(0xffff));
-    return buildDisc(TWW_DISC_BUILD, new Map([[TWW_ICON_ARCHIVE, yaz0Literal(buildRarc('itemicon', files))]]));
+    return buildDisc(
+        TWW_DISC_BUILD,
+        new Map([
+            [TWW_ICON_ARCHIVE, yaz0Literal(buildRarc('itemicon', files))],
+            [TWW_TITLE_ARCHIVE, titleArchive(PLAIN_TITLE)],
+        ]),
+    );
 }
 
 const images = (outputs: AssetOutput[]) => outputs.flatMap(o => (o.kind === 'image' ? [o] : []));
@@ -33,10 +41,12 @@ describe('TWW-24: the menus’ pictures from the disc', () => {
     it('lists the icons with the maps when the disc has the archive', () =>
         expect(twwExtractor().listAssets([inputFile('ww.iso', iconDisc())], 'folder').assets.map(a => a.id)).toContain(ICONS_ASSET));
 
-    it('builds every icon the pack names, each its own texture, as the core takes them', () => {
+    it('builds every icon the pack names, each its own texture, as the core takes them, and the header’s logo last', () => {
         const outputs = twwExtractor().buildAsset(ICONS_ASSET, [inputFile('ww.iso', iconDisc())]);
         for (const o of outputs) expect(isValidAssetOutput(o)).toBe(true);
-        const built = images(outputs);
+        const [logo, ...built] = images(outputs).reverse();
+        built.reverse();
+        expect(logo?.id).toBe(TWW_LOGO_ICON);
         expect(built.map(o => o.id)).toEqual([...Object.keys(TWW_ICON_TEXTURES), ...Object.keys(TWW_BORROWED_ICONS)]);
         const names = [...new Set(Object.values(TWW_ICON_TEXTURES))];
         for (const o of built) {

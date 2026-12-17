@@ -12,6 +12,7 @@ import {
     triforceChartsHeldChecklist,
 } from './charts.js';
 import { greatFairyChecklist, TWW_GREAT_FAIRIES } from './great-fairies.js';
+import { TWW_LOGO_ICON } from './icons.js';
 import { heartPieceChecklist } from './heart-pieces.js';
 import { tingleStatueChecklist } from './tingle-statues.js';
 import { TINGLE_STATUES } from './guide/tingle-statues.js';
@@ -182,8 +183,9 @@ export const twwPack: GamePack = {
     /* Link stands 125 units tall (daPy_lk_c's mHeight, d_a_player_main.cpp), a child of about
      * 1.25 m: 100 units to the metre */
     world: { unitsPerMeter: 100 },
-    /* seeds from the title screen: the night sea, the Wind Waker's gold, the sky's blues */
-    theme: themeFromSeeds({ base: '#0b1d33', accent: '#f0c24a', page: ['#bfe3f5', '#6aa8d8'] }),
+    /* seeds from the title screen: the night sea, the Wind Waker's gold, the sky's blues; its logo
+     * built from the player's disc (tools/logo.ts) */
+    theme: { ...themeFromSeeds({ base: '#0b1d33', accent: '#f0c24a', page: ['#bfe3f5', '#6aa8d8'] }), logo: TWW_LOGO_ICON },
     catalogue,
     describeState,
 };

@@ -12,6 +12,9 @@ import { BAG_ICON_TEXTURES } from './bags.js';
 
 export const TWW_ICON_ARCHIVE = 'res/Msg/itemicon.arc';
 
+/** the header's logo (theme.logo): the title screen's, built by `tools/logo.ts` */
+export const TWW_LOGO_ICON = 'game-logo';
+
 /** icon id → the texture's file name in the archive */
 export const TWW_ICON_TEXTURES: Readonly<Record<string, string>> = {
     telescope: 'telescope.bti',
