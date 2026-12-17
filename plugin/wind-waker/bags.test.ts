@@ -50,15 +50,19 @@ describe('the bags (TWW-43)', () => {
     });
 
     it.each([
-        ['a spoils slot holding a letter', { beast: [0x98, 0x45], beastNum: [7] }, 'fathers-letter'],
-        ['a bait slot holding a spoil', { beast: [0x45], beastNum: [7], bait: [0x45] }, 'skull-necklace'],
-        ['a delivery slot holding bait', { beast: [0x45], beastNum: [7], reserve: [0x82] }, 'all-purpose-bait'],
-    ])('TWW-04, TWW-43: a slot holding what its bag can’t adds nothing, the rest still read: %s', (_, f, stray) => {
+        ['a spoils slot holding a letter', { beast: [0x98, 0x45], beastNum: [7] }, ['fathers-letter']],
+        ['a bait slot holding a spoil', { beast: [0x45], beastNum: [7], bait: [0x45], baitNum: [5] }, []],
+        ['a delivery slot holding bait', { beast: [0x45], beastNum: [7], reserve: [0x82] }, ['all-purpose-bait']],
+        ['a slot holding no bag item at all', { beast: [0x01, 0x45], beastNum: [7] }, []],
+    ])('TWW-04, TWW-43: a slot holding what its bag can’t adds nothing, the rest still read: %s', (_, f, unread) => {
         const state = decode(f);
         expect(state.phase).toBe('in_stage');
         expect(state.counters?.[bagCountId('skull-necklace')]).toBe(7);
-        if (stray !== 'skull-necklace') expect(state.inventory).not.toContain(stray);
         expect(state.counters).toMatchObject({ hearts: 2.5 });
+        /* another bag's item reads not tracked, never not held; one held in its own bag stays held */
+        for (const id of unread) expect(state.inventory).not.toContain(id);
+        const bagIds = new Set(TWW_BAG_ITEMS.map(i => i.id));
+        expect((state.inventoryUnread ?? []).filter(id => bagIds.has(id))).toEqual(unread);
     });
 
     it('TWW-43: ships the bags, each item held or not with its count (runs cb3-ql1 and cb3-ql3)', () => {

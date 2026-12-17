@@ -91,18 +91,32 @@ function findBagItem(bag: TwwBag, itemNo: number): TwwBagItem | undefined {
     return found?.bag === bag ? found : undefined;
 }
 
+/* another bag's item in this bag's slot: the game holds it there, which no grid of ours draws */
+function findStrayBagItem(bag: TwwBag, itemNo: number): TwwBagItem | undefined {
+    const found = BY_NO.get(itemNo);
+    return found && found.bag !== bag ? found : undefined;
+}
+
 export interface BagRead {
     /** the bag items held */
     readonly held: string[];
     /** each held item's count */
     readonly counts: Record<string, number>;
+    /** bag items found in another bag's slot (a hacked save's) and in none of their own: not
+     * tracked, never not held. A number no bag item has names nothing, so it adds nothing. */
+    readonly unread: string[];
 }
 
 /** What the three bags hold, from dSv_player_c's bytes, each count as the game holds it. */
 export function readBags(p: Bytes): BagRead {
     const counts: Record<string, number> = {};
     const add = (it: TwwBagItem, n: number) => (counts[bagCountId(it.id)] = (counts[bagCountId(it.id)] ?? 0) + n);
+    const strays = new Set<string>();
     for (let i = 0; i < SLOTS; i++) {
+        for (const [bag, at] of [['spoils-bag', O.beast], ['bait-bag', O.bait], ['delivery-bag', O.reserve]] as const) {
+            const stray = findStrayBagItem(bag, p.readUInt8(O.bagItem + at + i));
+            if (stray) strays.add(stray.id);
+        }
         const beast = findBagItem('spoils-bag', p.readUInt8(O.bagItem + O.beast + i));
         if (beast) counts[bagCountId(beast.id)] = p.readUInt8(O.bagItemRecord + O.beastNum + SPOILS.indexOf(beast));
         const bait = findBagItem('bait-bag', p.readUInt8(O.bagItem + O.bait + i));
@@ -111,7 +125,7 @@ export function readBags(p: Bytes): BagRead {
         if (reserve) add(reserve, 1);
     }
     const held = TWW_BAG_ITEMS.filter(it => counts[bagCountId(it.id)] !== undefined).map(it => it.id);
-    return { held, counts };
+    return { held, counts, unread: [...strays].filter(id => !held.includes(id)) };
 }
 
 /** The bag items, each with its count and picture. */

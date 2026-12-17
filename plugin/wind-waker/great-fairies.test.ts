@@ -36,6 +36,7 @@ describe('the Great Fairies (TWW-42)', () => {
         ['both bomb-bag fairies', { ...NONE, bombsMax: 99 }, { 'fairy-eastern-fairy-island': true, 'fairy-southern-fairy-island': true }, 2],
         ['one quiver fairy', { ...NONE, arrowsMax: 60 }, { 'fairy-outset-island': false }, 1],
         ['the magic doubled', { ...NONE, magicMax: 32 }, { 'fairy-two-eye-reef': true }, 1],
+        ['no meter yet', { ...NONE, magicMax: 0 }, { 'fairy-two-eye-reef': false }, 0],
         ['no bow yet: no quiver fairy', { ...NONE, arrowsMax: 0 }, { 'fairy-western-fairy-island': false, 'fairy-thorned-fairy-island': false }, 0],
     ])('TWW-42: %s', (_, sizes, expected, visited) => {
         const flags = greatFairyFlags(sizes);

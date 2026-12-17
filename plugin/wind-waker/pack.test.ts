@@ -21,7 +21,7 @@ describe('the Wind Waker pack', () => {
         expect(spoilerProblems(twwPack.catalogue)).toEqual([]));
 
     /* a count toward a whole opens what's left, a quantity held says so (design rule 12, sdk 0.8.0) */
-    it('leaves no count toward a whole that opens nothing', () =>
+    it('ITEMS-42: leaves no count toward a whole that opens nothing', () =>
         expect(progressCountProblems(twwPack.catalogue)).toEqual([]));
 
     it('ships no position while the world scale is unmeasured', () => {

@@ -301,6 +301,9 @@ function upgradesHeld(counters: Readonly<Record<string, number>>): { held: strin
     let unread: string[] = [];
     for (const kind of ['wallet', 'quiver', 'bombBag'] as const) {
         const size = counters[UPGRADE_SIZES[kind]];
+        /* only the wallet's capacity is left out by design (a size byte past its table); the
+         * quiver and bomb bag are always read with the capacities */
+        if (size === undefined && kind !== 'wallet') throw new Error(`wind-waker: the upgrades need ${UPGRADE_SIZES[kind]}, which wasn't read`);
         const found = size === undefined ? 'unknown' : findUpgradeHeld(kind, size);
         if (found === 'unknown') unread = unread.concat(TWW_UPGRADES[kind].ids);
         else if (found !== 'none') held.push(found.id);
@@ -321,17 +324,18 @@ function twwInventoryState(
 ): Pick<GameState, 'inventory' | 'inventoryUnread'> {
     const capacities = tracked.has('capacities');
     const bags = tracked.has('bags');
+    const bagRead = bags ? readBags(p) : undefined;
     const upgrades = capacities ? upgradesHeld(counters) : { held: [], unread: Object.values(TWW_UPGRADES).flatMap(u => u.ids) };
     const unread = [
         ...new Set([
             ...(tracked.has('unseen') ? [] : twwUnseenUnread(p)),
             ...twwStraySlotsUnread(p),
             ...upgrades.unread,
-            ...(bags ? [] : TWW_BAG_ITEMS.map(i => i.id)),
+            ...(bagRead ? bagRead.unread : TWW_BAG_ITEMS.map(i => i.id)),
         ]),
     ];
     return {
-        inventory: [...twwInventory(p, tracked.has('unseen')), ...upgrades.held, ...(bags ? readBags(p).held : [])],
+        inventory: [...twwInventory(p, tracked.has('unseen')), ...upgrades.held, ...(bagRead?.held ?? [])],
         ...(unread.length ? { inventoryUnread: unread } : {}),
     };
 }
