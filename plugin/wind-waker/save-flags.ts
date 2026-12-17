@@ -29,8 +29,6 @@ const FIELD_ITEM_BYTES = 8;
 const SECTOR_BYTES = 2;
 const NO_STAGE = -1;
 
-/* dSv_memBit_c's mDungeonItem: onDungeonItem asserts its bit number is below 6 */
-const DUNGEON_ITEM_BITS = 0x3f;
 /** dSv_memBit_c's STAGE_BOSS_ENEMY: the bit of mDungeonItem a dying boss sets */
 export const STAGE_BOSS_ENEMY = 3;
 const BOSS_BYTES = SAVE_TABLES / 8;
@@ -85,9 +83,9 @@ export function saveFlagSets(bytes: Bytes): Record<(typeof TWW_FLAG_SETS)[number
         pushWordBytes(tbox, bytes.readUInt32BE(at + O.tbox));
         pushWordBytes(fieldItems, bytes.readUInt32BE(at + O.itemBits));
         pushWordBytes(fieldItems, bytes.readUInt32BE(at + O.itemBits + 4));
+        /* only the boss bit is read: a bit past the six the game has (onDungeonItem asserts its
+         * bit number is below 6), a hacked save's, is ignored */
         const dungeon = bytes.readUInt8(at + O.dungeonItem);
-        if (dungeon & ~DUNGEON_ITEM_BITS)
-            throw new Error(`wind-waker: save table ${t}'s dungeon bits 0x${dungeon.toString(16)} past bit 5`);
         if (dungeon & (1 << STAGE_BOSS_ENEMY)) bosses[t >> 3] = (bosses[t >> 3] ?? 0) | (1 << (t & 7));
     }
     const salvage: number[] = [];

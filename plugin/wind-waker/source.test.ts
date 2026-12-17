@@ -86,26 +86,39 @@ describe('counters', () => {
         });
     });
 
-    it.each<[string, FakeTww, RegExp]>([
-        ['life over max', { maxLife: 12, life: 13 }, /life 13/],
-        /* the game caps life at whole containers (d_meter.cpp, dMeter_LifeMove) */
-        ['life into the pieces past the containers', { maxLife: 38, life: 37 }, /life 37 is outside 0..36/],
-        ['max life under 3 hearts', { maxLife: 8, life: 8 }, /max life 8/],
-        ['max life over 20 hearts', { maxLife: 84, life: 1 }, /max life 84/],
-        ['rupees over the wallet', { rupee: 201, walletSize: 0 }, /rupees 201/],
-        ['an unknown wallet', { walletSize: 3 }, /wallet size 3/],
-        ['magic meter of 20', { maxMagic: 20, magic: 1 }, /max magic 20/],
-        ['magic over max', { maxMagic: 16, magic: 17 }, /magic 17/],
-        ['arrows over 99', { items: { 12: 0x27 }, arrows: 100, arrowsMax: 99 }, /arrows 100/],
-        ['a quiver over 99 with the bow', { items: { 12: 0x27 }, arrows: 1, arrowsMax: 100 }, /quiver 100/],
-        ['bombs over 99', { items: { 13: 0x31 }, bombs: 100, bombsMax: 99 }, /bombs 100/],
-        ['bombs over the bag', { items: { 13: 0x31 }, bombs: 31, bombsMax: 30 }, /bombs 31/],
-        ['arrows over the quiver', { items: { 12: 0x27 }, arrows: 31, arrowsMax: 30 }, /arrows 31/],
-        ['a quiver over 99', { arrowsMax: 100 }, /quiver 100/],
-        ['a bomb bag over 99', { bombsMax: 100 }, /bomb bag 100/],
-        ['a seventh song bit', { tact: 0x40 }, /song bits/],
-        ['a fourth pearl bit', { symbol: 0x08 }, /pearl bits/],
-    ])('throws on %s', (_, f, err) => expect(() => decode(f)).toThrow(err));
+    /* a hacked save's numbers (fail-loud.md, "The game's own value"): each was a throw that
+     * blanked the whole state */
+    it.each<[string, FakeTww, Record<string, number>]>([
+        ['life over max', { maxLife: 12, life: 13 }, { hearts: 3.25, heartsMax: 3 }],
+        ['life into the pieces past the containers', { maxLife: 38, life: 37 }, { hearts: 9.25, heartsMax: 9, heartPieces: 2 }],
+        ['max life under 3 hearts', { maxLife: 8, life: 8 }, { hearts: 2, heartsMax: 2 }],
+        ['max life over 20 hearts', { maxLife: 400, life: 400 }, { hearts: 100, heartsMax: 100, heartPieces: 0 }],
+        ['rupees over the wallet', { rupee: 9999, walletSize: 0 }, { rupees: 9999, walletCapacity: 200 }],
+        ['a magic meter of 20', { maxMagic: 20, magic: 1 }, { magic: 1, magicMax: 20 }],
+        ['magic over max', { maxMagic: 16, magic: 17 }, { magic: 17, magicMax: 16 }],
+        ['arrows over 99', { items: { 12: 0x27 }, arrows: 200, arrowsMax: 99 }, { arrows: 200, arrowsMax: 99 }],
+        ['arrows over the quiver', { items: { 12: 0x27 }, arrows: 31, arrowsMax: 30 }, { arrows: 31, arrowsMax: 30 }],
+        ['a quiver over 99', { items: { 12: 0x27 }, arrows: 1, arrowsMax: 150 }, { arrows: 1, arrowsMax: 150 }],
+        ['bombs over 99', { items: { 13: 0x31 }, bombs: 255, bombsMax: 99 }, { bombs: 255, bombsMax: 99 }],
+        ['bombs over the bag', { items: { 13: 0x31 }, bombs: 31, bombsMax: 30 }, { bombs: 31, bombsMax: 30 }],
+        ['a bomb bag over 99', { bombsMax: 100 }, { bombsMax: 100 }],
+        /* a bit past the pearls or songs is none of them: the ones there are still count */
+        ['a seventh song bit', { tact: 0xc1 }, { songs: 1 }],
+        ['a fourth pearl bit', { symbol: 0xfa }, { pearls: 1 }],
+    ])('TWW-04: shows a hacked save as the game holds it: %s', (_, f, counters) => {
+        const state = decode(f);
+        expect(state).not.toBeNull();
+        expect(state.phase).toBe('in_stage');
+        expect(state.counters).toMatchObject(counters);
+    });
+
+    it('TWW-04: a wallet byte past its table leaves out the capacity alone, the rupees and the rest still read', () => {
+        const state = decode({ rupee: 4321, walletSize: 3, maxLife: 40, life: 40 });
+        expect(state.counters).toMatchObject({ rupees: 4321, hearts: 10 });
+        expect(state.counters).not.toHaveProperty('walletCapacity');
+        expect(state.inventoryUnread).toEqual(expect.arrayContaining(['wallet', 'wallet-1000', 'wallet-5000']));
+        expect(state.inventory?.filter(id => id.startsWith('wallet'))).toEqual([]);
+    });
 
     it.each<[string, FakeTww]>([
         ['20 hearts, full', { maxLife: 80, life: 80 }],
@@ -165,8 +178,8 @@ describe('counters', () => {
             triforce: [0],
         }));
 
-    it('TWW-15: throws on a sword bit the game never sets', () =>
-        expect(() => decode({ collect: [0x10] }, new Set<TwwEvidenceGroup>(['equipment']))).toThrow(/sword bits/));
+    it('TWW-04, TWW-15: keeps the sword byte as the game holds it, a bit past the swords too', () =>
+        expect(decode({ collect: [0x13] }, new Set<TwwEvidenceGroup>(['equipment'])).flagSets).toEqual({ collect: [0x13] }));
 });
 
 /* the inventory's own groups, every item on, the capacities off (their upgrades have tests below) */
@@ -226,12 +239,12 @@ describe('inventory', () => {
         expect(state.inventoryUnread).not.toContain('heros-shield');
     });
 
-    it.each([
-        [[0x10], /equipment byte 0 bits 0x10/],
-        [[0x00, 0x04], /equipment byte 1 bits 0x04/],
-        [[0x00, 0x00, 0x02], /equipment byte 2 bits 0x02/],
-    ])('throws on an equipment bit the game never sets, for collect bytes %j', (collect, error) =>
-        expect(() => decode({ collect })).toThrow(error));
+    it.each<[number[], string[]]>([
+        [[0x11], ['heros-sword']],
+        [[0x00, 0x06], ['mirror-shield']],
+        [[0x00, 0x00, 0x03], ['power-bracelets']],
+    ])('TWW-04: a bit no item has draws nothing and the rest still read, for collect bytes %j', (collect, held) =>
+        expect(decode({ collect }, INVENTORY).inventory).toEqual(held));
 
     it('TWW-23: keeps a bottle held whose content no menu showed, its content left off', () => {
         const inventory = decode({ items: { 15: 0x51 } }, TWW_TRACKED).inventory;
@@ -246,8 +259,12 @@ describe('inventory', () => {
     ])('TWW-23: lists the wallet, quiver and bomb bag as their upgrades: %s', (_, f, held) =>
         expect(decode(f, new Set<TwwEvidenceGroup>([...INVENTORY, 'capacities'])).inventory?.filter(id => /^(wallet|quiver|bomb-bag)/.test(id))).toEqual(held));
 
-    it('TWW-23: throws on a quiver the game has no upgrade of', () =>
-        expect(() => decode({ arrowsMax: 45 }, new Set<TwwEvidenceGroup>([...INVENTORY, 'capacities']))).toThrow(/quiver of 45/));
+    it('TWW-04, TWW-23: a quiver no upgrade gives reads not tracked, its capacity and the other upgrades as held', () => {
+        const state = decode({ walletSize: 1, arrowsMax: 45, bombsMax: 60 });
+        expect(state.counters).toMatchObject({ arrowsMax: 45 });
+        expect(state.inventory?.filter(id => /^(wallet|quiver|bomb-bag)/.test(id))).toEqual(['wallet-1000', 'bomb-bag-60']);
+        expect(state.inventoryUnread).toEqual(['quiver', 'quiver-60', 'quiver-99']);
+    });
 
     it('TWW-23: lists no upgrades while the capacities are untracked', () =>
         expect(decode({ walletSize: 2, arrowsMax: 99 }, INVENTORY).inventory?.filter(id => /^(wallet|quiver|bomb-bag)/.test(id))).toEqual([]));
@@ -285,6 +302,9 @@ describe('inventory', () => {
     /* the guarantee the old bare-`has` guard gave: whatever every group on would list held, the
      * shipped groups list held or unread, never not held; swept over every slot's every item and
      * every equipment bit */
+    /* a synchronous sweep of every slot's items, several decodes each: 7 to 17 s in a full check
+     * on a loaded machine (2026-12-17), so vitest's 5 s timeout failed it. Not a budget. */
+    const SWEEP_TIMEOUT_MS = 60_000;
     it('ITEMS-25: never reads as not held an item the full read holds', () => {
         const cases: FakeTww[] = [
             ...TWW_SLOT_HOLDS.flatMap((holds, slot) => holds.map(no => ({ items: { [slot]: no } }))),
@@ -299,12 +319,25 @@ describe('inventory', () => {
             const known = new Set([...(shipped.inventory ?? []), ...(shipped.inventoryUnread ?? [])]);
             for (const id of all.inventory ?? []) expect(known, `${JSON.stringify(f)}: ${id}`).toContain(id);
         }
-    });
+    }, SWEEP_TIMEOUT_MS);
 
-    it('throws on an item in a slot that cannot hold it', () =>
-        expect(() => decode({ items: { 0: 0x22 } })).toThrow(/slot 0 holds 0x22/));
-    it('throws on an id no slot holds', () =>
-        expect(() => decode({ items: { 14: 0x5a } })).toThrow(/slot 14 holds 0x5a/));
+    it('TWW-04: a slot holding an item it cannot reads not tracked, alone', () => {
+        const state = decode({ items: { 0: 0x22, 12: 0x27 } });
+        expect(state.inventory).toContain('bow');
+        expect(state.inventoryUnread).toEqual(['telescope']);
+    });
+    it('TWW-04: a bottle holding an id no slot holds reads not tracked, the bottle and its contents', () => {
+        const state = decode({ items: { 14: 0x5a, 15: 0x50 } });
+        expect(state.inventory).toContain('bottle-2');
+        expect(state.inventory?.some(id => id.startsWith('bottle-1'))).toBe(false);
+        expect(state.inventoryUnread).toEqual(expect.arrayContaining(['bottle-1', 'bottle-1-empty-bottle']));
+        expect(state.inventoryUnread?.every(id => id.startsWith('bottle-1'))).toBe(true);
+    });
+    it('TWW-04: in the shipped set too, where the unseen contents are read apart', () => {
+        const state = decode({ items: { 14: 0x5a, 15: 0x50 } }, TWW_TRACKED);
+        expect(state.inventory).toContain('bottle-2');
+        expect(state.inventoryUnread).toEqual(expect.arrayContaining(['bottle-1', 'bottle-1-empty-bottle']));
+    });
 });
 
 describe('position', () => {
@@ -537,8 +570,8 @@ describe('evidence groups', () => {
         ['no meter yet', { maxMagic: 0, magic: 0 }, { magic: 0, magicMax: 0 }],
     ])('TWW-10: reads the magic meter: %s', (_, f, magic) =>
         expect(decode(f, TWW_TRACKED).counters).toMatchObject(magic));
-    it('TWW-10: throws on magic past its meter in the shipped set', () =>
-        expect(() => decode({ maxMagic: 16, magic: 17 }, TWW_TRACKED)).toThrow(/magic 17/));
+    it('TWW-04, TWW-10: shows magic past its meter in the shipped set', () =>
+        expect(decode({ maxMagic: 16, magic: 17 }, TWW_TRACKED).counters).toMatchObject({ magic: 17, magicMax: 16 }));
 
     /* run ww42 (2026-12-15): a pot broken on Windfall gave a green rupee, the HUD's counter 004
      * to 005; the saves' counters matched it at 4, 32, 60, 200 and 820 in runs ww7 to ww28 */
@@ -558,11 +591,13 @@ describe('evidence groups', () => {
     it('TWW-13: reads the wallet with the capacities alone, and no rupees there', () => {
         const counters = decode({ rupee: 201, walletSize: 1, arrowsMax: 60, bombsMax: 30 }, new Set<TwwEvidenceGroup>(['capacities'])).counters;
         expect(counters).toEqual({ arrowsMax: 60, bombsMax: 30, walletCapacity: 1000 });
-        expect(() => decode({ walletSize: 3 }, new Set<TwwEvidenceGroup>(['capacities']))).toThrow(/wallet size 3/);
+        expect(decode({ walletSize: 3 }, new Set<TwwEvidenceGroup>(['capacities'])).counters).toEqual({ arrowsMax: 0, bombsMax: 0 });
     });
-    it('TWW-13: throws on rupees past the wallet, or a wallet the game has no size for, in the shipped set', () => {
-        expect(() => decode({ rupee: 201, walletSize: 0 }, TWW_TRACKED)).toThrow(/rupees 201/);
-        expect(() => decode({ rupee: 4, walletSize: 3 }, TWW_TRACKED)).toThrow(/wallet size 3/);
+    it('TWW-04, TWW-13: shows rupees past the wallet, and with a wallet the game has no size for, in the shipped set', () => {
+        expect(decode({ rupee: 201, walletSize: 0 }, TWW_TRACKED).counters).toMatchObject({ rupees: 201, walletCapacity: 200 });
+        const odd = decode({ rupee: 4, walletSize: 3 }, TWW_TRACKED).counters;
+        expect(odd).toMatchObject({ rupees: 4 });
+        expect(odd).not.toHaveProperty('walletCapacity');
     });
 
     it("the README's Untracked table lists exactly the groups still off", () => {

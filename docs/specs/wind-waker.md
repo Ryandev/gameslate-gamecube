@@ -11,7 +11,13 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-03** Arrows show the count beside the bow (the maintainer, 2026-12-14).
 - **TWW-04** A value no run has confirmed on screen shows as not tracked, never as 0 or missing
   (the maintainer, 2026-12-14), unless the maintainer ships it untested with a caveat (TWW-46;
-  corrected 2026-12-16).
+  corrected 2026-12-16). A value the save holds past what normal play allows (a hacked save's
+  hearts past 20, rupees past the wallet, magic past the meter, arrows, bombs or a spoil past 99,
+  a bit no item or song has) shows as the game holds it, and the rest of the state with it; only
+  what a number can't name (an item a slot or bag can't hold, a wallet, quiver or bomb bag size
+  no upgrade gives) reads not tracked, that slot or row alone (corrected 2026-12-17: the
+  maintainer, "If someone has hacked the game, we should be as authentic to the game memory data
+  as we can"; each of these threw and blanked the whole state).
 - **TWW-05** The inventory shows what the pause menu draws: the item grid's items, one sword and
   one shield (the best held, as Quest Status draws them), the bracelets and charms, the songs and
   the pearls (the lead's brief for v0.2.0, 2026-12-14, after the maintainer's "still a lot to

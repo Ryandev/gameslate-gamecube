@@ -49,7 +49,14 @@ describe('the Great Fairies (TWW-42)', () => {
             expect(flags).not.toHaveProperty(id);
     });
 
-    it('TWW-42: throws on a size no upgrade gives', () => expect(() => greatFairyFlags({ ...NONE, bombsMax: 45 })).toThrow('bombBag of 45'));
+    /* a hacked save's sizes: that pair's rows read not tracked, the others still decided */
+    it('TWW-04, TWW-42: a size no upgrade gives leaves its own rows undecided', () => {
+        const sizes = { ...NONE, bombsMax: 45, magicMax: 48 };
+        const flags = greatFairyFlags(sizes);
+        for (const id of ['fairy-eastern-fairy-island', 'fairy-southern-fairy-island', 'fairy-two-eye-reef']) expect(flags).not.toHaveProperty(id);
+        expect(flags).toMatchObject({ 'fairy-outset-island': false, 'fairy-western-fairy-island': false });
+        expect(greatFairiesVisited(sizes)).toBeUndefined();
+    });
 
     it('TWW-42: decoded with every group, the rows follow the save’s sizes', () => {
         const state = decode({ walletSize: 2, bombsMax: 60, arrowsMax: 99, maxMagic: 32, magic: 0 });

@@ -21,16 +21,21 @@ export type GreatFairy = GreatFairyGuide & { readonly upgrade: 'wallet' | 'bomb-
 const isGreatFairy = (f: GreatFairyGuide): f is GreatFairy => f.upgrade !== 'fire-and-ice-arrows';
 export const TWW_GREAT_FAIRIES: readonly GreatFairy[] = GREAT_FAIRIES.filter(isGreatFairy);
 
-/* the doubled meter: magic counts 16 to a meter */
-const DOUBLED_MAGIC = 32;
+/* the meter's sizes, by the steps Two-Eye Reef's fairy gives: none (no meter, or the single
+ * one, 16 to a meter), or one (doubled) */
+const MAGIC_STEPS: ReadonlyMap<number, number> = new Map([
+    [0, 0],
+    [16, 0],
+    [32, 1],
+]);
 
-/** Each paired upgrade's steps taken: 0, 1 or 2, by the capacity the save holds. */
-function steps(kind: keyof typeof TWW_UPGRADES, size: number): number {
+/** Each paired upgrade's steps taken: 0, 1 or 2, by the capacity the save holds; none for a size
+ * no upgrade gives (a hacked save's), so that pair's rows read not tracked. */
+function steps(kind: keyof typeof TWW_UPGRADES, size: number): number | undefined {
     /* no bow or no bombs yet: no fairy of the pair has given hers (each sets a size, not a step) */
     if (size === 0 && kind !== 'wallet') return 0;
     const at = TWW_UPGRADES[kind].sizes.findIndex(s => s === size);
-    if (at < 0) throw new Error(`wind-waker: ${kind} of ${size} is none of ${TWW_UPGRADES[kind].sizes.join(', ')}`);
-    return at;
+    return at < 0 ? undefined : at;
 }
 
 export interface FairySizes {
@@ -50,9 +55,11 @@ function stepsByUpgrade(sizes: FairySizes): Partial<Record<GreatFairy['upgrade']
     const out: Partial<Record<GreatFairy['upgrade'], number>> = {};
     for (const upgrade of ['wallet', 'bomb-bag', 'quiver'] as const) {
         const size = sizes[SIZE_OF[upgrade]];
-        if (size !== undefined) out[upgrade] = steps(UPGRADE_KIND[upgrade], size);
+        const taken = size === undefined ? undefined : steps(UPGRADE_KIND[upgrade], size);
+        if (taken !== undefined) out[upgrade] = taken;
     }
-    if (sizes.magicMax !== undefined) out.magic = sizes.magicMax === DOUBLED_MAGIC ? 1 : 0;
+    const magic = sizes.magicMax === undefined ? undefined : MAGIC_STEPS.get(sizes.magicMax);
+    if (magic !== undefined) out.magic = magic;
     return out;
 }
 

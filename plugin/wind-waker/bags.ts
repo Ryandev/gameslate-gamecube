@@ -3,7 +3,6 @@ import type { Bytes, CatalogueItem, CatalogueLayout, ReferenceEntry } from '@gam
 import { TWW_OFFSETS as O } from './addresses.js';
 import { BAGS, type BagItemGuide } from './guide/bags.js';
 import { item } from './guide/item-guide.js';
-import { TWW_ITEM_NONE } from './items.js';
 
 /*
  * The Spoils, Bait and Delivery Bags. Each has eight slots of dItemNo (0xFF empty), filled in the
@@ -18,8 +17,6 @@ import { TWW_ITEM_NONE } from './items.js';
  */
 
 const SLOTS = 8;
-const MAX_SPOILS = 99;
-const MAX_BAIT_PER_SLOT = 3;
 
 export type TwwBag = 'spoils-bag' | 'bait-bag' | 'delivery-bag';
 
@@ -87,10 +84,11 @@ const BY_NO = new Map(TWW_BAG_ITEMS.map(i => [i.itemNo, i]));
 /** The counter of a bag item's count. */
 export const bagCountId = (id: string): string => `bag:${id}`;
 
-function getBagItem(bag: TwwBag, itemNo: number): TwwBagItem {
+/* an item number the bag can't hold (a hacked save's) is no item of its grid, so its slot adds
+ * nothing and the rest of the bags still read (fail-loud.md, "The game's own value") */
+function findBagItem(bag: TwwBag, itemNo: number): TwwBagItem | undefined {
     const found = BY_NO.get(itemNo);
-    if (!found || found.bag !== bag) throw new Error(`wind-waker: the ${bag} holds 0x${itemNo.toString(16)}, which it can't`);
-    return found;
+    return found?.bag === bag ? found : undefined;
 }
 
 export interface BagRead {
@@ -100,29 +98,17 @@ export interface BagRead {
     readonly counts: Record<string, number>;
 }
 
-function bounded(name: string, value: number, max: number): number {
-    if (value < 0 || value > max) throw new Error(`wind-waker: ${name} ${value} is outside 0..${max}`);
-    return value;
-}
-
-/** What the three bags hold, from dSv_player_c's bytes; throws on a slot holding what its bag can't. */
+/** What the three bags hold, from dSv_player_c's bytes, each count as the game holds it. */
 export function readBags(p: Bytes): BagRead {
     const counts: Record<string, number> = {};
     const add = (it: TwwBagItem, n: number) => (counts[bagCountId(it.id)] = (counts[bagCountId(it.id)] ?? 0) + n);
     for (let i = 0; i < SLOTS; i++) {
-        const beast = p.readUInt8(O.bagItem + O.beast + i);
-        if (beast !== TWW_ITEM_NONE) {
-            const it = getBagItem('spoils-bag', beast);
-            const idx = SPOILS.indexOf(it);
-            counts[bagCountId(it.id)] = bounded(it.label, p.readUInt8(O.bagItemRecord + O.beastNum + idx), MAX_SPOILS);
-        }
-        const bait = p.readUInt8(O.bagItem + O.bait + i);
-        if (bait !== TWW_ITEM_NONE) {
-            const it = getBagItem('bait-bag', bait);
-            add(it, it.id === 'hyoi-pear' ? 1 : bounded('a bait slot', p.readUInt8(O.bagItemRecord + O.baitNum + i), MAX_BAIT_PER_SLOT));
-        }
-        const reserve = p.readUInt8(O.bagItem + O.reserve + i);
-        if (reserve !== TWW_ITEM_NONE) add(getBagItem('delivery-bag', reserve), 1);
+        const beast = findBagItem('spoils-bag', p.readUInt8(O.bagItem + O.beast + i));
+        if (beast) counts[bagCountId(beast.id)] = p.readUInt8(O.bagItemRecord + O.beastNum + SPOILS.indexOf(beast));
+        const bait = findBagItem('bait-bag', p.readUInt8(O.bagItem + O.bait + i));
+        if (bait) add(bait, bait.id === 'hyoi-pear' ? 1 : p.readUInt8(O.bagItemRecord + O.baitNum + i));
+        const reserve = findBagItem('delivery-bag', p.readUInt8(O.bagItem + O.reserve + i));
+        if (reserve) add(reserve, 1);
     }
     const held = TWW_BAG_ITEMS.filter(it => counts[bagCountId(it.id)] !== undefined).map(it => it.id);
     return { held, counts };

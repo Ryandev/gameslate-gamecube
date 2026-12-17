@@ -709,9 +709,10 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     ww14 and ww28 820, five saves; ww9's and ww28's logs hold 32 and 820, which their entries above
     don't quote), that is the GameCube row for the rupees: a change the game made (ww42, again in
     ww43), across saves. The wallet's size never changed in a run, and the HUD shows it only as three digits or
-    four, so `walletCapacity` stays untracked (the Untracked table). The shipped read still uses the
-    wallet byte as the rupees' bound (and throws on a size the game has none for); every logged
-    run agreed with it (ww7's 200 of 200, the 820s in the biggest wallet).
+    four, so `walletCapacity` stays untracked (the Untracked table). Every logged run kept the rupees
+    within the wallet (ww7's 200 of 200, the 820s in the biggest wallet); since 2026-12-17 the
+    read shows them as the game holds them, past the wallet too (a hacked save's, `TWW-04`), and
+    a wallet byte past the game's three sizes leaves out the capacity alone.
 - **The stage read, for the Savage Labyrinth's map (2026-12-15, `TWW-14`):** the place has always
   come from `mCurStage`'s name (`0x803C9D3C`, `dComIfG_play_c` at `0x803C5EA8` + `0x3E94`); the
   Labyrinth's map is the first use that needs the name itself, since its three stages share one
@@ -1075,8 +1076,9 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   - `capacities` is on with no screen behind it, the one group shipped past the GameCube route.
     The probe ran again that day (`addresses.test.ts` against zeldaret/tww `ebb9a6cc`, clang 18,
     passed), so `mWalletSize`, `mItemMax2.mArrowNum` and `mItemMax2.mBombNum` sit where
-    `offsetof` puts them; the decoder takes only the sizes the game's item functions set and
-    throws on any other.
+    `offsetof` puts them; a size the game's item functions never set (a hacked save's)
+    shows as its capacity, its upgrade slot and Great Fairy pair reading not tracked (`TWW-04`,
+    decided 2026-12-17).
   - Tingle Island's payment: nobody has been paid it on screen.
   - The two pins with no doorway of their own stand where their way in starts (Limitations).
     `disc.test.ts` on the PC with `TWW_DISC` set (2026-12-16) placed every Great Fairy and all

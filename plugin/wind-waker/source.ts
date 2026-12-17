@@ -15,11 +15,12 @@ import {
     bottleContentId,
     bottleSlotId,
     equipmentHeld,
+    findSlotItem,
+    findUpgradeHeld,
     getSlotItem,
     TWW_BOTTLE_SLOTS,
     TWW_SHARD_ITEMS,
     TWW_UPGRADES,
-    upgradeHeld,
     TWW_ITEM_NONE,
     TWW_PEARLS,
     TWW_SLOT_COUNT,
@@ -45,16 +46,11 @@ const FILE_SELECT_STAGE = 'Name';
 const STAGE_NAME_BYTES = 8;
 /* mWalletSize → the rupees it holds (d_meter.cpp's wallet limits) */
 const WALLET_CAPACITY: readonly number[] = [200, 1000, 5000];
-/* the magic meter is off (0), single (16) or doubled (32) */
-const MAGIC_SIZES: readonly number[] = [0, 16, 32];
-/* hearts are counted in quarters: 3 hearts to start, 20 at most */
+/* hearts are counted in quarters */
 const QUARTERS = 4;
-const MAX_LIFE_MIN = 3 * QUARTERS;
-const MAX_LIFE_MAX = 20 * QUARTERS;
 /* s16 angle units to a full turn */
 const ANGLE_UNITS = 0x10000;
 const SONG_BITS = 0x3f;
-const AMMO_MAX = 99;
 /* dInvSlot_BOW_e */
 const BOW_SLOT = 12;
 const BOMB_SLOT = 13;
@@ -149,19 +145,6 @@ export function twwPhase(raw: TwwRaw): GameState['phase'] {
     return 'in_stage';
 }
 
-/** A field read within the range the game holds it in, or a throw naming the field. */
-function bounded(name: string, value: number, min: number, max: number): number {
-    if (value < min || value > max)
-        throw new Error(`wind-waker: ${name} ${value} is outside ${min}..${max}`);
-    return value;
-}
-
-function oneOf(name: string, value: number, allowed: readonly number[]): number {
-    if (!allowed.includes(value))
-        throw new Error(`wind-waker: ${name} ${value} is none of ${allowed.join(', ')}`);
-    return value;
-}
-
 const popcount = (byte: number) => {
     let n = 0;
     for (let b = byte; b; b &= b - 1) n++;
@@ -175,28 +158,29 @@ function statusCounters(
     const out: Record<string, number> = {};
     const s = O.statusA;
     if (tracked.has('hearts')) {
-        const maxLife = bounded('max life', p.readUInt16BE(s + O.maxLife), MAX_LIFE_MIN, MAX_LIFE_MAX);
+        /* as the game holds them, a hacked save's past 20 hearts or past its containers too
+         * (fail-loud.md, "The game's own value") */
+        const maxLife = p.readUInt16BE(s + O.maxLife);
         /* whole containers, as the HUD draws them: pieces short of a container add a quarter
-         * each to mMaxLife, and the game caps life at the containers (dMeter_LifeMove) */
+         * each to mMaxLife */
         const containers = Math.floor(maxLife / QUARTERS);
-        out['hearts'] = bounded('life', p.readUInt16BE(s + O.life), 0, containers * QUARTERS) / QUARTERS;
+        out['hearts'] = p.readUInt16BE(s + O.life) / QUARTERS;
         out['heartsMax'] = containers;
         /* the pieces toward the next container, as Quest Status draws them (d_menu_collect.cpp:
          * a piece shown while i < dComIfGs_getMaxLife() % 4) */
         out['heartPieces'] = maxLife % QUARTERS;
     }
-    if (tracked.has('rupees') || tracked.has('capacities')) {
+    /* the rupees as the game holds them, past the wallet too */
+    if (tracked.has('rupees')) out['rupees'] = p.readUInt16BE(s + O.rupee);
+    if (tracked.has('capacities')) {
+        /* the size byte picks a capacity from the game's table: a size past it has none, so the
+         * capacity alone is left out (and the wallet's upgrade reads not tracked) */
         const wallet = WALLET_CAPACITY[p.readUInt8(s + O.walletSize)];
-        if (wallet === undefined)
-            throw new Error(`wind-waker: wallet size ${p.readUInt8(s + O.walletSize)} is not 0..2`);
-        /* the wallet bounds the rupees read; it ships only with the other capacities */
-        if (tracked.has('rupees')) out['rupees'] = bounded('rupees', p.readUInt16BE(s + O.rupee), 0, wallet);
-        if (tracked.has('capacities')) out['walletCapacity'] = wallet;
+        if (wallet !== undefined) out['walletCapacity'] = wallet;
     }
     if (tracked.has('magic')) {
-        const maxMagic = oneOf('max magic', p.readUInt8(s + O.maxMagic), MAGIC_SIZES);
-        out['magic'] = bounded('magic', p.readUInt8(s + O.magic), 0, maxMagic);
-        out['magicMax'] = maxMagic;
+        out['magic'] = p.readUInt8(s + O.magic);
+        out['magicMax'] = p.readUInt8(s + O.maxMagic);
     }
     return out;
 }
@@ -209,30 +193,22 @@ function collectCounters(
     const c = O.collect;
     if (tracked.has('quest')) {
         out['triforceShards'] = popcount(p.readUInt8(c + O.triforce));
-        const pearls = p.readUInt8(c + O.symbol);
-        if (pearls & ~PEARL_BITS) throw new Error(`wind-waker: pearl bits ${hex(pearls)}`);
-        out['pearls'] = popcount(pearls);
+        /* the pearls and songs Quest Status draws, one a bit: a bit past them (a hacked save's)
+         * is no pearl or song, so it isn't counted, and the rest still ship */
+        out['pearls'] = popcount(p.readUInt8(c + O.symbol) & PEARL_BITS);
     }
-    if (tracked.has('songs')) {
-        const songs = p.readUInt8(c + O.tact);
-        if (songs & ~SONG_BITS) throw new Error(`wind-waker: song bits ${hex(songs)}`);
-        out['songs'] = popcount(songs);
-    }
-    /* the quiver and the bomb bag hold 99 at most (their largest upgrades) */
+    if (tracked.has('songs')) out['songs'] = popcount(p.readUInt8(c + O.tact) & SONG_BITS);
+    /* the counts and capacities as the game holds them, past 99 or the bag too */
     /* only with the bow in its slot: a save without one can hold a count (60 in a speedrun save,
      * run ww8) that no screen shows */
-    if (tracked.has('arrows') && p.readUInt8(O.items + BOW_SLOT) !== TWW_ITEM_NONE) {
-        const quiver = bounded('quiver', p.readUInt8(O.itemMax + O.arrowMax), 0, AMMO_MAX);
-        out['arrows'] = bounded('arrows', p.readUInt8(O.itemRecord + O.arrowNum), 0, quiver);
-    }
+    if (tracked.has('arrows') && p.readUInt8(O.items + BOW_SLOT) !== TWW_ITEM_NONE)
+        out['arrows'] = p.readUInt8(O.itemRecord + O.arrowNum);
     /* only with the bombs in their slot, like the arrows */
-    if (tracked.has('bombs') && p.readUInt8(O.items + BOMB_SLOT) !== TWW_ITEM_NONE) {
-        const bag = bounded('bomb bag', p.readUInt8(O.itemMax + O.bombMax), 0, AMMO_MAX);
-        out['bombs'] = bounded('bombs', p.readUInt8(O.itemRecord + O.bombNum), 0, bag);
-    }
+    if (tracked.has('bombs') && p.readUInt8(O.items + BOMB_SLOT) !== TWW_ITEM_NONE)
+        out['bombs'] = p.readUInt8(O.itemRecord + O.bombNum);
     if (tracked.has('capacities')) {
-        out['arrowsMax'] = bounded('quiver', p.readUInt8(O.itemMax + O.arrowMax), 0, AMMO_MAX);
-        out['bombsMax'] = bounded('bomb bag', p.readUInt8(O.itemMax + O.bombMax), 0, AMMO_MAX);
+        out['arrowsMax'] = p.readUInt8(O.itemMax + O.arrowMax);
+        out['bombsMax'] = p.readUInt8(O.itemMax + O.bombMax);
     }
     return out;
 }
@@ -244,12 +220,13 @@ export function twwInventory(p: Bytes, unseen: boolean): string[] {
     const shown = (id: string) => unseen || !TWW_UNSEEN_ITEMS.has(id);
     for (let slot = 0; slot < TWW_SLOT_COUNT; slot++) {
         const itemNo = p.readUInt8(O.items + slot);
-        if (itemNo === TWW_ITEM_NONE) continue;
+        const item = findSlotItem(slot, itemNo);
+        /* empty, or holding what the slot can't (a hacked save's): twwStraySlotsUnread says so */
+        if (!item) continue;
         /* an upgrade is still the item it upgrades: the bow with magic arrows is a bow */
         const base = TWW_SLOT_HOLDS[slot]?.[0];
         if (UPGRADED_SLOTS.has(slot) && base !== undefined && base !== itemNo)
             held.push(getSlotItem(slot, base).id);
-        const item = getSlotItem(slot, itemNo);
         held.push(item.id);
         /* the menu's four bottles, each as itself and as what it holds, an empty bottle too (TWW-23):
          * a content left off as unseen leaves the bottle held, its content not shown */
@@ -290,24 +267,45 @@ export function twwUnseenUnread(p: Bytes): string[] {
         const unseen = ids.filter(id => TWW_UNSEEN_ITEMS.has(id));
         const bottle = TWW_BOTTLE_SLOTS.indexOf(slot) + 1;
         if (bottle === 0) unseen.forEach(id => unread.add(id));
-        else if (TWW_UNSEEN_ITEMS.has(getSlotItem(slot, itemNo).id))
-            for (const id of unseen) unread.add(id).add(bottleContentId(bottle, id));
+        else {
+            /* a bottle holding what it can't (a hacked save's) is twwStraySlotsUnread's */
+            const content = findSlotItem(slot, itemNo);
+            if (content && TWW_UNSEEN_ITEMS.has(content.id))
+                for (const id of unseen) unread.add(id).add(bottleContentId(bottle, id));
+        }
     });
     return [...unread];
 }
 
-/** The wallet, quiver and bomb bag as the upgrades they are (TWW-23), with the capacities. */
-function upgradesHeld(counters: Readonly<Record<string, number>>): string[] {
-    const size = (id: string) => {
-        const v = counters[id];
-        if (v === undefined) throw new Error(`wind-waker: the upgrades need ${id}, which wasn't read`);
-        return v;
-    };
-    return [
-        upgradeHeld('wallet', size('walletCapacity')),
-        upgradeHeld('quiver', size('arrowsMax')),
-        upgradeHeld('bombBag', size('bombsMax')),
-    ].filter(id => id !== undefined);
+/**
+ * The ids of each slot holding an item it can't (a hacked save's: an item number past the slot's
+ * table, fail-loud.md's exception): that slot alone reads not tracked, the rest of the inventory
+ * as read.
+ */
+export function twwStraySlotsUnread(p: Bytes): string[] {
+    return SLOT_IDS.flatMap((ids, slot) => {
+        const itemNo = p.readUInt8(O.items + slot);
+        if (itemNo === TWW_ITEM_NONE || findSlotItem(slot, itemNo)) return [];
+        const bottle = TWW_BOTTLE_SLOTS.indexOf(slot) + 1;
+        return bottle === 0 ? ids : [bottleSlotId(bottle), ...ids.map(id => bottleContentId(bottle, id))];
+    });
+}
+
+const UPGRADE_SIZES = { wallet: 'walletCapacity', quiver: 'arrowsMax', bombBag: 'bombsMax' } as const;
+
+/** The wallet, quiver and bomb bag as the upgrades they are (TWW-23), with the capacities; one
+ * whose size no upgrade gives (a hacked save's, or a wallet byte past its table) reads not
+ * tracked, its capacity still shown. */
+function upgradesHeld(counters: Readonly<Record<string, number>>): { held: string[]; unread: string[] } {
+    const held: string[] = [];
+    let unread: string[] = [];
+    for (const kind of ['wallet', 'quiver', 'bombBag'] as const) {
+        const size = counters[UPGRADE_SIZES[kind]];
+        const found = size === undefined ? 'unknown' : findUpgradeHeld(kind, size);
+        if (found === 'unknown') unread = unread.concat(TWW_UPGRADES[kind].ids);
+        else if (found !== 'none') held.push(found.id);
+    }
+    return { held, unread };
 }
 
 /* the inventory is one list: an item left off it reads as not held, so it ships only when every
@@ -323,17 +321,17 @@ function twwInventoryState(
 ): Pick<GameState, 'inventory' | 'inventoryUnread'> {
     const capacities = tracked.has('capacities');
     const bags = tracked.has('bags');
+    const upgrades = capacities ? upgradesHeld(counters) : { held: [], unread: Object.values(TWW_UPGRADES).flatMap(u => u.ids) };
     const unread = [
-        ...(tracked.has('unseen') ? [] : twwUnseenUnread(p)),
-        ...(capacities ? [] : Object.values(TWW_UPGRADES).flatMap(u => u.ids)),
-        ...(bags ? [] : TWW_BAG_ITEMS.map(i => i.id)),
+        ...new Set([
+            ...(tracked.has('unseen') ? [] : twwUnseenUnread(p)),
+            ...twwStraySlotsUnread(p),
+            ...upgrades.unread,
+            ...(bags ? [] : TWW_BAG_ITEMS.map(i => i.id)),
+        ]),
     ];
     return {
-        inventory: [
-            ...twwInventory(p, tracked.has('unseen')),
-            ...(capacities ? upgradesHeld(counters) : []),
-            ...(bags ? readBags(p).held : []),
-        ],
+        inventory: [...twwInventory(p, tracked.has('unseen')), ...upgrades.held, ...(bags ? readBags(p).held : [])],
         ...(unread.length ? { inventoryUnread: unread } : {}),
     };
 }
@@ -350,10 +348,6 @@ function twwPosition(raw: TwwRaw): Position3D {
     return { x: link.x, y: link.y, z: link.z, headingDeg: turn * 360, roomId };
 }
 
-/* collect byte 0's bits: the Hero's Sword, then the Master Sword asleep, half and fully woken
- * (d_menu_collect.cpp's itemSet draws sword_00 to sword_03 for them) */
-const SWORD_BITS = 0x0f;
-
 /* the groups streamed from the save tables (save-flags.ts) */
 const SAVE_BIT_GROUPS: readonly TwwEvidenceGroup[] = ['chests', 'fieldItems', 'salvage', 'bosses'];
 
@@ -367,9 +361,8 @@ function flagSetsOf(raw: TwwRaw, tracked: ReadonlySet<TwwEvidenceGroup>): Pick<G
     const sets: Record<string, number[]> = {};
     if (tracked.has('quest')) sets['triforce'] = [p.readUInt8(O.collect + O.triforce)];
     if (tracked.has('equipment')) {
-        const sword = p.readUInt8(O.collect + O.collectBits);
-        if (sword & ~SWORD_BITS) throw new Error(`wind-waker: sword bits ${hex(sword)}`);
-        sets['collect'] = [sword];
+        /* the byte as the game holds it: conditions read only the sword's bits */
+        sets['collect'] = [p.readUInt8(O.collect + O.collectBits)];
     }
     if (SAVE_BIT_GROUPS.some(g => tracked.has(g))) {
         const saved = saveFlagSets(raw.saveBits);

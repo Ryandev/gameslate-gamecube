@@ -92,9 +92,11 @@ describe('the save bits as flag sets', () => {
         expect(evaluate(bossBeatenBy(3), copyClear)).toBe('unmet');
     });
 
-    it('refuses dungeon bits past the six the game has, in the save or in the copy', () => {
-        expect(() => setsOf({ savedTables: { 5: { dungeonItem: 0x48 } } })).toThrow(/save table 5's dungeon bits 0x48/);
-        expect(() => setsOf({ currentTable: { dungeonItem: 0x80 }, danStageNo: 9 })).toThrow(/save table 9's dungeon bits 0x80/);
+    it('TWW-04: reads the boss bit past dungeon bits the game never sets, in the save or in the copy', () => {
+        const sets = setsOf({ savedTables: { 5: { dungeonItem: 0x48 } }, currentTable: { dungeonItem: 0xc0 }, danStageNo: 9 });
+        /* table 5's boss bit (0x08) is set; table 9's copy holds only bits past the six */
+        expect(sets.bosses[0]).toBe(1 << 5);
+        expect(sets.bosses[1]).toBe(0);
     });
 
     it("reads a sector's salvage bits from its own word", () => {

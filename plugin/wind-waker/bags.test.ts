@@ -41,13 +41,25 @@ describe('the bags (TWW-43)', () => {
         expect(state.inventory).not.toContain('fathers-letter');
     });
 
+    /* a hacked save's (fail-loud.md, "The game's own value"): each was a throw that blanked the state */
+    it('TWW-04, TWW-43: shows a spoil past 99 and bait past three a slot, as the game holds them', () => {
+        const state = decode({ beast: [0x45], beastNum: [250], bait: [0x82, 0x82], baitNum: [9, 3] });
+        expect(state.phase).toBe('in_stage');
+        expect(state.counters?.[bagCountId('skull-necklace')]).toBe(250);
+        expect(state.counters?.[bagCountId('all-purpose-bait')]).toBe(12);
+    });
+
     it.each([
-        ['a spoils slot holding a letter', { beast: [0x98] }, 'spoils-bag holds 0x98'],
-        ['a bait slot holding a spoil', { bait: [0x45] }, 'bait-bag holds 0x45'],
-        ['a delivery slot holding bait', { reserve: [0x82] }, 'delivery-bag holds 0x82'],
-        ['a spoil past 99', { beast: [0x45], beastNum: [100] }, 'Skull Necklace 100'],
-        ['a bait slot past three', { bait: [0x82], baitNum: [4] }, 'a bait slot 4'],
-    ])('TWW-43: throws on %s', (_, f, message) => expect(() => decode(f)).toThrow(message));
+        ['a spoils slot holding a letter', { beast: [0x98, 0x45], beastNum: [7] }, 'fathers-letter'],
+        ['a bait slot holding a spoil', { beast: [0x45], beastNum: [7], bait: [0x45] }, 'skull-necklace'],
+        ['a delivery slot holding bait', { beast: [0x45], beastNum: [7], reserve: [0x82] }, 'all-purpose-bait'],
+    ])('TWW-04, TWW-43: a slot holding what its bag can’t adds nothing, the rest still read: %s', (_, f, stray) => {
+        const state = decode(f);
+        expect(state.phase).toBe('in_stage');
+        expect(state.counters?.[bagCountId('skull-necklace')]).toBe(7);
+        if (stray !== 'skull-necklace') expect(state.inventory).not.toContain(stray);
+        expect(state.counters).toMatchObject({ hearts: 2.5 });
+    });
 
     it('TWW-43: ships the bags, each item held or not with its count (runs cb3-ql1 and cb3-ql3)', () => {
         expect(TWW_TRACKED.has('bags')).toBe(true);
