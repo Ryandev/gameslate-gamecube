@@ -2,8 +2,12 @@ import {
     createEvaluationContext,
     evaluate,
     findInventoryContradiction,
+    getActiveChips,
     getCollectibleStatus,
     getMissionReach,
+    getMissionStatus,
+    isMissionAvailable,
+    isMissionSectionWithheld,
     referenceFound,
     slotItemIds,
     spoilerProblems,
@@ -431,6 +435,47 @@ describe('TWW-49: the map', () => {
         expect(pinViews(spot, AT.woken)).toEqual(DRAWN);
     });
 
+});
+
+/* the maintainer, 2026-12-17 ("1, hide both until the pearls"): the heading names the tower the
+ * pearls call up, so below level 3 it waits for them, and so does the chip that names it */
+describe('TWW-49: the Tower of the Gods heading and its chip wait for the pearls', () => {
+    const TOWER = 'Tower of the Gods';
+    const withheld = (level: (typeof LEVELS)[number], s: GameState) =>
+        isMissionSectionWithheld(level, { section: TOWER, sections: cat.missionSections }, s, ctxOf(s));
+    /* a mirror of what the core offers (its SPOILERS-26, chat-chips.ts): the chip's `when`, then
+     * below level 3 its reveal. The `when` already needs the pearls, so these rows hold the
+     * `when`; the chip's own reveal is held by the gate test and the spoilerProblems contract */
+    const offered = (level: (typeof LEVELS)[number], s: GameState) => {
+        const reveal = cat.chips.find(c => c.id === 'raise-tower')?.revealWhen;
+        const active = getActiveChips(cat, s, { location: 'Windfall Island' }, ctxOf(s)).some(c => c.id === 'raise-tower');
+        return active && (level === 'all' || reveal === undefined || evaluate(reveal, s, ctxOf(s)) === 'met');
+    };
+
+    it.each([AT.sail, AT.dinsPearl, AT.faroresPearl])('before all three pearls: left out at levels 1 and 2, drawn at 3', before => {
+        expect(LEVELS.map(level => withheld(level, before))).toEqual([true, true, false]);
+        expect(isMissionAvailable(getMission('master-sword'), before, ctxOf(before))).toBe(false);
+        expect(LEVELS.map(level => offered(level, before))).toEqual([false, false, false]);
+    });
+
+    it('with all three: drawn at every level, its quest open and the chip offered', () => {
+        expect(LEVELS.map(level => withheld(level, AT.allPearls))).toEqual([false, false, false]);
+        expect(isMissionAvailable(getMission('master-sword'), AT.allPearls, ctxOf(AT.allPearls))).toBe(true);
+        expect(LEVELS.map(level => offered(level, AT.allPearls))).toEqual([true, true, true]);
+    });
+
+    it.each([AT.sword, AT.woken])('once the sword is drawn: still listed, done, at every level', after => {
+        const sword = getMission('master-sword');
+        expect(LEVELS.map(level => withheld(level, after))).toEqual([false, false, false]);
+        expect(isMissionAvailable(sword, after, ctxOf(after))).toBe(true);
+        expect(getMissionStatus(sword, after, ctxOf(after))).toBe('done');
+    });
+
+    it("gates the heading and the chip on the tower chapter's own reveal", () => {
+        const section = cat.missionSections?.find(s => s.section === TOWER);
+        expect(section?.revealWhen).toEqual(getChapter('tower_of_the_gods').revealWhen);
+        expect(cat.chips.find(c => c.id === 'raise-tower')?.revealWhen).toEqual(section?.revealWhen);
+    });
 });
 
 describe('TWW-49: the contract', () => {

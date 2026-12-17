@@ -21,9 +21,10 @@ import {
  * Always-shown text names places, never a boss or a story twist (TWW-48): a step is "Clear
  * Dragon Roost Cavern", not the boss that clears it. A quest the story hasn't set yet is held
  * back by its `revealWhen` until it is (TWW-49), and a section's heading, drawn whatever its
- * quests show, names a place no gate holds back: the Master Sword's is the tower's, the shards'
- * and the Light Arrows' the sea's (the last tower is its chapter's title, held back with the
- * shards, so `spoilerProblems` refuses it as a heading).
+ * quests show, names a place no gate holds back, or the section carries the gate itself: the
+ * Master Sword's is the tower's, held back until the pearls, the shards' and the Light Arrows'
+ * the sea's (the last tower is its chapter's title, held back with the shards, so
+ * `spoilerProblems` refuses it as a heading).
  */
 
 const pearl = (id: string, title: string, where: string, revealWhen: Condition, steps: CatalogueMission['steps']) => ({
@@ -46,6 +47,9 @@ export const missionSections: MissionSection[] = [
         /* drawn from the start, so it names nothing the pearls lead to (the tower's chapter waits for them) */
         note: 'Three pearls, one from each spirit of the sea.',
     },
+    /* the heading names the tower the pearls call up: below level 3 the section waits for them
+     * (TWW-49; the maintainer, 2026-12-17, "1, hide both until the pearls") */
+    { section: 'Tower of the Gods', revealWhen: ALL_PEARLS },
 ];
 
 export const missions: CatalogueMission[] = [
@@ -70,7 +74,9 @@ export const missions: CatalogueMission[] = [
         section: 'Tower of the Gods',
         location: 'Tower of the Gods',
         done: { has: 'master-sword' },
-        /* reached with the tower: no pearls count, which would reach it with the first pearl */
+        /* reached with the tower: no pearls count, which would reach it with the first pearl, and
+         * it opens with them too (its section waits for them below level 3, SPOILERS-29) */
+        availableWhen: ALL_PEARLS,
         revealWhen: ALL_PEARLS,
         steps: [
             { id: 'pearls', label: 'All three pearls', done: ALL_PEARLS },

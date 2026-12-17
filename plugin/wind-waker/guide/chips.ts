@@ -96,6 +96,8 @@ export const chips: CatalogueChip[] = [
         label: 'Tower of the Gods: call it up',
         prompt: 'I have all three pearls. Where do they go, and how do I get the tower they call up from the sea and go inside, starting from {location}?',
         when: { all: [ALL_PEARLS, { not: { has: 'bow' } }, { not: atAny(TOWER_PLACES) }] },
+        /* its label names the tower, held back until the pearls (TWW-49, SPOILERS-26) */
+        revealWhen: ALL_PEARLS,
     },
     {
         id: 'next-shard',
