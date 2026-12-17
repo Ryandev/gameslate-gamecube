@@ -77,7 +77,8 @@ export const catalogue: Catalogue = {
         { id: 'hearts', label: 'Hearts', role: 'health', max: 'heartsMax', icon: 'heart-container' },
         { id: 'heartsMax', label: 'Heart Containers', icon: 'heart-container' },
         { id: 'heartPieces', label: 'Pieces of Heart', max: 4, icon: 'heart-piece' },
-        { id: 'rupees', label: 'Rupees', max: 'walletCapacity' },
+        /* quantities held, not progress toward a whole: they open no checklist (design rule 12) */
+        { id: 'rupees', label: 'Rupees', max: 'walletCapacity', amount: true },
         { id: 'walletCapacity', label: 'Wallet' },
         { id: 'magic', label: 'Magic', role: 'magic', max: 'magicMax' },
         { id: 'magicMax', label: 'Magic Meter' },
@@ -85,9 +86,9 @@ export const catalogue: Catalogue = {
         { id: 'triforceShards', label: 'Triforce Shards', max: TWW_TRIFORCE_SHARDS, revealWhen: TRIFORCE_QUEST_STARTED },
         { id: 'pearls', label: 'Pearls', max: TWW_PEARLS.length, revealWhen: DINS_PEARL_TOLD },
         { id: 'songs', label: 'Songs', max: TWW_SONGS.length, revealWhen: BATON_HELD },
-        { id: 'arrows', label: 'Arrows', max: 'arrowsMax', icon: 'bow' },
+        { id: 'arrows', label: 'Arrows', max: 'arrowsMax', icon: 'bow', amount: true },
         { id: 'arrowsMax', label: 'Quiver' },
-        { id: 'bombs', label: 'Bombs', max: 'bombsMax', icon: 'bombs' },
+        { id: 'bombs', label: 'Bombs', max: 'bombsMax', icon: 'bombs', amount: true },
         { id: 'bombsMax', label: 'Bomb Bag' },
         { id: 'figurines', label: 'Figurines', max: TWW_FIGURINE_COUNT, icon: FIGURINES_ICON },
         /* the Treasure Charts' total names nothing ahead; the Triforce Charts' waits for their hunt, so

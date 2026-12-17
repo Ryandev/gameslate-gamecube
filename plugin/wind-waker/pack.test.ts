@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { checkCatalogue, getCollectibleStatus, spoilerProblems, type GameState } from '@gameslate/sdk';
+import { checkCatalogue, getCollectibleStatus, progressCountProblems, spoilerProblems, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_TRACKED, TWW_VERIFIED_FIGURINES } from './evidence.js';
 import { TWW_FIGURINES_NOT_DRAWN } from './figurine-models.js';
@@ -19,6 +19,10 @@ describe('the Wind Waker pack', () => {
      * spoiler level would hold the gated thing back and the text would give it away (TWW-49) */
     it('TWW-49: gives no gated name away in always-drawn text', () =>
         expect(spoilerProblems(twwPack.catalogue)).toEqual([]));
+
+    /* a count toward a whole opens what's left, a quantity held says so (design rule 12, sdk 0.8.0) */
+    it('leaves no count toward a whole that opens nothing', () =>
+        expect(progressCountProblems(twwPack.catalogue)).toEqual([]));
 
     it('ships no position while the world scale is unmeasured', () => {
         if (twwPack.world.unitsPerMeter === UNMEASURED_UNITS_PER_METER)
