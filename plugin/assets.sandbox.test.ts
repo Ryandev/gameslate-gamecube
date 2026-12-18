@@ -6,6 +6,13 @@ import { AssetSandbox, InputSet, loadQuickJs, readPluginManifest } from '@gamesl
 import { expect, it } from 'vitest';
 import { buildStageDisc, floorModel, lightChunks, multEntry, paleEntry, SEA_POI_ROOMS, square, wall } from './wind-waker/fixtures/fake-stage.js';
 
+/*
+ * A clock that never moves: this test isn't about the sandbox's time budgets, and on the real
+ * clock a load or poll slow on a loaded machine was cut off as over its budget (2026-12-18).
+ * The core holds each budget with its own test. The plugin's code here must end by itself.
+ */
+const stillClock = (): number => 0;
+
 /* islands stand above the sea's surface (y = 1), which the maps leave as sea */
 const ISLAND_Y = 200;
 
@@ -50,6 +57,7 @@ it(
             code: fs.readFileSync(path.join(out, assetsFile), 'utf8'),
             inputs,
             log: () => {},
+            now: stillClock,
         });
         try {
             expect(sandbox.games()).toEqual(['wind-waker']);

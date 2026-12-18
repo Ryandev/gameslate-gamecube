@@ -8,6 +8,13 @@ import { expect, it } from 'vitest';
 import { fakeTwwMem1, fakeTwwMemory } from './wind-waker/fixtures/fake-tww.js';
 
 /*
+ * A clock that never moves: this test isn't about the sandbox's time budgets, and on the real
+ * clock a load or poll slow on a loaded machine was cut off as over its budget (2026-12-18).
+ * The core holds each budget with its own test. The plugin's code here must end by itself.
+ */
+const stillClock = (): number => 0;
+
+/*
  * Building the bundle and loading it in QuickJS took 4.1-4.4 s for gameslate-n64 at a load average
  * of 30-50, and ran past vitest's 5 s default twice at about 27 (2026-12-06): this test gets room
  * for its own work, not a raised global default.
@@ -29,6 +36,7 @@ it(
         const plugin = inspectPlugin(await loadQuickJs(), out, read.manifest, {
             coreVersion: 'test',
             log: () => {},
+            now: stillClock,
         });
         if (typeof plugin === 'string') throw new Error(plugin);
         const memory = fakeTwwMemory(fakeTwwMem1({
