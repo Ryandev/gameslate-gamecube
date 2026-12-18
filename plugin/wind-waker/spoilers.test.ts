@@ -6,6 +6,7 @@ import {
     getCollectibleStatus,
     getMissionReach,
     getMissionStatus,
+    isChipWithheld,
     isMissionAvailable,
     isMissionSectionWithheld,
     referenceFound,
@@ -443,13 +444,14 @@ describe('TWW-49: the Tower of the Gods heading and its chip wait for the pearls
     const TOWER = 'Tower of the Gods';
     const withheld = (level: (typeof LEVELS)[number], s: GameState) =>
         isMissionSectionWithheld(level, { section: TOWER, sections: cat.missionSections }, s, ctxOf(s));
-    /* a mirror of what the core offers (its SPOILERS-26, chat-chips.ts): the chip's `when`, then
-     * below level 3 its reveal. The `when` already needs the pearls, so these rows hold the
-     * `when`; the chip's own reveal is held by the gate test and the spoilerProblems contract */
+    /* what the core offers (its SPOILERS-26): the chip's `when`, then the sdk's isChipWithheld,
+     * the rule the core's chat chips ask. The `when` already needs the pearls, so these rows hold
+     * the `when`; the chip's own reveal is held by the gate test and the spoilerProblems contract */
     const offered = (level: (typeof LEVELS)[number], s: GameState) => {
-        const reveal = cat.chips.find(c => c.id === 'raise-tower')?.revealWhen;
-        const active = getActiveChips(cat, s, { location: 'Windfall Island' }, ctxOf(s)).some(c => c.id === 'raise-tower');
-        return active && (level === 'all' || reveal === undefined || evaluate(reveal, s, ctxOf(s)) === 'met');
+        const chip = cat.chips.find(c => c.id === 'raise-tower');
+        if (!chip) throw new Error('no raise-tower chip');
+        const active = getActiveChips(cat, s, { location: 'Windfall Island' }, ctxOf(s)).some(c => c.id === chip.id);
+        return active && !isChipWithheld(level, chip, s, ctxOf(s));
     };
 
     it.each([AT.sail, AT.dinsPearl, AT.faroresPearl])('before all three pearls: left out at levels 1 and 2, drawn at 3', before => {
