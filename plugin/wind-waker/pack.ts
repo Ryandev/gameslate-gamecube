@@ -26,6 +26,7 @@ import { BATON_HELD, COLLECT_SET, DINS_PEARL_TOLD, findStoryReveal, TRIFORCE_QUE
 import { FIGURINE_GUIDE, type FigurineGuide } from './guide/figurines.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
 import { missions, missionSections } from './guide/missions.js';
+import { TWW_MANUAL } from './guide/manual.js';
 import { REFERENCE } from './guide/reference.js';
 import { SHARDS, shardWhere } from './guide/triforce.js';
 import { walkthrough } from './guide/walkthrough.js';
@@ -135,7 +136,8 @@ export const catalogue: Catalogue = {
         tingleStatueChecklist(),
         greatFairyChecklist(),
     ],
-    reference: REFERENCE,
+    /* the quest screen and the secrets, then the manual (guide/manual.ts) */
+    reference: [...REFERENCE, ...TWW_MANUAL],
     itemGuide: [...ITEM_GUIDE, ...bagItemGuide()],
     walkthrough,
     chips,

@@ -1,0 +1,306 @@
+import {
+    createEvaluationContext,
+    evaluate,
+    referenceFound,
+    spoilerProblems,
+    spoilerView,
+    type GameState,
+    type ReferenceEntry,
+    type ReferenceSection,
+} from '@gameslate/sdk';
+import { describe, expect, it } from 'vitest';
+import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from '../evidence.js';
+import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from '../fixtures/fake-tww.js';
+import { twwPack } from '../pack.js';
+import { TWW_BOSS_TABLES } from '../save-flags.js';
+import { readTwwRaw, twwState } from '../source.js';
+import { TWW_ITEM_HOW_TO, type TwwStoryPart } from './manual-text.js';
+import { storyEntryId, TWW_STORY_ORDER, TWW_STORY_SECTION_ID } from './manual.js';
+import { REFERENCE } from './reference.js';
+
+/*
+ * TWWREF: the Ref page reads like the game's manual, and each part of it shows only once the save
+ * proves the player has reached it. The saves are decoded from hand-made memory, a playthrough
+ * built up a step at a time, so every gate is read the way the live pack reads it.
+ */
+
+const cat = twwPack.catalogue;
+const MANUAL_SECTIONS = ['backstory', TWW_STORY_SECTION_ID, 'people', 'how_to_play', 'enemies'];
+const manual = (): ReferenceSection[] => cat.reference.filter(s => MANUAL_SECTIONS.includes(s.id));
+const section = (id: string): ReferenceSection => {
+    const s = cat.reference.find(x => x.id === id);
+    if (!s) throw new Error(`no Ref section ${id}`);
+    return s;
+};
+const entry = (sectionId: string, id: string): ReferenceEntry => {
+    const e = section(sectionId).entries.find(x => x.id === id);
+    if (!e) throw new Error(`no Ref entry ${sectionId}/${id}`);
+    return e;
+};
+const texts = (e: ReferenceEntry): string[] => [
+    e.title,
+    e.summary ?? '',
+    e.where ?? '',
+    ...(e.notes ?? []),
+    ...(e.rows ?? []).flatMap(r => [r.label, r.detail]),
+];
+
+function decode(f: FakeTww, groups: ReadonlySet<TwwEvidenceGroup> = TWW_ALL_GROUPS): GameState {
+    const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1(f)), groups);
+    if (!raw) throw new Error('no read');
+    return twwState(raw, 0, groups);
+}
+
+/* dItemNo of what the slots hold (items.ts, TWW_SLOT_HOLDS) */
+const TELESCOPE = 0x20;
+const SAIL = 0x78;
+const WIND_WAKER = 0x22;
+const GRAPPLING_HOOK = 0x25;
+const BOOMERANG = 0x2d;
+const DEKU_LEAF = 0x34;
+const BOW = 0x27;
+const LIGHT_ARROWS = 0x36;
+const HOOKSHOT = 0x2f;
+const SKULL_HAMMER = 0x33;
+/* mCollect byte 0: 0x01 the Hero's Sword, 0x03 the Master Sword drawn, 0x0f fully woken;
+ * byte 1: 0x01 the Hero's Shield, 0x03 the Mirror Shield */
+const HERO = [0x01, 0x01, 0, 0, 0] as const;
+const DRAWN = [0x03, 0x01, 0, 0, 0] as const;
+const MIRROR = [0x03, 0x03, 0, 0, 0] as const;
+const WOKEN = [0x0f, 0x03, 0, 0, 0] as const;
+/* mTact: bit 0 the Wind's Requiem, bit 3 the Earth God's Lyric, bit 4 the Wind God's Aria */
+const REQUIEM = 0x01;
+const LYRIC = 0x08;
+const ARIA = 0x10;
+const BOSS_BIT = 0x08;
+
+const beaten = (...bosses: (keyof typeof TWW_BOSS_TABLES)[]): FakeTww['savedTables'] =>
+    Object.fromEntries(bosses.map(b => [TWW_BOSS_TABLES[b], { dungeonItem: BOSS_BIT }]));
+
+/*
+ * A playthrough: each step adds to the save before it (what it holds stays held, the Hero's Bow
+ * turning into the Light Arrows in its slot at the end) and names the story part it opens (null:
+ * none). Pinned as literals, not through TWW_STORY_REACH.
+ */
+const STEPS: readonly (readonly [string, FakeTww, TwwStoryPart | null])[] = [
+    ['fresh', { items: { 0: TELESCOPE }, collect: HERO }, 'outset'],
+    ['sail', { items: { 1: SAIL } }, 'castaway'],
+    ['requiem', { items: { 2: WIND_WAKER }, tact: REQUIEM }, null],
+    ['grappling hook', { items: { 3: GRAPPLING_HOOK } }, null],
+    ['Din’s Pearl', { symbol: 0x02, savedTables: beaten('gohma') }, 'dragon-roost'],
+    ['leaf and boomerang', { items: { 5: BOOMERANG, 6: DEKU_LEAF } }, null],
+    ['Farore’s Pearl', { symbol: 0x06, savedTables: beaten('gohma', 'kalleDemos') }, 'forest-haven'],
+    ['Nayru’s Pearl', { symbol: 0x07 }, 'jabun'],
+    ['bow', { items: { 12: BOW } }, null],
+    ['Gohdan beaten', { savedTables: beaten('gohma', 'kalleDemos', 'gohdan') }, 'tower'],
+    ['Master Sword', { collect: DRAWN }, 'master-sword'],
+    ['Skull Hammer', { items: { 20: SKULL_HAMMER } }, null],
+    ['Helmaroc King beaten', { savedTables: beaten('gohma', 'kalleDemos', 'gohdan', 'helmarocKing') }, 'fortress-return'],
+    ['Lyric', { tact: REQUIEM | LYRIC }, 'earth-temple'],
+    ['Jalhalla beaten', { collect: MIRROR, savedTables: beaten('gohma', 'kalleDemos', 'gohdan', 'helmarocKing', 'jalhalla') }, null],
+    ['Aria', { tact: REQUIEM | LYRIC | ARIA }, 'wind-temple'],
+    ['Molgera beaten', { items: { 19: HOOKSHOT }, savedTables: beaten('gohma', 'kalleDemos', 'gohdan', 'helmarocKing', 'jalhalla', 'molgera') }, null],
+    ['sword woken', { collect: WOKEN }, 'triforce-hunt'],
+    ['all shards', { triforce: 0xff }, 'triforce-whole'],
+    ['Light Arrows', { items: { 12: LIGHT_ARROWS } }, null],
+];
+const PLAY: readonly (readonly [string, FakeTww, TwwStoryPart | null])[] = STEPS.reduce<(readonly [string, FakeTww, TwwStoryPart | null])[]>((out, [name, add, part]) => {
+    const prev = out.at(-1)?.[1] ?? { stayNo: 44 };
+    return [...out, [name, { ...prev, ...add, items: { ...prev.items, ...add.items } }, part] as const];
+}, []);
+const SAVES = PLAY.map(([name, f]) => [name, decode(f)] as const);
+const saveAt = (name: string): GameState => {
+    const s = SAVES.find(([n]) => n === name)?.[1];
+    if (!s) throw new Error(`no save ${name}`);
+    return s;
+};
+/* the title screen: nothing of the save is read */
+const UNREAD: GameState = { phase: 'title', provenance: { source: 'ram', asOf: 1 }, locationId: 'title', position: null, objectives: {}, flags: {} };
+
+const reveal = (e: ReferenceEntry, s: GameState) => (e.revealWhen ? evaluate(e.revealWhen, s, createEvaluationContext(cat, s)) : 'met');
+const views = (e: ReferenceEntry, s: GameState) => {
+    const ctx = createEvaluationContext(cat, s);
+    return (['found', 'left', 'all'] as const).map(level =>
+        spoilerView(level, { found: referenceFound(e, s, ctx), safe: e.revealWhen ? evaluate(e.revealWhen, s, ctx) : undefined, kind: 'title' }),
+    );
+};
+const openParts = (s: GameState) => section(TWW_STORY_SECTION_ID).entries.filter(e => reveal(e, s) === 'met').map(e => e.id);
+
+describe('TWWREF-01: Ref reads like the game’s manual', () => {
+    it('TWWREF-01: the manual follows the quest screen and the secrets, in a manual’s order', () =>
+        expect(cat.reference.map(s => s.id)).toEqual(['songs', 'pearls', 'secrets', ...MANUAL_SECTIONS]));
+
+    it('TWWREF-01: leaves no TODO in any entry', () =>
+        expect(manual().flatMap(s => [s.title, s.intro ?? '', ...s.entries.flatMap(texts)]).filter(t => /TODO/.test(t))).toEqual([]));
+
+    it('TWWREF-01: gives every person and enemy a Where line and a one-line summary that doesn’t repeat its title', () => {
+        for (const e of [...section('people').entries, ...section('enemies').entries]) {
+            expect(e.where, e.id).toBeTruthy();
+            expect(e.summary, e.id).toMatch(/^[^\n]{1,80}$/);
+            const words = e.title.toLowerCase().split(/[^\p{L}’']+/u).filter(Boolean);
+            for (let i = 0; i + 3 <= words.length; i++) expect(e.summary?.toLowerCase(), e.id).not.toContain(words.slice(i, i + 3).join(' '));
+        }
+    });
+
+    it('TWWREF-01: names every How to Play item by the inventory’s own label, ticked by the item', () => {
+        for (const id of Object.keys(TWW_ITEM_HOW_TO)) {
+            const e = entry('how_to_play', `how_${id}`);
+            expect(e.item).toBe(id);
+            expect(e.title).toBe(cat.items.find(i => i.id === id)?.label);
+        }
+    });
+});
+
+describe('TWWREF-02: the story so far opens with the save', () => {
+    it('TWWREF-02: tells the parts in the game’s order', () => {
+        expect(TWW_STORY_ORDER).toEqual(PLAY.flatMap(([, , part]) => (part ? [part] : [])));
+        expect(section(TWW_STORY_SECTION_ID).entries.map(e => e.id)).toEqual(TWW_STORY_ORDER.map(storyEntryId));
+    });
+
+    it.each(PLAY.map(([name], i) => [name, i] as const))('TWWREF-02: at “%s”, exactly the parts lived so far are open', (name, i) => {
+        const lived = PLAY.slice(0, i + 1).flatMap(([, , part]) => (part ? [storyEntryId(part)] : []));
+        expect(openParts(saveAt(name))).toEqual(lived);
+    });
+
+    it('TWWREF-02: on a fresh save, Outset is drawn at every level and the rest is a "?" at level 2, left out at level 1', () => {
+        const [first, ...rest] = section(TWW_STORY_SECTION_ID).entries;
+        if (!first) throw new Error('no story');
+        expect(views(first, saveAt('fresh'))).toEqual(['shown', 'shown', 'shown']);
+        for (const e of rest) expect(views(e, saveAt('fresh')), e.id).toEqual(['withheld', 'masked', 'shown']);
+    });
+
+    it('TWWREF-02: either temple may come first: each song opens its own temple’s part only', () => {
+        const helm = PLAY.find(([n]) => n === 'Helmaroc King beaten')?.[1];
+        if (!helm) throw new Error('no save');
+        const windFirst = decode({ ...helm, tact: REQUIEM | ARIA });
+        expect(openParts(windFirst)).toContain(storyEntryId('wind-temple'));
+        expect(openParts(windFirst)).not.toContain(storyEntryId('earth-temple'));
+    });
+
+    it('TWWREF-02: holds every later part back while the save isn’t read', () => {
+        for (const e of section(TWW_STORY_SECTION_ID).entries.slice(1)) expect(reveal(e, UNREAD), e.id).toBe('unknown');
+    });
+
+    it('TWWREF-02: every part opens from a group the shipped pack tracks', () => {
+        const last = PLAY.at(-2)?.[1];
+        if (!last) throw new Error('no save');
+        expect(openParts(decode(last, TWW_TRACKED))).toEqual(TWW_STORY_ORDER.map(storyEntryId));
+    });
+});
+
+describe('TWWREF-03: characters and enemies are named once met', () => {
+    /* the step each is first named at, pinned as literals */
+    const FIRST_NAMED: Readonly<Record<string, string>> = {
+        person_link: 'fresh',
+        person_grandma: 'fresh',
+        person_aryll: 'fresh',
+        person_tetra: 'fresh',
+        person_pirates: 'fresh',
+        person_orca: 'fresh',
+        person_tingle: 'fresh',
+        'person_king-of-red-lions': 'sail',
+        person_medli: 'Din’s Pearl',
+        person_komali: 'Din’s Pearl',
+        person_valoo: 'Din’s Pearl',
+        'person_great-deku-tree': 'Farore’s Pearl',
+        person_makar: 'Farore’s Pearl',
+        person_jabun: 'Nayru’s Pearl',
+        person_ganondorf: 'Helmaroc King beaten',
+        'person_princess-zelda': 'Helmaroc King beaten',
+        'person_king-of-hyrule': 'Helmaroc King beaten',
+        person_laruto: 'Lyric',
+        person_fado: 'Aria',
+        enemy_bokoblin: 'fresh',
+        enemy_moblin: 'sail',
+        enemy_magtail: 'Din’s Pearl',
+        enemy_chuchu: 'Din’s Pearl',
+        'enemy_boko-baba': 'Farore’s Pearl',
+        enemy_octorok: 'Farore’s Pearl',
+        enemy_gohma: 'grappling hook',
+        'enemy_kalle-demos': 'leaf and boomerang',
+        enemy_gohdan: 'bow',
+        'enemy_phantom-ganon': 'Master Sword',
+        'enemy_helmaroc-king': 'Skull Hammer',
+        enemy_jalhalla: 'Jalhalla beaten',
+        enemy_molgera: 'Molgera beaten',
+        'enemy_puppet-ganon': 'Light Arrows',
+    };
+    const all = [...section('people').entries, ...section('enemies').entries];
+
+    it('TWWREF-03: lists every person and enemy the text holds', () =>
+        expect(all.map(e => e.id).sort()).toEqual(Object.keys(FIRST_NAMED).sort()));
+
+    it.each(Object.entries(FIRST_NAMED))('TWWREF-03: %s is first named at “%s”', (id, step) => {
+        const e = all.find(x => x.id === id);
+        if (!e) throw new Error(`no entry ${id}`);
+        const i = PLAY.findIndex(([n]) => n === step);
+        expect(reveal(e, saveAt(step))).toBe('met');
+        const before = PLAY[i - 1];
+        if (before) expect(reveal(e, saveAt(before[0]))).toBe('unmet');
+    });
+
+    it('TWWREF-03: Puppet Ganon waits for the Reveal in the shipped pack: its Light Arrows are a read no run has backed', () => {
+        const last = PLAY.at(-1)?.[1];
+        if (!last) throw new Error('no save');
+        expect(reveal(entry('enemies', 'enemy_puppet-ganon'), decode(last, TWW_TRACKED))).toBe('unknown');
+    });
+
+    it('TWWREF-03: an item’s How to Play is found once the item is held, and below level 3 left out until then', () => {
+        const e = entry('how_to_play', 'how_grappling-hook');
+        const found = (s: GameState) => referenceFound(e, s, createEvaluationContext(cat, s));
+        expect(found(saveAt('requiem'))).toBe('unmet');
+        expect(found(saveAt('grappling hook'))).toBe('met');
+        expect(views(e, saveAt('requiem'))[0]).toBe('withheld');
+        expect(views(e, saveAt('grappling hook'))).toEqual(['shown', 'shown', 'shown']);
+    });
+
+    it('TWWREF-03: the Wind Waker’s entry is drawn, not tracked, where its slot isn’t read', () => {
+        const e = entry('how_to_play', 'how_wind-waker');
+        const s = decode({ stayNo: 44, items: { 1: SAIL, 2: WIND_WAKER }, collect: HERO, tact: REQUIEM }, TWW_TRACKED);
+        expect(referenceFound(e, s, createEvaluationContext(cat, s))).toBe('unknown');
+    });
+});
+
+describe('TWWREF-04: no entry tells what the save hasn’t reached', () => {
+    /* the twists: the names and words the part past the Helmaroc King first tells */
+    const TWISTS: readonly RegExp[] = [/Hyrule/, /Zelda/, /Ganondorf/, /Ganon’s Tower/, /\bsages?\b/i, /Triforce/];
+    const TWIST_GATE = entry(TWW_STORY_SECTION_ID, storyEntryId('fortress-return'));
+    const wordIn = (name: string) => new RegExp(`(?<![\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u');
+    /* a gated entry's own name: its title before any description ("Jabun" of "Jabun, the water
+     * spirit"), less "The" and a rank ("Prince Komali" is Komali) */
+    const nameOf = (e: ReferenceEntry) => (e.title.split(',')[0] ?? e.title).trim().replace(/^The /, '').replace(/^Prince /, '');
+    const gated = [...section('people').entries, ...section('enemies').entries].filter(e => e.revealWhen !== undefined);
+    const shownAt = (s: GameState) => manual().flatMap(sec => sec.entries.filter(e => reveal(e, s) === 'met'));
+
+    it('TWWREF-04: the names checked include the late ones', () =>
+        expect(gated.map(nameOf)).toEqual(expect.arrayContaining(['Komali', 'Great Deku Tree', 'King of Red Lions', 'Laruto', 'Molgera', 'Jabun'])));
+
+    it.each(SAVES.map(([name, s]) => [name, s] as const))('TWWREF-04: at “%s”, no entry shown names anyone not yet met', (_, s) => {
+        const unmet = gated.filter(e => reveal(e, s) !== 'met').map(nameOf);
+        const twistsHidden = reveal(TWIST_GATE, s) !== 'met';
+        for (const e of shownAt(s))
+            for (const t of texts(e)) {
+                for (const n of unmet) expect(t, `${e.id} names ${n}`).not.toMatch(wordIn(n));
+                if (twistsHidden) for (const r of TWISTS) expect(t, `${e.id} tells ${String(r)}`).not.toMatch(r);
+            }
+    });
+
+    it('TWWREF-04: the section intros name no gated name and no twist', () => {
+        for (const s of manual())
+            for (const t of [s.title, s.intro ?? '']) {
+                for (const n of gated.map(nameOf)) expect(t, s.id).not.toMatch(wordIn(n));
+                for (const r of TWISTS) expect(t, s.id).not.toMatch(r);
+            }
+    });
+
+    it('TWWREF-04: the twist list catches the twists', () => {
+        expect(TWISTS.filter(r => r.test('Tetra is Princess Zelda, heir to Hyrule.')).length).toBe(2);
+        expect(TWISTS.some(r => r.test('Laruto was the Earth sage'))).toBe(true);
+        expect(TWISTS.some(r => r.test('Phantom Ganon guards the fortress'))).toBe(false);
+    });
+
+    it('TWWREF-04: the pack draws no gated name in always-drawn text', () => expect(spoilerProblems(cat)).toEqual([]));
+
+    it('TWWREF-04: TWW-48’s always-shown Ref text is still the quest screen and the secrets alone', () =>
+        expect(REFERENCE.map(s => s.id)).toEqual(['songs', 'pearls', 'secrets']));
+});

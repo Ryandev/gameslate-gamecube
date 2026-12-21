@@ -41,7 +41,7 @@ panels:
     main: true
     side: true
     collectibles: true
-  reference: [songs, pearls, secrets]
+  reference: [songs, pearls, secrets, backstory, story_so_far, people, how_to_play, enemies]
   timelines: false
   ai:
     stateFacts: true
@@ -253,6 +253,18 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 - **Secrets** (Ref): the Great Fairies, the Fairy Queen, the eight Triforce Charts, the Savage
   Labyrinth (its chart at floor 30 and Piece of Heart at 50 as tiers), Joy Pendants (the Cabana
   Deed at 20, the Hero's Charm at 40) and the Nintendo Gallery.
+- **The manual** (Ref, after Secrets, `guide/manual.ts` and `guide/manual-text.ts`): Backstory
+  (the booklet's legend, at its depth), The Story So Far in twelve parts, Characters, How to Play
+  and Enemies. Each part opens from what the save proves: the sail, each pearl, Gohdan's and the
+  Helmaroc King's boss bits, the Master Sword, each temple's song, the sword fully woken, all
+  eight shards. Who Tetra and the King of Red Lions are, and the kingdom under the sea, are told
+  only in the part past the Helmaroc King. A person is named once their part opens; a boss, a
+  twist's name and a sage's ghost keep the gate their figurine and pin have (`MET`). How to Play's
+  item entries (the Telescope, Sail, Wind Waker, Grappling Hook and Deku Leaf) are ticked by the
+  item and, below the Everything level, wait until it's held. `guide/manual.test.ts` walks a
+  playthrough of decoded saves and holds every entry shown to naming nothing not yet met
+  (TWWREF-01 to TWWREF-04). Puppet Ganon's entry waits for a Reveal: the Light Arrows' slot is
+  untracked. No part tells the ending.
 - **Nintendo Gallery** (the Inventory tab's Nintendo Gallery card, `figurines.ts`,
   `guide/figurines.ts`): a tap opens the checklist of the 134 figurines, each named for its
   subject and grouped by the gallery hall it stands in (TWW-33). A figurine reads made or not
@@ -329,6 +341,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 | Item guide | tap a slot in the Inventory tab's Items or Equipment grid | written |
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |
+| The manual: backstory, story so far, characters, how to play, enemies | Ref: Backstory … Enemies, after Secrets | written; each part opened from the save |
 | Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, each row with where to take it and the items it needs | listed and written; 134 of 134 read made or not from the save, and the card counts the made |
 | Figurine pictures | the Nintendo Gallery checklist's rows, after Build in the cog: each figurine's picture, greyed until it's made; Carlov's on the card | built from the disc; 131 of 134 |
 | Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |

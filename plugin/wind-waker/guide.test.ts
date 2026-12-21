@@ -795,6 +795,9 @@ describe('TWW-47: an item’s or Ref entry’s where, needs and reward on their 
  * once its chapter is reached or tapped open, so they're left out, all but the last step's text,
  * which names the ally it describes. Figurine names ("Princess Zelda") and pins are the game's
  * own names: they wait for their meeting by revealWhen instead (TWW-49, spoilers.test.ts).
+ * The manual Ref ends with (guide/manual.ts) tells the twists on purpose, in the story part past
+ * the Helmaroc King: guide/manual.test.ts (TWWREF-04) holds every manual entry, always-shown or
+ * gated, to naming nothing its save hasn't reached.
  */
 describe('TWW-48: always-shown text names no late-game reveal', () => {
     const REVEALS: readonly RegExp[] = [/Hyrule/, /\bGanon/, /Zelda/, /\bsages?\b/i, /\bLaruto\b/, /\bFado\b/];
