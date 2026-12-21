@@ -220,8 +220,8 @@ confirmed on the game's screen shipped as not tracked.
   Golden Feathers and Skull Necklaces, and the Tingle Statues brought to Tingle Island (1 · 50
   Rupees each, 5 · a 500-Rupee bonus). What an entry does stays in its uses and notes (the
   maintainer, 2026-12-16, the core's ITEMS-34, ITEMS-35, QUEST-07 and design rule 10).
-- **TWW-48** What shows before the player reaches it gives away no story twist: Ref, the
-  missions' titles, places, steps and asks, the section notes, the walkthrough's chapter titles,
+- **TWW-48** What shows before the player reaches it gives away no story twist: Ref's quest
+  screen and secrets (the manual's gated parts are TWW-54's), the missions' titles, places, steps and asks, the section notes, the walkthrough's chapter titles,
   the chips, the item and chart lines and the figurine guide name no Hyrule, Ganon, Ganondorf,
   Zelda, sage, Laruto or Fado, and the walkthrough's last step names no Zelda. A mission step
   names the dungeon to clear, not its boss ("Clear Dragon Roost Cavern"). A chest's map pin is a
@@ -265,3 +265,19 @@ confirmed on the game's screen shipped as not tracked.
   under it as the title screen lays them out, built from the player's disc with the icons by
   Build in the cog (the maintainer, 2026-12-17: "I didn't see the logo on the header for ...
   wind waker").
+
+- **TWW-51** Ref reads like the game's manual, after the quest screen and the secrets: a
+  Backstory, The Story So Far, the Characters, How to Play (the GameCube controller, the pause
+  screens, hearts and magic, and each item that changes what the buttons do, under the
+  inventory's own label) and the Enemies, each person and enemy with a Where line and a one-line
+  summary, all in our own words from sources that agree three ways (the maintainer, 2026-12-21:
+  "think of [the Ref page] a little like the manuals that used to come with some games").
+- **TWW-52** The Story So Far opens a part at a time as the save proves it lived: Outset from the
+  start, then the sail, each pearl, Gohdan beaten, the Master Sword, the Helmaroc King beaten,
+  each temple's song (either first), the woken sword or a shard, and all eight shards. A part the
+  save can't prove yet is a "?" at "What I've left", left out at "What I've found".
+- **TWW-53** A character or an enemy is named once the save shows the part where they're first
+  met (a boss with its dungeon's item, as its figurine and pin are), and stays named after; an
+  item's How to Play once the item is held.
+- **TWW-54** No entry shown names anyone not yet met, and nothing before the return to the
+  Forsaken Fortress names Hyrule, Zelda, Ganon, a sage or the Triforce.

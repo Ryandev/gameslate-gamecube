@@ -29,11 +29,14 @@ export interface TwwManualText {
     readonly notes: readonly string[];
 }
 
-/** Someone the story meets, or an enemy: shown once the part they are first met in is told. */
+/**
+ * Someone the story meets, or an enemy: shown once the part they are first met in is told. A name
+ * the pack already holds back (conditions.ts's STORY_NAMES) keeps that gate and takes no metIn.
+ */
 export interface TwwPerson {
     readonly id: string;
     readonly title: string;
-    readonly metIn: TwwStoryPart;
+    readonly metIn?: TwwStoryPart;
     readonly summary: string;
     readonly where: string;
     readonly notes?: readonly string[];
@@ -57,28 +60,27 @@ export const TWW_BACKSTORY: ReadonlyArray<{ readonly id: string } & TwwManualTex
     {
         id: 'hero-of-time',
         title: 'A hero in green, long ago',
-        summary: 'A man of great evil seizes a kingdom’s golden power, until a boy in green stops him.',
+        summary: 'An old tale of a kingdom saved by a boy who crossed time.',
         notes: [
-            'Once there was a kingdom with a golden power hidden inside it. A man of great evil took that power for himself and spread darkness over the land.',
-            'Then a boy dressed in green turned up out of nowhere, carrying a blade that drives evil back. He locked the dark one away and the light returned. Because he crossed through time to do it, people called him the Hero of Time, and his story was retold until it became a legend.',
+            'The islanders tell of a kingdom that guarded a sacred, golden treasure. A wicked man stole it and used it to cover the land in shadow.',
+            'A boy in green, who had come across time itself, beat him with a sword evil could not stand against and shut him away. People called him the Hero of Time; parents still pass his story on.',
         ],
     },
     {
         id: 'the-flood',
         title: 'The hero does not return',
-        summary: 'The evil creeps back, the hero never comes, and the kingdom is forgotten.',
+        summary: 'The wicked man broke free again, and this time no hero came.',
         notes: [
-            'Years later a strange wind started up, and the evil crept back up from underground. Everyone hoped the Hero of Time would return, but he never did.',
-            'Nobody alive can say what became of that kingdom. Its memory faded, and only the legend travelled on, carried by the wind.',
+            'In a later age the same evil rose once more. The people waited for their hero to save them, and he never appeared.',
+            'How that kingdom ended is a mystery. Nobody living remembers it; only the old story survives.',
         ],
     },
     {
         id: 'green-clothes',
         title: 'Boys dressed in green',
-        summary: 'On one island, boys are dressed in green on reaching adulthood.',
+        summary: 'One island honours the legend on every boy’s coming of age.',
         notes: [
-            'On one island, young boys are dressed in green once they reach adulthood. Wearing the colour of the fields, they dream of finding a hero’s blade and striking down evil.',
-            'The elders only hope that the boys will grow up with the same courage as the hero of old.',
+            'On Outset Island, a boy who comes of age is given a green tunic like the hero’s. The island’s old folk hope it will lend him a little of the hero’s bravery.',
         ],
     },
 ];
@@ -106,7 +108,7 @@ export const TWW_STORY: Readonly<Record<TwwStoryPart, TwwManualText>> = {
         summary: 'Link calms the raging dragon and wins the first pearl.',
         notes: [
             'The boat steers for Dragon Roost Island, where the bird-folk known as the Rito live. Their dragon Valoo has flown into a rage, and Prince Komali cannot get a scale from him to grow his wings.',
-            'Medli, who looks after Valoo, climbs up into Dragon Roost Cavern alone, and Link goes after her. Deep inside, a huge creature is clawing at the dragon’s tail.',
+            'Link tosses Medli, who looks after Valoo, up to the mouth of Dragon Roost Cavern, but monsters carry her off. He finds her shut in a cage near the top, and deep inside a huge creature is clawing at the dragon’s tail.',
             'Once the creature is beaten Valoo calms down, and Komali gives Link Din’s Pearl.',
         ],
     },
@@ -122,7 +124,7 @@ export const TWW_STORY: Readonly<Record<TwwStoryPart, TwwManualText>> = {
         title: 'The last pearl at Outset Island',
         summary: 'Link finds the water spirit hiding at home and wins the last pearl.',
         notes: [
-            'Evil magic has torn apart the island where the water spirit Jabun lived, but Jabun escaped to a cave on Outset Island.',
+            'The water spirit Jabun lost his home to dark magic, and took shelter in a cave on Outset Island.',
             'Link sails home, finds Jabun there, and is given Nayru’s Pearl.',
         ],
     },
@@ -156,7 +158,7 @@ export const TWW_STORY: Readonly<Record<TwwStoryPart, TwwManualText>> = {
         summary: 'A ghost points Link to a partner, and they enter a temple together.',
         notes: [
             'Conducting the Earth God’s Lyric calls up Laruto, the ghost of the earlier Earth sage. She tells Link to look for whoever carries a harp like hers.',
-            'That is Medli, the new Earth sage. Link plays the song to her, and together they go into the Earth Temple.',
+            'Someone Link has already met on his travels fits her words. Finding them and playing the song to them is what opens the way into the Earth Temple.',
         ],
     },
     'wind-temple': {
@@ -164,7 +166,7 @@ export const TWW_STORY: Readonly<Record<TwwStoryPart, TwwManualText>> = {
         summary: 'A second ghost points Link to a partner for a second temple.',
         notes: [
             'Conducting the Wind God’s Aria calls up Fado, the ghost of the earlier Wind sage. He tells Link to find whoever plays an instrument like his.',
-            'That is Makar, the new Wind sage. Link plays the song to him, and together they go into the Wind Temple.',
+            'Someone Link has already met on his travels fits his words. Finding them and playing the song to them is what opens the way into the Wind Temple.',
         ],
     },
     'triforce-hunt': {
@@ -238,9 +240,9 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
     }),
     person({
         id: 'tingle',
-        title: 'Tingle',
-        metIn: 'outset',
-        summary: 'A mapmaker whom Link can call for help.',
+        title: 'Tingle, the mapmaker',
+        metIn: 'castaway',
+        summary: 'An odd fellow with a map stall, whom Link can call for help.',
         where: 'Windfall Island, where he starts out locked in a cell.',
         notes: ['Link can call him with the Tingle Tuner, which works with a Game Boy Advance on a cable.'],
     }),
@@ -266,7 +268,7 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
         metIn: 'dragon-roost',
         summary: 'The Rito prince, who has no wings yet.',
         where: 'His room in the Rito’s mountain home on Dragon Roost Island.',
-        notes: ['He cannot get a scale from Valoo, so he cannot grow his adult wings. In thanks, he gives Link Din’s Pearl.'],
+        notes: ['Until the dragon calms down, Komali can’t earn the scale a Rito needs before flying. In thanks, he gives Link Din’s Pearl.'],
     }),
     person({
         id: 'valoo',
@@ -274,7 +276,7 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
         metIn: 'dragon-roost',
         summary: 'The dragon who watches over the Rito.',
         where: 'Dragon Roost Island.',
-        notes: ['A scale from him helps a young Rito grow adult wings. He speaks only an ancient tongue, so Medli translates for him.'],
+        notes: ['Each young Rito needs one of his scales before they can fly. Medli is the only one who understands what he says.'],
     }),
     person({
         id: 'great-deku-tree',
@@ -298,12 +300,11 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
         metIn: 'jabun',
         summary: 'A giant fish who guards a pearl.',
         where: 'A hidden cave on Outset Island.',
-        notes: ['His own island was torn apart by evil magic, so he fled to safety.'],
+        notes: ['Dark magic wrecked the place he lived, so he moved somewhere safer.'],
     }),
     person({
         id: 'ganondorf',
         title: 'Ganondorf',
-        metIn: 'fortress-return',
         summary: 'The great evil of the legend, returned.',
         where: 'The Forsaken Fortress, on Link’s second visit.',
         notes: ['He sent the giant bird to find a girl with long ears, and was the one who ordered Link thrown into the sea.'],
@@ -311,7 +312,6 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
     person({
         id: 'princess-zelda',
         title: 'Princess Zelda',
-        metIn: 'fortress-return',
         summary: 'The princess, hidden in plain sight as Tetra.',
         where: 'She has been with Link all along, as Tetra.',
         notes: ['She is the heir to the drowned kingdom, and she holds the Triforce of Wisdom.'],
@@ -319,7 +319,6 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
     person({
         id: 'king-of-hyrule',
         title: 'King of Hyrule',
-        metIn: 'fortress-return',
         summary: 'The boat’s true self: the last king of a sunken land.',
         where: 'He is the talking boat that has sailed with Link all along.',
         notes: ['His name is Daphnes Nohansen Hyrule. The gods sank his land to hold the evil back.'],
@@ -327,7 +326,6 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
     person({
         id: 'laruto',
         title: 'Laruto',
-        metIn: 'earth-temple',
         summary: 'The ghost of the earlier Earth sage.',
         where: 'She appears when you first conduct the Earth God’s Lyric.',
         notes: ['She prayed to keep the sword’s power alive until Ganondorf’s forces killed her. Her ghost guides Link to the new Earth sage.'],
@@ -335,7 +333,6 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
     person({
         id: 'fado',
         title: 'Fado',
-        metIn: 'wind-temple',
         summary: 'The ghost of the earlier Wind sage.',
         where: 'He appears when you first conduct the Wind God’s Aria.',
         notes: ['He prayed for the sword until Ganondorf’s forces killed him. His ghost guides Link to the new Wind sage.'],
@@ -366,7 +363,7 @@ export const TWW_ENEMIES: readonly TwwPerson[] = [
         metIn: 'dragon-roost',
         summary: 'A fiery centipede that crawls up out of lava.',
         where: 'Dragon Roost Cavern.',
-        notes: ['It can only be hurt when it opens its jaws. Throw a water-filled pot at it and it curls into a ball.'],
+        notes: ['Strike it and it rolls up tight for a moment; a parry when your sword flashes finishes it.'],
     }),
     person({
         id: 'chuchu',
@@ -395,7 +392,6 @@ export const TWW_ENEMIES: readonly TwwPerson[] = [
     person({
         id: 'gohma',
         title: 'Gohma',
-        metIn: 'dragon-roost',
         summary: 'A giant armoured creature clawing at the dragon’s tail.',
         where: 'The last room of Dragon Roost Cavern.',
         notes: ['Latch the Grappling Hook onto the dragon’s tail on the ceiling and hang from it: the tug drops a rock on Gohma’s shell. Three rocks crack it; then hook its eye and slash it.'],
@@ -403,7 +399,6 @@ export const TWW_ENEMIES: readonly TwwPerson[] = [
     person({
         id: 'kalle-demos',
         title: 'Kalle Demos',
-        metIn: 'forest-haven',
         summary: 'A huge plant that hangs from the ceiling.',
         where: 'The last room of the Forbidden Woods.',
         notes: ['Cut the vines holding it up with the Boomerang. It drops and opens, so slash the flower inside, then run before it closes on you.'],
@@ -411,7 +406,6 @@ export const TWW_ENEMIES: readonly TwwPerson[] = [
     person({
         id: 'gohdan',
         title: 'Gohdan',
-        metIn: 'tower',
         summary: 'A huge head with two floating hands.',
         where: 'The tower’s highest room, up past the statue puzzles.',
         notes: ['Fire arrows at the eye on each hand, then at the eyes on the head. When it falls, throw a bomb into its open mouth.'],
@@ -419,7 +413,6 @@ export const TWW_ENEMIES: readonly TwwPerson[] = [
     person({
         id: 'phantom-ganon',
         title: 'Phantom Ganon',
-        metIn: 'master-sword',
         summary: 'A ghostly foe who fires balls of energy.',
         where: 'The Forsaken Fortress, on Link’s second visit.',
         notes: ['Bat each ball back with your sword until it hits him, then rush in and slash.'],
@@ -427,23 +420,20 @@ export const TWW_ENEMIES: readonly TwwPerson[] = [
     person({
         id: 'helmaroc-king',
         title: 'Helmaroc King',
-        metIn: 'fortress-return',
         summary: 'The giant armoured bird of the fortress.',
         where: 'The tall tower inside the Forsaken Fortress.',
-        notes: ['Run up the winding walkway first. Then sidestep its beak, which sticks in the floor, and strike its helmet with the Skull Hammer until it cracks.'],
+        notes: ['Run up the winding walkway first. When its beak gets stuck after a peck, hammer the mask with the Skull Hammer until it cracks.'],
     }),
     person({
         id: 'jalhalla',
         title: 'Jalhalla',
-        metIn: 'earth-temple',
         summary: 'A huge ghost made of many small Poes.',
         where: 'The deepest room of the Earth Temple.',
-        notes: ['Stand in a patch of light and bounce it onto him with the Mirror Shield. When he is stunned, lift him and throw him at the spiked pillars, then cut down the small Poes.'],
+        notes: ['Stand in a patch of light and bounce it onto him with the Mirror Shield. Toss the stunned ghost onto a spike to scatter it, then cut down the small Poes.'],
     }),
     person({
         id: 'molgera',
         title: 'Molgera',
-        metIn: 'wind-temple',
         summary: 'A giant sand worm in a pit of sand.',
         where: 'The sand-filled arena deep in the Wind Temple.',
         notes: ['Hit its tongue with the Hookshot to pull it in close, then slash. Roll aside when it leaps from the sand.'],
@@ -451,7 +441,6 @@ export const TWW_ENEMIES: readonly TwwPerson[] = [
     person({
         id: 'puppet-ganon',
         title: 'Puppet Ganon',
-        metIn: 'triforce-whole',
         summary: 'A three-form puppet, the last trial before the final fight.',
         where: 'Ganon’s Tower.',
         notes: ['Cut its cords with the Boomerang, then fire Light Arrows at the glowing blue orb. It changes form twice before it falls.'],
@@ -505,11 +494,11 @@ export const TWW_ITEM_HOW_TO: Readonly<Record<string, TwwItemHowTo>> = {
     },
     sail: {
         summary: 'Lets the boat catch the wind.',
-        how: 'Put it on an item button, then press it while aboard the boat to raise the sail. The yellow arrow shows the wind: you go fastest with the wind behind you and hardly move heading straight into it. Press the button again to furl it.',
+        how: 'Put it on an item button, then press it while aboard the boat to raise the sail. Keep the boat pointing the way the yellow wind arrow points for full speed; turned against the wind, it barely crawls. Press the button again to furl it.',
     },
     'wind-waker': {
         summary: 'A conductor’s baton for songs that change the world.',
-        how: 'Tilt the Control Stick to set the beat (centred, left or right), then push the C-Stick in each note’s direction as the indicator passes the centre. A song’s notes are always on the Quest Status screen.',
+        how: 'Tilt the Control Stick to set the beat (centred, left or right), then push the C-Stick in each note’s direction as the indicator passes the centre. Forgot a song? Quest Status lists each one’s beats.',
     },
     'grappling-hook': {
         summary: 'Swings you across gaps, and hauls up treasure from a boat.',

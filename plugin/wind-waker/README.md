@@ -254,7 +254,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   Labyrinth (its chart at floor 30 and Piece of Heart at 50 as tiers), Joy Pendants (the Cabana
   Deed at 20, the Hero's Charm at 40) and the Nintendo Gallery.
 - **The manual** (Ref, after Secrets, `guide/manual.ts` and `guide/manual-text.ts`): Backstory
-  (the booklet's legend, at its depth), The Story So Far in twelve parts, Characters, How to Play
+  (the legend the booklet opens with, retold from its facts), The Story So Far in twelve parts, Characters, How to Play
   and Enemies. Each part opens from what the save proves: the sail, each pearl, Gohdan's and the
   Helmaroc King's boss bits, the Master Sword, each temple's song, the sword fully woken, all
   eight shards. Who Tetra and the King of Red Lions are, and the kingdom under the sea, are told
@@ -263,7 +263,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   item entries (the Telescope, Sail, Wind Waker, Grappling Hook and Deku Leaf) are ticked by the
   item and, below the Everything level, wait until it's held. `guide/manual.test.ts` walks a
   playthrough of decoded saves and holds every entry shown to naming nothing not yet met
-  (TWWREF-01 to TWWREF-04). Puppet Ganon's entry waits for a Reveal: the Light Arrows' slot is
+  (TWW-51 to TWW-54). Puppet Ganon's entry waits for a Reveal: the Light Arrows' slot is
   untracked. No part tells the ending.
 - **Nintendo Gallery** (the Inventory tab's Nintendo Gallery card, `figurines.ts`,
   `guide/figurines.ts`): a tap opens the checklist of the 134 figurines, each named for its

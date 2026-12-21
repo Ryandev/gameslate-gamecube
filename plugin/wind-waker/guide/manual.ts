@@ -47,26 +47,22 @@ export const TWW_STORY_ORDER: readonly TwwStoryPart[] = [
  * (the sage's ghost appears as it's played, MET.laruto, MET.fado); the hunt for the shards once
  * the sword is fully woken or a shard is held; the last part once all eight shards are held.
  */
-export const TWW_STORY_REACH: ReadonlyMap<TwwStoryPart, Condition | undefined> = new Map<TwwStoryPart, Condition | undefined>([
-    ['outset', undefined],
-    ['castaway', { has: 'sail' }],
-    ['dragon-roost', { has: 'dins-pearl' }],
-    ['forest-haven', { has: 'farores-pearl' }],
-    ['jabun', { has: 'nayrus-pearl' }],
-    ['tower', BOSS_BEATEN.gohdan],
-    ['master-sword', MASTER_SWORD_HELD],
-    ['fortress-return', MET.zelda],
-    ['earth-temple', MET.laruto],
-    ['wind-temple', MET.fado],
-    ['triforce-hunt', TRIFORCE_QUEST_STARTED],
-    ['triforce-whole', ALL_SHARDS],
-]);
+export const TWW_STORY_REACH: Readonly<Record<TwwStoryPart, Condition | undefined>> = {
+    outset: undefined,
+    castaway: { has: 'sail' },
+    'dragon-roost': { has: 'dins-pearl' },
+    'forest-haven': { has: 'farores-pearl' },
+    jabun: { has: 'nayrus-pearl' },
+    tower: BOSS_BEATEN.gohdan,
+    'master-sword': MASTER_SWORD_HELD,
+    'fortress-return': MET.zelda,
+    'earth-temple': MET.laruto,
+    'wind-temple': MET.fado,
+    'triforce-hunt': TRIFORCE_QUEST_STARTED,
+    'triforce-whole': ALL_SHARDS,
+};
 
-function reachOf(part: TwwStoryPart): Condition | undefined {
-    /* TWW_STORY_REACH holds every part (manual.test.ts): a miss is a bug */
-    if (!TWW_STORY_REACH.has(part)) throw new Error(`wind-waker: no reach for the story part ${part}`);
-    return TWW_STORY_REACH.get(part);
-}
+const reachOf = (part: TwwStoryPart): Condition | undefined => TWW_STORY_REACH[part];
 
 /**
  * A person's or enemy's gate: a name the pack already holds back (conditions.ts's STORY_NAMES: the
@@ -74,7 +70,12 @@ function reachOf(part: TwwStoryPart): Condition | undefined {
  * pin; anyone else waits for the part they are first met in.
  */
 export function personGate(p: TwwPerson): Condition | undefined {
-    return findStoryReveal(p.title) ?? reachOf(p.metIn);
+    const story = findStoryReveal(p.title);
+    /* the sdk this repo pins has no guard(); an import-time throw fails every test file */
+    if (story && p.metIn) throw new Error(`wind-waker: ${p.id} keeps its STORY_NAMES gate, so its metIn would never be read`);
+    if (story) return story;
+    if (!p.metIn) throw new Error(`wind-waker: ${p.id} names no story part it is first met in`);
+    return reachOf(p.metIn);
 }
 
 const withReveal = (c: Condition | undefined) => (c ? { revealWhen: c } : {});
