@@ -254,7 +254,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   Labyrinth (its chart at floor 30 and Piece of Heart at 50 as tiers), Joy Pendants (the Cabana
   Deed at 20, the Hero's Charm at 40) and the Nintendo Gallery.
 - **The manual** (Ref, after Secrets, `guide/manual.ts` and `guide/manual-text.ts`): Backstory
-  (the legend the booklet opens with, retold from its facts), The Story So Far in twelve parts, Characters, How to Play
+  (the island custom and the legend behind it, as bare facts in our own words), The Story So Far in twelve parts, Characters, How to Play
   and Enemies. Each part opens from what the save proves: the sail, each pearl, Gohdan's and the
   Helmaroc King's boss bits, the Master Sword, each temple's song, the sword fully woken, all
   eight shards. Who Tetra and the King of Red Lions are, and the kingdom under the sea, are told

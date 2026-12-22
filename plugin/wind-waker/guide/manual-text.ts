@@ -6,8 +6,8 @@
  */
 
 /**
- * A part of the story, in the order the game tells it: Outset Island (the start, as the
- * booklet's own prologue tells it), then each part from the first moment the save proves.
+ * A part of the story, in the order the game tells it: Outset Island (the start), then each part
+ * from the first moment the save proves.
  */
 export type TwwStoryPart =
     | 'outset'
@@ -58,29 +58,27 @@ export interface TwwItemHowTo {
 
 export const TWW_BACKSTORY: ReadonlyArray<{ readonly id: string } & TwwManualText> = [
     {
-        id: 'hero-of-time',
-        title: 'A hero in green, long ago',
-        summary: 'An old tale of a kingdom saved by a boy who crossed time.',
+        id: 'green-clothes',
+        title: 'Why Link wears green',
+        summary: 'Link’s birthday outfit is a tribute to an old island legend.',
         notes: [
-            'The islanders tell of a kingdom that guarded a sacred, golden treasure. A wicked man stole it and used it to cover the land in shadow.',
-            'A boy in green, who had come across time itself, beat him with a sword evil could not stand against and shut him away. People called him the Hero of Time; parents still pass his story on.',
+            'Outset Island dresses each boy in green on the day he comes of age, after the hero of an old legend, told below. Link reaches that day as the game opens, which is why Grandma has an outfit ready for him.',
+        ],
+    },
+    {
+        id: 'hero-of-time',
+        title: 'The Hero of Time',
+        summary: 'The boy the islands still tell stories about.',
+        notes: [
+            'A boy in green who could cross time, he once beat the villain of the legend, a man who had taken a kingdom’s golden power, and sealed him away.',
         ],
     },
     {
         id: 'the-flood',
-        title: 'The hero does not return',
-        summary: 'The wicked man broke free again, and this time no hero came.',
+        title: 'How the legend ends',
+        summary: 'The tale ends with the villain loose again and no rescuer.',
         notes: [
-            'In a later age the same evil rose once more. The people waited for their hero to save them, and he never appeared.',
-            'How that kingdom ended is a mystery. Nobody living remembers it; only the old story survives.',
-        ],
-    },
-    {
-        id: 'green-clothes',
-        title: 'Boys dressed in green',
-        summary: 'One island honours the legend on every boy’s coming of age.',
-        notes: [
-            'On Outset Island, a boy who comes of age is given a green tunic like the hero’s. The island’s old folk hope it will lend him a little of the hero’s bravery.',
+            'When the villain came back, the hero didn’t, and his kingdom was lost.',
         ],
     },
 ];
@@ -100,24 +98,24 @@ export const TWW_STORY: Readonly<Record<TwwStoryPart, TwwManualText>> = {
         summary: 'Link is flung into the sea and picked up by a talking boat with no sail.',
         notes: [
             'The pirates’ ship heads for the Forsaken Fortress, where Aryll is held. Link sneaks in, dodging searchlights and guards, and gets his sword back, but the giant bird snatches him just as he reaches her and hurls him far out over the sea.',
-            'A red-bodied boat fishes him out and brings him to Windfall Island. It can speak: it is the King of Red Lions, an expert on the sea. He has no sail, and Zunari on Windfall Island sells one.',
+            'He comes to on Windfall Island, pulled from the water by a red boat that can speak. It knows the sea, goes by King of Red Lions, and offers to carry Link, but has no sail; the merchant Zunari, in the island’s town, has one for sale.',
         ],
     },
     'dragon-roost': {
         title: 'The angry dragon of Dragon Roost Island',
         summary: 'Link calms the raging dragon and wins the first pearl.',
         notes: [
-            'The boat steers for Dragon Roost Island, where the bird-folk known as the Rito live. Their dragon Valoo has flown into a rage, and Prince Komali cannot get a scale from him to grow his wings.',
-            'Link tosses Medli, who looks after Valoo, up to the mouth of Dragon Roost Cavern, but monsters carry her off. He finds her shut in a cage near the top, and deep inside a huge creature is clawing at the dragon’s tail.',
-            'Once the creature is beaten Valoo calms down, and Komali gives Link Din’s Pearl.',
+            'The Rito of Dragon Roost Island keep the first pearl, and they have a problem: Valoo, the dragon on their peak, is furious, so no one can get near him. Prince Komali needs one of his scales before he can fly, and sulks in his room without it.',
+            'Medli, Valoo’s young attendant, sets off to calm him. The winds round the peak are too wild for her to fly up, so Link throws her to the cavern mouth; monsters later lock her in a cage near the top. The cause of the rage is deep inside: a huge creature is clawing at the dragon’s tail.',
+            'With the creature dead the dragon settles, and a grateful Komali hands over Din’s Pearl.',
         ],
     },
     'forest-haven': {
         title: 'A tree in trouble at Forest Haven',
         summary: 'Link rescues a lost Korok and wins the second pearl.',
         notes: [
-            'The boat then sails south to Forest Haven, a giant tree where the Koroks live. ChuChus are swarming over the Great Deku Tree, and Makar, who plays the music at the yearly Korok ceremony, has wandered into the Forbidden Woods.',
-            'A monster swallowed Makar there. Link frees him, and the Great Deku Tree thanks Link with Farore’s Pearl.',
+            'The second pearl belongs to the Great Deku Tree, in Forest Haven to the south, home of the little Koroks. Link has to knock the ChuChus off his bark first. Then the Koroks’ yearly ceremony stalls: Makar, who should be playing for it, has strayed into the Forbidden Woods.',
+            'A monster in the woods has swallowed him. Once Link cuts him free, Farore’s Pearl is his reward.',
         ],
     },
     jabun: {
@@ -132,7 +130,7 @@ export const TWW_STORY: Readonly<Record<TwwStoryPart, TwwManualText>> = {
         title: 'A tower from the sea',
         summary: 'Three pearls raise a tower from the sea, and Link passes its last test.',
         notes: [
-            'On the Triangle Islands, a statue on each island takes one of the pearls. Light from the three pearls joins up and a huge building, the Tower of the Gods, comes up out of the water, put there by the gods to test courage.',
+            'Each pearl goes onto a goddess statue, one on each of the three Triangle Islands. Set all three, and their beams meet; up from the water between them comes the Tower of the Gods, a trial the gods left for anyone claiming courage.',
             'Link works through its statue puzzles, finds the Hero’s Bow, and faces Gohdan, the final test. When Gohdan gives way, a path opens ahead.',
         ],
     },
@@ -148,9 +146,9 @@ export const TWW_STORY: Readonly<Record<TwwStoryPart, TwwManualText>> = {
         title: 'Back to the fortress, and the truth',
         summary: 'The captives are freed, and the story’s secrets come out.',
         notes: [
-            'Link goes back to the Forsaken Fortress. With the pirates’ help, Aryll and the other captive girls are freed while Link fights the giant bird.',
-            'Then Ganondorf, the evil from the legend, steps in. The Master Sword turns out to have lost its strength against evil, and he works out that Tetra is Princess Zelda. The Rito and Valoo come to the rescue.',
-            'The King of Red Lions carries them back below the sea. This drowned land is Hyrule, which the gods sank to hold Ganondorf back, and the boat’s true self is its king. The two sages whose prayers powered the sword were both slain.',
+            'Here the secrets come out. The land under the sea is Hyrule, drowned by the gods long ago to trap Ganondorf, the evil from the legend. The talking boat was its king all along, and Tetra is Princess Zelda.',
+            'It begins as a rescue: Link storms the Forsaken Fortress and fights the giant bird, while Tetra’s crew get Aryll and the other girls out. Ganondorf is waiting, and the new sword does nothing to him. Valoo and the Rito swoop in and get the pair away.',
+            'Back beneath the waves the king explains why the blade failed. Its strength came from two sages’ prayers, and those prayers have stopped: both sages are dead.',
         ],
     },
     'earth-temple': {
@@ -173,8 +171,8 @@ export const TWW_STORY: Readonly<Record<TwwStoryPart, TwwManualText>> = {
         title: 'The hunt for the eight shards',
         summary: 'The sword is restored, but the Triforce of Courage lies in pieces at sea.',
         notes: [
-            'With its power back, the sword is ready, but the Triforce of Courage, which the Hero of Time once held, shattered into eight shards that now lie on the sea floor.',
-            'Link needs Triforce Charts to find them. Tingle can decipher each chart for a fee.',
+            'The sages have done their work and the sword shines again, but one thing is still missing. Link must rebuild the Triforce of Courage, the Hero of Time’s own piece; it lies broken in eight shards across the sea floor.',
+            'The shards are marked on Triforce Charts written in a code only Tingle can read, and he charges for each one.',
         ],
     },
     'triforce-whole': {
@@ -244,7 +242,7 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
         metIn: 'castaway',
         summary: 'An odd fellow with a map stall, whom Link can call for help.',
         where: 'Windfall Island, where he starts out locked in a cell.',
-        notes: ['Link can call him with the Tingle Tuner, which works with a Game Boy Advance on a cable.'],
+        notes: ['Plug a Game Boy Advance into the GameCube by cable and the Tingle Tuner puts him on call.'],
     }),
     person({
         id: 'king-of-red-lions',
@@ -328,14 +326,14 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
         title: 'Laruto',
         summary: 'The ghost of the earlier Earth sage.',
         where: 'She appears when you first conduct the Earth God’s Lyric.',
-        notes: ['She prayed to keep the sword’s power alive until Ganondorf’s forces killed her. Her ghost guides Link to the new Earth sage.'],
+        notes: ['Her prayers were part of what kept the sword strong, and Ganondorf’s monsters murdered her. Her ghost now points Link to whoever must take her place.'],
     }),
     person({
         id: 'fado',
         title: 'Fado',
         summary: 'The ghost of the earlier Wind sage.',
-        where: 'He appears when you first conduct the Wind God’s Aria.',
-        notes: ['He prayed for the sword until Ganondorf’s forces killed him. His ghost guides Link to the new Wind sage.'],
+        where: 'His ghost shows itself the first time you conduct the Wind God’s Aria.',
+        notes: ['Ganondorf killed him as well, which cut off the sword’s second source of power. He returns as a ghost to show Link the heir to his task.'],
     }),
 ];
 
@@ -353,7 +351,7 @@ export const TWW_ENEMIES: readonly TwwPerson[] = [
         id: 'moblin',
         title: 'Moblin',
         metIn: 'castaway',
-        summary: 'A hulking guard with a long spear.',
+        summary: 'A big pig-faced brute who fights with a spear.',
         where: 'The Forsaken Fortress, where they patrol.',
         notes: ['In the fortress, slip past them by hiding under a barrel whenever one looks your way.'],
     }),
@@ -394,21 +392,21 @@ export const TWW_ENEMIES: readonly TwwPerson[] = [
         title: 'Gohma',
         summary: 'A giant armoured creature clawing at the dragon’s tail.',
         where: 'The last room of Dragon Roost Cavern.',
-        notes: ['Latch the Grappling Hook onto the dragon’s tail on the ceiling and hang from it: the tug drops a rock on Gohma’s shell. Three rocks crack it; then hook its eye and slash it.'],
+        notes: ['The dragon’s tail pokes through the roof: swing from it on the Grappling Hook, and your weight shakes a rock loose onto Gohma’s back. Three rocks break the armour; then pull in its eye with the hook and cut it.'],
     }),
     person({
         id: 'kalle-demos',
         title: 'Kalle Demos',
         summary: 'A huge plant that hangs from the ceiling.',
         where: 'The last room of the Forbidden Woods.',
-        notes: ['Cut the vines holding it up with the Boomerang. It drops and opens, so slash the flower inside, then run before it closes on you.'],
+        notes: ['Throw the Boomerang through the vines it hangs from. It drops and opens, so slash the flower inside, then run before it closes on you.'],
     }),
     person({
         id: 'gohdan',
         title: 'Gohdan',
         summary: 'A huge head with two floating hands.',
         where: 'The tower’s highest room, up past the statue puzzles.',
-        notes: ['Fire arrows at the eye on each hand, then at the eyes on the head. When it falls, throw a bomb into its open mouth.'],
+        notes: ['Shoot each hand in the eye on its palm, then shoot the head’s two eyes. Once it drops, a bomb in the mouth does the damage.'],
     }),
     person({
         id: 'phantom-ganon',
@@ -422,21 +420,21 @@ export const TWW_ENEMIES: readonly TwwPerson[] = [
         title: 'Helmaroc King',
         summary: 'The giant armoured bird of the fortress.',
         where: 'The tall tower inside the Forsaken Fortress.',
-        notes: ['Run up the winding walkway first. When its beak gets stuck after a peck, hammer the mask with the Skull Hammer until it cracks.'],
+        notes: ['Climb the spiral walkway to the top. Dodge a peck and its beak sticks fast in the boards: that is your chance to pound the mask with the Skull Hammer, again and again until it breaks.'],
     }),
     person({
         id: 'jalhalla',
         title: 'Jalhalla',
         summary: 'A huge ghost made of many small Poes.',
         where: 'The deepest room of the Earth Temple.',
-        notes: ['Stand in a patch of light and bounce it onto him with the Mirror Shield. Toss the stunned ghost onto a spike to scatter it, then cut down the small Poes.'],
+        notes: ['Catch a sunbeam on the Mirror Shield and turn it on him until he goes solid. Toss the stunned ghost onto a spike to scatter it, then cut down the small Poes.'],
     }),
     person({
         id: 'molgera',
         title: 'Molgera',
         summary: 'A giant sand worm in a pit of sand.',
         where: 'The sand-filled arena deep in the Wind Temple.',
-        notes: ['Hit its tongue with the Hookshot to pull it in close, then slash. Roll aside when it leaps from the sand.'],
+        notes: ['When its tongue comes out, Hookshot it: that drags the worm close enough for sword cuts. Roll aside when it leaps from the sand.'],
     }),
     person({
         id: 'puppet-ganon',
