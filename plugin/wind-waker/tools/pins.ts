@@ -50,8 +50,7 @@ const BIG_OCTO = 'Big Octo';
 
 const CHEST_NAMES: ReadonlySet<string> = new Set(TWW_COLLECTIBLE_PROCS.chest.names);
 const FIELD_ITEM_NAMES: ReadonlySet<string> = new Set(TWW_COLLECTIBLE_PROCS.fieldItem.names);
-/* where a pig digs something up (d_a_tag_kb_item.cpp) */
-const DUG_ITEM_NAMES: ReadonlySet<string> = new Set(['TagKb']);
+const DUG_ITEM_NAMES: ReadonlySet<string> = new Set(TWW_COLLECTIBLE_PROCS.dugItem.names);
 /* daTagKbItem_c::_create checks no bit for this one */
 const DUG_ITEM_NO_BIT = 0x1f;
 const SALVAGE_NAMES: ReadonlySet<string> = new Set(TWW_COLLECTIBLE_PROCS.salvage.names);

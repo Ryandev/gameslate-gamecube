@@ -300,9 +300,9 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   checked against each dungeon's stage on the disc, TWW-41). The game keeps no statue bit of its
   own: the chest is the record.
 - **Great Fairies** (the Great Fairies card, `great-fairies.ts`, `guide/great-fairies.ts`): the
-  seven fairies by island, each with how to reach her and what she gives, read from the upgrade
-  sizes the save holds (TWW-42): two fairies a wallet, bomb bag and quiver step, either of a pair
-  first, and Two-Eye Reef's the doubled magic.
+  seven fairies by island, each with how to reach her and what she gives, each read from the
+  event she sets in the save as she leaves (TWW-42, TWW-55), so either of a pair ticks alone; her
+  pin on the sea ticks with her row.
 - **The bags** (the Inventory tab's Spoils Bag, Bait Bag and Delivery Bag grids, `bags.ts`,
   `guide/bags.ts`): every kind each bag holds, with its count (a spoil's own count, the bait in
   all its slots, a pear or a delivery a slot), the game's own picture, and a tap for what it's
@@ -351,7 +351,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 | Triforce Shards' guide | the Inventory tab: tap a shard in the Triforce grid, or the Triforce checklist (each row with the shard's picture, as in the grid) | written; each shard read from the save |
 | Charts | the Inventory tab: the Charts card's Charts, Deciphered and Salvaged counts, each a checklist | written; read from the save |
 | Tingle Statues | the Inventory tab: the Tingle Statues card's checklist, a row a dungeon; its Reward line, Tingle Island's payment | written; read from the save (each statue's chest); the payment untested (Caveats) |
-| Great Fairies | the Inventory tab: the Great Fairies card's checklist, a row an island | written; read from the save's upgrade sizes; a pair one step up reads not tracked |
+| Great Fairies | the Inventory tab: the Great Fairies card's checklist, a row an island | written; each read from her own event in the save, untested on screen |
 | Bags | the Inventory tab: the Spoils Bag, Bait Bag and Delivery Bag grids, a count on each slot | written; read from the save |
 | Pieces of Heart on the ground | the Map tab: each one's pin greyed once Link has taken it | read from the save |
 | AI chips | the Chat tab: in a dungeon, at sea, with low hearts or no magic | read live |
@@ -366,20 +366,15 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
 - **Tingle Island's payment (untested):** the amounts on the Tingle Statues' Reward line haven't
   been seen paid on screen.
 - **Rewards ticked by the save's events (untested):** the 16 Pieces of Heart someone gives you (a
-  game won, a trade, a letter) tick from what the game writes in the save as they hand it over.
-  They add up right in shared saves, but none has been watched ticking in play.
+  game won, a trade, a letter) and the seven Great Fairies tick from what the game writes in the
+  save as they hand it over. They add up right in shared saves (Orca's, the withered trees', the
+  Goron merchant's and Eastern Fairy Island's only in the Japanese version's), but none has been
+  watched ticking in play.
 - **Two map pins, position approximate:** on the whole sea, Outset Island's Great Fairy
   sits at the Fairy Woods' entrance (her fountain is beyond it), and the Tower of the Gods' Tingle
   Statue on the tower itself. Each pin's text says so.
 
 ## Limitations
-
-- **Not tracked:** a Great Fairy of a pair (Outset and Northern for the wallet, Eastern and
-  Southern for the bomb bag, Western and Thorned for the quiver) while only one of the pair's
-  steps is taken: they give the same steps in whichever order Link visits them, and the save
-  keeps only the size, so neither row is known. The Queen of Fairies isn't on the Great Fairies
-  checklist (she gives no upgrade; she stays in Secrets). A bag's grid counts a kind, not a slot
-  (the menu's order of slots isn't shown).
 
 - **Not tracked:** the items no two saves' menus showed held and not (the Untracked table's `unseen`). The app shows
   them as not tracked rather than as 0 or missing: the bow's slot, held, is not tracked (it may be
@@ -431,6 +426,9 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   it tints as it draws it) and of its own for the starting wallet, quiver and bomb bag (the game has none: they borrow the bow's, the bombs' and the Big Wallet's dimmed, gameslate-gamecube#3); a picture of its own for each Master Sword stage, each song,
   and forest water (the game draws the Master Sword with its first picture, every song with the
   Wind Waker's baton, and water and forest water with one picture in two files).
+- **Not shown:** the Queen of Fairies on the Great Fairies checklist (she gives no upgrade; she
+  stays in Secrets). A bag's grid counts a kind, not a slot (the menu's order of slots isn't
+  shown).
 
 - **Can be wrong:** two of the whole sea's pins (TWW-46) stand, position approximate,
   where the way in starts, not at the place. Outset Island's Great Fairy: her fountain is entered
@@ -955,7 +953,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   Pieces of Heart checklist (TWW-37): each of its ten pinned rows names a Piece of Heart pin
   read from the same bit, on a map of the row's own place, and the only Piece of Heart pins with
   no row are the submarines' two (one stage for every submarine, and nothing on the disc says
-  which sea sector enters which room, so neither row names one). Each shard the disc sinks by its
+  which sea sector enters which room, so neither row names one; superseded on 2026-12-23: the
+  ship's own params name the room). Each shard the disc sinks by its
   item number (five of the eight charts' spots are on the sea's maps: 1, 2, 4, 7 and 8) lies at
   the place its Triforce row is named for (TWW-38). Swapping two islands' chests, and then two
   shards' places, each failed it.
@@ -1164,11 +1163,18 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     Isles and Rock Spire Isle no chart marks, Six-Eye Reef's submarine and Stone Watcher's
     lookout. In the Japanese disc's saves (`GZLJ01`, the same save layout, not a build the pack
     supports) a finished file ticks all 44, twice.
-  - *On the disc.* The gated disc tests (`TWW_DISC`, all 22 passed on the PC on 2026-12-23) hold
+  - *On the disc.* The gated disc tests (`TWW_DISC`, all 23 passed on the PC on 2026-12-23) hold
     that each of the 28 placed pieces is a Piece of Heart pin of the row's own place reading the
     row's own bit, that each submarine's row reads the chest in the room that sector's ship
     leads into, and that each giver's module on the disc sets its row's event. Three of the older
     ones had been failing since 0.8.20 unrun, on labels TWW-49 changed; they read the new ones.
+  - *The Great Fairies.* Each sets her own event as she leaves: the pinned disc's `d_a_bigelf`
+    picks it by her type, the gated disc test (`TWW-42`) holds each island's fairy to it, and the
+    decomp's `d_a_npc_photo.cpp` checks the same seven. In all 18 US logs the fairies ticked match
+    the wallet, bomb bag, quiver and magic sizes: none, Western alone (60 arrows), Southern and
+    Two-Eye Reef's (60 bombs, the doubled magic), and all but Eastern (5,000, 60, 99, doubled).
+    Eastern's is set only in the Japanese disc's saves, where eight practice files also hold the
+    doubled magic with no fairy met: the event is read, not the size.
   - *Not seen:* a reward's row ticking as it's given, on any screen (Caveats).
 
 ### Untracked

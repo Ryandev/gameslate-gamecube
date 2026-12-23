@@ -88,7 +88,7 @@ confirmed on the game's screen shipped as not tracked.
   never its short label, and the Pieces of Heart draw a piece's own picture, on the counter card
   and as the checklist's marker (the maintainer, 2026-12-15: "use an icon when you have one").
 - **TWW-25** The Map tab pins what the player's disc places in each room: chests (named only for
-  a heart they hold: TWW-48), Pieces of Heart and Heart Containers (in a chest or on the ground), the sea's sunken
+  a heart they hold: TWW-48), Pieces of Heart and Heart Containers (in a chest, on the ground or buried), the sea's sunken
   treasure, and the enemies and characters where they spawn, each kind under its own toggle (the
   lead's brief, 2026-12-15: "map support akin to OOT or MM").
 - **TWW-26** A collectible's pin reads opened or taken from the save's own bit once a run backs
@@ -174,9 +174,10 @@ confirmed on the game's screen shipped as not tracked.
   taken from that chest's opened bit, which is all the game keeps of a statue
   (gameslate-gamecube#7).
 - **TWW-42** The Great Fairies card opens a checklist of the seven Great Fairies, by island, each
-  saying how to reach her and what she gives, read from the upgrade sizes the save holds: a pair
-  of fairies (two wallet, two bomb bag, two quiver) whose upgrade has gone one step reads not
-  tracked for both, never one guessed (gameslate-gamecube#8).
+  saying how to reach her and what she gives, read from the event she sets in the save herself
+  (TWW-55), so each of a pair (two wallet, two bomb bag, two quiver) ticks alone, whichever was
+  met first (gameslate-gamecube#8; until 2026-12-23 only the sizes were read, and a pair one step
+  up read not tracked for both).
 - **TWW-43** The Inventory tab draws the Spoils, Bait and Delivery Bags as grids of everything
   each can hold, with the count held on each (a spoil's own count, the bait in all its slots),
   each picture the game's own, and a tap says what it is for and where it comes from
@@ -203,7 +204,7 @@ confirmed on the game's screen shipped as not tracked.
   flag. Now why can we not do tingle island statue payment & just in caveat say its untested?
   same with great fairies missing?"): the figurine pictures not drawn and the creatures' plain
   markers, accepted; Puppet Ganon and Ganondorf never ticking; the wallet, quiver and bomb bag
-  sizes read from the save where the decomp puts them, so the Great Fairy pairs and the
+  sizes read from the save where the decomp puts them, so the
   Inventory's upgrade slots read; Tingle Island's payment for the statues, with its amounts,
   untested; and the two whole-sea pins with no doorway of their own, Outset's Great Fairy at the
   Fairy Woods' doorway and the Tower of the Gods' Tingle Statue on the tower, each pin's text

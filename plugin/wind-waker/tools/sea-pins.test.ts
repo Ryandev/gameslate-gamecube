@@ -1,7 +1,7 @@
 import type { MapLandmark } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { buildDzb, wall } from '../fixtures/fake-stage.js';
-import { TWW_GREAT_FAIRIES } from '../great-fairies.js';
+import { greatFairyMet, TWW_GREAT_FAIRIES } from '../great-fairies.js';
 import { placeId } from '../places.js';
 import { TWW_SEA_ROOMS } from '../stages.js';
 import { parseDzb } from './dzb.js';
@@ -32,13 +32,13 @@ const fairyIslands = (octos: MapLandmark[]): SeaSector[] =>
     );
 
 describe('TWW-44: the Great Fairies on the sea', () => {
-    it("puts each fairy at her fountain's doorway, and Two-Eye Reef's at its Big Octo, each ticked by her checklist's flag", () => {
+    it("puts each fairy at her fountain's doorway, and Two-Eye Reef's at its Big Octo, each ticked by her checklist row's event", () => {
         const { pins, unplaced } = greatFairyPins(fairyIslands([octo(5)]));
         expect(unplaced).toEqual([]);
         expect(pins).toHaveLength(TWW_GREAT_FAIRIES.length);
         const northern = pins.find(p => p.id === 'great_fairy_fairy-northern-fairy-island');
         /* unseen until her island's sector is sailed into (TWW-49) */
-        expect(northern).toMatchObject({ category: 'great-fairies', collectedBy: { flag: 'fairy-northern-fairy-island' }, area: 'northern-fairy-island' });
+        expect(northern).toMatchObject({ category: 'great-fairies', collectedBy: greatFairyMet('fairy-northern-fairy-island'), area: 'northern-fairy-island' });
         expect(northern?.world[0]).toBe(1001);
         expect(northern?.context).toBeUndefined();
         expect(pins.find(p => p.id === 'great_fairy_fairy-two-eye-reef')?.world).toEqual([5, 0, 0]);
@@ -47,7 +47,7 @@ describe('TWW-44: the Great Fairies on the sea', () => {
     it("TWW-46: puts Outset's fairy at the doorway into the Fairy Woods, saying it's approximate, and not at a fountain doorway", () => {
         const { pins } = greatFairyPins(fairyIslands([octo(5)]));
         const outset = pins.find(p => p.id === 'great_fairy_fairy-outset-island');
-        expect(outset).toMatchObject({ world: [1004, expect.any(Number), expect.any(Number)], collectedBy: { flag: 'fairy-outset-island' } });
+        expect(outset).toMatchObject({ world: [1004, expect.any(Number), expect.any(Number)], collectedBy: greatFairyMet('fairy-outset-island') });
         expect(outset?.context).toContain('Fairy Woods');
         expect(outset?.context).toContain(APPROXIMATE);
         /* seen on the map on 2026-12-16: approximate, no longer untested */

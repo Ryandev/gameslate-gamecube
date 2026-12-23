@@ -21,11 +21,13 @@ texture file names, and object archive and model file names:
 - `plugin/wind-waker/items.ts`: the item ids (`d_item_data.h`), inventory slots, and the menu's equipment choice (`d_menu_collect.cpp`).
 - `plugin/wind-waker/stages.ts`: the Great Sea's room numbering (`dIslandRoomNo_e`, `d_save.h`).
 - `plugin/wind-waker/heart-pieces.ts`: the save tables' numbers (the `STAGE_*` enum of `dSv_save_c`,
-  `d_save.h`), the event each reward sets (the giver's own `d_a_*.cpp`) and the letters' registers
-  (`d_save_event_flag.inc`).
+  `d_save.h`), the room a ship leads into (`IkadaGetRoomNoArg0`, `d_stage.h`), the letters'
+  registers (`d_save_event_flag.inc`) and the event each reward sets (`d_a_npc_ji1.cpp`,
+  `d_a_npc_mk.cpp`, `d_a_auction.cpp`, `d_a_npc_bs1.cpp`, `d_a_npc_people.cpp`,
+  `d_a_npc_roten.cpp`). The numbers of five givers it hasn't matched are ids read from the pinned
+  disc's own modules.
 - `plugin/wind-waker/events.ts`: the event bits and registers (`dSv_event_c`'s `onEventBit`,
-  `isEventBit` and `getEventReg` in `d_save.cpp`), a letter's states (`d_letter.h`,
-  `d_letter.cpp`) and the deliveries received (`isReserve`, `item_func_mo_letter`).
+  `isEventBit` and `getEventReg` in `d_save.cpp`), a letter's states (`d_letter.cpp`) and the deliveries received (`isReserve`, `item_func_mo_letter`).
 - `plugin/gamecube/bti.ts`: the BTI header layout (`ResTIMG`, `JUTTexture.h`).
 - `plugin/wind-waker/icons.ts`: the icon texture file names in `res/Msg/itemicon.arc`
   (`item_texture_tbl` and `item_resource` in `d_item_data.cpp`; `triTex`, `symTex` and `wepTex`
@@ -42,8 +44,9 @@ texture file names, and object archive and model file names:
 - `plugin/wind-waker/charts.ts`: the charts' save bits (`dSv_player_map_c`; `isGetMap`,
   `isCompleteMap` and `isTriforce` in `d_save.cpp`; `onCompleteCollectMap` in `d_a_salvage.cpp`)
   and the chart table's layout (`aramCmapDatPnt_t`).
-- `plugin/wind-waker/great-fairies.ts`: what each upgrade sets (`item_func_max_rupee_up1/2`,
-  `max_bomb_up1/2`, `max_arrow_up1/2` and `max_mp_up1` in `d_item.cpp`).
+- `plugin/wind-waker/great-fairies.ts`: which event bits are the Great Fairies'
+  (`d_a_npc_photo.cpp`'s check of all seven); which is whose is read from the pinned disc's own
+  `d_a_bigelf` module, which the decomp hasn't matched.
 - `plugin/wind-waker/tingle-statues.ts`: where the Tingle Statues are saved
   (`dComIfGs_isStageTbox` in `d_a_npc_tc.cpp`; the `STAGE_*` numbers in `d_save.h`).
 - `plugin/wind-waker/figurines.ts`: the figurines' event registers, count and halls

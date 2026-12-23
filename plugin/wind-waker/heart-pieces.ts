@@ -1,4 +1,4 @@
-/*! Derived from zeldaret/tww (CC0-1.0): the save tables' numbers (d_save.h's dSv_save_c STAGE_* enum), and the event each reward sets as it is given (d_a_npc_ji1, d_a_npc_mk, d_a_auction, d_a_npc_bs1, d_a_npc_people, d_a_npc_kg1, d_a_npc_kg2, d_a_npc_bmcon1, d_a_obj_ftree, d_a_npc_roten, d_a_npc_kp1; d_save_event_flag.inc's letters) */
+/*! Derived from zeldaret/tww (CC0-1.0): the save tables' numbers (d_save.h's dSv_save_c STAGE_* enum), the room a ship leads into (d_stage.h's IkadaGetRoomNoArg0), the letters' registers (d_save_event_flag.inc) and the event each reward sets as it is given (d_a_npc_ji1, d_a_npc_mk, d_a_auction, d_a_npc_bs1, d_a_npc_people, d_a_npc_roten). The events of the givers it hasn't matched (d_a_npc_kg1, d_a_npc_kg2, d_a_npc_bmcon1, d_a_obj_ftree, d_a_npc_kp1) are ids read from the pinned disc's own modules */
 import type { CollectibleSet, Condition } from '@gameslate/sdk';
 import { chartCollectNo, chartSalvagedBy } from './charts.js';
 import { deliveryHandedOver, eventBit, letterRead } from './events.js';

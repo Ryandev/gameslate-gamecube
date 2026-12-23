@@ -30,7 +30,7 @@ import {
 import { readBags, TWW_BAG_ITEMS } from './bags.js';
 import { DELIVERIES_SET, deliveryFlagSet, EVENTS_SET, eventFlagSet } from './events.js';
 import { chartCounters, chartFlagSets } from './charts.js';
-import { greatFairiesVisited, greatFairyFlags } from './great-fairies.js';
+import { greatFairiesMet } from './great-fairies.js';
 import { tingleStatuesTaken } from './tingle-statues.js';
 import { queuedCreatures, readActorQueue, type QueuedActor } from './live-actors.js';
 import { getLoadingPlace, getPlace, mapRoomId, TWW_MENUS } from './places.js';
@@ -396,19 +396,16 @@ function figurineCounter(
     return { figurines: figurinesMade(figurineFlagSet(raw.saveBits)) };
 }
 
-/** The checklists' counts each group can give: charts, Tingle Statues, bags; the Great Fairies
- * only once every size they rest on is read. */
+/** The checklists' counts each group can give: charts, Tingle Statues, bags, Great Fairies. */
 function checklistCounters(
     raw: TwwRaw,
-    sizes: Readonly<Record<string, number>>,
     tracked: ReadonlySet<TwwEvidenceGroup>,
 ): Record<string, number> {
-    const fairies = greatFairiesVisited(sizes);
     return {
         ...(tracked.has('charts') ? chartCounters(chartFlagSets(raw.player)) : {}),
         ...(tracked.has('chests') ? { tingleStatues: tingleStatuesTaken(saveFlagSets(raw.saveBits).tbox) } : {}),
         ...(tracked.has('bags') ? readBags(raw.player).counts : {}),
-        ...(fairies === undefined ? {} : { greatFairies: fairies }),
+        ...(tracked.has('events') ? { greatFairies: greatFairiesMet(raw.saveBits) } : {}),
     };
 }
 
@@ -440,7 +437,7 @@ export function twwState(
     const counters = {
         ...sizes,
         ...figurineCounter(raw, tracked, verifiedFigurines),
-        ...checklistCounters(raw, sizes, tracked),
+        ...checklistCounters(raw, tracked),
     };
     return {
         phase,
@@ -452,8 +449,7 @@ export function twwState(
         ...flagSetsOf(raw, tracked),
         ...twwCreatures(raw, tracked),
         objectives: {},
-        /* a Great Fairy's visit, where the sizes read decide it (great-fairies.ts) */
-        flags: greatFairyFlags(sizes),
+        flags: {},
     };
 }
 

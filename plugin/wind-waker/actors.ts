@@ -147,6 +147,8 @@ export const TWW_COLLECTIBLE_PROCS = {
     chest: { proc: 0x0126, names: ['takara', 'takara2', 'takara3', 'takara4', 'takara5', 'takara6', 'takara7', 'takara8', 'takaraK', 'takaraI', 'takaraM', 'tkrASw', 'tkrAGc', 'tkrAKd', 'tkrAIk', 'tkrBMs', 'tkrCTf', 'tkrAOc', 'tkrAOs'] },
     /* fpcNm_ITEM_e: an item lying on the ground */
     fieldItem: { proc: 0x0101, names: ['item', 'itemFLY'] },
+    /* fpcNm_TAG_KB_ITEM_e: where a pig digs something up */
+    dugItem: { proc: 0x01a4, names: ['TagKb'] },
     /* fpcNm_Salvage_e: a spot on the sea the grappling hook salvages from */
     salvage: { proc: 0x0194, names: ['Salvage', 'SwSlvg', 'Salvag2', 'SalvagN', 'SalvagE', 'SalvFM'] },
 } as const;

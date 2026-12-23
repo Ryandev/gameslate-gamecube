@@ -118,7 +118,9 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     /* untested on screen (README, Caveats; memory-offsets.md, "ship untested with a caveat"): each
      * bit is the one the pinned disc's own code sets as it hands the reward over, in the array the
      * gallery's screens placed, and the pieces they say were given add up to the hearts held in all
-     * 18 files of the US shared saves (README, Verification) */
+     * 18 files of the US shared saves, as the Great Fairies do to the sizes; Orca's, the trees',
+     * the merchant's and Eastern Fairy Island's are set only in the Japanese disc's (README,
+     * Verification) */
     'events',
 ]);
 

@@ -1,5 +1,5 @@
 import type { MapLandmark } from '@gameslate/sdk';
-import { TWW_GREAT_FAIRIES } from '../great-fairies.js';
+import { greatFairyMet, TWW_GREAT_FAIRIES } from '../great-fairies.js';
 import { TINGLE_STATUES } from '../guide/tingle-statues.js';
 import { TWW_SEA_ROOMS } from '../stages.js';
 import { chestCollectedBy } from '../save-flags.js';
@@ -94,7 +94,7 @@ export function greatFairyPins(sectors: readonly SeaSector[]): SeaPins {
             /* unseen until her island's sector is sailed into (TWW-49) */
             area: sector.locationId,
             ...(via ? { context: via.context } : {}),
-            collectedBy: { flag: f.id },
+            collectedBy: greatFairyMet(f.id),
         });
     }
     return out;

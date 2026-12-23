@@ -19,7 +19,7 @@ import { readArchive } from '../../gamecube/rarc.js';
 import { figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_GALLERY_HALLS } from '../figurines.js';
 import { TWW_FIGURINES_NOT_DRAWN } from '../figurine-models.js';
 import { SEA_LAYER_NAME, SECTOR_SPAN } from './maps.js';
-import { TWW_GREAT_FAIRIES } from '../great-fairies.js';
+import { GREAT_FAIRY_EVENTS, TWW_GREAT_FAIRIES } from '../great-fairies.js';
 import { HEART_PIECE_SLOTS, heartPieceChecklist } from '../heart-pieces.js';
 import { SHARDS, shardSector } from '../guide/triforce.js';
 import type { MapLandmark } from '@gameslate/sdk';
@@ -72,6 +72,16 @@ function openInput(file: string): InputFile {
 
 const YAZ0 = 'Yaz0';
 const unpacked = (b: Uint8Array): Uint8Array => (Buffer.from(b.subarray(0, 4)).toString('latin1') === YAZ0 ? yaz0Decode(b) : b);
+
+/** An actor's own code module, unpacked, from the disc's loose files or its RELS.arc. */
+function moduleOf(gc: ReturnType<typeof openGcDisc>, name: string): Buffer {
+    for (const path of gc.files.keys()) {
+        if (path.endsWith(`/${name}.rel`)) return Buffer.from(unpacked(gc.read(path)));
+        if (!/rels\.arc$/i.test(path)) continue;
+        for (const [file, bytes] of readArchive(gc.read(path))) if (file.endsWith(`${name}.rel`)) return Buffer.from(unpacked(bytes));
+    }
+    throw new Error(`no module ${name} on the disc`);
+}
 
 const layersOf = (outputs: ReturnType<ReturnType<typeof twwExtractor>['buildAsset']>): MapLayer[] =>
     outputs.flatMap(o => (o.kind === 'location' ? (o.location.map?.layers ?? []) : []));
@@ -415,39 +425,55 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         expect(chests).toEqual([heartPieceChecklist().entries?.find(e => e.id === id)?.pinId]);
     });
 
+    /* daBigelf_c's type is her params' low byte; getEventFlag's cases, in type order, each load one
+     * event (li r3, <event>; b <end>) */
+    it('TWW-42: each Great Fairy reads the event her own type sets on the disc', () => {
+        const gc = openGcDisc(disc());
+        const typesIn = (stage: string, room: number): number[] => {
+            const dzr = readArchive(gc.read(`res/Stage/${stage}/Room${room}.arc`)).get('dzr/room.dzr');
+            return (dzr ? parseActors(dzr) : []).filter(a => a.name === 'BigElf').map(a => a.params & 0xff);
+        };
+        const code = moduleOf(gc, 'd_a_bigelf');
+        const LI_R3 = 0x3860;
+        const cases = [];
+        const CASE_BYTES = 8;
+        const first = code.indexOf(Buffer.from([0x38, 0x60, 0x30, 0x20]));
+        for (let at = first; code.readUInt16BE(at) === LI_R3 && code.readUInt16BE(at + 2) !== 0; at += CASE_BYTES) cases.push(code.readUInt16BE(at + 2));
+        for (const f of TWW_GREAT_FAIRIES) {
+            const [type] = f.stageNo === undefined ? typesIn(TWW_SEA_STAGE, TWW_SEA_ROOMS.indexOf(f.island) + 1) : typesIn(`Fairy0${f.stageNo}`, 0);
+            expect(cases[type ?? -1], f.id).toBe(GREAT_FAIRY_EVENTS.get(f.id));
+        }
+    });
+
     /* the giver's own module on the disc passes the bit's number to onEventBit (li r4, <number>);
-     * the auction's lots are a table of its own: the piece, its message 0x1D13, its price, its bit */
+     * the auction's lots are a table of its own (message id, price, event), found by the piece's
+     * message, its price skipped */
     it('TWW-55: each reward read from an event bit names the one its giver sets on the disc', () => {
         const LI_R4 = [0x38, 0x80];
-        const LOT = [0x1d, 0x13, 0x00, 0x50];
-        const givers: ReadonlyMap<string, readonly [string, readonly number[]]> = new Map([
-            ['outset-orca-sword-drill', ['d_a_npc_ji1', LI_R4]],
-            ['windfall-night-auction', ['d_a_auction', LOT]],
-            ['windfall-killer-bees', ['d_a_npc_mk', LI_R4]],
-            ['windfall-decorate-town', ['d_a_npc_people', LI_R4]],
-            ['windfall-windmill-man', ['d_a_npc_people', LI_R4]],
-            ['windfall-linda-and-anton', ['d_a_npc_people', LI_R4]],
-            ['rock-spire-beedle-ship', ['d_a_npc_bs1', LI_R4]],
-            ['spectacle-island-cannon-game', ['d_a_npc_kg2', LI_R4]],
-            ['windfall-battleship-game', ['d_a_npc_kg1', LI_R4]],
-            ['flight-platform-glide', ['d_a_npc_bmcon1', LI_R4]],
-            ['forest-haven-korok-trees', ['d_a_obj_ftree', LI_R4]],
-            ['greatfish-goron-last-trade', ['d_a_npc_roten', LI_R4]],
+        const LOT_MESSAGE = [0x1d, 0x13];
+        const LOT_EVENT_AT = 4;
+        const givers: ReadonlyMap<string, string> = new Map([
+            ['windfall-night-auction', 'd_a_auction'],
+            ['outset-orca-sword-drill', 'd_a_npc_ji1'],
+            ['windfall-killer-bees', 'd_a_npc_mk'],
+            ['windfall-decorate-town', 'd_a_npc_people'],
+            ['windfall-windmill-man', 'd_a_npc_people'],
+            ['windfall-linda-and-anton', 'd_a_npc_people'],
+            ['rock-spire-beedle-ship', 'd_a_npc_bs1'],
+            ['spectacle-island-cannon-game', 'd_a_npc_kg2'],
+            ['windfall-battleship-game', 'd_a_npc_kg1'],
+            ['flight-platform-glide', 'd_a_npc_bmcon1'],
+            ['forest-haven-korok-trees', 'd_a_obj_ftree'],
+            ['greatfish-goron-last-trade', 'd_a_npc_roten'],
         ]);
         const gc = openGcDisc(disc());
-        const module = (name: string): Buffer => {
-            for (const path of gc.files.keys()) {
-                if (path.endsWith(`/${name}.rel`)) return Buffer.from(unpacked(gc.read(path)));
-                if (!/rels\.arc$/i.test(path)) continue;
-                for (const [file, bytes] of readArchive(gc.read(path))) if (file.endsWith(`${name}.rel`)) return Buffer.from(unpacked(bytes));
-            }
-            throw new Error(`no module ${name} on the disc`);
-        };
         const events = [...HEART_PIECE_SLOTS].flatMap(([id, s]) => (s.kind === 'event' ? [[id, s.no] as const] : []));
         expect(events.map(([id]) => id).sort()).toEqual([...givers.keys()].sort());
         for (const [id, no] of events) {
-            const [name, before] = givers.get(id) ?? ['', []];
-            expect(module(name).includes(Buffer.from([...before, no >> 8, no & 0xff])), id).toBe(true);
+            const name = givers.get(id) ?? '';
+            const code = moduleOf(gc, name);
+            if (id === 'windfall-night-auction') expect(code.readUInt16BE(code.indexOf(Buffer.from(LOT_MESSAGE)) + LOT_EVENT_AT), id).toBe(no);
+            else expect(code.includes(Buffer.from([...LI_R4, no >> 8, no & 0xff])), id).toBe(true);
         }
     });
 

@@ -433,6 +433,8 @@ describe('evidence groups', () => {
                 bombsMax: 30,
                 triforce: 1,
                 items: { 0: 0x20, 12: 0x27, 13: 0x31 },
+                /* Western Fairy Island's fairy met */
+                event: { 0x30: 0x02 },
             },
             TWW_TRACKED,
         );
@@ -458,7 +460,7 @@ describe('evidence groups', () => {
             chartsDeciphered: 0,
             chartTreasure: 0,
             /* the capacities (TWW-46): the smallest wallet, the first quiver upgrade, the first
-             * bomb bag, so one Great Fairy's step is known */
+             * bomb bag */
             walletCapacity: 200,
             arrowsMax: 60,
             bombsMax: 30,
@@ -477,7 +479,7 @@ describe('evidence groups', () => {
             chartsHeld: Array(16).fill(0),
             chartsSalvaged: Array(16).fill(0),
             chartsDeciphered: [0],
-            events: Array(EVENT_BYTES.length).fill(0),
+            events: EVENT_BYTES.map(b => (b === 0x30 ? 0x02 : 0)),
             deliveries: [0, 0, 0, 0],
         });
         expect(state.enemies).toEqual([]);

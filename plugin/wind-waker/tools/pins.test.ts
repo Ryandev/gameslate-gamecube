@@ -87,7 +87,7 @@ describe('field items', () => {
 
 describe('what a pig digs up', () => {
     /* daTagKbItem_prm: the item in the low byte, its bit in the next */
-    it('TWW-37: pins a Piece of Heart where the pig digs, with the bit its save table keeps', () =>
+    it('TWW-25, TWW-37: pins a Piece of Heart where the pig digs, with the bit its save table keeps', () =>
         expect(actorPins([entry('TagKb', (0xffff << 16) | (9 << 8) | 0x07)], ctx)).toEqual([
             {
                 id: 'item_3_9',
