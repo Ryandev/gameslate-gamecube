@@ -1162,12 +1162,17 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     the trees', the merchant's, Charts 2, 4, 5, 11, 20, 23, 30, 31 and 38, the two at Seven-Star
     Isles and Rock Spire Isle no chart marks, Six-Eye Reef's submarine and Stone Watcher's
     lookout. In the Japanese disc's saves (`GZLJ01`, the same save layout, not a build the pack
-    supports) a finished file ticks all 44, twice.
+    supports) a finished file ticks all 44, twice; one speedrun set there holds one to three
+    more pieces than it ticks in some logs, cause unknown.
   - *On the disc.* The gated disc tests (`TWW_DISC`, all 23 passed on the PC on 2026-12-23) hold
     that each of the 28 placed pieces is a Piece of Heart pin of the row's own place reading the
     row's own bit, that each submarine's row reads the chest in the room that sector's ship
-    leads into, and that each giver's module on the disc sets its row's event. Three of the older
+    leads into, and that each giver's module on the disc holds its row's number. Three of the older
     ones had been failing since 0.8.20 unrun, on labels TWW-49 changed; they read the new ones.
+  - *Against the decomp.* Three givers in Windfall share one module, so `addresses.test.ts`
+    (`TWW_DECOMP`, and `TWW_CLANG` for the probe) holds each one's event to the line that giver
+    says as it is set, with the letters' registers and the bag's and deliveries' offsets: all
+    passed on 2026-12-23.
   - *The Great Fairies.* Each sets her own event as she leaves: the pinned disc's `d_a_bigelf`
     picks it by her type, the gated disc test (`TWW-42`) holds each island's fairy to it, and the
     decomp's `d_a_npc_photo.cpp` checks the same seven. In all 18 US logs the fairies ticked match

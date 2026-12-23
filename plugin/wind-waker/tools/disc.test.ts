@@ -448,7 +448,7 @@ describe.runIf(discPath)('on the player’s disc image', () => {
     /* the giver's own module on the disc passes the bit's number to onEventBit (li r4, <number>);
      * the auction's lots are a table of its own (message id, price, event), found by the piece's
      * message, its price skipped */
-    it('TWW-55: each reward read from an event bit names the one its giver sets on the disc', () => {
+    it('TWW-55: each reward read from an event bit names a number its giver’s own module on the disc uses', () => {
         const LI_R4 = [0x38, 0x80];
         const LOT_MESSAGE = [0x1d, 0x13];
         const LOT_EVENT_AT = 4;

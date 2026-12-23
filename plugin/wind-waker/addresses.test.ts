@@ -69,7 +69,10 @@ describe.runIf(findLocalEnv('TWW_DECOMP') && findLocalEnv('TWW_CLANG'))('against
         },
         PROBE_TIMEOUT_MS,
     );
+});
 
+/* needs only the decomp's sources, no compiler */
+describe.runIf(findLocalEnv('TWW_DECOMP'))('the Pieces of Heart someone gives, against the decomp', () => {
     /* include/d/d_save_event_flag.inc's names for the letters a piece of heart comes in */
     it('TWW-55: each letter with a Piece of Heart in it reads the register the decomp names for it', () => {
         const flags = fs.readFileSync(path.join(findLocalEnv('TWW_DECOMP') ?? '', 'include/d/d_save_event_flag.inc'), 'utf8');
@@ -77,5 +80,15 @@ describe.runIf(findLocalEnv('TWW_DECOMP') && findLocalEnv('TWW_CLANG'))('against
         const read = [...HEART_PIECE_SLOTS].flatMap(([id, s]) => (s.kind === 'letter' ? [[id, s.byte]] : []));
         const named = Object.entries(letters).map(([id, name]) => [id, Number(new RegExp(`LETTER_${name} = (0x[0-9A-F]+)`).exec(flags)?.[1]) >> 8]);
         expect(Object.fromEntries(read)).toEqual(Object.fromEntries(named));
+    });
+
+    /* three givers share one module, so what tells their events apart is the line each says with it */
+    it('TWW-55: each of the townsfolk’s pieces reads the event set as its own giver speaks', () => {
+        const people = fs.readFileSync(path.join(findLocalEnv('TWW_DECOMP') ?? '', 'src/d/actor/d_a_npc_people.cpp'), 'utf8');
+        const lines = { 'windfall-decorate-town': 'l_msg_uo1_1st_talk_fdai', 'windfall-linda-and-anton': 'l_msg_uw2_1st_talk2', 'windfall-windmill-man': 'l_msg_um1_get_item' };
+        for (const [id, line] of Object.entries(lines)) {
+            const event = new RegExp(`m734 = ${line};\\s*dComIfGs_onEventBit\\(dSv_event_flag_c::UNK_([0-9A-F]{4})\\)`).exec(people)?.[1];
+            expect(HEART_PIECE_SLOTS.get(id), id).toEqual({ kind: 'event', no: Number(`0x${event}`) });
+        }
     });
 });

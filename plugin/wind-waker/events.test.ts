@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
 import { deliveryHandedOver, eventBit, EVENT_BYTES, letterRead } from './events.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
+import { GREAT_FAIRY_EVENTS } from './great-fairies.js';
+import { HEART_PIECE_SLOTS } from './heart-pieces.js';
 import { catalogue } from './pack.js';
 import { readTwwRaw, twwState } from './source.js';
 
@@ -39,6 +41,15 @@ describe('the save’s events (TWW-55)', () => {
         const state = decode({ event: { 0x1b: 0xff }, deliveriesGot: 0xffffffff }, without);
         expect(state.flagSets).toHaveProperty('tbox');
         for (const c of [eventBit(0x1b20), letterRead(0xac), deliveryHandedOver(0xf, 'moblins-letter')]) expect(read(c, state)).toBe('unknown');
+    });
+
+    it('TWW-55: the deliveries’ word streams low byte first, so delivery i is bit i', () =>
+        expect(decode({ deliveriesGot: 0x04030201 }).flagSets?.['deliveries']).toEqual([1, 2, 3, 4]));
+
+    it('TWW-55: streams the bytes a piece or a fairy reads, and no more', () => {
+        const pieces = [...HEART_PIECE_SLOTS.values()].flatMap(s => (s.kind === 'event' ? [s.no >> 8] : s.kind === 'letter' ? [s.byte] : []));
+        const fairies = [...GREAT_FAIRY_EVENTS.values()].map(no => no >> 8);
+        expect([...EVENT_BYTES].sort()).toEqual([...new Set([...pieces, ...fairies])].sort());
     });
 
     it('TWW-55: refuses an event whose byte isn’t streamed, and one that isn’t a single bit', () => {

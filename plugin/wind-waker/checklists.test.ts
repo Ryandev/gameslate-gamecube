@@ -158,12 +158,81 @@ describe('the Pieces of Heart', () => {
         }
     });
 
-    it.each([...HEART_PIECE_SLOTS])('TWW-37: %s reads taken from its own save bit, and no other', (id, slot) => {
+    it.each([...HEART_PIECE_SLOTS])('TWW-37: %s reads taken from its slot’s bit, and no other', (id, slot) => {
         const e = entry(id);
         expect(getCollectibleStatus(e, slotSave(slot, true))).toBe('collected');
         expect(getCollectibleStatus(e, slotSave(slot, false))).toBe('missing');
         /* the bits not streamed: not tracked, never missing */
         expect(getCollectibleStatus(e, state({}))).toBe('untracked');
+    });
+
+    /* a second copy of the table, so a slip in it fails without the disc and the decomp that hold it
+     * (tools/disc.test.ts, addresses.test.ts); change it only with those run */
+    it('TWW-37, TWW-55: each piece’s slot is the one the disc and the decomp were found to hold', () => {
+        const shown = (s: HeartPieceSlot): string => {
+            switch (s.kind) {
+                case 'chest':
+                    return `chest ${s.table}:${s.no}`;
+                case 'fieldItem':
+                    return `item ${s.table}:${s.bit}`;
+                case 'chart':
+                    return `chart ${s.no}`;
+                case 'salvage':
+                    return `salvage ${s.sector}:${s.bit}`;
+                case 'event':
+                    return `event ${s.no.toString(16).padStart(4, '0')}`;
+                case 'letter':
+                    return `letter ${s.byte.toString(16)}`;
+                case 'delivery':
+                    return `delivery ${s.no} ${s.item}`;
+            }
+        };
+        expect(Object.fromEntries([...HEART_PIECE_SLOTS].map(([id, s]) => [id, shown(s)]))).toEqual({
+            'outset-pig-dig': 'item 0:2',
+            'headstone-island-seagull-top': 'item 0:8',
+            'angular-isles-top-chest': 'chest 0:0',
+            'needle-rock-flame-chest': 'chest 0:3',
+            'greatfish-rock-wall-cave': 'chest 0:6',
+            'windfall-small-island-chest': 'chest 0:10',
+            'stone-watcher-lookout-chest': 'chest 0:20',
+            'fortress-cell-chest': 'chest 2:3',
+            'six-eye-reef-submarine': 'chest 10:0',
+            'five-star-isles-submarine': 'chest 10:1',
+            'bomb-island-magtail-cave': 'chest 12:5',
+            'star-island-cave-chest': 'chest 12:6',
+            'pawprint-dome-chest': 'chest 12:26',
+            'savage-labyrinth-last-floor': 'chest 13:12',
+            'rock-spire-sunken-chart-2': 'chart 2',
+            'southern-fairy-sunken-chart-4': 'chart 4',
+            'thorned-fairy-sunken-chart-5': 'chart 5',
+            'crescent-moon-sunken-chart-11': 'chart 11',
+            'angular-isles-sunken-chart-15': 'chart 15',
+            'bomb-island-sunken-chart-20': 'chart 20',
+            'diamond-steppe-sunken-chart-23': 'chart 23',
+            'pawprint-sunken-chart-30': 'chart 30',
+            'forest-haven-sunken-chart-31': 'chart 31',
+            'five-star-isles-sunken-chart-33': 'chart 33',
+            'three-eye-reef-sunken-chart-38': 'chart 38',
+            'seven-star-isles-big-octo': 'salvage 6:0',
+            'rock-spire-golden-gunboats': 'salvage 16:0',
+            'tingle-island-big-octo': 'salvage 17:0',
+            'outset-orca-sword-drill': 'event 0f10',
+            'windfall-night-auction': 'event 1020',
+            'windfall-killer-bees': 'event 1340',
+            'windfall-decorate-town': 'event 1b10',
+            'windfall-windmill-man': 'event 1b20',
+            'rock-spire-beedle-ship': 'event 2010',
+            'windfall-linda-and-anton': 'event 2280',
+            'spectacle-island-cannon-game': 'event 2508',
+            'windfall-battleship-game': 'event 2540',
+            'flight-platform-glide': 'event 2b40',
+            'forest-haven-korok-trees': 'event 2e20',
+            'greatfish-goron-last-trade': 'event 3e04',
+            'dragon-roost-mail-sorting': 'letter ac',
+            'dragon-roost-golden-feathers': 'letter ae',
+            'forest-haven-father-letter': 'letter b5',
+            'windfall-maggies-letter': 'delivery 15 moblins-letter',
+        });
     });
 
     it('TWW-37: every piece in the guide has a save slot, so none reads not tracked', () =>
@@ -196,9 +265,12 @@ describe('the Pieces of Heart', () => {
         expect(getCollectibleStatus(entry('windfall-maggies-letter'), state({ ...got, inventory: [] }))).toBe('collected');
     });
 
-    it("TWW-37: the README's feature table says how many are read", () => {
+    it("TWW-37, TWW-55: the README says how many are read, and in Caveats how many are untested on screen", () => {
         const readme = fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8');
         expect(readme).toContain('all 44 read taken from the save');
+        const rewards = [...HEART_PIECE_SLOTS.values()].filter(s => ['event', 'letter', 'delivery'].includes(s.kind)).length;
+        expect(readme).toContain(`the ${rewards} rewards (games, trades, letters) untested on screen`);
+        expect(readme).toContain(`(untested):** the ${rewards} Pieces of Heart someone gives you`);
     });
 
     it('TWW-37: refuses a piece left without a save slot', () => {

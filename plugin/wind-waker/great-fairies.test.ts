@@ -59,5 +59,17 @@ describe('the Great Fairies (TWW-42)', () => {
         expect(state.counters).not.toHaveProperty('greatFairies');
     });
 
+    /* a second copy, as the Pieces of Heart's: tools/disc.test.ts holds it on the disc */
+    it('TWW-42: each fairy’s event is the one her type sets on the disc', () =>
+        expect(Object.fromEntries(GREAT_FAIRY_EVENTS)).toEqual({
+            'fairy-northern-fairy-island': 0x3020,
+            'fairy-outset-island': 0x3010,
+            'fairy-eastern-fairy-island': 0x3008,
+            'fairy-southern-fairy-island': 0x3004,
+            'fairy-western-fairy-island': 0x3002,
+            'fairy-thorned-fairy-island': 0x3001,
+            'fairy-two-eye-reef': 0x3180,
+        }));
+
     it('TWW-42: refuses a fairy with no event', () => expect(() => greatFairyMet('fairy-queen-mother-and-child')).toThrow(/no event/));
 });
