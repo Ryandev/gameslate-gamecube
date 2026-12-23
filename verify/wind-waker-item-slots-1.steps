@@ -1,6 +1,6 @@
 # The Wind Waker (GameCube), headless profile: load Quest Log 1 of a shared save with every item
 # slot full, then shoot the item screen with the cursor on the Wind Waker, on each of the four
-# bottles and on the bow, so each slot's own name is on screen (the `unseen` group). Run it on
+# bottles and on the bow, so each slot's own name is on screen. Run it on
 # saves whose bow and bottle slots differ, dumping the console's RAM (`gameslate drive ram`) while
 # the menu is open. Written before the run, followed blind; screens read after (in run un-A,
 # 2026-12-23, the D-pad moved no cursor, so the stick does here). Leave forest water out of the

@@ -39,12 +39,12 @@ function counted(id: string, s: GameState) {
     return { held: views.filter(v => v.held === 'met').length, unknown: views.filter(v => v.held === 'unknown').length };
 }
 
-/* ww14's Items and Quest Status (gcsaves QL1, 2026-12-14): every slot full, the bow's arrows
- * unrecorded, the bottles two blue potions and two fairies, the Master Sword and Mirror Shield */
+/* ww14's Items and Quest Status (gcsaves QL1, 2026-12-14): every slot full, the bow with the
+ * Light Arrows, the bottles two blue potions and two fairies, the Master Sword and Mirror Shield */
 const FULL: FakeTww = {
     items: {
         0: 0x20, 1: 0x78, 2: 0x22, 3: 0x25, 4: 0x24, 5: 0x2d, 6: 0x34, 7: 0x21, 8: 0x26, 9: 0x29, 10: 0x2a,
-        11: 0x2c, 12: 0x27, 13: 0x31, 14: 0x53, 15: 0x53, 16: 0x57, 17: 0x57, 18: 0x30, 19: 0x2f, 20: 0x33,
+        11: 0x2c, 12: 0x36, 13: 0x31, 14: 0x53, 15: 0x53, 16: 0x57, 17: 0x57, 18: 0x30, 19: 0x2f, 20: 0x33,
     },
     collect: [0x0f, 0x03, 0x01, 0x01, 0x01],
 };
@@ -76,7 +76,7 @@ describe('TWW-23: the pause menu as the Inventory tab', () => {
     it('lays Items out in the item screen\'s order, six to a row for 44 px touch areas on a phone, a chain one slot', () => {
         expect(drawn('items', decode(FULL))).toEqual([
             'telescope', 'sail', 'wind-waker', 'grappling-hook', 'spoils-bag', 'boomerang', 'deku-leaf',
-            'tingle-tuner', 'deluxe-picto-box', 'iron-boots', 'magic-armor', 'bait-bag', 'bow', 'bombs',
+            'tingle-tuner', 'deluxe-picto-box', 'iron-boots', 'magic-armor', 'bait-bag', 'light-arrows', 'bombs',
             'bottle-1-blue-potion', 'bottle-2-blue-potion', 'bottle-3-fairy', 'bottle-4-fairy', 'delivery-bag', 'hookshot', 'skull-hammer',
         ]);
         expect(grid(twwPack.catalogue.inventoryLayouts, 'items').columns).toBe(6);

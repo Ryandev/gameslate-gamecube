@@ -458,10 +458,13 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         const code = moduleOf(gc, 'd_a_bigelf');
         const LI_R3 = 0x3860;
         const events: ReadonlySet<number> = new Set(GREAT_FAIRY_EVENTS.values());
-        const cases = jumpTableTargets(code)
-            .filter(at => code.readUInt16BE(at) === LI_R3 && events.has(code.readUInt16BE(at + 2)))
-            .map(at => code.readUInt16BE(at + 2));
-        expect(cases).toHaveLength(TWW_GREAT_FAIRIES.length);
+        /* the table starts at type 0: its first entry that loads a fairy's event, then one a type */
+        const targets = jumpTableTargets(code);
+        const loads = (at: number) => code.readUInt16BE(at) === LI_R3 && events.has(code.readUInt16BE(at + 2));
+        const first = targets.findIndex(loads);
+        const table = targets.slice(first, first + TWW_GREAT_FAIRIES.length);
+        expect(table.map(loads)).toEqual(TWW_GREAT_FAIRIES.map(() => true));
+        const cases = table.map(at => code.readUInt16BE(at + 2));
         for (const f of TWW_GREAT_FAIRIES) {
             const [type] = f.stageNo === undefined ? typesIn(TWW_SEA_STAGE, TWW_SEA_ROOMS.indexOf(f.island) + 1) : typesIn(`Fairy0${f.stageNo}`, 0);
             expect(cases[type ?? -1], f.id).toBe(GREAT_FAIRY_EVENTS.get(f.id));

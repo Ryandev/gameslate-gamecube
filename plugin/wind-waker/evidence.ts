@@ -71,9 +71,10 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     'arrows',
     'bombs',
     'position',
-    /* the pause menus of the shared saves (README, Verification: ww14 to ww18, ww28 and un-*), each
-     * slot and bit seen set in one save and clear in another (memory-offsets.md, GameCube, the
-     * maintainer's 2026-12-15 decision) */
+    /* the pause menus of the shared saves (README, Verification: ww14 to ww18, ww28 and "Every item
+     * slot"), each slot and bit seen set in one save and clear in another (memory-offsets.md,
+     * GameCube, the maintainer's 2026-12-15 decision); forest water alone was named by the game's
+     * message, never on the menu (Caveats) */
     'items',
     'equipment',
     'songs',

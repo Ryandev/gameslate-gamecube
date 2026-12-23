@@ -11,8 +11,8 @@ import { bossBeatenBy, TWW_BOSS_TABLES } from '../save-flags.js';
 export const SWORD_HELD: Condition = { any: [{ has: 'heros-sword' }, { has: 'master-sword' }] };
 export const SHIELD_HELD: Condition = { any: [{ has: 'heros-shield' }, { has: 'mirror-shield' }] };
 
-/* the Light Arrows come from Ganon's Tower, which needs the Power Bracelets, which need the Ice
- * Arrows: a save with them has had the Fire and Ice Arrows, though its slot no longer says so */
+/* a bow with the Light Arrows fires the Fire and Ice ones too, and the decoder lists both; a
+ * state from anywhere else may list only the last */
 export const FIRE_AND_ICE_HELD: Condition = { any: [{ has: 'magic-arrows' }, { has: 'light-arrows' }] };
 
 /*

@@ -250,8 +250,8 @@ describe('inventory', () => {
     ])('TWW-04: a bit no item has draws nothing and the rest still read, for collect bytes %j', (collect, held) =>
         expect(decode({ collect }, INVENTORY).inventory).toEqual(held));
 
-    /* runs un-* (README, Verification): the item screen drew each of these, and its picture gone
-     * from the slot in another save */
+    /* README, Verification, "Every item slot": the item screen drew each of these held in one save
+     * and not in another, but forest water, which only the game's message named (Caveats) */
     it.each<[string, FakeTww, string[]]>([
         ['the Wind Waker', { items: { 2: 0x22 } }, ['wind-waker']],
         ['the bow alone', { items: { 12: 0x27 } }, ['bow']],
@@ -298,27 +298,24 @@ describe('inventory', () => {
         expect(decode({ items: { 12: 0x36, 15: 0x51 }, arrowsMax: 30, bombsMax: 30 }, TWW_ALL_GROUPS).inventoryUnread).toBeUndefined();
     });
 
-    /* the guarantee the old bare-`has` guard gave: whatever every group on would list held, the
-     * shipped groups list held or unread, never not held; swept over every slot's every item and
-     * every equipment bit */
-    /* a synchronous sweep of every slot's items, several decodes each: 7 to 17 s in a full check
-     * on a loaded machine (2026-12-17), so vitest's 5 s timeout failed it. Not a budget. */
-    const SWEEP_TIMEOUT_MS = 60_000;
-    it('ITEMS-25: never reads as not held an item the full read holds', () => {
-        const cases: FakeTww[] = [
-            ...TWW_SLOT_HOLDS.flatMap((holds, slot) => holds.map(no => ({ items: { [slot]: no } }))),
-            /* each item bit the game sets (equipmentHeld's table) */
-            ...[[0, 0x01], [0, 0x02], [0, 0x04], [0, 0x08], [1, 0x01], [1, 0x02], [2, 0x01], [3, 0x01], [4, 0x01]].map(([i, bit]) => ({
-                collect: Array.from({ length: 5 }, (_, j) => (j === i ? (bit ?? 0) : 0)),
-            })),
-        ];
-        for (const f of cases) {
-            const all = decode(f, new Set<TwwEvidenceGroup>([...INVENTORY, 'capacities']));
-            const shipped = decode(f, TWW_TRACKED);
-            const known = new Set([...(shipped.inventory ?? []), ...(shipped.inventoryUnread ?? [])]);
-            for (const id of all.inventory ?? []) expect(known, `${JSON.stringify(f)}: ${id}`).toContain(id);
-        }
-    }, SWEEP_TIMEOUT_MS);
+    /* every slot's every item, expected from the tables rather than from another decode */
+    const SLOT_CASES = TWW_SLOT_HOLDS.flatMap((holds, slot) => holds.map(no => [slot, no] as const));
+    const itemId = (no: number): string => TWW_ITEMS.find(i => i.itemNo === no)?.id ?? `no item ${no}`;
+    /* the item screen's third row (README, Verification, "Every item slot") */
+    const FIRST_BOTTLE_SLOT = 14;
+    const LAST_BOTTLE_SLOT = 17;
+    /* slot 8 the Picto Box and its upgrade, slot 12 the bow and its arrows: each holds its earlier stages */
+    const CHAIN_SLOTS = new Set([8, 12]);
+    it.each(SLOT_CASES)('TWW-22: slot %i holding item %i lists that item, and no other slot’s', (slot, no) => {
+        const state = decode({ items: { [slot]: no } }, TWW_TRACKED);
+        const holds = TWW_SLOT_HOLDS[slot] ?? [];
+        const bottle = slot >= FIRST_BOTTLE_SLOT && slot <= LAST_BOTTLE_SLOT ? slot - FIRST_BOTTLE_SLOT + 1 : 0;
+        const expected = CHAIN_SLOTS.has(slot) ? holds.slice(0, holds.indexOf(no) + 1).map(itemId) : [itemId(no)];
+        if (bottle > 0) expected.push(`bottle-${bottle}`, `bottle-${bottle}-${itemId(no)}`);
+        const slots = new Set(TWW_ITEMS.map(i => i.id));
+        expect(state.inventory?.filter(id => slots.has(id) || /^bottle-\d/.test(id))).toEqual(expected);
+        expect(state.inventoryUnread).toBeUndefined();
+    });
 
     it('TWW-04: a slot holding an item it cannot reads not tracked, alone', () => {
         const state = decode({ items: { 0: 0x22, 12: 0x27 } });
@@ -609,12 +606,13 @@ describe('evidence groups', () => {
         };
         expect(item(/^\*\*Figurine pictures/)).toMatch(/Accepted as is/);
         expect(item(/^\*\*Puppet Ganon and Ganondorf/)).toMatch(/never tick/);
-        /* untested still: Tingle Island's payment, and the events the rewards are read from; the
+        /* untested still: Tingle Island's payment, the events the rewards are read from and forest water; the
          * rest were checked on screen on 2026-12-16 */
         expect(item(/^\*\*Rewards ticked by the save's events/)).toMatch(/\(untested\)/);
         expect(item(/^\*\*Tingle Island's payment/)).toMatch(/\(untested\)/);
+        expect(item(/^\*\*Forest water in a bottle/)).toMatch(/\(untested\)/);
         expect(item(/^\*\*Two map pins/)).toMatch(/position approximate/);
-        expect(items.filter(i => /\(untested\)/.test(i))).toHaveLength(2);
+        expect(items.filter(i => /\(untested\)/.test(i))).toHaveLength(3);
         expect(items.filter(i => /^\*\*(Wallet, quiver and bomb bag|Sunken treasure)/.test(i))).toEqual([]);
     });
 

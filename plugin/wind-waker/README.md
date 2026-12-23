@@ -330,7 +330,6 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 | Rupees | Link's counters, with the wallet's size beside them | read live; the wallet's size from the save |
 | Wallet, quiver and bomb bag sizes | Link's counters (beside the rupees, arrows and bombs); the Inventory tab's wallet, quiver and bomb bag slots, at the stage held | read from the save |
 | Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | read from the save (the pause menus) |
-| The Wind Waker, the arrows' upgrades, six bottle contents | their slots in the grids | not tracked yet |
 | The pause menu's layout | the Inventory tab: Items in the item screen's order, six to a row (44 px touch areas on a phone), the Triforce shards four to a row, each bottle showing its content, an upgrade one slot at the stage held; Quest Status's grids | from the pack |
 | Item pictures | every slot, and the hearts', arrows' and bombs' counters, after Build in the cog | built from the disc |
 | Missions and walkthrough | the Missions tab | written; ticked from the save |
@@ -365,6 +364,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   save as they give it. They add up right in shared saves (Orca's, the withered trees', the
   Goron merchant's and Eastern Fairy Island's only in the Japanese version's), but none has been
   watched ticking in play.
+- **Forest water in a bottle (untested):** its slot was only seen as the game turned it to plain
+  water, never named on the item screen. It should read held until its time runs out.
 - **Two map pins, position approximate:** on the whole sea, Outset Island's Great Fairy
   sits at the Fairy Woods' entrance (her fountain is beyond it), and the Tower of the Gods' Tingle
   Statue on the tower itself. Each pin's text says so.
@@ -419,6 +420,9 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   stays in Secrets). A bag's grid counts a kind, not a slot (the menu's order of slots isn't
   shown).
 
+- **Can be wrong:** in the four boss rematches in Ganon's Tower the game lends Link the items he
+  had at each first fight (`dComIfGs_setPlayerRecollectionData`), so the Items grid and the quests
+  that ask for an item show that older set until he leaves the room (read in the decomp, not seen).
 - **Can be wrong:** two of the whole sea's pins (TWW-46) stand, position approximate,
   where the way in starts, not at the place. Outset Island's Great Fairy: her fountain is entered
   from the Fairy Woods, a stage of its own whose frame isn't the sea's, so her pin is at Outset's
@@ -610,7 +614,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     equipment column in the first and an empty slot in the second; an evidence build with
     `unseen` on listed `heros-shield` in the first and no shield in the second. The bit's other
     value is the shared save's own (`0x03`, both shields, the Mirror Shield drawn: run ww14).
-  - Held by `source.test.ts` (`TWW-22`) and `inventory.test.ts` (their slots drawn not tracked).
+  - Held by `source.test.ts` (`TWW-22`) and `inventory.test.ts` (their slots drawn held or not).
 - **The header's logo (2026-12-17, TWW-50):** on the gaming PC, `tools/disc.test.ts` with
   `TWW_DISC` set passed (the logo wider than tall, its edges clear, "Zelda" red over the top
   third and "the Wind Waker" gold over the bottom), and failed with the subtitle's drawing taken
