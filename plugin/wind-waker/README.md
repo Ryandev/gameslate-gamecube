@@ -326,6 +326,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 | The place's map | the Map tab, after Build in the cog | built from the disc |
 | Link on the map | the Map tab: his pin, turned the way he faces | read live |
 | The whole Great Sea | the Map tab on the open sea: the "Great Sea" layer first (every island, his pin on it), the island's own layer second; toggles Treasure Chart spots, Triforce Chart spots, Great Fairies, Tingle Statues, Big Octos, Submarines, Lookout Platforms | built from the disc; pins tick from the save |
+| Wind | Link's counters: "Wind blows", one of eight ways, or "No wind" | read live, untested (Caveats) |
 | Magic | Link's counters: the magic left of the meter | read live |
 | Rupees | Link's counters, with the wallet's size beside them | read live; the wallet's size from the save |
 | Wallet, quiver and bomb bag sizes | Link's counters (beside the rupees, arrows and bombs); the Inventory tab's wallet, quiver and bomb bag slots, at the stage held | read from the save |
@@ -364,6 +365,9 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   save as they give it. They add up right in shared saves (Orca's, the withered trees', the
   Goron merchant's and Eastern Fairy Island's only in the Japanese version's), but none has been
   watched ticking in play.
+- **The wind (untested):** the way it blows is read from the same value the game turns its own
+  minimap arrow by, but hasn't been compared with that arrow on screen yet. There is no arrow on
+  GameSlate's Map: that needs the core.
 - **Forest water in a bottle (untested):** its slot was only seen as the game turned it to plain
   water, never named on the item screen. It should read held until its time runs out.
 - **Two map pins, position approximate:** on the whole sea, Outset Island's Great Fairy

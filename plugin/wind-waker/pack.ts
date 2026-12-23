@@ -33,6 +33,7 @@ import { walkthrough } from './guide/walkthrough.js';
 import { TWW_PLACES } from './places.js';
 import { DELIVERIES_SET, EVENTS_SET } from './events.js';
 import { TWW_FLAG_SETS } from './save-flags.js';
+import { NO_WIND, WIND_DISPLAY, WIND_WAYS } from './wind.js';
 import { TWW_GAME_ID } from './source.js';
 
 const revealOf = (name: string) => {
@@ -92,6 +93,8 @@ export const catalogue: Catalogue = {
         { id: 'arrowsMax', label: 'Quiver' },
         { id: 'bombs', label: 'Bombs', max: 'bombsMax', icon: 'bombs', amount: true },
         { id: 'bombsMax', label: 'Bomb Bag' },
+        /* the way it blows, not a count */
+        { id: 'wind', label: 'Wind blows', display: WIND_DISPLAY, amount: true },
         { id: 'figurines', label: 'Figurines', max: TWW_FIGURINE_COUNT, icon: FIGURINES_ICON },
         /* the Treasure Charts' total names nothing ahead; the Triforce Charts' waits for their hunt, so
          * no count drawn before it includes them (TWW-49) */
@@ -162,6 +165,13 @@ export const catalogue: Catalogue = {
 
 /** Where Link is, for the AI: the place, then what the state holds. The shards only once their
  * hunt has begun, by what the save shows: before, a count of them tells of a quest ahead (TWW-48). */
+const describeWind = (way: number): string => {
+    if (way === NO_WIND) return 'No wind';
+    const to = WIND_WAYS[way];
+    if (to === undefined) throw new Error(`wind-waker: no wind blows ${way}`);
+    return `The wind blows ${to.toLowerCase()}`;
+};
+
 function describeState(state: GameState): string[] {
     const c = state.counters ?? {};
     const place = TWW_PLACES.get(state.locationId);
@@ -177,6 +187,7 @@ function describeState(state: GameState): string[] {
             ? [`${c['triforceShards']}/${TWW_TRIFORCE_SHARDS} Triforce shards`]
             : []),
         ...(c['arrows'] !== undefined ? [`${c['arrows']} arrows`] : []),
+        ...(c['wind'] !== undefined ? [describeWind(c['wind'])] : []),
     ];
 }
 

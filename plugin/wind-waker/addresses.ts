@@ -27,6 +27,8 @@ export const TWW_SYMBOLS = {
     mStayNo: 0x803f6a78,
     /* node_list_class: every actor's actor_tag, in the order they were created (f_op_actor_tag.cpp) */
     g_fopAcTg_Queue: 0x80372028,
+    /* dScnKy_env_light_c: the light, weather and wind the game draws with */
+    g_env_light: 0x803e4ab4,
 } as const;
 
 /** sizeof, as probed. */
@@ -46,6 +48,8 @@ export const TWW_SIZES = {
     dSv_player_bag_item_c: 0x18,
     dSv_player_bag_item_record_c: 0x18,
     dSv_player_map_c: 0x84,
+    dScnKy_env_light_c: 0xc9c,
+    GB_WIND_INFLUENCE: 0x34,
 } as const;
 
 /** offsetof, as probed; each named by its struct and field. */
@@ -117,6 +121,10 @@ export const TWW_OFFSETS = {
     pos: 0x1f8 /* current.pos: cXyz, three f32 */,
     roomNo: 0x20a /* current.roomNo, s8 */,
     shapeAngle: 0x20c /* shape_angle: csXyz, s16 x, y, z */,
+    /* dScnKy_env_light_c, GB_WIND_INFLUENCE */
+    wind: 0x97c /* mWind */,
+    windVec: 0x0 /* mWindVec: cXyz, the way the wind blows now */,
+    windPower: 0x1c /* mWindPower, f32 */,
     /* node_list_class, create_tag_class (its node_class first) */
     listHead: 0x0 /* mpHead */,
     listSize: 0x8 /* mSize */,

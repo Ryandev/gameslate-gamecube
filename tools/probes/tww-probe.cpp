@@ -5,6 +5,7 @@
  * headers appear here, no decomp code.
  */
 #include "d/d_com_inf_game.h"
+#include "d/d_kankyo.h"
 #include "f_op/f_op_actor.h"
 #include "f_pc/f_pc_name.h"
 #include "SSystem/SComponent/c_list.h"
@@ -31,6 +32,8 @@ Z(size_create_tag_class, create_tag_class)
 Z(size_dSv_player_bag_item_c, dSv_player_bag_item_c)
 Z(size_dSv_player_bag_item_record_c, dSv_player_bag_item_record_c)
 Z(size_dSv_player_map_c, dSv_player_map_c)
+Z(size_dScnKy_env_light_c, dScnKy_env_light_c)
+Z(size_GB_WIND_INFLUENCE, GB_WIND_INFLUENCE)
 
 O(off_info_player, dComIfG_inf_c, save.mSavedata.mPlayer)
 O(off_play, dComIfG_inf_c, play)
@@ -94,6 +97,10 @@ O(off_actorTag, fopAc_ac_c, actor_tag)
 O(off_pos, fopAc_ac_c, current.pos)
 O(off_roomNo, fopAc_ac_c, current.roomNo)
 O(off_shapeAngle, fopAc_ac_c, shape_angle)
+
+O(off_wind, dScnKy_env_light_c, mWind)
+O(off_windVec, GB_WIND_INFLUENCE, mWindVec)
+O(off_windPower, GB_WIND_INFLUENCE, mWindPower)
 
 O(off_listHead, node_list_class, mpHead)
 O(off_listSize, node_list_class, mSize)

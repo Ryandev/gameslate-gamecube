@@ -61,6 +61,8 @@ export interface FakeTww {
     chartsHeld?: readonly number[];
     chartsSalvaged?: readonly number[];
     chartsDeciphered?: number;
+    /** mWindVec and mWindPower */
+    wind?: { vec: readonly [number, number, number]; power: number };
 }
 
 export interface FakeMemBit {
@@ -130,6 +132,9 @@ export function fakeTwwMem1(f: FakeTww = {}): Uint8Array {
     writeBagsAndCharts(v, p, f);
     writeSaveBits(v, at, f);
     writeActorQueue(v, at, f);
+    const wind = at(TWW_SYMBOLS.g_env_light + O.wind);
+    (f.wind?.vec ?? [0, 0, 0]).forEach((n, i) => v.setFloat32(wind + O.windVec + i * 4, n));
+    v.setFloat32(wind + O.windPower, f.wind?.power ?? 0);
     return mem;
 }
 

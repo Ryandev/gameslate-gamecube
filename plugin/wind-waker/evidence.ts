@@ -60,6 +60,8 @@ export const TWW_EVIDENCE_GROUPS = [
      * over, and the deliveries received (events.ts): no screen lists them; the pieces of heart
      * they gave add up to the hearts the HUD shows */
     'events',
+    /* the wind's way and strength (g_env_light.mWind): the minimap's own wind arrow */
+    'wind',
 ] as const;
 
 export type TwwEvidenceGroup = (typeof TWW_EVIDENCE_GROUPS)[number];
@@ -120,6 +122,9 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
      * the merchant's and Eastern Fairy Island's are set only in the Japanese disc's (README,
      * Verification) */
     'events',
+    /* untested on screen (README, Caveats): the vector dKyw_wind_set eases the game's wind into, and
+     * dMeter turns the minimap's own arrow by; probed 2026-12-23 (addresses.test.ts) */
+    'wind',
 ]);
 
 /** Every group on: for decoder tests, and for the evidence runs that will lift them. */

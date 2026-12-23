@@ -34,6 +34,7 @@ import { greatFairiesMet } from './great-fairies.js';
 import { tingleStatuesTaken } from './tingle-statues.js';
 import { queuedCreatures, readActorQueue, type QueuedActor } from './live-actors.js';
 import { getLoadingPlace, getPlace, mapRoomId, TWW_MENUS } from './places.js';
+import { readWind, windWay, type TwwWind } from './wind.js';
 import { SAVE_BITS_AT, SAVE_BITS_BYTES, saveFlagSets } from './save-flags.js';
 
 export const TWW_GAME_ID = 'wind-waker';
@@ -81,6 +82,8 @@ export interface TwwRaw {
     readonly saveBits: Bytes;
     /** every queued actor, or null when the read wasn't asked for (`actors` untracked) */
     readonly actors: readonly QueuedActor[] | null;
+    /** the wind, or null when the read wasn't asked for (`wind` untracked) */
+    readonly wind: TwwWind | null;
 }
 
 const hex = (n: number) => `0x${n.toString(16)}`;
@@ -128,7 +131,9 @@ export function readTwwRaw(memory: GameMemory, tracked: ReadonlySet<TwwEvidenceG
         if (linkPtr !== 0 && !link) return null;
         const actors = tracked.has('actors') ? readActorQueue(memory) : null;
         if (tracked.has('actors') && !actors) return null;
-        return { stage: readStageName(stage), stayNo: stay.readInt8(0), linkPtr, player, link, saveBits, actors };
+        const wind = tracked.has('wind') ? readWind(memory) : null;
+        if (tracked.has('wind') && !wind) return null;
+        return { stage: readStageName(stage), stayNo: stay.readInt8(0), linkPtr, player, link, saveBits, actors, wind };
     });
     return sampled?.value ?? null;
 }
@@ -381,6 +386,13 @@ function twwCreatures(raw: TwwRaw, tracked: ReadonlySet<TwwEvidenceGroup>): Pick
     return queuedCreatures(raw.actors, room => mapRoomId(raw.stage, room));
 }
 
+/** The way the wind blows, when it was read. */
+function windCounter(raw: TwwRaw, tracked: ReadonlySet<TwwEvidenceGroup>): Record<string, number> {
+    if (!tracked.has('wind')) return {};
+    if (!raw.wind) throw new Error('wind-waker: the wind is tracked but was not read');
+    return { wind: windWay(raw.wind) };
+}
+
 /** The state for one read: the groups `tracked` leaves out aren't in it (unknown, not 0). */
 export function twwState(
     raw: TwwRaw,
@@ -403,6 +415,7 @@ export function twwState(
         ...sizes,
         ...figurineCounter(raw, tracked, verifiedFigurines),
         ...checklistCounters(raw, tracked),
+        ...windCounter(raw, tracked),
     };
     return {
         phase,

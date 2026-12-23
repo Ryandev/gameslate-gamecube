@@ -63,6 +63,7 @@ describe('TWW-23: the pause menu as the Inventory tab', () => {
             'rupees',
             'arrows',
             'bombs',
+            'wind',
             'figurines',
             'treasureCharts',
             'chartTreasure',

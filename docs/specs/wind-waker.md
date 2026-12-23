@@ -287,3 +287,6 @@ confirmed on the game's screen shipped as not tracked.
   an event bit by the game's own number, a letter only once it's read (sent, or waiting at the
   postbox, isn't yet), a delivery once it was received and has left the Delivery Bag. Each row
   read this way that no one has watched tick on screen is in the README's Caveats as untested.
+- **TWW-56** Items' Link card and the AI say which way the wind blows, by the map's eight points, or
+  that there is none: the wind the game is using, whether the Wind Waker set it or the place did.
+  _(gameslate-gamecube#16, agreed 2026-12-23; an arrow on the Map needs the core)_

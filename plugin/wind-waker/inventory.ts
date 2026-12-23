@@ -84,7 +84,7 @@ export function twwLayouts(): CatalogueLayout[] {
     ];
     const upgrades = Object.values(TWW_UPGRADES).map((u): CatalogueSlot => ({ chain: [...u.ids] }));
     return [
-        { kind: 'counters', id: 'link', title: 'Link', counters: ['heartPieces', 'rupees', 'arrows', 'bombs'] },
+        { kind: 'counters', id: 'link', title: 'Link', counters: ['heartPieces', 'rupees', 'arrows', 'bombs', 'wind'] },
         { kind: 'slotGrid', id: 'items', title: 'Items', columns: 6, slots: items },
         { kind: 'slotGrid', id: 'equipment', title: 'Equipment', columns: 5, slots: equipment },
         /* a grid naming a hunt the story hasn't set is one "?" until it is, or until one is held (TWW-49) */

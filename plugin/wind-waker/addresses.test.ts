@@ -12,6 +12,7 @@ const SYMBOL_NAMES: Record<keyof typeof TWW_SYMBOLS, string> = {
     g_Counter: 'g_Counter',
     mStayNo: 'mStayNo__20dStage_roomControl_c',
     g_fopAcTg_Queue: 'g_fopAcTg_Queue',
+    g_env_light: 'g_env_light',
 };
 const CONSTANT_NAMES: Record<keyof typeof TWW_CONSTANTS, string> = {
     fpcNm_PLAYER_e: 'const_PLAYER',
@@ -66,6 +67,7 @@ describe.runIf(findLocalEnv('TWW_DECOMP') && findLocalEnv('TWW_CLANG'))('against
                 expect(probed[CONSTANT_NAMES[name as keyof typeof TWW_CONSTANTS]], name).toBe(value);
             /* the game's struct is as big as the decomp's: the probe packed it as the game does */
             expect(globals['g_dComIfG_gameInfo']?.size).toBe(TWW_SIZES.dComIfG_inf_c);
+            expect(globals['g_env_light']?.size).toBe(TWW_SIZES.dScnKy_env_light_c);
         },
         PROBE_TIMEOUT_MS,
     );

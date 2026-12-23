@@ -4,7 +4,7 @@ import { findInventoryContradiction, GameStateSchema } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_EVIDENCE_GROUPS, TWW_TRACKED, TWW_VERIFIED_FIGURINES, type TwwEvidenceGroup } from './evidence.js';
 import { FAKE_ACTORS_AT, fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
-import { MEM1_START, TWW_SYMBOLS } from './addresses.js';
+import { MEM1_START, TWW_OFFSETS as O, TWW_SYMBOLS } from './addresses.js';
 import { readTwwRaw, twwPhase, twwSource, twwState } from './source.js';
 import { TWW_BAG_ITEMS } from './bags.js';
 import { SAVE_BITS_AT } from './save-flags.js';
@@ -406,6 +406,7 @@ describe('evidence groups', () => {
             /* checked on screen on 2026-12-16 (#5; README, Verification, "Checked on screen") */
             'salvage',
             'songs',
+            'wind',
         ]);
         const state = decode(
             {
@@ -453,6 +454,8 @@ describe('evidence groups', () => {
             arrowsMax: 60,
             bombsMax: 30,
             greatFairies: 1,
+            /* no wind written: calm */
+            wind: 8,
         });
         expect(state.inventory).toEqual(['telescope', 'bow', 'bombs', 'triforce-shard-1', 'wallet', 'quiver-60', 'bomb-bag']);
         expect(state.flagSets).toEqual({
@@ -612,7 +615,8 @@ describe('evidence groups', () => {
         expect(item(/^\*\*Tingle Island's payment/)).toMatch(/\(untested\)/);
         expect(item(/^\*\*Forest water in a bottle/)).toMatch(/\(untested\)/);
         expect(item(/^\*\*Two map pins/)).toMatch(/position approximate/);
-        expect(items.filter(i => /\(untested\)/.test(i))).toHaveLength(3);
+        expect(item(/^\*\*The wind/)).toMatch(/\(untested\)/);
+        expect(items.filter(i => /\(untested\)/.test(i))).toHaveLength(4);
         expect(items.filter(i => /^\*\*(Wallet, quiver and bomb bag|Sunken treasure)/.test(i))).toEqual([]);
     });
 
@@ -776,6 +780,7 @@ describe('the read', () => {
         ['the save bits', TWW_SYMBOLS.g_dComIfG_gameInfo + SAVE_BITS_AT],
         ['the actor queue', TWW_SYMBOLS.g_fopAcTg_Queue],
         ['a queued actor', FAKE_ACTORS_AT],
+        ['the wind', TWW_SYMBOLS.g_env_light + O.wind],
     ])('gives no state while %s can\'t be read', (_, blocked) => {
         const base = fakeTwwMemory(fakeTwwMem1({ stayNo: 3, actors: [{ at: FAKE_ACTORS_AT, procId: 1, procName: 0x00be, pos: [0, 0, 0] }] }));
         let tried = false;

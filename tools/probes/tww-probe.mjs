@@ -31,7 +31,7 @@ const INCLUDES = [
 ];
 /* configure.py's VERSION for GZLE01 (global.h: VERSION_USA) */
 const VERSION_USA = 2;
-const GLOBALS = ['g_dComIfG_gameInfo', 'g_Counter', 'mStayNo__20dStage_roomControl_c', 'g_fopAcTg_Queue'];
+const GLOBALS = ['g_dComIfG_gameInfo', 'g_Counter', 'mStayNo__20dStage_roomControl_c', 'g_fopAcTg_Queue', 'g_env_light'];
 const MAX_STUBS = 50;
 
 /** `name = .bss:0x803C4C08; // type:object size:0x1D1C8 …` lines of a dtk symbols.txt. */
