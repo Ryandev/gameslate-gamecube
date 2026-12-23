@@ -163,8 +163,6 @@ export const catalogue: Catalogue = {
     ],
 };
 
-/** Where Link is, for the AI: the place, then what the state holds. The shards only once their
- * hunt has begun, by what the save shows: before, a count of them tells of a quest ahead (TWW-48). */
 const describeWind = (way: number): string => {
     if (way === NO_WIND) return 'No wind';
     const to = WIND_WAYS[way];
@@ -172,6 +170,8 @@ const describeWind = (way: number): string => {
     return `The wind blows ${to.toLowerCase()}`;
 };
 
+/** Where Link is, for the AI: the place, then what the state holds. The shards only once their
+ * hunt has begun, by what the save shows: before, a count of them tells of a quest ahead (TWW-48). */
 function describeState(state: GameState): string[] {
     const c = state.counters ?? {};
     const place = TWW_PLACES.get(state.locationId);

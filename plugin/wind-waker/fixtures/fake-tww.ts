@@ -135,6 +135,10 @@ export function fakeTwwMem1(f: FakeTww = {}): Uint8Array {
     const wind = at(TWW_SYMBOLS.g_env_light + O.wind);
     (f.wind?.vec ?? [0, 0, 0]).forEach((n, i) => v.setFloat32(wind + O.windVec + i * 4, n));
     v.setFloat32(wind + O.windPower, f.wind?.power ?? 0);
+    /* the struct's other winds, never the one in use: a power a place asks for (mCustomWindPower),
+     * and the angle the Wind Waker set (mTactWindAngleY) */
+    v.setFloat32(wind + 0x24, 0.9);
+    v.setInt16(wind + 0x2a, 0x2000);
     return mem;
 }
 

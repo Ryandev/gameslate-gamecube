@@ -35,7 +35,11 @@ describe('TWW-56: the wind', () => {
 
     it('is none where the game sets none', () => {
         expect(label(blowing(0, 1, 0))).toBe('No wind');
-        expect(label(blowing(0, 1, 0.3))).toBe('South');
+        /* easing in or out, it is there down to a twentieth */
+        expect(label(blowing(0, 1, 0.06))).toBe('South');
+        expect(label(blowing(0, 1, 0.04))).toBe('No wind');
+        /* straight up */
+        expect(label(blowing(0, 0, 0.6))).toBe('No wind');
     });
 
     it('is told to the AI in words', () => {

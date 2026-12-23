@@ -33,7 +33,10 @@ export const WIND_DISPLAY: Record<string, string> = Object.fromEntries(
     [...WIND_WAYS, 'No wind'].map((way, i) => [String(i), way]),
 );
 
-/* the least wind the game sets is 0.3; between two winds it eases by 0.005 a frame at the end */
+/*
+ * The least wind a room's own level sets is 0.3; between two winds it eases by 0.005 a frame at the
+ * end. A place can also blow Link straight up, which is no way on the map.
+ */
 const CALM_POWER = 0.05;
 
 export function readWind(memory: GameMemory): TwwWind | null {
@@ -47,9 +50,9 @@ export function readWind(memory: GameMemory): TwwWind | null {
     };
 }
 
-/** Which of the eight ways it blows to, or NO_WIND. */
+/** Which of the eight ways it blows to over the ground, or NO_WIND. */
 export function windWay({ x, z, power }: TwwWind): number {
-    if (power < CALM_POWER) return NO_WIND;
+    if (power * Math.hypot(x, z) < CALM_POWER) return NO_WIND;
     const eighths = Math.round((Math.atan2(z, x) / (2 * Math.PI)) * WIND_WAYS.length);
     return (eighths + WIND_WAYS.length) % WIND_WAYS.length;
 }

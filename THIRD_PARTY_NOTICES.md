@@ -97,8 +97,10 @@ texture file names, and object archive and model file names:
 - `plugin/wind-waker/save-flags.ts`: the save's stage memories (`dSv_memBit_c`, `dSv_ocean_c`,
   `dSv_info_c`), where the stage Link is in keeps its own (`dStage_stagInfoInit`, `getSave`,
   `putSave`) and how a bit is read (`isTbox`, `isItem`, `isOceanSvBit`).
-- `plugin/wind-waker/treasure.ts`, `plugin/wind-waker/wind.ts`: the item numbers a chest or a salvage spot holds
+- `plugin/wind-waker/treasure.ts`: the item numbers a chest or a salvage spot holds
   (`d_item_data.h`); item names, which are fine to commit.
+- `plugin/wind-waker/wind.ts`: the wind's direction and power (`GB_WIND_INFLUENCE`,
+  `dKyw_wind_set` in `d_kankyo_wether.cpp`).
 - `plugin/wind-waker/tools/actors.ts`: the actor chunks and their layers (`ACTR`, `TRES`, `SCOB`,
   `ACT0` to `ACTb`), their entries (`stage_actor_data_class`, `stage_tgsc_data_class`) and a
   stage chest's room (`daTbox_c`).
