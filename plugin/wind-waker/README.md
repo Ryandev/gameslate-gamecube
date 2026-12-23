@@ -197,8 +197,7 @@ rupees (the HUD's counter), arrows (while the bow is in its slot), bombs (while 
 theirs) and the magic meter (the magic left of a meter of 0, 16 or 32). Read from the save, as
 the pause menus of the shared saves showed them (Verification): the item grid, the equipment (one
 sword and one shield, the best held, as Quest Status draws them; the bracelets and the charms),
-the six songs, the three pearls and the Triforce shards, less the items no two menus showed held
-in one and not in the other, which are drawn not tracked (Untracked below). The wallet's, the
+the six songs, the three pearls and the Triforce shards. The wallet's, the
 quiver's and the bomb bag's sizes are read from the save too, checked on screen (Verification). The place is one of the stages and the Great Sea's 49 sectors (named for
 their islands), the Great Sea while the sea loads, or Menus at the title and the file select.
 The AI is told the place, the hearts, the rupees and the arrows, and the Triforce shards once
@@ -230,10 +229,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   steps. A quest is done by what the save holds: an item, a song, a pearl, the shard count, or the
   Master Sword's power for the temples, read from the save since the pause-menu reads shipped
   (TWW-22). The pearls', the Master Sword's and the temples' quests list their dungeon's boss as
-  a step, ticked from the save's own mark of it (TWW-36). A step on an item the decoder leaves off (`unseen`: the Wind Waker, the Fire and Ice
-  and Light Arrows) reads not tracked, never not done: the decoder lists it in
-  the state's `inventoryUnread` (sdk 0.5.12) unless a read rules it out (no bow, for the arrows; a bottle empty or
-  holding a content the menus showed, for its contents).
+  a step, ticked from the save's own mark of it (TWW-36).
 - **Walkthrough** (top of Missions, `guide/walkthrough.ts`): seventeen chapters from Outset Island
   to Ganondorf, in our own words. A step ticks from an item, a song, a pearl or a count. Each
   dungeon boss (Gohma, Kalle Demos, Gohdan, the Helmaroc King, Jalhalla, Molgera) ticks from the
@@ -263,8 +259,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   item entries (the Telescope, Sail, Wind Waker, Grappling Hook and Deku Leaf) are ticked by the
   item and, below the Everything level, wait until it's held. `guide/manual.test.ts` walks a
   playthrough of decoded saves and holds every entry shown to naming nothing not yet met
-  (TWW-51 to TWW-54). Puppet Ganon's entry waits for a Reveal: the Light Arrows' slot is
-  untracked. No part tells the ending.
+  (TWW-51 to TWW-54). Puppet Ganon's entry waits for the Light Arrows. No part tells the ending.
 - **Nintendo Gallery** (the Inventory tab's Nintendo Gallery card, `figurines.ts`,
   `guide/figurines.ts`): a tap opens the checklist of the 134 figurines, each named for its
   subject and grouped by the gallery hall it stands in (TWW-33). A figurine reads made or not
@@ -376,12 +371,6 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
 
 ## Limitations
 
-- **Not tracked:** the items no two saves' menus showed held and not (the Untracked table's `unseen`). The app shows
-  them as not tracked rather than as 0 or missing: the bow's slot, held, is not tracked (it may be
-  the arrows' upgrade), and so is a bottle holding one of those contents; each still counts as
-  held in its grid. The decoder lists those items in the state's `inventoryUnread`, so the AI is
-  told they may be held, not that they aren't. An upgrade (the bow's arrows, the Picto Box, a
-  sword, a shield, a bottle's content, the wallet, quiver and bomb bag) is one `chain` slot.
 - **Not tracked:** the tower's rise from the sea is never ticked (the save keeps the pearls once
   they're set). The Earth and Wind Temples'
   mission and the walkthrough's sword step read the Master Sword's power from the `collect` flag
@@ -445,8 +434,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
 - **Can be wrong:** hearts count heart pieces only once they make a container, as the HUD does; a
   stage change reads as loading until Link's actor stands in the new stage's room; which shard,
   pearl and song is which rests on the decomp's bit order, since the shared saves' menus held none
-  or all of them (TWW-22 ships them on the all-and-none pair); the bow upgraded with Light Arrows also lists the Light Arrows, and a save with
-  them never says whether it has the Fire and Ice Arrows; a stage without floors in its data
+  or all of them (TWW-22 ships them on the all-and-none pair); a bow with the Light Arrows lists the
+  Fire and Ice ones too, since it fires them, even in a save that skipped the Fairy Queen; a stage without floors in its data
   draws its heights as one map (Link's House's loft over its ground floor); Link jumping above
   his room's only floor keeps that floor, where the game's own map would go by his height; with
   no position yet the map opens on the top floor. The Savage Labyrinth's layers rest on the
@@ -606,10 +595,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     has not been run on those saves' bytes (its rows are hand-made tests).
   - The Picto Box ships: the decoder lists it whenever its slot holds either camera, as the menu
     draws one there, and that slot was seen full (gcsaves) and empty (`01-Outset…`).
-  - Never seen both ways, so left off the inventory (`unseen`): the Wind Waker (held in every
-    save), the Fire and Ice and the
-    Light Arrows (the bow slot's item was never recorded), and the red and green potions, the two soups, water, fireflies and
-    forest water (no bottle held them).
+  - Never seen both ways then, so left off the inventory (`unseen`) until 2026-12-23 ("Every
+    item slot", below): the Wind Waker, the arrows, and seven of the bottles' contents.
   - The Hero's Shield ships (2026-12-15): it was left off while every save's menu drew the
     Mirror Shield or none. **col-shieldA2, col-shieldB2** (`20261215-145843`, `…-150042`, recipe
     `verify/wind-waker-menus-1.steps`): copies of `gcsaves-usa.gci` (sha1
@@ -1142,6 +1129,24 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     seen on the whole sea's map in the same retest. They stay where their way in starts, and
     their text still says the position is approximate.
   Tingle Island's payment is still untested (Caveats).
+- **Every item slot (2026-12-23, `GZLE01.00`; TWW-22).** Headless on the gaming PC, the recipe
+  `verify/wind-waker-item-slots-1.steps` put the menu's cursor on the Wind Waker, each bottle and
+  the bow, the console's RAM dumped with the menu open and decoded by the shipped decoder. Its
+  list matched the screen in every slot of all five runs, with nothing left unread:
+  - *full* (`20261223-110621`): `gcsaves-usa.gci` as shared. The Wind Waker, two blue potions, two
+    fairies, and the bow drawn with three coloured lights (item `0x36`, the Light Arrows).
+  - *A2* (`…-110243`), a copy (sha1 after `836dffcd2571a70ebe380814f39c36eef3a49938`) with only
+    Quest Log 1's bow and bottle bytes edited, and the sums: red potion, green potion, half and
+    whole Elixir Soup by name, and the bow with two lights (`0x35`, Fire and Ice).
+  - *C2* (`…-111034`), another (`f9df833c37eefbe8d131560653e1230bcdfd73ce`): water, the firefly,
+    an empty bottle and a fairy by name, and the plain bow (`0x27`).
+  - *B2* (`…-110432`), another (`312012fbe4443f749df76ca68ff27184b9a0561f`) with forest water in
+    the third bottle: the game said the forest water had become plain water, and the slot then
+    read water. Its name on the item screen wasn't shot: the message covers the menu.
+  - *outset* (`…-110810`, `wind-waker-menus-1.steps`): `01-Outset…` Quest Log 1, an item screen
+    with nothing on it, the Wind Waker included, and an empty list.
+  - The bow with the Light Arrows lists the Fire and Ice ones too: `d_a_arrow.cpp`'s
+    `changeArrowTypeNotReady` turns to fire and ice for either item number.
 - **Every Piece of Heart, from the save (2026-12-23, `GZLE01.00`; TWW-37, TWW-55).** Not a
   run: what the pinned disc's own code sets, and what shared saves add up to.
   - *Each reward's bit.* Every actor module on the pinned disc was scanned, on the gaming PC, for
@@ -1190,6 +1195,4 @@ is recorded here, in the same change. Until then the state leaves the group's fi
 route: the value on the game's screen in three snapshots from at least two saves, one of them a
 change the game made itself (`.claude/rules/memory-offsets.md`, GameCube).
 
-| Group | Fields left out | Why | What would lift it |
-|---|---|---|---|
-| `unseen` | the Wind Waker, the Fire and Ice and Light Arrows, and red and green potions, soups, water, fireflies and forest water in a bottle (`TWW_UNSEEN_ITEMS`) | No two saves' menus showed each held in one and not in the other | A save whose menu shows each one held, beside one that hasn't it (the Wind Waker: a save from before Link is given it) |
+None since 2026-12-23: every group ships.

@@ -9,7 +9,7 @@ import {
     TWW_SIZES,
     TWW_SYMBOLS,
 } from './addresses.js';
-import { TWW_TRACKED, TWW_UNSEEN_ITEMS, TWW_VERIFIED_FIGURINES, type TwwEvidenceGroup } from './evidence.js';
+import { TWW_TRACKED, TWW_VERIFIED_FIGURINES, type TwwEvidenceGroup } from './evidence.js';
 import { FIGURINE_SET, figurineFlagSet, figurinesMade, TWW_FIGURINES } from './figurines.js';
 import {
     bottleContentId,
@@ -214,28 +214,22 @@ function collectCounters(
     return out;
 }
 
-/** Everything in the item slots and the collection: one list, all of it read or none; with
- * `unseen` off, the ids no menu confirmed (TWW_UNSEEN_ITEMS) are left off it. */
-export function twwInventory(p: Bytes, unseen: boolean): string[] {
+/** Everything in the item slots and the collection: one list, all of it read or none. */
+export function twwInventory(p: Bytes): string[] {
     const held: string[] = [];
-    const shown = (id: string) => unseen || !TWW_UNSEEN_ITEMS.has(id);
     for (let slot = 0; slot < TWW_SLOT_COUNT; slot++) {
         const itemNo = p.readUInt8(O.items + slot);
         const item = findSlotItem(slot, itemNo);
         /* empty, or holding what the slot can't (a hacked save's): twwStraySlotsUnread says so */
         if (!item) continue;
-        /* an upgrade is still the item it upgrades: the bow with magic arrows is a bow */
-        const base = TWW_SLOT_HOLDS[slot]?.[0];
-        if (UPGRADED_SLOTS.has(slot) && base !== undefined && base !== itemNo)
-            held.push(getSlotItem(slot, base).id);
+        /* an upgrade is still every stage before it: the bow with the Light Arrows is a bow, and
+         * fires the Fire and Ice ones (d_a_arrow.cpp's changeArrowTypeNotReady lets either item number) */
+        const stages = TWW_SLOT_HOLDS[slot] ?? [];
+        if (UPGRADED_SLOTS.has(slot)) for (const no of stages.slice(0, stages.indexOf(itemNo))) held.push(getSlotItem(slot, no).id);
         held.push(item.id);
-        /* the menu's four bottles, each as itself and as what it holds, an empty bottle too (TWW-23):
-         * a content left off as unseen leaves the bottle held, its content not shown */
+        /* the menu's four bottles, each as itself and as what it holds, an empty bottle too (TWW-23) */
         const bottle = TWW_BOTTLE_SLOTS.indexOf(slot) + 1;
-        if (bottle > 0) {
-            held.push(bottleSlotId(bottle));
-            if (shown(item.id)) held.push(bottleContentId(bottle, item.id));
-        }
+        if (bottle > 0) held.push(bottleSlotId(bottle), bottleContentId(bottle, item.id));
     }
     for (const item of equipmentHeld(i => p.readUInt8(O.collect + O.collectBits + i)))
         held.push(item.id);
@@ -245,39 +239,11 @@ export function twwInventory(p: Bytes, unseen: boolean): string[] {
     TWW_PEARLS.forEach((pearl, i) => pearls & (1 << i) && held.push(pearl.id));
     const shards = p.readUInt8(O.collect + O.triforce);
     TWW_SHARD_ITEMS.forEach((shard, i) => shards & (1 << i) && held.push(shard.id));
-    return [...new Set(held)].filter(shown);
+    return [...new Set(held)];
 }
 
 /* each slot's items by id, its own item first */
 const SLOT_IDS: readonly (readonly string[])[] = TWW_SLOT_HOLDS.map((holds, slot) => holds.map(no => getSlotItem(slot, no).id));
-/* the unseen ids only a slot whose own item is seen can hold (the bow's arrows, a bottle's
- * contents): that slot read empty, or a bottle read holding a seen content, rules them out */
-const RULED_OUT_BY_SLOT: ReadonlySet<string> = new Set(SLOT_IDS.flatMap(ids => (ids[0] !== undefined && !TWW_UNSEEN_ITEMS.has(ids[0]) ? ids : [])));
-
-/**
- * The ids the inventory leaves off with `unseen` off that no read rules out (ITEMS-25): the
- * Wind Waker and the Hero's Shield always; the arrows while the bow's slot holds anything (which
- * stage was never recorded); a bottle's unseen contents while it holds one of them. Each reads
- * not tracked, never not held.
- */
-export function twwUnseenUnread(p: Bytes): string[] {
-    const unread = new Set([...TWW_UNSEEN_ITEMS].filter(id => !RULED_OUT_BY_SLOT.has(id)));
-    SLOT_IDS.forEach((ids, slot) => {
-        const itemNo = p.readUInt8(O.items + slot);
-        if (itemNo === TWW_ITEM_NONE) return;
-        const unseen = ids.filter(id => TWW_UNSEEN_ITEMS.has(id));
-        const bottle = TWW_BOTTLE_SLOTS.indexOf(slot) + 1;
-        if (bottle === 0) unseen.forEach(id => unread.add(id));
-        else {
-            /* a bottle holding what it can't (a hacked save's) is twwStraySlotsUnread's */
-            const content = findSlotItem(slot, itemNo);
-            if (content && TWW_UNSEEN_ITEMS.has(content.id))
-                for (const id of unseen) unread.add(id).add(bottleContentId(bottle, id));
-        }
-    });
-    return [...unread];
-}
-
 /**
  * The ids of each slot holding an item it can't (a hacked save's: an item number past the slot's
  * table, fail-loud.md's exception): that slot alone reads not tracked, the rest of the inventory
@@ -316,8 +282,8 @@ function upgradesHeld(counters: Readonly<Record<string, number>>): { held: strin
  * group it draws on is tracked */
 const INVENTORY_GROUPS: readonly TwwEvidenceGroup[] = ['items', 'equipment', 'songs', 'quest'];
 
-/** The inventory held, and what it can't say (`inventoryUnread`): the unseen ids no read rules
- * out, the upgrades while the capacities are off, and the bags' contents while the bags are. */
+/** The inventory held, and what it can't say (`inventoryUnread`): a slot holding what it can't,
+ * the upgrades while the capacities are off, and the bags' contents while the bags are. */
 function twwInventoryState(
     p: Bytes,
     counters: Readonly<Record<string, number>>,
@@ -329,14 +295,13 @@ function twwInventoryState(
     const upgrades = capacities ? upgradesHeld(counters) : { held: [], unread: Object.values(TWW_UPGRADES).flatMap(u => u.ids) };
     const unread = [
         ...new Set([
-            ...(tracked.has('unseen') ? [] : twwUnseenUnread(p)),
             ...twwStraySlotsUnread(p),
             ...upgrades.unread,
             ...(bagRead ? bagRead.unread : TWW_BAG_ITEMS.map(i => i.id)),
         ]),
     ];
     return {
-        inventory: [...twwInventory(p, tracked.has('unseen')), ...upgrades.held, ...(bagRead?.held ?? [])],
+        inventory: [...twwInventory(p), ...upgrades.held, ...(bagRead?.held ?? [])],
         ...(unread.length ? { inventoryUnread: unread } : {}),
     };
 }

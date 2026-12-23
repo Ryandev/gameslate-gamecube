@@ -187,19 +187,13 @@ describe('TWW-52: the story so far opens with the save', () => {
         for (const e of section(TWW_STORY_SECTION_ID).entries.slice(1)) expect(reveal(e, UNREAD), e.id).toBe('unknown');
     });
 
-    /* what the shipped pack can't read yet: the hunt's gate also asks the sages' Light Arrows, in
-     * the bow's slot, a read no run has backed, so from the bow on the part reads unknown (a "?")
-     * until the woken sword opens it */
-    const HUNT_UNKNOWN = ['bow', 'Gohdan beaten', 'Master Sword', 'Skull Hammer', 'Helmaroc King beaten', 'Lyric', 'Mirror Shield', 'Jalhalla beaten', 'Aria', 'hookshot', 'Molgera beaten'];
-    const SHIPPED_UNKNOWN: Readonly<Record<string, readonly TwwStoryPart[]>> = Object.fromEntries(HUNT_UNKNOWN.map(n => [n, ['triforce-hunt']]));
-    it.each(PLAY.map(([name], i) => [name, i] as const))('TWW-52: at “%s”, the shipped pack opens the same parts, or reads them unknown', (name, i) => {
+    it.each(PLAY.map(([name], i) => [name, i] as const))('TWW-52: at “%s”, the shipped pack opens the same parts, none unknown', (_, i) => {
         const f = PLAY[i]?.[1];
         if (!f) throw new Error('no save');
         const s = decode(f, TWW_TRACKED);
         const lived = PLAY.slice(0, i + 1).flatMap(([, , part]) => (part ? [storyEntryId(part)] : []));
-        const unknown = (SHIPPED_UNKNOWN[name] ?? []).map(storyEntryId);
-        expect(openParts(s)).toEqual(lived.filter(p => !unknown.includes(p)));
-        expect(section(TWW_STORY_SECTION_ID).entries.filter(e => reveal(e, s) === 'unknown').map(e => e.id)).toEqual(unknown);
+        expect(openParts(s)).toEqual(lived);
+        expect(section(TWW_STORY_SECTION_ID).entries.filter(e => reveal(e, s) === 'unknown').map(e => e.id)).toEqual([]);
     });
 
     it('TWW-52: every part opens from a group the shipped pack tracks', () => {
@@ -260,10 +254,11 @@ describe('TWW-53: characters and enemies are named once met', () => {
         if (before) expect(reveal(e, saveAt(before[0]))).toBe('unmet');
     });
 
-    it('TWW-53: Puppet Ganon waits for the Reveal in the shipped pack: its Light Arrows are a read no run has backed', () => {
-        const last = PLAY.at(-1)?.[1];
-        if (!last) throw new Error('no save');
-        expect(reveal(entry('enemies', 'enemy_puppet-ganon'), decode(last, TWW_TRACKED))).toBe('unknown');
+    it('TWW-53: Puppet Ganon is named in the shipped pack once the Light Arrows are held, and not before', () => {
+        const [before, last] = [PLAY.at(-2)?.[1], PLAY.at(-1)?.[1]];
+        if (!before || !last) throw new Error('no save');
+        expect(reveal(entry('enemies', 'enemy_puppet-ganon'), decode(before, TWW_TRACKED))).toBe('unmet');
+        expect(reveal(entry('enemies', 'enemy_puppet-ganon'), decode(last, TWW_TRACKED))).toBe('met');
     });
 
     it('TWW-53: an item’s How to Play is found once the item is held, and below level 3 left out until then', () => {
@@ -275,10 +270,11 @@ describe('TWW-53: characters and enemies are named once met', () => {
         expect(views(e, saveAt('grappling hook'))).toEqual(['shown', 'shown', 'shown']);
     });
 
-    it('TWW-53: the Wind Waker’s entry is drawn, not tracked, where its slot isn’t read', () => {
+    it('TWW-53: the Wind Waker’s entry is drawn, not tracked, while the save isn’t read', () => {
         const e = entry('how_to_play', 'how_wind-waker');
+        expect(referenceFound(e, UNREAD, createEvaluationContext(cat, UNREAD))).toBe('unknown');
         const s = decode({ stayNo: 44, items: { 1: SAIL, 2: WIND_WAKER }, collect: HERO, tact: REQUIEM }, TWW_TRACKED);
-        expect(referenceFound(e, s, createEvaluationContext(cat, s))).toBe('unknown');
+        expect(referenceFound(e, s, createEvaluationContext(cat, s))).toBe('met');
     });
 });
 

@@ -70,8 +70,9 @@ confirmed on the game's screen shipped as not tracked.
   back once the save shows it done (the lead's brief, 2026-12-15).
 - **TWW-22** The item grid, the equipment, the songs, the pearls and the Triforce shards show as
   the save holds them, each slot and bit matched on the pause menus of two shared saves, held in
-  one and not in the other; an item no two menus showed both ways is drawn not tracked, never as
-  missing (the maintainer, 2026-12-15: "pause menu alone is enough").
+  one and not in the other (the maintainer, 2026-12-15: "pause menu alone is enough"). Since
+  2026-12-23 every item is: the Wind Waker, each kind of arrow and everything a bottle holds; the
+  bow with the Light Arrows holds the Fire and Ice ones too, as the game fires them.
 - **TWW-23** The Inventory tab is laid out as the pause menu: Items in the item screen's order,
   six to a row and the Triforce shards four to a row so each slot is a 44 px touch area on a phone
   (corrected 2026-12-15: three rows of seven came out at 39 px and the eight shards at 33 px in

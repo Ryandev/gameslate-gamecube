@@ -9,7 +9,7 @@ import { readTwwRaw, twwPhase, twwSource, twwState } from './source.js';
 import { TWW_BAG_ITEMS } from './bags.js';
 import { SAVE_BITS_AT } from './save-flags.js';
 import { TWW_FIGURINE_COUNT } from './figurines.js';
-import { TWW_SLOT_HOLDS, TWW_PEARLS, TWW_SHARD_ITEMS, TWW_SONGS } from './items.js';
+import { TWW_ITEMS, TWW_SLOT_HOLDS, TWW_PEARLS, TWW_SHARD_ITEMS, TWW_SONGS } from './items.js';
 
 function decode(f: FakeTww = {}, tracked: ReadonlySet<TwwEvidenceGroup> = TWW_ALL_GROUPS) {
     const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1(f)), tracked);
@@ -186,7 +186,7 @@ describe('counters', () => {
 });
 
 /* the inventory's own groups, every item on, the capacities off (their upgrades have tests below) */
-const INVENTORY: ReadonlySet<TwwEvidenceGroup> = new Set(['items', 'equipment', 'songs', 'quest', 'unseen']);
+const INVENTORY: ReadonlySet<TwwEvidenceGroup> = new Set(['items', 'equipment', 'songs', 'quest']);
 
 describe('inventory', () => {
     it('TWW-05: lists the slots, equipment, songs and pearls held', () => {
@@ -201,6 +201,7 @@ describe('inventory', () => {
             'picto-box',
             'deluxe-picto-box',
             'bow',
+            'magic-arrows',
             'light-arrows',
             'empty-bottle',
             'bottle-1',
@@ -239,7 +240,7 @@ describe('inventory', () => {
     ])("TWW-22: ships the Hero's Shield as the menu draws it, for collect byte 1 at %i", (shield, held) => {
         const state = decode({ collect: [0x00, shield] }, TWW_TRACKED);
         expect(state.inventory?.filter(id => id.endsWith('-shield'))).toEqual(held);
-        expect(state.inventoryUnread).not.toContain('heros-shield');
+        expect(state.inventoryUnread).toBeUndefined();
     });
 
     it.each<[number[], string[]]>([
@@ -249,10 +250,27 @@ describe('inventory', () => {
     ])('TWW-04: a bit no item has draws nothing and the rest still read, for collect bytes %j', (collect, held) =>
         expect(decode({ collect }, INVENTORY).inventory).toEqual(held));
 
-    it('TWW-23: keeps a bottle held whose content no menu showed, its content left off', () => {
-        const inventory = decode({ items: { 15: 0x51 } }, TWW_TRACKED).inventory;
-        expect(inventory).toContain('bottle-2');
-        expect(inventory?.filter(id => id.startsWith('bottle-2-'))).toEqual([]);
+    /* runs un-* (README, Verification): the item screen drew each of these, and its picture gone
+     * from the slot in another save */
+    it.each<[string, FakeTww, string[]]>([
+        ['the Wind Waker', { items: { 2: 0x22 } }, ['wind-waker']],
+        ['the bow alone', { items: { 12: 0x27 } }, ['bow']],
+        ['the Fire and Ice Arrows', { items: { 12: 0x35 } }, ['bow', 'magic-arrows']],
+        ['the Light Arrows, which fire the others too', { items: { 12: 0x36 } }, ['bow', 'magic-arrows', 'light-arrows']],
+        ['a red potion', { items: { 14: 0x51 } }, ['red-potion', 'bottle-1', 'bottle-1-red-potion']],
+        ['a green potion', { items: { 15: 0x52 } }, ['green-potion', 'bottle-2', 'bottle-2-green-potion']],
+        ['half the soup', { items: { 16: 0x54 } }, ['half-soup', 'bottle-3', 'bottle-3-half-soup']],
+        ['the soup', { items: { 17: 0x55 } }, ['soup', 'bottle-4', 'bottle-4-soup']],
+        ['water', { items: { 14: 0x56 } }, ['water', 'bottle-1', 'bottle-1-water']],
+        ['a firefly', { items: { 15: 0x58 } }, ['firefly', 'bottle-2', 'bottle-2-firefly']],
+        ['forest water', { items: { 16: 0x59 } }, ['forest-water', 'bottle-3', 'bottle-3-forest-water']],
+        ['an empty bottle', { items: { 17: 0x50 } }, ['empty-bottle', 'bottle-4', 'bottle-4-empty-bottle']],
+        ['nothing', {}, []],
+    ])('TWW-22: the shipped set lists %s, and nothing else in the slots, with nothing left unread', (_, f, held) => {
+        const state = decode(f, TWW_TRACKED);
+        const slots = new Set(TWW_ITEMS.map(i => i.id));
+        expect(state.inventory?.filter(id => slots.has(id) || /^bottle-\d/.test(id))).toEqual(held);
+        expect(state.inventoryUnread).toBeUndefined();
     });
 
     it.each<[string, FakeTww, string[]]>([
@@ -272,33 +290,11 @@ describe('inventory', () => {
     it('TWW-23: lists no upgrades while the capacities are untracked', () =>
         expect(decode({ walletSize: 2, arrowsMax: 99 }, INVENTORY).inventory?.filter(id => /^(wallet|quiver|bomb-bag)/.test(id))).toEqual([]));
 
-    /* the shipped groups: the Wind Waker never seen not held (the upgrades read since the
-     * capacities shipped, TWW-46) */
-    const ALWAYS = ['wind-waker'];
     const UPGRADES = ['wallet', 'wallet-1000', 'wallet-5000', 'quiver', 'quiver-60', 'quiver-99', 'bomb-bag', 'bomb-bag-60', 'bomb-bag-99'];
     /* the bags' contents, unread in a set without the bags (shipped since runs cb3-ql1 and cb3-ql3, TWW-43) */
     const BAGGED = TWW_BAG_ITEMS.map(i => i.id);
-    const UNSEEN_CONTENTS = ['red-potion', 'green-potion', 'half-soup', 'soup', 'water', 'firefly', 'forest-water'];
-    it.each<[string, FakeTww, string[]]>([
-        ['nothing held', {}, ALWAYS],
-        ['the bow held: which arrows was never recorded', { items: { 12: 0x27 } }, [...ALWAYS, 'magic-arrows', 'light-arrows']],
-        ['the Light Arrows', { items: { 12: 0x36 } }, [...ALWAYS, 'magic-arrows', 'light-arrows']],
-        ['a bottle of a content no menu showed', { items: { 15: 0x51 } }, [...ALWAYS, ...UNSEEN_CONTENTS, ...UNSEEN_CONTENTS.map(c => `bottle-2-${c}`)]],
-        ['a bottle of a content the menus showed', { items: { 15: 0x53 } }, ALWAYS],
-        ['the first and last bottles of contents no menu showed', { items: { 14: 0x51, 17: 0x58 } },
-            [...ALWAYS, ...UNSEEN_CONTENTS, ...UNSEEN_CONTENTS.flatMap(c => [`bottle-1-${c}`, `bottle-4-${c}`])]],
-        ['the Wind Waker held', { items: { 2: 0x22 } }, ALWAYS],
-    ])('ITEMS-25: lists what it leaves off that no read rules out as unread: %s', (_, f, unread) => {
-        const state = decode(f, TWW_TRACKED);
-        expect([...(state.inventoryUnread ?? [])].sort()).toEqual([...unread].sort());
-        for (const id of unread) expect(state.inventory).not.toContain(id);
-    });
-
-    it('ITEMS-25: lists only the upgrades with every item read, only the unseen items with the capacities read, and nothing with both', () => {
+    it('ITEMS-25: lists as unread the upgrades and the bags while their groups are off, and nothing with every group on', () => {
         expect(decode({ items: { 12: 0x36, 15: 0x51 } }, INVENTORY).inventoryUnread).toEqual([...UPGRADES, ...BAGGED]);
-        const capacities = decode({ walletSize: 1, arrowsMax: 30 }, TWW_TRACKED);
-        expect(capacities.inventoryUnread).toEqual(ALWAYS);
-        expect(capacities.inventory).toContain('wallet-1000');
         expect(decode({ items: { 12: 0x36, 15: 0x51 }, arrowsMax: 30, bombsMax: 30 }, TWW_ALL_GROUPS).inventoryUnread).toBeUndefined();
     });
 
@@ -335,11 +331,6 @@ describe('inventory', () => {
         expect(state.inventory?.some(id => id.startsWith('bottle-1'))).toBe(false);
         expect(state.inventoryUnread).toEqual(expect.arrayContaining(['bottle-1', 'bottle-1-empty-bottle']));
         expect(state.inventoryUnread?.every(id => id.startsWith('bottle-1'))).toBe(true);
-    });
-    it('TWW-04: in the shipped set too, where the unseen contents are read apart', () => {
-        const state = decode({ items: { 14: 0x5a, 15: 0x50 } }, TWW_TRACKED);
-        expect(state.inventory).toContain('bottle-2');
-        expect(state.inventoryUnread).toEqual(expect.arrayContaining(['bottle-1', 'bottle-1-empty-bottle']));
     });
 });
 
@@ -380,7 +371,7 @@ describe('position', () => {
     /* no list of what it left off without the inventory: the whole inventory is unknown */
     it.each<[string, FakeTww, ReadonlySet<TwwEvidenceGroup>, boolean, boolean]>([
         ['in play', {}, TWW_ALL_GROUPS, true, false],
-        ['in play, the shipped groups', {}, TWW_TRACKED, true, true],
+        ['in play, the shipped groups', {}, TWW_TRACKED, true, false],
         ['in play, the inventory not shipped', {}, new Set(['position']), false, false],
         ['while a stage loads', { stage: 'M_NewD2', linkPtr: 0 }, TWW_ALL_GROUPS, false, false],
         ['at the title', { stage: 'Name', linkPtr: 0 }, TWW_TRACKED, false, false],
@@ -506,6 +497,7 @@ describe('evidence groups', () => {
         expect(state.inventory).toEqual([
             'telescope',
             'sail',
+            'wind-waker',
             'deku-leaf',
             'picto-box',
             'deluxe-picto-box',
@@ -535,20 +527,6 @@ describe('evidence groups', () => {
             'bomb-bag',
         ]);
         expect(state.counters).toMatchObject({ triforceShards: 8, pearls: 3, songs: 6 });
-    });
-
-    it.each<[string, FakeTww, string]>([
-        ['the Wind Waker, held in every save', { items: { 2: 0x22 } }, 'wind-waker'],
-        ['the Fire and Ice Arrows', { items: { 12: 0x35 } }, 'magic-arrows'],
-        ['the Light Arrows', { items: { 12: 0x36 } }, 'light-arrows'],
-        ['a red potion', { items: { 14: 0x51 } }, 'red-potion'],
-        ['a red potion, as its bottle holds it', { items: { 14: 0x51 } }, 'bottle-1-red-potion'],
-        ['forest water', { items: { 17: 0x59 } }, 'forest-water'],
-    ])('TWW-22: leaves off %s, which no two menus showed held and not', (_, f, id) => {
-        const shipped = decode(f, TWW_TRACKED).inventory;
-        expect(shipped).toBeDefined();
-        expect(shipped).not.toContain(id);
-        expect(decode(f, TWW_ALL_GROUPS).inventory).toContain(id);
     });
 
     /* runs ww24 and ww26 (2026-12-14): Link's pin on the built map stood where each screen, and

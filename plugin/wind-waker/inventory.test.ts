@@ -75,9 +75,8 @@ describe('TWW-23: the pause menu as the Inventory tab', () => {
 
     it('lays Items out in the item screen\'s order, six to a row for 44 px touch areas on a phone, a chain one slot', () => {
         expect(drawn('items', decode(FULL))).toEqual([
-            'telescope', 'sail', 'wind-waker?', 'grappling-hook', 'spoils-bag', 'boomerang', 'deku-leaf',
-            /* the bow held may be the Light Arrows, which the decoder leaves off: not tracked */
-            'tingle-tuner', 'deluxe-picto-box', 'iron-boots', 'magic-armor', 'bait-bag', 'bow?', 'bombs',
+            'telescope', 'sail', 'wind-waker', 'grappling-hook', 'spoils-bag', 'boomerang', 'deku-leaf',
+            'tingle-tuner', 'deluxe-picto-box', 'iron-boots', 'magic-armor', 'bait-bag', 'bow', 'bombs',
             'bottle-1-blue-potion', 'bottle-2-blue-potion', 'bottle-3-fairy', 'bottle-4-fairy', 'delivery-bag', 'hookshot', 'skull-hammer',
         ]);
         expect(grid(twwPack.catalogue.inventoryLayouts, 'items').columns).toBe(6);
@@ -86,7 +85,7 @@ describe('TWW-23: the pause menu as the Inventory tab', () => {
 
     it('shows each chain at the stage held, its first greyed while none is', () => {
         expect(drawn('items', decode({ items: { 8: 0x23, 14: 0x50 } }))).toEqual([
-            '-telescope', '-sail', 'wind-waker?', '-grappling-hook', '-spoils-bag', '-boomerang', '-deku-leaf',
+            '-telescope', '-sail', '-wind-waker', '-grappling-hook', '-spoils-bag', '-boomerang', '-deku-leaf',
             '-tingle-tuner', 'picto-box', '-iron-boots', '-magic-armor', '-bait-bag', '-bow', '-bombs',
             'bottle-1-empty-bottle', '-bottle-2', '-bottle-3', '-bottle-4', '-delivery-bag', '-hookshot', '-skull-hammer',
         ]);
@@ -95,17 +94,13 @@ describe('TWW-23: the pause menu as the Inventory tab', () => {
         expect(drawn('equipment', decode(FULL))).toEqual(['master-sword', 'mirror-shield', 'power-bracelets', 'pirates-charm', 'heros-charm']);
     });
 
-    it('ITEMS-24: counts a chain known to hold some stage as held, and one with none known held outside the count', () => {
-        /* the Wind Waker and the bow not tracked; the bow is held all the same */
-        expect(counted('items', decode(FULL))).toEqual({ held: 20, unknown: 1 });
-        /* the Wind Waker, no later stage held: not tracked, outside the count */
-        expect(counted('items', decode({ items: { 8: 0x23 } }))).toEqual({ held: 1, unknown: 1 });
+    it('ITEMS-24: counts a chain at whatever stage as one held, and nothing outside the count', () => {
+        expect(counted('items', decode(FULL))).toEqual({ held: 21, unknown: 0 });
+        expect(counted('items', decode({ items: { 8: 0x26 } }))).toEqual({ held: 1, unknown: 0 });
     });
 
-    it('shows a bottle holding a content no menu showed as itself, not tracked, and a bottle not held greyed', () => {
-        expect(drawn('items', decode({ items: { 15: 0x51 } })).slice(14, 18)).toEqual(['-bottle-1', 'bottle-2?', '-bottle-3', '-bottle-4']);
-        expect(drawn('items', decode({ items: { 15: 0x51 } }, TWW_ALL_GROUPS)).slice(14, 18)).toEqual(['-bottle-1', 'bottle-2-red-potion', '-bottle-3', '-bottle-4']);
-    });
+    it('TWW-23: shows a bottle as what it holds, and a bottle not held greyed', () =>
+        expect(drawn('items', decode({ items: { 15: 0x51 } })).slice(14, 18)).toEqual(['-bottle-1', 'bottle-2-red-potion', '-bottle-3', '-bottle-4']));
 
     it.each<[string, FakeTww]>([
         ['the title', { stage: 'sea_T', linkPtr: 0 }],
@@ -133,14 +128,12 @@ describe('TWW-23: the pause menu as the Inventory tab', () => {
         expect(drawn('upgrades', decode({ walletSize: 1, arrowsMax: 30 }, without))).toEqual(['wallet?', 'quiver?', 'bomb-bag?']);
     });
 
-    it('TWW-22, ITEMS-25: draws an item no menu confirmed not tracked, and tracked once `unseen` ships', () => {
-        expect(drawn('items', decode(EMPTY))[2]).toBe('wind-waker?');
-        expect(drawn('items', decode({ items: { 2: 0x22 } }, TWW_ALL_GROUPS))[2]).toBe('wind-waker');
-        expect(drawn('items', decode(EMPTY, TWW_ALL_GROUPS))[2]).toBe('-wind-waker');
-        /* the bow held, the arrows left off: the slot can't say which, so it's not tracked */
-        expect(drawn('items', decode({ items: { 12: 0x36 } }))[12]).toBe('bow?');
-        /* no bow: none of its stages, known */
+    it('TWW-22: draws the Wind Waker and the bow held or not, never not tracked, on the shipped groups', () => {
+        expect(drawn('items', decode(EMPTY))[2]).toBe('-wind-waker');
+        expect(drawn('items', decode({ items: { 2: 0x22 } }))[2]).toBe('wind-waker');
         expect(drawn('items', decode(EMPTY))[12]).toBe('-bow');
+        expect(drawn('items', decode({ items: { 12: 0x27 } }))[12]).toBe('bow');
+        expect(drawn('items', decode({ items: { 12: 0x36 } }))[12]).toBe('light-arrows');
     });
 
     it('lays out Quest Status: the songs, the pearls and the eight shards', () => {

@@ -191,30 +191,20 @@ describe('missions', () => {
         expect(evaluate(oneSage, full, ctxOf(full))).toBe('met');
     });
 
-    /* the decoder leaves the Light Arrows and the Fire and Ice Arrows off the shipped inventory
-     * (TWW_UNSEEN_ITEMS): the quests on them can't say not done */
     it.each([
-        ['light-arrows', 'unknown'],
-        ['fire-and-ice-arrows', 'unknown'],
-        ['dins-pearl', 'done'],
-        ['master-sword', 'done'],
-    ])('TWW-22: on the shipped groups %s reads %s', (id, status) => {
+        ['light-arrows', 0x27, false],
+        ['fire-and-ice-arrows', 0x27, false],
+        ['fire-and-ice-arrows', 0x35, true],
+        ['light-arrows', 0x35, false],
+        ['fire-and-ice-arrows', 0x36, true],
+        ['light-arrows', 0x36, true],
+    ])('TWW-22: on the shipped groups %s, with the bow slot at %i, reads done: %s', (id, bow, done) => {
         const m = missions.find(x => x.id === id);
         if (!m) throw new Error(`no mission ${id}`);
-        expect(shipped.inventory).toBeDefined();
-        expect(getMissionStatus(m, shipped, ctxOf(shipped))).toBe(status);
-    });
-
-    /* with no bow the arrows are known not held, as with every group on */
-    it.each(['light-arrows', 'fire-and-ice-arrows'])('TWW-22: with no bow, %s reads as it does with every group on, not unknown', id => {
-        const m = missions.find(x => x.id === id);
-        if (!m) throw new Error(`no mission ${id}`);
-        const { 12: _, ...noBow } = MID_GAME.items ?? {};
-        const [tracked, all] = [TWW_TRACKED, TWW_ALL_GROUPS].map(g => decode({ ...MID_GAME, items: noBow }, g));
-        if (!tracked || !all) throw new Error('no decode');
-        const status = getMissionStatus(m, tracked, ctxOf(tracked));
+        const s = decode({ ...MID_GAME, items: { ...MID_GAME.items, 12: bow } }, TWW_TRACKED);
+        const status = getMissionStatus(m, s, ctxOf(s));
         expect(status).not.toBe('unknown');
-        expect(status).toBe(getMissionStatus(m, all, ctxOf(all)));
+        expect(status === 'done').toBe(done);
     });
 
     it('TWW-15: the temples are done on a save holding the Light Arrows, even without the sword byte', () => {
@@ -298,7 +288,6 @@ describe('the walkthrough', () => {
             { ...MID_GAME, items: { ...MID_GAME.items, 12: 0x36 } },
             TWW_ALL_GROUPS,
         );
-        expect(late.inventory).not.toContain('magic-arrows');
         expect(
             getStepStatus(getStep('fire_and_ice', 'fire_and_ice_arrows'), late, ctxOf(late)),
         ).toBe('done');
