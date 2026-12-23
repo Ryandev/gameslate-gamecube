@@ -83,6 +83,28 @@ function moduleOf(gc: ReturnType<typeof openGcDisc>, name: string): Buffer {
     throw new Error(`no module ${name} on the disc`);
 }
 
+/** Where a module's jump tables point in its own code, in the tables' order: its relocations of
+ * whole addresses (R_PPC_ADDR32) in itself, to its text. File offsets. (OSRel.h's layout.) */
+function jumpTableTargets(rel: Buffer): number[] {
+    const [IMPORT_BYTES, RELOC_BYTES, SECTION_BYTES] = [8, 8, 8];
+    const [R_PPC_ADDR32, R_DOLPHIN_SECTION, R_DOLPHIN_END] = [1, 202, 203];
+    const TEXT = 1;
+    const textAt = (rel.readUInt32BE(rel.readUInt32BE(0x10) + TEXT * SECTION_BYTES) & ~1) >>> 0;
+    const found: { readonly section: number; readonly at: number; readonly target: number }[] = [];
+    const imports = rel.readUInt32BE(0x28);
+    for (let i = imports; i < imports + rel.readUInt32BE(0x2c); i += IMPORT_BYTES) {
+        if (rel.readUInt32BE(i) !== rel.readUInt32BE(0)) continue;
+        let [section, at] = [0, 0];
+        for (let r = rel.readUInt32BE(i + 4); rel.readUInt8(r + 2) !== R_DOLPHIN_END; r += RELOC_BYTES) {
+            const type = rel.readUInt8(r + 2);
+            at += rel.readUInt16BE(r);
+            if (type === R_DOLPHIN_SECTION) [section, at] = [rel.readUInt8(r + 3), 0];
+            else if (type === R_PPC_ADDR32 && section !== TEXT && rel.readUInt8(r + 3) === TEXT) found.push({ section, at, target: textAt + rel.readUInt32BE(r + 4) });
+        }
+    }
+    return found.sort((a, b) => a.section - b.section || a.at - b.at).map(f => f.target);
+}
+
 const layersOf = (outputs: ReturnType<ReturnType<typeof twwExtractor>['buildAsset']>): MapLayer[] =>
     outputs.flatMap(o => (o.kind === 'location' ? (o.location.map?.layers ?? []) : []));
 
@@ -425,8 +447,8 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         expect(chests).toEqual([heartPieceChecklist().entries?.find(e => e.id === id)?.pinId]);
     });
 
-    /* daBigelf_c's type is her params' low byte; getEventFlag's cases, in type order, each load one
-     * event (li r3, <event>; b <end>) */
+    /* daBigelf_c's type is her params' low byte; getEventFlag's switch on it goes through the
+     * module's jump table to cases that each load one event (li r3, <event>; b <end>) */
     it('TWW-42: each Great Fairy reads the event her own type sets on the disc', () => {
         const gc = openGcDisc(disc());
         const typesIn = (stage: string, room: number): number[] => {
@@ -435,10 +457,11 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         };
         const code = moduleOf(gc, 'd_a_bigelf');
         const LI_R3 = 0x3860;
-        const cases = [];
-        const CASE_BYTES = 8;
-        const first = code.indexOf(Buffer.from([0x38, 0x60, 0x30, 0x20]));
-        for (let at = first; code.readUInt16BE(at) === LI_R3 && code.readUInt16BE(at + 2) !== 0; at += CASE_BYTES) cases.push(code.readUInt16BE(at + 2));
+        const events: ReadonlySet<number> = new Set(GREAT_FAIRY_EVENTS.values());
+        const cases = jumpTableTargets(code)
+            .filter(at => code.readUInt16BE(at) === LI_R3 && events.has(code.readUInt16BE(at + 2)))
+            .map(at => code.readUInt16BE(at + 2));
+        expect(cases).toHaveLength(TWW_GREAT_FAIRIES.length);
         for (const f of TWW_GREAT_FAIRIES) {
             const [type] = f.stageNo === undefined ? typesIn(TWW_SEA_STAGE, TWW_SEA_ROOMS.indexOf(f.island) + 1) : typesIn(`Fairy0${f.stageNo}`, 0);
             expect(cases[type ?? -1], f.id).toBe(GREAT_FAIRY_EVENTS.get(f.id));

@@ -211,7 +211,7 @@ confirmed on the game's screen shipped as not tracked.
   saying its position is approximate; and the sea's sunken treasure at the spots no chart marks,
   ticking from its sector's salvage bit (the maintainer, 2026-12-16, gameslate-gamecube#5: switch
   it on and test it by hand). The sizes, the two pins and the sunken treasure were checked on
-  screen on 2026-12-16 and leave Caveats; only the payment stays there, untested.
+  screen on 2026-12-16 and leave Caveats; of these only the payment stays there, untested (TWW-55 adds its own).
 - **TWW-47** A tapped item slot (Items, Equipment, a bag or a Triforce Shard) and a Ref entry say
   where it is, what it takes and what it gives on their own Where, Needs and Reward lines, never
   in one sentence: the Deku Leaf's magic meter is its Reward, Din's and Farore's Pearls name the

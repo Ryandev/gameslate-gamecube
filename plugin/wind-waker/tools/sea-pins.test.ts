@@ -1,7 +1,7 @@
 import type { MapLandmark } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { buildDzb, wall } from '../fixtures/fake-stage.js';
-import { greatFairyMet, TWW_GREAT_FAIRIES } from '../great-fairies.js';
+import { greatFairyChecklist, greatFairyMet, TWW_GREAT_FAIRIES } from '../great-fairies.js';
 import { placeId } from '../places.js';
 import { TWW_SEA_ROOMS } from '../stages.js';
 import { parseDzb } from './dzb.js';
@@ -36,6 +36,8 @@ describe('TWW-44: the Great Fairies on the sea', () => {
         const { pins, unplaced } = greatFairyPins(fairyIslands([octo(5)]));
         expect(unplaced).toEqual([]);
         expect(pins).toHaveLength(TWW_GREAT_FAIRIES.length);
+        const rows = greatFairyChecklist().entries ?? [];
+        for (const f of TWW_GREAT_FAIRIES) expect(pins.find(p => p.id === `great_fairy_${f.id}`)?.collectedBy, f.id).toEqual(rows.find(r => r.id === f.id)?.collectedBy);
         const northern = pins.find(p => p.id === 'great_fairy_fairy-northern-fairy-island');
         /* unseen until her island's sector is sailed into (TWW-49) */
         expect(northern).toMatchObject({ category: 'great-fairies', collectedBy: greatFairyMet('fairy-northern-fairy-island'), area: 'northern-fairy-island' });

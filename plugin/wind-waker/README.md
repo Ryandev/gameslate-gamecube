@@ -367,7 +367,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   been seen paid on screen.
 - **Rewards ticked by the save's events (untested):** the 16 Pieces of Heart someone gives you (a
   game won, a trade, a letter) and the seven Great Fairies tick from what the game writes in the
-  save as they hand it over. They add up right in shared saves (Orca's, the withered trees', the
+  save as they give it. They add up right in shared saves (Orca's, the withered trees', the
   Goron merchant's and Eastern Fairy Island's only in the Japanese version's), but none has been
   watched ticking in play.
 - **Two map pins, position approximate:** on the whole sea, Outset Island's Great Fairy
@@ -1094,8 +1094,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     The probe ran again that day (`addresses.test.ts` against zeldaret/tww `ebb9a6cc`, clang 18,
     passed), so `mWalletSize`, `mItemMax2.mArrowNum` and `mItemMax2.mBombNum` sit where
     `offsetof` puts them; a size the game's item functions never set (a hacked save's)
-    shows as its capacity, its upgrade slot and Great Fairy pair reading not tracked (`TWW-04`,
-    decided 2026-12-17).
+    shows as its capacity, its upgrade slot reading not tracked (`TWW-04`, decided 2026-12-17;
+    the Great Fairies read their own events since 2026-12-23).
   - Tingle Island's payment: nobody has been paid it on screen.
   - The two pins with no doorway of their own stand where their way in starts (Limitations).
     `disc.test.ts` on the PC with `TWW_DISC` set (2026-12-16) placed every Great Fairy and all
@@ -1174,7 +1174,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     says as it is set, with the letters' registers and the bag's and deliveries' offsets: all
     passed on 2026-12-23.
   - *The Great Fairies.* Each sets her own event as she leaves: the pinned disc's `d_a_bigelf`
-    picks it by her type, the gated disc test (`TWW-42`) holds each island's fairy to it, and the
+    picks it by her type through a jump table, the gated disc test (`TWW-42`) follows that table
+    for each island's fairy, and the
     decomp's `d_a_npc_photo.cpp` checks the same seven. In all 18 US logs the fairies ticked match
     the wallet, bomb bag, quiver and magic sizes: none, Western alone (60 arrows), Southern and
     Two-Eye Reef's (60 bombs, the doubled magic), and all but Eastern (5,000, 60, 99, doubled).

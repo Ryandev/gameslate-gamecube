@@ -52,6 +52,10 @@ describe('the save’s events (TWW-55)', () => {
         expect([...EVENT_BYTES].sort()).toEqual([...new Set([...pieces, ...fairies])].sort());
     });
 
+    /* a built map's pins hold a byte's place: a new byte goes at the end of this list too */
+    it('TWW-55: each streamed byte keeps its place', () =>
+        expect(EVENT_BYTES.slice(0, 15)).toEqual([0x0f, 0x10, 0x13, 0x1b, 0x20, 0x22, 0x25, 0x2b, 0x2e, 0x3e, 0x30, 0x31, 0xac, 0xae, 0xb5]));
+
     it('TWW-55: refuses an event whose byte isn’t streamed, and one that isn’t a single bit', () => {
         expect(() => eventBit(0x0120)).toThrow(/0x120.*EVENT_BYTES/);
         expect(() => eventBit(0x1b30)).toThrow(/one bit/);

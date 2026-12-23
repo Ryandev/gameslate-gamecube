@@ -7,6 +7,7 @@ import { HEART_PIECE_SLOTS, heartPieceChecklist, type HeartPieceSlot } from './h
 import { chestPinId, fieldItemPinId } from './pin-ids.js';
 import { TREASURE_CHART_COLLECT_NO } from './charts.js';
 import { EVENT_BYTES } from './events.js';
+import { GREAT_FAIRY_EVENTS } from './great-fairies.js';
 import { TREASURE_CHARTS } from './guide/charts.js';
 import { TWW_SEA_ROOMS } from './stages.js';
 import { SHARDS, shardWhere } from './guide/triforce.js';
@@ -271,6 +272,8 @@ describe('the Pieces of Heart', () => {
         const rewards = [...HEART_PIECE_SLOTS.values()].filter(s => ['event', 'letter', 'delivery'].includes(s.kind)).length;
         expect(readme).toContain(`the ${rewards} rewards (games, trades, letters) untested on screen`);
         expect(readme).toContain(`(untested):** the ${rewards} Pieces of Heart someone gives you`);
+        expect(readme.replace(/\s+/g, ' ')).toMatch(/\(untested\):\*\* the \d+ Pieces of Heart[^*]+ and the seven Great Fairies tick/);
+        expect(GREAT_FAIRY_EVENTS.size).toBe(7);
     });
 
     it('TWW-37: refuses a piece left without a save slot', () => {

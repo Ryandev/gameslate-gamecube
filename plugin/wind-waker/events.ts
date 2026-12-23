@@ -15,7 +15,8 @@ import { SAVE_BITS_AT } from './save-flags.js';
  *   delivery itself has left the bag.
  */
 
-/** The bytes of mFlags some condition reads, each with what reads it. */
+/** The bytes of mFlags some condition reads, each with what reads it. Add only at the end: the
+ * maps a player has built hold a byte's place here (a Great Fairy's pin). */
 export const EVENT_BYTES: readonly number[] = [
     0x0f /* Orca */, 0x10 /* the auction */, 0x13 /* the Killer Bees */, 0x1b /* the town's windmill and decorations */,
     0x20 /* Beedle's special offer */, 0x22 /* Linda and Anton */, 0x25 /* the two shooting games */,
