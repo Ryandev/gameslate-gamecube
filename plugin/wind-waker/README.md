@@ -157,7 +157,7 @@ position, heading and room): on the sea, the whole sea and his sector's island w
 **Pins from the disc** (`tools/actors.ts`, `tools/pins.ts`): each room's actor lists (`room.dzr`'s
 ACTR, TRES and SCOB and their story layers, and the chests a stage's own `stage.dzs` places in
 it) give a pin for every chest, a plain "Chest" unless it holds a Piece of Heart or a Heart
-Container ("Piece of Heart Chest"), so a pin gives away no dungeon's item, the Pieces of Heart and Heart Containers lying on the ground, the sea's sunken treasure
+Container ("Piece of Heart Chest"), so a pin gives away no dungeon's item, the Pieces of Heart and Heart Containers lying on the ground or buried, the sea's sunken treasure
 (a salvage spot, and each of the spots a Treasure or Triforce Chart may send Link to: the game
 picks one), and each enemy and character where it spawns. They sit under Chests, Pieces of Heart,
 Treasure Chart spots, Triforce Chart spots, Sunken treasure (off by default), Big Octos, Enemies
@@ -276,10 +276,12 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 - **Pieces of Heart** (the Link card's Pieces of Heart count, `heart-pieces.ts`,
   `guide/heart-pieces.ts`): a tap opens the checklist of all 44 pieces, as Ocarina of Time's does,
   grouped by island or place, each saying where it is and how to get it, with the items it takes
-  shown held or not (TWW-37). The ten the disc places in a chest or on the ground point at their
-  map pin and read taken from that pin's bit (the save table and chest or item bit, checked
-  against the disc's own pins by the gated disc test); the other 34 (rewards, games, sunken
-  treasure, and the two submarines' chests, which the disc doesn't tell apart) read not tracked.
+  shown held or not (TWW-37), and every one reads taken from the save. The 14 in a chest, on the
+  ground or buried point at their map pin and read that pin's bit; the 14 sunken ones read their
+  chart's salvaged bit, or their sea square's where no chart marks them (the gated disc test
+  checks all 28 against the disc's own pins, and each submarine's chest by the room its deck
+  leads into). The other 16 read what the giver leaves in the save (`events.ts`, TWW-55): an
+  event bit, a letter from the postbox read, or the Moblin's Letter handed over.
 - **Triforce Shards** (the Inventory tab's Triforce grid, `guide/triforce.ts`): tapping a shard
   says where its chart is, who deciphers it, where the shard is sunk, and the items the way takes,
   each shown held or not; the Triforce checklist names each shard for where it lies and says the
@@ -345,7 +347,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 | Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, each row with where to take it and the items it needs | listed and written; 134 of 134 read made or not from the save, and the card counts the made |
 | Figurine pictures | the Nintendo Gallery checklist's rows, after Build in the cog: each figurine's picture, greyed until it's made; Carlov's on the card | built from the disc; 131 of 134 |
 | Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |
-| Pieces of Heart checklist | the Inventory tab: tap Pieces of Heart in the Link card; rows by island, each with where and the items it needs | written; 10 of 44 read taken from the save (chests and the one on the ground), the rest not tracked |
+| Pieces of Heart checklist | the Inventory tab: tap Pieces of Heart in the Link card; rows by island, each with where and the items it needs | written; all 44 read taken from the save, the 16 rewards (games, trades, letters) untested on screen |
 | Triforce Shards' guide | the Inventory tab: tap a shard in the Triforce grid, or the Triforce checklist (each row with the shard's picture, as in the grid) | written; each shard read from the save |
 | Charts | the Inventory tab: the Charts card's Charts, Deciphered and Salvaged counts, each a checklist | written; read from the save |
 | Tingle Statues | the Inventory tab: the Tingle Statues card's checklist, a row a dungeon; its Reward line, Tingle Island's payment | written; read from the save (each statue's chest); the payment untested (Caveats) |
@@ -363,6 +365,9 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
 - **Puppet Ganon and Ganondorf** never tick in Missions: the game keeps no beaten flag for either.
 - **Tingle Island's payment (untested):** the amounts on the Tingle Statues' Reward line haven't
   been seen paid on screen.
+- **Rewards ticked by the save's events (untested):** the 16 Pieces of Heart someone gives you (a
+  game won, a trade, a letter) tick from what the game writes in the save as they hand it over.
+  They add up right in shared saves, but none has been watched ticking in play.
 - **Two map pins, position approximate:** on the whole sea, Outset Island's Great Fairy
   sits at the Fairy Woods' entrance (her fountain is beyond it), and the Tower of the Gods' Tingle
   Statue on the tower itself. Each pin's text says so.
@@ -383,7 +388,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   told they may be held, not that they aren't. An upgrade (the bow's arrows, the Picto Box, a
   sword, a shield, a bottle's content, the wallet, quiver and bomb bag) is one `chain` slot.
 - **Not tracked:** the tower's rise from the sea is never ticked (the save keeps the pearls once
-  they're set), and no step marks a boss (the save keeps none). The Earth and Wind Temples'
+  they're set). The Earth and Wind Temples'
   mission and the walkthrough's sword step read the Master Sword's power from the `collect` flag
   set (byte 0 of the collect bytes, bits 2 and 3), streamed with the `equipment` group.
 - **Not tracked:** a Heart
@@ -421,7 +426,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   checklist show Carlov's figurine, the sculptor's: the gallery has no picture of its own.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
   a sea sector's own floors (only the Forsaken Fortress's sector has any); the
-  special charts (Tingle's, the Ghost Ship's, the island charts); which of the 34 pieces of heart outside a chest or the ground are found (the pieces toward the next container are, as Quest Status draws them: max life's quarters past the last whole heart);
+  special charts (Tingle's, the Ghost Ship's, the island charts);
   cutscenes and the pause menu read as play; a picture for the rupees (the game's is a grey shape
   it tints as it draws it) and of its own for the starting wallet, quiver and bomb bag (the game has none: they borrow the bow's, the bombs' and the Big Wallet's dimmed, gameslate-gamecube#3); a picture of its own for each Master Sword stage, each song,
   and forest water (the game draws the Master Sword with its first picture, every song with the
@@ -1138,6 +1143,33 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     seen on the whole sea's map in the same retest. They stay where their way in starts, and
     their text still says the position is approximate.
   Tingle Island's payment is still untested (Caveats).
+- **Every Piece of Heart, from the save (2026-12-23, `GZLE01.00`; TWW-37, TWW-55).** Not a
+  run: what the pinned disc's own code sets, and what shared saves add up to.
+  - *Each reward's bit.* Every actor module on the pinned disc was scanned, on the gaming PC, for
+    its calls to `onEventBit` and the constant each passes: the module that gives a piece sets
+    the bit `heart-pieces.ts` names (`d_a_npc_ji1` 0x0F10, `d_a_npc_mk` 0x1340, `d_a_npc_people`
+    0x1B10, 0x1B20 and 0x2280, `d_a_npc_bs1` 0x2010, `d_a_npc_kg2` 0x2508, `d_a_npc_kg1` 0x2540,
+    `d_a_npc_bmcon1` 0x2B40, `d_a_obj_ftree` 0x2E20, `d_a_npc_roten` 0x3E04), and the auction's
+    is in the decomp's own table of lots (`d_a_auction.cpp`, 0x1020). The letters' registers and
+    their read state are the decomp's (`d_letter.cpp`); Maggie's father's module
+    (`d_a_npc_kp1`) asks whether the Moblin's Letter was received and has left the bag.
+  - *Where they sit.* The event array is the one the gallery's halls showed on screen (the
+    figurines, above); the deliveries' word is in the `offsetof` probe (`addresses.test.ts`).
+  - *The totals.* The heart containers the HUD draws are the pieces and the bosses' containers
+    together, so max life less three hearts and a heart a boss is the pieces taken. The shipped
+    decoder, given the six US shared saves' files unpacked as the game unpacks them, ticks
+    exactly that many rows in all 18 Quest Logs: 28 of 28 in gcsaves QL1, 2 of 2 in QL2 and QL3,
+    none of none in the 15 speedrun logs. No US log holds the other 16, seen only clear: Orca's,
+    the trees', the merchant's, Charts 2, 4, 5, 11, 20, 23, 30, 31 and 38, the two at Seven-Star
+    Isles and Rock Spire Isle no chart marks, Six-Eye Reef's submarine and Stone Watcher's
+    lookout. In the Japanese disc's saves (`GZLJ01`, the same save layout, not a build the pack
+    supports) a finished file ticks all 44, twice.
+  - *On the disc.* The gated disc tests (`TWW_DISC`, all 22 passed on the PC on 2026-12-23) hold
+    that each of the 28 placed pieces is a Piece of Heart pin of the row's own place reading the
+    row's own bit, that each submarine's row reads the chest in the room that sector's ship
+    leads into, and that each giver's module on the disc sets its row's event. Three of the older
+    ones had been failing since 0.8.20 unrun, on labels TWW-49 changed; they read the new ones.
+  - *Not seen:* a reward's row ticking as it's given, on any screen (Caveats).
 
 ### Untracked
 

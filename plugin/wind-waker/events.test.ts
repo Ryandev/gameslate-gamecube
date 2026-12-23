@@ -1,0 +1,50 @@
+import { createEvaluationContext, evaluate, type GameState } from '@gameslate/sdk';
+import { describe, expect, it } from 'vitest';
+import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
+import { deliveryHandedOver, eventBit, EVENT_BYTES, letterRead } from './events.js';
+import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
+import { catalogue } from './pack.js';
+import { readTwwRaw, twwState } from './source.js';
+
+const decode = (f: FakeTww, tracked: ReadonlySet<TwwEvidenceGroup> = TWW_TRACKED): GameState => {
+    const raw = readTwwRaw(fakeTwwMemory(fakeTwwMem1({ stayNo: 11, ...f })), tracked);
+    if (!raw) throw new Error('no read');
+    return twwState(raw, 1, tracked);
+};
+const read = (c: Parameters<typeof evaluate>[0], s: GameState) => evaluate(c, s, createEvaluationContext(catalogue, s));
+
+describe('the save’s events (TWW-55)', () => {
+    it('TWW-55: an event reads from its own byte and mask, whatever the other bits and bytes hold', () => {
+        const others = Object.fromEntries(Array.from({ length: 256 }, (_, i) => [i, 0xff]));
+        expect(read(eventBit(0x1b20), decode({ event: { 0x1b: 0x20 } }))).toBe('met');
+        expect(read(eventBit(0x1b20), decode({ event: { ...others, 0x1b: 0xff & ~0x20 } }))).toBe('unmet');
+    });
+
+    it.each([
+        [0, 'not sent', 'unmet'],
+        [1, 'sent', 'unmet'],
+        [2, 'waiting at the postbox', 'unmet'],
+        [3, 'read', 'met'],
+    ])('TWW-55: a letter whose register is %i (%s) reads %s', (value, _, expected) =>
+        expect(read(letterRead(0xac), decode({ event: { 0xac: 0xfc | value } }))).toBe(expected));
+
+    it.each<[string, FakeTww, string]>([
+        ['never received', { deliveriesGot: ~(1 << 15) >>> 0 }, 'unmet'],
+        ['in the bag', { deliveriesGot: 1 << 15, reserve: [0xff, 0x9b] }, 'unmet'],
+        ['handed over', { deliveriesGot: 1 << 15, reserve: [0x98] }, 'met'],
+    ])('TWW-55: a delivery %s', (_, f, expected) => expect(read(deliveryHandedOver(0xf, 'moblins-letter'), decode(f))).toBe(expected));
+
+    it('TWW-55: with the group off nothing of it streams, so its conditions read unknown, never false', () => {
+        const without = new Set([...TWW_ALL_GROUPS].filter(g => g !== 'events'));
+        const state = decode({ event: { 0x1b: 0xff }, deliveriesGot: 0xffffffff }, without);
+        expect(state.flagSets).toHaveProperty('tbox');
+        for (const c of [eventBit(0x1b20), letterRead(0xac), deliveryHandedOver(0xf, 'moblins-letter')]) expect(read(c, state)).toBe('unknown');
+    });
+
+    it('TWW-55: refuses an event whose byte isn’t streamed, and one that isn’t a single bit', () => {
+        expect(() => eventBit(0x0120)).toThrow(/0x120.*EVENT_BYTES/);
+        expect(() => eventBit(0x1b30)).toThrow(/one bit/);
+        expect(() => eventBit(0x1b00)).toThrow(/one bit/);
+        expect(new Set(EVENT_BYTES).size).toBe(EVENT_BYTES.length);
+    });
+});

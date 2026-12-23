@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { EVENT_BYTES } from './events.js';
 import { findInventoryContradiction, GameStateSchema } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_EVIDENCE_GROUPS, TWW_TRACKED, TWW_VERIFIED_FIGURINES, type TwwEvidenceGroup } from './evidence.js';
@@ -155,6 +156,8 @@ describe('counters', () => {
             'chartsHeld',
             'chartsSalvaged',
             'collect',
+            'deliveries',
+            'events',
             'fieldItems',
             'figurines',
             'salvage',
@@ -403,6 +406,7 @@ describe('evidence groups', () => {
             'charts',
             'chests',
             'equipment',
+            'events',
             'fieldItems',
             'figurines',
             'hearts',
@@ -473,6 +477,8 @@ describe('evidence groups', () => {
             chartsHeld: Array(16).fill(0),
             chartsSalvaged: Array(16).fill(0),
             chartsDeciphered: [0],
+            events: Array(EVENT_BYTES.length).fill(0),
+            deliveries: [0, 0, 0, 0],
         });
         expect(state.enemies).toEqual([]);
         expect(state.npcs).toEqual([]);
@@ -623,10 +629,12 @@ describe('evidence groups', () => {
         };
         expect(item(/^\*\*Figurine pictures/)).toMatch(/Accepted as is/);
         expect(item(/^\*\*Puppet Ganon and Ganondorf/)).toMatch(/never tick/);
-        /* only Tingle Island's payment is still untested; the rest were checked on screen on 2026-12-16 */
+        /* untested still: Tingle Island's payment, and the events the rewards are read from; the
+         * rest were checked on screen on 2026-12-16 */
+        expect(item(/^\*\*Rewards ticked by the save's events/)).toMatch(/\(untested\)/);
         expect(item(/^\*\*Tingle Island's payment/)).toMatch(/\(untested\)/);
         expect(item(/^\*\*Two map pins/)).toMatch(/position approximate/);
-        expect(items.filter(i => /\(untested\)/.test(i))).toHaveLength(1);
+        expect(items.filter(i => /\(untested\)/.test(i))).toHaveLength(2);
         expect(items.filter(i => /^\*\*(Wallet, quiver and bomb bag|Sunken treasure)/.test(i))).toEqual([]);
     });
 

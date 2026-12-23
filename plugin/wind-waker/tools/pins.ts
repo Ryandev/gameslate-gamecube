@@ -1,4 +1,4 @@
-/*! Derived from zeldaret/tww (CC0-1.0): a chest's parameters and save table (d_a_tbox.h, d_a_tbox.cpp: getTboxNo, getItemNo, getFuncType, checkOpen), a field item's (d_a_item.h's daItem_prm), a salvage spot's (d_salvage.cpp's daSalvage_prm, dSalvage_control_c::entry), a ship's kind (d_a_obj_ikada.cpp's mType, d_stage.cpp's l_objectName) and where each is saved (d_save.cpp: isTbox, isItem, isOceanSvBit) */
+/*! Derived from zeldaret/tww (CC0-1.0): a chest's parameters and save table (d_a_tbox.h, d_a_tbox.cpp: getTboxNo, getItemNo, getFuncType, checkOpen), a field item's (d_a_item.h's daItem_prm), a pig's dig (d_a_tag_kb_item.cpp's daTagKbItem_prm), a salvage spot's (d_salvage.cpp's daSalvage_prm, dSalvage_control_c::entry), a ship's kind (d_a_obj_ikada.cpp's mType, d_stage.cpp's l_objectName) and where each is saved (d_save.cpp: isTbox, isItem, isOceanSvBit) */
 import type { Condition, MapLandmark } from '@gameslate/sdk';
 import { findActorByName, TWW_COLLECTIBLE_PROCS, type TwwActor } from '../actors.js';
 import { chartSalvagedBy, TREASURE_CHART_COLLECT_NO, TRIFORCE_CHART_COUNT } from '../charts.js';
@@ -12,7 +12,7 @@ import type { ActorEntry } from './actors.js';
  * Map pins for what a room's actor lists place: the chests (a plain "Chest": what one holds can
  * give away what's ahead, so only a Piece of Heart or Heart Container's names it, TWW-48; the
  * rest say what they hold in their context, held back until opened, TWW-49), the
- * Pieces of Heart and Heart Containers left on the ground, the sea's sunken treasure, and the
+ * Pieces of Heart and Heart Containers left on the ground or buried, the sea's sunken treasure, and the
  * enemies and characters where they spawn. A collectible's pin says which save bit marks it taken,
  * so the map can tick it once the pack reads that bit (evidence.ts).
  */
@@ -50,6 +50,10 @@ const BIG_OCTO = 'Big Octo';
 
 const CHEST_NAMES: ReadonlySet<string> = new Set(TWW_COLLECTIBLE_PROCS.chest.names);
 const FIELD_ITEM_NAMES: ReadonlySet<string> = new Set(TWW_COLLECTIBLE_PROCS.fieldItem.names);
+/* where a pig digs something up (d_a_tag_kb_item.cpp) */
+const DUG_ITEM_NAMES: ReadonlySet<string> = new Set(['TagKb']);
+/* daTagKbItem_c::_create checks no bit for this one */
+const DUG_ITEM_NO_BIT = 0x1f;
 const SALVAGE_NAMES: ReadonlySet<string> = new Set(TWW_COLLECTIBLE_PROCS.salvage.names);
 
 const worldOf = (a: ActorEntry): [number, number, number] => [
@@ -101,6 +105,24 @@ function fieldItemPin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
     if (bit >= MEMORY_ITEM_BITS) return { id: `item_${ctx.room}_${bit}`, ...common };
     if (bit >= ITEM_WORD_BITS) return { id: fieldItemPinId(ctx.saveTable, bit), ...common };
     return { id: fieldItemPinId(ctx.saveTable, bit), ...common, collectedBy: fieldItemCollectedBy(ctx.saveTable, bit) };
+}
+
+/** A heart a pig digs up, at the spot it digs: saved in the same word as a field item. The disc has
+ * one, with a bit; another kind of save is refused rather than guessed. */
+function dugItemPin(a: ActorEntry, ctx: PinContext): MapLandmark | undefined {
+    const itemNo = a.params & 0xff;
+    if (!isHeart(itemNo)) return undefined;
+    const bit = (a.params >> 8) & 0xff;
+    if (bit === DUG_ITEM_NO_BIT || bit >= ITEM_WORD_BITS)
+        throw new Error(`wind-waker: a buried ${getTreasureName(itemNo)} in room ${ctx.room} is saved under bit ${bit}, which its save table's word has none of`);
+    return {
+        id: fieldItemPinId(ctx.saveTable, bit),
+        label: `Buried ${getTreasureName(itemNo)}`,
+        world: worldOf(a),
+        kind: 'poi',
+        category: 'heart-pieces',
+        collectedBy: fieldItemCollectedBy(ctx.saveTable, bit),
+    };
 }
 
 /* a sunken treasure's label: a heart it holds is named, as a chest's is (TWW-48); the rest is
@@ -230,6 +252,7 @@ export function actorPins(actors: readonly ActorEntry[], ctx: PinContext): MapLa
     actors.forEach((a, i) => {
         if (CHEST_NAMES.has(a.name)) add(chestPin(a, ctx), a.layer);
         else if (FIELD_ITEM_NAMES.has(a.name)) add(fieldItemPin(a, ctx), a.layer);
+        else if (DUG_ITEM_NAMES.has(a.name)) add(dugItemPin(a, ctx), a.layer);
         else if (SALVAGE_NAMES.has(a.name)) add(salvagePin(a, ctx), a.layer);
         else if (SHIP_NAMES.has(a.name)) add(shipPin(a, ctx), a.layer);
         else if (LOOKOUT_PLATFORM_NAMES.has(a.name)) add(platformPin(a, ctx), a.layer);

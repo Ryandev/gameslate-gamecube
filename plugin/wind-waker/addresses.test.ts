@@ -1,6 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { parseDtkSymbols, parseProbeLongs, runProbe } from '../../tools/probes/tww-probe.mjs';
+import { HEART_PIECE_SLOTS } from './heart-pieces.js';
 import { TWW_CONSTANTS, TWW_OFFSETS, TWW_SIZES, TWW_SYMBOLS } from './addresses.js';
 
 /* the probe's names for addresses.ts's entries: `size_<type>`, `off_<field>`, `const_<name>` */
@@ -66,4 +69,13 @@ describe.runIf(findLocalEnv('TWW_DECOMP') && findLocalEnv('TWW_CLANG'))('against
         },
         PROBE_TIMEOUT_MS,
     );
+
+    /* include/d/d_save_event_flag.inc's names for the letters a piece of heart comes in */
+    it('TWW-55: each letter with a Piece of Heart in it reads the register the decomp names for it', () => {
+        const flags = fs.readFileSync(path.join(findLocalEnv('TWW_DECOMP') ?? '', 'include/d/d_save_event_flag.inc'), 'utf8');
+        const letters = { 'dragon-roost-mail-sorting': 'BAITOS_MOM', 'dragon-roost-golden-feathers': 'HOSKITS_GIRLFRIEND', 'forest-haven-father-letter': 'KOMALIS_FATHER' };
+        const read = [...HEART_PIECE_SLOTS].flatMap(([id, s]) => (s.kind === 'letter' ? [[id, s.byte]] : []));
+        const named = Object.entries(letters).map(([id, name]) => [id, Number(new RegExp(`LETTER_${name} = (0x[0-9A-F]+)`).exec(flags)?.[1]) >> 8]);
+        expect(Object.fromEntries(read)).toEqual(Object.fromEntries(named));
+    });
 });

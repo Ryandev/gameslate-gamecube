@@ -20,7 +20,12 @@ texture file names, and object archive and model file names:
 - `plugin/wind-waker/source.ts`: what each field means (`d_save.h`, `d_com_inf_game.h`).
 - `plugin/wind-waker/items.ts`: the item ids (`d_item_data.h`), inventory slots, and the menu's equipment choice (`d_menu_collect.cpp`).
 - `plugin/wind-waker/stages.ts`: the Great Sea's room numbering (`dIslandRoomNo_e`, `d_save.h`).
-- `plugin/wind-waker/heart-pieces.ts`: the save tables' numbers (the `STAGE_*` enum of `dSv_save_c`, `d_save.h`).
+- `plugin/wind-waker/heart-pieces.ts`: the save tables' numbers (the `STAGE_*` enum of `dSv_save_c`,
+  `d_save.h`), the event each reward sets (the giver's own `d_a_*.cpp`) and the letters' registers
+  (`d_save_event_flag.inc`).
+- `plugin/wind-waker/events.ts`: the event bits and registers (`dSv_event_c`'s `onEventBit`,
+  `isEventBit` and `getEventReg` in `d_save.cpp`), a letter's states (`d_letter.h`,
+  `d_letter.cpp`) and the deliveries received (`isReserve`, `item_func_mo_letter`).
 - `plugin/gamecube/bti.ts`: the BTI header layout (`ResTIMG`, `JUTTexture.h`).
 - `plugin/wind-waker/icons.ts`: the icon texture file names in `res/Msg/itemicon.arc`
   (`item_texture_tbl` and `item_resource` in `d_item_data.cpp`; `triTex`, `symTex` and `wepTex`
@@ -95,7 +100,7 @@ texture file names, and object archive and model file names:
   `ACT0` to `ACTb`), their entries (`stage_actor_data_class`, `stage_tgsc_data_class`) and a
   stage chest's room (`daTbox_c`).
 - `plugin/wind-waker/tools/pins.ts`: a chest's parameters and save table (`d_a_tbox.cpp`), a field
-  item's (`daItem_prm`) and a salvage spot's (`daSalvage_prm`, `dSalvage_control_c::entry`).
+  item's (`daItem_prm`), a pig's dig (`daTagKbItem_prm`) and a salvage spot's (`daSalvage_prm`, `dSalvage_control_c::entry`).
 - `plugin/wind-waker/tools/ships.ts`: each ship kind's collision (`d_a_obj_ikada.cpp`'s
   `_createHeap`, `res/Object/IkadaH.h`) and the exit into the submarines
   (`dStage_changeSceneExitId`).

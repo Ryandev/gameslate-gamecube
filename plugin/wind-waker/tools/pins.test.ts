@@ -85,6 +85,27 @@ describe('field items', () => {
     });
 });
 
+describe('what a pig digs up', () => {
+    /* daTagKbItem_prm: the item in the low byte, its bit in the next */
+    it('TWW-37: pins a Piece of Heart where the pig digs, with the bit its save table keeps', () =>
+        expect(actorPins([entry('TagKb', (0xffff << 16) | (9 << 8) | 0x07)], ctx)).toEqual([
+            {
+                id: 'item_3_9',
+                label: 'Buried Piece of Heart',
+                world: [100, 50, -200],
+                kind: 'poi',
+                category: 'heart-pieces',
+                collectedBy: { bit: { set: 'fieldItems', index: 3 * 8 + 1, mask: 1 << 1 } },
+            },
+        ]));
+
+    it('leaves out a dig that turns up nothing (0xFF) or a rupee', () =>
+        expect(actorPins([entry('TagKb', (0xe201 << 16) | 0xffff), entry('TagKb', (3 << 8) | 0x04)], ctx)).toEqual([]));
+
+    it.each([0x1f, 0x20, 0xff])('refuses a buried heart saved under bit %i, which no run or disc has shown', bit =>
+        expect(() => actorPins([entry('TagKb', (bit << 8) | 0x07)], ctx)).toThrow(`under bit ${bit}`));
+});
+
 describe('sunken treasure', () => {
     /* daSalvage_prm: kind in the top nibble, save number in the next byte, room in the next, item
      * in the next, type in the low nibble */

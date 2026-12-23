@@ -31,6 +31,7 @@ import { REFERENCE } from './guide/reference.js';
 import { SHARDS, shardWhere } from './guide/triforce.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { TWW_PLACES } from './places.js';
+import { DELIVERIES_SET, EVENTS_SET } from './events.js';
 import { TWW_FLAG_SETS } from './save-flags.js';
 import { TWW_GAME_ID } from './source.js';
 
@@ -103,7 +104,7 @@ export const catalogue: Catalogue = {
         ...bagCounters(),
     ],
     /* collect: the sword's power bits the guide reads (guide/conditions.ts); not streamed yet */
-    flagSets: ['triforce', COLLECT_SET, ...TWW_FLAG_SETS, FIGURINE_SET, CHARTS_HELD_SET, CHARTS_SALVAGED_SET, CHARTS_DECIPHERED_SET],
+    flagSets: ['triforce', COLLECT_SET, ...TWW_FLAG_SETS, FIGURINE_SET, CHARTS_HELD_SET, CHARTS_SALVAGED_SET, CHARTS_DECIPHERED_SET, EVENTS_SET, DELIVERIES_SET],
     /* no counterRow: the Triforce and Pearls grids show the same counts (TWW-23) */
     inventoryLayouts: twwLayouts(),
     missions,

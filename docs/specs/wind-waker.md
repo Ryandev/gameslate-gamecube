@@ -147,10 +147,10 @@ confirmed on the game's screen shipped as not tracked.
   2026-12-15: "bosses under missions still not marked").
 - **TWW-37** The Pieces of Heart card opens a checklist of all 44 pieces, as Ocarina of Time's
   does: each grouped by its island or place, saying where it is and how to get it, with the items
-  it takes shown held or not, and the map pin where the disc places one. A piece in a chest or
-  lying on the ground reads taken from the bit its map pin reads; the rest (rewards, games,
-  sunken treasure) read not tracked, never missing (the maintainer, 2026-12-15: "Pieces of heart
-  doesnt help find them. I said reference OOT").
+  it takes shown held or not, and the map pin where the disc places one. Every piece reads taken
+  from the save: one in a chest, on the ground or buried from the bit its map pin reads, a sunken
+  one from its chart's or its sea square's, a reward from TWW-55's events (the maintainer,
+  2026-12-15: "Pieces of heart doesnt help find them. I said reference OOT").
 - **TWW-38** Tapping a Triforce Shard in the Inventory tab says where its chart is, who deciphers
   it, where the shard is sunk, and the items the way takes, each shown held or not; the Triforce
   checklist names each shard for where it lies and says the same (the maintainer, 2026-12-15:
@@ -281,3 +281,7 @@ confirmed on the game's screen shipped as not tracked.
   item's How to Play once the item is held.
 - **TWW-54** No entry shown names anyone not yet met, and nothing before the return to the
   Forsaken Fortress names Hyrule, Zelda, Ganon, a sage or the Triforce.
+- **TWW-55** What someone gives Link reads from what the game writes in the save as they give it:
+  an event bit by the game's own number, a letter only once it's read (sent, or waiting at the
+  postbox, isn't yet), a delivery once it was received and has left the Delivery Bag. Each row
+  read this way that no one has watched tick on screen is in the README's Caveats as untested.

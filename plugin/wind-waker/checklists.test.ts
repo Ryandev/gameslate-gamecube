@@ -3,9 +3,12 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HEART_PIECES } from './guide/heart-pieces.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
-import { HEART_PIECE_SLOTS, heartPieceChecklist, UNMATCHED_HEART_PIECE_PINS, type HeartPieceSlot } from './heart-pieces.js';
+import { HEART_PIECE_SLOTS, heartPieceChecklist, type HeartPieceSlot } from './heart-pieces.js';
 import { chestPinId, fieldItemPinId } from './pin-ids.js';
-import { chestCollectedBy, fieldItemCollectedBy } from './save-flags.js';
+import { TREASURE_CHART_COLLECT_NO } from './charts.js';
+import { EVENT_BYTES } from './events.js';
+import { TREASURE_CHARTS } from './guide/charts.js';
+import { TWW_SEA_ROOMS } from './stages.js';
 import { SHARDS, shardWhere } from './guide/triforce.js';
 import { TWW_SHARD_ITEMS } from './items.js';
 import { catalogue } from './pack.js';
@@ -109,17 +112,36 @@ describe('the Pieces of Heart', () => {
         expect(TWW_ICON_TEXTURES['heart-container']).toBe('heart_up_01.bti');
     });
 
-    /* every save table's chest and field-item bytes, all set or all clear */
-    const saves = (fill: number) => state({ flagSets: { tbox: new Array<number>(16 * 4).fill(fill), fieldItems: new Array<number>(16 * 8).fill(fill) } });
-    /* a save with only this slot's bit set (on) or every bit but it (off), counted from the decomp's
-     * layout here rather than from the condition under test: 4 chest bytes, 8 field-item bytes a table */
+    /* a save with only this slot's bits set (on), or every bit but them (off), counted from the
+     * decomp's layouts here rather than from the condition under test */
     const slotSave = (slot: HeartPieceSlot, on: boolean) => {
-        const tbox = new Array<number>(16 * 4).fill(on ? 0 : 0xff);
-        const fieldItems = new Array<number>(16 * 8).fill(on ? 0 : 0xff);
-        const [bytes, start, no] = slot.kind === 'chest' ? [tbox, slot.table * 4, slot.no] : [fieldItems, slot.table * 8, slot.bit];
-        const mask = 1 << (no & 7);
+        const [set, start, no, bits = 1] = bitsOf(slot);
+        const sizes = { tbox: 16 * 4, fieldItems: 16 * 8, salvage: 50 * 2, chartsSalvaged: 16, events: EVENT_BYTES.length, deliveries: 4 };
+        const flagSets = Object.fromEntries(Object.entries(sizes).map(([id, n]) => [id, new Array<number>(n).fill(on ? 0 : 0xff)]));
+        const mask = ((1 << bits) - 1) << (no & 7);
+        const bytes = flagSets[set];
+        if (!bytes) throw new Error(set);
         bytes[start + (no >> 3)] = on ? mask : 0xff & ~mask;
-        return state({ flagSets: { tbox, fieldItems } });
+        return state({ flagSets, inventory: [] });
+    };
+    /* the set, the byte its entry starts at, its first bit there, and how many bits */
+    const bitsOf = (slot: HeartPieceSlot): [string, number, number, number?] => {
+        switch (slot.kind) {
+            case 'chest':
+                return ['tbox', slot.table * 4, slot.no];
+            case 'fieldItem':
+                return ['fieldItems', slot.table * 8, slot.bit];
+            case 'salvage':
+                return ['salvage', slot.sector * 2, slot.bit];
+            case 'chart':
+                return ['chartsSalvaged', 0, (TREASURE_CHART_COLLECT_NO[slot.no - 1] ?? 0) - 1];
+            case 'event':
+                return ['events', EVENT_BYTES.indexOf(slot.no >> 8), Math.log2(slot.no & 0xff)];
+            case 'letter':
+                return ['events', EVENT_BYTES.indexOf(slot.byte), 0, 2];
+            case 'delivery':
+                return ['deliveries', 0, slot.no];
+        }
     };
 
     it('TWW-37: the Pieces of Heart card opens a checklist of all 44, each with its place and where to find it', () => {
@@ -136,45 +158,52 @@ describe('the Pieces of Heart', () => {
         }
     });
 
-    it.each([...HEART_PIECE_SLOTS])('TWW-37: %s points at its map pin and reads taken from that pin’s bit', (id, slot) => {
+    it.each([...HEART_PIECE_SLOTS])('TWW-37: %s reads taken from its own save bit, and no other', (id, slot) => {
         const e = entry(id);
-        expect(e.pinId).toBe(slot.kind === 'chest' ? chestPinId(slot.table, slot.no) : fieldItemPinId(slot.table, slot.bit));
-        expect(e.collectedBy).toEqual(slot.kind === 'chest' ? chestCollectedBy(slot.table, slot.no) : fieldItemCollectedBy(slot.table, slot.bit));
         expect(getCollectibleStatus(e, slotSave(slot, true))).toBe('collected');
         expect(getCollectibleStatus(e, slotSave(slot, false))).toBe('missing');
         /* the bits not streamed: not tracked, never missing */
         expect(getCollectibleStatus(e, state({}))).toBe('untracked');
     });
 
-    it('TWW-37: a piece with no save bit the pack reads (a reward, a game, a salvage) reads not tracked, whatever the save holds', () => {
-        const unslotted = pieces.entries.filter(e => !HEART_PIECE_SLOTS.has(e.id));
-        expect(unslotted).toHaveLength(44 - HEART_PIECE_SLOTS.size);
-        for (const e of unslotted) {
-            expect(e.collectedBy, e.id).toBeUndefined();
-            expect(e.pinId, e.id).toBeUndefined();
-            expect(getCollectibleStatus(e, saves(0xff))).toBe('untracked');
+    it('TWW-37: every piece in the guide has a save slot, so none reads not tracked', () =>
+        expect([...HEART_PIECE_SLOTS.keys()].sort()).toEqual(HEART_PIECES.map(p => p.id).sort()));
+
+    it('TWW-37: a piece in a chest, on the ground or buried points at its map pin; the rest at none', () => {
+        for (const [id, slot] of HEART_PIECE_SLOTS) {
+            const pinned = slot.kind === 'chest' ? chestPinId(slot.table, slot.no) : slot.kind === 'fieldItem' ? fieldItemPinId(slot.table, slot.bit) : undefined;
+            expect(entry(id).pinId, id).toBe(pinned);
         }
     });
 
-    it('TWW-37: no two pieces read the same save bit', () => {
-        const pins = [...HEART_PIECE_SLOTS.keys()].map(id => entry(id).pinId);
-        expect(new Set(pins).size).toBe(HEART_PIECE_SLOTS.size);
+    it('TWW-37: no two pieces read the same save bit', () =>
+        expect(new Set(pieces.entries.map(e => JSON.stringify(e.collectedBy))).size).toBe(44));
+
+    it('TWW-37: a sunken chest’s row reads the chart, or the sea square, its own guide text names', () => {
+        for (const [id, slot] of HEART_PIECE_SLOTS) {
+            const e = entry(id);
+            if (slot.kind === 'chart') {
+                expect(e.name, id).toBe(`Sunken chest (Chart ${slot.no})`);
+                expect(TREASURE_CHARTS.find(c => c.no === slot.no)?.place, id).toBe(e.locationName);
+            }
+            if (slot.kind === 'salvage') expect(TWW_SEA_ROOMS[slot.sector - 1], id).toBe(e.locationName);
+        }
     });
 
-    it("TWW-37: tracks as many pieces as the README's feature table says", () => {
+    it('TWW-37: Maggie’s piece reads missing while the letter she waits for is still in the bag', () => {
+        const got = { flagSets: { deliveries: [0, 0x80, 0, 0] } };
+        expect(getCollectibleStatus(entry('windfall-maggies-letter'), state({ ...got, inventory: ['moblins-letter'] }))).toBe('missing');
+        expect(getCollectibleStatus(entry('windfall-maggies-letter'), state({ ...got, inventory: [] }))).toBe('collected');
+    });
+
+    it("TWW-37: the README's feature table says how many are read", () => {
         const readme = fs.readFileSync(new URL('./README.md', import.meta.url), 'utf8');
-        const said = /(\d+) of 44 read taken from the save/.exec(readme)?.[1];
-        expect(said).toBeDefined();
-        expect(HEART_PIECE_SLOTS.size).toBe(Number(said));
-        expect(readme).toContain(`which of the ${44 - HEART_PIECE_SLOTS.size} pieces of heart outside a chest or the ground`);
+        expect(readme).toContain('all 44 read taken from the save');
     });
 
-    it('TWW-37: tracks only the chests and the piece on the ground, the kinds the map verified', () =>
-        expect(new Set([...HEART_PIECE_SLOTS.values()].map(s => s.kind))).toEqual(new Set(['chest', 'fieldItem'])));
-
-    it('TWW-37: the submarines’ two chests are left unmatched, not given to either row', () => {
-        for (const pin of UNMATCHED_HEART_PIECE_PINS) expect(pieces.entries.some(e => e.pinId === pin)).toBe(false);
-        expect(UNMATCHED_HEART_PIECE_PINS).toHaveLength(2);
+    it('TWW-37: refuses a piece left without a save slot', () => {
+        const [first, ...rest] = HEART_PIECE_SLOTS;
+        expect(() => heartPieceChecklist(new Map(rest))).toThrow(String(first?.[0]));
     });
 
     it('TWW-37: refuses a save slot for a piece the guide doesn’t list', () =>

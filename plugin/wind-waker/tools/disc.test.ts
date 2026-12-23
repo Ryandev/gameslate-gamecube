@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { isValidAssetOutput, MIN_ICON_CONTRAST, slotIconContrast, type InputFile, type MapLayer } from '@gameslate/sdk';
+import { isValidAssetOutput, MIN_ICON_CONTRAST, slotIconContrast, yaz0Decode, type InputFile, type MapLayer } from '@gameslate/sdk';
 import { twwPack } from '../pack.js';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
@@ -10,6 +10,7 @@ import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES, TWW_LOGO_ICON } from '../icons.j
 import { figurinesAssetId, ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { tokenSpecs, TWW_TOKEN_FIGURINES } from './token-models.js';
 import { parseActors } from './actors.js';
+import { actorPins } from './pins.js';
 import { TWW_COLLECTIBLE_PROCS } from '../actors.js';
 import { TWW_ITEM_NONE } from '../items.js';
 import { salvageCollectedBy } from '../save-flags.js';
@@ -19,7 +20,7 @@ import { figurineId, TWW_FIGURINE_COUNT, TWW_FIGURINES, TWW_GALLERY_HALLS } from
 import { TWW_FIGURINES_NOT_DRAWN } from '../figurine-models.js';
 import { SEA_LAYER_NAME, SECTOR_SPAN } from './maps.js';
 import { TWW_GREAT_FAIRIES } from '../great-fairies.js';
-import { heartPieceChecklist, UNMATCHED_HEART_PIECE_PINS } from '../heart-pieces.js';
+import { HEART_PIECE_SLOTS, heartPieceChecklist } from '../heart-pieces.js';
 import { SHARDS, shardSector } from '../guide/triforce.js';
 import type { MapLandmark } from '@gameslate/sdk';
 import { chartCollectNo, TREASURE_CMAP_OFFSET, TRIFORCE_CHART_COUNT } from '../charts.js';
@@ -68,6 +69,9 @@ function openInput(file: string): InputFile {
         },
     };
 }
+
+const YAZ0 = 'Yaz0';
+const unpacked = (b: Uint8Array): Uint8Array => (Buffer.from(b.subarray(0, 4)).toString('latin1') === YAZ0 ? yaz0Decode(b) : b);
 
 const layersOf = (outputs: ReturnType<ReturnType<typeof twwExtractor>['buildAsset']>): MapLayer[] =>
     outputs.flatMap(o => (o.kind === 'location' ? (o.location.map?.layers ?? []) : []));
@@ -185,7 +189,7 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         const pins = whole?.landmarks ?? [];
         const of = (category: string) => pins.filter(p => p.category === category);
         const chartsWithSpots = (category: string, kind: string) =>
-            new Set(of(category).map(p => Number(new RegExp(`^${kind} Chart (\\d+)'s spot`).exec(p.context ?? '')?.[1])));
+            new Set(of(category).map(p => Number(new RegExp(`^${kind} Chart (\\d+)'s `).exec(p.label)?.[1])));
         expect([...chartsWithSpots('triforce-charts', 'Triforce')].sort((a, b) => a - b)).toEqual(Array.from({ length: TRIFORCE_CHART_COUNT }, (_, i) => i + 1));
         expect(chartsWithSpots('treasure-charts', 'Treasure').size).toBe(CHARTS.filter(c => c.kind === 'treasure').length);
         const sectorOf = (pin: MapLandmark | undefined): number => {
@@ -243,7 +247,7 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         expect(elsewhere).toEqual([]);
         expect(expected.size).toBeGreaterThan(0);
         const [whole] = locationLayers(TWW_SEA_LOADING.id);
-        const saved = (whole?.landmarks ?? []).filter(p => p.category === 'sunken-treasure' && p.id.startsWith('salvage_') && p.collectedBy !== undefined);
+        const saved = (whole?.landmarks ?? []).filter(p => p.id.startsWith('salvage_') && p.collectedBy !== undefined);
         expect(new Map(saved.map(p => [p.id, p.collectedBy]))).toEqual(expected);
         /* and every sector's own sea layer carries the same pins */
         for (const name of TWW_SEA_ROOMS) {
@@ -331,13 +335,19 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                 for (const o of outputs) {
                     if (o.kind !== 'location') continue;
                     for (const pin of (o.location.map?.layers ?? []).filter(l => l.name !== SEA_LAYER_NAME).flatMap(l => l.landmarks)) {
-                        const shard = /^Sunken Triforce Shard (\d)$/.exec(pin.label)?.[1];
+                        const shard = /^Inside: Triforce Shard (\d)\./.exec(pin.context ?? '')?.[1];
                         if (shard !== undefined) shardMaps.push([Number(shard), `map.${o.id}`]);
-                        if (pin.category === 'heart-pieces') {
+                        if (pin.label.includes('Piece of Heart')) {
                             heartPins.set(pin.id, pin);
                             heartPinMaps.set(pin.id, [...(heartPinMaps.get(pin.id) ?? []), `map.${o.id}`]);
                         }
                     }
+                }
+                /* off its island's own ground, a pin is only on the whole sea's layer, filed under its square */
+                for (const pin of layersOf(outputs).filter(l => l.name === SEA_LAYER_NAME).flatMap(l => l.landmarks)) {
+                    if (!pin.label.includes('Piece of Heart')) continue;
+                    heartPins.set(pin.id, pin);
+                    heartPinMaps.set(pin.id, [...(heartPinMaps.get(pin.id) ?? []), `map.${pin.area}`]);
                 }
                 /* TWW-12: an exit's doorways are far apart, never one doorway split by its triangles */
                 const byExit = new Map<string, typeof exits>();
@@ -356,19 +366,25 @@ describe.runIf(discPath)('on the player’s disc image', () => {
             }
             /* every toggle the pack offers has pins somewhere on the disc */
             expect([...pinned].sort()).toEqual([...categories].sort());
-            /* TWW-37: each placed Piece of Heart the checklist names is a Piece of Heart's pin, read
-             * from the same bit, on a map of the row's own place (a cave's map is named for its island);
-             * and every Piece of Heart pin on the disc has its row, but the submarines' two */
+            /* TWW-37: each Piece of Heart the disc places (a chest, one on the ground or buried, a
+             * sunken spot) is some row's, read from that row's own bit, on a map of that row's own
+             * place (a cave's map is named for its island; the submarines share one map); and every
+             * row the disc can place is placed. The rewards have no pin */
+            const pieces = [...heartPins.values()].filter(p => p.label.includes('Piece of Heart'));
             const rows = heartPieceChecklist().entries ?? [];
-            for (const row of rows.filter(r => r.pinId !== undefined)) {
-                const pin = heartPins.get(row.pinId ?? '');
-                expect(pin?.label, row.id).toMatch(/^Piece of Heart/);
-                expect(pin?.collectedBy, row.id).toEqual(row.collectedBy);
-                const place = `map.${placeId(row.locationName ?? '')}`;
-                const maps = heartPinMaps.get(row.pinId ?? '') ?? [];
-                expect(maps.length, row.id).toBeGreaterThan(0);
-                for (const map of maps) expect(map === place || map.startsWith(`${place}-`), `${row.id} on ${map}`).toBe(true);
+            const read = (c: unknown) => JSON.stringify(c);
+            for (const pin of pieces) {
+                const row = rows.find(r => read(r.collectedBy) === read(pin.collectedBy));
+                expect(row, pin.id).toBeDefined();
+                if (row?.pinId !== undefined) expect(row.pinId).toBe(pin.id);
+                const place = `map.${placeId(row?.locationName ?? '')}`;
+                const maps = heartPinMaps.get(pin.id) ?? [];
+                expect(maps.length, pin.id).toBeGreaterThan(0);
+                for (const map of maps) expect(map === place || map.startsWith(`${place}-`) || map === `map.${placeId('Submarines')}`, `${row?.id} on ${map}`).toBe(true);
             }
+            const placedKinds = new Set(['chest', 'fieldItem', 'chart', 'salvage']);
+            const unplaced = rows.filter(r => placedKinds.has(HEART_PIECE_SLOTS.get(r.id)?.kind ?? '') && !pieces.some(p => read(p.collectedBy) === read(r.collectedBy)));
+            expect(unplaced.map(r => r.id)).toEqual([]);
             /* TWW-38: each shard the disc sinks by its item number lies at the place its guide names,
              * so the row named for that place reads the shard's own bit */
             expect(shardMaps.length).toBeGreaterThan(0);
@@ -376,11 +392,64 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                 const guide = SHARDS.find(s => s.no === no);
                 expect(map, `shard ${no}`).toBe(`map.${placeId(guide ? shardSector(guide) : '')}`);
             }
-            const pieces = [...heartPins.values()].filter(p => p.label.startsWith('Piece of Heart')).map(p => p.id);
-            expect(pieces.filter(id => !rows.some(r => r.pinId === id)).sort()).toEqual([...UNMATCHED_HEART_PIECE_PINS].sort());
         },
         WHOLE_DISC_TIMEOUT_MS,
     );
+
+    /* d_stage.h's IkadaGetRoomNoArg0: a ship's params name the room of the submarines' stage its
+     * deck leads into (dStage_changeSceneExitId) */
+    it.each([
+        ['six-eye-reef-submarine', 'Six-Eye Reef'],
+        ['five-star-isles-submarine', 'Five-Star Isles'],
+    ])('TWW-37: %s reads the chest of the room its own sector\u2019s submarine leads into', (id, island) => {
+        const gc = openGcDisc(disc());
+        const actorsIn = (stage: string, room: number) => {
+            const dzr = readArchive(gc.read(`res/Stage/${stage}/Room${room}.arc`)).get('dzr/room.dzr');
+            if (!dzr) throw new Error(`${stage} room ${room} has no actors`);
+            return parseActors(dzr);
+        };
+        const ships = actorsIn(TWW_SEA_STAGE, TWW_SEA_ROOMS.indexOf(island) + 1).filter(a => a.name === 'ikadaS');
+        expect(ships).toHaveLength(1);
+        const hold = actorPins(actorsIn('Abship', ((ships[0]?.params ?? 0) >> 4) & 0x3f), { saveTable: 0x0a, room: 0 });
+        const chests = hold.filter(p => p.label === 'Piece of Heart Chest').map(p => p.id);
+        expect(chests).toEqual([heartPieceChecklist().entries?.find(e => e.id === id)?.pinId]);
+    });
+
+    /* the giver's own module on the disc passes the bit's number to onEventBit (li r4, <number>);
+     * the auction's lots are a table of its own: the piece, its message 0x1D13, its price, its bit */
+    it('TWW-55: each reward read from an event bit names the one its giver sets on the disc', () => {
+        const LI_R4 = [0x38, 0x80];
+        const LOT = [0x1d, 0x13, 0x00, 0x50];
+        const givers: ReadonlyMap<string, readonly [string, readonly number[]]> = new Map([
+            ['outset-orca-sword-drill', ['d_a_npc_ji1', LI_R4]],
+            ['windfall-night-auction', ['d_a_auction', LOT]],
+            ['windfall-killer-bees', ['d_a_npc_mk', LI_R4]],
+            ['windfall-decorate-town', ['d_a_npc_people', LI_R4]],
+            ['windfall-windmill-man', ['d_a_npc_people', LI_R4]],
+            ['windfall-linda-and-anton', ['d_a_npc_people', LI_R4]],
+            ['rock-spire-beedle-ship', ['d_a_npc_bs1', LI_R4]],
+            ['spectacle-island-cannon-game', ['d_a_npc_kg2', LI_R4]],
+            ['windfall-battleship-game', ['d_a_npc_kg1', LI_R4]],
+            ['flight-platform-glide', ['d_a_npc_bmcon1', LI_R4]],
+            ['forest-haven-korok-trees', ['d_a_obj_ftree', LI_R4]],
+            ['greatfish-goron-last-trade', ['d_a_npc_roten', LI_R4]],
+        ]);
+        const gc = openGcDisc(disc());
+        const module = (name: string): Buffer => {
+            for (const path of gc.files.keys()) {
+                if (path.endsWith(`/${name}.rel`)) return Buffer.from(unpacked(gc.read(path)));
+                if (!/rels\.arc$/i.test(path)) continue;
+                for (const [file, bytes] of readArchive(gc.read(path))) if (file.endsWith(`${name}.rel`)) return Buffer.from(unpacked(bytes));
+            }
+            throw new Error(`no module ${name} on the disc`);
+        };
+        const events = [...HEART_PIECE_SLOTS].flatMap(([id, s]) => (s.kind === 'event' ? [[id, s.no] as const] : []));
+        expect(events.map(([id]) => id).sort()).toEqual([...givers.keys()].sort());
+        for (const [id, no] of events) {
+            const [name, before] = givers.get(id) ?? ['', []];
+            expect(module(name).includes(Buffer.from([...before, no >> 8, no & 0xff])), id).toBe(true);
+        }
+    });
 
     it(
         'TWW-31: builds a token for every actor drawn, each a figure in its square, no two alike',

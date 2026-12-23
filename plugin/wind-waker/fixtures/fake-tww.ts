@@ -55,6 +55,8 @@ export interface FakeTww {
     bait?: readonly number[];
     baitNum?: readonly number[];
     reserve?: readonly number[];
+    /** the deliveries ever received (mGetBagItem's word) */
+    deliveriesGot?: number;
     /** charts by collect-map number: held, treasure salvaged; the deciphered byte */
     chartsHeld?: readonly number[];
     chartsSalvaged?: readonly number[];
@@ -140,6 +142,7 @@ function writeBagsAndCharts(v: DataView, p: number, f: FakeTww): void {
         v.setUint8(p + O.bagItemRecord + O.beastNum + i, f.beastNum?.[i] ?? 0);
         v.setUint8(p + O.bagItemRecord + O.baitNum + i, f.baitNum?.[i] ?? 0);
     }
+    v.setUint32(p + O.getBagItem + O.reserveGot, f.deliveriesGot ?? 0);
     /* chart n is bit (n - 1) & 31 of big-endian word (n - 1) >> 5, as isGetMap reads it */
     const setChart = (at: number, n: number) => {
         const word = at + ((n - 1) >> 5) * 4;

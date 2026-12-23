@@ -59,6 +59,10 @@ export const TWW_EVIDENCE_GROUPS = [
     /* the Spoils, Bait and Delivery Bags' slots and counts (dSv_player_bag_item_c and its
      * record): each bag's own screen in the pause menu */
     'bags',
+    /* the event bits and letters the people of the sea leave in the save as they hand something
+     * over, and the deliveries received (events.ts): no screen lists them; the pieces of heart
+     * they gave add up to the hearts the HUD shows */
+    'events',
 ] as const;
 
 export type TwwEvidenceGroup = (typeof TWW_EVIDENCE_GROUPS)[number];
@@ -111,6 +115,11 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
      * skips a spot whose bit is set. Checked on screen on 2026-12-16: a salvage at Four-Eye Reef
      * set its bit and ticked its pin (gameslate-gamecube#5; README, Verification) */
     'salvage',
+    /* untested on screen (README, Caveats; memory-offsets.md, "ship untested with a caveat"): each
+     * bit is the one the pinned disc's own code sets as it hands the reward over, in the array the
+     * gallery's screens placed, and the pieces they say were given add up to the hearts held in all
+     * 18 files of the US shared saves (README, Verification) */
+    'events',
 ]);
 
 /**

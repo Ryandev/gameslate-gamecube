@@ -69,6 +69,7 @@ export const TWW_OFFSETS = {
     itemMax: 0x6e /* mItemMax */,
     collect: 0xb4 /* mCollect */,
     bagItem: 0x76 /* mBagItem: dSv_player_bag_item_c */,
+    getBagItem: 0x90 /* mGetBagItem: dSv_player_get_bag_item_c */,
     bagItemRecord: 0x9c /* mBagItemRecord: dSv_player_bag_item_record_c */,
     map: 0xc4 /* mMap: dSv_player_map_c */,
     /* dSv_player_status_a_c */
@@ -93,6 +94,8 @@ export const TWW_OFFSETS = {
     beast: 0x0 /* mBeast[8]: the Spoils Bag */,
     bait: 0x8 /* mBait[8]: the Bait Bag */,
     reserve: 0x10 /* mReserve[8]: the Delivery Bag */,
+    /* dSv_player_get_bag_item_c */
+    reserveGot: 0x0 /* mReserveFlags, u32: delivery i ever received is bit i (isReserve) */,
     /* dSv_player_bag_item_record_c */
     beastNum: 0x0 /* mBeastNum[8]: each spoil's count, by dBeastIdx (not by slot) */,
     baitNum: 0x8 /* mBaitNum[8]: each bait slot's count */,
