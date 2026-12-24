@@ -62,6 +62,8 @@ it(
         try {
             expect(sandbox.games()).toEqual(['wind-waker']);
             expect(sandbox.list('wind-waker', 'folder').assets.map(a => a.id)).toEqual([
+                'map.the-great-sea',
+                'render.outset-island',
                 'icons',
                 'figurines.the-great-sea-hall',
                 'figurines.windfall-island-hall',
@@ -70,8 +72,6 @@ it(
                 'figurines.enemies-hall',
                 'figurines.dragon-roost-island-hall',
                 'figurines.forest-haven-hall',
-                'map.the-great-sea',
-                'render.outset-island',
             ]);
             /* the whole sea and every sector's map, one asset */
             const { outputs } = sandbox.build('wind-waker', 'map.the-great-sea');

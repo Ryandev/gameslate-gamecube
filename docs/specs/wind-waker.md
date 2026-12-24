@@ -304,3 +304,6 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-60** A creature's pin is on the ground under it, though it waits in the ceiling or flies, so
   the directions' "Higher" and "Lower" are about ground Link can stand on; every other pin keeps
   the height the disc gives it, which is its ground's.
+- **TWW-61** A build of the maps starts with the place Link is in: its plain map (on the Great Sea, the
+  whole sea's), then its textured one. Then come every other place's plain map, their textured ones,
+  and last the pictures. _(the maintainer, 2026-12-24; the core's MAP-51)_

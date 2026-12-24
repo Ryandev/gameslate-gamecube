@@ -27,4 +27,4 @@ particular to these games is here.
 
 | File | Ids |
 |---|---|
-| `wind-waker.md` | `TWW-01` … `TWW-60` |
+| `wind-waker.md` | `TWW-01` … `TWW-61` |

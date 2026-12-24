@@ -1,4 +1,5 @@
 import { isValidAssetOutput } from '@gameslate/sdk';
+import { currentLocationFirst } from '@gameslate/sdk/assets-core';
 import { describe, expect, it } from 'vitest';
 import { inputFile, writer } from '../../gamecube/fixtures/fake-disc.js';
 import { buildStageDisc, floorModel, lightChunks, multEntry, paleEntry, SEA_POI_ROOMS, square, wall } from '../fixtures/fake-stage.js';
@@ -256,7 +257,7 @@ describe('The Wind Waker extractor', () => {
     it('lists no Labyrinth map for a disc without its rooms, and says so', () => {
         const none = buildStageDisc('GZLE01.00', { LinkRM: { 0: { tris: square(0, 0, 100, 100) } } });
         const list = twwExtractor().listAssets([inputFile('ww.iso', none)], 'folder');
-        expect(list.assets.map(a => a.id).filter(id => !id.startsWith('actor.') && !id.startsWith('figurines.'))).toEqual(['icons', 'map.links-house', 'render.links-house']);
+        expect(list.assets.map(a => a.id).filter(id => !id.startsWith('actor.') && !id.startsWith('figurines.'))).toEqual(['map.links-house', 'render.links-house', 'icons']);
         /* as the icons, the figurines' assets are listed on any disc of the game: one without the gallery's archives throws at build */
         expect(list.assets.filter(a => a.id.startsWith('figurines.'))).toHaveLength(TWW_GALLERY_HALLS.length);
         expect(list.notes).toContain('Savage Labyrinth: no rooms on the disc, so no map');
@@ -360,6 +361,35 @@ const partlyDark = buildStageDisc(
 /* the textured outputs' kinds and ids, in order */
 const outputIds = (id: string) => twwExtractor().buildAsset(id, texturedInputs).map(o => `${o.kind}:${o.id}${o.kind === 'image' ? `:${o.purpose}` : ''}`);
 
+describe("a build starts with Link's place", () => {
+    const parts = twwExtractor().listAssets(texturedInputs, 'folder').assets;
+
+    it('TWW-61: lists every plain map, then every textured one, then the pictures', () => {
+        const kinds = parts.map(p => p.id.replace(/\..*/, '')).filter((kind, i, all) => kind !== all[i - 1]);
+        expect(kinds).toEqual(['map', 'render', 'icons', 'figurines']);
+    });
+
+    it("TWW-61: the core builds Link's place first, plain then textured, a sector's from the whole sea's part", () => {
+        const first = (place: string) => {
+            const count = parts.filter(p => p.locations?.includes(place)).length;
+            return currentLocationFirst(parts, place).slice(0, count).map(p => p.id);
+        };
+        expect(first('links-house')).toEqual(['map.links-house', 'render.links-house']);
+        expect(first('outset-island')).toEqual(['map.the-great-sea', 'render.outset-island']);
+        expect(first('windfall-island')).toEqual(['map.the-great-sea']);
+        expect(first('the-great-sea')).toEqual(['map.the-great-sea']);
+        expect(first('savage-labyrinth')).toEqual(['map.savage-labyrinth', ...['100', '101', '201', '300'].map(r => `render.savage-labyrinth.${r}`)]);
+        for (const p of parts.filter(p => /^(map|render)\./.test(p.id))) expect(p.locations, p.id).toBeDefined();
+    });
+
+    it("TWW-61: a place's textured part hands in the same entry as its plain one", () => {
+        const entry = (id: string) => twwExtractor().buildAsset(id, texturedInputs).filter(o => o.kind === 'location');
+        expect(entry('map.links-house')).toHaveLength(1);
+        expect(entry('render.links-house')).toEqual(entry('map.links-house'));
+        expect(entry('render.savage-labyrinth.100')).toEqual(entry('map.savage-labyrinth'));
+    });
+});
+
 describe('textured maps', () => {
     it("TWW-28: lists a textured map for each map but the sea chart's and an island with no model, the Savage Labyrinth's a room each", () => {
         const list = twwExtractor().listAssets(texturedInputs, 'folder');
@@ -421,7 +451,7 @@ describe('textured maps', () => {
     it('TWW-28, TWW-29: builds a layer its mesh, atlas and render, the atlas first, as the core writer takes the first image of an id as the atlas', () => {
         const outputs = twwExtractor().buildAsset('render.links-house', texturedInputs);
         expect(outputs.every(isValidAssetOutput)).toBe(true);
-        expect(outputIds('render.links-house')).toEqual(['image:links-house:atlas', 'mesh:links-house', 'image:links-house:map']);
+        expect(outputIds('render.links-house')).toEqual(['image:links-house:atlas', 'mesh:links-house', 'image:links-house:map', 'location:links-house']);
     });
 
     it("TWW-28, TWW-30: textures a sector's island where the sea's MULT places its model, and leaves the chart layer vector", () => {
@@ -446,7 +476,7 @@ describe('textured maps', () => {
         expect(listed).not.toContain('map.outset-island');
         for (const id of listed.filter(a => a.startsWith('render.'))) {
             const place = /^render\.([a-z0-9-]+)/.exec(id)?.[1] ?? '';
-            for (const o of extractor.buildAsset(id, texturedInputs)) expect(placeLayers.get(place), `${id} ${o.id}`).toContain(o.id);
+            for (const o of extractor.buildAsset(id, texturedInputs)) if (o.kind !== 'location') expect(placeLayers.get(place), `${id} ${o.id}`).toContain(o.id);
         }
     });
 
@@ -486,7 +516,7 @@ describe('textured maps', () => {
     });
 
     it("TWW-28: builds one room of the Savage Labyrinth a textured layer, and refuses an asset it doesn't list", () => {
-        expect(outputIds('render.savage-labyrinth.100')).toEqual(['image:savage-labyrinth.100:atlas', 'mesh:savage-labyrinth.100', 'image:savage-labyrinth.100:map']);
+        expect(outputIds('render.savage-labyrinth.100')).toEqual(['image:savage-labyrinth.100:atlas', 'mesh:savage-labyrinth.100', 'image:savage-labyrinth.100:map', 'location:savage-labyrinth']);
         expect(() => twwExtractor().buildAsset('render.the-great-sea', texturedInputs)).toThrow(/no asset render.the-great-sea/);
         expect(() => twwExtractor().buildAsset('render.savage-labyrinth', texturedInputs)).toThrow(/no asset render.savage-labyrinth/);
     });

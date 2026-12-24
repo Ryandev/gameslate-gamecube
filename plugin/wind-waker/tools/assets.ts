@@ -466,7 +466,11 @@ export function twwExtractor(): AssetExtractor {
             /* the sea's map builds every sector's too: they share its drawing, which one asset must write */
             const maps = specs
                 .filter(s => s.kind !== 'sector')
-                .map(s => ({ id: `${MAP}${s.locationId}`, label: s.kind === 'sea' ? `Map: ${s.name} and its ${TWW_SEA_ROOMS.length} sectors` : `Map: ${s.name}` }));
+                .map(s => ({
+                    id: `${MAP}${s.locationId}`,
+                    locations: s.kind === 'sea' ? specs.filter(o => o.kind === 'sea' || o.kind === 'sector').map(o => o.locationId) : [s.locationId],
+                    label: s.kind === 'sea' ? `Map: ${s.name} and its ${TWW_SEA_ROOMS.length} sectors` : `Map: ${s.name}`,
+                }));
             const textured = specs.filter(s => s.kind !== 'sector' || sectorHasScenery(disc, s.room));
             for (const s of specs) if (!textured.includes(s)) notes.push(`${s.name}: no model in its room (an actor draws its island), so no textured map`);
             /* a stage with no stage.dzs or no palettes refuses the whole list, as a disc that isn't the
@@ -481,7 +485,7 @@ export function twwExtractor(): AssetExtractor {
                     }
                     const dark = lit.rooms.filter(room => !inFile.includes(room));
                     if (dark.length) notes.push(`${name}: room${dark.length > 1 ? 's' : ''} ${dark.join(', ')} lit from past the end of its stage file, so drawn in the map's floor colour`);
-                    return [{ id, label: `Textured map: ${name}` }];
+                    return [{ id, label: `Textured map: ${name}`, locations: [s.locationId] }];
                 }),
             );
             const tokens = tokenSpecs().flatMap(t => {
@@ -492,7 +496,9 @@ export function twwExtractor(): AssetExtractor {
             /* every release of the game has the icons' archive: building them from a disc without it throws */
             /* as the icons: every release has the gallery's archives, and a disc without one throws */
             const figurines = TWW_GALLERY_HALLS.map(h => ({ id: figurinesAssetId(h.stage), label: `Pictures: Nintendo Gallery figurines, ${h.name}` }));
-            return { assets: [{ id: ICONS_ASSET, label: 'Icons: Items and Quest Status' }, ...figurines, ...tokens, ...maps, ...renders], notes };
+            /* TWW-61: the order a build goes in, but for Link's own place, which each map part names
+             * (the core's MAP-51); a map does without the pictures until they're built */
+            return { assets: [...maps, ...renders, { id: ICONS_ASSET, label: 'Icons: Items and Quest Status' }, ...figurines, ...tokens], notes };
         },
         buildAsset(id: string, inputs: readonly InputFile[]): AssetOutput[] {
             const disc = discOf(inputs);
@@ -518,12 +524,16 @@ export function twwExtractor(): AssetExtractor {
             const arcs = archivesOf(disc);
             const built = buildMap(arcs, spec);
             if (!built) throw new Error(`${spec.name}: its rooms have nothing to draw`);
-            if (map) return outputsOf({ ...built, location: pinsInArea(built.location, spec.locationId) }, spec.locationId);
+            const location = pinsInArea(built.location, spec.locationId);
+            if (map) return outputsOf({ ...built, location }, spec.locationId);
             const of = sceneryOf(arcs, spec);
             const outputs = texturedOutputs(built, layer => (render?.room === undefined || layer.rooms[0] === render.room ? of(layer) : undefined));
             /* a listed textured map with nothing drawn is a broken read, not a bare place */
             if (!outputs.length) throw new Error(`${spec.name}: no layer has scenery to draw`);
-            return outputs;
+            /* the place's entry again, the same as its plain map's: the core tells screens to look again
+             * only when a part writes a place (its MAP-52). A sector's comes from the whole sea's
+             * part, which is too much to build again here */
+            return spec.kind === 'sector' ? outputs : [...outputs, { kind: 'location', id: spec.locationId, location }];
         },
     };
 }
