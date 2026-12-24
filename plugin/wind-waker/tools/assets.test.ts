@@ -51,6 +51,8 @@ describe('The Wind Waker extractor', () => {
             'map.links-house',
             'map.savage-labyrinth',
             'map.the-great-sea',
+            'pictures.characters',
+            'pictures.enemies',
         ]);
         expect(list.assets.find(a => a.id === 'map.the-great-sea')?.label).toBe('Map: The Great Sea and its 49 sectors');
         expect(list.assets.find(a => a.id === 'map.links-house')?.label).toBe("Map: Link's House");
@@ -257,7 +259,7 @@ describe('The Wind Waker extractor', () => {
     it('lists no Labyrinth map for a disc without its rooms, and says so', () => {
         const none = buildStageDisc('GZLE01.00', { LinkRM: { 0: { tris: square(0, 0, 100, 100) } } });
         const list = twwExtractor().listAssets([inputFile('ww.iso', none)], 'folder');
-        expect(list.assets.map(a => a.id).filter(id => !id.startsWith('actor.') && !id.startsWith('figurines.'))).toEqual(['map.links-house', 'render.links-house', 'icons']);
+        expect(list.assets.map(a => a.id).filter(id => !id.startsWith('actor.') && !id.startsWith('figurines.'))).toEqual(['map.links-house', 'render.links-house', 'icons', 'pictures.characters', 'pictures.enemies']);
         /* as the icons, the figurines' assets are listed on any disc of the game: one without the gallery's archives throws at build */
         expect(list.assets.filter(a => a.id.startsWith('figurines.'))).toHaveLength(TWW_GALLERY_HALLS.length);
         expect(list.notes).toContain('Savage Labyrinth: no rooms on the disc, so no map');
@@ -364,9 +366,9 @@ const outputIds = (id: string) => twwExtractor().buildAsset(id, texturedInputs).
 describe("a build starts with Link's place", () => {
     const parts = twwExtractor().listAssets(texturedInputs, 'folder').assets;
 
-    it('TWW-61: lists every plain map, then every textured one, then the pictures', () => {
+    it('TWW-61, TWW-63: lists every plain map, then every textured one, then the pictures', () => {
         const kinds = parts.map(p => p.id.replace(/\..*/, '')).filter((kind, i, all) => kind !== all[i - 1]);
-        expect(kinds).toEqual(['map', 'render', 'icons', 'figurines']);
+        expect(kinds).toEqual(['map', 'render', 'icons', 'pictures', 'figurines']);
     });
 
     it("TWW-61: the core builds Link's place first, plain then textured, a sector's from the whole sea's part", () => {

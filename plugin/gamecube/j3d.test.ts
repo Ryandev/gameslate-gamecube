@@ -116,6 +116,7 @@ describe('materials', () => {
         });
         expect(mat?.main).toEqual({ texture: 0, texCoord: 0 });
         expect(mat?.toonMaps).toEqual(new Set([1]));
+        expect(mat?.sheenMaps).toEqual(new Set([2]));
     });
 
     it('tells opaque, alpha-tested and blended materials apart, and reads the culling', () => {

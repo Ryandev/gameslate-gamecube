@@ -55,6 +55,8 @@ texture file names, and object archive and model file names:
 - `plugin/wind-waker/figurine-models.ts`: the archive and model each figurine stands as
   (`l_arcname_tbl`, `l_figure_dat_tbl` and `getFigureBmd` in `d_a_obj_figure.cpp`; the resource
   ids in `assets/GZLE01/res/Object/Figure*.h`).
+- `plugin/wind-waker/ref-pictures.ts`: the model of a figurine that Link's picture is drawn from
+  (`assets/GZLE01/res/Object/Figure2b.h`); the views and cuts are ours.
 - `plugin/gamecube/rarc.ts`: the RARC archive layout (`JKRArchive.h`: `SArcHeader`,
   `SArcDataInfo`, `SDIDirEntry`, `SDIFileEntry`).
 - `plugin/wind-waker/tools/dzb.ts`: a room's collision (`cBgD_t` in `c_bg_w.h`), the ground test
@@ -88,8 +90,8 @@ texture file names, and object archive and model file names:
   spawn them (`l_objectName`, `d_stage.cpp`) and which actors are enemies and characters (each
   actor file's heading); the labels are ours.
 - `plugin/wind-waker/tools/token.ts`: how the game lights an actor's materials (`settingTevStruct`'s
-  actor colours; `setLightTevColorType_sub`'s point-light stage, named by TEV colour 3's alpha and
-  cut for an actor no point light reaches).
+  actor colours; `setLightTevColorType_sub`'s point-light stage, the last (`setToonTex`,
+  `d_resorce.cpp`), cut for an actor no point light reaches).
 - `plugin/wind-waker/tools/token-models.ts`: the object archive and body model each actor
   loads (each `d_a_*.cpp`'s `createHeap`); which to draw is ours.
 - `plugin/wind-waker/live-actors.ts`: the actor queue (`g_fopAcTg_Queue`, `f_op_actor_tag.cpp`;

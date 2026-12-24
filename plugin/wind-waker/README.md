@@ -185,7 +185,9 @@ moves them.
 cog draws each named creature, live or pinned, as a small picture of its own model, as OoT's map
 does: the model from its archive on the player's disc (the one the actor's own code loads), in
 the pose it holds at rest (arms out), lit as the game lights an actor at noon on the open sea
-(the palette's actor colours through the model's toon materials, with no point light), seen from
+(the palette's actor colours through the model's toon materials, with no point light: the stage a
+lamp adds is the material's last, cut whatever its file says, as the game writes that mark as it
+loads a model), its corners shaded as the curve they are, seen from
 a little above and to one side and framed to its bounds, a tall figure from the shoulders up.
 33 creatures have one, among them the Bokoblin, Moblin, Keese, ReDead, the Armos and Armos
 Knight, Jalhalla, the Moblin Statue, Valoo, the Warship, the Servants of the Tower,
@@ -318,6 +320,12 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   shows the picture in colour once it reads made, greyed otherwise. Sue-Belle, Sturgeon and
   Makar, whose pot or staff stands over their heads, are framed whole, not from the shoulders up.
   131 of the 134 have one (Limitations).
+- **Ref pictures** (`ref-pictures.ts`, `tools/still.ts`, TWW-62, TWW-63): Build in the cog draws every
+  character and enemy in Ref (19 and 14) from their figurine's model, large and smooth, turned and
+  cut to show who it is: the face at the Great Deku Tree's foot, Makar without his staff, the
+  puppet at the end of Puppet Ganon's strings, the King of Red Lions as the boat alone. Link is the one
+  aboard that boat, in a second model the figurine's archive holds, without the boat and the sea.
+  Each shows only once its entry's name does. Two assets, after every map.
 - **AI**: chips for where next, a nudge in a dungeon, the island passed at sea, low hearts, no
   magic, the next pearl, raising the tower and the next shard (`guide/chips.ts`); a chip whose
   state isn't tracked stays hidden. Curated three-tier hints for the main quest's places
@@ -348,6 +356,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |
 | The manual: backstory, story so far, characters, how to play, enemies | Ref: Backstory … Enemies, after Secrets | written; each part opened from the save |
+| Ref pictures | Ref: Characters and Enemies, after Build in the cog: a picture beside each name, large once the entry is opened | built from the disc; 33 of 33 |
 | Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, each row with where to take it and the items it needs | listed and written; 134 of 134 read made or not from the save, and the card counts the made |
 | Figurine pictures | the Nintendo Gallery checklist's rows, after Build in the cog: each figurine's picture, greyed until it's made; Carlov's on the card | built from the disc; 131 of 134 |
 | Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |
@@ -405,7 +414,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   of Fairies (pale: its colour comes from an animation) and Link & the King of Red Lions (Link is a
   second model posed by an animation, so the stand alone is the boat without him). Each figurine
   is drawn in its model's rest pose, without a colour animation; Mila's and Maggie's fathers as
-  they stand before their fortunes turn (the game swaps in a second model after). A figurine not
+  they stand before their fortunes turn (the game swaps in a second model after). Ref draws the boat
+  and the puppet, cut to them (TWW-62); the checklist's rows don't yet. A figurine not
   yet tracked (TWW-34) keeps its picture greyed, as the app greys every row it can't read made.
 - **Not shown:** a picture for 18 creatures (TWW-32, gameslate-gamecube#10; `TWW_TOKENS_NOT_DRAWN`
   in `tools/token-models.ts`), whose own model can't be read off the decomp's code or doesn't
@@ -419,11 +429,14 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   the rest pose (arms out), not a stance, and take no colour animation; a figurine's picture
   shows the figurine's pose, and for a label of one kind, one of its kind (Olivio for the
   Koroks, Quill for the Rito).
+- **Not shown:** another pose than the figurine's in a Ref picture (TWW-62): Tetra winks,
+  and Princess Zelda, Fado and Grandma have their eyes shut. Phantom Ganon is flat purple, the one
+  colour his model's file gives his body. The pirates' picture is Gonzo's.
 - **Not shown:** a picture on Link's Rupees card: the game's rupee (`get_rupy`) is a grey shape
   it tints by the rupee's colour as it draws it, so there's no picture to build as is. Nor on four
   Secrets in Ref (the Great Fairies, the Triforce Charts, the Savage Labyrinth and the Nintendo
-  Gallery): a Ref entry draws one item's picture, and none of them is about one item (the Fairy
-  Queen shows the Fire and Ice Arrows, Joy Pendants the pendant). The Nintendo Gallery card and
+  Gallery): none of them is about one item (the Fairy Queen shows the Fire and Ice Arrows, Joy
+  Pendants the pendant), and they name no other picture yet. The Nintendo Gallery card and
   checklist show Carlov's figurine, the sculptor's: the gallery has no picture of its own.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
   a sea sector's own floors (only the Forsaken Fortress's sector has any); the
@@ -1031,6 +1044,17 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   passed there: every creature picture, every figurine but the three, and every listed textured
   map, Bird's Peak Rock Cave's among them with its note. No number traced
   from the disc is in the tests.
+- **Ref pictures, and the tokens' colours (2026-12-24, `GZLE01.00`, TWW-31, TWW-39, TWW-62).** A
+  contact sheet of the 33 Ref pictures, drawn by the extractor's own code from a disc image on the
+  dev machine, was read by eye beside their names, as were the 75 creature pictures and the 131
+  figurines beside the same drawn before: the creatures drawn from their own model were washed out
+  by the point light's stage, which was never cut, and the ChuChus, the Helmaroc King's mask and
+  others by a sheen read as white; both now show the colours their figurines have. Ship walls
+  that carry a sheen gained their planks on two textured maps (the pirate ship's and the Ghost
+  Ship's), the only rooms whose models have one. The gated disc tests for the three passed. In
+  the core's asset sandbox on the dev machine, beside other work, the characters took 89 s and the
+  enemies 117 s of the 600 s an asset gets (the bosses' hall, 85 s there, had taken 46 s on the
+  gaming PC). No number traced from the disc is in the tests.
 - **The Nintendo Gallery's figurines on the gaming PC (2026-12-15 and 16, `GZLE01.00`,
   TWW-34, gameslate-gamecube#2; all 134 shipped, each run named in
   `figurine-sightings.ts`).** Edited copies of `gcsaves-usa.gci` (above), made by a scratch

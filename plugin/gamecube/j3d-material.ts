@@ -29,6 +29,9 @@ export interface ModelMaterial {
     /** the texture maps a stage samples at a coordinate made from the lit colour (GX_TG_SRTG from
      * GX_TG_COLOR0): an actor's toon ramp, a lookup by how lit the surface is, not a place on it */
     readonly toonMaps: ReadonlySet<number>;
+    /** the texture maps a stage samples at a coordinate made from the surface's own shape (its normal,
+     * binormal, tangent or position): a sheen that slides over it, not a place on it */
+    readonly sheenMaps: ReadonlySet<number>;
 }
 
 const MATERIAL_BYTES = 0x14c;
@@ -38,6 +41,7 @@ const GX_ALWAYS = 7;
 /* GXAlphaOp */
 const GX_AOP_AND = 0;
 const GX_AOP_OR = 1;
+/* the GXTexGenSrcs before it: the position, the normal, the binormal and the tangent */
 const GX_TG_TEX0 = 4;
 const GX_TG_TEX7 = 11;
 /* GXTexGenType's lookup by a colour's red and green (SRTG), and GXTexGenSrc's lit colour 0 */
@@ -156,9 +160,10 @@ function tevOf({ bytes, table }: Tables, m: number): TevSetup {
  * samples a texture at all (one whose texel only sets alpha). Its coordinates must come from the
  * vertex: a coordinate the GPU generates (from a normal, a position) has no fixed place on a map.
  */
-function mainStage(tev: TevSetup, maps: ReadonlyArray<number | undefined>, texGen: (coord: number) => number | undefined, isToonCoord: (coord: number) => boolean): ModelMaterial['main'] {
-    /* an actor's toon ramp, looked up by its light, is no surface's texture: the stage after it is */
-    const sampling = tev.stages.filter(s => s.texMap !== NONE8 && maps[s.texMap] !== undefined && !isToonCoord(s.texCoord));
+function mainStage(tev: TevSetup, maps: ReadonlyArray<number | undefined>, texGen: (coord: number) => number | undefined, isLookup: (coord: number) => boolean): ModelMaterial['main'] {
+    /* an actor's toon ramp, looked up by its light, or a sheen, by its shape, is no surface's texture:
+     * the stage after it is */
+    const sampling = tev.stages.filter(s => s.texMap !== NONE8 && maps[s.texMap] !== undefined && !isLookup(s.texCoord));
     const stage = sampling.find(s => s.colorIn.some(i => i === TEVC_TEXC || i === TEVC_TEXA)) ?? sampling[0];
     if (!stage) return undefined;
     const texture = maps[stage.texMap];
@@ -199,6 +204,10 @@ export function readMaterials(bytes: Bytes, at: number, names: readonly string[]
             const at = table(0x38) + idx * 4;
             return bytes.readUInt8(at) === GX_TG_SRTG && bytes.readUInt8(at + 1) === GX_TG_COLOR0;
         };
+        const isSheenCoord = (coord: number): boolean => {
+            const idx = coord === NONE8 ? NONE16 : bytes.readUInt16BE(m + 0x28 + coord * 2);
+            return idx !== NONE16 && bytes.readUInt8(table(0x38) + idx * 4 + 1) < GX_TG_TEX0;
+        };
         const tev = tevOf(t, m);
         return {
             name: nameOf(names, i),
@@ -208,8 +217,9 @@ export function readMaterials(bytes: Bytes, at: number, names: readonly string[]
             alpha: alphaSource(t, m),
             tev,
             maps,
-            main: mainStage(tev, maps, texGen, isToonCoord),
+            main: mainStage(tev, maps, texGen, c => isToonCoord(c) || isSheenCoord(c)),
             toonMaps: new Set(tev.stages.filter(st => st.texMap !== NONE8 && isToonCoord(st.texCoord)).map(st => st.texMap)),
+            sheenMaps: new Set(tev.stages.filter(st => st.texMap !== NONE8 && isSheenCoord(st.texCoord)).map(st => st.texMap)),
         };
     });
 }

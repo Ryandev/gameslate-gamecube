@@ -7,7 +7,7 @@ import { openGcDisc, readBuildId } from '../../gamecube/disc.js';
 import { mapRoomId, placeId, stagesSharingPlace, TWW_SEA_LOADING, TWW_SEA_STAGE } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES, TWW_LOGO_ICON } from '../icons.js';
-import { figurinesAssetId, ICONS_ASSET, TWW_DISC_BUILD, twwExtractor } from './assets.js';
+import { figurinesAssetId, ICONS_ASSET, REF_PICTURE_ASSETS, TWW_DISC_BUILD, twwExtractor } from './assets.js';
 import { tokenSpecs, TWW_TOKEN_FIGURINES } from './token-models.js';
 import { parseActors } from './actors.js';
 import { actorPins } from './pins.js';
@@ -42,12 +42,14 @@ const discPath = findLocalEnv('TWW_DISC');
 const WHOLE_DISC_TIMEOUT_MS = 300_000;
 /* a token's floor: a fiftieth of its square covered, and half what's covered brighter than DARK */
 const MIN_TOKEN_COVER = 0.02;
+const MIN_REF_COVER = 0.15;
 const MIN_LIT_SHARE = 0.5;
 /* figurines dark in the game itself, held to a lower floor: a texture read as nothing still
  * leaves next to none of them lit */
 const DARK_FIGURINES: ReadonlyMap<number, string> = new Map([
     [0x6c, 'the Floor Master: mostly its black hole'],
     [0x85, "Ganondorf: his dark robes"],
+    [0x6a, 'the Morth: a black ball, but for its eye and its spikes'],
 ]);
 const MIN_DARK_LIT_SHARE = 0.25;
 const DARK = 32;
@@ -570,6 +572,37 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                 const key = o.pixels.join(',');
                 if (pictures.has(key)) faults.push(`${o.id}: the same picture as ${pictures.get(key)}`);
                 pictures.set(key, o.id);
+            }
+            expect(faults).toEqual([]);
+        },
+        WHOLE_DISC_TIMEOUT_MS,
+    );
+
+    it(
+        'TWW-62: builds a picture for every character and enemy in Ref, each a lit figure, no two alike',
+        () => {
+            const seen = new Map<string, string>();
+            const faults: string[] = [];
+            for (const asset of REF_PICTURE_ASSETS) {
+                const outputs = extractor.buildAsset(asset.id, [disc()]);
+                expect(outputs).toHaveLength(Object.keys(asset.pictures).length);
+                for (const o of outputs) {
+                    if (o.kind !== 'image') throw new Error(`${o.id} is no image`);
+                    expect(isValidAssetOutput(o), o.id).toBe(true);
+                    let opaque = 0;
+                    let lit = 0;
+                    for (let i = 0; i + 3 < o.pixels.length; i += 4) {
+                        if ((o.pixels[i + 3] ?? 0) === 0) continue;
+                        opaque++;
+                        if (Math.max(o.pixels[i] ?? 0, o.pixels[i + 1] ?? 0, o.pixels[i + 2] ?? 0) > DARK) lit++;
+                    }
+                    /* cut to its model, a picture is well filled */
+                    const share = opaque / (o.width * o.height);
+                    if (share < MIN_REF_COVER || lit / opaque < MIN_LIT_SHARE) faults.push(`${o.id}: covers ${share.toFixed(3)}, lit ${(lit / opaque).toFixed(2)}`);
+                    const key = o.pixels.join(',');
+                    if (seen.has(key)) faults.push(`${o.id}: the same picture as ${seen.get(key)}`);
+                    seen.set(key, o.id);
+                }
             }
             expect(faults).toEqual([]);
         },

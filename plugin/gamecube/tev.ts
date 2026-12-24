@@ -213,5 +213,6 @@ export function rasterShade(setup: TevSetup, ras: Rgba): Rgba {
     return [ratio(0), ratio(1), ratio(2), ratio(3)];
 }
 
-/** A setup's colour with no texture: the rasterised colour through its stages. */
-export const untexturedColour = (setup: TevSetup, ras: Rgba): Rgba => evaluateTev(setup, () => WHITE, ras);
+/** A setup's colour with no texture on the surface: the rasterised colour through its stages, a
+ * map read as `texel` gives it (a lookup's one colour) or white. */
+export const untexturedColour = (setup: TevSetup, ras: Rgba, texel: (map: number) => Rgba = () => WHITE): Rgba => evaluateTev(setup, i => texel(setup.stages[i]?.texMap ?? 0xff), ras);

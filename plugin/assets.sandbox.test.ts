@@ -65,6 +65,8 @@ it(
                 'map.the-great-sea',
                 'render.outset-island',
                 'icons',
+                'pictures.characters',
+                'pictures.enemies',
                 'figurines.the-great-sea-hall',
                 'figurines.windfall-island-hall',
                 'figurines.outset-island-hall',

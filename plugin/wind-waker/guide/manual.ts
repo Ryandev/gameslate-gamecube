@@ -1,5 +1,6 @@
 import type { Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { TWW_ITEMS } from '../items.js';
+import { refPictureId } from '../ref-pictures.js';
 import { ALL_SHARDS, BOSS_BEATEN, findStoryReveal, MASTER_SWORD_HELD, MET, TRIFORCE_QUEST_STARTED } from './conditions.js';
 import {
     TWW_BACKSTORY,
@@ -84,9 +85,12 @@ export const TWW_STORY_SECTION_ID = 'story_so_far';
 export const storyEntryId = (part: TwwStoryPart) => `story_${part}`;
 
 function personEntry(prefix: string, p: TwwPerson): ReferenceEntry {
+    const id = `${prefix}_${p.id}`;
     return {
-        id: `${prefix}_${p.id}`,
+        id,
         title: p.title,
+        /* the core draws it only while the entry's name shows (its SPOILERS-13) */
+        icon: refPictureId(id),
         summary: p.summary,
         where: p.where,
         ...(p.notes ? { notes: [...p.notes] } : {}),

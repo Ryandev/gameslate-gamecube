@@ -60,22 +60,36 @@ export function litTev(tev: TevSetup, light: BgLight): TevSetup {
     };
 }
 
+/**
+ * What a sheen reads: its mean texel, all over. The game looks it up by which way the
+ * surface faces, so sampled as if it lay on the surface it would paint a pale spot there.
+ */
+export function meanTexel({ pixels }: RgbaImage): RgbaImage {
+    const sums = [0, 0, 0, 0];
+    pixels.forEach((v, i) => (sums[i % 4] = (sums[i % 4] ?? 0) + v));
+    return { width: 1, height: 1, pixels: Uint8Array.from(sums, s => Math.round(s / (pixels.length / 4))) };
+}
+
 /** A material's main texture baked through its TEV, decoded and baked when first asked for. */
-export function bakedTexture(model: J3dModel, mat: ModelMaterial, tev: TevSetup, texture: number, toonRead?: (ramp: RgbaImage) => RgbaImage): () => TimgTexture {
+export function bakedTexture(model: J3dModel, mat: ModelMaterial, tev: TevSetup, texture: number, read = (_map: number, image: RgbaImage): RgbaImage => image): () => TimgTexture {
     let baked: TimgTexture | undefined;
     return () => {
         if (baked) return baked;
         const main = model.texture(texture);
-        /* `toonRead`: what a toon ramp reads where the light it's looked up by is fixed (an actor's token) */
-        const maps = mat.maps.map((m, k) => (m === undefined ? undefined : toonRead && mat.toonMaps.has(k) ? toonRead(model.texture(m).image) : model.texture(m).image));
+        /* `read`: what a map gives where the light it's looked up by is fixed (an actor's token) */
+        const maps = mat.maps.map((m, k) => {
+            if (m === undefined) return undefined;
+            const { image } = model.texture(m);
+            return mat.sheenMaps.has(k) ? meanTexel(image) : read(k, image);
+        });
         baked = { ...main, image: bakeTev(tev, main.image, maps) };
         return baked;
     };
 }
 
-export const cornerColour = (v: ModelVertex, tev: TevSetup, textured: boolean): ModelVertex => {
+export const cornerColour = (v: ModelVertex, tev: TevSetup, textured: boolean, texel?: (map: number) => Rgba): ModelVertex => {
     const ras: Rgba = [v.r, v.g, v.b, v.a];
-    const [r, g, b, a] = textured ? rasterShade(tev, ras) : untexturedColour(tev, ras);
+    const [r, g, b, a] = textured ? rasterShade(tev, ras) : untexturedColour(tev, ras, texel);
     return { ...v, r, g, b, a };
 };
 

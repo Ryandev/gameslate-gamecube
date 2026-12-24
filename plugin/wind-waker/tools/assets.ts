@@ -14,12 +14,14 @@ import { SHIP_ARCHIVE, submarineTypes } from './ships.js';
 import { actorPins } from './pins.js';
 import { hasScenery, joinScenery, roomScenery } from './scenery.js';
 import { texturedOutputs, type LayerScenery } from './textured.js';
-import { readJ3d } from '../../gamecube/j3d.js';
+import { readJ3d, type J3dModel } from '../../gamecube/j3d.js';
 import { actorModel, renderToken, type TokenFraming } from './token.js';
 import { tokenSpecs, type TokenModel } from './token-models.js';
 import type { RgbaImage } from '../../gamecube/bti.js';
 import { figurineId, TWW_FIGURINES, TWW_GALLERY_HALLS, TWW_HALL_NAMES, type TwwGalleryHall } from '../figurines.js';
 import { figurineFraming, figurineModel, TWW_FIGURINES_NOT_DRAWN } from '../figurine-models.js';
+import { refPictureId, TWW_ENEMIES_PICTURES, TWW_PEOPLE_PICTURES, type RefPicture } from '../ref-pictures.js';
+import { renderStill } from './still.js';
 
 /*
  * The Wind Waker's maps, built in the core's sandbox from the player's own disc image (the US
@@ -40,6 +42,11 @@ export const ICONS_ASSET = 'icons';
 const FIGURINES = 'figurines.';
 /** The asset that draws a hall's figurines. */
 export const figurinesAssetId = (hall: TwwGalleryHall): string => `${FIGURINES}${placeId(TWW_HALL_NAMES[hall])}`;
+/* Ref's pictures, an asset a section, each named for its entries' kind and no one in it */
+export const REF_PICTURE_ASSETS: ReadonlyArray<{ id: string; label: string; prefix: string; pictures: Readonly<Record<string, RefPicture>> }> = [
+    { id: 'pictures.characters', label: 'Pictures: Ref, characters', prefix: 'person', pictures: TWW_PEOPLE_PICTURES },
+    { id: 'pictures.enemies', label: 'Pictures: Ref, enemies', prefix: 'enemy', pictures: TWW_ENEMIES_PICTURES },
+];
 const RENDER = 'render.';
 const ACTOR = 'actor.';
 const OBJECT_DIR = 'res/object/';
@@ -413,8 +420,8 @@ const objectArchive = (disc: GcDisc, arc: string): string | undefined => {
 /** The light a picture is drawn in: an actor's on the open sea at noon. */
 const pictureLight = (arcs: Archives): BgLight => stageInfo(arcs, TWW_SEA_STAGE).actorLight(TOKEN_LIGHT_ROOM);
 
-/** A model in an object archive drawn as a token is (token.ts). */
-function drawObjectModel(arcs: Archives, { arc, model }: TokenModel, light: BgLight, framing: TokenFraming): RgbaImage {
+/** A model in an object archive, drawn by `draw`. */
+function drawObjectModel(arcs: Archives, { arc, model }: TokenModel, draw: (model: J3dModel) => RgbaImage | undefined): RgbaImage {
     const path = objectArchive(arcs.disc, arc);
     if (path === undefined) throw new Error(`the disc has no ${OBJECT_DIR}${arc}.arc`);
     const files = arcs.get(path);
@@ -422,10 +429,35 @@ function drawObjectModel(arcs: Archives, { arc, model }: TokenModel, light: BgLi
     if (found.length > 1) throw new Error(`${arc}.arc has ${model} in ${found.length} folders`);
     const data = found[0] === undefined ? undefined : files.get(found[0]);
     if (!data) throw new Error(`${arc}.arc has no ${model}`);
-    const image = renderToken(actorModel(readJ3d(data), light), framing);
+    const image = draw(readJ3d(data));
     /* a listed picture with nothing drawn is a broken read, not an empty model */
     if (!image) throw new Error(`${arc}.arc's ${model} draws nothing`);
     return image;
+}
+
+/** A model as a map token shows it (token.ts). */
+const asToken = (light: BgLight, framing: TokenFraming) => (model: J3dModel) => renderToken(actorModel(model, light), framing);
+
+/** The model without the materials a picture leaves out. */
+function withoutMaterials(model: J3dModel, leave: readonly string[]): J3dModel {
+    const names = model.materials.map(m => m.name);
+    /* a name the model hasn't would leave the part it meant drawn */
+    const missing = leave.filter(n => !names.includes(n));
+    if (missing.length) throw new Error(`the model has no material ${missing.join(', ')}`);
+    return { ...model, triangles: model.triangles.filter(t => !leave.includes(names[t.material] ?? '')) };
+}
+
+/** The pictures of a Ref section's entries, as icons. */
+function buildRefPictures(disc: GcDisc, { prefix, pictures }: (typeof REF_PICTURE_ASSETS)[number]): AssetOutput[] {
+    const arcs = archivesOf(disc);
+    const light = pictureLight(arcs);
+    return Object.entries(pictures).map(([id, picture]) =>
+        webpImage(
+            refPictureId(`${prefix}_${id}`),
+            'icon',
+            drawObjectModel(arcs, picture, model => renderStill(actorModel(withoutMaterials(model, picture.leave ?? []), light), picture.view)),
+        ),
+    );
 }
 
 const webpImage = (id: string, purpose: 'actor' | 'icon', image: RgbaImage): AssetOutput => ({
@@ -440,7 +472,7 @@ const webpImage = (id: string, purpose: 'actor' | 'icon', image: RgbaImage): Ass
 function buildFigurines(disc: GcDisc, hall: TwwGalleryHall): AssetOutput[] {
     const arcs = archivesOf(disc);
     const light = pictureLight(arcs);
-    return TWW_FIGURINES.filter(f => f.hall === hall && !TWW_FIGURINES_NOT_DRAWN.has(f.no)).map(f => webpImage(figurineId(f.no), 'icon', drawObjectModel(arcs, figurineModel(f.no), light, figurineFraming(f.no))));
+    return TWW_FIGURINES.filter(f => f.hall === hall && !TWW_FIGURINES_NOT_DRAWN.has(f.no)).map(f => webpImage(figurineId(f.no), 'icon', drawObjectModel(arcs, figurineModel(f.no), asToken(light, figurineFraming(f.no)))));
 }
 
 export function twwExtractor(): AssetExtractor {
@@ -496,14 +528,17 @@ export function twwExtractor(): AssetExtractor {
             /* every release of the game has the icons' archive: building them from a disc without it throws */
             /* as the icons: every release has the gallery's archives, and a disc without one throws */
             const figurines = TWW_GALLERY_HALLS.map(h => ({ id: figurinesAssetId(h.stage), label: `Pictures: Nintendo Gallery figurines, ${h.name}` }));
+            const refPictures = REF_PICTURE_ASSETS.map(({ id, label }) => ({ id, label }));
             /* TWW-61: the order a build goes in, but for Link's own place, which each map part names
              * (the core's MAP-51); a map does without the pictures until they're built */
-            return { assets: [...maps, ...renders, { id: ICONS_ASSET, label: 'Icons: Items and Quest Status' }, ...figurines, ...tokens], notes };
+            return { assets: [...maps, ...renders, { id: ICONS_ASSET, label: 'Icons: Items and Quest Status' }, ...refPictures, ...figurines, ...tokens], notes };
         },
         buildAsset(id: string, inputs: readonly InputFile[]): AssetOutput[] {
             const disc = discOf(inputs);
             if (!disc) throw new Error(noDisc(inputs));
             if (id === ICONS_ASSET) return buildIcons(disc);
+            const refPictures = REF_PICTURE_ASSETS.find(a => a.id === id);
+            if (refPictures) return buildRefPictures(disc, refPictures);
             if (id.startsWith(FIGURINES)) {
                 const hall = TWW_GALLERY_HALLS.find(h => figurinesAssetId(h.stage) === id);
                 if (!hall) throw new Error(`no asset ${id}`);
@@ -513,7 +548,7 @@ export function twwExtractor(): AssetExtractor {
                 const token = tokenSpecs().find(t => `${ACTOR}${t.slug}` === id);
                 if (!token) throw new Error(`no asset ${id}`);
                 const arcs = archivesOf(disc);
-                return [webpImage(token.slug, 'actor', drawObjectModel(arcs, token.model, pictureLight(arcs), token.framing))];
+                return [webpImage(token.slug, 'actor', drawObjectModel(arcs, token.model, asToken(pictureLight(arcs), token.framing)))];
             }
             const { specs } = mapSpecs(disc);
             const map = id.startsWith(MAP) ? specs.find(s => s.kind !== 'sector' && `${MAP}${s.locationId}` === id) : undefined;
