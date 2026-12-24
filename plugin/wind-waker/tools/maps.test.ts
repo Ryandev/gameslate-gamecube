@@ -251,8 +251,8 @@ describe('ground shaded by height', () => {
 
     it('TWW-57: a house, a cave and an island hand over their ground, in the height Link is read in', () => {
         const raised = [...square(0, 0, 1000, 1000, -300), ...square(1000, 0, 2000, 1000, 700)];
-        const house = stageMap('h', 'H', [room(0, raised)], NO_FLOORS, placeOf);
-        expect(new Set(heightsOf(house?.floorplans[0]))).toEqual(new Set([-300, 700]));
+        const house = stageMap('h', 'H', [room(0, raised), room(1, square(2000, 0, 3000, 1000, 40))], NO_FLOORS, placeOf);
+        expect(new Set(heightsOf(house?.floorplans[0]))).toEqual(new Set([-300, 700, 40]));
         const island = islandMap('i', 'I', room(44, square(-205000, 295000, -195000, 305000, ISLAND_Y)), placeOf);
         expect(new Set(heightsOf(island?.floorplans[0]))).toEqual(new Set([ISLAND_Y]));
     });
@@ -276,14 +276,29 @@ describe('ground shaded by height', () => {
         expect(new Set(heightsOf(plan))).toEqual(new Set([0]));
     });
 
+    /* two rooms along x */
+    const moved = (points: FakeTri['points']): FakeTri['points'] => {
+        const [a, b, c] = points;
+        return [[a[0] + 2000, a[1], a[2]], [b[0] + 2000, b[1], b[2]], [c[0] + 2000, c[1], c[2]]];
+    };
+
     it('TWW-60: a creature in the air is pinned on the ground of its own floor, in a dungeon and out of one', () => {
         const bat = (id: string, y: number): MapLandmark => ({ id, label: 'Keese', world: [500, y, 500], kind: 'enemy', category: 'enemies' });
         const pins = (b: ReturnType<typeof stageMap>) => b?.location.map?.layers.map(l => l.landmarks.filter(p => p.kind === 'enemy').map(p => [p.id, p.world[1]]));
         const cave = room(0, square(0, 0, 1000, 1000, 20), [], [bat('a', 800)]);
-        expect(pins(stageMap('c', 'C', [cave], NO_FLOORS, placeOf))).toEqual([[['a', 20]]]);
+        /* the second room's flies over water, whose bed is the ground */
+        const pool = room(1, [...square(0, 0, 1000, 1000, -80), ...square(0, 0, 1000, 1000, 100, { attribute: ATTRIBUTE.WATER })].map(t => ({ ...t, points: moved(t.points) })), [], [{ ...bat('b', 800), world: [2500, 800, 500] }]);
+        expect(pins(stageMap('c', 'C', [cave, pool], NO_FLOORS, placeOf))).toEqual([[['a', 20], ['b', -80]]]);
         const tower = room(0, [...square(0, 0, 1000, 1000, 0), ...square(0, 0, 1000, 1000, 1000)], [], [bat('low', 400), bat('high', 1400)]);
         const floors = [{ lowerY: -1000, floorNo: 128, rooms: [0] }, { lowerY: 500, floorNo: 129, rooms: [0] }];
         expect(pins(stageMap('t', 'T', [tower], { floors, type: 1 }, placeOf))).toEqual([[['high', 1000]], [['low', 0]]]);
+        /* flying at the 2F's height where only the 1F has ground, and in the 1F's ceiling close under the 2F */
+        const hall = room(0, [...square(0, 0, 1000, 1000, 0), ...square(2000, 0, 3000, 1000, 1000)], [], [bat('over', 700)]);
+        expect(pins(stageMap('t', 'T', [hall], { floors, type: 1 }, placeOf))).toEqual([[], [['over', 0]]]);
+        const ceiling = room(0, [...square(0, 0, 1000, 1000, 0), ...square(0, 0, 1000, 1000, 700)], [], [bat('under', 600)]);
+        const balcony = square(0, 0, 1000, 1000, 1800);
+        expect(pins(stageMap('t', 'T', [room(0, balcony, [], [bat('below', 1100)]), room(1, square(0, 0, 1000, 1000, 0))], { floors, type: 1 }, placeOf))).toEqual([[], [['below', 0]]]);
+        expect(pins(stageMap('t', 'T', [ceiling], { floors, type: 1 }, placeOf))).toEqual([[], [['under', 0]]]);
     });
 });
 
@@ -326,7 +341,7 @@ describe('the Great Sea', () => {
     });
 
     it('TWW-57: leaves the whole sea flat, and gives a picked island a height range round its own ground, which any height is in', () => {
-        const hill = sector(44, 'Outset Island', [...square(-205000, 295000, -200000, 305000, 900), ...square(-200000, 295000, -195000, 305000, 900), ...square(-205000, 295000, -204000, 296000, 4000)]);
+        const hill = sector(44, 'Outset Island', [...square(-205000, 295000, -200000, 305000, 900), ...square(-200000, 295000, -195000, 305000, 900), ...square(-205000, 295000, -204000, 296000, 4000), ...[1, 2, 3, 4].flatMap(() => square(-205000, 295000, -204000, 296000, 50, { attribute: ATTRIBUTE.WATER }))]);
         const built = greatSeaMaps(SEA, [hill], [], placeOf);
         expect(built.floorplans.map(f => [f.id, f.draw().heights !== undefined])).toEqual([['the-great-sea', false], ['outset-island', true]]);
         const [sea, island] = locationOf(built, 'outset-island')?.map?.layers ?? [];

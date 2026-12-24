@@ -17,8 +17,9 @@ import type { Triangle } from './raster.js';
 const discPath = findLocalEnv('TWW_DISC');
 const logsDir = findLocalEnv('TWW_STATE_LOGS');
 const TIMEOUT_MS = 300_000; /* builds a couple of dozen maps and reads every log: room, not a budget */
-/* Link's feet rest a few units into a floor or over a slope */
+/* Link's feet rest a few units into a floor or over a slope, a little deeper as he steps down */
 const ON_GROUND = 5;
+const STEPPING = 15;
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -92,6 +93,8 @@ describe.runIf(discPath && logsDir)("the live height against the drawn ground (t
         const extractor = twwExtractor();
         const samples = logFiles(logsDir ?? '').flatMap(samplesOf);
         const sectors = new Set(TWW_SEA_ROOMS.map(placeId));
+        /* in a stage every step has a floor, and he's on it or above it; at sea he sails and swims */
+        const lost: string[] = [];
         const seen = { on: 0, off: 0, islands: new Set<string>(), floors: new Set<string>(), heights: new Set<number>() };
         const built = new Map<string, Map<string, { layer: MapLayer; heights: (x: number, z: number) => number[] }>>();
         const layersOf = (place: string) => {
@@ -113,8 +116,11 @@ describe.runIf(discPath && logsDir)("the live height against the drawn ground (t
             const own = [...layersOf(s.place).values()].filter(
                 ({ layer: l }) => (l.id === s.place || l.id.startsWith(`${s.place}.`)) && l.rooms.includes(s.room) && (!l.yRange || (s.y >= l.yRange[0] && s.y < l.yRange[1])),
             );
+            const spot = `${s.place} room ${s.room}`;
+            if (!own.length) lost.push(`${spot}: no layer`);
             for (const { layer, heights } of own) {
                 const under = heights(s.x, s.z);
+                if (!sectors.has(s.place) && !under.some(h => h <= s.y + STEPPING)) lost.push(`${spot}: no ground under him`);
                 /* at sea there is no ground; swimming, falling or in a boss's arms he's off it */
                 if (!under.some(h => Math.abs(h - s.y) <= ON_GROUND)) {
                     seen.off += under.length ? 1 : 0;
@@ -126,6 +132,7 @@ describe.runIf(discPath && logsDir)("the live height against the drawn ground (t
                 else if (layer.yRange) seen.floors.add(layer.id);
             }
         }
+        expect([...new Set(lost)]).toEqual([]);
         expect(seen.on).toBeGreaterThan(20 * seen.off);
         expect(seen.islands.size).toBeGreaterThan(1);
         expect(seen.floors.size).toBeGreaterThan(1);

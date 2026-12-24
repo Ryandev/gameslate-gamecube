@@ -1,6 +1,6 @@
 import { decodeHeights, isValidAssetOutput, type FloorplanLayer, type MapLandmark } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { bridgeEdges, BRIDGE_OUTLINE, groundEdges, groundHeights, heightAt, onGround, REACH, shadeGround, type GroundEdge } from './heights.js';
+import { BRIDGE_OUTLINE, groundEdges, groundHeights, groundLines, heightAt, GROUND_OUTLINE, onGround, shadeGround, type GroundEdge } from './heights.js';
 import type { Triangle } from './raster.js';
 
 const at = (x: number, y: number, z: number) => ({ x, y, z });
@@ -12,7 +12,7 @@ function floor(y: number, x0: number, z0: number, x1: number, z1: number): Trian
 }
 const SLOPE: Triangle = [at(0, 0, 0), at(0, 0, 100), at(100, 200, 0)];
 const ends = (list: readonly GroundEdge[]) => list.map(e => e.map(p => `${p.x},${p.y},${p.z}`).sort().join('|')).sort();
-const bridges = (ground: readonly Triangle[]) => bridgeEdges(ground, groundEdges(ground));
+const bridges = (ground: readonly Triangle[]) => groundLines(ground, groundEdges(ground)).bridges;
 
 describe('the ground under a spot', () => {
     it("reads a slope's height, and none outside it or on an upright face", () => {
@@ -52,13 +52,38 @@ describe("the ground's edges", () => {
         expect(ends(found)).toEqual(ends([[at(0, 400, 800), at(2000, 400, 800)], [at(0, 400, 1200), at(2000, 400, 1200)]]));
     });
 
+    it('TWW-59: a ramp over other ground is a bridge only where it is high enough to walk under', () => {
+        /* climbs from the ground at x 0 to 400 at x 1000: past 200, the half from x 500 on */
+        const [a, b, c, d] = [at(0, 0, 500), at(0, 0, 700), at(1000, 400, 700), at(1000, 400, 500)];
+        const found = bridges([...floor(0, -500, 0, 2000, 2000), [a, b, c], [a, c, d]]);
+        expect(ends(found)).toEqual(ends([[at(500, 200, 500), d], [at(500, 200, 700), c], [c, d]]));
+    });
+
+    it('TWW-59: a seam inside level ground is no line, though its two sides are cut at different corners', () => {
+        /* a loft of one wide floor against two narrow ones, over other ground */
+        const loft = [...floor(400, 0, 0, 500, 1000), ...floor(400, 500, 0, 1000, 500), ...floor(400, 500, 500, 1000, 1000)];
+        const ground = [...floor(0, -1000, -1000, 2000, 2000), ...loft];
+        expect(groundEdges(loft).some(([p, q]) => p.x === 500 && q.x === 500)).toBe(true);
+        const { edges, bridges: over } = groundLines(ground, groundEdges(ground));
+        for (const lines of [edges, over]) expect(lines.filter(([p, q]) => p.x === 500 && q.x === 500)).toEqual([]);
+        const round = over.reduce((sum, [p, q]) => sum + Math.hypot(p.x - q.x, p.z - q.z), 0);
+        expect(round).toBeCloseTo(4000);
+        /* a ledge between two heights is still an edge, and only the level part of a side is a seam */
+        const ledge = [...floor(0, 0, 0, 1000, 1000), ...floor(60, 1000, 0, 2000, 1000)];
+        expect(groundLines(ledge, groundEdges(ledge)).edges).toHaveLength(8);
+        /* whichever way round its sides run */
+        expect(groundLines(ledge, groundEdges(ledge).map(([p, q]): GroundEdge => [q, p])).edges).toHaveLength(8);
+        const part = [...floor(0, 0, 0, 1000, 1000), ...floor(0, 1000, 0, 2000, 400)];
+        expect(ends(groundLines(part, groundEdges(part)).edges.filter(([p, q]) => p.x === 1000 && q.x === 1000))).toEqual(ends([[at(1000, 0, 400), at(1000, 0, 1000)]]));
+    });
+
     it('TWW-59: a drop, or a step too low to walk under, is no bridge; of three floors the upper two are', () => {
         const low = floor(0, 0, 0, 2000, 2000);
         for (const [x0, z0, x1, z1] of [[2000, 0, 4000, 2000], [-2000, 0, 0, 2000], [0, 2000, 2000, 4000], [0, -2000, 2000, 0]] as const)
         {
             const ground = [...low, ...floor(400, x0, z0, x1, z1)];
             /* an edge may run either way round */
-            for (const edges of [groundEdges(ground), groundEdges(ground).map(([p, q]): GroundEdge => [q, p])]) expect(bridgeEdges(ground, edges)).toEqual([]);
+            for (const edges of [groundEdges(ground), groundEdges(ground).map(([p, q]): GroundEdge => [q, p])]) expect(groundLines(ground, edges).bridges).toEqual([]);
         }
         expect(bridges([...low, ...floor(199, 500, 500, 1500, 1500)])).toEqual([]);
         expect(bridges([...low, ...floor(200, 500, 500, 1500, 1500)])).toHaveLength(4);
@@ -76,7 +101,8 @@ describe('pins on the ground', () => {
         expect(heightOf(pin(900))).toBe(0);
         expect(heightOf(pin(1700, 'npc'))).toBe(1000);
         /* a little under its ground is on it, and one waiting under all of it comes up through it */
-        expect(heightOf(pin(950))).toBe(1000);
+        expect(heightOf(pin(940))).toBe(1000);
+        expect(heightOf(pin(939))).toBe(0);
         expect(heightOf(pin(-400))).toBe(0);
     });
 
@@ -94,7 +120,7 @@ describe('a map’s shaded ground', () => {
 
     it("TWW-57: hands over each corner where the map draws it, with the game's own height, and each edge its span", () => {
         const { heights } = shadeGround(affine, [SLOPE], { under: [], flat });
-        expect(heights?.reach).toBe(REACH);
+        expect(heights?.reach).toBe(3000);
         const { triangles, walls } = decodeHeights(heights?.data ?? new Uint8Array());
         expect([...triangles]).toEqual([100, 200, 0, 100, 250, 0, 150, 200, 200]);
         const spans = Array.from({ length: walls.length / 6 }, (_, i) => [...walls.subarray(i * 6, i * 6 + 6)].join());
@@ -106,7 +132,14 @@ describe('a map’s shaded ground', () => {
         expect(drawn.layers.map(l => (l.ground ? 'ground' : 'line'))).toEqual(['line', 'line', 'ground', 'ground', 'line']);
         expect(drawn.layers[0]).toEqual(water[0]);
         expect(drawn.layers.slice(2, 4)).toEqual(flat.map(l => ({ ...l, ground: true })));
+        expect(drawn.layers[1]).toMatchObject({ stroke: GROUND_OUTLINE, strokeWidth: 3 });
+        const lines = (l: FloorplanLayer | undefined) => l?.paths.join('').split('M').slice(1).map(p => p.split('L').sort().join(' to ')).sort();
+        const square = (lo: string, hi: string, top: string, low: string) => [`${lo} ${top} to ${lo} ${low}`, `${lo} ${top} to ${hi} ${top}`, `${lo} ${low} to ${hi} ${low}`, `${hi} ${top} to ${hi} ${low}`];
+        const sorted = (list: string[]) => list.map(p => p.split(' to ').sort().join(' to ')).sort();
+        const loft = square('350', '850', '450', '950');
+        expect(lines(drawn.layers[1])).toEqual(sorted([...square('100', '1100', '200', '1200'), ...loft]));
         expect(drawn.layers[4]?.stroke).toBe(BRIDGE_OUTLINE);
+        expect(lines(drawn.layers[4])).toEqual(sorted(loft));
         expect(isValidAssetOutput({ kind: 'floorplan', id: 'm', drawing: { width: 1000, height: 950, ...drawn } })).toBe(true);
     });
 

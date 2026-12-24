@@ -26,9 +26,11 @@ const BRIDGE_OUTLINE_WIDTH = 1.6;
 export const REACH = 3000;
 /* room for Link to stand under: less is a step or a kerb, not a bridge */
 const BRIDGE_CLEARANCE = 200;
-const BRIDGE_STRETCH = 100;
-/* how far each side of an edge is looked under, as a share of a stretch */
-const BESIDE = 0.1;
+/* a side is looked at every so many units, this far each side of it */
+const STRETCH = 100;
+const BESIDE = 10;
+/* ground this near a side's own height is level with it: a slope climbs up to 17 in BESIDE */
+const SEAM_STEP = 20;
 /* a creature's own height is up to this far under its ground: a slope, a place sunk in the floor */
 const STEP = 60;
 /** The index's cells along the ground's longer side. */
@@ -94,7 +96,7 @@ export function onGround(ground: readonly Triangle[], pins: readonly MapLandmark
     });
 }
 
-/** The line round the ground: the sides only one triangle has. Corners are matched to the unit:
+/** The sides only one triangle has. Corners are matched to the unit:
  * the collision writes some twice, a hair apart. */
 export function groundEdges(ground: readonly Triangle[]): GroundEdge[] {
     const ids = new Map<string, number>();
@@ -124,33 +126,51 @@ export function groundEdges(ground: readonly Triangle[]): GroundEdge[] {
     return [...sides.values()].filter(s => s.count === 1).map(s => s.edge);
 }
 
-/** The stretches of the ground's edges that run over other ground: a bridge's or a ledge's that
- * hangs over. Other ground lies below on both sides of them; a plain drop has it on one side only,
- * and the greys show that by themselves. */
-export function bridgeEdges(ground: readonly Triangle[], edges: readonly GroundEdge[]): GroundEdge[] {
+export interface GroundLines {
+    /** Where the ground ends: at a wall, a ledge or a drop. */
+    readonly edges: GroundEdge[];
+    /** Those of them that run over other ground: a bridge's, or a ledge's that hangs over. */
+    readonly bridges: GroundEdge[];
+}
+
+/** The lines the ground has, from the sides only one triangle has, a stretch at a time. A stretch
+ * with ground at its own height on both sides is a seam (a long side against two shorter ones, two
+ * rooms' floors meeting), no line at all; one with other ground below on both sides is a bridge's.
+ * A plain drop has it on one side only, and the greys show that by themselves. */
+export function groundLines(ground: readonly Triangle[], sides: readonly GroundEdge[]): GroundLines {
     const heights = groundHeights(ground);
-    const isOver = (x: number, y: number, z: number): boolean => heights(x, z).some(h => y - h >= BRIDGE_CLEARANCE);
-    return edges.flatMap(([a, b]): GroundEdge[] => {
+    const edges: GroundEdge[] = [];
+    const bridges: GroundEdge[] = [];
+    for (const [a, b] of sides) {
         const [dx, dy, dz] = [b.x - a.x, b.y - a.y, b.z - a.z];
         const length = Math.hypot(dx, dz);
-        if (length === 0) return [];
-        const parts = Math.ceil(length / BRIDGE_STRETCH);
+        if (length === 0) continue;
+        const parts = Math.ceil(length / STRETCH);
         const along = (share: number): Vec3 => ({ x: a.x + share * dx, y: a.y + share * dy, z: a.z + share * dz });
-        const [ox, oz] = [(-dz / length) * BRIDGE_STRETCH * BESIDE, (dx / length) * BRIDGE_STRETCH * BESIDE];
-        const out: GroundEdge[] = [];
-        let from: number | null = null;
-        /* stretches next to each other are one line; the last look, past the end, closes it */
-        for (let i = 0; i <= parts; i++) {
+        const [ox, oz] = [(-dz / length) * BESIDE, (dx / length) * BESIDE];
+        const kindAt = (i: number): 'seam' | 'bridge' | 'edge' => {
             const { x, y, z } = along((i + 0.5) / parts);
-            const over = i < parts && isOver(x + ox, y, z + oz) && isOver(x - ox, y, z - oz);
-            if (over) from ??= i;
-            else if (from !== null) {
-                out.push([along(from / parts), along(i / parts)]);
-                from = null;
+            const [left, right] = [heights(x + ox, z + oz), heights(x - ox, z - oz)];
+            const level = (h: number): boolean => Math.abs(h - y) <= SEAM_STEP;
+            if (left.some(level) && right.some(level)) return 'seam';
+            const below = (h: number): boolean => y - h >= BRIDGE_CLEARANCE;
+            return left.some(below) && right.some(below) ? 'bridge' : 'edge';
+        };
+        /* stretches of a kind next to each other are one line */
+        const kinds = Array.from({ length: parts }, (_, i) => kindAt(i));
+        const lines = (isLine: (kind: string) => boolean, out: GroundEdge[]): void => {
+            let from = 0;
+            for (let i = 0; i <= parts; i++) {
+                const kind = kinds[i];
+                if (kind !== undefined && isLine(kind)) continue;
+                if (i > from) out.push([along(from / parts), along(i / parts)]);
+                from = i + 1;
             }
-        }
-        return out;
-    });
+        };
+        lines(kind => kind !== 'seam', edges);
+        lines(kind => kind === 'bridge', bridges);
+    }
+    return { edges, bridges };
 }
 
 /** A map's layers with its ground's fills and edges marked, lines added, and its heights. `under`
@@ -166,13 +186,13 @@ export function shadeGround(
         edges.length
             ? [{ stroke, strokeWidth, lineCap: 'round', paths: [edges.map(([p, q]) => `M${at(p).map(tenth).join(' ')}L${at(q).map(tenth).join(' ')}`).join('')] }]
             : [];
-    const edges = groundEdges(ground);
+    const { edges, bridges } = groundLines(ground, groundEdges(ground));
     return {
         layers: [
             ...under,
             ...line(GROUND_OUTLINE, GROUND_OUTLINE_WIDTH, edges),
             ...flat.map((l): FloorplanLayer => ({ ...l, ground: true })),
-            ...line(BRIDGE_OUTLINE, BRIDGE_OUTLINE_WIDTH, bridgeEdges(ground, edges)),
+            ...line(BRIDGE_OUTLINE, BRIDGE_OUTLINE_WIDTH, bridges),
         ],
         heights: {
             data: encodeHeights({

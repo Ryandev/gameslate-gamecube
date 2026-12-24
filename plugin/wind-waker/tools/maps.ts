@@ -385,8 +385,9 @@ function floorsMap(
         const j = floorAt(bands, sillY);
         pinsByFloor.set(j, [...(pinsByFloor.get(j) ?? []), pin]);
     }
-    /* an actor's pin goes on the floor its height is in, as the game's own map would show it */
-    for (const pin of rooms.flatMap(r => framed(frame.affine, r.pins))) {
+    /* an actor's pin goes on the floor its height is in, as the game's own map would show it, a
+     * creature's once it's on the ground under it, whichever floor's that is */
+    for (const pin of onGround(rooms.flatMap(r => groundOf(r.tris)), rooms.flatMap(r => framed(frame.affine, r.pins)))) {
         const j = floorAt(bands, pin.world[1]);
         pinsByFloor.set(j, [...(pinsByFloor.get(j) ?? []), pin]);
     }
@@ -413,7 +414,7 @@ function floorsMap(
                 yRange,
                 affine: frame.affine,
                 refY: medianY(f.drawn),
-                pins: onGround(f.floorRooms.flatMap(r => groundOf(r.tris)), pinsByFloor.get(j) ?? []),
+                pins: pinsByFloor.get(j) ?? [],
                 draw: () => drawRooms(frame, f.floorRooms),
             };
         })
@@ -564,9 +565,12 @@ export interface BuiltSea {
 /** An island's height range holds every height, its middle the ground's median: the map opens on the
  * whole sea, so the island is a floor the player picks, which the app shades by its own ground
  * only when it has a range (the core's MAP-70). A pin the player drops there takes the middle. */
-function islandRange(land: RoomData): [number, number] {
-    const middle = medianY(drawnOf(land.tris));
-    return [middle + BELOW_ALL_Y, middle + ABOVE_ALL_Y];
+function islandRange(land: RoomData): Pick<MapLayer, 'yRange'> {
+    const ground = groundOf(land.tris);
+    /* water alone has nothing to shade */
+    if (!ground.length) return {};
+    const middle = medianY(ground);
+    return { yRange: [middle + BELOW_ALL_Y, middle + ABOVE_ALL_Y] };
 }
 
 /** The layer name the whole sea goes by, in every sector. */
@@ -617,7 +621,7 @@ export function greatSeaMaps(
     const islandLayers = sectors.map(s => {
         const land = withoutSea(s.room);
         const island = roomsLayer(s.locationId, s.name, [land], placeOf);
-        return { s, island: island && { ...island, layer: { ...island.layer, priority: 2, yRange: islandRange(land) } } };
+        return { s, island: island && { ...island, layer: { ...island.layer, priority: 2, ...islandRange(land) } } };
     });
     return {
         locations: [
