@@ -129,6 +129,15 @@ The place the pack reads picks the map:
   own collision on the disc (`IkadaH.arc`, the kind `d_a_obj_ikada.cpp` picks by its params) carries
   the exit the game takes into the submarines (0x3B, `dStage_changeSceneExitId`).
 
+**Shaded by height** (TWW-57 to TWW-60, `tools/heights.ts`): every map but the whole sea hands the
+app its ground's own triangles with their heights, and the app shades it by height relative to
+Link: ground at his height is always the same mid grey, higher ground lighter, lower ground darker,
+until 3,000 units (about a dungeon floor) away. A dungeon's floor is shaded in its own band. Ground
+that runs over other ground has a line along its edges; water and lava keep their colours. An app or
+device that can't shade draws the flat ground as before. It's the map's Outline view: a place whose
+textured map is built opens on Drawn. A creature waiting in the ceiling or flying is pinned on
+the ground under it.
+
 **Textured maps** (Build in the cog builds them beside the vector maps: a "Textured map" per
 place, and in the Savage Labyrinth one a room, as its rooms' images together pass what one asset
 may write): each layer of a stage, dungeon floor or sector's island also gets a top-down render
@@ -373,6 +382,9 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
 - **Two map pins, position approximate:** on the whole sea, Outset Island's Great Fairy
   sits at the Fairy Woods' entrance (her fountain is beyond it), and the Tower of the Gods' Tingle
   Statue on the tower itself. Each pin's text says so.
+- **An island's shading doesn't follow Link yet.** The map opens on the whole sea, so an island is a
+  floor the player picks, and the app shades a picked floor by that floor's own middle height.
+  Houses, caves and dungeons follow him. It needs the core.
 
 ## Limitations
 
@@ -619,6 +631,12 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     `unseen` on listed `heros-shield` in the first and no shield in the second. The bit's other
     value is the shared save's own (`0x03`, both shields, the Mirror Shield drawn: run ww14).
   - Held by `source.test.ts` (`TWW-22`) and `inventory.test.ts` (their slots drawn held or not).
+- **The ground shaded by height (2026-12-24, `GZLE01.00`, TWW-57).** The state logs of earlier runs
+  on the gaming PC against the maps built from the disc (`tools/height-live.test.ts`, gated on
+  `TWW_DISC` and `TWW_STATE_LOGS`): on several islands, the gallery, boss rooms and two dungeons'
+  floors, Link's live height is the drawn ground's under him to within 5 units, from 1,600 below
+  the sea's level to 9,800 above it. Looked at in the app at phone and iPad size on those maps,
+  with made-up positions; not yet played on the PC.
 - **The header's logo (2026-12-17, TWW-50):** on the gaming PC, `tools/disc.test.ts` with
   `TWW_DISC` set passed (the logo wider than tall, its edges clear, "Zelda" red over the top
   third and "the Wind Waker" gold over the bottom), and failed with the subtitle's drawing taken

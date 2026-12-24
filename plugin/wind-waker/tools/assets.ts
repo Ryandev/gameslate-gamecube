@@ -395,12 +395,12 @@ function sectorHasScenery(disc: GcDisc, room: number): boolean {
 }
 
 const seaOutputs = (built: BuiltSea): AssetOutput[] => [
-    ...built.floorplans.map((f): AssetOutput => ({ kind: 'floorplan', id: f.id, drawing: f.drawing })),
+    ...built.floorplans.map((f): AssetOutput => ({ kind: 'floorplan', id: f.id, drawing: f.draw() })),
     ...built.locations.map((l): AssetOutput => ({ kind: 'location', id: l.id, location: l.location })),
 ];
 
 const outputsOf = (built: BuiltMap, locationId: string): AssetOutput[] => [
-    ...built.floorplans.map((f): AssetOutput => ({ kind: 'floorplan', id: f.id, drawing: f.drawing })),
+    ...built.floorplans.map((f): AssetOutput => ({ kind: 'floorplan', id: f.id, drawing: f.draw() })),
     { kind: 'location', id: locationId, location: built.location },
 ];
 

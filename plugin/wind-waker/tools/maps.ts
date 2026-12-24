@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the Great Sea's sector grid (dComIfGd_getMeshSceneList) and surface (daSea_packet_c::BASE_HEIGHT), and a dungeon's floor by height (dMap_GetFloorNo, dMap_GetFloorInfoDtP) */
-import type { FloorplanDrawing, LocationMeta, MapLandmark, MapLayer, PlaceName } from '@gameslate/sdk';
+import type { FloorplanDrawingOutput, LocationMeta, MapLandmark, MapLayer, PlaceName } from '@gameslate/sdk';
 import type { ActorEntry } from './actors.js';
 import { ATTRIBUTE, EXIT_SPECIAL_FIRST, isGround, type CollisionTri, type Vec3 } from './dzb.js';
 import { FLOOR_1F, STAGE_TYPE, type ExitDestination, type FloorEntry } from './dzx.js';
@@ -16,6 +16,7 @@ import {
     type Affine,
     type Extent,
 } from './drawing.js';
+import { onGround, shadeGround } from './heights.js';
 import { cellLoops, gridSize, trianglesToCells, type Loop, type Triangle } from './raster.js';
 
 /*
@@ -33,9 +34,16 @@ export interface RoomData {
     readonly pins: readonly MapLandmark[];
 }
 
+/** A layer's drawing, made only when it's written: a textured map is built from the same layers and
+ * writes none. */
+export interface Floorplan {
+    id: string;
+    draw: () => FloorplanDrawingOutput;
+}
+
 export interface BuiltMap {
     location: LocationMeta;
-    floorplans: Array<{ id: string; drawing: FloorplanDrawing }>;
+    floorplans: Floorplan[];
 }
 
 /* Zelda's yaw 0 faces +z, which the map draws downward, and turns towards +x (right) */
@@ -255,16 +263,24 @@ const drawnOf = (tris: readonly CollisionTri[]): Triangle[] => [
     ...surfaceOf(tris, ATTRIBUTE.LAVA),
 ];
 
-/** Rooms' ground (each room its own outline), water and lava, in a frame. */
-function drawRooms({ affine, g }: Frame, rooms: readonly RoomData[]): FloorplanDrawing {
+/** Rooms' ground (each room its own outline), water and lava, in a frame, the ground with its
+ * heights for the app to shade (heights.ts). */
+function drawRooms({ affine, g }: Frame, rooms: readonly RoomData[]): FloorplanDrawingOutput {
     const loops = (tris: readonly Triangle[]): Loop[] => cellLoops(trianglesToCells(tris, g), g);
     const water = rooms.flatMap(r => surfaceOf(r.tris, ATTRIBUTE.WATER));
     const lava = rooms.flatMap(r => surfaceOf(r.tris, ATTRIBUTE.LAVA));
-    return drawing([
-        ...filledShapes(affine, [loops(water)], COLOURS.water, COLOURS.waterEdge),
-        ...filledShapes(affine, [loops(lava)], COLOURS.lava, COLOURS.lavaEdge),
-        ...filledShapes(affine, rooms.map(r => loops(groundOf(r.tris))), COLOURS.floor, COLOURS.floorEdge),
-    ]);
+    const grounds = rooms.map(r => groundOf(r.tris));
+    return {
+        width: VIEW_W,
+        height: VIEW_H,
+        ...shadeGround(affine, grounds.flat(), {
+            under: [
+                ...filledShapes(affine, [loops(water)], COLOURS.water, COLOURS.waterEdge),
+                ...filledShapes(affine, [loops(lava)], COLOURS.lava, COLOURS.lavaEdge),
+            ],
+            flat: filledShapes(affine, grounds.map(loops), COLOURS.floor, COLOURS.floorEdge),
+        }),
+    };
 }
 
 /** Rooms' ground (each room its own outline) and water, framed together: one layer, or nothing
@@ -274,7 +290,7 @@ export function roomsLayer(
     name: string,
     rooms: readonly RoomData[],
     placeOf: (dest: ExitDestination) => string,
-): { layer: MapLayer; drawing: FloorplanDrawing } | undefined {
+): { layer: MapLayer; draw: Floorplan['draw'] } | undefined {
     const frame = frameOf(rooms);
     if (!frame) return undefined;
     const layer = layerOf({
@@ -284,9 +300,12 @@ export function roomsLayer(
         rooms: rooms.map(r => r.room),
         affine: frame.affine,
         refY: medianY(rooms.flatMap(r => drawnOf(r.tris))),
-        pins: rooms.flatMap(r => [...exitPins(r, placeOf), ...framed(frame.affine, r.pins)]),
+        pins: [
+            ...rooms.flatMap(r => exitPins(r, placeOf)),
+            ...onGround(rooms.flatMap(r => groundOf(r.tris)), rooms.flatMap(r => framed(frame.affine, r.pins))),
+        ],
     });
-    return { layer, drawing: drawRooms(frame, rooms) };
+    return { layer, draw: () => drawRooms(frame, rooms) };
 }
 
 /** What a layer draws of its rooms' collision (ground, water and lava), and on a floor only what
@@ -394,15 +413,15 @@ function floorsMap(
                 yRange,
                 affine: frame.affine,
                 refY: medianY(f.drawn),
-                pins: pinsByFloor.get(j) ?? [],
-                drawing: drawRooms(frame, f.floorRooms),
+                pins: onGround(f.floorRooms.flatMap(r => groundOf(r.tris)), pinsByFloor.get(j) ?? []),
+                draw: () => drawRooms(frame, f.floorRooms),
             };
         })
         .reverse()
         .map((f, i) => ({ ...f, priority: i + 1 }));
     return {
         location: locationOf(name, shown.map(layerOf)),
-        floorplans: shown.map(f => ({ id: f.id, drawing: f.drawing })),
+        floorplans: shown.map(f => ({ id: f.id, draw: f.draw })),
     };
 }
 
@@ -422,7 +441,7 @@ export function stageMap(
     if (!built) return undefined;
     return {
         location: locationOf(name, [built.layer]),
-        floorplans: [{ id: locationId, drawing: built.drawing }],
+        floorplans: [{ id: locationId, draw: built.draw }],
     };
 }
 
@@ -450,7 +469,7 @@ export function partsMap(
     );
     return {
         location: locationOf(name, shown.map((s, i) => ({ ...s.layer, priority: i + 1 }))),
-        floorplans: shown.map(s => ({ id: s.layer.id, drawing: s.drawing })),
+        floorplans: shown.map(s => ({ id: s.layer.id, draw: s.draw })),
     };
 }
 
@@ -485,7 +504,7 @@ const squareLoop = (e: Extent): Loop => [
 ];
 
 /** The sea chart: the sea, the 7 × 7 grid, a highlighted sector, and islands' outlines. */
-export function chartDrawing(here: number | undefined, islands: ReadonlyArray<readonly Loop[]>): FloorplanDrawing {
+export function chartDrawing(here: number | undefined, islands: ReadonlyArray<readonly Loop[]>): FloorplanDrawingOutput {
     return drawing([
         /* the sea is the chart's ground, drawn like a floor; no backdrop (MAP-08) */
         ...filledShapes(CHART_AFFINE, [[squareLoop(SEA_EXTENT)]], COLOURS.sea, COLOURS.grid),
@@ -508,7 +527,7 @@ export function islandMap(
     if (!island) return undefined;
     return {
         location: locationOf(name, [island.layer]),
-        floorplans: [{ id: locationId, drawing: island.drawing }],
+        floorplans: [{ id: locationId, draw: island.draw }],
     };
 }
 
@@ -539,7 +558,15 @@ const onSea = (p: MapLandmark): boolean => p.category !== undefined && SEA_PIN_C
 
 export interface BuiltSea {
     locations: Array<{ id: string; location: LocationMeta }>;
-    floorplans: Array<{ id: string; drawing: FloorplanDrawing }>;
+    floorplans: Floorplan[];
+}
+
+/** An island's height range holds every height, its middle the ground's median: the map opens on the
+ * whole sea, so the island is a floor the player picks, which the app shades by its own ground
+ * only when it has a range (the core's MAP-70). A pin the player drops there takes the middle. */
+function islandRange(land: RoomData): [number, number] {
+    const middle = medianY(drawnOf(land.tris));
+    return [middle + BELOW_ALL_Y, middle + ABOVE_ALL_Y];
 }
 
 /** The layer name the whole sea goes by, in every sector. */
@@ -587,7 +614,11 @@ export function greatSeaMaps(
     }
     const seaLayer = (id: string, rooms: number[]): MapLayer =>
         layerOf({ id, name: SEA_LAYER_NAME, priority: 1, rooms, affine: CHART_AFFINE, refY: 0, pins, placeNames: names, floorplan: sea.locationId });
-    const islandLayers = sectors.map(s => ({ s, island: roomsLayer(s.locationId, s.name, [withoutSea(s.room)], placeOf) }));
+    const islandLayers = sectors.map(s => {
+        const land = withoutSea(s.room);
+        const island = roomsLayer(s.locationId, s.name, [land], placeOf);
+        return { s, island: island && { ...island, layer: { ...island.layer, priority: 2, yRange: islandRange(land) } } };
+    });
     return {
         locations: [
             { id: sea.locationId, location: locationOf(sea.name, [seaLayer(sea.locationId, [])]) },
@@ -595,13 +626,13 @@ export function greatSeaMaps(
                 id: s.locationId,
                 location: locationOf(s.name, [
                     seaLayer(seaLayerId(s.locationId), [s.room.room]),
-                    ...(island ? layersInArea([{ ...island.layer, priority: 2 }], s.locationId) : []),
+                    ...(island ? layersInArea([island.layer], s.locationId) : []),
                 ]),
             })),
         ],
         floorplans: [
-            { id: sea.locationId, drawing: chartDrawing(undefined, islands) },
-            ...islandLayers.flatMap(({ s, island }) => (island ? [{ id: s.locationId, drawing: island.drawing }] : [])),
+            { id: sea.locationId, draw: () => chartDrawing(undefined, islands) },
+            ...islandLayers.flatMap(({ s, island }) => (island ? [{ id: s.locationId, draw: island.draw }] : [])),
         ],
     };
 }

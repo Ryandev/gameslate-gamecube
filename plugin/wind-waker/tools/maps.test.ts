@@ -1,4 +1,4 @@
-import { isValidAssetOutput, LocationMetaSchema, selectMapLayer, worldToMapPoint, type MapLandmark, type MapLayer } from '@gameslate/sdk';
+import { decodeHeights, isValidAssetOutput, LocationMetaSchema, selectMapLayer, worldToMapPoint, type MapLandmark, type MapLayer } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { buildDzb, square, wall, type FakeTri } from '../fixtures/fake-stage.js';
 import { COLOURS } from './drawing.js';
@@ -6,7 +6,7 @@ import { ATTRIBUTE, parseDzb } from './dzb.js';
 import type { ActorEntry } from './actors.js';
 import { actorPins } from './pins.js';
 import { salvageCollectedBy } from '../save-flags.js';
-import { floorAt, floorLabel, greatSeaMaps, islandMap, pinsInArea, sectorSquare, stageMap, exitPins, withoutSea, type RoomData, type SeaSector } from './maps.js';
+import { floorAt, floorLabel, greatSeaMaps, islandMap, pinsInArea, sectorSquare, stageMap, exitPins, withoutSea, type Floorplan, type RoomData, type SeaSector } from './maps.js';
 
 /* islands stand above the sea's surface (y = 1), which the maps leave as sea */
 const ISLAND_Y = 200;
@@ -48,10 +48,10 @@ describe('a stage map', () => {
     });
 
     it('draws each room with ground as its own outlined shape', () => {
-        const fills = built?.floorplans[0]?.drawing.layers.filter(l => l.fill) ?? [];
+        const fills = built?.floorplans[0]?.draw().layers.filter(l => l.fill) ?? [];
         expect(fills).toHaveLength(1);
         expect(fills[0]?.paths).toHaveLength(2);
-        expect(built?.floorplans.every(f => isValidAssetOutput({ kind: 'floorplan', id: f.id, drawing: f.drawing }))).toBe(true);
+        expect(built?.floorplans.every(f => isValidAssetOutput({ kind: 'floorplan', id: f.id, drawing: f.draw() }))).toBe(true);
     });
 
     it('TWW-08: pins each exit where its triangles are, named for where it leads', () => {
@@ -87,17 +87,17 @@ describe('a stage map', () => {
 
     it('draws water apart from ground, and nothing for rooms without ground', () => {
         const wet = stageMap('w', 'W', [room(0, [...square(0, 0, 100, 100), ...square(100, 0, 200, 100, -50, { attribute: ATTRIBUTE.WATER })])], NO_FLOORS, placeOf);
-        expect(wet?.floorplans[0]?.drawing.layers.filter(l => l.fill)).toHaveLength(2);
+        expect(wet?.floorplans[0]?.draw().layers.filter(l => l.fill)).toHaveLength(2);
         expect(stageMap('x', 'X', [room(0, [wall(0, 0, NO_EXIT)])], NO_FLOORS, placeOf)).toBeUndefined();
     });
 
     it('draws lava apart from ground, never as ground', () => {
         const hot = stageMap('l', 'L', [room(0, [...square(0, 0, 100, 100), ...square(100, 0, 200, 100, 0, { attribute: ATTRIBUTE.LAVA })])], NO_FLOORS, placeOf);
-        expect(hot?.floorplans[0]?.drawing.layers.filter(l => l.fill)).toHaveLength(2);
+        expect(hot?.floorplans[0]?.draw().layers.filter(l => l.fill)).toHaveLength(2);
         /* framed and drawn as the ground alone would be: the lava takes no part in the ground */
         const dry = stageMap('l', 'L', [room(0, square(0, 0, 100, 100))], NO_FLOORS, placeOf);
         expect(hot?.location.map?.layers[0]?.affine).toEqual(dry?.location.map?.layers[0]?.affine);
-        const groundOf = (b: typeof hot) => b?.floorplans[0]?.drawing.layers.find(l => l.fill === COLOURS.floor)?.paths;
+        const groundOf = (b: typeof hot) => b?.floorplans[0]?.draw().layers.find(l => l.fill === COLOURS.floor)?.paths;
         expect(groundOf(hot)).toEqual(groundOf(dry));
     });
 });
@@ -167,9 +167,9 @@ describe("a dungeon's floors", () => {
     it('draws on each floor only the ground in its band', () => {
         /* each floor as a one-floor stage of just its ground would draw it: the frames match, as both
          * span the whole stage's 2000 × 1000 */
-        const alone = (tris: RoomData[]) => stageMap('x', 'X', tris, NO_FLOORS, placeOf)?.floorplans[0]?.drawing;
-        expect(built?.floorplans[0]?.drawing).toEqual(alone([room(1, square(0, 0, 500, 1000, 1000)), room(2, hallHigh, hallExits)]));
-        expect(built?.floorplans[1]?.drawing).toEqual(alone([room(0, square(0, 0, 1000, 1000, 0)), room(2, hallLow, hallExits)]));
+        const alone = (tris: RoomData[]) => stageMap('x', 'X', tris, NO_FLOORS, placeOf)?.floorplans[0]?.draw();
+        expect(built?.floorplans[0]?.draw()).toEqual(alone([room(1, square(0, 0, 500, 1000, 1000)), room(2, hallHigh, hallExits)]));
+        expect(built?.floorplans[1]?.draw()).toEqual(alone([room(0, square(0, 0, 1000, 1000, 0)), room(2, hallLow, hallExits)]));
     });
 
     it('pins each door on the floor of its sill', () => {
@@ -241,6 +241,52 @@ describe("a dungeon's floors", () => {
         ));
 });
 
+describe('ground shaded by height', () => {
+    const heightsOf = (plan: Floorplan | undefined) => {
+        const data = plan?.draw().heights?.data;
+        if (!data) throw new Error('the map hands over no heights');
+        const { triangles } = decodeHeights(data);
+        return Array.from({ length: triangles.length / 3 }, (_, i) => triangles[i * 3 + 2] ?? NaN);
+    };
+
+    it('TWW-57: a house, a cave and an island hand over their ground, in the height Link is read in', () => {
+        const raised = [...square(0, 0, 1000, 1000, -300), ...square(1000, 0, 2000, 1000, 700)];
+        const house = stageMap('h', 'H', [room(0, raised)], NO_FLOORS, placeOf);
+        expect(new Set(heightsOf(house?.floorplans[0]))).toEqual(new Set([-300, 700]));
+        const island = islandMap('i', 'I', room(44, square(-205000, 295000, -195000, 305000, ISLAND_Y)), placeOf);
+        expect(new Set(heightsOf(island?.floorplans[0]))).toEqual(new Set([ISLAND_Y]));
+    });
+
+    it("TWW-57: a dungeon's floor hands over the ground in its own band alone", () => {
+        const tower = room(0, [...square(0, 0, 1000, 1000, 0), ...square(0, 0, 1000, 1000, 1000)]);
+        const floors = [{ lowerY: -1000, floorNo: 128, rooms: [0] }, { lowerY: 500, floorNo: 129, rooms: [0] }];
+        const built = stageMap('t', 'T', [tower], { floors, type: 1 }, placeOf);
+        expect(built?.floorplans.map(f => [f.id, [...new Set(heightsOf(f))]])).toEqual([['t.2f', [1000]], ['t.1f', [0]]]);
+    });
+
+    it('TWW-58: water and lava stay as they were drawn, under the ground, and only the ground is marked', () => {
+        const wet = room(0, [
+            ...square(0, 0, 100, 100),
+            ...square(100, 0, 200, 100, -50, { attribute: ATTRIBUTE.WATER }),
+            ...square(200, 0, 300, 100, -90, { attribute: ATTRIBUTE.LAVA }),
+        ]);
+        const plan = stageMap('w', 'W', [wet], NO_FLOORS, placeOf)?.floorplans[0];
+        const fills = plan?.draw().layers.filter(l => l.fill).map(l => [l.fill, l.ground]);
+        expect(fills).toEqual([[COLOURS.water, undefined], [COLOURS.lava, undefined], [COLOURS.floor, true]]);
+        expect(new Set(heightsOf(plan))).toEqual(new Set([0]));
+    });
+
+    it('TWW-60: a creature in the air is pinned on the ground of its own floor, in a dungeon and out of one', () => {
+        const bat = (id: string, y: number): MapLandmark => ({ id, label: 'Keese', world: [500, y, 500], kind: 'enemy', category: 'enemies' });
+        const pins = (b: ReturnType<typeof stageMap>) => b?.location.map?.layers.map(l => l.landmarks.filter(p => p.kind === 'enemy').map(p => [p.id, p.world[1]]));
+        const cave = room(0, square(0, 0, 1000, 1000, 20), [], [bat('a', 800)]);
+        expect(pins(stageMap('c', 'C', [cave], NO_FLOORS, placeOf))).toEqual([[['a', 20]]]);
+        const tower = room(0, [...square(0, 0, 1000, 1000, 0), ...square(0, 0, 1000, 1000, 1000)], [], [bat('low', 400), bat('high', 1400)]);
+        const floors = [{ lowerY: -1000, floorNo: 128, rooms: [0] }, { lowerY: 500, floorNo: 129, rooms: [0] }];
+        expect(pins(stageMap('t', 'T', [tower], { floors, type: 1 }, placeOf))).toEqual([[['high', 1000]], [['low', 0]]]);
+    });
+});
+
 describe('the Great Sea', () => {
     it('numbers its sectors row by row from the top left', () => {
         expect(sectorSquare(1)).toEqual({ xMin: -350000, xMax: -250000, zMin: -350000, zMax: -250000 });
@@ -277,6 +323,18 @@ describe('the Great Sea', () => {
         expect(at(sea, -350000, -350000)).toEqual([105, 80]);
         expect(at(sea, 350000, 350000)).toEqual([895, 870]);
         expect(at(sea, -200000, 300000)).toEqual([274, 814]);
+    });
+
+    it('TWW-57: leaves the whole sea flat, and gives a picked island a height range round its own ground, which any height is in', () => {
+        const hill = sector(44, 'Outset Island', [...square(-205000, 295000, -200000, 305000, 900), ...square(-200000, 295000, -195000, 305000, 900), ...square(-205000, 295000, -204000, 296000, 4000)]);
+        const built = greatSeaMaps(SEA, [hill], [], placeOf);
+        expect(built.floorplans.map(f => [f.id, f.draw().heights !== undefined])).toEqual([['the-great-sea', false], ['outset-island', true]]);
+        const [sea, island] = locationOf(built, 'outset-island')?.map?.layers ?? [];
+        expect(sea?.yRange).toBeUndefined();
+        const [low, high] = island?.yRange ?? [NaN, NaN];
+        expect((low + high) / 2).toBe(900);
+        expect(low).toBeLessThan(-100_000);
+        expect(high).toBeGreaterThan(100_000);
     });
 
     it("TWW-44: shows Link on the whole sea by default, and on his island once the player picks it", () => {
@@ -431,12 +489,12 @@ describe('the Great Sea', () => {
         /* a name, never a pin the core would fold into a count */
         expect(layer?.landmarks.filter(l => l.kind === 'poi')).toEqual([]);
         expect(locationOf(built, 'outset-island')?.map?.layers[0]?.placeNames).toEqual(layer?.placeNames);
-        expect(built.floorplans[0]?.drawing.layers.find(l => l.fill === COLOURS.floor)?.paths).toHaveLength(2);
+        expect(built.floorplans[0]?.draw().layers.find(l => l.fill === COLOURS.floor)?.paths).toHaveLength(2);
     });
 
     it('draws the whole sea in sea blue under the grid and the islands, not the page behind it', () => {
         const built = greatSeaMaps(SEA, [windfall, outset], [], placeOf);
-        const layers = built.floorplans[0]?.drawing.layers ?? [];
+        const layers = built.floorplans[0]?.draw().layers ?? [];
         expect(layers[0]).toMatchObject({ fill: COLOURS.sea });
         expect(layers[0]?.paths).toHaveLength(1);
         expect(layers.findIndex(l => l.fill === COLOURS.floor)).toBeGreaterThan(0);

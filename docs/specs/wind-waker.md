@@ -290,3 +290,17 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-56** Items' Link card and the AI say which way the wind blows, by the map's eight points, or
   that there is none: the wind the game is using, whether the Wind Waker set it or the place did.
   _(gameslate-gamecube#16, agreed 2026-12-23; an arrow on the Map needs the core)_
+- **TWW-57** Every house, cave, dungeon floor and island hands the Map its ground with its heights,
+  up being more, in the units of Link's own height, and in the recorded runs his height is that of
+  the drawn ground he stands on: ground at his height is always the same mid grey, higher ground
+  lighter, lower ground darker (the look is the core's, MAP-65 to MAP-92). A dungeon's floor hands
+  over the ground in its own height band alone, the whole Great Sea stays flat, and an island, which
+  the player picks from it, is shaded round its own ground's middle height until the app can go by
+  Link's there. _(the maintainer, 2026-12-23, core #291: for "any map outline")_
+- **TWW-58** Water and lava keep their own colours, drawn apart from the shaded ground. An app or a
+  device that can't shade draws the flat ground as before, with a quiet line round it.
+- **TWW-59** Ground that runs over other ground (a bridge, a loft) has a line along its edges,
+  whichever of the two Link is on; a plain drop or a step gets none.
+- **TWW-60** A creature's pin is on the ground under it, though it waits in the ceiling or flies, so
+  the directions' "Higher" and "Lower" are about ground Link can stand on; every other pin keeps
+  the height the disc gives it, which is its ground's.
