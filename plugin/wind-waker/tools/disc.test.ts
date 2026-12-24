@@ -672,10 +672,12 @@ describe.runIf(discPath)('on the player’s disc image', () => {
                     continue;
                 }
                 expect(outputs.every(isValidAssetOutput), asset.id).toBe(true);
-                const ids = [...new Set(outputs.map(o => o.id))];
+                /* the place's entry, handed in again, is no layer (TWW-61) */
+                const drawn = outputs.filter(o => o.kind !== 'location');
+                const ids = [...new Set(drawn.map(o => o.id))];
                 for (const id of ids) {
                     /* the core's writer takes the first image of an id as the mesh's atlas */
-                    const mine = outputs.filter(o => o.id === id).map(o => (o.kind === 'image' ? o.purpose : o.kind));
+                    const mine = drawn.filter(o => o.id === id).map(o => (o.kind === 'image' ? o.purpose : o.kind));
                     expect(mine[0] === 'atlas' ? mine.slice(0, 2) : mine, `${asset.id} ${id}`).toEqual(mine[0] === 'atlas' ? ['atlas', 'mesh'] : ['map']);
                 }
                 layers += ids.length;
