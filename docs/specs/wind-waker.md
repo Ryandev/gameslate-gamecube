@@ -313,3 +313,12 @@ confirmed on the game's screen shipped as not tracked.
   who it is. It shows only while the entry's name does, so a "?" stays a "?". _(the maintainer,
   2026-12-24: Ref had no pictures of its characters, enemies or bosses)_
 - **TWW-63** Ref's pictures are built after every map, and the build's list names no one in them.
+- **TWW-64** An enemy on the Map has the health they have left and their full health, as the game's
+  own meter has it (the one the Hero's Charm shows), whether or not Link wears the charm. One the
+  game gives no health, a hand of Gohdan's and a character have none; nor has Ganondorf, whose
+  numbers aren't known. _(the maintainer, 2026-12-24, asked of every game: "health bars on enemies
+  and bosses")_
+- **TWW-65** A dungeon's boss is marked as the boss while the game's own meter for him would show:
+  from the end of his opening scene until he is beaten, and in his rematch in Ganon's Tower. Puppet
+  Ganon is marked shape by shape, each from its first hurt until it's beaten, since all three stay loaded throughout.
+  _(the lead session, 2026-12-25)_

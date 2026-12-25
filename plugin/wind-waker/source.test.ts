@@ -691,6 +691,20 @@ describe('collectibles and creatures', () => {
     it('TWW-27: numbers a creature in the Savage Labyrinth by its part, as the map does', () =>
         expect(decode({ stage: 'Cave10', stayNo: 2, actors: queue }).enemies?.[0]?.roomId).toBe(203));
 
+    /* a boss's room, its table's bits: 0x20 the opening scene played, 0x08 the boss beaten */
+    const GOHMA = { at: FAKE_ACTORS_AT, procId: 9, procName: 0x00eb, pos: [0, 0, 0] as const, health: 7, maxHealth: 10 };
+    it.each([
+        ['before the opening scene', { currentTable: { dungeonItem: 0x17 } }, false],
+        ['in the fight', { currentTable: { dungeonItem: 0x37 } }, true],
+        ['once beaten', { currentTable: { dungeonItem: 0x3f } }, false],
+        ['with only a saved table saying so, not the stage\'s own copy', { currentTable: { dungeonItem: 0 }, savedTables: { 3: { dungeonItem: 0x37 } } }, false],
+        ['in a rematch in Ganon\'s Tower, whose table says nothing', { stage: 'Xboss0', currentTable: { dungeonItem: 0 } }, true],
+    ])('TWW-65: a hurt boss %s keeps his health, and is marked only in the fight', (_, f, fighting) => {
+        const [gohma] = decode({ stage: 'M_DragB', stayNo: 0, danStageNo: 3, actors: [GOHMA], ...f }).enemies ?? [];
+        expect(gohma?.health).toEqual({ left: 7, full: 10 });
+        expect(gohma?.boss).toBe(fighting ? true : undefined);
+    });
+
     const actorsOff = new Set([...TWW_ALL_GROUPS].filter(g => g !== 'actors'));
 
     it('TWW-27: leaves the lists out (not empty) with actors off, and never walks the queue', () => {

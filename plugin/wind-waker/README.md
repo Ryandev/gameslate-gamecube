@@ -181,6 +181,13 @@ list (`g_fopAcTg_Queue`), each with its process id, position, heading and room; 
 `actors.ts` names show as tokens on the map, enemies apart from characters, moving as the game
 moves them.
 
+**Enemies' health** (`enemy-health.ts`, TWW-64 and TWW-65): each enemy's own `health` out of its
+`max_health`, the pair the game's own meter draws once Link wears the Hero's Charm; here it needs
+no charm. The six dungeon bosses are marked as bosses on the save's own word that the fight is on, which the
+game's boss meter goes by too (the opening scene played, not beaten yet, or a rematch in Ganon's
+Tower); unlike that meter, the mark stays through cutscenes and menus. Puppet Ganon's three shapes
+are marked one by one, each from its first hurt until it's beaten.
+
 **Their pictures** (`tools/token.ts`, `tools/token-models.ts`, TWW-31 and TWW-32): Build in the
 cog draws each named creature, live or pinned, as a small picture of its own model, as OoT's map
 does: the model from its archive on the player's disc (the one the actor's own code loads), in
@@ -383,6 +390,11 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   save as they give it. They add up right in shared saves (Orca's, the withered trees', the
   Goron merchant's and Eastern Fairy Island's only in the Japanese version's), but none has been
   watched ticking in play.
+- **Enemies' health bars (untested in play):** the numbers were read from the running game for
+  whole enemies ([Verification](#verification)), but no run has watched a bar fall as one is hit,
+  nor a boss's bar. Eleven enemies' actors aren't decompiled (Boko Baba, Bubble, Gyorg, Magtail,
+  Miniblin, Mothula, Octorok, Peahat, Poe, Rat and Wizzrobe): their bars rest on the game's own meter reading
+  the same pair for every enemy.
 - **The wind (untested):** the way it blows is read from the same value the game turns its own
   minimap arrow by, but hasn't been compared with that arrow on screen yet. There is no arrow on
   GameSlate's Map: that needs the core.
@@ -449,6 +461,10 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   stays in Secrets). A bag's grid counts a kind, not a slot (the menu's order of slots isn't
   shown).
 
+- **Not shown:** a health bar for Ganondorf (his actor isn't decompiled, and the game keeps him out of
+  its own meter), for either of Gohdan's hands (the bar is the head's, which only bombs hurt), for
+  a Big Octo (its health is in its eyes, actors of their own), and for anything the game gives no
+  health, such as Beamos.
 - **Can be wrong:** in the four boss rematches in Ganon's Tower the game lends Link the items he
   had at each first fight (`dComIfGs_setPlayerRecollectionData`), so the Items grid and the quests
   that ask for an item show that older set until he leaves the room (read in the decomp, not seen).
@@ -484,6 +500,11 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   open sea that the sea's own file places (room 0) has no sector, so no `area`. Characters the game draws with one process for several people (the
   townsfolk, the auction's bidders, the Killer Bees) share one name, as do the Rito and the
   Koroks. Bosses that are several actors show only their main one.
+- **Can be wrong:** a few bars don't say how near the end is, as the game counts it. A Darknut's armour is on
+  the same count as the Darknut: when blows to it empty the bar, the armour comes off and the bar
+  goes back to two thirds. An Armos Knight's never falls (a swallowed bomb ends it at once), nor
+  does Phantom Ganon's in Ganon's Tower, where one blow while he is stunned ends a round and only a
+  Light Arrow the last.
 - **Can be wrong:** the walkthrough and the guide follow the GameCube game, not the HD remake
   (its Triforce Charts and Swift Sail differ).
 - **Can be wrong:** the textured maps follow the TEV through its colour and alpha stages, without its swap
@@ -782,6 +803,13 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     list: `tools/disc.test.ts` passed on the PC with `TWW_DISC` set (2026-12-15; each of the three
     stages has rooms on the map, a layer a room, each room numbered as the state reports it; every
     listed map built).
+- **Enemies' health (2026-12-25, `TWW-64`):** `max_health` at `+0x284`, `health` at `+0x285` and the
+  parameters at `+0xB0` of each actor (the probe passed with `TWW_DECOMP` and `TWW_CLANG` set). The
+  RAM dumps the runs below took on the gaming PC on 2026-12-15 were read again at those places: the
+  tower's four Bokoblins (pins-7) hold 5 of 5 and 7 of 7, the two amounts `d_a_bk.cpp` gives; at
+  sea (pins-3), Peahats, Boko Babas and Octoroks hold 1 of 1; Gohdan's three actors (the boss runs) carry
+  parts 0, 1 and 2 in their parameters; and an actor still being made holds 0 of 0. In each of the
+  six "clear" boss dumps the stage's own table read the opening scene played and the boss not beaten.
 - **The live enemies and characters (2026-12-15, `TWW-27`):** the actor queue
   (`g_fopAcTg_Queue`, `0x80372028`; each actor's tag at `+0xC4`, its process id at `+0x4`, its
   name at `+0x8`, position `+0x1F8`, room `+0x20A` and heading `+0x20C`; the probe passed with

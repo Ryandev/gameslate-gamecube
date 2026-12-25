@@ -26,7 +26,8 @@ import { BATON_HELD, COLLECT_SET, DINS_PEARL_TOLD, findStoryReveal, TRIFORCE_QUE
 import { FIGURINE_GUIDE, type FigurineGuide } from './guide/figurines.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
 import { missions, missionSections } from './guide/missions.js';
-import { TWW_MANUAL } from './guide/manual.js';
+import { personGate, TWW_MANUAL } from './guide/manual.js';
+import { TWW_ENEMIES } from './guide/manual-text.js';
 import { REFERENCE } from './guide/reference.js';
 import { SHARDS, shardWhere } from './guide/triforce.js';
 import { walkthrough } from './guide/walkthrough.js';
@@ -38,6 +39,14 @@ import { TWW_GAME_ID } from './source.js';
 
 const revealOf = (name: string) => {
     const gate = findStoryReveal(name);
+    return gate ? { revealWhen: gate } : {};
+};
+
+/* a spoil or a letter called after an enemy (Boko Baba Seed) gives the enemy's name away, so its
+ * count waits for the enemy's own entry in Ref, or for one to be held (SPOILERS-38 in the core) */
+const enemyRevealOf = (label: string) => {
+    const enemy = TWW_ENEMIES.find(e => label.startsWith(e.title));
+    const gate = enemy && personGate(enemy);
     return gate ? { revealWhen: gate } : {};
 };
 
@@ -104,7 +113,7 @@ export const catalogue: Catalogue = {
         { id: 'chartTreasure', label: 'Salvaged', max: TREASURE_CHARTS.length, icon: 'chart-treasure' },
         { id: 'tingleStatues', label: 'Tingle Statues', max: TINGLE_STATUES.length, icon: 'tingle-statue' },
         { id: 'greatFairies', label: 'Great Fairies', max: TWW_GREAT_FAIRIES.length, icon: 'fairy' },
-        ...bagCounters(),
+        ...bagCounters().map(c => ({ ...c, ...enemyRevealOf(c.label) })),
     ],
     /* collect: the sword's power bits the guide reads (guide/conditions.ts); not streamed yet */
     flagSets: ['triforce', COLLECT_SET, ...TWW_FLAG_SETS, FIGURINE_SET, CHARTS_HELD_SET, CHARTS_SALVAGED_SET, CHARTS_DECIPHERED_SET, EVENTS_SET, DELIVERIES_SET],

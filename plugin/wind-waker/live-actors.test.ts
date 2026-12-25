@@ -15,15 +15,18 @@ const actor = (i: number, procName: number, extra: Partial<FakeActor> = {}): Fak
     ...extra,
 });
 
+/* an actor's fields as fake-tww writes them when a test says nothing of them */
+const NO_HEALTH = { param: 0xffffffff, health: 0, maxHealth: 0 };
+
 const queueOf = (f: FakeTww) => readActorQueue(fakeTwwMemory(fakeTwwMem1(f)));
 
 describe("the game's actor queue", () => {
     it('walks every actor in order, from each node to the actor it is part of', () => {
-        const actors = queueOf({ actors: [actor(0, GRASS), actor(1, BOKOBLIN, { angleY: 0x4000, roomNo: 3 }), actor(2, ARYLL)] });
+        const actors = queueOf({ actors: [actor(0, GRASS), actor(1, BOKOBLIN, { angleY: 0x4000, roomNo: 3, param: 0xffff5a62, health: -3, maxHealth: 7 }), actor(2, ARYLL)] });
         expect(actors).toEqual([
-            { procId: 100, procName: GRASS, x: 0, y: 5, z: -0, angleY: 0, roomNo: 0 },
-            { procId: 101, procName: BOKOBLIN, x: 10, y: 5, z: -20, angleY: 0x4000, roomNo: 3 },
-            { procId: 102, procName: ARYLL, x: 20, y: 5, z: -40, angleY: 0, roomNo: 0 },
+            { procId: 100, procName: GRASS, x: 0, y: 5, z: -0, angleY: 0, roomNo: 0, ...NO_HEALTH },
+            { procId: 101, procName: BOKOBLIN, x: 10, y: 5, z: -20, angleY: 0x4000, roomNo: 3, param: 0xffff5a62, health: -3, maxHealth: 7 },
+            { procId: 102, procName: ARYLL, x: 20, y: 5, z: -40, angleY: 0, roomNo: 0, ...NO_HEALTH },
         ]);
     });
 
@@ -96,15 +99,25 @@ describe('the enemies and characters in it', () => {
             actors: [actor(0, GRASS), actor(1, BOKOBLIN, { angleY: -0x4000, roomNo: 3 }), actor(2, ARYLL, { roomNo: -1 })],
         });
         if (!actors) throw new Error('no read');
-        expect(queuedCreatures(actors, room => room + 100)).toEqual({
+        expect(queuedCreatures(actors, { roomIdOf: room => room + 100, bossFightOn: false })).toEqual({
             enemies: [{ id: 'actor-101', label: 'Bokoblin', x: 10, y: 5, z: -20, headingDeg: 270, roomId: 103 }],
             npcs: [{ id: 'actor-102', label: 'Aryll', x: 20, y: 5, z: -40, headingDeg: 0 }],
         });
     });
 
+    it('TWW-64: gives an enemy what is left of it, and a character nothing though the game counts theirs', () => {
+        const hurt = { health: 2, maxHealth: 5 };
+        const actors = queueOf({ actors: [actor(0, BOKOBLIN, hurt), actor(1, ARYLL, hurt)] });
+        if (!actors) throw new Error('no read');
+        const { enemies, npcs } = queuedCreatures(actors, { roomIdOf: r => r, bossFightOn: true });
+        expect(enemies[0]?.health).toEqual({ left: 2, full: 5 });
+        expect(npcs).toHaveLength(1);
+        expect(npcs[0]).not.toHaveProperty('health');
+    });
+
     it('refuses a creature standing at no number', () => {
         expect(() =>
-            queuedCreatures([{ procId: 1, procName: BOKOBLIN, x: Number.NaN, y: 0, z: 0, angleY: 0, roomNo: 0 }], r => r),
+            queuedCreatures([{ procId: 1, procName: BOKOBLIN, x: Number.NaN, y: 0, z: 0, angleY: 0, roomNo: 0, ...NO_HEALTH }], { roomIdOf: r => r, bossFightOn: false }),
         ).toThrow(/Bokoblin \(process 0x1\) stands at no number/);
     });
 });

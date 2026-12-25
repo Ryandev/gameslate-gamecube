@@ -79,6 +79,10 @@ export interface FakeActor {
     pos: readonly [number, number, number];
     angleY?: number;
     roomNo?: number;
+    /** what it was spawned with, and its health (0 of 0: an actor with none) */
+    param?: number;
+    health?: number;
+    maxHealth?: number;
     /** what its tag says it belongs to, when a test wants a queue that doesn't hold together */
     tagData?: number;
 }
@@ -196,6 +200,9 @@ function writeActorQueue(v: DataView, at: (addr: number) => number, f: FakeTww):
         v.setFloat32(base + O.pos + 8, a.pos[2]);
         v.setInt16(base + O.shapeAngle + 2, a.angleY ?? 0);
         v.setInt8(base + O.roomNo, a.roomNo ?? 0);
+        v.setUint32(base + O.param, a.param ?? 0xffffffff);
+        v.setInt8(base + O.health, a.health ?? 0);
+        v.setInt8(base + O.maxHealth, a.maxHealth ?? 0);
         v.setUint32(base + O.actorTag + O.nodeNext, next ? nodeOf(next) : 0);
         v.setUint32(base + O.actorTag + O.tagData, a.tagData ?? a.at);
     });

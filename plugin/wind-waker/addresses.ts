@@ -121,6 +121,9 @@ export const TWW_OFFSETS = {
     pos: 0x1f8 /* current.pos: cXyz, three f32 */,
     roomNo: 0x20a /* current.roomNo, s8 */,
     shapeAngle: 0x20c /* shape_angle: csXyz, s16 x, y, z */,
+    param: 0xb0 /* base.mParameters, u32: what it was spawned with */,
+    maxHealth: 0x284 /* max_health, s8: 0 for an actor with none */,
+    health: 0x285 /* health, s8 */,
     /* dScnKy_env_light_c, GB_WIND_INFLUENCE */
     wind: 0x97c /* mWind */,
     windVec: 0x0 /* mWindVec: cXyz, the way the wind blows now */,

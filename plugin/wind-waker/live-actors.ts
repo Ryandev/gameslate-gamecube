@@ -3,6 +3,7 @@ import type { EnemyActor, NpcActor } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { MEM1_END, MEM1_START, TWW_OFFSETS as O, TWW_SIZES, TWW_SYMBOLS } from './addresses.js';
 import { TWW_ACTORS } from './actors.js';
+import { enemyFight, type TwwFighter } from './enemy-health.js';
 
 /*
  * The enemies and characters loaded now, from the game's queue of every actor (each actor's
@@ -12,14 +13,13 @@ import { TWW_ACTORS } from './actors.js';
 /* the queue holds every actor of the loaded rooms: grass, pots, effects. The game's own heaps
  * can't hold this many; more means the walk is reading something else */
 export const MAX_QUEUED_ACTORS = 2048;
-/* the actor's fields the map needs end with shape_angle */
-const ACTOR_READ_BYTES = O.shapeAngle + 6;
+/* the actor's fields the map needs end with health */
+const ACTOR_READ_BYTES = O.health + 1;
 const ANGLE_UNITS = 0x10000;
 const NO_ROOM = -1;
 
-export interface QueuedActor {
+export interface QueuedActor extends TwwFighter {
     readonly procId: number;
-    readonly procName: number;
     readonly x: number;
     readonly y: number;
     readonly z: number;
@@ -72,17 +72,20 @@ function walkQueue(memory: GameMemory): Walk {
             z: bytes.readFloatBE(O.pos + 8),
             angleY: bytes.readInt16BE(O.shapeAngle + 2),
             roomNo: bytes.readInt8(O.roomNo),
+            param: bytes.readUInt32BE(O.param),
+            health: bytes.readInt8(O.health),
+            maxHealth: bytes.readInt8(O.maxHealth),
         });
         node = bytes.readUInt32BE(O.actorTag + O.nodeNext);
     }
     return out.length === size ? out : 'torn';
 }
 
-/** The queue's enemies and characters, each where it stands; `roomIdOf` numbers its room as the
- * map does. */
+/** The queue's enemies, with what is left of them, and characters, each where it stands;
+ * `roomIdOf` numbers its room as the map does. */
 export function queuedCreatures(
     actors: readonly QueuedActor[],
-    roomIdOf: (roomNo: number) => number,
+    { roomIdOf, bossFightOn }: { roomIdOf: (roomNo: number) => number; bossFightOn: boolean },
 ): { enemies: EnemyActor[]; npcs: NpcActor[] } {
     const enemies: EnemyActor[] = [];
     const npcs: NpcActor[] = [];
@@ -100,7 +103,8 @@ export function queuedCreatures(
             headingDeg: ((a.angleY & 0xffff) / ANGLE_UNITS) * 360,
             ...(a.roomNo === NO_ROOM ? {} : { roomId: roomIdOf(a.roomNo) }),
         };
-        (known.kind === 'enemy' ? enemies : npcs).push(creature);
+        if (known.kind === 'enemy') enemies.push({ ...creature, ...enemyFight(a, bossFightOn) });
+        else npcs.push(creature);
     }
     return { enemies, npcs };
 }

@@ -35,7 +35,7 @@ import { tingleStatuesTaken } from './tingle-statues.js';
 import { queuedCreatures, readActorQueue, type QueuedActor } from './live-actors.js';
 import { getLoadingPlace, getPlace, mapRoomId, TWW_MENUS } from './places.js';
 import { readWind, windWay, type TwwWind } from './wind.js';
-import { SAVE_BITS_AT, SAVE_BITS_BYTES, saveFlagSets } from './save-flags.js';
+import { bossFightOn, SAVE_BITS_AT, SAVE_BITS_BYTES, saveFlagSets } from './save-flags.js';
 
 export const TWW_GAME_ID = 'wind-waker';
 /** The US disc's first revision: its header's id and revision, as the core reads them. */
@@ -383,7 +383,10 @@ function checklistCounters(
 function twwCreatures(raw: TwwRaw, tracked: ReadonlySet<TwwEvidenceGroup>): Pick<GameState, 'enemies' | 'npcs'> {
     if (!tracked.has('actors')) return {};
     if (!raw.actors) throw new Error('wind-waker: actors are tracked but the queue was not read');
-    return queuedCreatures(raw.actors, room => mapRoomId(raw.stage, room));
+    return queuedCreatures(raw.actors, {
+        roomIdOf: room => mapRoomId(raw.stage, room),
+        bossFightOn: bossFightOn(raw.stage, raw.saveBits),
+    });
 }
 
 /** The way the wind blows, when it was read. */

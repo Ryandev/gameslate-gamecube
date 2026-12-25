@@ -94,6 +94,8 @@ texture file names, and object archive and model file names:
   `d_resorce.cpp`), cut for an actor no point light reaches).
 - `plugin/wind-waker/tools/token-models.ts`: the object archive and body model each actor
   loads (each `d_a_*.cpp`'s `createHeap`); which to draw is ours.
+- `plugin/wind-waker/enemy-health.ts`: an actor's `health` and `max_health` (`fopAc_ac_c`), and when
+  the game draws its own enemy and boss meters (`d_meter.cpp`'s `dMeter_enemyMove`).
 - `plugin/wind-waker/live-actors.ts`: the actor queue (`g_fopAcTg_Queue`, `f_op_actor_tag.cpp`;
   `node_list_class`, `create_tag_class`) and the actor's fields (`fopAc_ac_c`).
 - `plugin/wind-waker/save-flags.ts`: the save's stage memories (`dSv_memBit_c`, `dSv_ocean_c`,

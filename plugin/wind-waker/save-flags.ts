@@ -32,6 +32,10 @@ const NO_STAGE = -1;
 /** dSv_memBit_c's STAGE_BOSS_ENEMY: the bit of mDungeonItem a dying boss sets */
 export const STAGE_BOSS_ENEMY = 3;
 const BOSS_BYTES = SAVE_TABLES / 8;
+/** dSv_memBit_c's STAGE_BOSS_DEMO: the bit set once the boss's opening scene has played */
+export const STAGE_BOSS_DEMO = 5;
+/** the old bosses' rematches in Ganon's Tower, whose table (8) says nothing of the four */
+const REMATCH_STAGES: ReadonlySet<string> = new Set(['Xboss0', 'Xboss1', 'Xboss2', 'Xboss3']);
 
 /**
  * The save tables (dSv_save_c's stage numbers) whose boss sets STAGE_BOSS_ENEMY as it dies, each
@@ -62,6 +66,15 @@ export const bossBeatenBy = (table: number): Condition => bit('bosses', BOSS_BYT
 /** What the read covers: from the saved tables to the current table's number, in one piece. */
 export const SAVE_BITS_AT = O.savedMemory;
 export const SAVE_BITS_BYTES = O.danStageNo + 1 - O.savedMemory;
+
+/** Whether the stage's boss fight is on, as the game's own boss meter asks (d_meter.cpp's
+ * dMeter_enemyMove): the boss's opening scene has played and it isn't beaten, or the stage is one
+ * of the rematches. */
+export function bossFightOn(stage: string, bytes: Bytes): boolean {
+    if (REMATCH_STAGES.has(stage)) return true;
+    const dungeon = bytes.readUInt8(O.memory + O.dungeonItem - SAVE_BITS_AT);
+    return (dungeon & (1 << STAGE_BOSS_DEMO)) !== 0 && (dungeon & (1 << STAGE_BOSS_ENEMY)) === 0;
+}
 
 /* a big-endian word as the little-endian bytes the sets number bits by */
 function pushWordBytes(into: number[], w: number): void {
