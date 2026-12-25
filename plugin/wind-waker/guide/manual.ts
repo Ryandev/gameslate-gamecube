@@ -121,7 +121,8 @@ export function manualSections(): ReferenceSection[] {
         item: id,
         title: itemLabel(id),
         summary: t.summary,
-        rows: [{ label: 'How', detail: t.how }],
+        rows: t.rows.map(r => ({ ...r })),
+        ...(t.notes ? { notes: [...t.notes] } : {}),
     }));
     return [
         {
@@ -144,6 +145,7 @@ export function manualSections(): ReferenceSection[] {
         {
             id: 'how_to_play',
             title: 'How to Play',
+            pad: 'gamecube',
             intro: 'The GameCube controller. Each item that changes what the buttons do is told once you hold it.',
             entries: [
                 ...TWW_HOW_TO_PLAY.map(h => ({

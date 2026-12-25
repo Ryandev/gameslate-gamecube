@@ -1,6 +1,7 @@
 import {
     createEvaluationContext,
     evaluate,
+    padUses,
     referenceFound,
     spoilerProblems,
     spoilerView,
@@ -269,6 +270,20 @@ describe('TWW-53: characters and enemies are named once met', () => {
         expect(found(saveAt('grappling hook'))).toBe('met');
         expect(views(e, saveAt('requiem'))[0]).toBe('withheld');
         expect(views(e, saveAt('grappling hook'))).toEqual(['shown', 'shown', 'shown']);
+    });
+
+    /* the C-Stick's only gated use, and X's: at the level that shows only what's found */
+    it('PAD-03: on the pad, a button tells of no item before it is held', () => {
+        const usesOf = (s: GameState, button: string) =>
+            (padUses('gamecube', section('how_to_play').entries, e => views(e, s)[0] ?? 'withheld').byButton.get(button) ?? []).map(u => u.text);
+        const label = cat.items.find(i => i.id === 'grappling-hook')?.label;
+        expect(label).toBeDefined();
+        expect(usesOf(saveAt('fresh'), 'X')).toContain('Use an item');
+        expect(usesOf(saveAt('fresh'), 'X')).not.toContain(label);
+        expect(usesOf(saveAt('fresh'), 'cstick')).toEqual(['Move the camera']);
+        expect(usesOf(saveAt('requiem'), 'X')).not.toContain(label);
+        expect(usesOf(saveAt('requiem'), 'cstick')).toEqual(['Move the camera', 'Play a song’s notes']);
+        expect(usesOf(saveAt('grappling hook'), 'X')).toContain(label);
     });
 
     it('TWW-53: the Wind Waker’s entry is drawn, not tracked, while the save isn’t read', () => {

@@ -1,3 +1,5 @@
+import type { ReferenceRow } from '@gameslate/sdk';
+
 /*
  * The Ref manual's text (manual.ts wires when each entry shows), in our own words from the
  * sources the commit names, all on the GameCube release; `gameslate-plugin overlap` finds no run
@@ -46,14 +48,15 @@ export interface TwwHowTo {
     readonly id: string;
     readonly title: string;
     readonly summary?: string;
-    readonly rows?: ReadonlyArray<{ readonly label: string; readonly detail: string }>;
+    readonly rows?: readonly ReferenceRow[];
     readonly notes?: readonly string[];
 }
 
 /** How to use an item that changes what the buttons do: below level 3, told once it's held. */
 export interface TwwItemHowTo {
     readonly summary: string;
-    readonly how: string;
+    readonly rows: readonly ReferenceRow[];
+    readonly notes?: readonly string[];
 }
 
 export const TWW_BACKSTORY: ReadonlyArray<{ readonly id: string } & TwwManualText> = [
@@ -451,15 +454,19 @@ export const TWW_HOW_TO_PLAY: readonly TwwHowTo[] = [
         title: 'The controller',
         summary: 'What each button and stick does.',
         rows: [
-            { label: 'Control Stick', detail: 'Moves Link. Push farther to run faster, and run off a ledge to jump.' },
-            { label: 'A Button', detail: 'The action button: open, speak, lift, throw and check. The icon at the top right says which.' },
-            { label: 'B Button', detail: 'Swings your sword. Hold it and let go for a spin attack.' },
-            { label: 'X, Y and Z Buttons', detail: 'Use the items you set to them on the Items screen.' },
-            { label: 'L Button', detail: 'Lock on to a target, or swing the camera behind Link. The Options screen sets it to hold or switch.' },
-            { label: 'R Button', detail: 'Raise your shield, grab things to push or pull them, or crouch and crawl when your sword is away.' },
-            { label: 'C-Stick', detail: 'Moves the camera. It also conducts songs with the Wind Waker.' },
-            { label: 'Control Pad', detail: 'Press Up to open your Sea Chart or, in a dungeon, its map.' },
-            { label: 'START', detail: 'Pauses the game and opens the Items and Quest Status screens.' },
+            { label: 'Control Stick', detail: 'Moves Link. Push farther to run faster, and run off a ledge to jump.', buttons: ['stick'], short: 'Move' },
+            { label: 'A Button', detail: 'The action button: open, speak, lift, throw and check. The icon at the top right says which.', buttons: ['A'], short: 'Open, speak, lift, throw, check' },
+            { label: 'B Button', detail: 'Swings your sword.', buttons: ['B'], short: 'Swing your sword' },
+            { label: 'B Button, held', detail: 'Hold it and let go for a spin attack.', buttons: ['B'], when: ['held'], short: 'Spin attack' },
+            { label: 'X, Y and Z Buttons', detail: 'Use the items you set to them on the Items screen.', buttons: ['X', 'Y', 'Z'], short: 'Use an item' },
+            { label: 'L Button', detail: 'Lock on to a target. The Options screen sets it to hold or switch.', buttons: ['L'], short: 'Lock on' },
+            { label: 'L Button, with no target', detail: 'Swing the camera behind Link.', buttons: ['L'], short: 'Camera behind Link' },
+            { label: 'R Button', detail: 'Raise your shield.', buttons: ['R'], short: 'Raise your shield' },
+            { label: 'R Button, at something you can push', detail: 'Grab it to push or pull it.', buttons: ['R'], when: ['at the right spot'], short: 'Grab, to push or pull' },
+            { label: 'R Button, with your sword away', detail: 'Crouch and crawl.', buttons: ['R'], short: 'Crouch and crawl' },
+            { label: 'C-Stick', detail: 'Moves the camera.', buttons: ['cstick'], short: 'Move the camera' },
+            { label: 'Control Pad', detail: 'Press Up to open your Sea Chart or, in a dungeon, its map.', buttons: ['dpad'], short: 'Sea Chart or dungeon map' },
+            { label: 'START', detail: 'Pauses the game and opens the Items and Quest Status screens.', buttons: ['start'], short: 'Pause, open Items' },
         ],
     },
     {
@@ -488,22 +495,35 @@ export const TWW_HOW_TO_PLAY: readonly TwwHowTo[] = [
 export const TWW_ITEM_HOW_TO: Readonly<Record<string, TwwItemHowTo>> = {
     telescope: {
         summary: 'Brings far-off things close, from land or from the boat.',
-        how: 'Put it on one of your item buttons and press that button to look through it. It is handy at sea for spotting islands.',
+        rows: [
+            { label: 'How', detail: 'Put it on one of your item buttons and press that button to look through it. It is handy at sea for spotting islands.', buttons: ['X', 'Y', 'Z'] },
+        ],
     },
     sail: {
         summary: 'Lets the boat catch the wind.',
-        how: 'Put it on an item button, then press it while aboard the boat to raise the sail. Keep the boat pointing the way the yellow wind arrow points for full speed; turned against the wind, it barely crawls. Press the button again to furl it.',
+        rows: [
+            { label: 'How', detail: 'Put it on an item button, then press it while aboard the boat to raise the sail. Keep the boat pointing the way the yellow wind arrow points for full speed; turned against the wind, it barely crawls. Press the button again to furl it.', buttons: ['X', 'Y', 'Z'] },
+        ],
     },
     'wind-waker': {
         summary: 'A conductor’s baton for songs that change the world.',
-        how: 'Tilt the Control Stick to set the beat (centred, left or right), then push the C-Stick in each note’s direction as the indicator passes the centre. Forgot a song? Quest Status lists each one’s beats.',
+        rows: [
+            { label: 'Set the beat', detail: 'Tilt the Control Stick: centred, left or right.', buttons: ['stick'], short: 'Set a song’s beat' },
+            { label: 'Play the notes', detail: 'Push the C-Stick in each note’s direction as the indicator passes the centre.', buttons: ['cstick'], short: 'Play a song’s notes' },
+        ],
+        notes: ['Forgot a song? Quest Status lists each one’s beats.'],
     },
     'grappling-hook': {
         summary: 'Swings you across gaps, and hauls up treasure from a boat.',
-        how: 'Press its item button to aim in first person, then hook a marked spot or bar and swing. Aboard the boat it turns into a salvage crane: lower it over glowing spots or a chart’s X.',
+        rows: [
+            { label: 'How', detail: 'Press its item button to aim in first person, then hook a marked spot or bar and swing. Aboard the boat it turns into a salvage crane: lower it over glowing spots or a chart’s X.', buttons: ['X', 'Y', 'Z'] },
+        ],
     },
     'deku-leaf': {
         summary: 'Blows gusts of wind, and glides you through the air.',
-        how: 'On the ground, press its button for a gust that stuns enemies and moves things. In the air it glides you, which spends magic. Outdoors, gliding goes farther with the wind behind you.',
+        rows: [
+            { label: 'On the ground', detail: 'Press its button for a gust that stuns enemies and moves things.', buttons: ['X', 'Y', 'Z'], short: 'Blow a gust of wind' },
+            { label: 'In the air', detail: 'Press its button to glide, which spends magic. Outdoors, gliding goes farther with the wind behind you.', buttons: ['X', 'Y', 'Z'], when: ['in the air'], short: 'Glide' },
+        ],
     },
 };
