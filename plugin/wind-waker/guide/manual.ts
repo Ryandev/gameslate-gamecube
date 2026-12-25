@@ -2,6 +2,7 @@ import type { Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk
 import { TWW_ITEMS } from '../items.js';
 import { refPictureId } from '../ref-pictures.js';
 import { ALL_SHARDS, BOSS_BEATEN, findStoryReveal, MASTER_SWORD_HELD, MET, TRIFORCE_QUEST_STARTED } from './conditions.js';
+import { enemyFilters, TWW_ENEMY_FILTERS } from './enemy-filters.js';
 import {
     TWW_BACKSTORY,
     TWW_ENEMIES,
@@ -159,7 +160,8 @@ export function manualSections(): ReferenceSection[] {
             id: 'enemies',
             title: 'Enemies',
             intro: 'Each is named once you have met it.',
-            entries: TWW_ENEMIES.map(e => personEntry('enemy', e)),
+            filters: TWW_ENEMY_FILTERS,
+            entries: TWW_ENEMIES.map(e => ({ ...personEntry('enemy', e), filters: enemyFilters(e.id) })),
         },
     ];
 }

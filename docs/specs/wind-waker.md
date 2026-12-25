@@ -322,3 +322,11 @@ confirmed on the game's screen shipped as not tracked.
   from the end of his opening scene until he is beaten, and in his rematch in Ganon's Tower. Puppet
   Ganon is marked shape by shape, each from its first hurt until it's beaten, since all three stay loaded throughout.
   _(the lead session, 2026-12-25)_
+- **TWW-66** Ref's Enemies has filters above it: Bosses, and each place the story goes that has one
+  of the listed enemies in it (Outset, the Forsaken Fortress, Forest Haven, each dungeon, Ganon's
+  Tower). An enemy is in every one of them it is met in, and each enemy in at least one. _(the
+  maintainer, 2026-12-24: "how about a filter under enemies instead", bosses and, later, by area)_
+- **TWW-67** Below "Everything", a place is offered only once the save shows Link has been there
+  (the Forsaken Fortress by the sail, Forest Haven by the Deku Leaf, a dungeon or Ganon's Tower by
+  the item its boss's entry waits for), and each one offered has at least one enemy already named. The
+  list opens on the place Link is in, when it is offered and the game reports one place for it. _(the core's QUEST-24 and QUEST-63)_

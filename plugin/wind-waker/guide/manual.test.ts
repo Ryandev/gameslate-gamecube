@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from '../evidence.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from '../fixtures/fake-tww.js';
 import { twwPack } from '../pack.js';
+import { TWW_PLACES } from '../places.js';
 import { TWW_BOSS_TABLES } from '../save-flags.js';
 import { readTwwRaw, twwState } from '../source.js';
 import { TWW_ITEM_HOW_TO, type TwwStoryPart } from './manual-text.js';
@@ -275,6 +276,87 @@ describe('TWW-53: characters and enemies are named once met', () => {
         expect(referenceFound(e, UNREAD, createEvaluationContext(cat, UNREAD))).toBe('unknown');
         const s = decode({ stayNo: 44, items: { 1: SAIL, 2: WIND_WAKER }, collect: HERO, tact: REQUIEM }, TWW_TRACKED);
         expect(referenceFound(e, s, createEvaluationContext(cat, s))).toBe('met');
+    });
+});
+
+describe('TWW-66, TWW-67: the filters on Ref’s Enemies', () => {
+    const enemies = section('enemies');
+    const choices = (filterId: string) => enemies.filters?.find(f => f.id === filterId)?.choices ?? [];
+    const inChoice = (filterId: string, choice: string) => enemies.entries.filter(e => e.filters?.[filterId]?.includes(choice));
+
+    /* the step each place is first offered at, pinned as literals */
+    const FIRST_OFFERED: Readonly<Record<string, string>> = {
+        'Outset Island': 'fresh',
+        'Forsaken Fortress': 'sail',
+        'Dragon Roost Cavern': 'grappling hook',
+        'Forest Haven': 'leaf and boomerang',
+        'Forbidden Woods': 'leaf and boomerang',
+        'Tower of the Gods': 'bow',
+        'Earth Temple': 'Mirror Shield',
+        'Wind Temple': 'hookshot',
+        'Ganon’s Tower': 'Light Arrows',
+    };
+    const offered = (s: GameState) =>
+        choices('place').filter(c => !c.revealWhen || evaluate(c.revealWhen, s, createEvaluationContext(cat, s)) === 'met');
+
+    it('TWW-66: offers the bosses, then the places in the story’s order', () => {
+        expect(enemies.filters?.map(f => [f.label, f.startsOnHere])).toEqual([['Kind', undefined], ['Place', true]]);
+        expect(choices('kind').map(c => c.label)).toEqual(['Bosses']);
+        expect(choices('place').map(c => c.label)).toEqual(Object.keys(FIRST_OFFERED));
+    });
+
+    it('TWW-66: the bosses are the eight with a gate of their own, and no common enemy', () =>
+        expect(inChoice('kind', 'boss').map(e => e.title)).toEqual(
+            ['Gohma', 'Kalle Demos', 'Gohdan', 'Phantom Ganon', 'Helmaroc King', 'Jalhalla', 'Molgera', 'Puppet Ganon']));
+
+    it('TWW-66: every enemy is in a place, and in the one its Where line names', () => {
+        for (const e of enemies.entries) {
+            const places = choices('place').filter(c => e.filters?.place?.includes(c.id));
+            expect(places.length, e.id).toBeGreaterThan(0);
+            const named = choices('place').filter(c => e.where?.includes(c.label));
+            for (const c of named) expect(places, `${e.id}: ${c.label}`).toContain(c);
+        }
+    });
+
+    it('TWW-66: every place offered has an enemy in it', () => {
+        for (const c of choices('place')) expect(inChoice('place', c.id).length, c.id).toBeGreaterThan(0);
+    });
+
+    it.each([
+        ['outset', ['Bokoblin', 'Moblin']],
+        ['forsaken-fortress', ['Bokoblin', 'Moblin', 'Phantom Ganon', 'Helmaroc King']],
+        ['dragon-roost-cavern', ['Bokoblin', 'Moblin', 'Magtail', 'ChuChu', 'Gohma']],
+        ['forest-haven', ['ChuChu', 'Boko Baba', 'Octorok']],
+        ['forbidden-woods', ['Moblin', 'ChuChu', 'Boko Baba', 'Octorok', 'Kalle Demos']],
+        ['tower-of-the-gods', ['ChuChu', 'Gohdan']],
+        ['earth-temple', ['Moblin', 'ChuChu', 'Jalhalla']],
+        ['wind-temple', ['Bokoblin', 'Moblin', 'ChuChu', 'Molgera']],
+        ['ganons-tower', ['Bokoblin', 'Moblin', 'ChuChu', 'Gohma', 'Kalle Demos', 'Phantom Ganon', 'Jalhalla', 'Molgera', 'Puppet Ganon']],
+    ])('TWW-66: who is met in %s', (place, titles) =>
+        expect(inChoice('place', place).map(e => e.title).sort()).toEqual([...titles].sort()));
+
+    it('TWW-67: a place stands for the one the game reports there', () => {
+        for (const c of choices('place')) if (c.locationId) expect(TWW_PLACES.has(c.locationId), c.id).toBe(true);
+        expect(Object.fromEntries(choices('place').map(c => [c.label, c.locationId]))).toEqual({
+            'Outset Island': 'outset-island',
+            'Forsaken Fortress': 'forsaken-fortress-sector',
+            'Dragon Roost Cavern': 'dragon-roost-cavern',
+            'Forest Haven': 'forest-haven',
+            'Forbidden Woods': 'forbidden-woods',
+            'Tower of the Gods': 'tower-of-the-gods',
+            'Earth Temple': 'earth-temple',
+            'Wind Temple': 'wind-temple',
+            'Ganon’s Tower': undefined,
+        });
+    });
+
+    it.each(Object.entries(FIRST_OFFERED))('TWW-67: %s is first offered at “%s”', (label, step) => {
+        const first = PLAY.findIndex(([n]) => n === step);
+        SAVES.forEach(([name, s], i) => expect(offered(s).some(c => c.label === label), name).toBe(i >= first));
+    });
+
+    it.each(SAVES.map(([name, s]) => [name, s] as const))('TWW-67: at “%s”, each place offered has an enemy already named', (_, s) => {
+        for (const c of offered(s)) expect(inChoice('place', c.id).filter(e => reveal(e, s) === 'met').length, c.id).toBeGreaterThan(0);
     });
 });
 

@@ -278,6 +278,10 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   item and, below the Everything level, wait until it's held. `guide/manual.test.ts` walks a
   playthrough of decoded saves and holds every entry shown to naming nothing not yet met
   (TWW-51 to TWW-54). Puppet Ganon's entry waits for the Light Arrows. No part tells the ending.
+- **Ref's Enemies has filters** (TWW-66, TWW-67, `guide/enemy-filters.ts`): Bosses, and the places
+  the listed enemies are met in, on any visit: Outset, the Forsaken Fortress, Forest Haven, the
+  dungeons and Ganon's Tower (with the four bosses fought again there). A place is offered once the
+  save shows Link has been there, and the list opens on the one he is in.
 - **Nintendo Gallery** (the Inventory tab's Nintendo Gallery card, `figurines.ts`,
   `guide/figurines.ts`): a tap opens the checklist of the 134 figurines, each named for its
   subject and grouped by the gallery hall it stands in (TWW-33). A figurine reads made or not
@@ -450,6 +454,11 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   Gallery): none of them is about one item (the Fairy Queen shows the Fire and Ice Arrows, Joy
   Pendants the pendant), and they name no other picture yet. The Nintendo Gallery card and
   checklist show Carlov's figurine, the sculptor's: the gallery has no picture of its own.
+- **Not shown:** in Ref's enemy filters, the caves, the submarines, Hyrule and the rest of the sea, where
+  the sources don't say well enough who waits. In Ganon's Tower, in a dungeon's boss and miniboss rooms,
+  inside the Forsaken Fortress (and on the first visit to it), in Outset's woods and inside the
+  Great Deku Tree the list opens on All: the app takes one place for a choice, and the game has
+  several there.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
   a sea sector's own floors (only the Forsaken Fortress's sector has any); the
   special charts (Tingle's, the Ghost Ship's, the island charts);
