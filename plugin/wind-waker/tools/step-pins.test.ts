@@ -1,4 +1,4 @@
-import { catalogueRowPins, goalPinProblems, goalPinVisible, knownGoalPins, type MapLandmark } from '@gameslate/sdk';
+import { catalogueRowPins, goalPinProblems, goalPinVisible, knownGoalPins, type MapLandmark, type MapLayer } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
 import { buildDzb, buildStageDisc, SEA_POI_ROOMS, square, wall } from '../fixtures/fake-stage.js';
@@ -10,7 +10,7 @@ import { TWW_SEA_ROOMS } from '../stages.js';
 import type { ActorEntry } from './actors.js';
 import { twwExtractor } from './assets.js';
 import { parseDzb } from './dzb.js';
-import { sectorSquare, type SeaSector } from './maps.js';
+import { sectorSquare, type SeaSector, layersInArea } from './maps.js';
 import { seaGoalPins, withStepPins, type SearchedRoom } from './step-pins.js';
 
 /* the pins of the story's steps, on hand-made rooms (TWW-70): every position is the test's */
@@ -124,6 +124,12 @@ describe('the pins a quest goes to', () => {
         const pin = pins.find(p => p.id === pinId);
         if (!pin) throw new Error(`no ${pinId} on ${row.locationId}`);
         expect(goalPinVisible(pin, null)).toBe(true);
+        /* a pin in a place not visited is a "?": this one is named by its quest, so by its own gate alone */
+        const [onMap] = layersInArea([{ id: 'l', name: 'l', svg: '', affine: { scale: 1, tx: 0, ty: 0 }, landmarks: [pin] } as unknown as MapLayer], row.locationId);
+        expect(onMap?.landmarks).toEqual([pin]);
+        expect(pin.area).toBeUndefined();
+        /* and it ticks off with its step */
+        expect(pin.collectedBy).toEqual(walkthrough.chapters.flatMap(c => c.steps).find(s => s.id === step)?.done);
         expect(pin.world).toEqual(pins.find(p => p.id === `next_${step}`)?.world);
         /* the step's own is not: a quest sent there would open a map with nothing on it */
         expect(goalPinVisible(pins.find(p => p.id === `next_${step}`) ?? pin, null)).toBe(false);

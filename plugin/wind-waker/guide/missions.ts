@@ -9,6 +9,7 @@ import {
     FARORES_PEARL_TOLD,
     FIRE_AND_ICE_HELD,
     held,
+    MASTER_SWORD_HELD,
     NAYRUS_PEARL_TOLD,
     SAGES_DONE,
     SWORD_HALF_POWER_OR_MORE,
@@ -113,6 +114,8 @@ export const missions: CatalogueMission[] = [
         section: 'The Two Temples',
         location: 'Headstone Island and Gale Isle',
         done: SAGES_DONE,
+        /* named with its chapters, so its button opens a pin that has its name (TWW-71) */
+        revealWhen: MASTER_SWORD_HELD,
         steps: [
             step('power-bracelets', 'Power Bracelets (Fire Mountain)'),
             step('earth-gods-lyric', 'Earth God’s Lyric'),

@@ -213,11 +213,12 @@ const CALIBRATION_PREFIX = 'ref_';
 
 /** A place's pins, each said to be in `area` unless it names its own: on the map of a place the
  * player hasn't been to, they're unseen (the core's SPOILERS-12, TWW-49). A goal's pin takes none: it's
- * drawn only while Next is it, often for a place not visited yet (TWW-70). */
+ * drawn only while Next is it, often for a place not visited yet (TWW-70), nor does the spot a quest's
+ * Show on map opens there: its own `revealWhen` holds its name back (TWW-71). */
 export const layersInArea = (layers: readonly MapLayer[], area: string): MapLayer[] =>
     layers.map(l => ({
         ...l,
-        landmarks: l.landmarks.map(p => (p.id.startsWith(CALIBRATION_PREFIX) || p.area !== undefined || p.goal !== undefined ? p : { ...p, area })),
+        landmarks: l.landmarks.map(p => (p.id.startsWith(CALIBRATION_PREFIX) || p.area !== undefined || p.goal !== undefined || p.category === 'quest-spots' ? p : { ...p, area })),
     }));
 
 /** A place's whole map with its pins in `area` (layersInArea). */

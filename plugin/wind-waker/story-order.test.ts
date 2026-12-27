@@ -194,6 +194,8 @@ const saidBy = (s: GameState): string[] => {
         ]),
     ];
 };
+/* what the chat offers to ask */
+const chipsOn = (s: GameState): string[] => (catalogue.chips ?? []).filter(c => c.when && evaluate(c.when, s, createEvaluationContext(catalogue, s)) === 'met').map(c => c.id);
 
 describe('what the game takes away', () => {
     const REMATCHES = [['gohma_again', 'gohma'], ['kalle_demos_again', 'kalle_demos'], ['jalhalla_again', 'jalhalla'], ['molgera_again', 'molgera']] as const;
@@ -212,6 +214,7 @@ describe('what the game takes away', () => {
         expect(fighting.inventory?.length).toBeLessThan(s.inventory?.length ?? 0);
         expect(nextOf(fighting)).toBe(again);
         expect(saidBy(s).filter(x => !saidBy(fighting).includes(x))).toEqual([]);
+        expect(chipsOn(fighting)).toEqual(chipsOn(s));
         expect(saidBy(s)).toEqual(expect.arrayContaining(['quest song-of-passing', 'quest fire-and-ice-arrows', 'quest triforce', 'step return_to_hyrule']));
         finish(fighting, again);
         expect(indexOf(nextOf(fighting) ?? '')).toBeGreaterThan(indexOf(again));
@@ -228,6 +231,7 @@ describe('what the game takes away', () => {
         const roof = without(s, 'bow', 'magic-arrows', 'light-arrows');
         expect(nextOf(roof)).toBe('ganondorf');
         expect(saidBy(s).filter(x => !saidBy(roof).includes(x))).toEqual([]);
+        expect(chipsOn(roof)).toEqual(chipsOn(s));
     });
 
     it('TWW-73: in the first fortress, where the sword is taken, nothing is undone', () => {
@@ -272,6 +276,21 @@ describe('where each step is', () => {
 describe('the main quests on the map', () => {
     const main = catalogue.missions.filter(m => m.group === 'main');
     const known = knownGoalPins(walkthrough);
+
+    it('TWW-71: at every step, the pin of each quest named is named too', () => {
+        const nameless: string[] = [];
+        for (const now of ids) {
+            const s = before(now);
+            const ctx = createEvaluationContext(catalogue, s);
+            for (const m of main) {
+                if (m.revealWhen && evaluate(m.revealWhen, s, ctx) !== 'met') continue;
+                const to = findRowPin(m.pins ?? [], s, ctx)?.pinId.slice('spot_'.length);
+                const at = STEPS.find(x => x.step.id === to);
+                for (const gate of [at?.chapter.revealWhen, at?.step.revealWhen]) if (gate && evaluate(gate, s, ctx) !== 'met') nameless.push(`${now}: ${m.id} goes to ${to}`);
+            }
+        }
+        expect(nameless).toEqual([]);
+    });
 
     it.each(main.map(m => [m.id, m] as const))('TWW-71: %s shows the first of its steps still to do, then none', (_, m) => {
         const pins = m.pins ?? [];

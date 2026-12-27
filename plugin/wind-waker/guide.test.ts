@@ -37,6 +37,7 @@ import { bossBeatenBy, TWW_BOSS_TABLES } from './save-flags.js';
 import { TWW_SEA_ROOMS } from './stages.js';
 
 const NO_EVENTS = EVENT_BYTES.map(() => 0);
+const NOTHING_YET = { [EVENTS_SET]: NO_EVENTS, itemsGot: Array(21).fill(0), chartsSalvaged: Array(16).fill(0) };
 const base = (over: Partial<GameState>): GameState => ({
     phase: 'in_stage',
     provenance: { source: 'ram', asOf: 0 },
@@ -597,8 +598,8 @@ describe('AI chips', () => {
             false,
         ],
     ])('TWW-20: %s with %s: shown %s', (chip, _, state, shownNow) =>
-        /* no scene has played, as a real read says too */
-        expect(ids({ ...state, flagSets: { [EVENTS_SET]: NO_EVENTS, ...state.flagSets } }).includes(chip)).toBe(shownNow),
+        /* no scene played, nothing ever got and no chart salvaged, as a real read says too */
+        expect(ids({ ...state, flagSets: { ...NOTHING_YET, ...state.flagSets } }).includes(chip)).toBe(shownNow),
     );
 
     it.each(['where-next', 'low-hearts', 'no-magic', 'next-pearl', 'raise-tower', 'next-shard'])(

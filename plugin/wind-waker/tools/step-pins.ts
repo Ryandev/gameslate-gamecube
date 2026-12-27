@@ -44,14 +44,17 @@ const GOALS: readonly StepGoal[] = walkthrough.chapters.flatMap(c =>
     }),
 );
 
+const STEP_DONE: ReadonlyMap<string, Condition | undefined> = new Map(walkthrough.chapters.flatMap(c => c.steps.map(s => [s.id, s.done] as const)));
 const QUEST_PINS: ReadonlySet<string> = new Set(missions.flatMap(m => (m.pins ?? []).map(p => p.pinId)));
 
 /** A goal's pin, and the quest's own beside it when a quest goes there. */
 function withQuestPin(pin: MapLandmark, stepPin: string): MapLandmark[] {
-    const spot = spotPinId(stepPin.slice(stepPinId('').length));
+    const step = stepPin.slice(stepPinId('').length);
+    const spot = spotPinId(step);
+    const done = STEP_DONE.get(step);
     if (!QUEST_PINS.has(spot)) return [pin];
     const { goal: _goal, ...plain } = pin;
-    return [pin, { ...plain, id: `${spot}${pin.id.slice(stepPin.length)}`, category: 'quest-spots' }];
+    return [pin, { ...plain, id: `${spot}${pin.id.slice(stepPin.length)}`, category: 'quest-spots', ...(done ? { collectedBy: done } : {}) }];
 }
 
 const round = (n: number): number => Math.round(n * 10) / 10;
