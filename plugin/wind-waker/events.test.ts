@@ -1,7 +1,8 @@
 import { createEvaluationContext, evaluate, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
-import { deliveryHandedOver, eventBit, EVENT_BYTES, letterRead, STORY_EVENTS } from './events.js';
+import { spoilGotBy } from './bags.js';
+import { deliveryHandedOver, eventBit, EVENT_BYTES, LENZO_PICTURES_DONE, letterRead, PENDANT_GIVEN, STORY_EVENTS } from './events.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { GREAT_FAIRY_EVENTS } from './great-fairies.js';
 import { HEART_PIECE_SLOTS } from './heart-pieces.js';
@@ -40,16 +41,32 @@ describe('the save’s events (TWW-55)', () => {
         const without = new Set([...TWW_ALL_GROUPS].filter(g => g !== 'events'));
         const state = decode({ event: { 0x1b: 0xff }, deliveriesGot: 0xffffffff }, without);
         expect(state.flagSets).toHaveProperty('tbox');
-        for (const c of [eventBit(0x1b20), letterRead(0xac), deliveryHandedOver(0xf, 'moblins-letter')]) expect(read(c, state)).toBe('unknown');
+        for (const c of [eventBit(0x1b20), letterRead(0xac), deliveryHandedOver(0xf, 'moblins-letter'), spoilGotBy('joy-pendant')]) expect(read(c, state)).toBe('unknown');
     });
 
     it('TWW-55: the deliveries’ word streams low byte first, so delivery i is bit i', () =>
         expect(decode({ deliveriesGot: 0x04030201 }).flagSets?.['deliveries']).toEqual([1, 2, 3, 4]));
 
-    it('TWW-55: streams the bytes a piece, a fairy or a scene of the story reads, and no more', () => {
+    it.each([
+        [0, 'unmet'],
+        [1, 'met'],
+        [0x40, 'met'],
+        [99, 'met'],
+    ])('TWW-81: %i Joy Pendants given to Mrs. Marie: one has been, %s', (given, expected) => expect(read(PENDANT_GIVEN, decode({ event: { 0xc0: given, 0xbf: 0xff, 0xc1: 0xff } }))).toBe(expected));
+
+    it.each([0, 1, 2, 3, 4, 5, 6])('TWW-81: Lenzo has his three pictures at 6 of his count alone (%i)', count =>
+        expect(read(LENZO_PICTURES_DONE, decode({ event: { 0xc4: 0xf8 | count } }))).toBe(count === 6 ? 'met' : 'unmet'));
+
+    it('TWW-81: a spoil ever got reads from its own bit, with none in the bag', () => {
+        expect(read(spoilGotBy('joy-pendant'), decode({ spoilsGot: 0x80 }))).toBe('met');
+        expect(read(spoilGotBy('joy-pendant'), decode({ spoilsGot: 0x7f, deliveriesGot: 0xffffffff }))).toBe('unmet');
+        expect(read(spoilGotBy('skull-necklace'), decode({ spoilsGot: 0x01 }))).toBe('met');
+    });
+
+    it('TWW-55: streams the bytes a piece, a fairy, a scene of the story or a side quest reads, and no more', () => {
         const pieces = [...HEART_PIECE_SLOTS.values()].flatMap(s => (s.kind === 'event' ? [s.no >> 8] : s.kind === 'letter' ? [s.byte] : []));
         const fairies = [...GREAT_FAIRY_EVENTS.values()].map(no => no >> 8);
-        expect([...EVENT_BYTES].sort()).toEqual([...new Set([...pieces, ...fairies, ...Object.values(STORY_EVENTS).map(no => no >> 8)])].sort());
+        expect([...EVENT_BYTES].sort()).toEqual([...new Set([...pieces, ...fairies, ...Object.values(STORY_EVENTS).map(no => no >> 8), 0xc0, 0xc4])].sort());
     });
 
     /* a built map's pins hold a byte's place: a new byte goes at the end of this list too */

@@ -163,6 +163,7 @@ describe('counters', () => {
             'figurines',
             'itemsGot',
             'salvage',
+            'spoilsGot',
             'tbox',
             'triforce',
         ]);
@@ -490,6 +491,7 @@ describe('evidence groups', () => {
             chartsDeciphered: [0],
             events: EVENT_BYTES.map(b => (b === 0x30 ? 0x02 : 0)),
             deliveries: [0, 0, 0, 0],
+            spoilsGot: [0],
         });
         expect(state.enemies).toEqual([]);
         expect(state.npcs).toEqual([]);

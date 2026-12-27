@@ -101,6 +101,7 @@ export const TWW_OFFSETS = {
     reserve: 0x10 /* mReserve[8]: the Delivery Bag */,
     /* dSv_player_get_bag_item_c */
     reserveGot: 0x0 /* mReserveFlags, u32: delivery i ever received is bit i (isReserve) */,
+    beastGot: 0x4 /* mBeastFlags, u8: spoil i ever got is bit i (isBeast) */,
     /* dSv_player_bag_item_record_c */
     beastNum: 0x0 /* mBeastNum[8]: each spoil's count, by dBeastIdx (not by slot) */,
     baitNum: 0x8 /* mBaitNum[8]: each bait slot's count */,

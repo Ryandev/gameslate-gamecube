@@ -261,7 +261,7 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
         metIn: 'dragon-roost',
         summary: 'A young Rito who looks after Valoo.',
         where: 'The first room up the ramp inside the Rito’s mountain home on Dragon Roost Island.',
-        notes: ['She is a close friend of Prince Komali and worries about him. When the dragon’s rage grows, she heads up Dragon Roost Cavern alone.'],
+        notes: ['Prince Komali matters to her, and he won’t come out of his room. When the dragon’s rage grows, she goes up to the cavern by herself.'],
     }),
     person({
         id: 'komali',
@@ -369,7 +369,7 @@ export const TWW_HOW_TO_PLAY: readonly TwwHowTo[] = [
             { label: 'Jump attack', detail: 'Hold L to lock on, sword drawn, and press A: a leap that hits hard.', buttons: ['A'], with: ['L'], when: ['in battle'] },
             { label: 'Back-flip', detail: 'Hold L to lock on, pull the stick back and press A to jump clear.', buttons: ['A'], with: ['L'], when: ['with a direction'] },
             { label: 'Side-hop', detail: 'Hold L to lock on, push the stick to one side and press A to go round a foe.', buttons: ['A'], with: ['L'], when: ['with a direction'] },
-            { label: 'Parry', detail: 'Hold L to lock on, sword drawn. When the A icon flashes, press A: Link slips past the blow and strikes back.', buttons: ['A'], with: ['L'], when: ['in battle'] },
+            { label: 'Parry', detail: 'The flashing A icon is the signal. With your sword out and L held, press it, and Link dodges and hits back in one go.', buttons: ['A'], with: ['L'], when: ['in battle'] },
             { label: 'Spin attack', detail: 'Hold B, then let go: a sweep all round you.', buttons: ['B'], when: ['held'] },
             { label: 'Quick spin', detail: 'Turn the stick right round once and press B: a spin with no wait.', buttons: ['B'], when: ['with a direction'] },
             { label: 'Put your sword away', detail: 'A while you stand still.', buttons: ['A'], when: ['standing still'] },

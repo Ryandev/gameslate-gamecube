@@ -27,7 +27,7 @@ import { wayOnSection } from './guide/way-on.js';
 import { SHARDS, shardWhere } from './guide/triforce.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { TWW_PLACES } from './places.js';
-import { DELIVERIES_SET, EVENTS_SET } from './events.js';
+import { DELIVERIES_SET, EVENTS_SET, SPOILS_GOT_SET } from './events.js';
 import { TWW_FLAG_SETS } from './save-flags.js';
 import { NO_WIND, WIND_DISPLAY, WIND_WAYS } from './wind.js';
 import { TWW_GAME_ID } from './source.js';
@@ -42,6 +42,15 @@ const revealOf = (name: string) => {
 const enemyRevealOf = (label: string) => {
     const enemy = Object.entries(TWW_FOES).find(([name]) => label.startsWith(name));
     const gate = enemy && foeMet(enemy[0], enemy[1]);
+    return gate ? { revealWhen: gate } : {};
+};
+
+/* an item with a song's, a pearl's or a quest's name waits for the same moment: an unheld one with no gate of its
+ * own keeps its name out of every title that has it, the quest's own included (unseenNames in the sdk) */
+const plainName = (name: string): string => name.replace(/’/g, "'").replace(/^The /, '');
+const NAME_GATES = new Map([...REFERENCE.flatMap(s => s.entries), ...missions].flatMap(e => (e.revealWhen ? [[plainName(e.title), e.revealWhen] as const] : [])));
+const nameGateOf = (label: string) => {
+    const gate = NAME_GATES.get(plainName(label));
     return gate ? { revealWhen: gate } : {};
 };
 
@@ -79,7 +88,7 @@ export function figurineChecklist(
 }
 
 export const catalogue: Catalogue = {
-    items: twwItems(),
+    items: twwItems().map(i => ({ ...i, ...nameGateOf(i.label) })),
     counters: [
         { id: 'hearts', label: 'Hearts', role: 'health', max: 'heartsMax', icon: 'heart-container' },
         { id: 'heartsMax', label: 'Heart Containers', icon: 'heart-container' },
@@ -111,7 +120,7 @@ export const catalogue: Catalogue = {
         ...bagCounters().map(c => ({ ...c, ...enemyRevealOf(c.label) })),
     ],
     /* collect: the sword's power bits the guide reads (guide/conditions.ts); not streamed yet */
-    flagSets: ['triforce', ITEMS_GOT_SET, COLLECT_SET, ...TWW_FLAG_SETS, FIGURINE_SET, CHARTS_HELD_SET, CHARTS_SALVAGED_SET, CHARTS_DECIPHERED_SET, EVENTS_SET, DELIVERIES_SET],
+    flagSets: ['triforce', ITEMS_GOT_SET, COLLECT_SET, ...TWW_FLAG_SETS, FIGURINE_SET, CHARTS_HELD_SET, CHARTS_SALVAGED_SET, CHARTS_DECIPHERED_SET, EVENTS_SET, DELIVERIES_SET, SPOILS_GOT_SET],
     /* no counterRow: the Triforce and Pearls grids show the same counts (TWW-23) */
     inventoryLayouts: twwLayouts(),
     missions,

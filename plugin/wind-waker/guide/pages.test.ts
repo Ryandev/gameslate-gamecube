@@ -7,7 +7,11 @@ import {
     manualSectionRevealed,
     padUses,
     referenceNow,
+    namesMatcher,
+    referenceFound,
     slotItemIds,
+    spoilerView,
+    unseenNames,
     type GameState,
     type ReferenceEntry,
 } from '@gameslate/sdk';
@@ -73,6 +77,27 @@ describe('TWW-74: Ref is the game’s manual, page by page', () => {
         const early = PAGES.filter(p => !['Songs', 'Items', 'Quest status'].includes(p));
         expect(pages(NEW_FILE)).toEqual(early);
         expect(pages(UNREAD)).toEqual(early);
+    });
+
+    /* the app keeps back a title that has the name of anything unseen: an item not held, or a quest or entry ahead */
+    it.each([
+        ['the sail', { items: { 1: 0x78 } }, ['Quest status']],
+        ['the baton', { items: { 1: 0x78, 2: 0x22 } }, ['Songs', 'Quest status']],
+        ['Din’s Pearl', { items: { 1: 0x78, 2: 0x22 }, symbol: 0x02 }, ['Songs', 'Quest status']],
+    ] satisfies [string, FakeTww, string[]][])('TWW-74: with %s, the pages of names that open have one to show', (_, f, open) => {
+        const s = decode({ stayNo: 44, ...f });
+        expect(pages(s)).toEqual(expect.arrayContaining(open));
+        for (const level of ['found', 'left'] as const) {
+            const names = namesMatcher(unseenNames({ catalogue: cat, state: s, ctx: ctx(s), level, isRevealed: () => false, unvisitedAreas: [] }));
+            const shown = (e: ReferenceEntry) =>
+                spoilerView(level, { found: referenceFound(e, s, ctx(s)), kind: 'title', namesUnseen: names(e.title), ...(e.revealWhen ? { safe: evaluate(e.revealWhen, s, ctx(s)) } : {}) }) === 'shown';
+            for (const title of open) {
+                const page = cat.manual?.sections.find(p => p.title === title);
+                const named = section(page && 'ref' in page && page.ref ? page.ref : title).entries.filter(e => e.revealWhen && evaluate(e.revealWhen, s, ctx(s)) === 'met');
+                expect(named.length, title).toBeGreaterThan(0);
+                expect(named.filter(e => !shown(e)).map(e => e.title), `${title}, ${level}`).toEqual([]);
+            }
+        }
     });
 
     it('TWW-74: every page but Story opens with a line on what it holds', () => {
@@ -143,7 +168,11 @@ describe('TWW-76: The way on', () => {
     it('TWW-76: what gets him past is named only once it is held', () => {
         const rows = section('way_on').entries.flatMap(e => e.rows ?? []);
         expect(rows.length).toBeGreaterThan(10);
-        for (const r of rows) expect(r.revealWhen && 'has' in r.revealWhen, r.label).toBe(true);
+        for (const r of rows) {
+            const id = cat.items.find(i => i.label === r.label)?.id ?? '';
+            const reads = [[], [id]].map(inventory => evaluate(r.revealWhen ?? { all: [] }, { ...NEW_FILE, inventory }, ctx(NEW_FILE)));
+            expect(reads, r.label).toEqual(['unmet', 'met']);
+        }
     });
 
     it('TWW-76: a door never says it is open: a room or a key decides it', () =>

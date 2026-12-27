@@ -1,4 +1,5 @@
 import { guard, guardNotNull, type CatalogueMission, type Condition, type MissionSection, type RowPin } from '@gameslate/sdk';
+import { LENZO_PICTURES_DONE, PENDANT_GIVEN } from '../events.js';
 import { TWW_TRIFORCE_SHARDS } from '../items.js';
 import {
     ALL_PEARLS,
@@ -200,7 +201,11 @@ export const missions: CatalogueMission[] = [
         location: 'Windfall Island',
         done: held('deluxe-picto-box'),
         revealWhen: WINDFALL_SEEN,
-        steps: [step('picto-box', 'Picto Box (Windfall’s jail)'), { id: 'lenzo', label: 'The pictures Lenzo asks for, at his house', done: held('deluxe-picto-box') }],
+        steps: [
+            step('picto-box', 'Picto Box (Windfall’s jail)'),
+            { id: 'pictures', label: 'The three pictures Lenzo asks for, at his house', done: { any: [LENZO_PICTURES_DONE, held('deluxe-picto-box')] } },
+            { id: 'firefly', label: 'A bottled Forest Firefly for Lenzo, from Forest Haven', done: held('deluxe-picto-box') },
+        ],
         pins: SIDE_PINS['deluxe-picto-box'],
         ask: 'What pictures does Lenzo want for the colour Picto Box?',
     },
@@ -226,7 +231,8 @@ export const missions: CatalogueMission[] = [
         done: held('heros-charm'),
         revealWhen: PENDANT_FOUND,
         steps: [
-            { id: 'cabana-deed', label: '20 Joy Pendants for Mrs. Marie, at the school (Cabana Deed)', done: DEED_GIVEN },
+            { id: 'first-pendant', label: 'A Joy Pendant for Mrs. Marie, at the school', done: PENDANT_GIVEN },
+            { id: 'cabana-deed', label: '20 more, all at once: 21 so far (Cabana Deed)', done: DEED_GIVEN },
             { id: 'charm', label: '40 in all', done: held('heros-charm') },
         ],
         pins: SIDE_PINS['heros-charm'],

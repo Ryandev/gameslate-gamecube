@@ -157,7 +157,7 @@ const story: Walkthrough = {
                 {
                     id: 'cavern',
                     title: 'Reach the cavern',
-                    text: 'Behind the village, Medli wants a lift to the ledge above the dried-up spring. Pick her up, wait for the wind to turn that way and throw her. She hands you a bottle; follow the path on to the cave.',
+                    text: 'The way on is the ledge over the dried-up spring, and Medli can only reach it on the wind. Throw her when it blows that way; she leaves you a bottle. Then take the path to the cave.',
                     /* neither song nor bag can be left behind: the chapter stays open until both are held */
                     done: { all: [held('winds-requiem'), held('delivery-bag'), IN_CAVERN] },
                 },
@@ -359,7 +359,7 @@ const story: Walkthrough = {
                 },
                 {
                     id: 'fire_and_ice_arrows',
-                    title: 'Meet the Fairy Queen',
+                    title: 'Get fire and ice for your bow',
                     text: 'Play the Ballad of Gales and pick the Mother and Child Isles. You land inside the rock, where the queen gives your bow fire and ice arrows.',
                     done: FIRE_AND_ICE_HELD,
                 },

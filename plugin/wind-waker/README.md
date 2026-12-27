@@ -1241,6 +1241,9 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     (`d_a_npc_kp1`) asks whether the Moblin's Letter was received and has left the bag.
   - *Where they sit.* The event array is the one the gallery's halls showed on screen (the
     figurines, above); the deliveries' word is in the `offsetof` probe (`addresses.test.ts`).
+    The spoils ever got are the byte after that word: `mBeastFlags` is in the probe since 2026-12-27,
+    read then with the host's compiler over the save's own header (`d_save.h`), which gave the pack's
+    other 48 save offsets and sizes unchanged; the PowerPC probe is still to be run on it. Not yet seen in play.
   - *The totals.* The heart containers the HUD draws are the pieces and the bosses' containers
     together, so max life less three hearts and a heart a boss is the pieces taken. The shipped
     decoder, given the six US shared saves' files unpacked as the game unpacks them, ticks

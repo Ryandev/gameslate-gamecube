@@ -1,9 +1,10 @@
 import { guardNotNull, type CatalogueItem, type Condition, type ReferenceEntry, type ReferenceSection } from '@gameslate/sdk';
+import { held } from './conditions.js';
 
 /*
  * Ref's "The way on" (TWW-76): a card for each kind of obstacle, in the order most players meet them, in our own
  * words. What each takes is zeldaret/tww's, by the actor named beside it: facts, none of its words. The core calls a
- * card open when its `done` holds; a way's line is drawn only once its item is held, so no card names one before.
+ * card open when its `done` holds; a way's line is drawn only once its item has been held, so no card names one before.
  */
 
 interface Way {
@@ -144,7 +145,7 @@ const CARDS: readonly WayOnCard[] = [
     },
 ];
 
-const opens = (w: Way): Condition => ({ all: [{ has: w.item }, ...(w.also ?? [])] });
+const opens = (w: Way): Condition => ({ all: [held(w.item), ...(w.also ?? [])] });
 
 /** The page's section, each way under its item's own label. */
 export function wayOnSection(items: readonly CatalogueItem[]): ReferenceSection {
@@ -168,7 +169,7 @@ export function wayOnSection(items: readonly CatalogueItem[]): ReferenceSection 
                 ...(notes ? { notes: [...notes] } : {}),
                 ...(ways
                     ? {
-                          rows: ways.map(w => ({ label: labelOf(w.item), detail: w.says, revealWhen: { has: w.item } })),
+                          rows: ways.map(w => ({ label: labelOf(w.item), detail: w.says, revealWhen: held(w.item) })),
                           done: { any: ways.map(opens) },
                       }
                     : {}),

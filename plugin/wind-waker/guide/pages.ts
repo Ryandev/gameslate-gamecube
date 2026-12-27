@@ -4,6 +4,7 @@ import { TWW_LOGO_ICON } from '../icons.js';
 import { ANY_FOE_MET, TWW_ENEMIES_REFERENCE } from './enemy-filters.js';
 import { ITEM_GUIDE } from './item-guide.js';
 import { TWW_STORY_SECTION_ID } from './manual.js';
+import { held } from './conditions.js';
 import { missions } from './missions.js';
 import { QUEST } from './reference.js';
 
@@ -24,8 +25,9 @@ const ANY_BOTTLE: Condition = anyOf(
 );
 
 function foundOf(e: ReferenceEntry): ReferenceEntry {
-    const done = e.id === 'empty-bottle' ? ANY_BOTTLE : e.done;
-    guardNotNull(done, `wind-waker: nothing says when ${e.id} is found`);
+    guardNotNull(e.done, `wind-waker: nothing says when ${e.id} is found`);
+    /* found is for good, whatever a rematch or the last roof takes back (TWW-73); the slot's own entry follows the slot */
+    const done = e.id === 'empty-bottle' ? ANY_BOTTLE : anyOf([e.done, held(e.id)]);
     /* the card draws the summary, and `uses` is the same words a line each */
     const { uses: _uses, ...card } = e;
     /* the Master Sword and the Light Arrows share their quest's name, so its gate too: it's met before either is held */

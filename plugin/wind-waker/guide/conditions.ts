@@ -24,6 +24,8 @@ const TOWER_RAISED = event('towerRaised');
 /* only the tower has the old bosses, and its barrier comes after every song but one */
 const BARRIER_CUT = event('barrierCut');
 const GIVEN_ONCE: ReadonlyMap<string, readonly Condition[]> = new Map([
+    /* the first fortress takes it, and the shield is given with it already in hand */
+    ['heros-sword', [{ has: 'master-sword' }, { has: 'heros-shield' }, { has: 'mirror-shield' }]],
     ['dins-pearl', [event('dinsPearlSet'), TOWER_RAISED]],
     ['farores-pearl', [event('faroresPearlSet'), TOWER_RAISED]],
     ['nayrus-pearl', [event('nayrusPearlSet'), TOWER_RAISED]],
@@ -31,7 +33,7 @@ const GIVEN_ONCE: ReadonlyMap<string, readonly Condition[]> = new Map([
 ]);
 
 /** An item, song or pearl the player has been given, whatever the game has taken away since. The
- * swords, shields, bracelets and charms are never swapped, so theirs is what the menu shows. */
+ * shields, bracelets and charms are never swapped, so theirs is what the menu shows. */
 export function held(id: string): Condition {
     const got = findItemGotBit(id);
     const since = got ? [{ bit: got }] : (GIVEN_ONCE.get(id) ?? []);
@@ -39,8 +41,7 @@ export function held(id: string): Condition {
 }
 
 export const SHIELD_HELD: Condition = { any: [{ has: 'heros-shield' }, { has: 'mirror-shield' }] };
-/* the first fortress takes the Hero's Sword off Link, and Grandma's shield only comes after it */
-export const SWORD_HELD: Condition = { any: [{ has: 'heros-sword' }, { has: 'master-sword' }, SHIELD_HELD] };
+export const SWORD_HELD: Condition = held('heros-sword');
 
 /* a bow with the Light Arrows fires the Fire and Ice ones too, and the decoder lists both; a
  * state from anywhere else may list only the last */

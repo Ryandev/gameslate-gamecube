@@ -158,7 +158,7 @@ describe('TWW-49: Missions keep the quests ahead hidden until reached', () => {
         ['song-of-passing', fresh, AT.baton],
         ['tingle-tuner', fresh, AT.sail],
         ['deluxe-picto-box', fresh, AT.sail],
-        ['heros-charm', fresh, save({ beast: [0x1f], beastNum: [0, 0, 0, 0, 0, 0, 0, 1] })],
+        ['heros-charm', fresh, save({ spoilsGot: 0x80 })],
     ])('%s: held back before, drawn after', (id, before, after) => {
         expect(missionViews(id, before)).toEqual(HELD_BACK);
         expect(missionViews(id, after)).toEqual(DRAWN);

@@ -1,4 +1,15 @@
-import { createEvaluationContext, evaluate, findNextStep, findRowPin, knownGoalPins, type Condition, type GameState } from '@gameslate/sdk';
+import {
+    createEvaluationContext,
+    evaluate,
+    findNextStep,
+    findRowPin,
+    knownGoalPins,
+    namesMatcher,
+    spoilerView,
+    unseenNames,
+    type Condition,
+    type GameState,
+} from '@gameslate/sdk';
 import { playAsNext } from '@gameslate/sdk/testing';
 import { describe, expect, it } from 'vitest';
 import { chartSalvagedBy } from './chart-bits.js';
@@ -111,6 +122,28 @@ describe('every step of the story', () => {
     });
 });
 
+describe('what the story has named', () => {
+    /* the app keeps back a title that has the name of anything unseen, whatever its own gate says */
+    it('TWW-49: no quest, song or pearl whose moment has come is a "?" for another thing of its name', () => {
+        const kept = new Set<string>();
+        let asked = 0;
+        for (const id of ids) {
+            const s = before(id);
+            const ctx = createEvaluationContext(catalogue, s);
+            for (const level of ['found', 'left'] as const) {
+                const names = namesMatcher(unseenNames({ catalogue, state: s, ctx, level, isRevealed: () => false, unvisitedAreas: [] }));
+                for (const e of [...catalogue.missions, ...catalogue.reference.filter(r => r.id === 'songs' || r.id === 'pearls').flatMap(r => r.entries)]) {
+                    if (!e.revealWhen || evaluate(e.revealWhen, s, ctx) !== 'met') continue;
+                    asked++;
+                    if (spoilerView(level, { found: 'unmet', safe: 'met', kind: 'title', namesUnseen: names(e.title) }) !== 'shown') kept.add(`${e.id} (${level}), at ${id}`);
+                }
+            }
+        }
+        expect(asked).toBeGreaterThan(500);
+        expect([...kept]).toEqual([]);
+    });
+});
+
 describe('the story in another order', () => {
     it('TWW-69: with the Wind Temple first, the Earth Temple is next, and neither comes back', () => {
         const s = before('power_bracelets');
@@ -192,6 +225,16 @@ const saidBy = (s: GameState): string[] => {
             ...(met(m.revealWhen) ? [`name of quest ${m.id}`] : []),
             ...(m.steps ?? []).flatMap(x => (met(x.done) ? [`quest ${m.id}, ${x.id}`] : [])),
         ]),
+        /* the Manual's pages, the things found and the ways past what's in the way */
+        ...(catalogue.manual?.sections ?? []).flatMap(p => (met(p.revealWhen) ? [`page ${p.id}`] : [])),
+        ...catalogue.reference
+            .filter(r => r.id === 'found_items' || r.id === 'way_on')
+            .flatMap(r => r.entries.flatMap(e => [
+                ...(met(e.when) ? [`${r.id}: ${e.id} listed`] : []),
+                ...(met(e.done) ? [`${r.id}: ${e.id}`] : []),
+                ...(met(e.revealWhen) ? [`${r.id}: name of ${e.id}`] : []),
+                ...(e.rows ?? []).flatMap(row => (met(row.revealWhen) ? [`${r.id}: ${e.id}, ${row.label}`] : [])),
+            ])),
     ];
 };
 /* what the chat offers to ask */
@@ -204,6 +247,7 @@ describe('what the game takes away', () => {
         const s = before(step);
         for (const m of catalogue.missions) if (m.group === 'side' && m.done) hold(m.done, s);
         hold(eventBit(STORY_EVENTS.passingLearned), s);
+        s.counters = { ...s.counters, magicMax: 32 };
         return s;
     };
 
@@ -215,7 +259,7 @@ describe('what the game takes away', () => {
         expect(nextOf(fighting)).toBe(again);
         expect(saidBy(s).filter(x => !saidBy(fighting).includes(x))).toEqual([]);
         expect(chipsOn(fighting)).toEqual(chipsOn(s));
-        expect(saidBy(s)).toEqual(expect.arrayContaining(['quest song-of-passing', 'quest fire-and-ice-arrows', 'quest triforce', 'step return_to_hyrule']));
+        expect(saidBy(s)).toEqual(expect.arrayContaining(['quest song-of-passing', 'quest fire-and-ice-arrows', 'quest triforce', 'step return_to_hyrule', 'page songs', 'found_items: found_bow', 'way_on: gate_ice', 'way_on: gate_hook, Hookshot']));
         finish(fighting, again);
         expect(indexOf(nextOf(fighting) ?? '')).toBeGreaterThan(indexOf(again));
     });
@@ -235,7 +279,7 @@ describe('what the game takes away', () => {
     });
 
     it('TWW-73: in the first fortress, where the sword is taken, nothing is undone', () => {
-        const s = before('sneak_in');
+        const s = { ...before('sneak_in'), inventory: [...(before('sneak_in').inventory ?? []), 'heros-shield'] };
         const inside = without(s, 'heros-sword');
         expect(nextOf(inside)).toBe('sneak_in');
         expect(saidBy(s).filter(x => !saidBy(inside).includes(x))).toEqual([]);

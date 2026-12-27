@@ -29,7 +29,7 @@ import {
     TWW_SONGS,
 } from './items.js';
 import { readBags, TWW_BAG_ITEMS } from './bags.js';
-import { DELIVERIES_SET, deliveryFlagSet, EVENTS_SET, eventFlagSet } from './events.js';
+import { DELIVERIES_SET, deliveryFlagSet, EVENTS_SET, eventFlagSet, SPOILS_GOT_SET, spoilFlagSet } from './events.js';
 import { chartCounters, chartFlagSets } from './charts.js';
 import { greatFairiesMet } from './great-fairies.js';
 import { tingleStatuesTaken } from './tingle-statues.js';
@@ -353,6 +353,7 @@ function flagSetsOf(raw: TwwRaw, tracked: ReadonlySet<TwwEvidenceGroup>): Pick<G
     if (tracked.has('events')) {
         sets[EVENTS_SET] = eventFlagSet(raw.saveBits);
         sets[DELIVERIES_SET] = deliveryFlagSet(p);
+        sets[SPOILS_GOT_SET] = spoilFlagSet(p);
     }
     return Object.keys(sets).length ? { flagSets: sets } : {};
 }

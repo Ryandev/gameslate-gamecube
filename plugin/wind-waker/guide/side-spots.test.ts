@@ -1,8 +1,9 @@
-import { createEvaluationContext, evaluate, findRowPin, getMissionReach, getMissionStatus, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, findRowPin, getMissionReach, getMissionStatus, namesMatcher, spoilerView, unseenNames, type Condition, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS } from '../evidence.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from '../fixtures/fake-tww.js';
 import { twwPack } from '../pack.js';
+import { TWW_PLACES } from '../places.js';
 import { TWW_BOSS_TABLES } from '../save-flags.js';
 import { readTwwRaw, twwState } from '../source.js';
 import { SIDE_SPOTS } from './side-spots.js';
@@ -18,22 +19,47 @@ const decode = (f: FakeTww): GameState => {
     if (!raw) throw new Error('no read');
     return twwState(raw, 0, TWW_ALL_GROUPS);
 };
-/** Where a quest's button goes at the level the app starts at, as the core finds it; undefined for no button: a quest
- * not named yet is a "?" row, which has none. */
+/** Whether the core draws a title at the level the app starts at, or leaves a "?": one that has the name of anything
+ * unseen is a "?", whatever its own gate, and no area has been visited. */
+function isNamed(title: string, found: 'met' | 'unmet', gate: Condition | undefined, s: GameState): boolean {
+    const ctx = createEvaluationContext(cat, s);
+    const unvisitedAreas = [...TWW_PLACES.values()].map(p => p.name);
+    const names = namesMatcher(unseenNames({ catalogue: cat, state: s, ctx, level: 'left', isRevealed: () => false, unvisitedAreas }));
+    return spoilerView('left', { found, kind: 'title', namesUnseen: names(title), ...(gate ? { safe: evaluate(gate, s, ctx) } : {}) }) === 'shown';
+}
+/** Where a quest's button goes, as the core finds it; undefined for no button: a quest not named yet is a "?" row,
+ * which has none. */
 function goesTo(id: string, s: GameState): string | undefined {
     const m = side.find(x => x.id === id);
     if (!m) throw new Error(`no side quest ${id}`);
     const ctx = createEvaluationContext(cat, s);
     if (getMissionStatus(m, s, ctx) !== 'active') return undefined;
-    if (getMissionReach(m, s, ctx) !== 'reached' && !(m.revealWhen && evaluate(m.revealWhen, s, ctx) === 'met')) return undefined;
+    if (!isNamed(m.title, getMissionReach(m, s, ctx) === 'reached' ? 'met' : 'unmet', m.revealWhen, s)) return undefined;
     const pin = findRowPin(m.pins ?? [], s, ctx);
-    return pin ? `${pin.locationId}/${pin.pinId.slice('spot_'.length)}` : undefined;
+    if (!pin) return undefined;
+    const spot = pin.pinId.slice('spot_'.length);
+    /* the Map's pin says what it is there too */
+    const { label, gate } = pinOf(spot);
+    expect(isNamed(label, 'unmet', gate, s), label).toBe(true);
+    return `${pin.locationId}/${spot}`;
+}
+
+/** What a spot's pin is called, and when: a side quest's own, or its step's (step-pins.ts). */
+function pinOf(spot: string): { label: string; gate: Condition | undefined } {
+    const own = SIDE_SPOTS.get(spot);
+    if (own) return { label: own.label, gate: own.revealWhen };
+    const [found] = walkthrough.chapters.flatMap(c => c.steps.flatMap(s => (s.id === spot ? [{ c, s }] : [])));
+    if (!found) throw new Error(`no spot ${spot}`);
+    const gates = [found.c.revealWhen, found.s.revealWhen].flatMap(g => g ?? []);
+    return { label: found.s.title, gate: gates.length > 0 ? { all: gates } : undefined };
 }
 
 const SAIL = 0x78;
 const [BATON, BOW, MAGIC_BOW, PICTO, DELUXE, TUNER, BAG] = [0x22, 0x27, 0x35, 0x23, 0x26, 0x21, 0x30];
 const [BALLAD, PASSING] = [0x02, 0x20];
 const [TOWN, SEA, EXOTIC] = [0x8c, 0x8d, 0x8e];
+/* one found, so many in the bag: a slot empties with its last */
+const pendants = (n: number): FakeTww => ({ spoilsGot: 0x80, beast: [n > 0 ? 0x1f : 0xff], beastNum: [0, 0, 0, 0, 0, 0, 0, n] });
 const FREED = { savedTables: { [TWW_BOSS_TABLES.helmarocKing]: { dungeonItem: 0x08 } } };
 
 describe('TWW-81: every side quest shows where to go now', () => {
@@ -60,10 +86,12 @@ describe('TWW-81: every side quest shows where to go now', () => {
         ['magic-armor', 'three goods', { items: { 18: BAG }, reserve: [EXOTIC], deliveriesGot: 0x7 }, 'windfall-island/zunari'],
         ['magic-armor', 'three goods, a flower in hand', { items: { 18: BAG }, reserve: [TOWN], deliveriesGot: 0x803 }, 'windfall-island/zunari'],
         ['heros-charm', 'no pendant', {}, undefined],
-        ['heros-charm', 'a slot of none', { beast: [0x1f], beastNum: [0, 0, 0, 0, 0, 0, 0, 0] }, undefined],
-        ['heros-charm', 'a pendant', { beast: [0x1f], beastNum: [0, 0, 0, 0, 0, 0, 0, 1] }, 'windfall-island/school'],
-        ['heros-charm', 'the deed and more pendants', { beast: [0x1f], beastNum: [0, 0, 0, 0, 0, 0, 0, 1], deliveriesGot: 0x10000 }, 'windfall-island/school'],
-        ['heros-charm', 'the deed and none left', { beast: [0x1f], beastNum: [0, 0, 0, 0, 0, 0, 0, 0], deliveriesGot: 0x10000 }, undefined],
+        ['heros-charm', 'the first pendant', pendants(1), 'windfall-island/school'],
+        ['heros-charm', 'the first given and none left', { ...pendants(0), event: { 0xc0: 1 } }, undefined],
+        ['heros-charm', 'the first given and 19 more', { ...pendants(19), event: { 0xc0: 1 } }, undefined],
+        ['heros-charm', 'the first given and 20 more', { ...pendants(20), event: { 0xc0: 1 } }, 'windfall-island/school'],
+        ['heros-charm', 'the deed and one more', { ...pendants(1), event: { 0xc0: 21 }, deliveriesGot: 0x10000 }, 'windfall-island/school'],
+        ['heros-charm', 'the deed and none left', { ...pendants(0), event: { 0xc0: 21 }, deliveriesGot: 0x10000 }, undefined],
     ])('TWW-81: %s, with %s', (id, _, save, to) => expect(goesTo(id, decode(save))).toBe(to));
 
     it('TWW-81: every one has a button at some point, and none before the save is read', () => {
@@ -72,6 +100,29 @@ describe('TWW-81: every side quest shows where to go now', () => {
             expect(m.pins?.length, m.id).toBeGreaterThan(0);
             expect(goesTo(m.id, title), m.id).toBeUndefined();
         }
+    });
+
+    it('TWW-81: the school’s quest keeps its name once the last pendant is given', () => {
+        const charm = side.find(m => m.id === 'heros-charm');
+        expect(charm && isNamed(charm.title, 'unmet', charm.revealWhen, decode({ ...pendants(0), event: { 0xc0: 1 } }))).toBe(true);
+    });
+
+    /* at "Everything" the row is drawn from the start, so the button's own rule has to wait */
+    it.each(['song-of-passing', 'tingle-tuner', 'deluxe-picto-box'])('TWW-81: %s has no button on a new file, whatever the spoiler level', id => {
+        const s = decode({});
+        expect(findRowPin(side.find(m => m.id === id)?.pins ?? [], s, createEvaluationContext(cat, s))).toBeNull();
+    });
+
+    it('TWW-81: the steps say one pendant, then twenty at once, and after the pictures a firefly', () => {
+        const steps = (id: string, f: FakeTww) => {
+            const s = decode(f);
+            return (side.find(m => m.id === id)?.steps ?? []).filter(x => x.done && evaluate(x.done, s, createEvaluationContext(cat, s)) === 'met').map(x => x.id);
+        };
+        expect(steps('heros-charm', { ...pendants(20), event: { 0xc0: 1 } })).toEqual(['first-pendant']);
+        expect(steps('heros-charm', { event: { 0xc0: 21 }, deliveriesGot: 0x10000 })).toEqual(['first-pendant', 'cabana-deed']);
+        expect(steps('deluxe-picto-box', { items: { 8: PICTO }, event: { 0xc4: 5 } })).toEqual(['picto-box']);
+        expect(steps('deluxe-picto-box', { items: { 8: PICTO }, event: { 0xc4: 6 } })).toEqual(['picto-box', 'pictures']);
+        expect(steps('deluxe-picto-box', { items: { 8: DELUXE } })).toEqual(['picto-box', 'pictures', 'firefly']);
     });
 
     /* the Map prints the pin's own name on the way there */

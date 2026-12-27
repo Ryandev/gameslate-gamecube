@@ -744,7 +744,7 @@ describe('TWW-47: an item’s or Ref entry’s where, needs and reward on their 
         ['deluxe-picto-box', { where: 'Lenzo on Windfall Island upgrades your Picto Box.', needs: ['picto-box'], needsText: 'His photo tasks done, and a Forest Firefly from Forest Haven brought to him.', reward: undefined }],
         ['magic-armor', { where: 'Zunari on Windfall Island.', needs: undefined, needsText: 'His flower-trading errand out to the island merchants, finished.', reward: undefined }],
         ['magic-arrows', { where: 'The Fairy Queen gives them to you inside the Mother and Child Isles. Warp there with the Ballad of Gales.', needs: ['ballad-of-gales', 'bow'], needsText: 'Aryll freed first.', reward: undefined }],
-        ['heros-charm', { where: 'Mrs. Marie at the school on Windfall Island.', needs: ['spoils-bag'], needsText: '40 Joy Pendants, given after the 20 that earn the Cabana Deed.', reward: undefined }],
+        ['heros-charm', { where: 'Mrs. Marie at the school on Windfall Island.', needs: ['spoils-bag'], needsText: '40 Joy Pendants in all, those for the Cabana Deed among them.', reward: undefined }],
         ['triforce-shard-1', { where: 'Sunk at Greatfish Isle: haul it up with the Grappling Hook.', needs: ['bombs', 'grappling-hook', 'wind-waker', 'winds-requiem'], needsText: 'Its Triforce Chart, deciphered.', reward: undefined }],
         ['dins-pearl', { where: 'On Dragon Roost Island, from Prince Komali.', needs: undefined, needsText: 'Dragon Roost Cavern cleared.', reward: undefined }],
         ['farores-pearl', { where: 'The Great Deku Tree, in Forest Haven.', needs: undefined, needsText: 'The Forbidden Woods cleared.', reward: undefined }],

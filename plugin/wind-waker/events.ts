@@ -1,4 +1,4 @@
-/*! Derived from zeldaret/tww (CC0-1.0): the save's event bits and registers (d_save.cpp's dSv_event_c onEventBit, isEventBit and getEventReg, d_save_event_flag.inc's numbers), a letter's states (d_letter.cpp) and the deliveries received (d_save.cpp's dSv_player_get_bag_item_c isReserve, d_item.cpp's item_func_mo_letter) */
+/*! Derived from zeldaret/tww (CC0-1.0): the save's event bits and registers (d_save.cpp's dSv_event_c onEventBit, isEventBit and getEventReg, d_save_event_flag.inc's numbers), a letter's states (d_letter.cpp) and the deliveries received (d_save.cpp's dSv_player_get_bag_item_c isReserve and isBeast, d_item.cpp's item_func_mo_letter and its spoils' own) */
 import type { Bytes, Condition } from '@gameslate/sdk';
 import { TWW_OFFSETS as O } from './addresses.js';
 import { SAVE_BITS_AT } from './save-flags.js';
@@ -12,7 +12,9 @@ import { SAVE_BITS_AT } from './save-flags.js';
  * - Only the bytes the pack's conditions name are streamed (`events`, in EVENT_BYTES' order), not
  *   the array's 256.
  * - `deliveries` is mGetBagItem's word of deliveries received: bit i is delivery i, kept once the
- *   delivery itself has left the bag.
+ *   delivery itself has left the bag. `spoilsGot` is the byte beside it, the same for the spoils: a
+ *   bag's slot empties with its last spoil (d_meter.cpp), and an old boss's rematch swaps the bags
+ *   and not this.
  */
 
 /** The bytes of mFlags some condition reads, each with what reads it. Add only at the end: the
@@ -26,9 +28,11 @@ export const EVENT_BYTES: readonly number[] = [
     0x0e /* the girl in the woods */, 0x14 /* the pearls set */, 0x1e /* the tower raised */, 0x21 /* the pirates' password */,
     0x16 /* the sages' songs played */, 0x2c /* the barrier cut */, 0x32 /* the old bosses again */, 0x40 /* the last fight reached */,
     0x3f /* the last fight won */, 0x0c /* the Song of Passing learned */,
+    0xc0 /* the Joy Pendants given to Mrs. Marie */, 0xc4 /* Lenzo's pictures */,
 ];
 export const EVENTS_SET = 'events';
 export const DELIVERIES_SET = 'deliveries';
+export const SPOILS_GOT_SET = 'spoilsGot';
 
 /** An event bit set (isEventBit), by the game's own 0xBBMM number, one bit of MM. */
 export function eventBit(no: number): Condition {
@@ -42,12 +46,24 @@ export function eventBit(no: number): Condition {
 /* a letter's register is two bits: 0 not sent, 1 sent, 2 waiting at the postbox, 3 read */
 const LETTER_BITS: readonly number[] = [1, 2];
 
+/** An event register above nought (getEventReg), by its byte: any of its bits. */
+const registerStarted = (byte: number): Condition => ({ bit: { set: EVENTS_SET, index: EVENT_BYTES.indexOf(byte), mask: 0xff } });
+
+/** Mrs. Marie has been given a Joy Pendant (d_a_npc_ho.cpp, receivePendant): she takes one first, whatever he holds. */
+export const PENDANT_GIVEN = registerStarted(0xc0);
+
+/** Lenzo has his three pictures (d_a_npc_photo.cpp): his register, a count of 0 to 6 in three bits, is at 6. */
+export const LENZO_PICTURES_DONE: Condition = { all: [eventBit(0xc404), eventBit(0xc402)] };
+
 /** A letter taken from the postbox and read (dLetter_isRead), with whatever came in it: its
  * register, by the register's byte, at 3. */
 export const letterRead = (byte: number): Condition => ({ all: LETTER_BITS.map(b => eventBit((byte << 8) | b)) });
 
 /** A delivery ever received (isGetItemReserve). */
 export const deliveryReceived = (no: number): Condition => ({ bit: { set: DELIVERIES_SET, index: no >> 3, mask: 1 << (no & 7) } });
+
+/** A spoil ever got (isGetItemBeast), by its place in the bag's own order (dBeastIdx). */
+export const spoilGot = (no: number): Condition => ({ bit: { set: SPOILS_GOT_SET, index: 0, mask: 1 << no } });
 
 /** A delivery received and no longer in the Delivery Bag: handed over. */
 export const deliveryHandedOver = (no: number, item: string): Condition => ({ all: [deliveryReceived(no), { not: { has: item } }] });
@@ -92,3 +108,6 @@ export function deliveryFlagSet(p: Bytes): number[] {
     const word = p.readUInt32BE(O.getBagItem + O.reserveGot);
     return [word & 0xff, (word >>> 8) & 0xff, (word >>> 16) & 0xff, word >>> 24];
 }
+
+/** The spoils ever got, from dSv_player_c's bytes: bit i is spoil i. */
+export const spoilFlagSet = (p: Bytes): number[] => [p.readUInt8(O.getBagItem + O.beastGot)];

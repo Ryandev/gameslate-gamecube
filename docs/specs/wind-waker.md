@@ -351,12 +351,13 @@ confirmed on the game's screen shipped as not tracked.
   the island to sail to rather than the whole sea.
 - **TWW-73** What the game takes away undoes nothing in the guide. In the first fortress the sword is
   gone; in each old boss's rematch the items, songs, pearls and shards are those of the first fight;
-  on the last roof the bow is gone. Through each, the chat offers what it did before, Next stays on the fight, no step or quest that was
+  on the last roof the bow is gone. Through each, the chat offers what it did before, the Manual keeps its pages, what it says he has found and the ways past
+  things it has named, Next stays on the fight, no step or quest that was
   done reads undone, and no name shown is hidden again. The Inventory shows what Link holds.
   _(the lead session's review, 2026-12-27)_
 - **TWW-74** Ref is the game's manual, page by page, under a tab called Manual, with Ocarina of Time's page names
   in its order: Story, Characters, Controls, Songs, Items, Quest status, Enemies, The way on, Secrets.
-  Songs, Items and Quest status wait for the first thing they can name. Every section is on a page, and every
+  Songs, Items and Quest status wait for the first thing they can name, and open with it named. Every section is on a page, and every
   page but Story opens with a line on what it holds. _(the maintainer, 2026-12-27: "bring up the level of
   existing game support", like the three headline games)_
 - **TWW-75** Items there has only what Link has found, or had before an upgrade, in his slots' own words: what is
@@ -368,12 +369,13 @@ confirmed on the game's screen shipped as not tracked.
   parry, crawling), each one what the game's own code does.
 - **TWW-78** Every enemy the Map names says how to beat it, in a line or three, on its card there and in the
   Manual's Enemies, a grid of pictures. An ordinary enemy's tip names no place, person or late item, as the Map
-  shows it at every spoiler level. Each rests on the game's own code or on two guides. _(the maintainer, 2026-12-27)_
+  shows it at every spoiler level: the Mirror Shield, the Hookshot and the Skull Hammer are late items. Each rests on the game's own code or on two guides. _(the maintainer, 2026-12-27)_
 - **TWW-79** The tips are a part of the build, so they show once the maps are built again. The list has every enemy
   but the traps, the rat hole, the warship and Molgera's young, each with a picture (the Beamos has none).
 - **TWW-80** An enemy is named once Link has been to a place it is met in on the first visit, a boss as before
   (TWW-53); on the title screen none is. Where says the first of its places, and only that there are others.
 - **TWW-81** Each side quest has Show on map, for where its next part is now: the person or the door, on its island's
   map, drawn whatever Next is. Where the save shows there is nowhere to go yet, there is no button and the quest's
-  steps say what is missing. A quest is named by the time it has somewhere to go. The pin's name says nothing the quest's own row doesn't.
+  steps say what is missing. A quest is named by the time it has somewhere to go. The pin's name says nothing the quest's own row doesn't,
+  and is never a "?" where the quest goes to it. Mrs. Marie's has a button for his first pendant, then with twenty in hand, then with any.
   _(the lead session, 2026-12-27, like the three headline games)_

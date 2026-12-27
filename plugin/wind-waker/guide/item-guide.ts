@@ -235,7 +235,7 @@ const equipment: ReferenceEntry[] = [
         {
             ...at('windfall-island'),
             needs: ['spoils-bag'],
-            needsText: '40 Joy Pendants, given after the 20 that earn the Cabana Deed.',
+            needsText: '40 Joy Pendants in all, those for the Cabana Deed among them.',
         },
     ),
 ];

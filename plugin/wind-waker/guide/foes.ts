@@ -32,11 +32,11 @@ export const TWW_FOES: Readonly<Record<string, TwwFoe>> = {
         places: ['forsaken-fortress', 'ganons-tower'],
     },
     Rat: {
-        tip: 'One hit from any weapon is enough. It steals Rupees when it bumps you, and it’s quick: a boomerang catches it best.',
+        tip: 'It’s after your Rupees. Too fast to chase with a sword, so let a boomerang do the running; any hit kills it.',
         places: ['forsaken-fortress', 'dragon-roost-cavern', 'tower-of-the-gods'],
     },
     Keese: {
-        tip: 'Any weapon will do; a boomerang follows it as it flits. One on fire sets you alight, so hit it from a distance.',
+        tip: 'Don’t let a burning one touch you: you’d catch fire. A boomerang homes in on either kind from well out of reach.',
         places: ['dragon-roost-cavern', 'tower-of-the-gods', 'earth-temple', 'ganons-tower'],
     },
     Kargaroc: {
@@ -48,11 +48,11 @@ export const TWW_FOES: Readonly<Record<string, TwwFoe>> = {
         places: ['dragon-roost-cavern', 'forest-haven', 'forbidden-woods', 'tower-of-the-gods', 'earth-temple', 'wind-temple', 'ganons-tower'],
     },
     Magtail: {
-        tip: 'Wait for it to rear up and parry: one blow finishes it. A plain hit only makes it roll into a ball, which you can lift.',
+        tip: 'Its reared head is your cue: parry, and it’s dead. Want something to carry? Hit it at any other time and it curls up.',
         places: ['dragon-roost-cavern'],
     },
     'Boko Baba': {
-        tip: 'It swallows you if you stand close. A boomerang beats it in one throw; or stun it with a jump attack, then cut the stem.',
+        tip: 'Throw a boomerang as it sprouts and it’s done for. With none to hand, leap in with a jump attack and chop the stem while it’s dazed. Don’t linger beside it.',
         places: ['forest-haven', 'forbidden-woods'],
     },
     Octorok: {
@@ -60,7 +60,7 @@ export const TWW_FOES: Readonly<Record<string, TwwFoe>> = {
         places: ['great-sea', 'forest-haven', 'forbidden-woods'],
     },
     Peahat: {
-        tip: 'Your sword bounces off while it flies. Knock it down with a boomerang or the Deku Leaf’s gust, then strike. The big ones at sea fall the same way.',
+        tip: 'Ground it first, with a boomerang or the Deku Leaf’s wind; only then will your sword bite. The giants at sea are no different.',
         places: ['great-sea', 'forest-haven', 'forbidden-woods', 'wind-temple'],
         /* the big ones, which the sea's first crossing may not meet */
         later: ['great-sea'],
@@ -78,7 +78,7 @@ export const TWW_FOES: Readonly<Record<string, TwwFoe>> = {
         places: ['forbidden-woods'],
     },
     Morth: {
-        tip: 'They do no harm, but each one that clings slows you down. Roll or spin to shake them off; a boomerang clears several at once.',
+        tip: 'Throw a boomerang before they reach you. Once they cling, roll or spin: they only weigh you down, but the more there are the slower you go.',
         places: ['forbidden-woods'],
     },
     Dexivine: {
@@ -90,7 +90,7 @@ export const TWW_FOES: Readonly<Record<string, TwwFoe>> = {
         places: ['tower-of-the-gods', 'wind-temple'],
     },
     'Armos Knight': {
-        tip: 'No blade hurts it. Toss a bomb in when its mouth opens, then run: it spins wildly before it blows up.',
+        tip: 'Wait with a bomb in your hands for the mouth to open. Once it’s swallowed, keep away until the thrashing ends in a blast. A sword does nothing.',
         places: ['tower-of-the-gods', 'wind-temple'],
     },
     Beamos: {
@@ -115,15 +115,15 @@ export const TWW_FOES: Readonly<Record<string, TwwFoe>> = {
         later: ['forsaken-fortress'],
     },
     Poe: {
-        tip: 'Weapons go straight through it. Shine light on it until it turns solid, then strike. If it gets inside you, every direction is reversed for a while.',
+        tip: 'Light first, sword second: nothing touches it until a beam has made it solid. If your steps go the wrong way, one has hold of you; it passes.',
         places: ['earth-temple', 'ganons-tower'],
     },
     ReDead: {
-        tip: 'Its scream freezes you. Come from behind, or stun it with light off the Mirror Shield, then use your sword.',
+        tip: 'Dazzle it with a beam of light, or circle round and cut it down from the back. Walk up to its face and one shriek leaves you helpless.',
         places: ['earth-temple'],
     },
     Stalfos: {
-        tip: 'A bomb scatters its bones. Go for the skull at once with your sword or a hammer, or it puts itself together again.',
+        tip: 'Only the skull matters, and a sword or a hammer breaks it. You can reach it once a bomb has knocked the body apart, and not for long.',
         places: ['earth-temple', 'wind-temple', 'ganons-tower'],
     },
     Gohma: {
@@ -132,7 +132,7 @@ export const TWW_FOES: Readonly<Record<string, TwwFoe>> = {
         boss: true,
     },
     'Kalle Demos': {
-        tip: 'Cut the vines it hangs from with the Boomerang. It drops and opens: slash the flower inside, then run before it shuts on you.',
+        tip: 'Your Boomerang brings it down, vine by vine. Get your cuts in while the petals are wide, and be clear when they start to close.',
         places: ['forbidden-woods', 'ganons-tower'],
         boss: true,
     },
@@ -142,7 +142,7 @@ export const TWW_FOES: Readonly<Record<string, TwwFoe>> = {
         boss: true,
     },
     'Phantom Ganon': {
-        tip: 'Knock his ball of light back with your sword until it hits him, then rush in and slash. If he appears beside you, parry.',
+        tip: 'It’s a rally: send his magic back until he misses one, and cut him while he’s stunned. Up close, wait for the parry.',
         places: ['forsaken-fortress', 'ganons-tower'],
         boss: true,
     },
@@ -152,7 +152,7 @@ export const TWW_FOES: Readonly<Record<string, TwwFoe>> = {
         boss: true,
     },
     Jalhalla: {
-        tip: 'Turn light on it with the Mirror Shield until it falls, lift it and throw it on the spikes. It bursts into Poes: beat all you can before they join up.',
+        tip: 'The spikes do the work: daze him with the Mirror Shield’s light, pick him up and throw. Then race to cut down the loose Poes.',
         places: ['earth-temple', 'ganons-tower'],
         boss: true,
     },
@@ -172,7 +172,7 @@ export const TWW_FOES: Readonly<Record<string, TwwFoe>> = {
         boss: true,
     },
     'Molgera Larva': {
-        tip: 'Hook it out of the sand with the Hookshot, then slash. It may leave a heart.',
+        tip: 'Reel it up out of the sand, then slash. It may leave a heart.',
         places: [],
         leftOut: 'part of a boss’s fight, told on his card',
     },
@@ -182,18 +182,18 @@ export const TWW_FOES: Readonly<Record<string, TwwFoe>> = {
         leftOut: 'a hole in a wall',
     },
     'Blade Trap': {
-        tip: 'Nothing beats it. Watch how it runs, wait for it to slide back, then go past.',
+        tip: 'You can’t hurt it, only dodge it. Learn its run, then cross behind it.',
         places: [],
         leftOut: 'a trap, not a foe',
     },
     'Moblin Statue': {
-        tip: 'It breathes fire at anyone in front of it, and nothing breaks it. Go round, or wait until the fire stops.',
+        tip: 'Not alive, but it breathes fire. Pass it at a distance.',
         places: [],
         leftOut: 'a trap, not a foe',
     },
     Warship: {
-        tip: 'Its shots land ahead of a boat on a straight line, so keep turning. Only your own cannon hurts it.',
+        tip: 'Bombs from your cannon sink it. Its first shots fall short, but each one you fire back sharpens its aim, so make them count.',
         places: [],
-        leftOut: 'one guide alone says where they sail',
+        leftOut: 'one source alone says where they sail',
     },
 };

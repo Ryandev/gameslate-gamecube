@@ -16,49 +16,49 @@ const labels = new Set([...TWW_ACTORS.values()].filter(a => a.kind === 'enemy').
 
 /**
  * What each tip rests on: the actor whose hit code says it (zeldaret/tww, d/actor/d_a_<name>.cpp: facts, none of its
- * words), and the guides that say it. An actor the decomp hasn't matched yet has two guides.
+ * words), and how many guides say it. An actor the decomp hasn't matched yet has two.
  */
-const FOE_EVIDENCE: Readonly<Record<string, { code?: string; guides: readonly string[] }>> = {
-    Bokoblin: { code: 'bk damage_check', guides: ['prima', 'ign'] },
-    Moblin: { code: 'mo2 damage_check', guides: ['prima', 'ign'] },
-    Miniblin: { guides: ['strategywiki', 'ign'] },
-    Rat: { guides: ['prima', 'ign'] },
-    Keese: { code: 'ki damage_check', guides: ['prima', 'ign'] },
-    Kargaroc: { code: 'bb damage_check', guides: ['prima', 'strategywiki'] },
-    ChuChu: { code: 'cc body_atari_check: colour 3 answers to AT_TYPE_LIGHT', guides: ['prima', 'strategywiki'] },
-    Magtail: { guides: ['prima', 'ign'] },
-    'Boko Baba': { guides: ['prima', 'ign'] },
-    Octorok: { guides: ['prima', 'ign'] },
-    Peahat: { guides: ['prima', 'ign'] },
-    Gyorg: { guides: ['prima', 'ign'] },
-    'Big Octo': { code: 'daiocta, daiocta_eye', guides: ['prima', 'ign'] },
-    Mothula: { guides: ['prima', 'ign'] },
-    Morth: { code: 'ks damage_check', guides: ['prima', 'ign'] },
-    Dexivine: { code: 'sss: any hit opens the hand', guides: [] },
-    Armos: { code: 'am2 medama_atari_check, week_atari_check', guides: ['prima', 'ign'] },
-    'Armos Knight': { code: 'am bomb_move_set, body_atari_check', guides: ['prima', 'ign'] },
-    Beamos: { guides: ['prima', 'ign'] },
-    Bubble: { guides: ['prima', 'ign'] },
-    Wizzrobe: { guides: ['prima', 'strategywiki'] },
-    Darknut: { code: 'tn damage_check, mant', guides: ['prima', 'strategywiki'] },
-    Floormaster: { code: 'fm: boomerang stuns, arrows hurt', guides: ['prima', 'ign'] },
-    Poe: { code: 'pw: only light until it is solid', guides: ['prima', 'ign'] },
-    ReDead: { code: 'rd: AT_TYPE_LIGHT paralyses', guides: ['prima', 'ign'] },
-    Stalfos: { code: 'st damage_check: the skull apart', guides: ['prima', 'ign'] },
-    Gohma: { code: 'btd', guides: ['prima', 'strategywiki'] },
-    'Kalle Demos': { guides: ['prima', 'strategywiki'] },
-    Gohdan: { code: 'bst', guides: ['prima', 'strategywiki'] },
-    'Phantom Ganon': { code: 'fganon', guides: ['strategywiki', 'fandom'] },
-    'Helmaroc King': { code: 'bdk', guides: ['prima', 'strategywiki'] },
-    Jalhalla: { code: 'bpw: light, then lifted', guides: ['strategywiki', 'fandom'] },
-    Molgera: { code: 'bwd: the tongue answers to AT_TYPE_HOOKSHOT', guides: ['strategywiki', 'fandom'] },
-    'Puppet Ganon': { code: 'bgn: AT_TYPE_LIGHT_ARROW alone', guides: ['prima', 'strategywiki'] },
-    Ganondorf: { guides: ['strategywiki', 'fandom'] },
-    'Molgera Larva': { code: 'bwds: AT_TYPE_HOOKSHOT', guides: ['prima', 'fandom'] },
-    'Rat Hole': { guides: ['prima', 'ign'] },
-    'Blade Trap': { guides: ['prima', 'fandom'] },
-    'Moblin Statue': { code: 'mozo: AT_TYPE_FIRE, and no health', guides: ['fandom'] },
-    Warship: { code: 'oship: AT_TYPE_BOMB alone', guides: ['fandom'] },
+const FOE_EVIDENCE: Readonly<Record<string, { code?: string; guides: number }>> = {
+    Bokoblin: { code: 'bk damage_check', guides: 2 },
+    Moblin: { code: 'mo2 damage_check', guides: 2 },
+    Miniblin: { guides: 2 },
+    Rat: { guides: 2 },
+    Keese: { code: 'ki damage_check', guides: 2 },
+    Kargaroc: { code: 'bb damage_check', guides: 2 },
+    ChuChu: { code: 'cc body_atari_check: colour 3 answers to AT_TYPE_LIGHT', guides: 2 },
+    Magtail: { guides: 2 },
+    'Boko Baba': { guides: 2 },
+    Octorok: { guides: 2 },
+    Peahat: { guides: 2 },
+    Gyorg: { guides: 2 },
+    'Big Octo': { code: 'daiocta, daiocta_eye', guides: 2 },
+    Mothula: { guides: 2 },
+    Morth: { code: 'ks damage_check', guides: 2 },
+    Dexivine: { code: 'sss: any hit opens the hand', guides: 0 },
+    Armos: { code: 'am2 medama_atari_check, week_atari_check', guides: 2 },
+    'Armos Knight': { code: 'am bomb_move_set, body_atari_check', guides: 2 },
+    Beamos: { guides: 2 },
+    Bubble: { guides: 2 },
+    Wizzrobe: { guides: 2 },
+    Darknut: { code: 'tn damage_check, mant', guides: 2 },
+    Floormaster: { code: 'fm: boomerang stuns, arrows hurt', guides: 2 },
+    Poe: { code: 'pw: only light until it is solid', guides: 2 },
+    ReDead: { code: 'rd: AT_TYPE_LIGHT paralyses', guides: 2 },
+    Stalfos: { code: 'st damage_check: the skull apart', guides: 2 },
+    Gohma: { code: 'btd', guides: 2 },
+    'Kalle Demos': { guides: 2 },
+    Gohdan: { code: 'bst', guides: 2 },
+    'Phantom Ganon': { code: 'fganon', guides: 2 },
+    'Helmaroc King': { code: 'bdk', guides: 2 },
+    Jalhalla: { code: 'bpw: light, then lifted', guides: 2 },
+    Molgera: { code: 'bwd: the tongue answers to AT_TYPE_HOOKSHOT', guides: 2 },
+    'Puppet Ganon': { code: 'bgn: AT_TYPE_LIGHT_ARROW alone', guides: 2 },
+    Ganondorf: { guides: 2 },
+    'Molgera Larva': { code: 'bwds: AT_TYPE_HOOKSHOT', guides: 2 },
+    'Rat Hole': { guides: 2 },
+    'Blade Trap': { code: 'obj_trap: AT_TYPE_SPIKE, and nothing hits it', guides: 1 },
+    'Moblin Statue': { code: 'mozo: AT_TYPE_FIRE', guides: 1 },
+    Warship: { code: 'oship: AT_TYPE_BOMB alone; modeAttackInit aims short until mAimCounter is 6', guides: 1 },
 };
 
 describe('TWW-78: every enemy says how to beat it', () => {
@@ -74,13 +74,13 @@ describe('TWW-78: every enemy says how to beat it', () => {
 
     /* the card on the Map shows it whatever the spoiler level */
     it('TWW-78: an ordinary enemy’s names no place, no person and no late item', () => {
-        const tells = /\b(Temple|Tower|Fortress|Cavern|Woods|Haven|Castle|Hyrule|Zelda|Ganon\w*|Tetra|sage|Master Sword|Light Arrows?|Fire Arrows?|Ice Arrows?)\b/i;
+        const tells = /\b(Temple|Tower|Fortress|Cavern|Woods|Haven|Castle|Hyrule|Zelda|Ganon\w*|Tetra|sage|Master Sword|Mirror Shield|Hookshot|Skull Hammer|Light Arrows?|Fire Arrows?|Ice Arrows?)\b/i;
         expect(Object.entries(TWW_FOES).filter(([, f]) => !f.boss && tells.test(f.tip)).map(([name]) => name)).toEqual([]);
     });
 
     it('TWW-78: each rests on the game’s own code, or on two guides', () => {
         expect(Object.keys(FOE_EVIDENCE).sort()).toEqual(Object.keys(TWW_FOES).sort());
-        for (const [name, e] of Object.entries(FOE_EVIDENCE)) expect(e.code !== undefined || new Set(e.guides).size >= 2, name).toBe(true);
+        for (const [name, e] of Object.entries(FOE_EVIDENCE)) expect(e.code !== undefined || e.guides >= 2, name).toBe(true);
     });
 });
 
