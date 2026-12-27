@@ -226,7 +226,7 @@
     },
     "missions.showOnMap": {
       "state": "partial",
-      "note": "The main quests can be shown, but not yet the side quests."
+      "note": "Every quest has it; the side quests' spots are still to be checked on maps built from the disc."
     },
     "missions.timeline": {
       "state": "na"

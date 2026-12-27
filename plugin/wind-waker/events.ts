@@ -46,10 +46,11 @@ const LETTER_BITS: readonly number[] = [1, 2];
  * register, by the register's byte, at 3. */
 export const letterRead = (byte: number): Condition => ({ all: LETTER_BITS.map(b => eventBit((byte << 8) | b)) });
 
-/** A delivery received (isGetItemReserve) and no longer in the Delivery Bag: handed over. */
-export const deliveryHandedOver = (no: number, item: string): Condition => ({
-    all: [{ bit: { set: DELIVERIES_SET, index: no >> 3, mask: 1 << (no & 7) } }, { not: { has: item } }],
-});
+/** A delivery ever received (isGetItemReserve). */
+export const deliveryReceived = (no: number): Condition => ({ bit: { set: DELIVERIES_SET, index: no >> 3, mask: 1 << (no & 7) } });
+
+/** A delivery received and no longer in the Delivery Bag: handed over. */
+export const deliveryHandedOver = (no: number, item: string): Condition => ({ all: [deliveryReceived(no), { not: { has: item } }] });
 
 /** An event bit, from the bytes at SAVE_BITS_AT, for a count the decoder makes itself. */
 export const isEventSet = (saveBits: Bytes, no: number): boolean => (saveBits.readUInt8(O.event - SAVE_BITS_AT + (no >> 8)) & no & 0xff) !== 0;

@@ -32,6 +32,8 @@ texture file names, and object archive and model file names:
   happens (`d_stage.cpp`'s `l_objectName` and the stages' own names).
 - `plugin/wind-waker/guide/way-on.ts` and `guide/manual-text.ts`'s moves: what each obstacle answers to (each actor's hit
   types, `d_cc_d.h`) and which button does each of Link's moves (`d_a_player_main.cpp`).
+- `plugin/wind-waker/guide/side-spots.ts`: who hands over each side quest's prize and when, and the objects that mark
+  where they stand.
 - `plugin/wind-waker/guide/foes.ts`: what hurts, stuns or stops each enemy (its own actor's hit check, named in
   `foes.test.ts`).
 - `plugin/wind-waker/events.ts`: the event bits and registers (`dSv_event_c`'s `onEventBit`,

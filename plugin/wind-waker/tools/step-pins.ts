@@ -1,5 +1,6 @@
 import type { Condition, MapLandmark } from '@gameslate/sdk';
 import { missions } from '../guide/missions.js';
+import { SIDE_SPOTS } from '../guide/side-spots.js';
 import { getStepSpot, spotPinId, stepPinId, type Spot, type StepSpot } from '../guide/step-spots.js';
 import { walkthrough } from '../guide/walkthrough.js';
 import { chestPinId } from '../pin-ids.js';
@@ -57,6 +58,13 @@ function withQuestPin(pin: MapLandmark, stepPin: string): MapLandmark[] {
     return [pin, { ...plain, id: `${spot}${pin.id.slice(stepPin.length)}`, category: 'quest-spots', ...(done ? { collectedBy: done } : {}) }];
 }
 
+/** Where the side quests go beyond the story's own spots (TWW-81): no goal's, so drawn whatever Next is. */
+const SIDE_GOALS: readonly StepGoal[] = [...SIDE_SPOTS].map(([id, { spot, label, done, revealWhen }]) => ({
+    spot,
+    locationId: placeId(spot.place),
+    pin: { id: spotPinId(id), label, kind: 'poi', category: 'quest-spots', collectedBy: done, ...(revealWhen ? { revealWhen } : {}) },
+}));
+
 const round = (n: number): number => Math.round(n * 10) / 10;
 
 /** Everywhere in a room a spot is. */
@@ -92,7 +100,8 @@ function pinsAmong(goal: StepGoal, rooms: readonly SearchedRoom[]): Array<{ room
  * hasn't leaves its step without a pin on this map; the disc test holds that every step has one. */
 export function withStepPins<R extends SearchedRoom>(locationId: string, rooms: readonly R[]): R[] {
     const placed = GOALS.filter(g => g.locationId === locationId).flatMap(g => pinsAmong(g, rooms).map(({ room, pin }) => ({ room, pins: withQuestPin(pin, g.pin.id) })));
-    return rooms.map(r => ({ ...r, pins: [...r.pins, ...placed.filter(p => p.room === r.room).flatMap(p => p.pins)] }));
+    const side = SIDE_GOALS.filter(g => g.locationId === locationId).flatMap(g => pinsAmong(g, rooms).map(({ room, pin }) => ({ room, pins: [pin] })));
+    return rooms.map(r => ({ ...r, pins: [...r.pins, ...[...placed, ...side].filter(p => p.room === r.room).flatMap(p => p.pins)] }));
 }
 
 /** Where a sector is on the sea: its island's middle, or its square's where it has no ground. */
@@ -106,7 +115,12 @@ function sectorSpot(island: string, sectors: readonly SeaSector[]): World {
 /** Every step's marks on the whole sea, from sectors that hold their own steps' pins. */
 export function seaGoalPins(sectors: readonly SeaSector[]): MapLandmark[] {
     const onSea = new Set(sectors.map(s => s.locationId));
-    return GOALS.flatMap(goal => {
+    /* a side quest's spot is on its island's close-up; a sector with no ground has only this map (greatSeaMaps) */
+    const side = SIDE_GOALS.flatMap(goal => {
+        const own = sectors.flatMap(s => s.room.pins.filter(p => p.id === goal.pin.id));
+        return own.length > 0 ? own : [{ ...goal.pin, world: sectorSpot(goal.spot.island, sectors) }];
+    });
+    const story = GOALS.flatMap(goal => {
         if (goal.locationId === TWW_SEA_LOADING.id) {
             const found = pinsAmong(goal, sectors.map(s => ({ ...s.room, actors: s.actors }))).map(p => p.pin);
             return (found.length > 0 ? found : [{ ...goal.pin, world: sectorSpot(goal.spot.island, sectors) }]).flatMap(p => withQuestPin(p, goal.pin.id));
@@ -117,4 +131,5 @@ export function seaGoalPins(sectors: readonly SeaSector[]): MapLandmark[] {
         const world = sectorSpot(goal.spot.island, sectors);
         return onSea.has(goal.locationId) ? withQuestPin({ ...goal.pin, world }, goal.pin.id) : [{ ...goal.pin, id: `${goal.pin.id}${ON_SEA}`, world }];
     });
+    return [...story, ...side];
 }

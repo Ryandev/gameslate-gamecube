@@ -373,3 +373,7 @@ confirmed on the game's screen shipped as not tracked.
   but the traps, the rat hole, the warship and Molgera's young, each with a picture (the Beamos has none).
 - **TWW-80** An enemy is named once Link has been to a place it is met in on the first visit, a boss as before
   (TWW-53); on the title screen none is. Where says the first of its places, and only that there are others.
+- **TWW-81** Each side quest has Show on map, for where its next part is now: the person or the door, on its island's
+  map, drawn whatever Next is. Where the save shows there is nowhere to go yet, there is no button and the quest's
+  steps say what is missing. The pin's name says nothing the quest's own row doesn't.
+  _(the lead session, 2026-12-27, like the three headline games)_

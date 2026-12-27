@@ -15,6 +15,7 @@ import {
     SWORD_HALF_POWER_OR_MORE,
     TRIFORCE_QUEST_STARTED,
 } from './conditions.js';
+import { DEED_GIVEN, SIDE_PINS, THREE_GOODS } from './side-spots.js';
 import { shardStepId, spotPinId } from './step-spots.js';
 import { SHARDS } from './triforce.js';
 import { walkthrough } from './walkthrough.js';
@@ -164,7 +165,9 @@ export const missions: CatalogueMission[] = [
         steps: [
             step('ballad-of-gales', 'Cyclos’s Ballad of Gales'),
             { id: 'bow', label: 'Hero’s Bow', done: held('bow') },
+            { id: 'sister', label: 'Your sister, freed from the Forsaken Fortress', done: BOSS_BEATEN.helmarocKing },
         ],
+        pins: SIDE_PINS['fire-and-ice-arrows'],
         ask: 'How do I reach the Fairy Queen from here?',
     },
     {
@@ -176,6 +179,7 @@ export const missions: CatalogueMission[] = [
         /* the song's own gate in Ref: its name is the quest's */
         revealWhen: BATON_HELD,
         steps: [step('wind-waker', 'Wind Waker')],
+        pins: SIDE_PINS['song-of-passing'],
         ask: 'How do I learn the Song of Passing?',
     },
     {
@@ -185,6 +189,7 @@ export const missions: CatalogueMission[] = [
         location: 'Windfall Island',
         done: held('tingle-tuner'),
         steps: [step('picto-box', 'Picto Box (the jail’s tunnel)')],
+        pins: SIDE_PINS['tingle-tuner'],
         ask: 'How do I get Tingle out of jail and what does he give me?',
     },
     {
@@ -193,7 +198,8 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         location: 'Windfall Island',
         done: held('deluxe-picto-box'),
-        steps: [step('picto-box', 'Picto Box')],
+        steps: [step('picto-box', 'Picto Box (Windfall’s jail)'), { id: 'lenzo', label: 'The pictures Lenzo asks for, at his house', done: held('deluxe-picto-box') }],
+        pins: SIDE_PINS['deluxe-picto-box'],
         ask: 'What pictures does Lenzo want for the colour Picto Box?',
     },
     {
@@ -202,6 +208,12 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         location: 'Windfall Island',
         done: held('magic-armor'),
+        steps: [
+            step('delivery-bag', 'Delivery Bag'),
+            { id: 'goods', label: 'Three sorts of goods for Zunari’s shop', done: THREE_GOODS },
+        ],
+        detail: 'Zunari’s flower swaps for another with the trader on Bomb Island, and that one with the trader on Greatfish Isle.',
+        pins: SIDE_PINS['magic-armor'],
         ask: 'What does Zunari want before he hands over the Magic Armor?',
     },
     {
@@ -210,6 +222,11 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         location: 'Windfall Island',
         done: held('heros-charm'),
+        steps: [
+            { id: 'cabana-deed', label: '20 Joy Pendants for Mrs. Marie, at the school (Cabana Deed)', done: DEED_GIVEN },
+            { id: 'charm', label: '40 in all', done: held('heros-charm') },
+        ],
+        pins: SIDE_PINS['heros-charm'],
         ask: 'Where can I find more Joy Pendants for Mrs. Marie?',
     },
 ];

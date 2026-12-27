@@ -30,6 +30,7 @@ import { TINGLE_STATUES } from '../guide/tingle-statues.js';
 import { getTingleStatueTable, TINGLE_STATUE_CHEST } from '../tingle-statues.js';
 import { APPROXIMATE, TINGLE_STATUE_WAY_IN } from './sea-pins.js';
 import { walkthrough } from '../guide/walkthrough.js';
+import { SIDE_SPOTS } from '../guide/side-spots.js';
 import { STEP_SPOTS } from '../guide/step-spots.js';
 
 /*
@@ -226,12 +227,13 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         expect(rowPinProblems(rows, places)).toEqual([]);
     }, WHOLE_DISC_TIMEOUT_MS);
 
-    it("TWW-70: finds each step's own spot, not its island's middle, wherever step-spots.ts names one", () => {
+    it("TWW-70, TWW-81: finds each step's and side quest's own spot, not its island's middle, wherever step-spots.ts names one", () => {
         const placed = layerPinsById(TWW_SEA_ROOMS.flatMap(name => locationLayers(placeId(name))));
         const middles: string[] = [];
-        for (const [id, spot] of STEP_SPOTS) {
+        const named = [...[...STEP_SPOTS].map(([id, spot]) => [`next_${id}`, spot] as const), ...[...SIDE_SPOTS].map(([id, { spot }]) => [`spot_${id}`, spot] as const)];
+        for (const [id, spot] of named) {
             if (spot.place !== spot.island || spot.find.length < 2) continue;
-            const pin = placed.get(`next_${id}`);
+            const pin = placed.get(id);
             const name = locationLayers(placeId(spot.place)).flatMap(l => l.placeNames ?? []).find(n => n.label === spot.island);
             if (pin && name && pin.world.every((v, i) => v === name.world[i])) middles.push(id);
         }

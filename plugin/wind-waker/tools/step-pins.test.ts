@@ -2,6 +2,7 @@ import { catalogueRowPins, goalPinProblems, goalPinVisible, knownGoalPins, type 
 import { describe, expect, it } from 'vitest';
 import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
 import { buildDzb, buildStageDisc, SEA_POI_ROOMS, square, wall } from '../fixtures/fake-stage.js';
+import { SIDE_SPOTS } from '../guide/side-spots.js';
 import { STEP_SPOTS } from '../guide/step-spots.js';
 import { walkthrough } from '../guide/walkthrough.js';
 import { catalogue } from '../pack.js';
@@ -106,10 +107,12 @@ describe('the steps on the whole sea', () => {
 });
 
 describe('the pins a quest goes to', () => {
-    const rows = catalogueRowPins(catalogue).flatMap(r => r.pins);
+    const all = catalogueRowPins(catalogue).flatMap(r => r.pins);
+    const isStep = (p: { pinId: string }) => STEP_SPOTS.has(p.pinId.slice('spot_'.length));
+    const rows = [...new Map(all.filter(isStep).map(r => [r.pinId, r])).values()];
     /* rooms holding whatever marks the step's spot, so every one is found */
     const roomFor = (step: string): SearchedRoom => {
-        const spot = STEP_SPOTS.get(step)?.find[0];
+        const spot = (STEP_SPOTS.get(step) ?? SIDE_SPOTS.get(step)?.spot)?.find[0];
         if (!spot) throw new Error(`no spot for ${step}`);
         if ('door' in spot) return room(1, doors(spot.door));
         if ('actor' in spot) return room(1, { actors: [{ ...actor(spot.actor, 1, 2, 3), layer: spot.layers?.[0] }] });
@@ -133,6 +136,30 @@ describe('the pins a quest goes to', () => {
         expect(pin.world).toEqual(pins.find(p => p.id === `next_${step}`)?.world);
         /* the step's own is not: a quest sent there would open a map with nothing on it */
         expect(goalPinVisible(pins.find(p => p.id === `next_${step}`) ?? pin, null)).toBe(false);
+    });
+
+    it.each([...SIDE_SPOTS])('TWW-81: %s, a side quest’s own spot, is on its island’s map, drawn whatever Next is', (id, { spot, label, done, revealWhen }) => {
+        const place = placeId(spot.place);
+        const pins = withStepPins(place, [roomFor(id)])[0]?.pins.filter(p => p.id === `spot_${id}`) ?? [];
+        /* one, where the game puts what it names: not the island's middle */
+        expect(pins).toHaveLength(1);
+        const [pin] = pins;
+        if (!pin) throw new Error(`no spot_${id}`);
+        expect(pin).toMatchObject({ label, collectedBy: done, category: 'quest-spots', ...(revealWhen ? { revealWhen } : {}) });
+        expect(pin.goal).toBeUndefined();
+        expect(goalPinVisible(pin, null)).toBe(true);
+        const [onMap] = layersInArea([{ id: 'l', name: 'l', svg: '', affine: { scale: 1, tx: 0, ty: 0 }, landmarks: [pin] } as unknown as MapLayer], place);
+        expect(onMap?.landmarks).toEqual([pin]);
+        expect(all.map(r => r.pinId), 'some quest goes there').toContain(pin.id);
+        /* with nothing on the disc to mark it, the island is, and with no ground either the whole sea has it */
+        expect(withStepPins(place, [roomFor('dins_pearl')])[0]?.pins.map(p => p.id)).toContain(pin.id);
+        const alone = seaGoalPins([island(spot.island, { tris: [] })]).filter(p => p.id === pin.id);
+        expect(alone).toHaveLength(1);
+    });
+
+    it.each(['RotenA', 'RotenB', 'RotenC'])('TWW-81: an island’s trader is found whichever of the three stands there: %s', name => {
+        for (const [place, id] of [['bomb-island', 'spot_trader_bomb'], ['greatfish-isle', 'spot_trader_greatfish']] as const)
+            expect(withStepPins(place, [room(1, { actors: [actor(name, 7, 8, 9)] })])[0]?.pins.find(p => p.id === id)?.world).toEqual([7, 8, 9]);
     });
 
     it('TWW-71: they are out of the way on the Map: a category of their own, off until asked for', () => {

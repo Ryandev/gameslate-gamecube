@@ -207,7 +207,8 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   Tower's Light Arrows) and Side Quests (Fire and Ice Arrows, Song of Passing, freeing Tingle,
   Lenzo's colour Picto Box, the Magic Armor, the Hero's Charm), each with the items it takes as
   steps. Each main quest has Show on map, for the first of the walkthrough's steps it covers still to
-  do (TWW-71). A quest is done by what the save holds: an item, a song, a pearl, the shard count, or the
+  do (TWW-71). Each side quest has it for the person or the door its next part needs, and none where the save shows
+  there is nowhere to go yet (`guide/side-spots.ts`, TWW-81). A quest is done by what the save holds: an item, a song, a pearl, the shard count, or the
   Master Sword's power for the temples, read from the save since the pause-menu reads shipped
   (TWW-22). The pearls', the Master Sword's and the temples' quests list their dungeon's boss as
   a step, ticked from the save's own mark of it (TWW-36).
@@ -340,6 +341,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 | Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | read from the save (the pause menus) |
 | The pause menu's layout | the Inventory tab: Items in the item screen's order, six to a row (44 px touch areas on a phone), the Triforce shards four to a row, each bottle showing its content, an upgrade one slot at the stage held; Quest Status's grids | from the pack |
 | Item pictures | every slot, and the hearts', arrows' and bombs' counters, after Build in the cog | built from the disc |
+| Side quests' Show on map | Missions, a side quest: Show on map, after Build in the cog | written; the spots untested on a disc's maps |
 | Missions and walkthrough | the Missions tab | written; ticked from the save; the scenes' ticks untested in play (Caveats) |
 | Next on the Map | the Map tab, after Build in the cog; Show on map on Next and on each main quest | found on the disc as the maps build; untested on the real disc (Caveats) |
 | Bosses beaten | the Missions tab: the walkthrough's "Defeat Gohma" … "Defeat Molgera" steps, and the dungeon steps ("Clear Dragon Roost Cavern") in Din's Pearl, Farore's Pearl, The Master Sword and The Earth and Wind Temples | read from the save; Puppet Ganon and Ganondorf from the scenes after them, untested in play |
