@@ -188,7 +188,9 @@ confirmed on the game's screen shipped as not tracked.
   him, facing his way; his island's close-up is the map's second layer. The whole sea pins the
   Treasure and Triforce Charts' sunken spots, the Great Fairies, the Tingle Statues' dungeons,
   the Pieces of Heart on the islands, the submarines, Lookout Platforms and Big Octos, and every
-  spot of sunken treasure the disc places (its toggle off until the player turns it on), each kind
+  spot of sunken treasure the disc places (its toggle and the charts' off until the player
+  turns them on: several spots for each of 49 charts hid the islands, and Next marks the shard's own
+  spots during the hunt, 2026-12-27), each kind
   under its own toggle, each ticking by the condition its checklist or save bit reads (the maintainer,
   2026-12-16: "Yes we need the open sea map."; corrected 2026-12-16: "the only one I see needing
   fixing is the 21/211 sunken treasures", which showed only on the islands' close-ups).

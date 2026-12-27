@@ -24,6 +24,12 @@ describe('the Wind Waker pack', () => {
     it('ITEMS-42: leaves no count toward a whole that opens nothing', () =>
         expect(progressCountProblems(twwPack.catalogue)).toEqual([]));
 
+    it('TWW-44: opens the sea with its islands in sight: the spots there are hundreds of wait for their toggle', () => {
+        const shown = new Map(twwPack.catalogue.pinCategories?.map(c => [c.id, c.shownByDefault]));
+        expect(['treasure-charts', 'triforce-charts', 'sunken-treasure', 'platforms'].map(id => shown.get(id))).toEqual([false, false, false, false]);
+        expect(['great-fairies', 'heart-pieces', 'submarines'].map(id => shown.get(id))).toEqual([true, true, true]);
+    });
+
     it('ships no position while the world scale is unmeasured', () => {
         if (twwPack.world.unitsPerMeter === UNMEASURED_UNITS_PER_METER)
             expect(TWW_TRACKED.has('position')).toBe(false);

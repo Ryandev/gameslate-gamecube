@@ -166,8 +166,8 @@ export const catalogue: Catalogue = {
     pinCategories: [
         { id: 'chests', label: 'Chests', shownByDefault: true, icon: 'item' },
         { id: 'heart-pieces', label: 'Pieces of Heart', shownByDefault: true, icon: 'health' },
-        { id: 'treasure-charts', label: 'Treasure Chart spots', shownByDefault: true, icon: 'secret' },
-        { id: 'triforce-charts', label: 'Triforce Chart spots', shownByDefault: true, icon: 'key' },
+        { id: 'treasure-charts', label: 'Treasure Chart spots', shownByDefault: false, icon: 'secret' },
+        { id: 'triforce-charts', label: 'Triforce Chart spots', shownByDefault: false, icon: 'key' },
         { id: 'sunken-treasure', label: 'Sunken treasure', shownByDefault: false, icon: 'secret' },
         { id: 'great-fairies', label: 'Great Fairies', shownByDefault: true, icon: 'powerup' },
         { id: 'tingle-statues', label: 'Tingle Statues', shownByDefault: true, icon: 'bonus' },

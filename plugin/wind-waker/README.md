@@ -131,7 +131,7 @@ it) give a pin for every chest, a plain "Chest" unless it holds a Piece of Heart
 Container ("Piece of Heart Chest"), so a pin gives away no dungeon's item, the Pieces of Heart and Heart Containers lying on the ground or buried, the sea's sunken treasure
 (a salvage spot, and each of the spots a Treasure or Triforce Chart may send Link to: the game
 picks one), and each enemy and character where it spawns. They sit under Chests, Pieces of Heart,
-Treasure Chart spots, Triforce Chart spots, Sunken treasure (off by default), Big Octos, Enemies
+Treasure Chart spots, Triforce Chart spots and Sunken treasure (all three off by default), Big Octos, Enemies
 (off by default) and Characters. A pin falling off its map's
 canvas is left out (a sector's ships far out at sea, or sunken treasure past an island's
 close-up: the whole sea's layer still shows both), and in a dungeon a pin goes on the floor
