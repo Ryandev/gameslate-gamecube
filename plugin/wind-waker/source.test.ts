@@ -608,7 +608,9 @@ describe('evidence groups', () => {
             return found[0] ?? '';
         };
         expect(item(/^\*\*Figurine pictures/)).toMatch(/Accepted as is/);
-        expect(item(/^\*\*Puppet Ganon and Ganondorf/)).toMatch(/never tick/);
+        /* TWW-68, TWW-70: read off the code and built from hand-made rooms, seen on no real save or disc yet */
+        expect(item(/^\*\*Steps ticked by a scene/)).toMatch(/\(untested in play\)/);
+        expect(item(/^\*\*Next's spots on the Map/)).toMatch(/\(untested on the disc\)/);
         /* untested still: Tingle Island's payment, the events the rewards are read from and forest water; the
          * rest were checked on screen on 2026-12-16 */
         expect(item(/^\*\*Rewards ticked by the save's events/)).toMatch(/\(untested\)/);

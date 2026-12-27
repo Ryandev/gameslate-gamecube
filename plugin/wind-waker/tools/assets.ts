@@ -9,6 +9,7 @@ import { parseActors, stageChestRoom, type ActorEntry } from './actors.js';
 import { middayPaletteSlot, parseActorLight, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, roomLightInFile, type BgLight, type ExitDestination, type FloorEntry, type RoomPlacement } from './dzx.js';
 import { buildIcons } from './icons.js';
 import { greatSeaMaps, islandMap, layerSurfaces, partsMap, pinsInArea, stageFloors, stageMap, withoutSea, type BuiltMap, type BuiltSea, type RoomData, type SeaSector } from './maps.js';
+import { seaGoalPins, withStepPins } from './step-pins.js';
 import { greatFairyPins, tingleStatuePins } from './sea-pins.js';
 import { SHIP_ARCHIVE, submarineTypes } from './ships.js';
 import { actorPins } from './pins.js';
@@ -228,7 +229,7 @@ function stageInfo(arcs: Archives, stage: string): StageInfo {
 /** A room's collision, exits and pins (its own actors, and the chests its stage's file places in
  * it); `ofFloors`: its stage's FLOR gives the floors; `pinRoom`: the room as the map numbers it,
  * for its pins' ids (a part of the Savage Labyrinth's). */
-function readRoom(arcs: Archives, { room, path }: { room: number; path: string }, stage: StageInfo, ofFloors = false, pinRoom = room): RoomData {
+function readRoom(arcs: Archives, { room, path }: { room: number; path: string }, stage: StageInfo, ofFloors = false, pinRoom = room): RoomData & { actors: ActorEntry[] } {
     const files = arcs.get(path);
     const dzb = files.get('dzb/room.dzb');
     const dzr = files.get('dzr/room.dzr');
@@ -240,6 +241,7 @@ function readRoom(arcs: Archives, { room, path }: { room: number; path: string }
     /* a room with no collision (a cutscene's backdrop) has no ground to draw, and no dzr no exits */
     return {
         room,
+        actors,
         tris: dzb ? parseDzb(dzb) : [],
         exits: dzr ? parseExits(dzr) : [],
         pins: actorPins(actors, { saveTable: stage.saveTable, room: pinRoom, submarineTypes: () => arcs.submarineTypes() }),
@@ -259,7 +261,7 @@ function buildMap(arcs: Archives, spec: MapSpec): BuiltMap | undefined {
             const info = stageInfo(arcs, spec.stage);
             const rooms = stageRooms(disc, spec.stage).map(r => readRoom(arcs, r, info, true));
             refuseChestsOutside(spec.stage, info, rooms);
-            return stageMap(spec.locationId, spec.name, rooms, info, placeOfExit);
+            return stageMap(spec.locationId, spec.name, withStepPins(spec.locationId, rooms), info, placeOfExit);
         }
         case 'parts': {
             /* the parts are numbered by the table's order, the state's too: a missing one is a wrong table or disc */
@@ -300,17 +302,21 @@ function seaSectors(arcs: Archives): { sectors: SeaSector[]; openSea: RoomData |
         }
         const name = TWW_SEA_ROOMS[r.room - 1];
         if (name === undefined) throw new Error(`the sea's room ${r.room} is no sector`);
-        const dzr = arcs.get(r.path).get('dzr/room.dzr');
-        return [{ room: readRoom(arcs, r, sea), name, locationId: placeId(name), actors: dzr ? parseActors(dzr) : [] }];
+        const room = readRoom(arcs, r, sea);
+        return [{ room, name, locationId: placeId(name), actors: room.actors }];
     });
     return { sectors, openSea };
 }
 
 /** The whole sea's maps: the sea's own place and every sector's, the sea drawn once for all. */
 function buildSea(arcs: Archives): BuiltSea {
-    const { sectors, openSea } = seaSectors(arcs);
+    const { sectors: bare, openSea } = seaSectors(arcs);
+    const sectors = bare.map(s => {
+        const [room] = withStepPins(s.locationId, [{ ...s.room, actors: s.actors }]);
+        return room ? { ...s, room } : s;
+    });
     const extra = [...(openSea?.pins ?? []), ...greatFairyPins(sectors).pins, ...tingleStatuePins(sectors).pins];
-    return greatSeaMaps({ locationId: TWW_SEA_LOADING.id, name: TWW_SEA_LOADING.name }, sectors, extra, placeOfExit);
+    return greatSeaMaps({ locationId: TWW_SEA_LOADING.id, name: TWW_SEA_LOADING.name }, sectors, extra, placeOfExit, seaGoalPins(sectors));
 }
 
 /** What each layer of a map is drawn from: a stage's rooms, a Labyrinth room's own, a sector's

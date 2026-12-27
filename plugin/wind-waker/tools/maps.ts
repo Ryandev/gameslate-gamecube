@@ -212,11 +212,12 @@ const layerOf = (l: LayerInput): MapLayer => ({
 const CALIBRATION_PREFIX = 'ref_';
 
 /** A place's pins, each said to be in `area` unless it names its own: on the map of a place the
- * player hasn't been to, they're unseen (the core's SPOILERS-12, TWW-49). */
+ * player hasn't been to, they're unseen (the core's SPOILERS-12, TWW-49). A goal's pin takes none: it's
+ * drawn only while Next is it, often for a place not visited yet (TWW-70). */
 export const layersInArea = (layers: readonly MapLayer[], area: string): MapLayer[] =>
     layers.map(l => ({
         ...l,
-        landmarks: l.landmarks.map(p => (p.id.startsWith(CALIBRATION_PREFIX) || p.area !== undefined ? p : { ...p, area })),
+        landmarks: l.landmarks.map(p => (p.id.startsWith(CALIBRATION_PREFIX) || p.area !== undefined || p.goal !== undefined ? p : { ...p, area })),
     }));
 
 /** A place's whole map with its pins in `area` (layersInArea). */
@@ -532,6 +533,13 @@ export function islandMap(
     };
 }
 
+/** The middle of a sector's island; undefined for a sector with no ground above the sea. */
+export function islandMiddle(room: RoomData): [number, number, number] | undefined {
+    const ground = groundOf(withoutSea(room).tris);
+    const extent = extentOfTris(ground);
+    return extent && roundWorld({ x: (extent.xMin + extent.xMax) / 2, y: medianY(ground), z: (extent.zMin + extent.zMax) / 2 });
+}
+
 /** One sector of the sea: its room's collision, exits and pins, its name, its place's id, and
  * the actors its room lists (an island an actor stands for, as the Tower of the Gods). */
 export interface SeaSector {
@@ -573,6 +581,9 @@ function islandRange(land: RoomData): Pick<MapLayer, 'yRange'> {
     return { yRange: [middle + BELOW_ALL_Y, middle + ABOVE_ALL_Y] };
 }
 
+/** What a goal's mark on the whole sea adds to its pin's id, where a map of its own holds the pin. */
+export const ON_SEA = '_sea';
+
 /** The layer name the whole sea goes by, in every sector. */
 export const SEA_LAYER_NAME = 'Great Sea';
 export const seaLayerId = (sectorLocationId: string): string => `${sectorLocationId}.sea`;
@@ -583,12 +594,15 @@ export const seaLayerId = (sectorLocationId: string): string => `${sectorLocatio
  * of every sector's pins, and `extraPins`). It's one drawing, the sea's own place's, and every
  * sector's first layer: the layer the map opens on while Link is in that sector, his island's
  * close-up second. Its frame is the sea's own coordinates, so Link stands on it where he is.
+ * `goals` are the story's marks on it (step-pins.ts). One an island's close-up holds too takes an id
+ * of its own here, so Show on map opens the close-up (TWW-70).
  */
 export function greatSeaMaps(
     sea: { locationId: string; name: string },
     sectors: readonly SeaSector[],
     extraPins: readonly MapLandmark[],
     placeOf: (dest: ExitDestination) => string,
+    goals: readonly MapLandmark[] = [],
 ): BuiltSea {
     const g = gridSize(2 * SEA_HALF, 2 * SEA_HALF, 700);
     const islands: Loop[][] = [];
@@ -596,16 +610,16 @@ export function greatSeaMaps(
     const names: PlaceName[] = [];
     for (const s of sectors) {
         const ground = groundOf(withoutSea(s.room).tris);
-        const extent = extentOfTris(ground);
+        const middle = islandMiddle(s.room);
         /* a sector's pins and name wait for the player to sail into it (TWW-49) */
         for (const p of s.room.pins) if (onSea(p)) pins.push({ ...p, area: p.area ?? s.locationId });
-        if (!extent) continue;
+        if (!middle) continue;
         islands.push(cellLoops(trianglesToCells(ground, g), g));
         /* a name, not a pin: the core draws it as text, never folded into a count at the chart's
          * zoom as the pins it was until 0.8.23 were (MAP-31) */
         names.push({
             label: s.name,
-            world: roundWorld({ x: (extent.xMin + extent.xMax) / 2, y: medianY(ground), z: (extent.zMin + extent.zMax) / 2 }),
+            world: middle,
             area: s.locationId,
         });
     }
@@ -617,12 +631,14 @@ export function greatSeaMaps(
         seen.add(p.id);
     }
     const seaLayer = (id: string, rooms: number[]): MapLayer =>
-        layerOf({ id, name: SEA_LAYER_NAME, priority: 1, rooms, affine: CHART_AFFINE, refY: 0, pins, placeNames: names, floorplan: sea.locationId });
+        layerOf({ id, name: SEA_LAYER_NAME, priority: 1, rooms, affine: CHART_AFFINE, refY: 0, pins: [...pins, ...seaGoals], placeNames: names, floorplan: sea.locationId });
     const islandLayers = sectors.map(s => {
         const land = withoutSea(s.room);
         const island = roomsLayer(s.locationId, s.name, [land], placeOf);
         return { s, island: island && { ...island, layer: { ...island.layer, priority: 2, ...islandRange(land) } } };
     });
+    const closeUps = new Set(islandLayers.flatMap(({ island }) => island?.layer.landmarks.map(p => p.id) ?? []));
+    const seaGoals = goals.map(p => (closeUps.has(p.id) ? { ...p, id: `${p.id}${ON_SEA}` } : p));
     return {
         locations: [
             { id: sea.locationId, location: locationOf(sea.name, [seaLayer(sea.locationId, [])]) },

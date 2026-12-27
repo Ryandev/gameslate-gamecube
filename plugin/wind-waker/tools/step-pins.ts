@@ -1,0 +1,104 @@
+import type { Condition, MapLandmark } from '@gameslate/sdk';
+import { getStepSpot, stepPinId, type Spot, type StepSpot } from '../guide/step-spots.js';
+import { walkthrough } from '../guide/walkthrough.js';
+import { chestPinId } from '../pin-ids.js';
+import { placeId, TWW_SEA_LOADING } from '../places.js';
+import { TWW_SEA_ROOMS } from '../stages.js';
+import type { ActorEntry } from './actors.js';
+import { doorways, islandMiddle, ON_SEA, sectorSquare, type RoomData, type SeaSector } from './maps.js';
+
+/*
+ * The story's pins (TWW-70): each walkthrough step's spot, found on the player's disc by what
+ * step-spots.ts names there. A pin stands for its step's goal, so the app draws it only while Next
+ * is that step. A step's pin is on its place's map, and on the whole Great Sea at the spot itself or,
+ * for a step inside somewhere, at the island it's reached from.
+ */
+
+export type SearchedRoom = RoomData & { readonly actors: readonly ActorEntry[] };
+type World = MapLandmark['world'];
+
+interface StepGoal {
+    readonly spot: StepSpot;
+    readonly locationId: string;
+    /** the pin without where it is */
+    readonly pin: Omit<MapLandmark, 'world'>;
+}
+
+const GOALS: readonly StepGoal[] = walkthrough.chapters.flatMap(c =>
+    c.steps.map(s => {
+        const spot = getStepSpot(s.id);
+        const locationId = placeId(spot.place);
+        const pinId = stepPinId(s.id);
+        const gates = [c.revealWhen, s.revealWhen].filter((g): g is Condition => g !== undefined);
+        const pin = {
+            id: pinId,
+            label: s.title,
+            kind: 'poi' as const,
+            goal: { locationId, pinId },
+            ...(gates.length > 0 ? { revealWhen: { all: gates } } : {}),
+        };
+        return { spot, locationId, pin };
+    }),
+);
+
+const round = (n: number): number => Math.round(n * 10) / 10;
+
+/** Everywhere in a room a spot is. */
+function worldsOf(spot: Spot, room: SearchedRoom): World[] {
+    /* at the door's sill, where Link stands to go through, so it's on that floor's map */
+    if ('door' in spot) return doorways(room, d => d.stage).flatMap(d => (d.dest.stage === spot.door ? [[d.pin.world[0], round(d.sillY), d.pin.world[2]]] : []));
+    if ('actor' in spot) {
+        const at = room.actors.filter(a => a.name === spot.actor && (spot.layers === undefined || (a.layer !== undefined && spot.layers.includes(a.layer))));
+        return (spot.every ? at : at.slice(0, 1)).map(a => [round(a.x), round(a.y), round(a.z)]);
+    }
+    if ('chest' in spot) {
+        const [table, no] = spot.chest;
+        const chest = room.pins.find(p => p.id === chestPinId(table, no));
+        return chest ? [chest.world] : [];
+    }
+    if ('chartSpots' in spot) return room.pins.filter(p => p.id.startsWith(`chart_${room.room}_${spot.chartSpots}_`)).map(p => p.world);
+    const middle = islandMiddle(room);
+    return middle ? [middle] : [];
+}
+
+/** A step's pins among some rooms: its first spot any of them has, a pin at each place it is there
+ * (a door drawn twice is one door), the first under the step's own id. */
+function pinsAmong(goal: StepGoal, rooms: readonly SearchedRoom[]): Array<{ room: number; pin: MapLandmark }> {
+    for (const spot of goal.spot.find) {
+        const found = rooms.flatMap(r => worldsOf(spot, r).map(world => ({ room: r.room, world })));
+        const kept = 'chartSpots' in spot || ('actor' in spot && spot.every) ? found : found.slice(0, 1);
+        if (kept.length > 0) return kept.map(({ room, world }, i) => ({ room, pin: { ...goal.pin, id: i === 0 ? goal.pin.id : `${goal.pin.id}_${i + 1}`, world } }));
+    }
+    return [];
+}
+
+/** A place's rooms with the pins of the steps there added to the rooms they're in. A spot the disc
+ * hasn't leaves its step without a pin on this map; the disc test holds that every step has one. */
+export function withStepPins<R extends SearchedRoom>(locationId: string, rooms: readonly R[]): R[] {
+    const placed = GOALS.filter(g => g.locationId === locationId).flatMap(g => pinsAmong(g, rooms));
+    return rooms.map(r => ({ ...r, pins: [...r.pins, ...placed.filter(p => p.room === r.room).map(p => p.pin)] }));
+}
+
+/** Where a sector is on the sea: its island's middle, or its square's where it has no ground. */
+function sectorSpot(island: string, sectors: readonly SeaSector[]): World {
+    const no = TWW_SEA_ROOMS.indexOf(island) + 1;
+    const sector = sectors.find(s => s.room.room === no);
+    const square = sectorSquare(no);
+    return (sector && islandMiddle(sector.room)) ?? [(square.xMin + square.xMax) / 2, 0, (square.zMin + square.zMax) / 2];
+}
+
+/** Every step's marks on the whole sea, from sectors that hold their own steps' pins. */
+export function seaGoalPins(sectors: readonly SeaSector[]): MapLandmark[] {
+    const onSea = new Set(sectors.map(s => s.locationId));
+    return GOALS.flatMap(goal => {
+        if (goal.locationId === TWW_SEA_LOADING.id) {
+            const found = pinsAmong(goal, sectors.map(s => ({ ...s.room, actors: s.actors }))).map(p => p.pin);
+            return found.length > 0 ? found : [{ ...goal.pin, world: sectorSpot(goal.spot.island, sectors) }];
+        }
+        const own = onSea.has(goal.locationId) ? sectors.flatMap(s => s.room.pins.filter(p => p.goal?.pinId === goal.pin.id)) : [];
+        /* a sector's step with no ground and no spot of its own keeps its id: this is its only pin */
+        if (own.length > 0) return own;
+        const id = onSea.has(goal.locationId) ? goal.pin.id : `${goal.pin.id}${ON_SEA}`;
+        return [{ ...goal.pin, id, world: sectorSpot(goal.spot.island, sectors) }];
+    });
+}

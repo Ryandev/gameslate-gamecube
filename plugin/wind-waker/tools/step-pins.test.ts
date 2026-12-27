@@ -1,0 +1,128 @@
+import { goalPinProblems, knownGoalPins, type MapLandmark } from '@gameslate/sdk';
+import { describe, expect, it } from 'vitest';
+import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
+import { buildDzb, buildStageDisc, SEA_POI_ROOMS, square, wall } from '../fixtures/fake-stage.js';
+import { STEP_SPOTS } from '../guide/step-spots.js';
+import { walkthrough } from '../guide/walkthrough.js';
+import { placeId } from '../places.js';
+import { TWW_SEA_ROOMS } from '../stages.js';
+import type { ActorEntry } from './actors.js';
+import { twwExtractor } from './assets.js';
+import { parseDzb } from './dzb.js';
+import { sectorSquare, type SeaSector } from './maps.js';
+import { seaGoalPins, withStepPins, type SearchedRoom } from './step-pins.js';
+
+/* the pins of the story's steps, on hand-made rooms (TWW-70): every position is the test's */
+
+const actor = (name: string, x: number, y: number, z: number): ActorEntry => ({ name, chunk: 'ACTR', params: 0, x, y, z, angleX: 0, angleY: 0, angleZ: 0 });
+const room = (n: number, over: Partial<SearchedRoom> = {}): SearchedRoom => ({ room: n, tris: [], exits: [], pins: [], actors: [], ...over });
+const chest = (id: string, x: number): MapLandmark => ({ id, label: 'Chest', world: [x, 5, 0], kind: 'poi', category: 'chests' });
+const spots = (rooms: readonly SearchedRoom[]) => rooms.map(r => r.pins.filter(p => p.goal).map(p => [p.id, p.world]));
+const doors = (...stages: string[]): Pick<SearchedRoom, 'tris' | 'exits'> => ({
+    tris: parseDzb(buildDzb(stages.map((_, i) => wall((i + 1) * 1000, 0, i)))),
+    exits: stages.map(stage => ({ stage, room: 0 })),
+});
+const island = (name: string, over: Partial<SearchedRoom> = {}): SeaSector => {
+    const n = TWW_SEA_ROOMS.indexOf(name) + 1;
+    const { xMin, zMin } = sectorSquare(n);
+    const at = room(n, { tris: parseDzb(buildDzb(square(xMin + 40000, zMin + 40000, xMin + 42000, zMin + 42000, 300))), ...over });
+    const [placed] = withStepPins(placeId(name), [at]);
+    return { room: placed ?? at, name, locationId: placeId(name), actors: at.actors };
+};
+
+describe('the step pins of a place', () => {
+    it('TWW-70: puts each step at the door it is behind, in the room that has it, and leaves out what no room has', () => {
+        const [one, two] = spots(withStepPins('dragon-roost-cavern', [room(2, doors('M_Dra09')), room(10, doors('Cave01', 'M_DragB'))]));
+        expect(one?.map(([id]) => id)).toEqual(['next_grappling_hook']);
+        expect(two?.map(([id]) => id)).toEqual(['next_gohma']);
+        /* the second door of its room, not the first */
+        expect(two?.[0]?.[1]).toMatchObject({ 0: expect.closeTo(2000, -2) as number });
+        expect(spots(withStepPins('dragon-roost-cavern', [room(2)]))).toEqual([[]]);
+        /* one door the disc draws in two places is one step */
+        const twice = room(2, { tris: parseDzb(buildDzb([wall(1000, 0, 0), wall(9000, 0, 0)])), exits: [{ stage: 'M_DragB', room: 0 }] });
+        expect(withStepPins('dragon-roost-cavern', [twice])[0]?.pins).toHaveLength(1);
+    });
+
+    it('TWW-70: finds someone who moves with the story where they stand at that step', () => {
+        const actors = [{ ...actor('Zl1', 1, 1, 1), layer: '0' }, { ...actor('Zl1', 2, 2, 2), layer: '2' }];
+        expect(withStepPins('outset-island', [room(44, { actors })])[0]?.pins.find(p => p.id === 'next_pirates_charm')?.world).toEqual([2, 2, 2]);
+    });
+
+    it('TWW-70: puts a person’s step where the game puts them, a chest’s at its chest', () => {
+        expect(spots(withStepPins('forest-haven-interior', [room(0, { actors: [actor('Ls1', 1, 1, 1), actor('De1', 7, 8, 9), actor('itemDek', 4, 5, 6)] })]))).toEqual([
+            [['next_deku_leaf', [4, 5, 6]], ['next_farores_pearl', [7, 8, 9]]],
+        ]);
+        expect(spots(withStepPins('ganons-tower-maze', [room(0, { pins: [chest('chest_8_1', 1), chest('chest_8_0', 2)] })]))).toEqual([[['next_light_arrows', [2, 5, 0]]]]);
+    });
+
+    it('TWW-70: a chart’s shard is marked at each spot it may lie at, and no other chart’s', () => {
+        const pins = [chest('chart_44_4_0', 10), chest('chart_44_4_2', 20), chest('chart_44_41_0', 30)];
+        const marked = withStepPins('outset-island', [room(44, { pins })])[0]?.pins.filter(p => p.goal?.pinId === 'next_shard_4');
+        expect(marked?.map(p => [p.id, p.world[0]])).toEqual([['next_shard_4', 10], ['next_shard_4_2', 20]]);
+    });
+
+    it('TWW-70: a pin is its step’s goal, named as the step, gated as the step and its chapter', () => {
+        const [pin] = withStepPins('earth-temple', [room(0, doors('M_DaiB'))])[0]?.pins ?? [];
+        const chapter = walkthrough.chapters.find(c => c.id === 'earth_temple');
+        const step = chapter?.steps.find(s => s.id === 'jalhalla');
+        expect(pin).toMatchObject({ id: 'next_jalhalla', label: step?.title, goal: { locationId: 'earth-temple', pinId: 'next_jalhalla' }, revealWhen: { all: [chapter?.revealWhen, step?.revealWhen] } });
+        expect(pin?.goal).not.toHaveProperty('always');
+    });
+});
+
+describe('the steps on the whole sea', () => {
+    const WINDFALL = 'Windfall Island';
+    const sectors = [island(WINDFALL, { actors: [actor('Rsh1', 100, 10, 200)] }), island('Dragon Roost Island'), island('Southern Triangle Island', { tris: [] }), island('Shark Island', { actors: [actor('Ytrnd00', 1, 2, 3)] }), island('Private Oasis', { actors: [actor('Ytrnd00', 4, 5, 6)] })];
+    const pins = seaGoalPins(sectors);
+    const find = (id: string) => pins.find(p => p.id === id)?.world;
+    const middleOf = (name: string) => {
+        const { xMin, zMin } = sectorSquare(TWW_SEA_ROOMS.indexOf(name) + 1);
+        return [xMin + 41000, 300, zMin + 41000];
+    };
+
+    it('TWW-70: marks every step of the story, each for a goal the walkthrough names', () => {
+        expect(new Set(pins.map(p => p.goal?.pinId))).toEqual(new Set([...STEP_SPOTS.keys()].map(id => `next_${id}`)));
+        expect(goalPinProblems(pins, knownGoalPins(walkthrough))).toEqual([]);
+        expect(new Set(pins.map(p => p.id)).size).toBe(pins.length);
+    });
+
+    it('TWW-70: marks a step on an island at its own spot, one inside a place at the island it is reached from', () => {
+        expect(find('next_sail')).toEqual([100, 10, 200]);
+        expect(find('next_gohma_sea')).toEqual(middleOf('Dragon Roost Island'));
+        /* with nothing on the disc for it, the island stands for it; with no ground either, its square */
+        expect(find('next_winds_requiem')).toEqual(middleOf('Dragon Roost Island'));
+        const { xMin, xMax, zMin, zMax } = sectorSquare(32);
+        expect(find('next_place_nayrus_pearl')).toEqual([(xMin + xMax) / 2, 0, (zMin + zMax) / 2]);
+    });
+
+    it('TWW-70: marks the wind god at each place he waits', () =>
+        expect(['next_ballad_of_gales', 'next_ballad_of_gales_2'].map(find)).toEqual([[1, 2, 3], [4, 5, 6]]));
+});
+
+describe('the built maps', () => {
+    const disc = buildStageDisc('GZLE01.00', {
+        /* two rooms: the door into the boss's stage is in the second */
+        kaze: { 0: { tris: square(0, 0, 2000, 2000) }, 12: { tris: [...square(2000, 0, 4000, 2000), wall(3000, 500, 0)], exits: [{ stage: 'kazeB', room: 0 }] } },
+        sea: { ...SEA_POI_ROOMS, 11: { tris: square(-1000, -201000, 1000, -199000, 200), actors: { ACTR: [{ name: 'Rsh1', pos: [10, 200, -200000] }] } } },
+    });
+    const inputs = [inputFile('Wind Waker.iso', disc)];
+    const layersOf = (asset: string, id: string) => {
+        const o = twwExtractor().buildAsset(asset, inputs).find(x => x.kind === 'location' && x.id === id);
+        if (o?.kind !== 'location') throw new Error(`no ${id}`);
+        return o.location.map?.layers ?? [];
+    };
+    const goalsOn = (layers: ReturnType<typeof layersOf>) => layers.map(l => l.landmarks.filter(p => p.goal).map(p => [p.id, p.area]));
+
+    it('TWW-70: a dungeon’s map holds its step’s pin, seen before the player has been there, beside pins that wait', () => {
+        const layers = layersOf('map.wind-temple', 'wind-temple');
+        expect(goalsOn(layers)).toEqual([[['next_molgera', undefined]]]);
+        expect(layers[0]?.landmarks.find(p => p.kind === 'exit')?.area).toBe('wind-temple');
+    });
+
+    it('TWW-70: Windfall’s close-up holds the sail’s pin, and the whole sea its own mark of it', () => {
+        const [sea, closeUp] = goalsOn(layersOf('map.the-great-sea', 'windfall-island'));
+        expect(closeUp?.map(([id]) => id)).toContain('next_sail');
+        expect(sea?.map(([id]) => id)).toContain('next_sail_sea');
+        expect(sea?.map(([id]) => id)).not.toContain('next_sail');
+    });
+});

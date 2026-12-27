@@ -1,4 +1,4 @@
-import type { CatalogueMission, Condition, MissionSection } from '@gameslate/sdk';
+import { guard, guardNotNull, type CatalogueMission, type Condition, type MissionSection, type RowPin } from '@gameslate/sdk';
 import { TWW_TRIFORCE_SHARDS } from '../items.js';
 import {
     ALL_PEARLS,
@@ -13,6 +13,9 @@ import {
     SWORD_HALF_POWER_OR_MORE,
     TRIFORCE_QUEST_STARTED,
 } from './conditions.js';
+import { shardStepId } from './step-spots.js';
+import { SHARDS } from './triforce.js';
+import { walkthrough } from './walkthrough.js';
 
 /*
  * The main quest and the side quests, each done by what the save holds: an item, a song, a pearl,
@@ -27,7 +30,21 @@ import {
  * `spoilerProblems` refuses it as a heading).
  */
 
-const pearl = (id: string, title: string, where: string, revealWhen: Condition, steps: CatalogueMission['steps']) => ({
+/** Show on map for a quest: the walkthrough's steps `from` to `to`, the first still to do
+ * (TWW-71). Its pins are the steps' own, so Missions and Next can't point apart. */
+function stepsOnMap(from: string, to: string): RowPin[] {
+    const all = walkthrough.chapters.flatMap(c => c.steps);
+    const [first, last] = [all.findIndex(s => s.id === from), all.findIndex(s => s.id === to)];
+    guard(first >= 0 && last >= first, `wind-waker: no steps from ${from} to ${to}`);
+    return all.slice(first, last + 1).map(({ id, done, pinId, locationId }) => {
+        guardNotNull(done, `wind-waker: step ${id} has no done`);
+        guardNotNull(pinId, `wind-waker: step ${id} has no pin`);
+        guardNotNull(locationId, `wind-waker: step ${id} has no place`);
+        return { when: { not: done }, pinId, locationId };
+    });
+}
+
+const pearl = (id: string, title: string, where: string, revealWhen: Condition, firstStep: string, steps: CatalogueMission['steps']) => ({
     id,
     title,
     revealWhen,
@@ -36,6 +53,7 @@ const pearl = (id: string, title: string, where: string, revealWhen: Condition, 
     location: where,
     done: { has: id },
     steps,
+    pins: stepsOnMap(firstStep, id.replace('-', '_')),
     ask: `How do I get ${title} from where I am now?`,
 });
 
@@ -53,18 +71,18 @@ export const missionSections: MissionSection[] = [
 ];
 
 export const missions: CatalogueMission[] = [
-    pearl('dins-pearl', 'Din’s Pearl', 'Dragon Roost Island', DINS_PEARL_TOLD, [
+    pearl('dins-pearl', 'Din’s Pearl', 'Dragon Roost Island', DINS_PEARL_TOLD, 'wind_waker', [
         step('wind-waker', 'Wind Waker'),
         step('winds-requiem', 'Wind’s Requiem'),
         step('grappling-hook', 'Grappling Hook (Dragon Roost Cavern)'),
         { id: 'gohma', label: 'Clear Dragon Roost Cavern', done: BOSS_BEATEN.gohma },
     ]),
-    pearl('farores-pearl', 'Farore’s Pearl', 'Forest Haven', FARORES_PEARL_TOLD, [
+    pearl('farores-pearl', 'Farore’s Pearl', 'Forest Haven', FARORES_PEARL_TOLD, 'deku_leaf', [
         step('deku-leaf', 'Deku Leaf'),
         step('boomerang', 'Boomerang (Forbidden Woods)'),
         { id: 'kalle-demos', label: 'Clear the Forbidden Woods', done: BOSS_BEATEN.kalleDemos },
     ]),
-    pearl('nayrus-pearl', 'Nayru’s Pearl', 'Outset Island', NAYRUS_PEARL_TOLD, [
+    pearl('nayrus-pearl', 'Nayru’s Pearl', 'Outset Island', NAYRUS_PEARL_TOLD, 'password', [
         step('bombs', 'Bombs (Tetra’s ship)'),
     ]),
     {
@@ -85,6 +103,7 @@ export const missions: CatalogueMission[] = [
             { id: 'gohdan', label: 'Clear the Tower of the Gods', done: BOSS_BEATEN.gohdan },
             step('master-sword', 'Draw the sword from its pedestal'),
         ],
+        pins: stepsOnMap('place_dins_pearl', 'master_sword'),
         ask: 'How do I clear the Tower of the Gods, then reach the Master Sword from here?',
     },
     {
@@ -105,6 +124,7 @@ export const missions: CatalogueMission[] = [
             { id: 'molgera', label: 'Clear the Wind Temple', done: BOSS_BEATEN.molgera },
             { id: 'one-sage', label: 'The sword half woken', done: SWORD_HALF_POWER_OR_MORE },
         ],
+        pins: stepsOnMap('power_bracelets', 'molgera'),
         ask: 'Which of the Earth and Wind Temples should I do next, and how do I reach it from here?',
     },
     {
@@ -116,6 +136,7 @@ export const missions: CatalogueMission[] = [
         done: ALL_SHARDS,
         revealWhen: TRIFORCE_QUEST_STARTED,
         progress: { counter: 'triforceShards', target: TWW_TRIFORCE_SHARDS },
+        pins: stepsOnMap('bigger_wallet', shardStepId(SHARDS.length)),
         ask: 'Which Triforce shard is easiest to get next from here, and what do I need for it?',
     },
     {
@@ -128,6 +149,7 @@ export const missions: CatalogueMission[] = [
         done: { has: 'light-arrows' },
         revealWhen: ALL_SHARDS,
         steps: [{ id: 'shards', label: 'All eight Triforce shards', done: ALL_SHARDS }],
+        pins: stepsOnMap('return_to_hyrule', 'light_arrows'),
         ask: 'How do I get through the last tower from here?',
     },
     {

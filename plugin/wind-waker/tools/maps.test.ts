@@ -322,6 +322,17 @@ describe('the Great Sea', () => {
     const windfall = sector(11, 'Windfall Island', square(-1000, -201000, 1000, -199000, ISLAND_Y));
     const locationOf = (built: ReturnType<typeof greatSeaMaps>, id: string) => built.locations.find(l => l.id === id)?.location;
 
+    it('TWW-70: a goal on the whole sea takes an id of its own where a close-up holds its pin, and waits for no visit', () => {
+        const goal = { id: 'next_x', label: 'X', world: [-200000, 200, 300000] as [number, number, number], kind: 'poi' as const, goal: { locationId: 'outset-island', pinId: 'next_x' } };
+        const offshore = { ...goal, id: 'next_y', world: [-240000, 0, 300000] as [number, number, number], goal: { locationId: 'outset-island', pinId: 'next_y' } };
+        const holding = { ...outset, room: { ...outset.room, pins: [goal, offshore] } };
+        const built = greatSeaMaps(SEA, [holding, windfall], [], placeOf, [goal, offshore]);
+        const goals = (id: string) => locationOf(built, id)?.map?.layers.map(l => l.landmarks.filter(p => p.goal).map(p => [p.id, p.area]));
+        /* off the close-up's edge, the spot is on the whole sea alone, under its own id */
+        expect(goals('outset-island')).toEqual([[['next_x_sea', undefined], ['next_y', undefined]], [['next_x', undefined]]]);
+        expect(goals('windfall-island')).toEqual([[['next_x_sea', undefined], ['next_y', undefined]], []]);
+    });
+
     it('TWW-44: opens each sector on the whole sea, the one drawing every sector shares, its island second', () => {
         const built = greatSeaMaps(SEA, [outset, windfall], [], placeOf);
         const map = locationOf(built, 'outset-island')?.map;

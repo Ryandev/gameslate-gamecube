@@ -1,4 +1,9 @@
-import type { Walkthrough } from '@gameslate/sdk';
+import type { Condition, Walkthrough, WalkthroughStep } from '@gameslate/sdk';
+import { chartHeldBy, chartSalvagedBy, TRIFORCE_CHART_COUNT } from '../charts.js';
+import { eventBit, STORY_EVENTS } from '../events.js';
+import { shardIcon } from '../items.js';
+import { placeId } from '../places.js';
+import { chestCollectedBy } from '../save-flags.js';
 import {
     ALL_PEARLS,
     ALL_SHARDS,
@@ -12,21 +17,54 @@ import {
     MET,
     NAYRUS_PEARL_TOLD,
     SHIELD_HELD,
-    SAGES_DONE,
     SWORD_HELD,
     TRIFORCE_QUEST_STARTED,
 } from './conditions.js';
+import { chartStepId, getStepSpot, shardStepId, stepPinId } from './step-spots.js';
+import { DECIPHER, SHARDS, type ShardGuide } from './triforce.js';
 
 /*
  * The story in chapters: enough to get unstuck, not a full route. Our own words, cut from the
  * master in the git-ignored private/wind-waker/master.md and checked with `gameslate-plugin
- * overlap`. A step ticks from an item, a song, a pearl, a count or a boss bit the save holds; a
- * boss the save keeps no mark of (Puppet Ganon, Ganondorf) has no `done`, so it reads not tracked
- * and the next-step card passes over it. Chapter places are TWW_PLACES ids (guide.test.ts).
+ * overlap`. A step ticks from an item, a song, a pearl, a count, a boss's bit or a scene's event
+ * (events.ts, STORY_EVENTS). Where a scene can be past without its mark, what the player couldn't
+ * have without it counts too. Next takes a chapter as behind once its last step is done, so a
+ * chapter's last step can't be done with an earlier one still needed (TWW-69, guide.test.ts).
+ * Each step's place and pin are step-spots.ts'. Chapter places are TWW_PLACES ids.
  * A chapter or step ahead whose title would name what the player hasn't met (a boss, a pearl, a
  * song, the tower's sword) carries the same `revealWhen` as the thing it names (TWW-49).
  */
-export const walkthrough: Walkthrough = {
+
+const event = (name: keyof typeof STORY_EVENTS): Condition => eventBit(STORY_EVENTS[name]);
+const either = (...any: Condition[]): Condition => ({ any });
+
+const LIGHT_ARROWS_HELD: Condition = { has: 'light-arrows' };
+/* the last scene plays only once the fights before it are won */
+const LAST_FIGHT_WON = event('ganondorfBeaten');
+const LAST_FIGHT_REACHED = either(event('puppetGanonBeaten'), LAST_FIGHT_WON);
+
+/* inside it now, or its first room's chest open, or its prize won: out again with neither, the way in is next again */
+const IN_CAVERN = either(chestCollectedBy(3, 0), { has: 'grappling-hook' }, { at: 'dragon-roost-cavern' });
+
+const pearlSet = (name: 'dinsPearlSet' | 'faroresPearlSet' | 'nayrusPearlSet'): Condition => either(event(name), event('towerRaised'), { has: 'command-melody' });
+
+const shardHeld = (s: ShardGuide): Condition => either({ has: shardIcon(s.no) }, chartSalvagedBy(s.no));
+
+const chartStep = (s: ShardGuide): WalkthroughStep => ({
+    id: chartStepId(s.no),
+    title: `Find Triforce Chart ${s.no}`,
+    text: s.chart,
+    done: either(chartHeldBy(s.no), shardHeld(s)),
+});
+
+const shardStep = (s: ShardGuide): WalkthroughStep => ({
+    id: shardStepId(s.no),
+    title: `Raise ${s.name}`,
+    text: `Sail to ${s.sunk}. The deciphered chart shows which of the marked spots is yours: stop over the light on the water and lower the Grappling Hook.`,
+    done: shardHeld(s),
+});
+
+const story: Walkthrough = {
     chapters: [
         {
             id: 'outset',
@@ -49,6 +87,7 @@ export const walkthrough: Walkthrough = {
                     id: 'fairy_woods',
                     title: 'Find the girl in the woods',
                     text: 'Follow the path up the island, cutting the small trees in your way, then cross the bridge into the cave and the woods beyond. A few Bokoblins stand between you and her.',
+                    done: either(event('girlFound'), SHIELD_HELD),
                 },
                 {
                     id: 'shield',
@@ -66,13 +105,14 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'pirates_charm',
                     title: 'Take Tetra’s charm',
-                    text: 'Tetra fires you into the fortress and slips a charm into your pocket. It lets her talk to you from far away.',
+                    text: 'Talk to Tetra by the pirates’ ship when you’re ready to leave Outset. On the way she fires you into the fortress and slips a charm into your pocket, which lets her talk to you from far away.',
                     done: { has: 'pirates-charm' },
                 },
                 {
                     id: 'sneak_in',
                     title: 'Sneak to the top',
                     text: 'You land without your sword, so hide under barrels and keep still while guards and searchlights look your way. If you’re caught, you wake in a cell: climb to the shelf, move the pot and crawl out. Work upward until you reach your sword; you’re whisked away before you can free the captives.',
+                    done: either(event('fortressLeft'), { has: 'sail' }),
                 },
             ],
         },
@@ -110,8 +150,15 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'delivery_bag',
                     title: 'Meet the Rito',
-                    text: 'In the village, the postman Quill gives you a bag for letters and Medli hands you a letter for Prince Komali. Deliver it, then toss Medli up to her ledge once the wind favours it, and follow her to the cave.',
+                    text: 'In the village, the postman Quill gives you a bag for letters and Medli hands you a letter for Prince Komali. Take it to him in his room.',
                     done: { has: 'delivery-bag' },
+                },
+                {
+                    id: 'cavern',
+                    title: 'Reach the cavern',
+                    text: 'Behind the village, Medli wants a lift to the ledge above the dried-up spring. Pick her up, wait for the wind to turn that way and throw her. She hands you a bottle; follow the path on to the cave.',
+                    /* neither song nor bag can be left behind: the chapter stays open until both are held */
+                    done: { all: [{ has: 'winds-requiem' }, { has: 'delivery-bag' }, IN_CAVERN] },
                 },
             ],
         },
@@ -177,7 +224,7 @@ export const walkthrough: Walkthrough = {
                     id: 'farores_pearl',
                     revealWhen: FARORES_PEARL_TOLD,
                     title: 'Take Farore’s Pearl',
-                    text: 'When Makar is safe, the warp returns you to the Great Deku Tree, who hands you the second pearl.',
+                    text: 'When Makar is safe, the warp takes you back to the Great Deku Tree, and he hands you the second pearl.',
                     done: { has: 'farores-pearl' },
                 },
             ],
@@ -188,9 +235,15 @@ export const walkthrough: Walkthrough = {
             locationId: 'windfall-island',
             steps: [
                 {
+                    id: 'password',
+                    title: 'Overhear the pirates',
+                    text: 'The pirates are in Windfall’s bomb shop. Crawl into the gap behind it and listen from above until they say their ship’s password.',
+                    done: either(event('passwordHeard'), { has: 'bombs' }),
+                },
+                {
                     id: 'bombs',
                     title: 'Get the pirates’ bombs',
-                    text: 'The pirates are moored at Windfall. Crawl into the gap behind the bomb shop to overhear their password, then enter their ship and cross Niko’s rope room again against a clock. The chest holds bombs, and your boat can fire them as cannon shot.',
+                    text: 'Their ship is moored at Windfall. Give the password at the door, then cross Niko’s rope room again against a clock. The chest holds bombs, and your boat can fire them as cannon shot.',
                     done: { has: 'bombs' },
                 },
             ],
@@ -216,10 +269,25 @@ export const walkthrough: Walkthrough = {
             locationId: 'tower-of-the-gods',
             steps: [
                 {
-                    id: 'pearls_placed',
-                    title: 'Raise the tower',
-                    text: 'Sail to the three Triangle Islands and put each pearl in its statue’s hands: Din’s on the northern island, Farore’s on the eastern and Nayru’s on the southern. When all three are set, a tower climbs out of the sea.',
-                    /* the save keeps the pearls once they're set: holding all three doesn't say the tower rose */
+                    id: 'place_dins_pearl',
+                    revealWhen: DINS_PEARL_TOLD,
+                    title: 'Set Din’s Pearl',
+                    text: 'Sail to Northern Triangle Island and put Din’s Pearl in the statue’s hands. The three pearls go in any order.',
+                    done: pearlSet('dinsPearlSet'),
+                },
+                {
+                    id: 'place_farores_pearl',
+                    revealWhen: FARORES_PEARL_TOLD,
+                    title: 'Set Farore’s Pearl',
+                    text: 'Eastern Triangle Island’s statue takes Farore’s Pearl.',
+                    done: pearlSet('faroresPearlSet'),
+                },
+                {
+                    id: 'place_nayrus_pearl',
+                    revealWhen: NAYRUS_PEARL_TOLD,
+                    title: 'Set Nayru’s Pearl',
+                    text: 'Southern Triangle Island’s statue takes Nayru’s Pearl. When all three are set, a tower climbs out of the sea between the islands.',
+                    done: pearlSet('nayrusPearlSet'),
                 },
                 {
                     id: 'command_melody',
@@ -291,22 +359,8 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'fire_and_ice_arrows',
                     title: 'Meet the Fairy Queen',
-                    text: 'Conduct the Ballad of Gales and choose the Mother and Child Isles. You land inside the rock, where the queen gives your bow fire and ice arrows.',
+                    text: 'Play the Ballad of Gales and pick the Mother and Child Isles. You land inside the rock, where the queen gives your bow fire and ice arrows.',
                     done: FIRE_AND_ICE_HELD,
-                },
-                {
-                    id: 'power_bracelets',
-                    title: 'Freeze Fire Mountain',
-                    text: 'Shoot an ice arrow at the lava flowing from Fire Mountain, then climb to the crater and drop in. You have a few minutes: clear the bats and Magtails, and the chest holds the Power Bracelets.',
-                    done: { has: 'power-bracelets' },
-                    locationId: 'fire-mountain',
-                },
-                {
-                    id: 'iron_boots',
-                    title: 'Thaw Ice Ring Isle',
-                    text: 'Loose a fire arrow at the island west of Forest Haven to warm it for a short while, then cross the ice to the cave. The chest holds the Iron Boots, which keep strong wind from blowing you over.',
-                    done: { has: 'iron-boots' },
-                    locationId: 'ice-ring-isle',
                 },
             ],
         },
@@ -317,11 +371,22 @@ export const walkthrough: Walkthrough = {
             locationId: 'earth-temple',
             steps: [
                 {
+                    id: 'power_bracelets',
+                    title: 'Freeze Fire Mountain',
+                    text: 'Shoot an ice arrow at the lava flowing from Fire Mountain, then climb to the crater and drop in. You have a few minutes: clear the bats and Magtails, and the chest holds the Power Bracelets.',
+                    done: { has: 'power-bracelets' },
+                },
+                {
                     id: 'earth_gods_lyric',
                     title: 'Learn the Earth God’s Lyric',
-                    text: 'Use the bracelets to lift and smash the stone head on Headstone Island, then conduct the tune on the seal in the cave. Next, warp to Dragon Roost, find Medli on a high cliff behind the village and conduct the song for her.',
+                    text: 'Use the bracelets to lift and smash the stone head on Headstone Island, then conduct the tune on the seal in the cave.',
                     done: { has: 'earth-gods-lyric' },
-                    locationId: 'headstone-island',
+                },
+                {
+                    id: 'medli',
+                    title: 'Play it at Dragon Roost',
+                    text: 'Warp to Dragon Roost, find Medli on a high cliff behind the village and conduct the song for her. She comes with you to the temple.',
+                    done: either(event('lyricPlayed'), { has: 'mirror-shield' }, BOSS_BEATEN.jalhalla),
                 },
                 {
                     id: 'mirror_shield',
@@ -345,11 +410,22 @@ export const walkthrough: Walkthrough = {
             locationId: 'wind-temple',
             steps: [
                 {
+                    id: 'iron_boots',
+                    title: 'Thaw Ice Ring Isle',
+                    text: 'Loose a fire arrow at the island west of Forest Haven to warm it for a short while, then cross the ice to the cave. The chest holds the Iron Boots, which keep strong wind from blowing you over.',
+                    done: { has: 'iron-boots' },
+                },
+                {
                     id: 'wind_gods_aria',
                     title: 'Learn the Wind God’s Aria',
-                    text: 'On Gale Isle, wear the Iron Boots to walk against the gale and smash the stone head blowing it with the hammer. Conduct the tune on the seal in the cave. Then warp to Forest Haven, swing into the waterfall and play it for Makar.',
+                    text: 'On Gale Isle, wear the Iron Boots to walk against the gale and smash the stone head blowing it with the hammer. Conduct the tune on the seal in the cave.',
                     done: { has: 'wind-gods-aria' },
-                    locationId: 'gale-isle',
+                },
+                {
+                    id: 'makar',
+                    title: 'Play it at Forest Haven',
+                    text: 'Warp to Forest Haven, swing into the cave behind the waterfall and conduct the song for Makar. He comes with you to the temple.',
+                    done: either(event('ariaPlayed'), { has: 'hookshot' }, BOSS_BEATEN.molgera),
                 },
                 {
                     id: 'hookshot',
@@ -361,14 +437,8 @@ export const walkthrough: Walkthrough = {
                     id: 'molgera',
                     revealWhen: MET.molgera,
                     title: 'Defeat Molgera',
-                    text: 'Hookshot its tongue when it rises from the sand and slash as you are pulled in. Pull its small followers out of the sand the same way.',
+                    text: 'Hookshot its tongue when it rises from the sand and slash as you are pulled in. Pull its small followers out of the sand the same way. With both temples done, your sword gets its full power back.',
                     done: BOSS_BEATEN.molgera,
-                },
-                {
-                    id: 'sword_woken',
-                    title: 'Wake the sword',
-                    text: 'Clear both temples. With both done, the sword gets its full power back.',
-                    done: SAGES_DONE,
                 },
             ],
         },
@@ -382,18 +452,23 @@ export const walkthrough: Walkthrough = {
                     id: 'bigger_wallet',
                     title: 'Get a bigger wallet',
                     text: 'Tingle charges 398 Rupees to read a chart, more than the smallest wallet holds. Great Fairies on Outset Island and Northern Fairy Island each enlarge it.',
-                    done: { counter: 'walletCapacity', gte: 1000 },
+                    done: either({ counter: 'walletCapacity', gte: 1000 }, { counter: 'chartsDeciphered', gte: TRIFORCE_CHART_COUNT }, ALL_SHARDS),
                 },
+                ...SHARDS.map(chartStep),
                 {
                     id: 'charts',
                     title: 'Have Tingle read the charts',
-                    text: 'Eight Triforce Charts lie around the sea; Ref’s Secrets lists where. Pay Tingle on Tingle Island to decipher each one.',
+                    text: `${DECIPHER} A deciphered chart marks where its shard lies on the sea floor.`,
+                    done: either({ counter: 'chartsDeciphered', gte: TRIFORCE_CHART_COUNT }, ALL_SHARDS),
                 },
+                ...SHARDS.map(shardStep),
                 {
-                    id: 'shards',
-                    title: 'Salvage the eight shards',
-                    text: 'Each deciphered chart marks where a shard lies on the sea floor. Sail there and lift it with the boat’s crane, the Grappling Hook. All eight make the Triforce of Courage.',
-                    done: ALL_SHARDS,
+                    id: 'return_to_hyrule',
+                    revealWhen: ALL_SHARDS,
+                    title: 'Return to the sunken castle',
+                    text: 'With the shards whole, go back down to the sunken castle through the Tower of the Gods’ portal. Two tough Darknuts attack in the basement. Then cut through the red barrier outside with the Master Sword and cross to the last tower.',
+                    /* last of the hunt, so the hunt is behind only with every shard raised */
+                    done: { all: [ALL_SHARDS, either(event('barrierCut'), LIGHT_ARROWS_HELD)] },
                 },
             ],
         },
@@ -404,14 +479,32 @@ export const walkthrough: Walkthrough = {
             locationId: 'ganons-tower-entrance',
             steps: [
                 {
-                    id: 'return_to_hyrule',
-                    title: 'Return to the sunken castle',
-                    text: 'With the shards whole, go back down to the sunken castle. Two tough Darknuts attack in the basement. Then cut through the red barrier outside with the Master Sword and cross to the tower.',
+                    id: 'gohma_again',
+                    revealWhen: MET.gohma,
+                    title: 'Beat Gohma again',
+                    text: 'Four paths lead to old bosses, in any order, and you have only limited gear in each. For Gohma, swing on the dragon’s tail with the Grappling Hook again.',
+                    done: either(event('gohmaAgain'), LIGHT_ARROWS_HELD),
                 },
                 {
-                    id: 'rematches',
-                    title: 'Face the old bosses again',
-                    text: 'Four paths lead to Gohma, Kalle Demos, Jalhalla and Molgera again, and you have only limited gear in each. Beat all four to open the way on.',
+                    id: 'kalle_demos_again',
+                    revealWhen: MET.kalleDemos,
+                    title: 'Beat Kalle Demos again',
+                    text: 'The Boomerang cuts its vines, as before.',
+                    done: either(event('kalleDemosAgain'), LIGHT_ARROWS_HELD),
+                },
+                {
+                    id: 'jalhalla_again',
+                    revealWhen: MET.jalhalla,
+                    title: 'Beat Jalhalla again',
+                    text: 'Turn the light on him with the Mirror Shield, then throw him at the spiked pillars.',
+                    done: either(event('jalhallaAgain'), LIGHT_ARROWS_HELD),
+                },
+                {
+                    id: 'molgera_again',
+                    revealWhen: MET.molgera,
+                    title: 'Beat Molgera again',
+                    text: 'Pull its tongue in with the Hookshot. With all four beaten, the way on opens.',
+                    done: either(event('molgeraAgain'), LIGHT_ARROWS_HELD),
                 },
                 {
                     id: 'light_arrows',
@@ -424,14 +517,23 @@ export const walkthrough: Walkthrough = {
                     revealWhen: MET.puppetGanon,
                     title: 'Defeat Puppet Ganon',
                     text: 'In each of its three forms, aim a Light Arrow at the glowing orb at the end of its tail. The Boomerang cuts the strings of the first form.',
+                    done: LAST_FIGHT_REACHED,
                 },
                 {
                     id: 'ganondorf',
                     revealWhen: MET.ganondorf,
                     title: 'Defeat Ganondorf',
                     text: 'Your ally fires Light Arrows that stun him; strike while he reels. Later, when he starts dodging, hold up the Mirror Shield so the arrow bounces into him, then finish the fight.',
+                    done: LAST_FIGHT_WON,
                 },
             ],
         },
     ],
 };
+
+/** A step with the place and the pin its row in step-spots.ts gives it (TWW-70). */
+function withPin(step: WalkthroughStep): WalkthroughStep {
+    return { ...step, locationId: placeId(getStepSpot(step.id).place), pinId: stepPinId(step.id) };
+}
+
+export const walkthrough: Walkthrough = { chapters: story.chapters.map(c => ({ ...c, steps: c.steps.map(withPin) })) };

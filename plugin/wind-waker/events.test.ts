@@ -1,7 +1,7 @@
 import { createEvaluationContext, evaluate, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
-import { deliveryHandedOver, eventBit, EVENT_BYTES, letterRead } from './events.js';
+import { deliveryHandedOver, eventBit, EVENT_BYTES, letterRead, STORY_EVENTS } from './events.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { GREAT_FAIRY_EVENTS } from './great-fairies.js';
 import { HEART_PIECE_SLOTS } from './heart-pieces.js';
@@ -46,15 +46,22 @@ describe('the save’s events (TWW-55)', () => {
     it('TWW-55: the deliveries’ word streams low byte first, so delivery i is bit i', () =>
         expect(decode({ deliveriesGot: 0x04030201 }).flagSets?.['deliveries']).toEqual([1, 2, 3, 4]));
 
-    it('TWW-55: streams the bytes a piece or a fairy reads, and no more', () => {
+    it('TWW-55: streams the bytes a piece, a fairy or a scene of the story reads, and no more', () => {
         const pieces = [...HEART_PIECE_SLOTS.values()].flatMap(s => (s.kind === 'event' ? [s.no >> 8] : s.kind === 'letter' ? [s.byte] : []));
         const fairies = [...GREAT_FAIRY_EVENTS.values()].map(no => no >> 8);
-        expect([...EVENT_BYTES].sort()).toEqual([...new Set([...pieces, ...fairies])].sort());
+        expect([...EVENT_BYTES].sort()).toEqual([...new Set([...pieces, ...fairies, ...Object.values(STORY_EVENTS).map(no => no >> 8)])].sort());
     });
 
     /* a built map's pins hold a byte's place: a new byte goes at the end of this list too */
     it('TWW-55: each streamed byte keeps its place', () =>
         expect(EVENT_BYTES.slice(0, 15)).toEqual([0x0f, 0x10, 0x13, 0x1b, 0x20, 0x22, 0x25, 0x2b, 0x2e, 0x3e, 0x30, 0x31, 0xac, 0xae, 0xb5]));
+
+    it.each(Object.entries(STORY_EVENTS))('TWW-68: the scene %s reads from its own bit alone', (_, no) => {
+        const [byte, mask] = [no >> 8, no & 0xff];
+        const others = Object.fromEntries(EVENT_BYTES.map(b => [b, b === byte ? 0xff & ~mask : 0xff]));
+        expect(read(eventBit(no), decode({ event: { [byte]: mask } }))).toBe('met');
+        expect(read(eventBit(no), decode({ event: others }))).toBe('unmet');
+    });
 
     it('TWW-55: refuses an event whose byte isn’t streamed, and one that isn’t a single bit', () => {
         expect(() => eventBit(0x0120)).toThrow(/0x120.*EVENT_BYTES/);

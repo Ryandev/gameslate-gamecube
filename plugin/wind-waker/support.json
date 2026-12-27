@@ -1,0 +1,304 @@
+{
+  "gameId": "wind-waker",
+  "title": "The Legend of Zelda: The Wind Waker",
+  "builds": [
+    {
+      "id": "GZLE01.00",
+      "label": "US disc, first revision (GZLE01)",
+      "verification": "shared_save"
+    }
+  ],
+  "map": {
+    "status": "partial",
+    "assetSource": "local_rom",
+    "geometry": "3d_mesh",
+    "layers": "multi_floor",
+    "actors": {
+      "enemies": "tokens",
+      "npcs": "tokens",
+      "rivalsOrPlayers": "none"
+    }
+  },
+  "vitals": [
+    "hearts",
+    "heartsMax",
+    "heartPieces",
+    "rupees",
+    "walletCapacity",
+    "magic",
+    "magicMax",
+    "arrows",
+    "arrowsMax",
+    "bombs",
+    "bombsMax",
+    "triforceShards",
+    "pearls",
+    "songs"
+  ],
+  "icons": "rom",
+  "reference": [
+    "songs",
+    "pearls",
+    "secrets",
+    "backstory",
+    "story_so_far",
+    "people",
+    "how_to_play",
+    "enemies"
+  ],
+  "links": [],
+  "features": {
+    "map.follow": {
+      "state": "yes"
+    },
+    "map.notes": {
+      "state": "yes"
+    },
+    "map.render": {
+      "state": "partial",
+      "note": "Painted rooms, but not the few the game lights in a way the disc doesn't hold."
+    },
+    "map.outline": {
+      "state": "yes",
+      "seen": "Built from the game's own disc, every place of it."
+    },
+    "map.hybrid": {
+      "state": "yes",
+      "seen": "Built from the game's own disc, every place of it."
+    },
+    "map.tilt3d": {
+      "state": "yes"
+    },
+    "map.rotate": {
+      "state": "yes",
+      "seen": "Every map turns with two fingers, in every game."
+    },
+    "map.heightShading": {
+      "state": "yes",
+      "seen": "Looked at in the app on maps built from the disc."
+    },
+    "map.floors": {
+      "state": "yes",
+      "seen": "Built from the game's own disc, every place of it."
+    },
+    "map.floorNames": {
+      "state": "yes",
+      "seen": "Floors are numbered as the game's own dungeon maps number them."
+    },
+    "map.floorsBelow": {
+      "state": "partial",
+      "note": "Built with the maps, still to be looked at in each dungeon."
+    },
+    "map.wholeMap": {
+      "state": "yes",
+      "seen": "The whole Great Sea is one map, with all 49 sectors."
+    },
+    "map.everyArea": {
+      "state": "yes",
+      "seen": "Built from the game's own disc, every place of it."
+    },
+    "map.playerPosition": {
+      "state": "yes",
+      "seen": "Seen in the running game on shared saves."
+    },
+    "map.playerHeading": {
+      "state": "yes",
+      "seen": "Seen in the running game on shared saves."
+    },
+    "map.fogOfWar": {
+      "state": "no"
+    },
+    "map.secretAreasHidden": {
+      "state": "partial",
+      "note": "An island's name and pins wait until you have been there, but its outline shows."
+    },
+    "map.enemies": {
+      "state": "yes",
+      "seen": "Read from the running game on shared saves."
+    },
+    "map.enemyPictures": {
+      "state": "partial",
+      "note": "Most have a picture, but 18 kinds keep a plain marker."
+    },
+    "map.enemyHealthBars": {
+      "state": "partial",
+      "note": "Read from the running game, but still to be watched falling in a fight."
+    },
+    "map.enemyTips": {
+      "state": "no"
+    },
+    "map.bosses": {
+      "state": "partial",
+      "note": "Marked while the fight is on, still to be checked in play."
+    },
+    "map.bossTips": {
+      "state": "no"
+    },
+    "map.people": {
+      "state": "yes",
+      "seen": "Read from the running game on shared saves."
+    },
+    "map.rivals": {
+      "state": "na"
+    },
+    "map.items": {
+      "state": "yes",
+      "seen": "Built from the game's own disc, every place of it."
+    },
+    "map.exits": {
+      "state": "yes",
+      "seen": "Built from the game's own disc, every place of it."
+    },
+    "map.stairLinks": {
+      "state": "no"
+    },
+    "map.pointsOfInterest": {
+      "state": "yes",
+      "seen": "Built from the game's own disc, every place of it."
+    },
+    "map.clearsFound": {
+      "state": "yes",
+      "seen": "Chests and treasure matched against shared saves."
+    },
+    "map.nextMarked": {
+      "state": "partial",
+      "note": "Every step of the story has a spot on the Map, still to be checked in play."
+    },
+    "map.routes": {
+      "state": "no"
+    },
+    "items.carried": {
+      "state": "yes"
+    },
+    "items.equipment": {
+      "state": "yes",
+      "seen": "Read from shared saves and compared with the game's own pause menus."
+    },
+    "items.counts": {
+      "state": "yes",
+      "seen": "Read from shared saves and compared with the game's own pause menus."
+    },
+    "items.vitals": {
+      "state": "yes",
+      "seen": "Read from shared saves and compared with the game's own pause menus."
+    },
+    "items.level": {
+      "state": "na"
+    },
+    "items.gamePictures": {
+      "state": "yes",
+      "seen": "Built from the disc and compared with the game's own pause menus."
+    },
+    "items.details": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "items.whereToFind": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "items.showOnMap": {
+      "state": "no"
+    },
+    "missions.main": {
+      "state": "yes"
+    },
+    "missions.walkthrough": {
+      "state": "partial",
+      "note": "17 chapters and 68 steps from start to end, still to be checked in play."
+    },
+    "missions.side": {
+      "state": "yes"
+    },
+    "missions.optionalBosses": {
+      "state": "na"
+    },
+    "missions.requirements": {
+      "state": "partial",
+      "note": "Quests list the items they take, but the story's steps do not."
+    },
+    "missions.collectibles": {
+      "state": "yes"
+    },
+    "missions.showOnMap": {
+      "state": "partial",
+      "note": "The main quests can be shown, but not yet the side quests."
+    },
+    "missions.timeline": {
+      "state": "na"
+    },
+    "ref.controls": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.controllerPicture": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.onScreen": {
+      "state": "no"
+    },
+    "ref.howToPlay": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.moves": {
+      "state": "yes",
+      "seen": "The six songs' beats match the ones the game itself checks."
+    },
+    "ref.moveButtons": {
+      "state": "yes",
+      "seen": "The six songs' beats match the ones the game itself checks."
+    },
+    "ref.enemies": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.enemyPictures": {
+      "state": "yes",
+      "seen": "Built from the disc: every enemy listed has one."
+    },
+    "ref.enemyWeaknesses": {
+      "state": "partial",
+      "note": "Some enemies' entries say how to beat them, but not all."
+    },
+    "ref.enemyFilters": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.storySoFar": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.backstory": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.people": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.fillsInAsYouPlay": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "chat.knowsYourGame": {
+      "state": "yes",
+      "seen": "What the chat is told was read on shared saves."
+    },
+    "chat.suggestions": {
+      "state": "yes"
+    },
+    "chat.hints": {
+      "state": "partial",
+      "note": "There are 16 hints, each in three steps, still to be checked in play."
+    }
+  },
+  "pictures": [],
+  "notInGameReasons": {
+    "map.rivals": "There are no rivals and no other players",
+    "items.level": "There are no levels or experience",
+    "missions.optionalBosses": "Every dungeon's boss is part of the story",
+    "missions.timeline": "The game has no timetable of events or best results"
+  }
+}

@@ -238,14 +238,14 @@ describe('the walkthrough', () => {
         expect(walkthrough.chapters.at(-1)?.steps.at(-1)?.id).toBe('ganondorf');
     });
 
-    it('TWW-16: with the inventory unread every step but the bosses and the wallet reads not tracked', () => {
+    it('TWW-16: with the inventory unread every step but the bosses’ and the last two fights’ reads not tracked', () => {
         const ctx = ctxOf(today);
         for (const c of walkthrough.chapters)
             for (const s of c.steps)
-                if (!BOSS_STEPS.some(([chapter, step]) => chapter === c.id && step === s.id) && s.id !== 'bigger_wallet')
-                    expect(getStepStatus(s, today, ctx)).toBe('untracked');
-        /* the wallet reads from the capacities, which need no inventory (TWW-46) */
-        expect(getStepStatus(getStep('triforce', 'bigger_wallet'), today, ctx)).toBe('not_done');
+                if (!BOSS_STEPS.some(([chapter, step]) => chapter === c.id && step === s.id) && !READ_WITHOUT_ITEMS.has(s.id))
+                    expect(getStepStatus(s, today, ctx), s.id).toBe('untracked');
+        /* a small wallet says nothing alone: all eight shards may be up, which only the inventory tells (TWW-69) */
+        expect(getStepStatus(getStep('triforce', 'bigger_wallet'), today, ctx)).toBe('untracked');
         /* the bosses read from their own bits, which need no inventory */
         for (const [chapter, step, table] of BOSS_STEPS)
             expect(getStepStatus(getStep(chapter, step), today, ctx)).toBe(table === TWW_BOSS_TABLES.jalhalla || table === TWW_BOSS_TABLES.molgera ? 'not_done' : 'done');
@@ -254,22 +254,20 @@ describe('the walkthrough', () => {
         expect([next?.chapter.id, next?.step.id]).toEqual(['earth_temple', 'jalhalla']);
     });
 
-    it('TWW-16: with every read on but no sword byte, passes over the sword steps rather than counting them', () => {
-        const noSword = base({ ...midGame, flagSets: { triforce: [0] } });
-        const ctx = ctxOf(noSword);
-        expect(getStepStatus(getStep('wind_temple', 'sword_woken'), noSword, ctx)).toBe(
-            'untracked',
-        );
+    it('TWW-68: a pearl’s step ticks as its statue takes it, not as the pearl is held', () => {
+        const status = (id: string, s: GameState) => getStepStatus(getStep('tower_of_the_gods', id), s, ctxOf(s));
+        const PLACES = ['place_dins_pearl', 'place_farores_pearl', 'place_nayrus_pearl'];
+        const before = decode({ ...MID_GAME, tact: 0 }, TWW_TRACKED);
+        expect(PLACES.map(id => status(id, before))).toEqual(['not_done', 'not_done', 'not_done']);
+        const one = decode({ ...MID_GAME, tact: 0, event: { 0x14: 0x40 } }, TWW_TRACKED);
+        expect(PLACES.map(id => status(id, one))).toEqual(['not_done', 'done', 'not_done']);
+        const raised = decode({ ...MID_GAME, tact: 0, event: { 0x1e: 0x40 } }, TWW_TRACKED);
+        expect(PLACES.map(id => status(id, raised))).toEqual(['done', 'done', 'done']);
     });
 
-    it('TWW-16: leaves raising the tower untracked: the save keeps the pearls once they are set', () =>
-        expect(
-            getStepStatus(getStep('tower_of_the_gods', 'pearls_placed'), midGame, ctxOf(midGame)),
-        ).toBe('untracked'));
-
-    it('TWW-16: points a mid-game save at the Iron Boots, past the Fire Mountain it has done', () => {
+    it('TWW-16: points a mid-game save at the Earth Temple’s song, past the Fire Mountain it has done', () => {
         const next = findNextStep(walkthrough, midGame, ctxOf(midGame));
-        expect([next?.chapter.id, next?.step.id]).toEqual(['fire_and_ice', 'iron_boots']);
+        expect([next?.chapter.id, next?.step.id]).toEqual(['earth_temple', 'earth_gods_lyric']);
     });
 
     it('TWW-16: counts the sword and shield steps done through their upgrades', () => {
@@ -300,7 +298,7 @@ describe('the walkthrough', () => {
         ).toBe('not_done');
     });
 
-    it('TWW-16: offers Puppet Ganon, which the save never marks, once the Light Arrows are held', () => {
+    it('TWW-16: offers Puppet Ganon once the Light Arrows are held', () => {
         const end = decode(
             {
                 ...MID_GAME,
@@ -317,10 +315,13 @@ describe('the walkthrough', () => {
         expect([next?.chapter.id, next?.step.id, next?.tracked]).toEqual([
             'ganons_tower',
             'puppet_ganon',
-            false,
+            true,
         ]);
     });
 });
+
+/* read from events alone, which need no inventory */
+const READ_WITHOUT_ITEMS: ReadonlySet<string> = new Set(['puppet_ganon', 'ganondorf']);
 
 /* each boss step, by chapter and step id, with the table its bit is in */
 const BOSS_STEPS: ReadonlyArray<readonly [string, string, number]> = [
@@ -367,11 +368,16 @@ describe('the bosses', () => {
         expect(getStepStatus(getStep('wind_temple', 'molgera'), inTemple, ctxOf(inTemple))).toBe('not_done');
     });
 
-    it('TWW-36: Puppet Ganon and Ganondorf, which the save never marks, stay not tracked', () => {
-        for (const step of ['puppet_ganon', 'ganondorf']) {
-            expect(getStep('ganons_tower', step).done).toBeUndefined();
-            expect(getStepStatus(getStep('ganons_tower', step), shipped, ctxOf(shipped))).toBe('untracked');
-        }
+    it('TWW-68: Puppet Ganon and Ganondorf tick from the scenes their defeat leads to', () => {
+        const read = (event: Record<number, number>) => {
+            const s = decode({ ...MID_GAME, event }, TWW_TRACKED);
+            return ['puppet_ganon', 'ganondorf'].map(step => getStepStatus(getStep('ganons_tower', step), s, ctxOf(s)));
+        };
+        expect(read({})).toEqual(['not_done', 'not_done']);
+        /* the scene before Puppet Ganon is no defeat */
+        expect(read({ 0x3b: 0x02 })).toEqual(['not_done', 'not_done']);
+        expect(read({ 0x40: 0x02 })).toEqual(['done', 'not_done']);
+        expect(read({ 0x3f: 0x40 })).toEqual(['done', 'done']);
     });
 });
 

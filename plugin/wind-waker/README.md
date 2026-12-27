@@ -1,56 +1,18 @@
----
-gameId: wind-waker
-title: 'The Legend of Zelda: The Wind Waker'
-builds:
-  - id: GZLE01.00
-    label: US disc, first revision (GZLE01)
-    verification: shared_save
-map:
-  status: partial
-  assetSource: local_rom
-  geometry: 3d_mesh
-  layers: multi_floor
-  controls:
-    panZoom: true
-    rotate2d: true
-    tilt3d: true
-  player:
-    position: true
-    heading: true
-    roomOrFloor: true
-  actors:
-    enemies: tokens
-    npcs: tokens
-    rivalsOrPlayers: none
-  pins:
-    exits: true
-    collectiblesOrItems: true
-    objectives: false
-    pointsOfInterest: true
-    autoHideCollected: true
-    customNotes: false
-    wayfinding: false
-panels:
-  vitals: [hearts, heartsMax, heartPieces, rupees, walletCapacity, magic, magicMax, arrows, arrowsMax, bombs, bombsMax, triforceShards, pearls, songs]
-  inventory:
-    items: partial
-    equipment: true
-    counters: true
-    icons: rom
-  missions:
-    main: true
-    side: true
-    collectibles: true
-  reference: [songs, pearls, secrets, backstory, story_so_far, people, how_to_play, enemies]
-  timelines: false
-  ai:
-    stateFacts: true
-    chips: true
-    curatedHints: true
-    wayfindNudges: false
----
-
 # The Legend of Zelda: The Wind Waker
+
+<!-- gameslate:game-support:start -->
+
+| Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
+|---|---|---|---|---|---|---|---|
+| [The Legend of Zelda: The Wind Waker](README.md) | `GZLE01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints |
+
+**4 stars: 78%**
+
+Map 19 of 31, Items 7 of 8, Missions 3 of 6, Manual 12 of 14, Chat 2 of 3
+
+Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Optional bosses (Every dungeon's boss is part of the story); Timeline or best results (The game has no timetable of events or best results)
+
+<!-- gameslate:game-support:end -->
 
 ## Builds & Asset Extraction
 
@@ -244,16 +206,25 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   Tower of the Gods first; both temples, Earth and Wind; the Triforce of Courage; Ganon's
   Tower's Light Arrows) and Side Quests (Fire and Ice Arrows, Song of Passing, freeing Tingle,
   Lenzo's colour Picto Box, the Magic Armor, the Hero's Charm), each with the items it takes as
-  steps. A quest is done by what the save holds: an item, a song, a pearl, the shard count, or the
+  steps. Each main quest has Show on map, for the first of the walkthrough's steps it covers still to
+  do (TWW-71). A quest is done by what the save holds: an item, a song, a pearl, the shard count, or the
   Master Sword's power for the temples, read from the save since the pause-menu reads shipped
   (TWW-22). The pearls', the Master Sword's and the temples' quests list their dungeon's boss as
   a step, ticked from the save's own mark of it (TWW-36).
 - **Walkthrough** (top of Missions, `guide/walkthrough.ts`): seventeen chapters from Outset Island
-  to Ganondorf, in our own words. A step ticks from an item, a song, a pearl or a count. Each
+  to Ganondorf, in our own words. A step ticks from an item, a song, a pearl, a count, or the event
+  the game saves as a scene plays (`STORY_EVENTS`, TWW-68); where a scene may be past without its
+  mark, what comes only after it ticks the step too, so Next never points back (`story-order.test.ts`,
+  TWW-69). The shards' hunt is a step a chart, one for Tingle, and a step a shard (TWW-72). Each
   dungeon boss (Gohma, Kalle Demos, Gohdan, the Helmaroc King, Jalhalla, Molgera) ticks from the
   bit the game sets in its dungeon's save table as the boss dies, read from the dungeon's own copy
-  while Link is in it (TWW-36). Puppet Ganon and Ganondorf leave no such mark: they have no tick,
-  and the next-step card passes over them.
+  while Link is in it (TWW-36). Puppet Ganon and Ganondorf leave no such mark: they tick from the
+  scenes their defeat leads to.
+- **Next on the Map** (`guide/step-spots.ts`, `tools/step-pins.ts`, TWW-70): each step names what
+  marks its spot on the disc (a doorway into a stage, a person or object, a chest, a chart's spots),
+  and Build in the cog finds it and puts a pin there, drawn only while the step is Next. The whole
+  Great Sea marks the step too, at the island for one inside somewhere. A spot the disc hasn't falls
+  back to the middle of the island.
 - **Item guide** (`guide/item-guide.ts`): tapping an Items or Equipment slot shows what the item
   does and where to find it. An upgraded item counts as held through its upgrade (the bow with
   Fire and Ice or Light Arrows, the Deluxe Picto Box, the Master Sword or Mirror Shield). Here
@@ -361,8 +332,9 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 | Items, equipment, songs, pearls, shards | the Inventory tab's grids; the top row's counts | read from the save (the pause menus) |
 | The pause menu's layout | the Inventory tab: Items in the item screen's order, six to a row (44 px touch areas on a phone), the Triforce shards four to a row, each bottle showing its content, an upgrade one slot at the stage held; Quest Status's grids | from the pack |
 | Item pictures | every slot, and the hearts', arrows' and bombs' counters, after Build in the cog | built from the disc |
-| Missions and walkthrough | the Missions tab | written; ticked from the save |
-| Bosses beaten | the Missions tab: the walkthrough's "Defeat Gohma" … "Defeat Molgera" steps, and the dungeon steps ("Clear Dragon Roost Cavern") in Din's Pearl, Farore's Pearl, The Master Sword and The Earth and Wind Temples | read from the save; Puppet Ganon and Ganondorf not tracked |
+| Missions and walkthrough | the Missions tab | written; ticked from the save; the scenes' ticks untested in play (Caveats) |
+| Next on the Map | the Map tab, after Build in the cog; Show on map on Next and on each main quest | found on the disc as the maps build; untested on the real disc (Caveats) |
+| Bosses beaten | the Missions tab: the walkthrough's "Defeat Gohma" … "Defeat Molgera" steps, and the dungeon steps ("Clear Dragon Roost Cavern") in Din's Pearl, Farore's Pearl, The Master Sword and The Earth and Wind Temples | read from the save; Puppet Ganon and Ganondorf from the scenes after them, untested in play |
 | Item guide | tap a slot in the Inventory tab's Items or Equipment grid | written |
 | Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
 | Secrets | Ref: Secrets | written |
@@ -386,7 +358,13 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
 
 - **Figurine pictures:** three figurines (Puppet Ganon, the Queen of Fairies, Link & the King of
   Red Lions) show no picture, and 18 kinds of creature keep the plain map marker. Accepted as is.
-- **Puppet Ganon and Ganondorf** never tick in Missions: the game keeps no beaten flag for either.
+- **Steps ticked by a scene (untested in play):** the girl in the woods, leaving the first fortress,
+  the pirates' password, each pearl set, the two songs played to a sage, the barrier cut, the old
+  bosses beaten again, Puppet Ganon and Ganondorf tick from events read off the game's code, and no
+  run has watched one tick. All but the last two tick from the next thing won as well.
+- **Next's spots on the Map (untested on the disc):** the pins were built from hand-made rooms only.
+  `tools/disc.test.ts` checks that every step's pin is found on the real disc: run it where the disc
+  is before a release. The four spots of each shard are all marked, as the game picks one a file.
 - **Tingle Island's payment (untested):** the amounts on the Tingle Statues' Reward line haven't
   been seen paid on screen.
 - **Rewards ticked by the save's events (untested):** the 16 Pieces of Heart someone gives you (a
@@ -413,9 +391,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
 
 ## Limitations
 
-- **Not tracked:** the tower's rise from the sea is never ticked (the save keeps the pearls once
-  they're set). The Earth and Wind Temples'
-  mission and the walkthrough's sword step read the Master Sword's power from the `collect` flag
+- **Not tracked:** which charts' shards are the ones Tingle has read, one by one: the step for Tingle
+  ticks with all eight. The Earth and Wind Temples' mission reads the Master Sword's power from the `collect` flag
   set (byte 0 of the collect bytes, bits 2 and 3), streamed with the `equipment` group.
 - **Not tracked:** a Heart
   Container on the ground in a boss's room and a field item with no bit or one in a room's zone

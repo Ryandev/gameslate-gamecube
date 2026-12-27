@@ -55,6 +55,9 @@ const chartBit = (set: string, collectNo: number): Condition => ({
  * (d_salvage.cpp's entry). */
 export const chartSalvagedBy = (collectNo: number): Condition => chartBit(CHARTS_SALVAGED_SET, collectNo);
 
+/** A chart held, by its collect-map number (isGetMap). */
+export const chartHeldBy = (collectNo: number): Condition => chartBit(CHARTS_HELD_SET, collectNo);
+
 /** One of the 128-bit sets, as the bytes a flag set numbers its bits by: bit n - 1 is chart n's. */
 function readChartBits(p: Bytes, at: number): number[] {
     const out: number[] = [];
@@ -108,7 +111,7 @@ const chartNeeds = (c: ChartGuide): { needs?: string[][] } => (c.kind === 'trifo
 const heldRow = (c: ChartGuide) => ({
     id: c.id,
     name: c.kind === 'triforce' ? `Triforce Chart ${c.no}` : `Treasure Chart ${c.no}`,
-    collectedBy: chartBit(CHARTS_HELD_SET, chartCollectNo(c)),
+    collectedBy: chartHeldBy(chartCollectNo(c)),
     where: chartWhere(c),
     reward: c.treasure,
     ...chartNeeds(c),

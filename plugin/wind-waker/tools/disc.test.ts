@@ -28,6 +28,8 @@ import { CHARTS, squareRoom } from '../guide/charts.js';
 import { TINGLE_STATUES } from '../guide/tingle-statues.js';
 import { getTingleStatueTable, TINGLE_STATUE_CHEST } from '../tingle-statues.js';
 import { APPROXIMATE, TINGLE_STATUE_WAY_IN } from './sea-pins.js';
+import { walkthrough } from '../guide/walkthrough.js';
+import { STEP_SPOTS } from '../guide/step-spots.js';
 
 /*
  * The extractor on the player's own disc image (TWW_DISC, the US disc's first revision): skipped
@@ -107,6 +109,7 @@ function jumpTableTargets(rel: Buffer): number[] {
     return found.sort((a, b) => a.section - b.section || a.at - b.at).map(f => f.target);
 }
 
+const layerPinsById = (layers: readonly MapLayer[]) => new Map(layers.flatMap(l => l.landmarks).map(p => [p.id, p]));
 const layersOf = (outputs: ReturnType<ReturnType<typeof twwExtractor>['buildAsset']>): MapLayer[] =>
     outputs.flatMap(o => (o.kind === 'location' ? (o.location.map?.layers ?? []) : []));
 
@@ -196,6 +199,33 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         if (o?.kind !== 'location') throw new Error(`the sea's asset has no place ${id}`);
         return o.location.map?.layers ?? [];
     };
+
+    it("TWW-70: puts every step's pin on its place's map, once, and marks each on the whole sea", () => {
+        const missing: string[] = [];
+        const onTheSea = locationLayers(TWW_SEA_LOADING.id).flatMap(l => l.landmarks);
+        const built = new Map<string, MapLayer[]>();
+        const isSector = new Set(TWW_SEA_ROOMS.map(placeId));
+        for (const { id, pinId, locationId = '' } of walkthrough.chapters.flatMap(c => c.steps)) {
+            const layers = built.get(locationId) ?? (isSector.has(locationId) || locationId === TWW_SEA_LOADING.id ? locationLayers(locationId) : layersOf(extractor.buildAsset(`map.${locationId}`, [disc()])));
+            built.set(locationId, layers);
+            const here = layers.filter(l => l.landmarks.some(p => p.id === pinId));
+            if (here.length !== 1) missing.push(`${id}: on ${here.length} layers of ${locationId}`);
+            if (!onTheSea.some(p => p.goal?.pinId === pinId)) missing.push(`${id}: not on the whole sea`);
+        }
+        expect(missing).toEqual([]);
+    }, WHOLE_DISC_TIMEOUT_MS);
+
+    it("TWW-70: finds each step's own spot, not its island's middle, wherever step-spots.ts names one", () => {
+        const placed = layerPinsById(TWW_SEA_ROOMS.flatMap(name => locationLayers(placeId(name))));
+        const middles: string[] = [];
+        for (const [id, spot] of STEP_SPOTS) {
+            if (spot.place !== spot.island || spot.find.length < 2) continue;
+            const pin = placed.get(`next_${id}`);
+            const name = locationLayers(placeId(spot.place)).flatMap(l => l.placeNames ?? []).find(n => n.label === spot.island);
+            if (pin && name && pin.world.every((v, i) => v === name.world[i])) middles.push(id);
+        }
+        expect(middles).toEqual([]);
+    }, WHOLE_DISC_TIMEOUT_MS);
 
     it("draws Outset's and Windfall's islands, each well inside its sector, with their exits named", () => {
         expect(sea().every(isValidAssetOutput)).toBe(true);

@@ -23,6 +23,9 @@ export const EVENT_BYTES: readonly number[] = [
     0x2b /* the birdman's glide */, 0x2e /* the withered trees */, 0x3e /* the traders */,
     0x30 /* the Great Fairies' fountains */, 0x31 /* the Big Octo's Great Fairy */,
     0xac /* Baito's mother's letter */, 0xae /* Hoskit's girlfriend's letter */, 0xb5 /* Komali's father's letter */,
+    0x0e /* the girl in the woods */, 0x14 /* the pearls set */, 0x1e /* the tower raised */, 0x21 /* the pirates' password */,
+    0x16 /* the sages' songs played */, 0x2c /* the barrier cut */, 0x32 /* the old bosses again */, 0x40 /* the last fight reached */,
+    0x3f /* the last fight won */,
 ];
 export const EVENTS_SET = 'events';
 export const DELIVERIES_SET = 'deliveries';
@@ -50,6 +53,33 @@ export const deliveryHandedOver = (no: number, item: string): Condition => ({
 
 /** An event bit, from the bytes at SAVE_BITS_AT, for a count the decoder makes itself. */
 export const isEventSet = (saveBits: Bytes, no: number): boolean => (saveBits.readUInt8(O.event - SAVE_BITS_AT + (no >> 8)) & no & 0xff) !== 0;
+
+/**
+ * The story's scenes, by the event each writes (the walkthrough's ticks, TWW-68). Read off the
+ * code that sets them, not yet watched in play: d_a_tag_event.cpp (the girl found, the password
+ * overheard), the event manager (the first fortress left), d_a_obj_doguu.cpp (the pearls and the
+ * tower), d_a_npc_md.cpp and d_a_npc_cb1.cpp (each sage's song), d_a_obj_barrier.cpp, the bosses'
+ * own deaths in their rematches, and the scenes of the last two fights.
+ */
+export const STORY_EVENTS = {
+    girlFound: 0x0e20,
+    fortressLeft: 0x0f80,
+    dinsPearlSet: 0x1480,
+    faroresPearlSet: 0x1440,
+    nayrusPearlSet: 0x1410,
+    towerRaised: 0x1e40,
+    passwordHeard: 0x2110,
+    lyricPlayed: 0x1620,
+    ariaPlayed: 0x1610,
+    barrierCut: 0x2c02,
+    gohmaAgain: 0x3240,
+    kalleDemosAgain: 0x3220,
+    jalhallaAgain: 0x3210,
+    molgeraAgain: 0x3208,
+    /* the scene before Ganondorf, which only Puppet Ganon's defeat leads to */
+    puppetGanonBeaten: 0x4002,
+    ganondorfBeaten: 0x3f40,
+} as const satisfies Record<string, number>;
 
 /** The streamed event bytes, from the bytes at SAVE_BITS_AT. */
 export const eventFlagSet = (saveBits: Bytes): number[] => EVENT_BYTES.map(b => saveBits.readUInt8(O.event - SAVE_BITS_AT + b));
