@@ -60,6 +60,15 @@ describe('TWW-74: Ref is the game’s manual, page by page', () => {
         expect(pages(UNREAD, true)).toEqual(PAGES);
     });
 
+    it('TWW-78: Enemies is a list of pictures, the boxes the page opens as', () => {
+        const page = cat.manual?.sections.find(p => p.id === 'enemies');
+        expect(page).toMatchObject({ kind: 'bestiary', ref: cat.actorNotes?.reference?.id });
+        expect(cat.reference.map(s => s.id)).not.toContain('enemies');
+        /* nobody is met at the title, so there is no page of them; Outset has the first */
+        const title: GameState = { ...VOYAGE, phase: 'title', locationId: 'menus' };
+        expect(page?.revealWhen && [title, NEW_FILE].map(s => evaluate(page.revealWhen ?? { all: [] }, s, ctx(s)))).toEqual(['unmet', 'met']);
+    });
+
     it('TWW-74: a page of nothing but names waits for the first, on a new file and at the title', () => {
         const early = PAGES.filter(p => !['Songs', 'Items', 'Quest status'].includes(p));
         expect(pages(NEW_FILE)).toEqual(early);
@@ -69,7 +78,8 @@ describe('TWW-74: Ref is the game’s manual, page by page', () => {
     it('TWW-74: every page but Story opens with a line on what it holds', () => {
         const refs = (cat.manual?.sections ?? []).flatMap(s => ('ref' in s && s.kind !== 'story' ? [s.ref] : []));
         expect(refs.length).toBeGreaterThan(7);
-        expect(refs.filter(id => !section(id).intro)).toEqual([]);
+        const enemies = cat.actorNotes?.reference;
+        expect(refs.filter(id => !(id === enemies?.id ? enemies : section(id)).intro)).toEqual([]);
     });
 });
 
@@ -128,6 +138,12 @@ describe('TWW-76: The way on', () => {
         const items = { 6: 0x34, 12: 0x35 };
         expect(evaluate(done, decode({ stayNo: 44, items, maxMagic: 0 }))).toBe('unmet');
         expect(evaluate(done, decode({ stayNo: 44, items, maxMagic: 16 }))).toBe('met');
+    });
+
+    it('TWW-76: what gets him past is named only once it is held', () => {
+        const rows = section('way_on').entries.flatMap(e => e.rows ?? []);
+        expect(rows.length).toBeGreaterThan(10);
+        for (const r of rows) expect(r.revealWhen && 'has' in r.revealWhen, r.label).toBe(true);
     });
 
     it('TWW-76: a door never says it is open: a room or a key decides it', () =>

@@ -21,7 +21,8 @@ import { tokenSpecs, type TokenModel } from './token-models.js';
 import type { RgbaImage } from '../../gamecube/bti.js';
 import { figurineId, TWW_FIGURINES, TWW_GALLERY_HALLS, TWW_HALL_NAMES, type TwwGalleryHall } from '../figurines.js';
 import { figurineFraming, figurineModel, TWW_FIGURINES_NOT_DRAWN } from '../figurine-models.js';
-import { refPictureId, TWW_ENEMIES_PICTURES, TWW_PEOPLE_PICTURES, type RefPicture } from '../ref-pictures.js';
+import { buildFoeNotes, FOE_NOTES } from './foe-notes.js';
+import { enemyPictureId, refPictureId, TWW_ENEMIES_PICTURES, TWW_PEOPLE_PICTURES, type RefPicture } from '../ref-pictures.js';
 import { renderStill } from './still.js';
 
 /*
@@ -44,9 +45,22 @@ const FIGURINES = 'figurines.';
 /** The asset that draws a hall's figurines. */
 export const figurinesAssetId = (hall: TwwGalleryHall): string => `${FIGURINES}${placeId(TWW_HALL_NAMES[hall])}`;
 /* Ref's pictures, an asset a section, each named for its entries' kind and no one in it */
-export const REF_PICTURE_ASSETS: ReadonlyArray<{ id: string; label: string; prefix: string; pictures: Readonly<Record<string, RefPicture>> }> = [
-    { id: 'pictures.characters', label: 'Pictures: Ref, characters', prefix: 'person', pictures: TWW_PEOPLE_PICTURES },
-    { id: 'pictures.enemies', label: 'Pictures: Ref, enemies', prefix: 'enemy', pictures: TWW_ENEMIES_PICTURES },
+export const REF_PICTURE_ASSETS: ReadonlyArray<{
+    id: string;
+    label: string;
+    /** the folder the app looks in: an enemy's card draws an actor's picture */
+    purpose: 'actor' | 'icon';
+    pictureId: (key: string) => string;
+    pictures: Readonly<Record<string, RefPicture>>;
+}> = [
+    {
+        id: 'pictures.characters',
+        label: 'Pictures: Manual, characters',
+        purpose: 'icon',
+        pictureId: key => refPictureId(`person_${key}`),
+        pictures: TWW_PEOPLE_PICTURES,
+    },
+    { id: 'pictures.enemies', label: 'Pictures: Manual, enemies', purpose: 'actor', pictureId: enemyPictureId, pictures: TWW_ENEMIES_PICTURES },
 ];
 const RENDER = 'render.';
 const ACTOR = 'actor.';
@@ -453,14 +467,14 @@ function withoutMaterials(model: J3dModel, leave: readonly string[]): J3dModel {
     return { ...model, triangles: model.triangles.filter(t => !leave.includes(names[t.material] ?? '')) };
 }
 
-/** The pictures of a Ref section's entries, as icons. */
-function buildRefPictures(disc: GcDisc, { prefix, pictures }: (typeof REF_PICTURE_ASSETS)[number]): AssetOutput[] {
+/** The pictures of one of the Manual's lists. */
+function buildRefPictures(disc: GcDisc, { purpose, pictureId, pictures }: (typeof REF_PICTURE_ASSETS)[number]): AssetOutput[] {
     const arcs = archivesOf(disc);
     const light = pictureLight(arcs);
     return Object.entries(pictures).map(([id, picture]) =>
         webpImage(
-            refPictureId(`${prefix}_${id}`),
-            'icon',
+            pictureId(id),
+            purpose,
             drawObjectModel(arcs, picture, model => renderStill(actorModel(withoutMaterials(model, picture.leave ?? []), light), picture.view)),
         ),
     );
@@ -537,12 +551,13 @@ export function twwExtractor(): AssetExtractor {
             const refPictures = REF_PICTURE_ASSETS.map(({ id, label }) => ({ id, label }));
             /* TWW-61: the order a build goes in, but for Link's own place, which each map part names
              * (the core's MAP-51); a map does without the pictures until they're built */
-            return { assets: [...maps, ...renders, { id: ICONS_ASSET, label: 'Icons: Items and Quest Status' }, ...refPictures, ...figurines, ...tokens], notes };
+            return { assets: [...maps, ...renders, { id: ICONS_ASSET, label: 'Icons: Items and Quest Status' }, { id: FOE_NOTES, label: 'Each enemy: where it is, and how to beat it' }, ...refPictures, ...figurines, ...tokens], notes };
         },
         buildAsset(id: string, inputs: readonly InputFile[]): AssetOutput[] {
             const disc = discOf(inputs);
             if (!disc) throw new Error(noDisc(inputs));
             if (id === ICONS_ASSET) return buildIcons(disc);
+            if (id === FOE_NOTES) return [buildFoeNotes()];
             const refPictures = REF_PICTURE_ASSETS.find(a => a.id === id);
             if (refPictures) return buildRefPictures(disc, refPictures);
             if (id.startsWith(FIGURINES)) {

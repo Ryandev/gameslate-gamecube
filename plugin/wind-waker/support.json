@@ -127,14 +127,16 @@
       "note": "Read from the running game, but still to be watched falling in a fight."
     },
     "map.enemyTips": {
-      "state": "no"
+      "state": "partial",
+      "note": "Written for every enemy and tested, still to be seen beside a live one."
     },
     "map.bosses": {
       "state": "partial",
       "note": "Marked while the fight is on, still to be checked in play."
     },
     "map.bossTips": {
-      "state": "no"
+      "state": "partial",
+      "note": "Written for every boss and tested, still to be seen beside a live one."
     },
     "map.people": {
       "state": "yes",
@@ -257,12 +259,12 @@
       "seen": "Written, and checked by the plugin's own tests."
     },
     "ref.enemyPictures": {
-      "state": "yes",
-      "seen": "Built from the disc: every enemy listed has one."
+      "state": "partial",
+      "note": "Every enemy but the Beamos has one; those of the newly listed are still to be looked at."
     },
     "ref.enemyWeaknesses": {
-      "state": "partial",
-      "note": "Some enemies' entries say how to beat them, but not all."
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
     },
     "ref.enemyFilters": {
       "state": "yes",

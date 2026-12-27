@@ -10,6 +10,7 @@ import {
     type ReferenceSection,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { foeFacts } from '../tools/foe-notes.js';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from '../evidence.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from '../fixtures/fake-tww.js';
 import { twwPack } from '../pack.js';
@@ -27,7 +28,7 @@ import { REFERENCE } from './reference.js';
  */
 
 const cat = twwPack.catalogue;
-const MANUAL_SECTIONS = ['backstory', TWW_STORY_SECTION_ID, 'people', 'how_to_play', 'enemies'];
+const MANUAL_SECTIONS = ['backstory', TWW_STORY_SECTION_ID, 'people', 'how_to_play'];
 const manual = (): ReferenceSection[] => cat.reference.filter(s => MANUAL_SECTIONS.includes(s.id));
 const section = (id: string): ReferenceSection => {
     const s = cat.reference.find(x => x.id === id);
@@ -37,6 +38,15 @@ const section = (id: string): ReferenceSection => {
 const entry = (sectionId: string, id: string): ReferenceEntry => {
     const e = section(sectionId).entries.find(x => x.id === id);
     if (!e) throw new Error(`no Ref entry ${sectionId}/${id}`);
+    return e;
+};
+/* the enemies' list is a file the build writes (tools/foe-notes.ts): each as an entry, held to the same rules */
+const foes: ReferenceEntry[] = Object.values(foeFacts()).flatMap(({ name, seenWhen, where, filters, tip }) =>
+    name ? [{ id: `enemy_${name.toLowerCase().replaceAll(' ', '-')}`, title: name, notes: [...(where ?? []), ...(tip ? [tip] : [])], ...(seenWhen ? { revealWhen: seenWhen } : {}), ...(filters ? { filters } : {}) }] : [],
+);
+const foe = (id: string): ReferenceEntry => {
+    const e = foes.find(x => x.id === id);
+    if (!e) throw new Error(`no enemy ${id}`);
     return e;
 };
 const texts = (e: ReferenceEntry): string[] => [
@@ -138,8 +148,8 @@ describe('TWW-51: Ref reads like the game’s manual', () => {
     it('TWW-51: leaves no TODO in any entry', () =>
         expect(manual().flatMap(s => [s.title, s.intro ?? '', ...s.entries.flatMap(texts)]).filter(t => /TODO/.test(t))).toEqual([]));
 
-    it('TWW-51: gives every person and enemy a Where line and a one-line summary that doesn’t repeat its title', () => {
-        for (const e of [...section('people').entries, ...section('enemies').entries]) {
+    it('TWW-51: gives every person a Where line and a one-line summary that doesn’t repeat its title', () => {
+        for (const e of section('people').entries) {
             expect(e.rows?.[0]?.label, e.id).toBe('Where');
             expect([e.where, e.notes], e.id).toEqual([undefined, undefined]);
             expect(e.summary, e.id).toMatch(/^[^\n]{1,80}$/);
@@ -230,10 +240,30 @@ describe('TWW-53: characters and enemies are named once met', () => {
         person_fado: 'Aria',
         enemy_bokoblin: 'fresh',
         enemy_moblin: 'sail',
-        enemy_magtail: 'Din’s Pearl',
-        enemy_chuchu: 'Din’s Pearl',
-        'enemy_boko-baba': 'Farore’s Pearl',
-        enemy_octorok: 'Farore’s Pearl',
+        enemy_miniblin: 'sail',
+        enemy_rat: 'sail',
+        enemy_kargaroc: 'grappling hook',
+        enemy_keese: 'grappling hook',
+        enemy_chuchu: 'grappling hook',
+        enemy_magtail: 'grappling hook',
+        'enemy_boko-baba': 'leaf and boomerang',
+        enemy_octorok: 'sail',
+        enemy_peahat: 'leaf and boomerang',
+        enemy_gyorg: 'sail',
+        'enemy_big-octo': 'sail',
+        enemy_mothula: 'leaf and boomerang',
+        enemy_morth: 'leaf and boomerang',
+        enemy_dexivine: 'leaf and boomerang',
+        enemy_armos: 'bow',
+        'enemy_armos-knight': 'bow',
+        enemy_beamos: 'bow',
+        enemy_bubble: 'bow',
+        enemy_wizzrobe: 'bow',
+        enemy_darknut: 'bow',
+        enemy_floormaster: 'Mirror Shield',
+        enemy_poe: 'Mirror Shield',
+        enemy_redead: 'Mirror Shield',
+        enemy_stalfos: 'Mirror Shield',
         enemy_gohma: 'grappling hook',
         'enemy_kalle-demos': 'leaf and boomerang',
         enemy_gohdan: 'bow',
@@ -242,8 +272,9 @@ describe('TWW-53: characters and enemies are named once met', () => {
         enemy_jalhalla: 'Mirror Shield',
         enemy_molgera: 'hookshot',
         'enemy_puppet-ganon': 'Light Arrows',
+        enemy_ganondorf: 'Light Arrows',
     };
-    const all = [...section('people').entries, ...section('enemies').entries];
+    const all = [...section('people').entries, ...foes];
 
     it('TWW-53: lists every person and enemy the text holds', () =>
         expect(all.map(e => e.id).sort()).toEqual(Object.keys(FIRST_NAMED).sort()));
@@ -260,8 +291,8 @@ describe('TWW-53: characters and enemies are named once met', () => {
     it('TWW-53: Puppet Ganon is named in the shipped pack once the Light Arrows are held, and not before', () => {
         const [before, last] = [PLAY.at(-2)?.[1], PLAY.at(-1)?.[1]];
         if (!before || !last) throw new Error('no save');
-        expect(reveal(entry('enemies', 'enemy_puppet-ganon'), decode(before, TWW_TRACKED))).toBe('unmet');
-        expect(reveal(entry('enemies', 'enemy_puppet-ganon'), decode(last, TWW_TRACKED))).toBe('met');
+        expect(reveal(foe('enemy_puppet-ganon'), decode(before, TWW_TRACKED))).toBe('unmet');
+        expect(reveal(foe('enemy_puppet-ganon'), decode(last, TWW_TRACKED))).toBe('met');
     });
 
     it('TWW-53: an item’s How to Play is found once the item is held, and below level 3 left out until then', () => {
@@ -296,13 +327,14 @@ describe('TWW-53: characters and enemies are named once met', () => {
 });
 
 describe('TWW-66, TWW-67: the filters on Ref’s Enemies', () => {
-    const enemies = section('enemies');
+    const enemies = { filters: cat.actorNotes?.reference?.filters, entries: foes };
     const choices = (filterId: string) => enemies.filters?.find(f => f.id === filterId)?.choices ?? [];
     const inChoice = (filterId: string, choice: string) => enemies.entries.filter(e => e.filters?.[filterId]?.includes(choice));
 
     /* the step each place is first offered at, pinned as literals */
     const FIRST_OFFERED: Readonly<Record<string, string>> = {
         'Outset Island': 'fresh',
+        'The Great Sea': 'sail',
         'Forsaken Fortress': 'sail',
         'Dragon Roost Cavern': 'grappling hook',
         'Forest Haven': 'leaf and boomerang',
@@ -321,15 +353,16 @@ describe('TWW-66, TWW-67: the filters on Ref’s Enemies', () => {
         expect(choices('place').map(c => c.label)).toEqual(Object.keys(FIRST_OFFERED));
     });
 
-    it('TWW-66: the bosses are the eight with a gate of their own, and no common enemy', () =>
+    it('TWW-66: the bosses are the eight with a gate of their own and Ganondorf, and no common enemy', () =>
         expect(inChoice('kind', 'boss').map(e => e.title)).toEqual(
-            ['Gohma', 'Kalle Demos', 'Gohdan', 'Phantom Ganon', 'Helmaroc King', 'Jalhalla', 'Molgera', 'Puppet Ganon']));
+            ['Phantom Ganon', 'Helmaroc King', 'Gohma', 'Kalle Demos', 'Gohdan', 'Jalhalla', 'Molgera', 'Puppet Ganon', 'Ganondorf']));
 
     it('TWW-66: every enemy is in a place, and in the one its Where line names', () => {
         for (const e of enemies.entries) {
             const places = choices('place').filter(c => e.filters?.place?.includes(c.id));
             expect(places.length, e.id).toBeGreaterThan(0);
-            const named = choices('place').filter(c => e.rows?.[0]?.detail.includes(c.label));
+            const named = choices('place').filter(c => e.notes?.[0]?.includes(c.label));
+            expect(named.length, e.id).toBe(1);
             for (const c of named) expect(places, `${e.id}: ${c.label}`).toContain(c);
         }
     });
@@ -340,14 +373,15 @@ describe('TWW-66, TWW-67: the filters on Ref’s Enemies', () => {
 
     it.each([
         ['outset', ['Bokoblin', 'Moblin']],
-        ['forsaken-fortress', ['Bokoblin', 'Moblin', 'Phantom Ganon', 'Helmaroc King']],
-        ['dragon-roost-cavern', ['Bokoblin', 'Moblin', 'Magtail', 'ChuChu', 'Gohma']],
-        ['forest-haven', ['ChuChu', 'Boko Baba', 'Octorok']],
-        ['forbidden-woods', ['Moblin', 'ChuChu', 'Boko Baba', 'Octorok', 'Kalle Demos']],
-        ['tower-of-the-gods', ['ChuChu', 'Gohdan']],
-        ['earth-temple', ['Moblin', 'ChuChu', 'Jalhalla']],
-        ['wind-temple', ['Bokoblin', 'Moblin', 'ChuChu', 'Molgera']],
-        ['ganons-tower', ['Bokoblin', 'Moblin', 'ChuChu', 'Gohma', 'Kalle Demos', 'Phantom Ganon', 'Jalhalla', 'Molgera', 'Puppet Ganon']],
+        ['great-sea', ['Bokoblin', 'Octorok', 'Peahat', 'Gyorg', 'Big Octo']],
+        ['forsaken-fortress', ['Bokoblin', 'Moblin', 'Miniblin', 'Rat', 'Floormaster', 'Phantom Ganon', 'Helmaroc King']],
+        ['dragon-roost-cavern', ['Bokoblin', 'Moblin', 'Rat', 'Keese', 'Kargaroc', 'Magtail', 'ChuChu', 'Gohma']],
+        ['forest-haven', ['ChuChu', 'Boko Baba', 'Octorok', 'Peahat']],
+        ['forbidden-woods', ['Moblin', 'ChuChu', 'Boko Baba', 'Octorok', 'Peahat', 'Mothula', 'Morth', 'Dexivine', 'Kalle Demos']],
+        ['tower-of-the-gods', ['ChuChu', 'Rat', 'Keese', 'Kargaroc', 'Armos', 'Armos Knight', 'Beamos', 'Bubble', 'Wizzrobe', 'Darknut', 'Gohdan']],
+        ['earth-temple', ['Moblin', 'ChuChu', 'Keese', 'Bubble', 'Floormaster', 'Poe', 'ReDead', 'Stalfos', 'Jalhalla']],
+        ['wind-temple', ['Bokoblin', 'Moblin', 'ChuChu', 'Peahat', 'Dexivine', 'Armos', 'Armos Knight', 'Bubble', 'Wizzrobe', 'Darknut', 'Floormaster', 'Stalfos', 'Molgera']],
+        ['ganons-tower', ['Bokoblin', 'Moblin', 'Miniblin', 'Keese', 'ChuChu', 'Bubble', 'Wizzrobe', 'Darknut', 'Poe', 'Stalfos', 'Gohma', 'Kalle Demos', 'Phantom Ganon', 'Jalhalla', 'Molgera', 'Puppet Ganon', 'Ganondorf']],
     ])('TWW-66: who is met in %s', (place, titles) =>
         expect(inChoice('place', place).map(e => e.title).sort()).toEqual([...titles].sort()));
 
@@ -355,6 +389,7 @@ describe('TWW-66, TWW-67: the filters on Ref’s Enemies', () => {
         for (const c of choices('place')) if (c.locationId) expect(TWW_PLACES.has(c.locationId), c.id).toBe(true);
         expect(Object.fromEntries(choices('place').map(c => [c.label, c.locationId]))).toEqual({
             'Outset Island': 'outset-island',
+            'The Great Sea': undefined,
             'Forsaken Fortress': 'forsaken-fortress-sector',
             'Dragon Roost Cavern': 'dragon-roost-cavern',
             'Forest Haven': 'forest-haven',
@@ -383,16 +418,17 @@ describe('TWW-54: no entry tells what the save hasn’t reached', () => {
     /* a gated entry's own name: its title before any description ("Jabun" of "Jabun, the water
      * spirit"), less "The" and a rank ("Prince Komali" is Komali) */
     const nameOf = (e: ReferenceEntry) => (e.title.split(',')[0] ?? e.title).trim().replace(/^The /, '').replace(/^Prince /, '');
-    const gated = [...section('people').entries, ...section('enemies').entries].filter(e => e.revealWhen !== undefined);
-    const shownAt = (s: GameState) => manual().flatMap(sec => sec.entries.filter(e => reveal(e, s) === 'met'));
+    const gated = [...section('people').entries, ...foes].filter(e => e.revealWhen !== undefined);
+    const shownAt = (s: GameState) => [...manual().flatMap(sec => sec.entries), ...foes].filter(e => reveal(e, s) === 'met');
 
     it('TWW-54: the names checked include the late ones', () =>
         expect(gated.map(nameOf)).toEqual(expect.arrayContaining(['Komali', 'Great Deku Tree', 'King of Red Lions', 'Laruto', 'Molgera', 'Jabun'])));
 
     it.each(SAVES.map(([name, s]) => [name, s] as const))('TWW-54: at “%s”, no entry shown names anyone not yet met', (_, s) => {
-        const unmet = gated.filter(e => reveal(e, s) !== 'met').map(nameOf);
         /* a met name may hold a twist's word (Phantom Ganon): it is told, so it doesn't count */
         const met = gated.filter(e => reveal(e, s) === 'met').map(nameOf);
+        /* Ganondorf is among the characters long before he is fought */
+        const unmet = gated.filter(e => reveal(e, s) !== 'met').map(nameOf).filter(n => !met.includes(n));
         const twistsHidden = reveal(TWIST_GATE, s) !== 'met';
         for (const e of shownAt(s))
             for (const t of texts(e)) {

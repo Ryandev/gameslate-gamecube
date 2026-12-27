@@ -4,11 +4,12 @@ import { GX_TF } from '../gamecube/bti.js';
 import { buildDisc, buildRarc, inputFile, yaz0Literal } from '../gamecube/fixtures/fake-disc.js';
 import { buildJ3d } from '../gamecube/fixtures/fake-j3d.js';
 import { buildDzr, lightChunks, paleEntry } from './fixtures/fake-stage.js';
-import { TWW_ENEMIES, TWW_PEOPLE } from './guide/manual-text.js';
+import { TWW_FOES } from './guide/foes.js';
+import { TWW_PEOPLE } from './guide/manual-text.js';
 import { TWW_FIGURINES } from './figurines.js';
 import { figurineModel } from './figurine-models.js';
 import { manualSections } from './guide/manual.js';
-import { refPictureId, TWW_ENEMIES_PICTURES, TWW_PEOPLE_PICTURES, type RefPicture } from './ref-pictures.js';
+import { enemyPictureId, refPictureId, TWW_ENEMIES_PICTURES, TWW_PEOPLE_PICTURES, type RefPicture } from './ref-pictures.js';
 import { REF_PICTURE_ASSETS, twwExtractor } from './tools/assets.js';
 import { STILL_HEIGHT, STILL_WIDTH } from './tools/still.js';
 
@@ -61,21 +62,25 @@ function galleryDisc(change: (file: string, data: Uint8Array) => Uint8Array | un
 }
 
 const section = (id: string) => manualSections().find(s => s.id === id)?.entries ?? [];
-const drawnEntries = [...section('people'), ...section('enemies')];
+const people = section('people');
+const enemies = Object.keys(TWW_ENEMIES_PICTURES);
+const drawnIds = [...people.map(e => e.icon), ...enemies.map(enemyPictureId)];
 
 describe('Ref’s pictures of the characters and enemies', () => {
-    it('TWW-62: gives every character and enemy a picture of its own, and no picture to anyone else', () => {
+    it('TWW-62: gives every character, every boss and the enemies whose Map token is none or small a picture of its own', () => {
         expect(Object.keys(TWW_PEOPLE_PICTURES).sort()).toEqual(TWW_PEOPLE.map(p => p.id).sort());
-        expect(Object.keys(TWW_ENEMIES_PICTURES).sort()).toEqual(TWW_ENEMIES.map(p => p.id).sort());
+        for (const name of enemies) expect(Object.keys(TWW_FOES), name).toContain(name);
+        /* Ganondorf's still is among the characters, and his token serves here */
+        for (const [name, f] of Object.entries(TWW_FOES)) if (f.boss && name !== 'Ganondorf') expect(enemies, name).toContain(name);
         expect(new Set(pictures.map(fileOf)).size).toBe(pictures.length);
-        for (const e of drawnEntries) expect(e.icon, e.id).toBe(refPictureId(e.id));
+        for (const e of people) expect(e.icon, e.id).toBe(refPictureId(e.id));
     });
 
     it('TWW-62: draws each entry from the figurine named for them', () => {
         /* Link's model is the still one of figurine 0x40; the pirates are shown by Gonzo, whom the entry names */
         const otherwise: Readonly<Record<string, string>> = { link: '', pirates: 'Gonzo' };
         const all = { ...TWW_PEOPLE_PICTURES, ...TWW_ENEMIES_PICTURES };
-        for (const p of [...TWW_PEOPLE, ...TWW_ENEMIES]) {
+        for (const p of [...TWW_PEOPLE, ...enemies.map(name => ({ id: name, title: name }))]) {
             const picture = all[p.id];
             const figurine = TWW_FIGURINES.find(f => picture && fileOf({ ...figurineModel(f.no), view: picture.view }) === fileOf(picture));
             const expected = otherwise[p.id];
@@ -95,11 +100,13 @@ describe('Ref’s pictures of the characters and enemies', () => {
         () => {
             const disc = galleryDisc();
             const outputs = REF_PICTURE_ASSETS.flatMap(a => twwExtractor().buildAsset(a.id, [disc]));
-            expect(outputs.map(o => o.id).sort()).toEqual(drawnEntries.map(e => e.icon).sort());
+            expect(outputs.map(o => o.id).sort()).toEqual([...drawnIds].sort());
+            const purposes = REF_PICTURE_ASSETS.flatMap(a => Object.keys(a.pictures).map(() => a.purpose));
+            expect([...new Set(purposes)]).toEqual(['icon', 'actor']);
             outputs.forEach((o, i) => {
                 expect(isValidAssetOutput(o), o.id).toBe(true);
                 if (o.kind !== 'image') throw new Error(`${o.id} is no image`);
-                expect(o, o.id).toMatchObject({ purpose: 'icon', encoding: { format: 'webp', lossless: true } });
+                expect(o, o.id).toMatchObject({ purpose: purposes[i], encoding: { format: 'webp', lossless: true } });
                 expect(o.width === STILL_WIDTH || o.height === STILL_HEIGHT, o.id).toBe(true);
                 const picture = pictures[i];
                 const [red, green] = texelOf(picture ? fileOf(picture) : '');
@@ -123,7 +130,7 @@ describe('Ref’s pictures of the characters and enemies', () => {
         const { assets } = twwExtractor().listAssets([galleryDisc()], 'files');
         const listed = assets.filter(a => a.id.startsWith('pictures.'));
         expect(listed).toEqual(REF_PICTURE_ASSETS.map(({ id, label }) => ({ id, label })));
-        for (const { label } of listed) for (const e of drawnEntries) expect(label.toLowerCase()).not.toContain(e.title.toLowerCase());
+        for (const { label } of listed) for (const name of [...people.map(e => e.title), ...enemies]) expect(label.toLowerCase()).not.toContain(name.toLowerCase());
     });
 
     it('TWW-62: refuses the asset when a model is missing, or has no part the picture leaves out', () => {

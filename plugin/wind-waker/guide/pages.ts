@@ -1,6 +1,7 @@
 import { guardNotNull, type Catalogue, type Condition, type Manual, type ReferenceEntry, type ReferenceSection } from '@gameslate/sdk';
 import { bottleContentId, bottleSlotId, TWW_BOTTLE_CONTENTS, TWW_BOTTLE_SLOTS } from '../items.js';
 import { TWW_LOGO_ICON } from '../icons.js';
+import { ANY_FOE_MET, TWW_ENEMIES_REFERENCE } from './enemy-filters.js';
 import { ITEM_GUIDE } from './item-guide.js';
 import { TWW_STORY_SECTION_ID } from './manual.js';
 import { missions } from './missions.js';
@@ -55,7 +56,7 @@ const TWW_PAGES: Manual['sections'] = [
     { id: 'songs', title: 'Songs', kind: 'moves', ref: 'songs', revealWhen: anyNamed(quest('songs')) },
     { id: 'items', title: 'Items', kind: 'items', ref: FOUND_ITEMS.id, revealWhen: anyOf(FOUND_ITEMS.entries.map(e => e.done)) },
     { id: 'quest_status', title: 'Quest status', kind: 'items', ref: 'pearls', revealWhen: anyNamed(quest('pearls')) },
-    { id: 'enemies', title: 'Enemies', kind: 'people', ref: 'enemies' },
+    { id: 'enemies', title: 'Enemies', kind: 'bestiary', ref: TWW_ENEMIES_REFERENCE.id, revealWhen: ANY_FOE_MET },
     { id: 'way_on', title: 'The way on', kind: 'obstacles', ref: 'way_on' },
     { id: 'secrets', title: 'Secrets', kind: 'items', ref: 'secrets' },
 ];

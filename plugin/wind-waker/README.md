@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|---|
 | [The Legend of Zelda: The Wind Waker](README.md) | `GZLE01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints |
 
-**4 stars: 78%**
+**4 stars: 79%**
 
 Map 19 of 31, Items 7 of 8, Missions 3 of 6, Manual 12 of 14, Chat 2 of 3
 
@@ -245,8 +245,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   Labyrinth (its chart at floor 30 and Piece of Heart at 50 as tiers), Joy Pendants (the Cabana
   Deed at 20, the Hero's Charm at 40) and the Nintendo Gallery.
 - **The manual's text** (`guide/manual.ts` and `guide/manual-text.ts`): Backstory
-  (the island custom and the legend behind it, as bare facts in our own words), The Story So Far in twelve parts, Characters, How to Play
-  and Enemies. Each part opens from what the save proves: the sail, each pearl, Gohdan's and the
+  (the island custom and the legend behind it, as bare facts in our own words), The Story So Far in twelve parts, Characters and How to Play. Each part opens from what the save proves: the sail, each pearl, Gohdan's and the
   Helmaroc King's boss bits, the Master Sword, each temple's song, the sword fully woken, all
   eight shards. Who Tetra and the King of Red Lions are, and the kingdom under the sea, are told
   only in the part past the Helmaroc King. A person is named once their part opens; a boss, a
@@ -254,11 +253,14 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   item entries (the Telescope, Sail, Wind Waker, Grappling Hook and Deku Leaf) are ticked by the
   item and, below the Everything level, wait until it's held. `guide/manual.test.ts` walks a
   playthrough of decoded saves and holds every entry shown to naming nothing not yet met
-  (TWW-51 to TWW-54). Puppet Ganon's entry waits for the Light Arrows. No part tells the ending.
-- **Ref's Enemies has filters** (TWW-66, TWW-67, `guide/enemy-filters.ts`): Bosses, and the places
-  the listed enemies are met in, on any visit: Outset, the Forsaken Fortress, Forest Haven, the
-  dungeons and Ganon's Tower (with the four bosses fought again there). A place is offered once the
-  save shows Link has been there, and the list opens on the one he is in.
+  (TWW-51 to TWW-54). Puppet Ganon's and Ganondorf's cards wait for the Light Arrows. No part tells the ending.
+- **Enemies** (the Manual, and each enemy's card on the Map; `guide/foes.ts`, TWW-78 to TWW-80): every enemy the Map
+  names has a line or three on beating it. The app reads them from a file the build writes (`tools/foe-notes.ts`), so
+  they show once Build in the cog has run again. The list is a grid of pictures (`guide/enemy-filters.ts`, TWW-66,
+  TWW-67) with filters: Bosses, and the places the enemies are met in, on any visit: Outset, the open sea, the Forsaken
+  Fortress, Forest Haven, the dungeons and Ganon's Tower (with the four bosses fought again there). A place is offered
+  once the save shows Link has been there, and the list opens on the one he is in. An enemy is named once a place it is
+  met in on the first visit is.
 - **Nintendo Gallery** (the Inventory tab's Nintendo Gallery card, `figurines.ts`,
   `guide/figurines.ts`): a tap opens the checklist of the 134 figurines, each named for its
   subject and grouped by the gallery hall it stands in (TWW-33). A figurine reads made or not
@@ -309,7 +311,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   Makar, whose pot or staff stands over their heads, are framed whole, not from the shoulders up.
   131 of the 134 have one (Limitations).
 - **Ref pictures** (`ref-pictures.ts`, `tools/still.ts`, TWW-62, TWW-63): Build in the cog draws every
-  character and enemy in Ref (19 and 14) from their figurine's model, large and smooth, turned and
+  character and enemy in Ref (19 and 15) from their figurine's model, large and smooth, turned and
   cut to show who it is: the face at the Great Deku Tree's foot, Makar without his staff, the
   puppet at the end of Puppet Ganon's strings, the King of Red Lions as the boat alone. Link is the one
   aboard that boat, in a second model the figurine's archive holds, without the boat and the sea.
@@ -346,7 +348,8 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 | Secrets | the Manual tab: Secrets | written |
 | The manual: story, characters, controls, enemies | the Manual tab: Story, Characters, Controls and Enemies | written; each part opened from the save |
 | What Link has found, and what each obstacle takes | the Manual tab: Items and The way on | written; opened from the save |
-| Ref pictures | the Manual tab: Characters and Enemies, after Build in the cog: a picture beside each name, large once the entry is opened | built from the disc; 33 of 33 |
+| Ref pictures | the Manual tab: Characters and Enemies, after Build in the cog: a picture beside each name, large once the entry is opened | built from the disc; 33 seen of 34: the Wizzrobe's is new |
+| How to beat each enemy | the enemy's card on the Map, and the Manual tab: Enemies, after Build in the cog | written; untested beside a live one |
 | Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, each row with where to take it and the items it needs | listed and written; 134 of 134 read made or not from the save, and the card counts the made |
 | Figurine pictures | the Nintendo Gallery checklist's rows, after Build in the cog: each figurine's picture, greyed until it's made; Carlov's on the card | built from the disc; 131 of 134 |
 | Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |
@@ -444,10 +447,10 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   Gallery): none of them is about one item (the Fairy Queen shows the Fire and Ice Arrows, Joy
   Pendants the pendant), and they name no other picture yet. The Nintendo Gallery card and
   checklist show Carlov's figurine, the sculptor's: the gallery has no picture of its own.
-- **Not shown:** in Ref's enemy filters, the caves, the submarines, Hyrule and the rest of the sea, where
+- **Not shown:** in the enemy filters, the caves, the submarines and Hyrule, where
   the sources don't say well enough who waits. In Ganon's Tower, in a dungeon's boss and miniboss rooms,
   inside the Forsaken Fortress (and on the first visit to it), in Outset's woods and inside the
-  Great Deku Tree the list opens on All: the app takes one place for a choice, and the game has
+  Great Deku Tree, or out at sea, the list opens on All: the app takes one place for a choice, and the game has
   several there.
 - **Not shown:** a map for the pirate ship's ride (a cutscene's stage, no ground);
   a sea sector's own floors (only the Forsaken Fortress's sector has any); the

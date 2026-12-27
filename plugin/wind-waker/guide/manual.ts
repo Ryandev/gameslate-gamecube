@@ -2,10 +2,8 @@ import type { Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk
 import { TWW_ITEMS } from '../items.js';
 import { refPictureId } from '../ref-pictures.js';
 import { ALL_SHARDS, BOSS_BEATEN, findStoryReveal, held, MASTER_SWORD_HELD, MET, TRIFORCE_QUEST_STARTED } from './conditions.js';
-import { enemyFilters, TWW_ENEMY_FILTERS } from './enemy-filters.js';
 import {
     TWW_BACKSTORY,
-    TWW_ENEMIES,
     TWW_HOW_TO_PLAY,
     TWW_ITEM_HOW_TO,
     TWW_PEOPLE,
@@ -71,7 +69,7 @@ const reachOf = (part: TwwStoryPart): Condition | undefined => TWW_STORY_REACH[p
  * bosses, the twists, the sages' ghosts) keeps that one gate, shared with its figurine and its
  * pin; anyone else waits for the part they are first met in.
  */
-export function personGate(p: TwwPerson): Condition | undefined {
+function personGate(p: TwwPerson): Condition | undefined {
     const story = findStoryReveal(p.title);
     /* the sdk this repo pins has no guard(); an import-time throw fails every test file */
     if (story && p.metIn) throw new Error(`wind-waker: ${p.id} keeps its STORY_NAMES gate, so its metIn would never be read`);
@@ -159,13 +157,6 @@ export function manualSections(): ReferenceSection[] {
                 })),
                 ...items,
             ],
-        },
-        {
-            id: 'enemies',
-            title: 'Enemies',
-            intro: 'Each is named once you have met it.',
-            filters: TWW_ENEMY_FILTERS,
-            entries: TWW_ENEMIES.map(e => ({ ...personEntry('enemy', e), filters: enemyFilters(e.id) })),
         },
     ];
 }

@@ -18,8 +18,9 @@ import { BATON_HELD, COLLECT_SET, DINS_PEARL_TOLD, findStoryReveal, TRIFORCE_QUE
 import { FIGURINE_GUIDE, type FigurineGuide } from './guide/figurines.js';
 import { ITEM_GUIDE } from './guide/item-guide.js';
 import { missions, missionSections } from './guide/missions.js';
-import { personGate, TWW_MANUAL } from './guide/manual.js';
-import { TWW_ENEMIES } from './guide/manual-text.js';
+import { TWW_MANUAL } from './guide/manual.js';
+import { foeMet, TWW_ENEMIES_REFERENCE } from './guide/enemy-filters.js';
+import { TWW_FOES } from './guide/foes.js';
 import { FOUND_ITEMS, TWW_MANUAL_PAGES } from './guide/pages.js';
 import { REFERENCE } from './guide/reference.js';
 import { wayOnSection } from './guide/way-on.js';
@@ -39,8 +40,8 @@ const revealOf = (name: string) => {
 /* a spoil or a letter called after an enemy (Boko Baba Seed) gives the enemy's name away, so its
  * count waits for the enemy's own entry in Ref, or for one to be held (SPOILERS-38 in the core) */
 const enemyRevealOf = (label: string) => {
-    const enemy = TWW_ENEMIES.find(e => label.startsWith(e.title));
-    const gate = enemy && personGate(enemy);
+    const enemy = Object.entries(TWW_FOES).find(([name]) => label.startsWith(name));
+    const gate = enemy && foeMet(enemy[0], enemy[1]);
     return gate ? { revealWhen: gate } : {};
 };
 
@@ -146,6 +147,8 @@ export const catalogue: Catalogue = {
     /* the quest screen and the secrets, then the manual (guide/manual.ts); which page each is on is guide/pages.ts */
     reference: [...REFERENCE, FOUND_ITEMS, wayOnSection(twwItems()), ...TWW_MANUAL],
     manual: TWW_MANUAL_PAGES,
+    /* how to beat each enemy, on its Map card and in the Manual (guide/foes.ts) */
+    actorNotes: { file: 'notes/foes.json', reference: TWW_ENEMIES_REFERENCE },
     itemGuide: [...ITEM_GUIDE, ...bagItemGuide()],
     walkthrough,
     chips,

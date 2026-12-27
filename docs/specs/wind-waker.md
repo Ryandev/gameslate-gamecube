@@ -278,8 +278,8 @@ confirmed on the game's screen shipped as not tracked.
   start, then the sail, each pearl, Gohdan beaten, the Master Sword, the Helmaroc King beaten,
   each temple's song (either first), the woken sword or a shard, and all eight shards. A part the
   save can't prove yet is a "?" at "What I've left", left out at "What I've found".
-- **TWW-53** A character or an enemy is named once the save shows the part where they're first
-  met (a boss with its dungeon's item, as its figurine and pin are), and stays named after; an
+- **TWW-53** A character is named once the save shows the part where they're first met, an enemy once
+  Link has been to a place it is in (TWW-80; a boss with its dungeon's item, as its figurine and pin are), and stays named after; an
   item's How to Play once the item is held.
 - **TWW-54** No entry shown names anyone not yet met, and nothing before the return to the
   Forsaken Fortress names Hyrule, Zelda, Ganon, a sage or the Triforce.
@@ -307,8 +307,8 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-61** A build of the maps starts with the place Link is in: its plain map (on the Great Sea, the
   whole sea's), then its textured one. Then come every other place's plain map, their textured ones,
   and last the pictures. _(the maintainer, 2026-12-24; the core's MAP-51)_
-- **TWW-62** Every character and enemy in Ref has a picture of its own beside its name, large once the
-  entry is opened: its Nintendo Gallery figurine's model (Link's from the one that shows him aboard
+- **TWW-62** Every character in Ref, and every enemy whose Map token is none or small, has a picture of its own,
+  large once the entry is opened (any other enemy has its token, TWW-79): its Nintendo Gallery figurine's model (Link's from the one that shows him aboard
   the King of Red Lions), built from the player's disc by Build in the cog, turned and cut to show
   who it is. It shows only while the entry's name does, so a "?" stays a "?". _(the maintainer,
   2026-12-24: Ref had no pictures of its characters, enemies or bosses)_
@@ -323,11 +323,11 @@ confirmed on the game's screen shipped as not tracked.
   Ganon is marked shape by shape, each from its first hurt until it's beaten, since all three stay loaded throughout.
   _(the lead session, 2026-12-25)_
 - **TWW-66** Ref's Enemies has filters above it: Bosses, and each place the story goes that has one
-  of the listed enemies in it (Outset, the Forsaken Fortress, Forest Haven, each dungeon, Ganon's
-  Tower). An enemy is in every one of them it is met in, and each enemy in at least one. _(the
+  of the listed enemies in it (Outset, the open sea, the Forsaken Fortress, Forest Haven, each dungeon,
+  Ganon's Tower). An enemy is in every one of them it is met in, and each enemy in at least one. _(the
   maintainer, 2026-12-24: "how about a filter under enemies instead", bosses and, later, by area)_
 - **TWW-67** Below "Everything", a place is offered only once the save shows Link has been there
-  (the Forsaken Fortress by the sail, Forest Haven by the Deku Leaf, a dungeon or Ganon's Tower by
+  (the sea and the Forsaken Fortress by the sail, Forest Haven by the Deku Leaf, a dungeon or Ganon's Tower by
   the item its boss's entry waits for), and each one offered has at least one enemy already named. The
   list opens on the place Link is in, when it is offered and the game reports one place for it. _(the core's QUEST-24 and QUEST-63)_
 - **TWW-68** Every step of the walkthrough ticks from the save: an item, a song, a pearl, a count, a
@@ -366,3 +366,10 @@ confirmed on the game's screen shipped as not tracked.
   where it takes one; barred and locked doors never do.
 - **TWW-77** Controls says every button of the GameCube pad and Link's moves on it (the roll, the jump attack, the
   parry, crawling), each one what the game's own code does.
+- **TWW-78** Every enemy the Map names says how to beat it, in a line or three, on its card there and in the
+  Manual's Enemies, a grid of pictures. An ordinary enemy's tip names no place, person or late item, as the Map
+  shows it at every spoiler level. Each rests on the game's own code or on two guides. _(the maintainer, 2026-12-27)_
+- **TWW-79** The tips are a part of the build, so they show once the maps are built again. The list has every enemy
+  but the traps, the rat hole, the warship and Molgera's young, each with a picture (the Beamos has none).
+- **TWW-80** An enemy is named once Link has been to a place it is met in on the first visit, a boss as before
+  (TWW-53); on the title screen none is. Where says the first of its places, and only that there are others.

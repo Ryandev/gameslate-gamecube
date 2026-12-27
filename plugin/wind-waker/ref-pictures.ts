@@ -58,24 +58,28 @@ export const TWW_PEOPLE_PICTURES: Readonly<Record<string, RefPicture>> = {
     fado: figurine(0x60),
 };
 
-/** By the id of the enemy in guide/manual-text.ts. */
+/** By the enemy's name (guide/foes.ts); any other has its Map token. */
 export const TWW_ENEMIES_PICTURES: Readonly<Record<string, RefPicture>> = {
-    bokoblin: figurine(0x61),
-    moblin: figurine(0x74),
-    magtail: figurine(0x66, { turn: -50 }),
-    chuchu: figurine(0x63),
-    'boko-baba': figurine(0x69),
-    octorok: figurine(0x71),
-    gohma: figurine(0x7e, { turn: -45 }),
-    'kalle-demos': figurine(0x7f),
-    gohdan: figurine(0x80),
-    'phantom-ganon': figurine(0x79, { turn: 20, right: 0.75 }),
-    'helmaroc-king': figurine(0x81, { turn: 10 }),
-    jalhalla: figurine(0x82),
-    molgera: figurine(0x83),
+    Bokoblin: figurine(0x61),
+    Moblin: figurine(0x74),
+    Magtail: figurine(0x66, { turn: -50 }),
+    ChuChu: figurine(0x63),
+    'Boko Baba': figurine(0x69),
+    Octorok: figurine(0x71),
+    Gohma: figurine(0x7e, { turn: -45 }),
+    'Kalle Demos': figurine(0x7f),
+    Gohdan: figurine(0x80),
+    'Phantom Ganon': figurine(0x79, { turn: 20, right: 0.75 }),
+    'Helmaroc King': figurine(0x81, { turn: 10 }),
+    Jalhalla: figurine(0x82),
+    Molgera: figurine(0x83),
+    Wizzrobe: figurine(0x7b),
     /* the puppet at the foot of its strings */
-    'puppet-ganon': figurine(0x84, { top: 0.76 }),
+    'Puppet Ganon': figurine(0x84, { top: 0.76 }),
 };
 
 /** The picture of a Ref entry, by the entry's id. */
 export const refPictureId = (entryId: string): string => `ref-${entryId.replace('_', '-')}`;
+
+/** The picture of an enemy's card, beside its Map token's. */
+export const enemyPictureId = (name: string): string => refPictureId(`enemy_${name.toLowerCase().replaceAll(' ', '-')}`);
