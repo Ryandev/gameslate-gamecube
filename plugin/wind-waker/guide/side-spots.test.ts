@@ -1,4 +1,4 @@
-import { createEvaluationContext, evaluate, findRowPin, getMissionStatus, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, findRowPin, getMissionReach, getMissionStatus, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS } from '../evidence.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from '../fixtures/fake-tww.js';
@@ -18,16 +18,19 @@ const decode = (f: FakeTww): GameState => {
     if (!raw) throw new Error('no read');
     return twwState(raw, 0, TWW_ALL_GROUPS);
 };
-/** Where a quest's button goes, as the core finds it; undefined for no button. */
+/** Where a quest's button goes at the level the app starts at, as the core finds it; undefined for no button: a quest
+ * not named yet is a "?" row, which has none. */
 function goesTo(id: string, s: GameState): string | undefined {
     const m = side.find(x => x.id === id);
     if (!m) throw new Error(`no side quest ${id}`);
     const ctx = createEvaluationContext(cat, s);
     if (getMissionStatus(m, s, ctx) !== 'active') return undefined;
+    if (getMissionReach(m, s, ctx) !== 'reached' && !(m.revealWhen && evaluate(m.revealWhen, s, ctx) === 'met')) return undefined;
     const pin = findRowPin(m.pins ?? [], s, ctx);
     return pin ? `${pin.locationId}/${pin.pinId.slice('spot_'.length)}` : undefined;
 }
 
+const SAIL = 0x78;
 const [BATON, BOW, MAGIC_BOW, PICTO, DELUXE, TUNER, BAG] = [0x22, 0x27, 0x35, 0x23, 0x26, 0x21, 0x30];
 const [BALLAD, PASSING] = [0x02, 0x20];
 const [TOWN, SEA, EXOTIC] = [0x8c, 0x8d, 0x8e];
@@ -43,9 +46,10 @@ describe('TWW-81: every side quest shows where to go now', () => {
         ['fire-and-ice-arrows', 'done', { items: { 12: MAGIC_BOW }, tact: BALLAD, ...FREED }, undefined],
         ['song-of-passing', 'the baton', { items: { 2: BATON } }, 'windfall-island/tott'],
         ['song-of-passing', 'done', { items: { 2: BATON }, tact: PASSING }, undefined],
-        ['tingle-tuner', 'a new file', {}, 'windfall-island/jail'],
+        ['tingle-tuner', 'a new file', {}, undefined],
+        ['tingle-tuner', 'the sail', { items: { 1: SAIL } }, 'windfall-island/jail'],
         ['tingle-tuner', 'done', { items: { 7: TUNER } }, undefined],
-        ['deluxe-picto-box', 'no box', {}, 'windfall-island/jail'],
+        ['deluxe-picto-box', 'the sail and no box', { items: { 1: SAIL } }, 'windfall-island/jail'],
         ['deluxe-picto-box', 'the box', { items: { 8: PICTO } }, 'windfall-island/lenzo'],
         ['deluxe-picto-box', 'done', { items: { 8: DELUXE } }, undefined],
         ['magic-armor', 'no bag', {}, undefined],
@@ -58,6 +62,8 @@ describe('TWW-81: every side quest shows where to go now', () => {
         ['heros-charm', 'no pendant', {}, undefined],
         ['heros-charm', 'a slot of none', { beast: [0x1f], beastNum: [0, 0, 0, 0, 0, 0, 0, 0] }, undefined],
         ['heros-charm', 'a pendant', { beast: [0x1f], beastNum: [0, 0, 0, 0, 0, 0, 0, 1] }, 'windfall-island/school'],
+        ['heros-charm', 'the deed and more pendants', { beast: [0x1f], beastNum: [0, 0, 0, 0, 0, 0, 0, 1], deliveriesGot: 0x10000 }, 'windfall-island/school'],
+        ['heros-charm', 'the deed and none left', { beast: [0x1f], beastNum: [0, 0, 0, 0, 0, 0, 0, 0], deliveriesGot: 0x10000 }, undefined],
     ])('TWW-81: %s, with %s', (id, _, save, to) => expect(goesTo(id, decode(save))).toBe(to));
 
     it('TWW-81: every one has a button at some point, and none before the save is read', () => {

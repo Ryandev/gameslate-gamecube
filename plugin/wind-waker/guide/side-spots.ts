@@ -32,17 +32,24 @@ export const THREE_GOODS: Condition = {
     any: TRADED.slice(0, -1).map((one, i) => ({ all: [one, { any: TRADED.slice(i + 1) }] })),
 };
 
+/** Mrs. Marie's first present, for her first twenty pendants (dItemNo 0x9C). */
+export const DEED_GIVEN = deliveryReceived(0x10);
+
+/** The quests on Windfall are named once he has bought the sail there, the school's once he has had a pendant. */
+export const WINDFALL_SEEN = held('sail');
+export const PENDANT_FOUND: Condition = { any: [{ has: 'joy-pendant' }, DEED_GIVEN] };
+
 const ARMOUR = held('magic-armor');
 
 /** Each spot, by its pin's id without `spot_`. */
 export const SIDE_SPOTS: ReadonlyMap<string, SideSpot> = new Map<string, SideSpot>([
     ['tott', { spot: on(WINDFALL, [{ actor: 'Tt' }]), label: 'The Song of Passing', done: held('song-of-passing'), revealWhen: BATON_HELD }],
-    ['jail', { spot: on(WINDFALL, [{ door: 'Pnezumi' }]), label: 'Windfall’s jail', done: { all: [held('picto-box'), held('tingle-tuner')] } }],
-    ['lenzo', { spot: on(WINDFALL, [{ door: 'Ocmera' }]), label: 'Lenzo’s house', done: held('deluxe-picto-box') }],
+    ['jail', { spot: on(WINDFALL, [{ door: 'Pnezumi' }]), label: 'Windfall’s jail', done: { all: [held('picto-box'), held('tingle-tuner')] }, revealWhen: WINDFALL_SEEN }],
+    ['lenzo', { spot: on(WINDFALL, [{ door: 'Ocmera' }]), label: 'Lenzo’s house', done: held('deluxe-picto-box'), revealWhen: WINDFALL_SEEN }],
     ['zunari', { spot: on(WINDFALL, [{ actor: 'Rsh1' }]), label: 'Zunari’s shop', done: ARMOUR }],
     ['trader_bomb', { spot: on('Bomb Island', TRADERS), label: 'Bomb Island’s trader', done: ARMOUR }],
     ['trader_greatfish', { spot: on('Greatfish Isle', TRADERS), label: 'Greatfish Isle’s trader', done: ARMOUR }],
-    ['school', { spot: on(WINDFALL, [{ door: 'Nitiyou' }]), label: 'Mrs. Marie’s school', done: held('heros-charm') }],
+    ['school', { spot: on(WINDFALL, [{ door: 'Nitiyou' }]), label: 'Mrs. Marie’s school', done: held('heros-charm'), revealWhen: PENDANT_FOUND }],
 ]);
 
 function goTo(id: string, when?: Condition): RowPin {
@@ -52,9 +59,6 @@ function goTo(id: string, when?: Condition): RowPin {
 }
 
 const BALLAD_HELD = held('ballad-of-gales');
-
-/** Mrs. Marie's first present, for her first twenty pendants (dItemNo 0x9C). */
-export const DEED_GIVEN = deliveryReceived(0x10);
 
 /** Each side quest's pins, by its id: the first whose `when` holds, so the furthest part comes first. */
 export const SIDE_PINS = {

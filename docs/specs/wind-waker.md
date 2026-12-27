@@ -375,5 +375,5 @@ confirmed on the game's screen shipped as not tracked.
   (TWW-53); on the title screen none is. Where says the first of its places, and only that there are others.
 - **TWW-81** Each side quest has Show on map, for where its next part is now: the person or the door, on its island's
   map, drawn whatever Next is. Where the save shows there is nowhere to go yet, there is no button and the quest's
-  steps say what is missing. The pin's name says nothing the quest's own row doesn't.
+  steps say what is missing. A quest is named by the time it has somewhere to go. The pin's name says nothing the quest's own row doesn't.
   _(the lead session, 2026-12-27, like the three headline games)_

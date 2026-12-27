@@ -15,7 +15,7 @@ import {
     SWORD_HALF_POWER_OR_MORE,
     TRIFORCE_QUEST_STARTED,
 } from './conditions.js';
-import { DEED_GIVEN, SIDE_PINS, THREE_GOODS } from './side-spots.js';
+import { DEED_GIVEN, PENDANT_FOUND, SIDE_PINS, THREE_GOODS, WINDFALL_SEEN } from './side-spots.js';
 import { shardStepId, spotPinId } from './step-spots.js';
 import { SHARDS } from './triforce.js';
 import { walkthrough } from './walkthrough.js';
@@ -188,6 +188,7 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         location: 'Windfall Island',
         done: held('tingle-tuner'),
+        revealWhen: WINDFALL_SEEN,
         steps: [step('picto-box', 'Picto Box (the jail’s tunnel)')],
         pins: SIDE_PINS['tingle-tuner'],
         ask: 'How do I get Tingle out of jail and what does he give me?',
@@ -198,6 +199,7 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         location: 'Windfall Island',
         done: held('deluxe-picto-box'),
+        revealWhen: WINDFALL_SEEN,
         steps: [step('picto-box', 'Picto Box (Windfall’s jail)'), { id: 'lenzo', label: 'The pictures Lenzo asks for, at his house', done: held('deluxe-picto-box') }],
         pins: SIDE_PINS['deluxe-picto-box'],
         ask: 'What pictures does Lenzo want for the colour Picto Box?',
@@ -222,6 +224,7 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         location: 'Windfall Island',
         done: held('heros-charm'),
+        revealWhen: PENDANT_FOUND,
         steps: [
             { id: 'cabana-deed', label: '20 Joy Pendants for Mrs. Marie, at the school (Cabana Deed)', done: DEED_GIVEN },
             { id: 'charm', label: '40 in all', done: held('heros-charm') },
