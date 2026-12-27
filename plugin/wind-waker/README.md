@@ -4,7 +4,7 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [The Legend of Zelda: The Wind Waker](README.md) | `GZLE01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints |
+| [The Legend of Zelda: The Wind Waker](README.md) | `GZLE01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints |
 
 **4 stars: 78%**
 
@@ -230,15 +230,21 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   Fire and Ice or Light Arrows, the Deluxe Picto Box, the Master Sword or Mirror Shield). Here
   and in Ref an entry's where, what it takes and what it gives sit on their own Where, Needs and
   Reward lines, a reward earned by a count in tiers, count first (TWW-47).
-- **Quest** (Ref, `guide/reference.ts`): the six songs as slots, each with its beats (a direction
+- **Ref is the Manual** (`guide/pages.ts`, TWW-74): nine pages with Ocarina of Time's names, in its order. Story,
+  Characters, Controls, Songs, Items, Quest status, Enemies, The way on and Secrets. Songs, Items and Quest status
+  wait for the first thing they can name. **Items** (TWW-75) has only what's found, in the slots' own words.
+  **The way on** (`guide/way-on.ts`, TWW-76) has a card for each kind of obstacle, and says which are open to Link; each
+  is by the code of the actor it's about, named beside it. **Controls** has his moves (TWW-77), each by the
+  function that does it (`guide/pages.test.ts`).
+- **Songs and Quest status** (`guide/reference.ts`): the six songs, each with its beats (a direction
   on the C-Stick, or the centre) and its time (3/4, 4/4 or 6/4, set on the Control Stick), where
   it's learned and what it does; the three pearls with where each comes from and which Triangle
   Island takes it. Each song's beats and time are the game's own: `guide/reference.test.ts` holds
   them to the table the game judges a song by (Verification).
-- **Secrets** (Ref): the Great Fairies, the Fairy Queen, the eight Triforce Charts, the Savage
+- **Secrets**: the Great Fairies, the Fairy Queen, the eight Triforce Charts, the Savage
   Labyrinth (its chart at floor 30 and Piece of Heart at 50 as tiers), Joy Pendants (the Cabana
   Deed at 20, the Hero's Charm at 40) and the Nintendo Gallery.
-- **The manual** (Ref, after Secrets, `guide/manual.ts` and `guide/manual-text.ts`): Backstory
+- **The manual's text** (`guide/manual.ts` and `guide/manual-text.ts`): Backstory
   (the island custom and the legend behind it, as bare facts in our own words), The Story So Far in twelve parts, Characters, How to Play
   and Enemies. Each part opens from what the save proves: the sail, each pearl, Gohdan's and the
   Helmaroc King's boss bits, the Master Sword, each temple's song, the sword fully woken, all
@@ -336,10 +342,11 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 | Next on the Map | the Map tab, after Build in the cog; Show on map on Next and on each main quest | found on the disc as the maps build; untested on the real disc (Caveats) |
 | Bosses beaten | the Missions tab: the walkthrough's "Defeat Gohma" … "Defeat Molgera" steps, and the dungeon steps ("Clear Dragon Roost Cavern") in Din's Pearl, Farore's Pearl, The Master Sword and The Earth and Wind Temples | read from the save; Puppet Ganon and Ganondorf from the scenes after them, untested in play |
 | Item guide | tap a slot in the Inventory tab's Items or Equipment grid | written |
-| Songs and pearls | Ref: Quest's slots, a tap for the beats | written |
-| Secrets | Ref: Secrets | written |
-| The manual: backstory, story so far, characters, how to play, enemies | Ref: Backstory … Enemies, after Secrets | written; each part opened from the save |
-| Ref pictures | Ref: Characters and Enemies, after Build in the cog: a picture beside each name, large once the entry is opened | built from the disc; 33 of 33 |
+| Songs and pearls | the Manual tab: Songs (each with its beats) and Quest status | written |
+| Secrets | the Manual tab: Secrets | written |
+| The manual: story, characters, controls, enemies | the Manual tab: Story, Characters, Controls and Enemies | written; each part opened from the save |
+| What Link has found, and what each obstacle takes | the Manual tab: Items and The way on | written; opened from the save |
+| Ref pictures | the Manual tab: Characters and Enemies, after Build in the cog: a picture beside each name, large once the entry is opened | built from the disc; 33 of 33 |
 | Nintendo Gallery figurines | the Inventory tab: tap the Nintendo Gallery card for the checklist, by hall, each row with where to take it and the items it needs | listed and written; 134 of 134 read made or not from the save, and the card counts the made |
 | Figurine pictures | the Nintendo Gallery checklist's rows, after Build in the cog: each figurine's picture, greyed until it's made; Carlov's on the card | built from the disc; 131 of 134 |
 | Chests opened | the Map tab: each chest's pin greyed once it's open, a Piece of Heart in a chest too ("Hide completed markers" hides them) | read from the save |
@@ -405,6 +412,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   first-visit bits): no run has seen one follow an item taken.
 - **Not tracked:** a sunken-treasure spot no chart marks saved under no bit (31) or past its
   sector's word keeps no opened state.
+- **Not shown:** an On screen page in the Manual, with the display's parts numbered on a picture: the layout is on
+  the disc, and nothing draws it yet.
 - **Not shown:** a picture for three figurines (TWW-39), whose model alone didn't read as the
   figurine on the PC (2026-12-15, 12-16): Puppet Ganon (only its strings: framed from the
   shoulders up they fill the square, and framed whole the puppet is a speck under them), the Queen

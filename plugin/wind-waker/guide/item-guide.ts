@@ -44,7 +44,7 @@ const items: ReferenceEntry[] = [
     item(
         'sail',
         'Sail',
-        'Lets the boat catch the wind and go faster. The Wind’s Requiem turns the wind your way.',
+        'Lets the boat catch the wind and go faster. With the wind behind you it goes fastest.',
         'Sold by Zunari in his shop on Windfall Island.',
         at('windfall-island'),
     ),
@@ -129,7 +129,7 @@ const items: ReferenceEntry[] = [
     item(
         'bow',
         'Hero’s Bow',
-        'Aim in first person to hit far switches and distant enemies. Later it fires Fire, Ice and Light Arrows.',
+        'Aim in first person to hit far switches and distant enemies. The same bow takes better arrows later on.',
         'Tower of the Gods; it is that tower’s treasure.',
         at('tower-of-the-gods'),
     ),
@@ -182,7 +182,7 @@ const items: ReferenceEntry[] = [
     item(
         'skull-hammer',
         'Skull Hammer',
-        'Pounds peg switches flat and stuns everything nearby. Breaks the Helmaroc King’s mask.',
+        'Pounds peg switches flat and stuns everything nearby. Breaks armour a sword only rings off.',
         'The Forsaken Fortress on your second visit: beat the boss in the courtyard and a chest opens.',
         at('forsaken-fortress-sector'),
     ),
@@ -210,7 +210,7 @@ const equipment: ReferenceEntry[] = [
     item(
         'mirror-shield',
         'Mirror Shield',
-        'Bounces light onto sun symbols and at Poes to make them solid, and in the last fight bounces an ally’s Light Arrows into the foe.',
+        'Bounces light onto sun symbols and at Poes to make them solid, and turns other bright things back the way they came.',
         'The Earth Temple, in the chest you reach after the Stalfos fight.',
         at('earth-temple'),
     ),

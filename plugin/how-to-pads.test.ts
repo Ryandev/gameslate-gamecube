@@ -45,6 +45,13 @@ const GAMES: Readonly<Record<string, PadNotes>> = {
     'wind-waker': {
         sets: ['shared'],
         /* hold or switch: a setting */
+        /* a target locked on to, then a move */
+        heldWith: {
+            'how_moves/Jump attack': ['L'],
+            'how_moves/Back-flip': ['L'],
+            'how_moves/Side-hop': ['L'],
+            'how_moves/Parry': ['L'],
+        },
         notHeld: ['how_controls/L Button'],
     },
 };

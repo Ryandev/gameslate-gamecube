@@ -135,16 +135,13 @@ export const QUEST: ReferenceSection[] = [
     {
         id: 'songs',
         title: 'Songs',
-        defaultOpen: true,
-        intro: 'Tap a song for its beats. Swing the C-Stick each beat; on a centre beat leave it still.',
-        slots: { columns: 6 },
+        intro: 'Songs for the Wind Waker. Swing the C-Stick each beat; on a centre beat leave it still.',
         entries: SONGS.map(songEntry),
     },
     {
         id: 'pearls',
         title: 'Goddess Pearls',
-        defaultOpen: true,
-        slots: { columns: 3 },
+        intro: 'What the story has you gather, and where each came from.',
         entries: [
             pearl(
                 'nayrus-pearl',

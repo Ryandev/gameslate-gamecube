@@ -93,8 +93,8 @@ function personEntry(prefix: string, p: TwwPerson): ReferenceEntry {
         /* the core draws it only while the entry's name shows (its SPOILERS-13) */
         icon: refPictureId(id),
         summary: p.summary,
-        where: p.where,
-        ...(p.notes ? { notes: [...p.notes] } : {}),
+        /* a labelled line each, as a manual's page of people has them */
+        rows: [{ label: 'Where', detail: p.where }, ...(p.notes ? [{ label: 'About', detail: p.notes.join(' ') }] : [])],
         ...withReveal(personGate(p)),
     };
 }
@@ -146,7 +146,9 @@ export function manualSections(): ReferenceSection[] {
             id: 'how_to_play',
             title: 'How to Play',
             pad: 'gamecube',
-            intro: 'The GameCube controller. Each item that changes what the buttons do is told once you hold it.',
+            /* else it would count the entries, and say there are more to come */
+            badge: '',
+            intro: 'The GameCube controller. Tap a button to see what it does. Each item that changes one is told once you hold it.',
             entries: [
                 ...TWW_HOW_TO_PLAY.map(h => ({
                     id: `how_${h.id}`,

@@ -58,7 +58,7 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-17** Tapping an Items or Equipment slot opens the item guide: what the item does and
   where to find it; an item that's upgraded (the bow, the Picto Box, the sword, the shield) counts
   as held once its upgrade is (the lead's brief, 2026-12-15).
-- **TWW-18** Quest in Ref shows the six songs as slots, each with its conducting pattern
+- **TWW-18** Ref shows the six songs, each with its conducting pattern
   (directions and beats), where it's learned and what it does, and the three pearls with where
   each comes from (the lead's brief, 2026-12-15).
 - **TWW-19** Ref has a Secrets section: the Great Fairies, the Fairy Queen, the Triforce charts,
@@ -354,3 +354,15 @@ confirmed on the game's screen shipped as not tracked.
   on the last roof the bow is gone. Through each, the chat offers what it did before, Next stays on the fight, no step or quest that was
   done reads undone, and no name shown is hidden again. The Inventory shows what Link holds.
   _(the lead session's review, 2026-12-27)_
+- **TWW-74** Ref is the game's manual, page by page, under a tab called Manual, with Ocarina of Time's page names
+  in its order: Story, Characters, Controls, Songs, Items, Quest status, Enemies, The way on, Secrets.
+  Songs, Items and Quest status wait for the first thing they can name. Every section is on a page, and every
+  page but Story opens with a line on what it holds. _(the maintainer, 2026-12-27: "bring up the level of
+  existing game support", like the three headline games)_
+- **TWW-75** Items there has only what Link has found, or had before an upgrade, in his slots' own words: what is
+  still to find is neither shown nor counted.
+- **TWW-76** "The way on" has a card for each kind of obstacle: what it is, and what gets Link past it. No card
+  names an item before he holds it. One says it's open only when what he owns opens it, a magic meter included
+  where it takes one; barred and locked doors never do.
+- **TWW-77** Controls says every button of the GameCube pad and Link's moves on it (the roll, the jump attack, the
+  parry, crawling), each one what the game's own code does.

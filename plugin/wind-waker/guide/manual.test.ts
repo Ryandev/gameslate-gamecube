@@ -133,14 +133,15 @@ const openParts = (s: GameState) => section(TWW_STORY_SECTION_ID).entries.filter
 
 describe('TWW-51: Ref reads like the game’s manual', () => {
     it('TWW-51: the manual follows the quest screen and the secrets, in a manual’s order', () =>
-        expect(cat.reference.map(s => s.id)).toEqual(['songs', 'pearls', 'secrets', ...MANUAL_SECTIONS]));
+        expect(cat.reference.map(s => s.id)).toEqual(['songs', 'pearls', 'secrets', 'found_items', 'way_on', ...MANUAL_SECTIONS]));
 
     it('TWW-51: leaves no TODO in any entry', () =>
         expect(manual().flatMap(s => [s.title, s.intro ?? '', ...s.entries.flatMap(texts)]).filter(t => /TODO/.test(t))).toEqual([]));
 
     it('TWW-51: gives every person and enemy a Where line and a one-line summary that doesn’t repeat its title', () => {
         for (const e of [...section('people').entries, ...section('enemies').entries]) {
-            expect(e.where, e.id).toBeTruthy();
+            expect(e.rows?.[0]?.label, e.id).toBe('Where');
+            expect([e.where, e.notes], e.id).toEqual([undefined, undefined]);
             expect(e.summary, e.id).toMatch(/^[^\n]{1,80}$/);
             /* any three words of the title in a row, or the whole of a shorter one */
             const words = e.title.toLowerCase().split(/[^\p{L}’']+/u).filter(Boolean);
@@ -328,7 +329,7 @@ describe('TWW-66, TWW-67: the filters on Ref’s Enemies', () => {
         for (const e of enemies.entries) {
             const places = choices('place').filter(c => e.filters?.place?.includes(c.id));
             expect(places.length, e.id).toBeGreaterThan(0);
-            const named = choices('place').filter(c => e.where?.includes(c.label));
+            const named = choices('place').filter(c => e.rows?.[0]?.detail.includes(c.label));
             for (const c of named) expect(places, `${e.id}: ${c.label}`).toContain(c);
         }
     });

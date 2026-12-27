@@ -20,7 +20,9 @@ import { ITEM_GUIDE } from './guide/item-guide.js';
 import { missions, missionSections } from './guide/missions.js';
 import { personGate, TWW_MANUAL } from './guide/manual.js';
 import { TWW_ENEMIES } from './guide/manual-text.js';
+import { FOUND_ITEMS, TWW_MANUAL_PAGES } from './guide/pages.js';
 import { REFERENCE } from './guide/reference.js';
+import { wayOnSection } from './guide/way-on.js';
 import { SHARDS, shardWhere } from './guide/triforce.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { TWW_PLACES } from './places.js';
@@ -141,8 +143,9 @@ export const catalogue: Catalogue = {
         tingleStatueChecklist(),
         greatFairyChecklist(),
     ],
-    /* the quest screen and the secrets, then the manual (guide/manual.ts) */
-    reference: [...REFERENCE, ...TWW_MANUAL],
+    /* the quest screen and the secrets, then the manual (guide/manual.ts); which page each is on is guide/pages.ts */
+    reference: [...REFERENCE, FOUND_ITEMS, wayOnSection(twwItems()), ...TWW_MANUAL],
+    manual: TWW_MANUAL_PAGES,
     itemGuide: [...ITEM_GUIDE, ...bagItemGuide()],
     walkthrough,
     chips,
@@ -203,7 +206,7 @@ export const twwPack: GamePack = {
     world: { unitsPerMeter: 100 },
     /* seeds from the title screen: the night sea, the Wind Waker's gold, the sky's blues; its logo
      * built from the player's disc (tools/logo.ts) */
-    theme: { ...themeFromSeeds({ base: '#0b1d33', accent: '#f0c24a', page: ['#bfe3f5', '#6aa8d8'] }), logo: TWW_LOGO_ICON },
+    theme: { ...themeFromSeeds({ base: '#0b1d33', accent: '#f0c24a', page: ['#bfe3f5', '#6aa8d8'] }), logo: TWW_LOGO_ICON, tabTitles: { reference: 'Manual' } },
     catalogue,
     describeState,
 };
