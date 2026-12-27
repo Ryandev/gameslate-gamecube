@@ -169,10 +169,13 @@ describe('what a step can’t be done without', () => {
         expect([...new Set(unsaid)]).toEqual(Object.keys(NOT_TO_BRING));
     });
 
-    it('TWW-82: each Triforce Chart’s step lists all its checklist row does', () => {
-        for (const s of SHARDS) expect(STEPS[indexOf(`chart_${s.no}`)]?.step.needs, `${s.no}`).toEqual(s.needItems);
+    it('TWW-82: each Triforce Chart’s step lists all its checklist row does, and the pear its flight uses up', () => {
+        for (const s of SHARDS) expect(STEPS[indexOf(`chart_${s.no}`)]?.step.needs, `${s.no}`).toEqual(s.no === 3 ? ['hyoi-pear', ...s.needItems] : s.needItems);
         expect(SHARDS.find(s => s.no === 2)?.needItems).toContain('cabana-deed');
-        expect(SHARDS.find(s => s.no === 3)?.needItems).toEqual(expect.arrayContaining(['bait-bag', 'hyoi-pear']));
+        /* the row is open until the shard is raised, long after the pear is gone */
+        const third = SHARDS.find(s => s.no === 3)?.needItems;
+        expect(third).toContain('bait-bag');
+        expect(third).not.toContain('hyoi-pear');
     });
 
     /* who or what has to have happened first: no item says so */

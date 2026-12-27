@@ -59,7 +59,7 @@ const chartStep = (s: ShardGuide): WalkthroughStep => ({
     id: chartStepId(s.no),
     title: `Find Triforce Chart ${s.no}`,
     text: s.chart,
-    needs: [...s.needItems],
+    needs: [...(s.usedUp ?? []), ...s.needItems],
     done: either(chartHeldBy(s.no), shardHeld(s.no)),
 });
 

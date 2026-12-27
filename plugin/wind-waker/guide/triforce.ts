@@ -18,6 +18,8 @@ export interface ShardGuide {
     readonly sunk: string;
     /** catalogue item ids it takes, to get the chart and haul the shard up */
     readonly needItems: readonly string[];
+    /** what getting the chart uses up: the chart's step asks for it, not the row that stays open until the shard is raised */
+    readonly usedUp?: readonly string[];
 }
 
 export const SHARDS: readonly ShardGuide[] = [
@@ -40,10 +42,11 @@ export const SHARDS: readonly ShardGuide[] = [
     {
         no: 3,
         name: 'Stone Watcher Island’s shard',
-        chart: 'Bird’s Peak Rock. First buy a Bait Bag and a Hyoi Pear to go in it, both from Beedle’s shop ship. At the rock, climb up with the Grappling Hook, shoot the Kargoroks, then summon a seagull with the pear and fly into every crystal switch. The gate opens; play the Requiem on the Triforce tile.',
+        chart: 'Bird’s Peak Rock. First buy a Bait Bag and a few Hyoi Pears from Beedle’s shop ship at Outset Island: each flight uses one. At the rock, climb up with the Grappling Hook, shoot the Kargoroks, then summon a seagull with a pear and fly into every crystal switch. The gate opens; play the Requiem on the Triforce tile.',
         chartAt: "Bird's Peak Rock",
         sunk: 'Stone Watcher Island, southwest of the little island',
-        needItems: ['bait-bag', 'hyoi-pear', 'grappling-hook', 'bow', 'wind-waker', 'winds-requiem'],
+        needItems: ['bait-bag', 'grappling-hook', 'bow', 'wind-waker', 'winds-requiem'],
+        usedUp: ['hyoi-pear'],
     },
     {
         no: 4,
