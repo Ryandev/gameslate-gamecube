@@ -638,7 +638,8 @@ export function greatSeaMaps(
         return { s, island: island && { ...island, layer: { ...island.layer, priority: 2, ...islandRange(land) } } };
     });
     const closeUps = new Set(islandLayers.flatMap(({ island }) => island?.layer.landmarks.map(p => p.id) ?? []));
-    const seaGoals = goals.map(p => (closeUps.has(p.id) ? { ...p, id: `${p.id}${ON_SEA}` } : p));
+    /* a quest's own spot is wanted once: on the close-up, where there is one */
+    const seaGoals = goals.flatMap(p => (!closeUps.has(p.id) ? [p] : p.goal ? [{ ...p, id: `${p.id}${ON_SEA}` }] : []));
     return {
         locations: [
             { id: sea.locationId, location: locationOf(sea.name, [seaLayer(sea.locationId, [])]) },

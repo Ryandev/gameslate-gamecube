@@ -1,8 +1,9 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the charts' save bits (d_save.h's dSv_player_map_c, d_save.cpp's isGetMap, isCompleteMap and isTriforce, d_com_inf_game.h's collect-map accessors, d_item.cpp's item_func_collectmapNN, d_a_salvage.cpp's onCompleteCollectMap) and the chart table's layout (d_menu_fmapSv.h's aramCmapDatPnt_t) */
-import type { Bytes, CollectibleSet, Condition } from '@gameslate/sdk';
+import type { Bytes, CollectibleSet } from '@gameslate/sdk';
 import { TWW_OFFSETS as O } from './addresses.js';
 import { TINGLE_FEE, TREASURE_CHARTS, TRIFORCE_CHARTS, type ChartGuide } from './guide/charts.js';
 import { TRIFORCE_QUEST_STARTED } from './guide/conditions.js';
+import { chartBit, chartHeldBy, CHARTS_DECIPHERED_SET, CHARTS_HELD_SET, CHARTS_SALVAGED_SET, TRIFORCE_CHART_COUNT } from './chart-bits.js';
 
 /*
  * The charts, by the save's own number for each (its "collect map" number, 1 to 61): chart n's
@@ -30,13 +31,8 @@ export const TREASURE_CHART_COLLECT_NO: readonly number[] = [
     24, 17, 31, 30, 13, 21, 51, 43, 37, 33, 9, 22, 48, 34, 10, 28, 40, 27, 46, 12, 49, 38, 14, 20, 41, 44, 50, 29, 25, 11, 15,
     47, 16, 26, 23, 39, 42, 18, 19, 32, 45,
 ];
-export const TRIFORCE_CHART_COUNT = 8;
 /** The chart table's cmapNo for Treasure Chart 1: the eight Triforce Charts come first. */
 export const TREASURE_CMAP_OFFSET = TRIFORCE_CHART_COUNT;
-
-export const CHARTS_HELD_SET = 'chartsHeld';
-export const CHARTS_SALVAGED_SET = 'chartsSalvaged';
-export const CHARTS_DECIPHERED_SET = 'chartsDeciphered';
 
 /** A chart's collect-map number: the game's own for a Triforce Chart, the table's for a Treasure Chart. */
 export function chartCollectNo(chart: Pick<ChartGuide, 'kind' | 'no'>): number {
@@ -45,18 +41,6 @@ export function chartCollectNo(chart: Pick<ChartGuide, 'kind' | 'no'>): number {
         throw new Error(`wind-waker: no ${chart.kind} chart ${chart.no}`);
     return no;
 }
-
-const chartBit = (set: string, collectNo: number): Condition => ({
-    bit: { set, index: (collectNo - 1) >> 3, mask: 1 << ((collectNo - 1) & 7) },
-});
-
-/** A chart's sunken treasure brought up, by its collect-map number: what a chart spot's salvage
- * sets (d_a_salvage.cpp's end_salvage) and what stops every spot of that chart appearing again
- * (d_salvage.cpp's entry). */
-export const chartSalvagedBy = (collectNo: number): Condition => chartBit(CHARTS_SALVAGED_SET, collectNo);
-
-/** A chart held, by its collect-map number (isGetMap). */
-export const chartHeldBy = (collectNo: number): Condition => chartBit(CHARTS_HELD_SET, collectNo);
 
 /** One of the 128-bit sets, as the bytes a flag set numbers its bits by: bit n - 1 is chart n's. */
 function readChartBits(p: Bytes, at: number): number[] {

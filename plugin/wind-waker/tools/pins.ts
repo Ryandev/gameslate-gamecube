@@ -1,7 +1,8 @@
 /*! Derived from zeldaret/tww (CC0-1.0): a chest's parameters and save table (d_a_tbox.h, d_a_tbox.cpp: getTboxNo, getItemNo, getFuncType, checkOpen), a field item's (d_a_item.h's daItem_prm), a pig's dig (d_a_tag_kb_item.cpp's daTagKbItem_prm), a salvage spot's (d_salvage.cpp's daSalvage_prm, dSalvage_control_c::entry), a ship's kind (d_a_obj_ikada.cpp's mType, d_stage.cpp's l_objectName) and where each is saved (d_save.cpp: isTbox, isItem, isOceanSvBit) */
 import type { Condition, MapLandmark } from '@gameslate/sdk';
 import { findActorByName, TWW_COLLECTIBLE_PROCS, type TwwActor } from '../actors.js';
-import { chartSalvagedBy, TREASURE_CHART_COLLECT_NO, TRIFORCE_CHART_COUNT } from '../charts.js';
+import { chartSalvagedBy, TRIFORCE_CHART_COUNT } from '../chart-bits.js';
+import { TREASURE_CHART_COLLECT_NO } from '../charts.js';
 import { chestCollectedBy, fieldItemCollectedBy, salvageCollectedBy, SEA_SECTORS, STAGE_SEA2 } from '../save-flags.js';
 import { chestPinId, fieldItemPinId } from '../pin-ids.js';
 import { findTreasureName, getTreasureName, isHeart } from '../treasure.js';

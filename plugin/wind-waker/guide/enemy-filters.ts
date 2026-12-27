@@ -1,5 +1,5 @@
 import { guardNotNull, type ActorFilter, type Condition, type ReferenceEntry } from '@gameslate/sdk';
-import { MET } from './conditions.js';
+import { held, MET } from './conditions.js';
 
 /*
  * The filters on Ref's Enemies: the bosses, and the places an enemy is met in. A place is where
@@ -68,10 +68,10 @@ interface PlaceChoice {
  * found in it, so its chip never names a place before the entries do */
 const PLACES: readonly PlaceChoice[] = [
     { id: 'outset', label: 'Outset Island', locationId: 'outset-island' },
-    { id: 'forsaken-fortress', label: 'Forsaken Fortress', locationId: 'forsaken-fortress-sector', reached: { has: 'sail' } },
+    { id: 'forsaken-fortress', label: 'Forsaken Fortress', locationId: 'forsaken-fortress-sector', reached: held('sail') },
     { id: 'dragon-roost-cavern', label: 'Dragon Roost Cavern', locationId: 'dragon-roost-cavern', reached: MET.gohma },
     /* the Great Deku Tree gives the leaf there */
-    { id: 'forest-haven', label: 'Forest Haven', locationId: 'forest-haven', reached: { has: 'deku-leaf' } },
+    { id: 'forest-haven', label: 'Forest Haven', locationId: 'forest-haven', reached: held('deku-leaf') },
     { id: 'forbidden-woods', label: 'Forbidden Woods', locationId: 'forbidden-woods', reached: MET.kalleDemos },
     { id: 'tower-of-the-gods', label: 'Tower of the Gods', locationId: 'tower-of-the-gods', reached: MET.gohdan },
     { id: 'earth-temple', label: 'Earth Temple', locationId: 'earth-temple', reached: MET.jalhalla },

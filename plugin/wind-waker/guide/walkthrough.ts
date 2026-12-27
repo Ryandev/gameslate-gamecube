@@ -1,5 +1,5 @@
 import type { Condition, Walkthrough, WalkthroughStep } from '@gameslate/sdk';
-import { chartHeldBy, chartSalvagedBy, TRIFORCE_CHART_COUNT } from '../charts.js';
+import { chartHeldBy, chartSalvagedBy, TRIFORCE_CHART_COUNT } from '../chart-bits.js';
 import { eventBit, STORY_EVENTS } from '../events.js';
 import { shardIcon } from '../items.js';
 import { placeId } from '../places.js';
@@ -13,6 +13,7 @@ import {
     DINS_PEARL_TOLD,
     FARORES_PEARL_TOLD,
     FIRE_AND_ICE_HELD,
+    held,
     MASTER_SWORD_HELD,
     MET,
     NAYRUS_PEARL_TOLD,
@@ -38,15 +39,15 @@ import { DECIPHER, SHARDS, type ShardGuide } from './triforce.js';
 const event = (name: keyof typeof STORY_EVENTS): Condition => eventBit(STORY_EVENTS[name]);
 const either = (...any: Condition[]): Condition => ({ any });
 
-const LIGHT_ARROWS_HELD: Condition = { has: 'light-arrows' };
+const LIGHT_ARROWS_HELD: Condition = held('light-arrows');
 /* the last scene plays only once the fights before it are won */
 const LAST_FIGHT_WON = event('ganondorfBeaten');
 const LAST_FIGHT_REACHED = either(event('puppetGanonBeaten'), LAST_FIGHT_WON);
 
 /* inside it now, or its first room's chest open, or its prize won: out again with neither, the way in is next again */
-const IN_CAVERN = either(chestCollectedBy(3, 0), { has: 'grappling-hook' }, { at: 'dragon-roost-cavern' });
+const IN_CAVERN = either(chestCollectedBy(3, 0), held('grappling-hook'), { at: 'dragon-roost-cavern' }, { at: 'dragon-roost-cavern-moblin-miniboss-room' });
 
-const pearlSet = (name: 'dinsPearlSet' | 'faroresPearlSet' | 'nayrusPearlSet'): Condition => either(event(name), event('towerRaised'), { has: 'command-melody' });
+const pearlSet = (name: 'dinsPearlSet' | 'faroresPearlSet' | 'nayrusPearlSet'): Condition => either(event(name), event('towerRaised'), held('command-melody'));
 
 const shardHeld = (s: ShardGuide): Condition => either({ has: shardIcon(s.no) }, chartSalvagedBy(s.no));
 
@@ -75,7 +76,7 @@ const story: Walkthrough = {
                     id: 'telescope',
                     title: 'Borrow Aryll’s telescope',
                     text: 'Your sister is up in the lookout tower by the shore. Climb up to her and she lends you her spyglass as a birthday present.',
-                    done: { has: 'telescope' },
+                    done: held('telescope'),
                 },
                 {
                     id: 'sword',
@@ -106,13 +107,13 @@ const story: Walkthrough = {
                     id: 'pirates_charm',
                     title: 'Take Tetra’s charm',
                     text: 'Talk to Tetra by the pirates’ ship when you’re ready to leave Outset. On the way she fires you into the fortress and slips a charm into your pocket, which lets her talk to you from far away.',
-                    done: { has: 'pirates-charm' },
+                    done: held('pirates-charm'),
                 },
                 {
                     id: 'sneak_in',
                     title: 'Sneak to the top',
                     text: 'You land without your sword, so hide under barrels and keep still while guards and searchlights look your way. If you’re caught, you wake in a cell: climb to the shelf, move the pot and crawl out. Work upward until you reach your sword; you’re whisked away before you can free the captives.',
-                    done: either(event('fortressLeft'), { has: 'sail' }),
+                    done: either(event('fortressLeft'), held('sail')),
                 },
             ],
         },
@@ -125,7 +126,7 @@ const story: Walkthrough = {
                     id: 'sail',
                     title: 'Buy a sail',
                     text: 'You come to on Windfall aboard a talking red boat that has no sail. The merchant Zunari sells one at his stall; if you’re short, cut grass and smash pots around the island.',
-                    done: { has: 'sail' },
+                    done: held('sail'),
                 },
             ],
         },
@@ -138,27 +139,27 @@ const story: Walkthrough = {
                     id: 'wind_waker',
                     title: 'Take the Wind Waker',
                     text: 'As you reach Dragon Roost, the boat hands you a conductor’s baton and shows you how to use it.',
-                    done: { has: 'wind-waker' },
+                    done: held('wind-waker'),
                 },
                 {
                     id: 'winds_requiem',
                     revealWhen: BATON_HELD,
                     title: 'Learn the Wind’s Requiem',
                     text: 'Swim out from the shore to the small island with stone slabs and conduct the tune carved on one of them. The song turns the wind to any direction you choose.',
-                    done: { has: 'winds-requiem' },
+                    done: held('winds-requiem'),
                 },
                 {
                     id: 'delivery_bag',
                     title: 'Meet the Rito',
                     text: 'In the village, the postman Quill gives you a bag for letters and Medli hands you a letter for Prince Komali. Take it to him in his room.',
-                    done: { has: 'delivery-bag' },
+                    done: held('delivery-bag'),
                 },
                 {
                     id: 'cavern',
                     title: 'Reach the cavern',
                     text: 'Behind the village, Medli wants a lift to the ledge above the dried-up spring. Pick her up, wait for the wind to turn that way and throw her. She hands you a bottle; follow the path on to the cave.',
                     /* neither song nor bag can be left behind: the chapter stays open until both are held */
-                    done: { all: [{ has: 'winds-requiem' }, { has: 'delivery-bag' }, IN_CAVERN] },
+                    done: { all: [held('winds-requiem'), held('delivery-bag'), IN_CAVERN] },
                 },
             ],
         },
@@ -171,7 +172,7 @@ const story: Walkthrough = {
                     id: 'grappling_hook',
                     title: 'Win the Grappling Hook',
                     text: 'Medli is locked in a room high up, watched by Bokoblins and a Moblin. Beat them and she gives you the hook, which swings from poles and steals from enemies.',
-                    done: { has: 'grappling-hook' },
+                    done: held('grappling-hook'),
                 },
                 {
                     id: 'gohma',
@@ -185,7 +186,7 @@ const story: Walkthrough = {
                     revealWhen: DINS_PEARL_TOLD,
                     title: 'Take Din’s Pearl',
                     text: 'Leave by the glowing warp that opens after the fight. Back on Dragon Roost Island, the first pearl is yours.',
-                    done: { has: 'dins-pearl' },
+                    done: held('dins-pearl'),
                 },
             ],
         },
@@ -198,7 +199,7 @@ const story: Walkthrough = {
                     id: 'deku_leaf',
                     title: 'Climb to the Deku Leaf',
                     text: 'Roll into the Great Deku Tree to shake off its ChuChus, then hop from flower bud to flower bud up the inside of Forest Haven and take the leaf from the tree’s top branches. It lets you glide and blow things around, and it uses magic.',
-                    done: { has: 'deku-leaf' },
+                    done: held('deku-leaf'),
                 },
             ],
         },
@@ -211,7 +212,7 @@ const story: Walkthrough = {
                     id: 'boomerang',
                     title: 'Find the Boomerang',
                     text: 'Glide from the haven’s high ledge to the woods. A winged Mothula guards the Boomerang: knock it down with a gust from the leaf and finish it. Aimed, the Boomerang marks as many as five targets for one throw.',
-                    done: { has: 'boomerang' },
+                    done: held('boomerang'),
                 },
                 {
                     id: 'kalle_demos',
@@ -225,7 +226,7 @@ const story: Walkthrough = {
                     revealWhen: FARORES_PEARL_TOLD,
                     title: 'Take Farore’s Pearl',
                     text: 'When Makar is safe, the warp takes you back to the Great Deku Tree, and he hands you the second pearl.',
-                    done: { has: 'farores-pearl' },
+                    done: held('farores-pearl'),
                 },
             ],
         },
@@ -238,13 +239,13 @@ const story: Walkthrough = {
                     id: 'password',
                     title: 'Overhear the pirates',
                     text: 'The pirates are in Windfall’s bomb shop. Crawl into the gap behind it and listen from above until they say their ship’s password.',
-                    done: either(event('passwordHeard'), { has: 'bombs' }),
+                    done: either(event('passwordHeard'), held('bombs')),
                 },
                 {
                     id: 'bombs',
                     title: 'Get the pirates’ bombs',
                     text: 'Their ship is moored at Windfall. Give the password at the door, then cross Niko’s rope room again against a clock. The chest holds bombs, and your boat can fire them as cannon shot.',
-                    done: { has: 'bombs' },
+                    done: held('bombs'),
                 },
             ],
         },
@@ -258,7 +259,7 @@ const story: Walkthrough = {
                     revealWhen: NAYRUS_PEARL_TOLD,
                     title: 'Take Nayru’s Pearl',
                     text: 'Greatfish Isle lies wrecked and the water spirit has fled. He hides in a cave behind Outset: a whirlpool pulls your boat before a stone gate, which you blast apart with bombs from the boat. Then go in and meet him.',
-                    done: { has: 'nayrus-pearl' },
+                    done: held('nayrus-pearl'),
                 },
             ],
         },
@@ -293,13 +294,13 @@ const story: Walkthrough = {
                     id: 'command_melody',
                     title: 'Learn the Command Melody',
                     text: 'Guide the first stone servant to the main chamber. A tablet rises beside the altar and teaches a song that lets you steer statues and other beings.',
-                    done: { has: 'command-melody' },
+                    done: held('command-melody'),
                 },
                 {
                     id: 'bow',
                     title: 'Find the Hero’s Bow',
                     text: 'A Darknut guards it in a room on an upper floor. Beat it and the chest is yours. Arrows hit eye switches and far-off targets.',
-                    done: { has: 'bow' },
+                    done: held('bow'),
                 },
                 {
                     id: 'gohdan',
@@ -320,7 +321,7 @@ const story: Walkthrough = {
                     id: 'master_sword',
                     title: 'Draw the Master Sword',
                     text: 'The bell opens a portal down to a castle frozen in time. Push the three triangular blocks into a Triforce shape and a passage under the hero’s statue opens. Pull the sword from its pedestal below, then beat the castle’s guards, who start moving again.',
-                    done: { has: 'master-sword' },
+                    done: held('master-sword'),
                 },
             ],
         },
@@ -333,7 +334,7 @@ const story: Walkthrough = {
                     id: 'skull_hammer',
                     title: 'Take the Skull Hammer',
                     text: 'Blast the wooden gate with your boat’s bombs. In the courtyard, send Phantom Ganon’s magic back at him until he’s hurt, then slash. The hammer is in the chest that appears; use it on stakes and barricades.',
-                    done: { has: 'skull-hammer' },
+                    done: held('skull-hammer'),
                 },
                 {
                     id: 'helmaroc',
@@ -354,7 +355,7 @@ const story: Walkthrough = {
                     revealWhen: BOW_HELD,
                     title: 'Learn the Ballad of Gales',
                     text: 'Cyclos, a wind god, hides in a big tornado at sea. As its pull drags your boat toward it, aim high and shoot him before you’re sucked in; beaten, he teaches a song that warps you to places across the sea.',
-                    done: { has: 'ballad-of-gales' },
+                    done: held('ballad-of-gales'),
                 },
                 {
                     id: 'fire_and_ice_arrows',
@@ -374,25 +375,25 @@ const story: Walkthrough = {
                     id: 'power_bracelets',
                     title: 'Freeze Fire Mountain',
                     text: 'Shoot an ice arrow at the lava flowing from Fire Mountain, then climb to the crater and drop in. You have a few minutes: clear the bats and Magtails, and the chest holds the Power Bracelets.',
-                    done: { has: 'power-bracelets' },
+                    done: held('power-bracelets'),
                 },
                 {
                     id: 'earth_gods_lyric',
                     title: 'Learn the Earth God’s Lyric',
                     text: 'Use the bracelets to lift and smash the stone head on Headstone Island, then conduct the tune on the seal in the cave.',
-                    done: { has: 'earth-gods-lyric' },
+                    done: held('earth-gods-lyric'),
                 },
                 {
                     id: 'medli',
                     title: 'Play it at Dragon Roost',
                     text: 'Warp to Dragon Roost, find Medli on a high cliff behind the village and conduct the song for her. She comes with you to the temple.',
-                    done: either(event('lyricPlayed'), { has: 'mirror-shield' }, BOSS_BEATEN.jalhalla),
+                    done: either(event('lyricPlayed'), held('mirror-shield'), BOSS_BEATEN.jalhalla),
                 },
                 {
                     id: 'mirror_shield',
                     title: 'Win the Mirror Shield',
                     text: 'Three Stalfos guard it: smash their skulls so they can’t reform, then open the chest up the stairs. Light from the shield or from Medli’s harp, which you steer with the Command Melody, opens sun-marked doors and breaks statues.',
-                    done: { has: 'mirror-shield' },
+                    done: held('mirror-shield'),
                 },
                 {
                     id: 'jalhalla',
@@ -413,25 +414,25 @@ const story: Walkthrough = {
                     id: 'iron_boots',
                     title: 'Thaw Ice Ring Isle',
                     text: 'Loose a fire arrow at the island west of Forest Haven to warm it for a short while, then cross the ice to the cave. The chest holds the Iron Boots, which keep strong wind from blowing you over.',
-                    done: { has: 'iron-boots' },
+                    done: held('iron-boots'),
                 },
                 {
                     id: 'wind_gods_aria',
                     title: 'Learn the Wind God’s Aria',
                     text: 'On Gale Isle, wear the Iron Boots to walk against the gale and smash the stone head blowing it with the hammer. Conduct the tune on the seal in the cave.',
-                    done: { has: 'wind-gods-aria' },
+                    done: held('wind-gods-aria'),
                 },
                 {
                     id: 'makar',
                     title: 'Play it at Forest Haven',
                     text: 'Warp to Forest Haven, swing into the cave behind the waterfall and conduct the song for Makar. He comes with you to the temple.',
-                    done: either(event('ariaPlayed'), { has: 'hookshot' }, BOSS_BEATEN.molgera),
+                    done: either(event('ariaPlayed'), held('hookshot'), BOSS_BEATEN.molgera),
                 },
                 {
                     id: 'hookshot',
                     title: 'Find the Hookshot',
                     text: 'A Wizzrobe guards it in a locked room: shoot it with arrows and a chest appears. The hook pulls you to targets, and with the boots on it yanks heavy stones off walls.',
-                    done: { has: 'hookshot' },
+                    done: held('hookshot'),
                 },
                 {
                     id: 'molgera',
@@ -510,7 +511,7 @@ const story: Walkthrough = {
                     id: 'light_arrows',
                     title: 'Win the Light Arrows',
                     text: 'Drop into the darkness below the chandelier room to start a run of duels with Phantom Ganon. After each, take the door his dropped sword’s handle points to. A chest with the Light Arrows appears.',
-                    done: { has: 'light-arrows' },
+                    done: held('light-arrows'),
                 },
                 {
                     id: 'puppet_ganon',

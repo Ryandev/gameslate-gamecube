@@ -25,7 +25,7 @@ export const EVENT_BYTES: readonly number[] = [
     0xac /* Baito's mother's letter */, 0xae /* Hoskit's girlfriend's letter */, 0xb5 /* Komali's father's letter */,
     0x0e /* the girl in the woods */, 0x14 /* the pearls set */, 0x1e /* the tower raised */, 0x21 /* the pirates' password */,
     0x16 /* the sages' songs played */, 0x2c /* the barrier cut */, 0x32 /* the old bosses again */, 0x40 /* the last fight reached */,
-    0x3f /* the last fight won */,
+    0x3f /* the last fight won */, 0x0c /* the Song of Passing learned */,
 ];
 export const EVENTS_SET = 'events';
 export const DELIVERIES_SET = 'deliveries';
@@ -62,6 +62,8 @@ export const isEventSet = (saveBits: Bytes, no: number): boolean => (saveBits.re
  * own deaths in their rematches, and the scenes of the last two fights.
  */
 export const STORY_EVENTS = {
+    /* d_a_npc_tt.cpp, once the dancer's tune is played back to him */
+    passingLearned: 0x0c40,
     girlFound: 0x0e20,
     fortressLeft: 0x0f80,
     dinsPearlSet: 0x1480,

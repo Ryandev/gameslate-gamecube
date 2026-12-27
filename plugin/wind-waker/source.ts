@@ -18,6 +18,7 @@ import {
     findSlotItem,
     findUpgradeHeld,
     getSlotItem,
+    ITEMS_GOT_SET,
     TWW_BOTTLE_SLOTS,
     TWW_SHARD_ITEMS,
     TWW_UPGRADES,
@@ -335,6 +336,7 @@ function flagSetsOf(raw: TwwRaw, tracked: ReadonlySet<TwwEvidenceGroup>): Pick<G
     const p = raw.player;
     const sets: Record<string, number[]> = {};
     if (tracked.has('quest')) sets['triforce'] = [p.readUInt8(O.collect + O.triforce)];
+    if (tracked.has('itemsGot')) sets[ITEMS_GOT_SET] = Array.from({ length: TWW_SLOT_COUNT }, (_, slot) => p.readUInt8(O.itemsGot + slot));
     if (tracked.has('equipment')) {
         /* the byte as the game holds it: conditions read only the sword's bits */
         sets['collect'] = [p.readUInt8(O.collect + O.collectBits)];

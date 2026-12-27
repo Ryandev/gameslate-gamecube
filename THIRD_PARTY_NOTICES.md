@@ -26,6 +26,8 @@ texture file names, and object archive and model file names:
   `d_a_npc_mk.cpp`, `d_a_auction.cpp`, `d_a_npc_bs1.cpp`, `d_a_npc_people.cpp`,
   `d_a_npc_roten.cpp`). The numbers of five givers it hasn't matched are ids read from the pinned
   disc's own modules.
+- `plugin/wind-waker/chart-bits.ts`: the charts' held and salvaged bits (`d_save.cpp`'s `isGetMap` and
+  `isCompleteMap`), as `charts.ts` reads them.
 - `plugin/wind-waker/guide/step-spots.ts`: the object and stage names of where each step of the story
   happens (`d_stage.cpp`'s `l_objectName` and the stages' own names).
 - `plugin/wind-waker/events.ts`: the event bits and registers (`dSv_event_c`'s `onEventBit`,

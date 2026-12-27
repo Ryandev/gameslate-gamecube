@@ -1,5 +1,6 @@
 import type { Condition, MapLandmark } from '@gameslate/sdk';
-import { getStepSpot, stepPinId, type Spot, type StepSpot } from '../guide/step-spots.js';
+import { missions } from '../guide/missions.js';
+import { getStepSpot, spotPinId, stepPinId, type Spot, type StepSpot } from '../guide/step-spots.js';
 import { walkthrough } from '../guide/walkthrough.js';
 import { chestPinId } from '../pin-ids.js';
 import { placeId, TWW_SEA_LOADING } from '../places.js';
@@ -11,7 +12,9 @@ import { doorways, islandMiddle, ON_SEA, sectorSquare, type RoomData, type SeaSe
  * The story's pins (TWW-70): each walkthrough step's spot, found on the player's disc by what
  * step-spots.ts names there. A pin stands for its step's goal, so the app draws it only while Next
  * is that step. A step's pin is on its place's map, and on the whole Great Sea at the spot itself or,
- * for a step inside somewhere, at the island it's reached from.
+ * for a step inside somewhere, at the island it's reached from. Where a quest's Show on map goes to
+ * a step's spot, a second pin stands there that's no goal, since the Map draws a goal's pin only
+ * while Next is it (TWW-71).
  */
 
 export type SearchedRoom = RoomData & { readonly actors: readonly ActorEntry[] };
@@ -40,6 +43,16 @@ const GOALS: readonly StepGoal[] = walkthrough.chapters.flatMap(c =>
         return { spot, locationId, pin };
     }),
 );
+
+const QUEST_PINS: ReadonlySet<string> = new Set(missions.flatMap(m => (m.pins ?? []).map(p => p.pinId)));
+
+/** A goal's pin, and the quest's own beside it when a quest goes there. */
+function withQuestPin(pin: MapLandmark, stepPin: string): MapLandmark[] {
+    const spot = spotPinId(stepPin.slice(stepPinId('').length));
+    if (!QUEST_PINS.has(spot)) return [pin];
+    const { goal: _goal, ...plain } = pin;
+    return [pin, { ...plain, id: `${spot}${pin.id.slice(stepPin.length)}`, category: 'quest-spots' }];
+}
 
 const round = (n: number): number => Math.round(n * 10) / 10;
 
@@ -75,8 +88,8 @@ function pinsAmong(goal: StepGoal, rooms: readonly SearchedRoom[]): Array<{ room
 /** A place's rooms with the pins of the steps there added to the rooms they're in. A spot the disc
  * hasn't leaves its step without a pin on this map; the disc test holds that every step has one. */
 export function withStepPins<R extends SearchedRoom>(locationId: string, rooms: readonly R[]): R[] {
-    const placed = GOALS.filter(g => g.locationId === locationId).flatMap(g => pinsAmong(g, rooms));
-    return rooms.map(r => ({ ...r, pins: [...r.pins, ...placed.filter(p => p.room === r.room).map(p => p.pin)] }));
+    const placed = GOALS.filter(g => g.locationId === locationId).flatMap(g => pinsAmong(g, rooms).map(({ room, pin }) => ({ room, pins: withQuestPin(pin, g.pin.id) })));
+    return rooms.map(r => ({ ...r, pins: [...r.pins, ...placed.filter(p => p.room === r.room).flatMap(p => p.pins)] }));
 }
 
 /** Where a sector is on the sea: its island's middle, or its square's where it has no ground. */
@@ -93,12 +106,12 @@ export function seaGoalPins(sectors: readonly SeaSector[]): MapLandmark[] {
     return GOALS.flatMap(goal => {
         if (goal.locationId === TWW_SEA_LOADING.id) {
             const found = pinsAmong(goal, sectors.map(s => ({ ...s.room, actors: s.actors }))).map(p => p.pin);
-            return found.length > 0 ? found : [{ ...goal.pin, world: sectorSpot(goal.spot.island, sectors) }];
+            return (found.length > 0 ? found : [{ ...goal.pin, world: sectorSpot(goal.spot.island, sectors) }]).flatMap(p => withQuestPin(p, goal.pin.id));
         }
         const own = onSea.has(goal.locationId) ? sectors.flatMap(s => s.room.pins.filter(p => p.goal?.pinId === goal.pin.id)) : [];
         /* a sector's step with no ground and no spot of its own keeps its id: this is its only pin */
         if (own.length > 0) return own;
-        const id = onSea.has(goal.locationId) ? goal.pin.id : `${goal.pin.id}${ON_SEA}`;
-        return [{ ...goal.pin, id, world: sectorSpot(goal.spot.island, sectors) }];
+        const world = sectorSpot(goal.spot.island, sectors);
+        return onSea.has(goal.locationId) ? withQuestPin({ ...goal.pin, world }, goal.pin.id) : [{ ...goal.pin, id: `${goal.pin.id}${ON_SEA}`, world }];
     });
 }

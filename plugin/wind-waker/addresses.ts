@@ -69,6 +69,7 @@ export const TWW_OFFSETS = {
     /* dSv_player_c */
     statusA: 0x0 /* mPlayerStatusA */,
     items: 0x3c /* mPlayerItem.mItems[21] */,
+    itemsGot: 0x51 /* mGetItem.mItemFlags[21]: a byte a slot, bit n its nth item ever got */,
     itemRecord: 0x66 /* mItemRecord */,
     itemMax: 0x6e /* mItemMax */,
     collect: 0xb4 /* mCollect */,

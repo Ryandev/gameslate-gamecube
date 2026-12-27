@@ -1,9 +1,10 @@
-import { goalPinProblems, knownGoalPins, type MapLandmark } from '@gameslate/sdk';
+import { catalogueRowPins, goalPinProblems, goalPinVisible, knownGoalPins, type MapLandmark } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
 import { buildDzb, buildStageDisc, SEA_POI_ROOMS, square, wall } from '../fixtures/fake-stage.js';
 import { STEP_SPOTS } from '../guide/step-spots.js';
 import { walkthrough } from '../guide/walkthrough.js';
+import { catalogue } from '../pack.js';
 import { placeId } from '../places.js';
 import { TWW_SEA_ROOMS } from '../stages.js';
 import type { ActorEntry } from './actors.js';
@@ -40,7 +41,7 @@ describe('the step pins of a place', () => {
         expect(spots(withStepPins('dragon-roost-cavern', [room(2)]))).toEqual([[]]);
         /* one door the disc draws in two places is one step */
         const twice = room(2, { tris: parseDzb(buildDzb([wall(1000, 0, 0), wall(9000, 0, 0)])), exits: [{ stage: 'M_DragB', room: 0 }] });
-        expect(withStepPins('dragon-roost-cavern', [twice])[0]?.pins).toHaveLength(1);
+        expect(withStepPins('dragon-roost-cavern', [twice])[0]?.pins.filter(p => p.goal)).toHaveLength(1);
     });
 
     it('TWW-70: finds someone who moves with the story where they stand at that step', () => {
@@ -81,7 +82,7 @@ describe('the steps on the whole sea', () => {
     };
 
     it('TWW-70: marks every step of the story, each for a goal the walkthrough names', () => {
-        expect(new Set(pins.map(p => p.goal?.pinId))).toEqual(new Set([...STEP_SPOTS.keys()].map(id => `next_${id}`)));
+        expect(new Set(pins.flatMap(p => (p.goal ? [p.goal.pinId] : [])))).toEqual(new Set([...STEP_SPOTS.keys()].map(id => `next_${id}`)));
         expect(goalPinProblems(pins, knownGoalPins(walkthrough))).toEqual([]);
         expect(new Set(pins.map(p => p.id)).size).toBe(pins.length);
     });
@@ -97,6 +98,37 @@ describe('the steps on the whole sea', () => {
 
     it('TWW-70: marks the wind god at each place he waits', () =>
         expect(['next_ballad_of_gales', 'next_ballad_of_gales_2'].map(find)).toEqual([[1, 2, 3], [4, 5, 6]]));
+});
+
+describe('the pins a quest goes to', () => {
+    const rows = catalogueRowPins(catalogue).flatMap(r => r.pins);
+    /* rooms holding whatever marks the step's spot, so every one is found */
+    const roomFor = (step: string): SearchedRoom => {
+        const spot = STEP_SPOTS.get(step)?.find[0];
+        if (!spot) throw new Error(`no spot for ${step}`);
+        if ('door' in spot) return room(1, doors(spot.door));
+        if ('actor' in spot) return room(1, { actors: [{ ...actor(spot.actor, 1, 2, 3), layer: spot.layers?.[0] }] });
+        if ('chest' in spot) return room(1, { pins: [chest(`chest_${spot.chest.join('_')}`, 5)] });
+        if ('chartSpots' in spot) return room(1, { pins: [chest(`chart_1_${spot.chartSpots}_0`, 5)] });
+        return room(1, { tris: parseDzb(buildDzb(square(0, 0, 100, 100, 300))) });
+    };
+
+    it.each(rows.map(r => [r.pinId, r] as const))('TWW-71: %s is on its place’s map and drawn whatever Next is, at the step’s own spot', (pinId, row) => {
+        const step = pinId.slice('spot_'.length);
+        const pins = withStepPins(row.locationId, [roomFor(step)])[0]?.pins ?? [];
+        const pin = pins.find(p => p.id === pinId);
+        if (!pin) throw new Error(`no ${pinId} on ${row.locationId}`);
+        expect(goalPinVisible(pin, null)).toBe(true);
+        expect(pin.world).toEqual(pins.find(p => p.id === `next_${step}`)?.world);
+        /* the step's own is not: a quest sent there would open a map with nothing on it */
+        expect(goalPinVisible(pins.find(p => p.id === `next_${step}`) ?? pin, null)).toBe(false);
+    });
+
+    it('TWW-71: they are out of the way on the Map: a category of their own, off until asked for', () => {
+        const pins = withStepPins('headstone-island', [roomFor('earth_gods_lyric')])[0]?.pins ?? [];
+        const category = pins.find(p => p.id === 'spot_earth_gods_lyric')?.category;
+        expect(catalogue.pinCategories?.find(c => c.id === category)?.shownByDefault).toBe(false);
+    });
 });
 
 describe('the built maps', () => {
@@ -124,5 +156,16 @@ describe('the built maps', () => {
         expect(closeUp?.map(([id]) => id)).toContain('next_sail');
         expect(sea?.map(([id]) => id)).toContain('next_sail_sea');
         expect(sea?.map(([id]) => id)).not.toContain('next_sail');
+    });
+
+    it('TWW-71: a quest’s spot is once on the maps: the close-up’s, or the whole sea’s where the sector has no ground', () => {
+        const spotsOn = (id: string) => layersOf('map.the-great-sea', id).map(l => l.landmarks.map(p => p.id).filter(p => p.startsWith('spot_')));
+        const [sea, closeUp] = spotsOn('windfall-island');
+        expect(closeUp).toEqual(expect.arrayContaining(['spot_password', 'spot_bombs']));
+        expect(sea).not.toContain('spot_password');
+        expect(sea?.filter(id => id.endsWith('_sea'))).toEqual([]);
+        /* the made-up disc's Dragon Roost is all water */
+        expect(sea).toContain('spot_wind_waker');
+        expect(spotsOn('dragon-roost-island')).toHaveLength(1);
     });
 });

@@ -176,18 +176,18 @@
     },
     "items.counts": {
       "state": "yes",
-      "seen": "Read from shared saves and compared with the game's own pause menus."
+      "seen": "Compared with the game's own counters, and the wallet and bag sizes checked by a player in their own game."
     },
     "items.vitals": {
       "state": "yes",
-      "seen": "Read from shared saves and compared with the game's own pause menus."
+      "seen": "Compared with the hearts, magic and rupees the game itself draws."
     },
     "items.level": {
       "state": "na"
     },
     "items.gamePictures": {
       "state": "yes",
-      "seen": "Built from the disc and compared with the game's own pause menus."
+      "seen": "Built from the game's own disc."
     },
     "items.details": {
       "state": "yes",

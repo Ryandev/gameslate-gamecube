@@ -20,6 +20,9 @@ export const TWW_EVIDENCE_GROUPS = [
     'magic',
     /* the 21 item slots (mPlayerItem.mItems): only the X/Y/Z buttons show any outside the menu */
     'items',
+    /* every slot item ever got (mGetItem.mItemFlags), which the game keeps when it takes an item
+     * away or swaps the items for a fight: no screen shows it */
+    'itemsGot',
     /* sword, shield, bracelets and charms (mCollect.mCollect): the menu's equipment row */
     'equipment',
     /* Wind Waker songs (mCollect.mTact): the menu's song list */
@@ -122,6 +125,9 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
      * the merchant's and Eastern Fairy Island's are set only in the Japanese disc's (README,
      * Verification) */
     'events',
+    /* untested in play (README, Caveats): the bit each slot item's own function sets as it hands the
+     * item over (d_item.cpp's item_func_*), and the one the game gives the bow back by (d_s_play.cpp) */
+    'itemsGot',
     /* untested on screen (README, Caveats): the vector dKyw_wind_set eases the game's wind into, and
      * dMeter turns the minimap's own arrow by; probed 2026-12-23 (addresses.test.ts) */
     'wind',

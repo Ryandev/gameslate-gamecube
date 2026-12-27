@@ -33,6 +33,8 @@ export interface StepSpot {
 
 /** A step's pin, on its place's map. */
 export const stepPinId = (step: string): string => `next_${step}`;
+/** The same spot's pin for a quest's Show on map, which is there whatever Next is (TWW-71). */
+export const spotPinId = (step: string): string => `spot_${step}`;
 export const chartStepId = (no: number): string => `chart_${no}`;
 export const shardStepId = (no: number): string => `shard_${no}`;
 

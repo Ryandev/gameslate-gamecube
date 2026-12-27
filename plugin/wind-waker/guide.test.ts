@@ -23,6 +23,7 @@ import { FIGURINE_GUIDE } from './guide/figurines.js';
 import { HEART_PIECES } from './guide/heart-pieces.js';
 import { SHARDS, DECIPHER, SHARD_SUMMARY } from './guide/triforce.js';
 import { TREASURE_CHARTS } from './guide/charts.js';
+import { EVENT_BYTES, EVENTS_SET } from './events.js';
 import { missions, missionSections } from './guide/missions.js';
 import { QUEST, REFERENCE } from './guide/reference.js';
 import { walkthrough } from './guide/walkthrough.js';
@@ -35,6 +36,7 @@ import { readTwwRaw, twwState } from './source.js';
 import { bossBeatenBy, TWW_BOSS_TABLES } from './save-flags.js';
 import { TWW_SEA_ROOMS } from './stages.js';
 
+const NO_EVENTS = EVENT_BYTES.map(() => 0);
 const base = (over: Partial<GameState>): GameState => ({
     phase: 'in_stage',
     provenance: { source: 'ram', asOf: 0 },
@@ -595,7 +597,8 @@ describe('AI chips', () => {
             false,
         ],
     ])('TWW-20: %s with %s: shown %s', (chip, _, state, shownNow) =>
-        expect(ids(state).includes(chip)).toBe(shownNow),
+        /* no scene has played, as a real read says too */
+        expect(ids({ ...state, flagSets: { [EVENTS_SET]: NO_EVENTS, ...state.flagSets } }).includes(chip)).toBe(shownNow),
     );
 
     it.each(['where-next', 'low-hearts', 'no-magic', 'next-pearl', 'raise-tower', 'next-shard'])(
@@ -605,7 +608,7 @@ describe('AI chips', () => {
 
     it('TWW-20: hides the pearl chip while the pearls are not tracked, and fills it once they are', () => {
         expect(ids(today)).not.toContain('next-pearl');
-        const one = base({ inventory: ['wind-waker'], counters: { pearls: 1 } });
+        const one = base({ inventory: ['wind-waker'], counters: { pearls: 1 }, flagSets: { [EVENTS_SET]: NO_EVENTS } });
         const chip = getActiveChips(
             catalogue,
             one,

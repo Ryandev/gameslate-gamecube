@@ -5,6 +5,7 @@ import {
     BOW_HELD,
     DINS_PEARL_TOLD,
     FARORES_PEARL_TOLD,
+    FIRE_AND_ICE_HELD,
     MASTER_SWORD_HELD,
     NAYRUS_PEARL_TOLD,
     TRIFORCE_QUEST_STARTED,
@@ -207,7 +208,7 @@ const secrets: ReferenceEntry[] = [
         needs: ['ballad-of-gales', 'bow'],
         needsText: 'Aryll rescued first.',
         reward: 'Fire and Ice Arrows.',
-        done: { any: [{ has: 'magic-arrows' }, { has: 'light-arrows' }] },
+        done: FIRE_AND_ICE_HELD,
     },
     {
         id: 'triforce-charts',

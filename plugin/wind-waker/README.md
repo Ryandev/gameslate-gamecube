@@ -362,6 +362,10 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   the pirates' password, each pearl set, the two songs played to a sage, the barrier cut, the old
   bosses beaten again, Puppet Ganon and Ganondorf tick from events read off the game's code, and no
   run has watched one tick. All but the last two tick from the next thing won as well.
+- **What the game takes away (untested in play):** it empties the bow's slot for the last fight and
+  hands back old items, songs, pearls and shards for each old boss's rematch. The guide goes by the
+  game's own record of every item ever got, the pearls set, the charts salvaged and the barrier
+  cut, read off the game's code. No run has stood in one of those fights.
 - **Next's spots on the Map (untested on the disc):** the pins were built from hand-made rooms only.
   `tools/disc.test.ts` checks that every step's pin is found on the real disc: run it where the disc
   is before a release. The four spots of each shard are all marked, as the game picks one a file.
@@ -952,7 +956,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   Fortress's two visits share table 2, and the Helmaroc King's first visit, where he only carries
   Link off, sets nothing: CryZe's `03-DTCS-SwimtoFF2-Helmaroc.gci` (above), Quest Log 3, saved
   on the tower after the first visit, holds table 2's bit clear. Puppet Ganon and Ganondorf set
-  no such bit, so their steps stay not tracked. The save is the maintainer's own: Quest Log 1 of `GZLE01 gczelda` copied off their
+  no such bit: their steps tick from the scenes after them instead (Caveats). The save is the maintainer's own: Quest Log 1 of `GZLE01 gczelda` copied off their
   card (`MemoryCardA.USA.raw` read, never written; the file's sha1 as copied
   `672108e3df192d61245676d1fe817b1ea2bc6ec4`). It is `gcsaves-usa.gci` (above), which went on their
   card on 2026-12-15: its save data is byte for byte that file's, its bits set in its owner's play.

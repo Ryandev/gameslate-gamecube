@@ -1,7 +1,7 @@
 import type { Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { TWW_ITEMS } from '../items.js';
 import { refPictureId } from '../ref-pictures.js';
-import { ALL_SHARDS, BOSS_BEATEN, findStoryReveal, MASTER_SWORD_HELD, MET, TRIFORCE_QUEST_STARTED } from './conditions.js';
+import { ALL_SHARDS, BOSS_BEATEN, findStoryReveal, held, MASTER_SWORD_HELD, MET, TRIFORCE_QUEST_STARTED } from './conditions.js';
 import { enemyFilters, TWW_ENEMY_FILTERS } from './enemy-filters.js';
 import {
     TWW_BACKSTORY,
@@ -51,10 +51,10 @@ export const TWW_STORY_ORDER: readonly TwwStoryPart[] = [
  */
 export const TWW_STORY_REACH: Readonly<Record<TwwStoryPart, Condition | undefined>> = {
     outset: undefined,
-    castaway: { has: 'sail' },
-    'dragon-roost': { has: 'dins-pearl' },
-    'forest-haven': { has: 'farores-pearl' },
-    jabun: { has: 'nayrus-pearl' },
+    castaway: held('sail'),
+    'dragon-roost': held('dins-pearl'),
+    'forest-haven': held('farores-pearl'),
+    jabun: held('nayrus-pearl'),
     tower: BOSS_BEATEN.gohdan,
     'master-sword': MASTER_SWORD_HELD,
     'fortress-return': MET.zelda,

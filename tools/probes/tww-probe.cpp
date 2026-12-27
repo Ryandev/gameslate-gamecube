@@ -49,6 +49,7 @@ O(off_dungeonItem, dSv_memBit_c, mDungeonItem)
 
 O(off_statusA, dSv_player_c, mPlayerStatusA)
 O(off_items, dSv_player_c, mPlayerItem.mItems)
+O(off_itemsGot, dSv_player_c, mGetItem.mItemFlags)
 O(off_itemRecord, dSv_player_c, mItemRecord)
 O(off_itemMax, dSv_player_c, mItemMax)
 O(off_collect, dSv_player_c, mCollect)

@@ -1,4 +1,7 @@
 import type { Condition } from '@gameslate/sdk';
+import { chartSalvagedBy, TRIFORCE_CHART_COUNT } from '../chart-bits.js';
+import { eventBit, STORY_EVENTS } from '../events.js';
+import { findItemGotBit, TWW_SONGS } from '../items.js';
 import { bossBeatenBy, TWW_BOSS_TABLES } from '../save-flags.js';
 
 /*
@@ -8,12 +11,40 @@ import { bossBeatenBy, TWW_BOSS_TABLES } from '../save-flags.js';
  * the decoder leaves off is in the state's `inventoryUnread`, so `has` on it reads not tracked.
  */
 
-export const SWORD_HELD: Condition = { any: [{ has: 'heros-sword' }, { has: 'master-sword' }] };
+/*
+ * The game takes things away. The first fortress takes the sword (d_s_play.cpp); each old boss
+ * fought again swaps the items, bags, songs, pearls and shards for those of the first fight
+ * (dComIfGs_setPlayerRecollectionData); the last roof empties the bow's slot. What the story has
+ * given is still given, so the guide asks `held`, never a bare `has`: an item by the game's record
+ * of every one ever got, a pearl by its statue, a song by what only comes after it (TWW-73).
+ */
+const event = (name: keyof typeof STORY_EVENTS): Condition => eventBit(STORY_EVENTS[name]);
+
+const TOWER_RAISED = event('towerRaised');
+/* only the tower has the old bosses, and its barrier comes after every song but one */
+const BARRIER_CUT = event('barrierCut');
+const GIVEN_ONCE: ReadonlyMap<string, readonly Condition[]> = new Map([
+    ['dins-pearl', [event('dinsPearlSet'), TOWER_RAISED]],
+    ['farores-pearl', [event('faroresPearlSet'), TOWER_RAISED]],
+    ['nayrus-pearl', [event('nayrusPearlSet'), TOWER_RAISED]],
+    ...TWW_SONGS.map((s): [string, Condition[]] => [s.id, [s.id === 'song-of-passing' ? event('passingLearned') : BARRIER_CUT]]),
+]);
+
+/** An item, song or pearl the player has been given, whatever the game has taken away since. The
+ * swords, shields, bracelets and charms are never swapped, so theirs is what the menu shows. */
+export function held(id: string): Condition {
+    const got = findItemGotBit(id);
+    const since = got ? [{ bit: got }] : (GIVEN_ONCE.get(id) ?? []);
+    return since.length > 0 ? { any: [{ has: id }, ...since] } : { has: id };
+}
+
 export const SHIELD_HELD: Condition = { any: [{ has: 'heros-shield' }, { has: 'mirror-shield' }] };
+/* the first fortress takes the Hero's Sword off Link, and Grandma's shield only comes after it */
+export const SWORD_HELD: Condition = { any: [{ has: 'heros-sword' }, { has: 'master-sword' }, SHIELD_HELD] };
 
 /* a bow with the Light Arrows fires the Fire and Ice ones too, and the decoder lists both; a
  * state from anywhere else may list only the last */
-export const FIRE_AND_ICE_HELD: Condition = { any: [{ has: 'magic-arrows' }, { has: 'light-arrows' }] };
+export const FIRE_AND_ICE_HELD: Condition = { any: [held('magic-arrows'), held('light-arrows')] };
 
 /*
  * The Master Sword's power, from the collect bytes the equipment row reads (dSv_player_collect_c
@@ -25,11 +56,14 @@ export const COLLECT_SET = 'collect';
 const swordBit = (mask: number): Condition => ({ bit: { set: COLLECT_SET, index: 0, mask } });
 export const SWORD_FULL_POWER = swordBit(0x08);
 /* Ganon's Tower's barrier yields only to the fully woken sword, and the Light Arrows lie inside */
-export const SAGES_DONE: Condition = { any: [SWORD_FULL_POWER, { has: 'light-arrows' }] };
+export const SAGES_DONE: Condition = { any: [SWORD_FULL_POWER, held('light-arrows')] };
 export const SWORD_HALF_POWER_OR_MORE: Condition = { any: [swordBit(0x04), SWORD_FULL_POWER] };
 
-export const ALL_PEARLS: Condition = { counter: 'pearls', gte: 3 };
-export const ALL_SHARDS: Condition = { counter: 'triforceShards', gte: 8 };
+export const ALL_PEARLS: Condition = { any: [{ counter: 'pearls', gte: 3 }, TOWER_RAISED] };
+/* a shard's chart is marked salvaged as it comes up, which no fight swaps */
+export const ALL_SHARDS: Condition = {
+    any: [{ counter: 'triforceShards', gte: TRIFORCE_CHART_COUNT }, { all: Array.from({ length: TRIFORCE_CHART_COUNT }, (_, i) => chartSalvagedBy(i + 1)) }],
+};
 
 /* the hunt for the shards is set once both temples are done; a save holding a shard has begun it
  * whatever the sword says. Before then the guide and the AI keep the Triforce out of sight (TWW-48) */
@@ -55,37 +89,37 @@ export const BOSS_BEATEN = {
  */
 /* the King of Red Lions sets the hunt for the pearls as Link takes his sail at Windfall, Din's
  * first; each of the others is named once the one before is held */
-export const DINS_PEARL_TOLD: Condition = { has: 'sail' };
-export const FARORES_PEARL_TOLD: Condition = { has: 'dins-pearl' };
-export const NAYRUS_PEARL_TOLD: Condition = { has: 'farores-pearl' };
+export const DINS_PEARL_TOLD: Condition = held('sail');
+export const FARORES_PEARL_TOLD: Condition = held('dins-pearl');
+export const NAYRUS_PEARL_TOLD: Condition = held('farores-pearl');
 /* the songs (Quest Status's staff) mean nothing before the baton they're played on */
-export const BATON_HELD: Condition = { has: 'wind-waker' };
+export const BATON_HELD: Condition = held('wind-waker');
 /* Cyclos teaches the Ballad only to an archer */
-export const BOW_HELD: Condition = { has: 'bow' };
+export const BOW_HELD: Condition = held('bow');
 /* the two temples, their songs and their sages come after the sword is drawn */
 export const MASTER_SWORD_HELD: Condition = { has: 'master-sword' };
 
 /** Each story name the pack draws (a figurine, a character's or boss's pin, a walkthrough step),
  * and when it's met. */
 export const MET = {
-    gohma: { has: 'grappling-hook' },
-    kalleDemos: { has: 'boomerang' },
+    gohma: held('grappling-hook'),
+    kalleDemos: held('boomerang'),
     gohdan: BOW_HELD,
     /* Phantom Ganon guards the Skull Hammer in the fortress the sword opens */
     phantomGanon: MASTER_SWORD_HELD,
-    helmarocKing: { has: 'skull-hammer' },
+    helmarocKing: held('skull-hammer'),
     /* past the Helmaroc King, Ganondorf shows himself, and beneath the sea Tetra and the King of
      * Red Lions show who they are */
     ganondorf: BOSS_BEATEN.helmarocKing,
     zelda: BOSS_BEATEN.helmarocKing,
     kingOfHyrule: BOSS_BEATEN.helmarocKing,
     /* a sage's ghost shows itself only once their temple's song is played, after it's learned */
-    laruto: { has: 'earth-gods-lyric' },
-    fado: { has: 'wind-gods-aria' },
+    laruto: held('earth-gods-lyric'),
+    fado: held('wind-gods-aria'),
     jalhalla: { has: 'mirror-shield' },
-    molgera: { has: 'hookshot' },
+    molgera: held('hookshot'),
     /* the Light Arrows are won just before Puppet Ganon's room */
-    puppetGanon: { has: 'light-arrows' },
+    puppetGanon: held('light-arrows'),
 } as const satisfies Record<string, Condition>;
 
 /** The names, as the figurines and the actors' pins write them, that wait for their meeting. */

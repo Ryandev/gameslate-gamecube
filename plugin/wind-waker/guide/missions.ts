@@ -8,12 +8,13 @@ import {
     DINS_PEARL_TOLD,
     FARORES_PEARL_TOLD,
     FIRE_AND_ICE_HELD,
+    held,
     NAYRUS_PEARL_TOLD,
     SAGES_DONE,
     SWORD_HALF_POWER_OR_MORE,
     TRIFORCE_QUEST_STARTED,
 } from './conditions.js';
-import { shardStepId } from './step-spots.js';
+import { shardStepId, spotPinId } from './step-spots.js';
 import { SHARDS } from './triforce.js';
 import { walkthrough } from './walkthrough.js';
 
@@ -31,16 +32,15 @@ import { walkthrough } from './walkthrough.js';
  */
 
 /** Show on map for a quest: the walkthrough's steps `from` to `to`, the first still to do
- * (TWW-71). Its pins are the steps' own, so Missions and Next can't point apart. */
+ * (TWW-71). Each has a pin of its own at the step's spot: the step's is drawn only while Next is it. */
 function stepsOnMap(from: string, to: string): RowPin[] {
     const all = walkthrough.chapters.flatMap(c => c.steps);
     const [first, last] = [all.findIndex(s => s.id === from), all.findIndex(s => s.id === to)];
     guard(first >= 0 && last >= first, `wind-waker: no steps from ${from} to ${to}`);
-    return all.slice(first, last + 1).map(({ id, done, pinId, locationId }) => {
+    return all.slice(first, last + 1).map(({ id, done, locationId }) => {
         guardNotNull(done, `wind-waker: step ${id} has no done`);
-        guardNotNull(pinId, `wind-waker: step ${id} has no pin`);
         guardNotNull(locationId, `wind-waker: step ${id} has no place`);
-        return { when: { not: done }, pinId, locationId };
+        return { when: { not: done }, pinId: spotPinId(id), locationId };
     });
 }
 
@@ -51,13 +51,13 @@ const pearl = (id: string, title: string, where: string, revealWhen: Condition, 
     group: 'main' as const,
     section: 'Goddess Pearls',
     location: where,
-    done: { has: id },
+    done: held(id),
     steps,
     pins: stepsOnMap(firstStep, id.replace('-', '_')),
     ask: `How do I get ${title} from where I am now?`,
 });
 
-const step = (id: string, label: string) => ({ id, label, done: { has: id } });
+const step = (id: string, label: string) => ({ id, label, done: held(id) });
 
 export const missionSections: MissionSection[] = [
     {
@@ -91,7 +91,7 @@ export const missions: CatalogueMission[] = [
         group: 'main',
         section: 'Tower of the Gods',
         location: 'Tower of the Gods',
-        done: { has: 'master-sword' },
+        done: held('master-sword'),
         /* reached with the tower: no pearls count, which would reach it with the first pearl, and
          * it opens with them too (its section waits for them below level 3, SPOILERS-29) */
         availableWhen: ALL_PEARLS,
@@ -99,7 +99,7 @@ export const missions: CatalogueMission[] = [
         steps: [
             { id: 'pearls', label: 'All three pearls', done: ALL_PEARLS },
             step('command-melody', 'Command Melody'),
-            { id: 'bow', label: 'Hero’s Bow', done: { has: 'bow' } },
+            { id: 'bow', label: 'Hero’s Bow', done: held('bow') },
             { id: 'gohdan', label: 'Clear the Tower of the Gods', done: BOSS_BEATEN.gohdan },
             step('master-sword', 'Draw the sword from its pedestal'),
         ],
@@ -146,7 +146,7 @@ export const missions: CatalogueMission[] = [
         /* the last tower's own name is its chapter's, held back with the shards: the sea's heading names none */
         section: 'The Great Sea',
         location: 'The last tower',
-        done: { has: 'light-arrows' },
+        done: held('light-arrows'),
         revealWhen: ALL_SHARDS,
         steps: [{ id: 'shards', label: 'All eight Triforce shards', done: ALL_SHARDS }],
         pins: stepsOnMap('return_to_hyrule', 'light_arrows'),
@@ -160,7 +160,7 @@ export const missions: CatalogueMission[] = [
         done: FIRE_AND_ICE_HELD,
         steps: [
             step('ballad-of-gales', 'Cyclos’s Ballad of Gales'),
-            { id: 'bow', label: 'Hero’s Bow', done: { has: 'bow' } },
+            { id: 'bow', label: 'Hero’s Bow', done: held('bow') },
         ],
         ask: 'How do I reach the Fairy Queen from here?',
     },
@@ -169,7 +169,7 @@ export const missions: CatalogueMission[] = [
         title: 'Song of Passing',
         group: 'side',
         location: 'Windfall Island',
-        done: { has: 'song-of-passing' },
+        done: held('song-of-passing'),
         /* the song's own gate in Ref: its name is the quest's */
         revealWhen: BATON_HELD,
         steps: [step('wind-waker', 'Wind Waker')],
@@ -180,7 +180,7 @@ export const missions: CatalogueMission[] = [
         title: 'Free Tingle',
         group: 'side',
         location: 'Windfall Island',
-        done: { has: 'tingle-tuner' },
+        done: held('tingle-tuner'),
         steps: [step('picto-box', 'Picto Box (the jail’s tunnel)')],
         ask: 'How do I get Tingle out of jail and what does he give me?',
     },
@@ -189,7 +189,7 @@ export const missions: CatalogueMission[] = [
         title: 'Lenzo’s assistant',
         group: 'side',
         location: 'Windfall Island',
-        done: { has: 'deluxe-picto-box' },
+        done: held('deluxe-picto-box'),
         steps: [step('picto-box', 'Picto Box')],
         ask: 'What pictures does Lenzo want for the colour Picto Box?',
     },
@@ -198,7 +198,7 @@ export const missions: CatalogueMission[] = [
         title: 'Magic Armor',
         group: 'side',
         location: 'Windfall Island',
-        done: { has: 'magic-armor' },
+        done: held('magic-armor'),
         ask: 'What does Zunari want before he hands over the Magic Armor?',
     },
     {
@@ -206,7 +206,7 @@ export const missions: CatalogueMission[] = [
         title: 'Hero’s Charm',
         group: 'side',
         location: 'Windfall Island',
-        done: { has: 'heros-charm' },
+        done: held('heros-charm'),
         ask: 'Where can I find more Joy Pendants for Mrs. Marie?',
     },
 ];

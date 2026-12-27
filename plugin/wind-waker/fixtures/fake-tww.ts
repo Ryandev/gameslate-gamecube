@@ -27,6 +27,8 @@ export interface FakeTww {
     magic?: number;
     /** slot → dItemNo (the rest 0xFF) */
     items?: Readonly<Record<number, number>>;
+    /** slot → the bits of its items ever got */
+    itemsGot?: Readonly<Record<number, number>>;
     collect?: readonly number[];
     tact?: number;
     triforce?: number;
@@ -125,6 +127,7 @@ export function fakeTwwMem1(f: FakeTww = {}): Uint8Array {
     v.setUint8(s + O.maxMagic, f.maxMagic ?? 16);
     v.setUint8(s + O.magic, f.magic ?? 9);
     for (let slot = 0; slot < 21; slot++) v.setUint8(p + O.items + slot, f.items?.[slot] ?? 0xff);
+    for (const [slot, bits] of Object.entries(f.itemsGot ?? {})) v.setUint8(p + O.itemsGot + Number(slot), bits);
     (f.collect ?? []).forEach((b, i) => v.setUint8(p + O.collect + O.collectBits + i, b));
     v.setUint8(p + O.collect + O.tact, f.tact ?? 0);
     v.setUint8(p + O.collect + O.triforce, f.triforce ?? 0);

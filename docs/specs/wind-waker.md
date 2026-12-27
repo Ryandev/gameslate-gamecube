@@ -344,6 +344,12 @@ confirmed on the game's screen shipped as not tracked.
   door it is behind, the person, the chest or the island, read from the player's disc. The pin is
   drawn only while its step is Next, on the floor it is on; the whole Great Sea marks the island
   as well, so a player at sea sees where to sail. A place the player hasn't visited doesn't hide it.
-- **TWW-71** Each main quest in Missions has Show on map, for the first of its steps still to do.
+- **TWW-71** Each main quest in Missions has Show on map, for the first of its steps still to do. The
+  Map draws the pin it goes to whatever Next is: a pin of its own, in a category that's off until asked for.
 - **TWW-72** The hunt for the shards is a step for each chart, Tingle, and each shard, so Next names
   the island to sail to rather than the whole sea.
+- **TWW-73** What the game takes away undoes nothing in the guide. In the first fortress the sword is
+  gone; in each old boss's rematch the items, songs, pearls and shards are those of the first fight;
+  on the last roof the bow is gone. Through each, Next stays on the fight, no step or quest that was
+  done reads undone, and no name shown is hidden again. The Inventory shows what Link holds.
+  _(the lead session's review, 2026-12-27)_

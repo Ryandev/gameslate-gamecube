@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 import { EVENT_BYTES } from './events.js';
-import { findInventoryContradiction, GameStateSchema } from '@gameslate/sdk';
+import { evaluate, findInventoryContradiction, GameStateSchema } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_EVIDENCE_GROUPS, TWW_TRACKED, TWW_VERIFIED_FIGURINES, type TwwEvidenceGroup } from './evidence.js';
 import { FAKE_ACTORS_AT, fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { MEM1_START, TWW_OFFSETS as O, TWW_SYMBOLS } from './addresses.js';
 import { readTwwRaw, twwPhase, twwSource, twwState } from './source.js';
 import { TWW_BAG_ITEMS } from './bags.js';
+import { held } from './guide/conditions.js';
 import { SAVE_BITS_AT } from './save-flags.js';
 import { TWW_FIGURINE_COUNT } from './figurines.js';
 import { TWW_ITEMS, TWW_SLOT_HOLDS, TWW_PEARLS, TWW_SHARD_ITEMS, TWW_SONGS } from './items.js';
@@ -160,6 +161,7 @@ describe('counters', () => {
             'events',
             'fieldItems',
             'figurines',
+            'itemsGot',
             'salvage',
             'tbox',
             'triforce',
@@ -180,6 +182,19 @@ describe('counters', () => {
         expect(decode({ collect: [0x0f] }, new Set<TwwEvidenceGroup>(['quest'])).flagSets).toEqual({
             triforce: [0],
         }));
+
+    it('TWW-73: streams every slot item ever got beside an emptied slot, and only with its group on', () => {
+        const roof = { items: { 11: 0x2c }, itemsGot: { 0: 0x01, 12: 0x07, 20: 0x01 } };
+        const all = decode(roof, TWW_ALL_GROUPS);
+        const got = all.flagSets?.['itemsGot'];
+        expect(got).toHaveLength(21);
+        expect([got?.[0], got?.[11], got?.[12], got?.[20]]).toEqual([1, 0, 7, 1]);
+        /* taken away, so not in the bag, and still got */
+        expect(all.inventory).not.toContain('light-arrows');
+        expect(evaluate(held('light-arrows'), all)).toBe('met');
+        expect(evaluate(held('iron-boots'), all)).toBe('unmet');
+        expect(decode(roof, new Set<TwwEvidenceGroup>(['equipment'])).flagSets).not.toHaveProperty('itemsGot');
+    });
 
     it('TWW-04, TWW-15: keeps the sword byte as the game holds it, a bit past the swords too', () =>
         expect(decode({ collect: [0x13] }, new Set<TwwEvidenceGroup>(['equipment'])).flagSets).toEqual({ collect: [0x13] }));
@@ -399,6 +414,8 @@ describe('evidence groups', () => {
             'figurines',
             'hearts',
             'items',
+            /* untested in play (README, Caveats) */
+            'itemsGot',
             'magic',
             'position',
             'quest',
@@ -460,6 +477,7 @@ describe('evidence groups', () => {
         expect(state.inventory).toEqual(['telescope', 'bow', 'bombs', 'triforce-shard-1', 'wallet', 'quiver-60', 'bomb-bag']);
         expect(state.flagSets).toEqual({
             triforce: [1],
+            itemsGot: Array(21).fill(0),
             collect: [0],
             tbox: Array(16 * 4).fill(0),
             fieldItems: Array(16 * 8).fill(0),
@@ -618,6 +636,8 @@ describe('evidence groups', () => {
         expect(item(/^\*\*Forest water in a bottle/)).toMatch(/\(untested\)/);
         expect(item(/^\*\*Two map pins/)).toMatch(/position approximate/);
         expect(item(/^\*\*The wind/)).toMatch(/\(untested\)/);
+        /* TWW-73: no run has stood in a fight that swaps the items */
+        expect(item(/^\*\*What the game takes away/)).toMatch(/\(untested in play\)/);
         expect(items.filter(i => /\(untested\)/.test(i))).toHaveLength(4);
         expect(items.filter(i => /^\*\*(Wallet, quiver and bomb bag|Sunken treasure)/.test(i))).toEqual([]);
     });

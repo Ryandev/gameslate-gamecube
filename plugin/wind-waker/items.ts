@@ -89,6 +89,9 @@ export const TWW_SLOT_HOLDS: readonly (readonly number[])[] = [
     [0x33] /* skull hammer */,
 ];
 
+/** The set of slot items ever got: a byte a slot, bit n its nth item (dSv_player_get_item_c). */
+export const ITEMS_GOT_SET = 'itemsGot';
+
 const ITEM_BY_NO = new Map(TWW_ITEMS.map(i => [i.itemNo, i]));
 
 /** The item a slot holds, if it's one the slot can hold (a hacked save can put any number there). */
@@ -101,6 +104,17 @@ export function getSlotItem(slot: number, itemNo: number): TwwItem {
     const found = findSlotItem(slot, itemNo);
     if (!found) throw new Error(`wind-waker: item slot ${slot} holds 0x${itemNo.toString(16)}, which it can't`);
     return found;
+}
+
+/** The bit the game sets as an item of the slots is handed over; undefined for anything else, and for
+ * what a bottle holds (it comes and goes). */
+export function findItemGotBit(id: string): { set: string; index: number; mask: number } | undefined {
+    for (const [slot, holds] of TWW_SLOT_HOLDS.entries()) {
+        if (holds === BOTTLE_CONTENTS) continue;
+        const stage = holds.findIndex(no => ITEM_BY_NO.get(no)?.id === id);
+        if (stage >= 0) return { set: ITEMS_GOT_SET, index: slot, mask: 1 << stage };
+    }
+    return undefined;
 }
 
 /** The Wind Waker's songs: bit i of mTact is item 0x6D + i. */

@@ -1,12 +1,14 @@
 import { createEvaluationContext, evaluate, findNextStep, findRowPin, knownGoalPins, type Condition, type GameState } from '@gameslate/sdk';
 import { playAsNext } from '@gameslate/sdk/testing';
 import { describe, expect, it } from 'vitest';
+import { chartSalvagedBy } from './chart-bits.js';
 import { BOSS_BEATEN, SWORD_FULL_POWER } from './guide/conditions.js';
 import { STEP_SPOTS } from './guide/step-spots.js';
 import { SHARDS, shardSector } from './guide/triforce.js';
 import { TRIFORCE_CHARTS } from './guide/charts.js';
 import { walkthrough } from './guide/walkthrough.js';
-import { EVENTS_SET } from './events.js';
+import { EVENTS_SET, eventBit, STORY_EVENTS } from './events.js';
+import { findItemGotBit, TWW_EQUIPMENT } from './items.js';
 import { catalogue } from './pack.js';
 import { placeId, TWW_PLACES } from './places.js';
 import { TWW_SEA_ROOMS } from './stages.js';
@@ -41,7 +43,14 @@ const isEvent = (c: Condition): boolean => 'bit' in c && c.bit.set === EVENTS_SE
 function hold(c: Condition, s: GameState, events = true): boolean {
     if ('all' in c) return c.all.every(x => hold(x, s, events));
     if ('any' in c) return c.any.some(x => evaluate(x, s) === 'met') || c.any.some(x => hold(x, s, events));
-    if ('has' in c) s.inventory = [...(s.inventory ?? []), c.has];
+    if ('has' in c) {
+        s.inventory = [...(s.inventory ?? []), c.has];
+        /* the game records every slot item it gives, and marks the chart as its shard comes up */
+        const got = findItemGotBit(c.has);
+        if (got) hold({ bit: got }, s);
+        const shard = /^triforce-shard-(\d)$/.exec(c.has)?.[1];
+        if (shard) hold(chartSalvagedBy(Number(shard)), s);
+    }
     else if ('counter' in c) s.counters = { ...s.counters, [c.counter]: Math.max(s.counters?.[c.counter] ?? 0, c.gte ?? 0) };
     else if ('bit' in c) {
         if (!events && isEvent(c)) return false;
@@ -63,6 +72,8 @@ const doneOf = (id: string): Condition => {
 };
 const finish = (s: GameState, ...steps: string[]) => {
     for (const id of steps) expect(hold(doneOf(id), s), id).toBe(true);
+    /* the third pearl set, the tower rises (d_a_obj_doguu.cpp) */
+    if (evaluate({ all: [STORY_EVENTS.dinsPearlSet, STORY_EVENTS.faroresPearlSet, STORY_EVENTS.nayrusPearlSet].map(eventBit) }, s) === 'met') hold(eventBit(STORY_EVENTS.towerRaised), s);
     /* both temples done, the game itself wakes the sword */
     if ([BOSS_BEATEN.jalhalla, BOSS_BEATEN.molgera].every(c => evaluate(c, s) === 'met')) hold(SWORD_FULL_POWER, s);
 };
@@ -143,10 +154,87 @@ describe('the story in another order', () => {
         expect(nextOf(s)).toBe(left);
     });
 
-    it('TWW-69: inside the cavern its way in is done, and out again with nothing won it is next', () => {
+    it.each(['dragon-roost-cavern', 'dragon-roost-cavern-moblin-miniboss-room'])('TWW-69: in %s the way in is done, and out again with nothing won it is next', place => {
         const s = before('cavern');
-        expect(nextOf({ ...s, locationId: 'dragon-roost-cavern' })).toBe('grappling_hook');
+        expect(nextOf({ ...s, locationId: place })).toBe('grappling_hook');
         expect(nextOf(s)).toBe('cavern');
+    });
+});
+
+/* what the game takes away (TWW-73): the swords, shields, bracelets and charms stay */
+const EQUIPMENT: ReadonlySet<string> = new Set(TWW_EQUIPMENT.map(([, , item]) => item.id));
+const BOTTLES_AND_CAMERA: ReadonlySet<string> = new Set(['picto-box', 'deluxe-picto-box']);
+/* an old boss again (dComIfGs_setPlayerRecollectionData): what Link held as he first fought it */
+const withThingsOf = (s: GameState, then: GameState): GameState => {
+    const kept = (i: string) => EQUIPMENT.has(i) || BOTTLES_AND_CAMERA.has(i);
+    const inventory = [...(s.inventory ?? []).filter(kept), ...(then.inventory ?? []).filter(i => !kept(i))];
+    return {
+        ...s,
+        inventory,
+        counters: { ...s.counters, pearls: then.counters?.['pearls'] ?? 0, triforceShards: then.counters?.['triforceShards'] ?? 0 },
+        flagSets: { ...s.flagSets, triforce: then.flagSets?.['triforce'] ?? [] },
+    };
+};
+const without = (s: GameState, ...items: string[]): GameState => ({ ...s, inventory: (s.inventory ?? []).filter(i => !items.includes(i)) });
+
+/* everything the guide says is done, or has named, on a state */
+const saidBy = (s: GameState): string[] => {
+    const ctx = createEvaluationContext(catalogue, s);
+    const met = (c: Condition | undefined) => c !== undefined && evaluate(c, s, ctx) === 'met';
+    return [
+        ...STEPS.flatMap(({ chapter, step }) => [
+            ...(met(step.done) ? [`step ${step.id}`] : []),
+            ...(met(step.revealWhen) ? [`name of step ${step.id}`] : []),
+            ...(met(chapter.revealWhen) ? [`name of ${chapter.id}`] : []),
+        ]),
+        ...catalogue.missions.flatMap(m => [
+            ...(met(m.done) ? [`quest ${m.id}`] : []),
+            ...(met(m.revealWhen) ? [`name of quest ${m.id}`] : []),
+            ...(m.steps ?? []).flatMap(x => (met(x.done) ? [`quest ${m.id}, ${x.id}`] : [])),
+        ]),
+    ];
+};
+
+describe('what the game takes away', () => {
+    const REMATCHES = [['gohma_again', 'gohma'], ['kalle_demos_again', 'kalle_demos'], ['jalhalla_again', 'jalhalla'], ['molgera_again', 'molgera']] as const;
+    /* at the last tower with every quest done, so any of them could come undone */
+    const atTower = (step: string): GameState => {
+        const s = before(step);
+        for (const m of catalogue.missions) if (m.group === 'side' && m.done) hold(m.done, s);
+        hold(eventBit(STORY_EVENTS.passingLearned), s);
+        return s;
+    };
+
+    it.each(REMATCHES)('TWW-73: %s, fought with what Link held the first time, is Next, and nothing done or named is undone', (again, first) => {
+        const s = atTower(again);
+        const fighting = withThingsOf(s, before(first));
+        /* the swap took something, or this proves nothing */
+        expect(fighting.inventory?.length).toBeLessThan(s.inventory?.length ?? 0);
+        expect(nextOf(fighting)).toBe(again);
+        expect(saidBy(s).filter(x => !saidBy(fighting).includes(x))).toEqual([]);
+        expect(saidBy(s)).toEqual(expect.arrayContaining(['quest song-of-passing', 'quest fire-and-ice-arrows', 'quest triforce', 'step return_to_hyrule']));
+        finish(fighting, again);
+        expect(indexOf(nextOf(fighting) ?? '')).toBeGreaterThan(indexOf(again));
+    });
+
+    it('TWW-73: a side quest never done still reads undone at the tower', () => {
+        const s = before('light_arrows');
+        const open = saidBy(s);
+        for (const id of ['song-of-passing', 'tingle-tuner', 'deluxe-picto-box', 'magic-armor']) expect(open).not.toContain(`quest ${id}`);
+    });
+
+    it('TWW-73: on the last roof, where the bow is taken, Next is the last fight and nothing is undone', () => {
+        const s = atTower('ganondorf');
+        const roof = without(s, 'bow', 'magic-arrows', 'light-arrows');
+        expect(nextOf(roof)).toBe('ganondorf');
+        expect(saidBy(s).filter(x => !saidBy(roof).includes(x))).toEqual([]);
+    });
+
+    it('TWW-73: in the first fortress, where the sword is taken, nothing is undone', () => {
+        const s = before('sneak_in');
+        const inside = without(s, 'heros-sword');
+        expect(nextOf(inside)).toBe('sneak_in');
+        expect(saidBy(s).filter(x => !saidBy(inside).includes(x))).toEqual([]);
     });
 });
 
@@ -189,12 +277,13 @@ describe('the main quests on the map', () => {
         const pins = m.pins ?? [];
         expect(pins.length).toBeGreaterThan(0);
         const steps = pins.map(p => {
-            expect(known.find(k => k.locationId === p.locationId)?.pinIds).toContain(p.pinId);
-            return p.pinId.slice('next_'.length);
+            const step = p.pinId.slice('spot_'.length);
+            expect(known.find(k => k.locationId === p.locationId)?.pinIds).toContain(`next_${step}`);
+            return step;
         });
         const s = before(steps[0] ?? '');
         for (const id of steps) {
-            expect(findRowPin(pins, s, createEvaluationContext(catalogue, s))?.pinId).toBe(`next_${id}`);
+            expect(findRowPin(pins, s, createEvaluationContext(catalogue, s))?.pinId).toBe(`spot_${id}`);
             finish(s, id);
         }
         expect(findRowPin(pins, s, createEvaluationContext(catalogue, s))).toBeNull();

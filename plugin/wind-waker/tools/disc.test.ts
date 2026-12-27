@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { isValidAssetOutput, MIN_ICON_CONTRAST, slotIconContrast, yaz0Decode, type InputFile, type MapLayer } from '@gameslate/sdk';
+import { catalogueRowPins, goalPinVisible, isValidAssetOutput, MIN_ICON_CONTRAST, rowPinProblems, slotIconContrast, yaz0Decode, type InputFile, type MapLayer } from '@gameslate/sdk';
 import { twwPack } from '../pack.js';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
@@ -23,7 +23,8 @@ import { GREAT_FAIRY_EVENTS, TWW_GREAT_FAIRIES } from '../great-fairies.js';
 import { HEART_PIECE_SLOTS, heartPieceChecklist } from '../heart-pieces.js';
 import { SHARDS, shardSector } from '../guide/triforce.js';
 import type { MapLandmark } from '@gameslate/sdk';
-import { chartCollectNo, TREASURE_CMAP_OFFSET, TRIFORCE_CHART_COUNT } from '../charts.js';
+import { TRIFORCE_CHART_COUNT } from '../chart-bits.js';
+import { chartCollectNo, TREASURE_CMAP_OFFSET } from '../charts.js';
 import { CHARTS, squareRoom } from '../guide/charts.js';
 import { TINGLE_STATUES } from '../guide/tingle-statues.js';
 import { getTingleStatueTable, TINGLE_STATUE_CHEST } from '../tingle-statues.js';
@@ -213,6 +214,16 @@ describe.runIf(discPath)('on the player’s disc image', () => {
             if (!onTheSea.some(p => p.goal?.pinId === pinId)) missing.push(`${id}: not on the whole sea`);
         }
         expect(missing).toEqual([]);
+    }, WHOLE_DISC_TIMEOUT_MS);
+
+    it("TWW-71: puts every pin a quest goes to on its place's map, drawn whatever Next is", () => {
+        const isSector = new Set(TWW_SEA_ROOMS.map(placeId));
+        const rows = catalogueRowPins(twwPack.catalogue);
+        const places = [...new Set(rows.flatMap(r => r.pins.map(p => p.locationId)))].map(locationId => {
+            const layers = isSector.has(locationId) || locationId === TWW_SEA_LOADING.id ? locationLayers(locationId) : layersOf(extractor.buildAsset(`map.${locationId}`, [disc()]));
+            return { locationId, pinIds: layers.flatMap(l => l.landmarks.filter(p => goalPinVisible(p, null)).map(p => p.id)) };
+        });
+        expect(rowPinProblems(rows, places)).toEqual([]);
     }, WHOLE_DISC_TIMEOUT_MS);
 
     it("TWW-70: finds each step's own spot, not its island's middle, wherever step-spots.ts names one", () => {
