@@ -110,7 +110,7 @@ export function seaGoalPins(sectors: readonly SeaSector[]): MapLandmark[] {
         }
         const own = onSea.has(goal.locationId) ? sectors.flatMap(s => s.room.pins.filter(p => p.goal?.pinId === goal.pin.id)) : [];
         /* a sector's step with no ground and no spot of its own keeps its id: this is its only pin */
-        if (own.length > 0) return own;
+        if (own.length > 0) return own.flatMap(p => withQuestPin(p, goal.pin.id));
         const world = sectorSpot(goal.spot.island, sectors);
         return onSea.has(goal.locationId) ? withQuestPin({ ...goal.pin, world }, goal.pin.id) : [{ ...goal.pin, id: `${goal.pin.id}${ON_SEA}`, world }];
     });

@@ -96,6 +96,11 @@ describe('the steps on the whole sea', () => {
         expect(find('next_place_nayrus_pearl')).toEqual([(xMin + xMax) / 2, 0, (zMin + zMax) / 2]);
     });
 
+    it('TWW-71: hands the sea a quest’s pin beside an island’s own step, for one with no close-up to hold it', () => {
+        const alone = seaGoalPins([island('Dragon Roost Island', { tris: [], actors: [actor('Hr', 7, 8, 9)] })]);
+        expect(alone.filter(p => p.id.endsWith('winds_requiem')).map(p => [p.id, p.world])).toEqual([['next_winds_requiem', [7, 8, 9]], ['spot_winds_requiem', [7, 8, 9]]]);
+    });
+
     it('TWW-70: marks the wind god at each place he waits', () =>
         expect(['next_ballad_of_gales', 'next_ballad_of_gales_2'].map(find)).toEqual([[1, 2, 3], [4, 5, 6]]));
 });
