@@ -95,7 +95,9 @@ const beaten = (...bosses: (keyof typeof TWW_BOSS_TABLES)[]): FakeTww['savedTabl
  * none). Pinned as literals, not through TWW_STORY_REACH.
  */
 const STEPS: readonly (readonly [string, FakeTww, TwwStoryPart | null])[] = [
-    ['fresh', { items: { 0: TELESCOPE }, collect: HERO }, 'outset'],
+    ['waking', { collect: [0, 0, 0, 0, 0] }, null],
+    ['the woods', { items: { 0: TELESCOPE }, collect: [0x01, 0, 0, 0, 0], event: { 0x0e: 0x20 } }, null],
+    ['shield', { collect: HERO }, 'outset'],
     ['sail', { items: { 1: SAIL } }, 'castaway'],
     ['requiem', { items: { 2: WIND_WAKER }, tact: REQUIEM }, null],
     ['grappling hook', { items: { 3: GRAPPLING_HOOK } }, null],
@@ -137,6 +139,11 @@ const views = (e: ReferenceEntry, s: GameState) => {
     return (['found', 'left', 'all'] as const).map(level =>
         spoilerView(level, { found: referenceFound(e, s, ctx), safe: e.revealWhen ? evaluate(e.revealWhen, s, ctx) : undefined, kind: 'title' }),
     );
+};
+/** An entry as the app draws it: a row held back is left out at every level. */
+const drawnOf = (e: ReferenceEntry, s: GameState): ReferenceEntry => {
+    const ctx = createEvaluationContext(cat, s);
+    return { ...e, rows: e.rows?.filter(r => !r.revealWhen || evaluate(r.revealWhen, s, ctx) === 'met') };
 };
 const wordIn = (name: string) => new RegExp(`(?<![\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u', );
 const openParts = (s: GameState) => section(TWW_STORY_SECTION_ID).entries.filter(e => reveal(e, s) === 'met').map(e => e.id);
@@ -181,11 +188,11 @@ describe('TWW-52: the story so far opens with the save', () => {
         expect(openParts(saveAt(name))).toEqual(lived);
     });
 
-    it('TWW-52: on a fresh save, Outset is drawn at every level and the rest is a "?" at level 2, left out at level 1', () => {
+    it('TWW-52: with the shield in hand, Outset is drawn at every level and the rest is a "?" at level 2, left out at level 1', () => {
         const [first, ...rest] = section(TWW_STORY_SECTION_ID).entries;
         if (!first) throw new Error('no story');
-        expect(views(first, saveAt('fresh'))).toEqual(['shown', 'shown', 'shown']);
-        for (const e of rest) expect(views(e, saveAt('fresh')), e.id).toEqual(['withheld', 'masked', 'shown']);
+        expect(views(first, saveAt('shield'))).toEqual(['shown', 'shown', 'shown']);
+        for (const e of rest) expect(views(e, saveAt('shield')), e.id).toEqual(['withheld', 'masked', 'shown']);
     });
 
     it('TWW-52: either temple may come first: each song opens its own temple’s part only', () => {
@@ -196,8 +203,8 @@ describe('TWW-52: the story so far opens with the save', () => {
         expect(openParts(windFirst)).not.toContain(storyEntryId('earth-temple'));
     });
 
-    it('TWW-52: holds every later part back while the save isn’t read', () => {
-        for (const e of section(TWW_STORY_SECTION_ID).entries.slice(1)) expect(reveal(e, UNREAD), e.id).toBe('unknown');
+    it('TWW-52: holds every part back while the save isn’t read', () => {
+        for (const e of section(TWW_STORY_SECTION_ID).entries) expect(reveal(e, UNREAD), e.id).toBe('unknown');
     });
 
     it.each(PLAY.map(([name], i) => [name, i] as const))('TWW-52: at “%s”, the shipped pack opens the same parts, none unknown', (_, i) => {
@@ -219,12 +226,12 @@ describe('TWW-52: the story so far opens with the save', () => {
 describe('TWW-53: characters and enemies are named once met', () => {
     /* the step each is first named at, pinned as literals */
     const FIRST_NAMED: Readonly<Record<string, string>> = {
-        person_link: 'fresh',
-        person_grandma: 'fresh',
-        person_aryll: 'fresh',
-        person_tetra: 'fresh',
-        person_pirates: 'fresh',
-        person_orca: 'fresh',
+        person_link: 'waking',
+        person_grandma: 'waking',
+        person_aryll: 'waking',
+        person_tetra: 'the woods',
+        person_pirates: 'the woods',
+        person_orca: 'waking',
         'person_king-of-red-lions': 'sail',
         person_tingle: 'sail',
         person_medli: 'Din’s Pearl',
@@ -238,7 +245,7 @@ describe('TWW-53: characters and enemies are named once met', () => {
         'person_king-of-hyrule': 'Helmaroc King beaten',
         person_laruto: 'Lyric',
         person_fado: 'Aria',
-        enemy_bokoblin: 'fresh',
+        enemy_bokoblin: 'waking',
         enemy_moblin: 'sail',
         enemy_miniblin: 'sail',
         enemy_rat: 'sail',
@@ -288,6 +295,22 @@ describe('TWW-53: characters and enemies are named once met', () => {
         if (before) expect(reveal(e, saveAt(before[0]))).toBe('unmet');
     });
 
+    /* what the Story and Characters pages say at the default level: a row held back is never drawn */
+    const told = (s: GameState): string => {
+        const shown = [...section(TWW_STORY_SECTION_ID).entries, ...section('people').entries].filter(e => views(e, s)[1] === 'shown');
+        return shown.flatMap(e => texts(drawnOf(e, s))).join('\n');
+    };
+    it('TWW-53: the opening isn’t told before it happens: no Tetra, pirates or bird as Link wakes, nor Aryll taken before she is', () => {
+        expect(told(saveAt('waking'))).toContain('lends him her telescope');
+        expect(told(saveAt('waking'))).not.toMatch(/Tetra|pirate|\bbird\b|sister back/i);
+        expect(told(saveAt('the woods'))).toContain('Tetra');
+        expect(told(saveAt('the woods'))).not.toMatch(/\bbird\b|sister back/i);
+        for (const [name] of PLAY.slice(2)) {
+            expect(told(saveAt(name)), name).toContain('bring his sister back');
+            expect(told(saveAt(name)), name).toContain('thinking she was Tetra');
+        }
+    });
+
     it('TWW-53: Puppet Ganon is named in the shipped pack once the Light Arrows are held, and not before', () => {
         const [before, last] = [PLAY.at(-2)?.[1], PLAY.at(-1)?.[1]];
         if (!before || !last) throw new Error('no save');
@@ -310,9 +333,9 @@ describe('TWW-53: characters and enemies are named once met', () => {
             (padUses('gamecube', section('how_to_play').entries, e => views(e, s)[0] ?? 'withheld').byButton.get(button) ?? []).map(u => u.text);
         const label = cat.items.find(i => i.id === 'grappling-hook')?.label;
         expect(label).toBeDefined();
-        expect(usesOf(saveAt('fresh'), 'X')).toContain('Use an item');
-        expect(usesOf(saveAt('fresh'), 'X')).not.toContain(label);
-        expect(usesOf(saveAt('fresh'), 'cstick')).toEqual(['Move the camera']);
+        expect(usesOf(saveAt('shield'), 'X')).toContain('Use an item');
+        expect(usesOf(saveAt('shield'), 'X')).not.toContain(label);
+        expect(usesOf(saveAt('shield'), 'cstick')).toEqual(['Move the camera']);
         expect(usesOf(saveAt('requiem'), 'X')).not.toContain(label);
         expect(usesOf(saveAt('requiem'), 'cstick')).toEqual(['Move the camera', 'Play a song’s notes']);
         expect(usesOf(saveAt('grappling hook'), 'X')).toContain(label);
@@ -333,7 +356,7 @@ describe('TWW-66, TWW-67: the filters on Ref’s Enemies', () => {
 
     /* the step each place is first offered at, pinned as literals */
     const FIRST_OFFERED: Readonly<Record<string, string>> = {
-        'Outset Island': 'fresh',
+        'Outset Island': 'waking',
         'The Great Sea': 'sail',
         'Forsaken Fortress': 'sail',
         'Dragon Roost Cavern': 'grappling hook',
@@ -431,7 +454,7 @@ describe('TWW-54: no entry tells what the save hasn’t reached', () => {
         const unmet = gated.filter(e => reveal(e, s) !== 'met').map(nameOf).filter(n => !met.includes(n));
         const twistsHidden = reveal(TWIST_GATE, s) !== 'met';
         for (const e of shownAt(s))
-            for (const t of texts(e)) {
+            for (const t of texts(drawnOf(e, s))) {
                 for (const n of unmet) expect(t, `${e.id} names ${n}`).not.toMatch(wordIn(n));
                 const told = met.reduce((rest, n) => rest.replace(new RegExp(wordIn(n).source, 'gu'), ''), t);
                 if (twistsHidden) for (const r of TWISTS) expect(told, `${e.id} tells ${String(r)}`).not.toMatch(r);

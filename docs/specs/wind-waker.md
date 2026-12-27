@@ -276,13 +276,15 @@ confirmed on the game's screen shipped as not tracked.
   inventory's own label) and the Enemies, each person and enemy with a Where line and a one-line
   summary, all in our own words from sources that agree three ways (the maintainer, 2026-12-21:
   "think of [the Ref page] a little like the manuals that used to come with some games").
-- **TWW-52** The Story So Far opens a part at a time as the save proves it lived: Outset from the
-  start, then the sail, each pearl, Gohdan beaten, the Master Sword, the Helmaroc King beaten,
+- **TWW-52** The Story So Far opens a part at a time as the save proves it lived: Outset once the
+  bird has taken Aryll (the shield held, the first thing the save keeps after it), then the sail, each pearl, Gohdan beaten, the Master Sword, the Helmaroc King beaten,
   each temple's song (either first), the woken sword or a shard, and all eight shards. A part the
   save can't prove yet is a "?" at "What I've left", left out at "What I've found".
 - **TWW-53** A character is named once the save shows the part where they're first met, an enemy once
   Link has been to a place it is in (TWW-80; a boss with its dungeon's item, as its figurine and pin are), and stays named after; an
-  item's How to Play once the item is held.
+  item's How to Play once the item is held. Tetra and her pirates are named, on their cards, her figurine and
+  their pins, once the girl in the woods is found, and what the bird does to Aryll and Link is on their cards
+  only after it. _(a fresh player's look at the first minutes, 2026-12-27)_
 - **TWW-54** No entry shown names anyone not yet met, and nothing before the return to the
   Forsaken Fortress names Hyrule, Zelda, Ganon, a sage or the Triforce.
 - **TWW-55** What someone gives Link reads from what the game writes in the save as they give it:
@@ -346,6 +348,8 @@ confirmed on the game's screen shipped as not tracked.
   door or hole it is behind, the person, the chest or the island, read from the player's disc. The pin is
   drawn only while its step is Next, on the floor it is on; the whole Great Sea marks the island
   as well, so a player at sea sees where to sail. A place the player hasn't visited doesn't hide it.
+  A boss with a room of its own is marked in that room, so Show on map stays there in the fight, and the door to
+  it is marked for the same step on the map of the place before.
 - **TWW-71** Each main quest in Missions has Show on map, for the first of its steps still to do. The
   Map draws the pin it goes to whatever Next is: a pin of its own, named in a place not visited too, in
   a category that's off until asked for. It ticks off with its step, and no quest is named before its pin is.

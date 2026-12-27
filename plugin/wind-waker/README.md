@@ -224,7 +224,8 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 - **Next on the Map** (`guide/step-spots.ts`, `tools/step-pins.ts`, TWW-70): each step names what
   marks its spot on the disc (a doorway into a stage, a person or object, a chest, a chart's spots),
   and Build in the cog finds it and puts a pin there, drawn only while the step is Next. The whole
-  Great Sea marks the step too, at the island for one inside somewhere. A spot the disc hasn't falls
+  Great Sea marks the step too, at the island for one inside somewhere. A boss is marked in its own room, and
+  the door to it on the dungeon's map. A spot the disc hasn't falls
   back to the middle of the island.
 - **Item guide** (`guide/item-guide.ts`): tapping an Items or Equipment slot shows what the item
   does and where to find it. An upgraded item counts as held through its upgrade (the bow with
@@ -246,10 +247,10 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   Labyrinth (its chart at floor 30 and Piece of Heart at 50 as tiers), Joy Pendants (the Cabana
   Deed at 20, the Hero's Charm at 40) and the Nintendo Gallery.
 - **The manual's text** (`guide/manual.ts` and `guide/manual-text.ts`): Backstory
-  (the island custom and the legend behind it, as bare facts in our own words), The Story So Far in twelve parts, Characters and How to Play. Each part opens from what the save proves: the sail, each pearl, Gohdan's and the
+  (the island custom and the legend behind it, as bare facts in our own words), The Story So Far in twelve parts, Characters and How to Play. Each part opens from what the save proves: the shield (the bird has taken Aryll), the sail, each pearl, Gohdan's and the
   Helmaroc King's boss bits, the Master Sword, each temple's song, the sword fully woken, all
   eight shards. Who Tetra and the King of Red Lions are, and the kingdom under the sea, are told
-  only in the part past the Helmaroc King. A person is named once their part opens; a boss, a
+  only in the part past the Helmaroc King. A person is named once their part opens, those of Outset from the start; Tetra and her pirates, a boss, a
   twist's name and a sage's ghost keep the gate their figurine and pin have (`MET`). How to Play's
   item entries (the Telescope, Sail, Wind Waker, Grappling Hook and Deku Leaf) are ticked by the
   item and, below the Everything level, wait until it's held. `guide/manual.test.ts` walks a

@@ -1,7 +1,7 @@
 import type { Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { TWW_ITEMS } from '../items.js';
 import { refPictureId } from '../ref-pictures.js';
-import { ALL_SHARDS, BOSS_BEATEN, findStoryReveal, held, MASTER_SWORD_HELD, MET, TRIFORCE_QUEST_STARTED } from './conditions.js';
+import { ALL_SHARDS, ARYLL_TAKEN, BOSS_BEATEN, findStoryReveal, held, MASTER_SWORD_HELD, MET, TRIFORCE_QUEST_STARTED } from './conditions.js';
 import {
     TWW_BACKSTORY,
     TWW_HOW_TO_PLAY,
@@ -40,7 +40,7 @@ export const TWW_STORY_ORDER: readonly TwwStoryPart[] = [
 
 /**
  * When each part of the story is safe to tell, every one from a group the README's Verification
- * backs: Outset Island from the start (the booklet's own prologue); the night at sea once the sail
+ * backs: Outset Island once the bird has taken Aryll, which it tells (ARYLL_TAKEN); the night at sea once the sail
  * is bought from Zunari; each pearl's island once its pearl is held; the Tower of the Gods once
  * Gohdan's bit is set; the sunken castle once the Master Sword is held; the return to the fortress
  * once the Helmaroc King's bit is set (the twists, MET.zelda); each temple once its song is learnt
@@ -48,7 +48,7 @@ export const TWW_STORY_ORDER: readonly TwwStoryPart[] = [
  * the sword is fully woken or a shard is held; the last part once all eight shards are held.
  */
 export const TWW_STORY_REACH: Readonly<Record<TwwStoryPart, Condition | undefined>> = {
-    outset: undefined,
+    outset: ARYLL_TAKEN,
     castaway: held('sail'),
     'dragon-roost': held('dins-pearl'),
     'forest-haven': held('farores-pearl'),
@@ -63,6 +63,8 @@ export const TWW_STORY_REACH: Readonly<Record<TwwStoryPart, Condition | undefine
 };
 
 const reachOf = (part: TwwStoryPart): Condition | undefined => TWW_STORY_REACH[part];
+/** The people of Outset are there as the game starts, before their part of the story is told. */
+const metFrom = (part: TwwStoryPart): Condition | undefined => (part === 'outset' ? undefined : reachOf(part));
 
 /**
  * A person's or enemy's gate: a name the pack already holds back (conditions.ts's STORY_NAMES: the
@@ -75,7 +77,7 @@ function personGate(p: TwwPerson): Condition | undefined {
     if (story && p.metIn) throw new Error(`wind-waker: ${p.id} keeps its STORY_NAMES gate, so its metIn would never be read`);
     if (story) return story;
     if (!p.metIn) throw new Error(`wind-waker: ${p.id} names no story part it is first met in`);
-    return reachOf(p.metIn);
+    return metFrom(p.metIn);
 }
 
 const withReveal = (c: Condition | undefined) => (c ? { revealWhen: c } : {});
@@ -92,7 +94,7 @@ function personEntry(prefix: string, p: TwwPerson): ReferenceEntry {
         icon: refPictureId(id),
         summary: p.summary,
         /* a labelled line each, as a manual's page of people has them */
-        rows: [{ label: 'Where', detail: p.where }, ...(p.notes ? [{ label: 'About', detail: p.notes.join(' ') }] : [])],
+        rows: [{ label: 'Where', detail: p.where }, ...(p.notes ? [{ label: 'About', detail: p.notes.join(' ') }] : []), ...(p.since ? [{ label: 'Since then', detail: p.since, revealWhen: ARYLL_TAKEN }] : [])],
         ...withReveal(personGate(p)),
     };
 }

@@ -42,6 +42,11 @@ export function held(id: string): Condition {
 
 export const SHIELD_HELD: Condition = { any: [{ has: 'heros-shield' }, { has: 'mirror-shield' }] };
 export const SWORD_HELD: Condition = held('heros-sword');
+/* Tetra and her crew are met in the woods; later saves have the shield */
+export const TETRA_MET: Condition = { any: [event('girlFound'), SHIELD_HELD] };
+/* the bird takes Aryll as Link leaves the woods. The shield, handed over next, is the first thing
+ * the save keeps after it */
+export const ARYLL_TAKEN: Condition = SHIELD_HELD;
 
 /* a bow with the Light Arrows fires the Fire and Ice ones too, and the decoder lists both; a
  * state from anywhere else may list only the last */
@@ -103,6 +108,7 @@ export const MASTER_SWORD_HELD: Condition = { has: 'master-sword' };
 /** Each story name the pack draws (a figurine, a character's or boss's pin, a walkthrough step),
  * and when it's met. */
 export const MET = {
+    tetra: TETRA_MET,
     gohma: held('grappling-hook'),
     kalleDemos: held('boomerang'),
     gohdan: BOW_HELD,
@@ -125,6 +131,8 @@ export const MET = {
 
 /** The names, as the figurines and the actors' pins write them, that wait for their meeting. */
 export const STORY_NAMES: ReadonlyMap<string, Condition> = new Map([
+    ['Tetra', MET.tetra],
+    ['Pirate', MET.tetra],
     ['Gohma', MET.gohma],
     ['Kalle Demos', MET.kalleDemos],
     ['Gohdan', MET.gohdan],

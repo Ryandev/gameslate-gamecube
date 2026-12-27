@@ -224,7 +224,7 @@ const equipment: ReferenceEntry[] = [
     item(
         'pirates-charm',
         'Pirate’s Charm',
-        'Lets Tetra speak to you from afar.',
+        'Lets the one who gave it speak to you from afar.',
         'Tetra slips it into your pocket as you are flung into the Forsaken Fortress.',
     ),
     item(

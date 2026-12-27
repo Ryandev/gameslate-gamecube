@@ -31,7 +31,7 @@ import { getTingleStatueTable, TINGLE_STATUE_CHEST } from '../tingle-statues.js'
 import { APPROXIMATE, TINGLE_STATUE_WAY_IN } from './sea-pins.js';
 import { walkthrough } from '../guide/walkthrough.js';
 import { SIDE_SPOTS } from '../guide/side-spots.js';
-import { STEP_SPOTS } from '../guide/step-spots.js';
+import { getStepSpot, STEP_SPOTS, wayPinId } from '../guide/step-spots.js';
 
 /*
  * The extractor on the player's own disc image (TWW_DISC, the US disc's first revision): skipped
@@ -213,6 +213,14 @@ describe.runIf(discPath)('on the player’s disc image', () => {
             const here = layers.filter(l => l.landmarks.some(p => p.id === pinId));
             if (here.length !== 1) missing.push(`${id}: on ${here.length} layers of ${locationId}`);
             if (!onTheSea.some(p => p.goal?.pinId === pinId)) missing.push(`${id}: not on the whole sea`);
+            /* a boss's door, in the place before its room */
+            const way = getStepSpot(id).way;
+            if (!way) continue;
+            const before = placeId(way.place);
+            const doorLayers = built.get(before) ?? (isSector.has(before) ? locationLayers(before) : layersOf(extractor.buildAsset(`map.${before}`, [disc()])));
+            built.set(before, doorLayers);
+            const doors = doorLayers.filter(l => l.landmarks.some(p => p.id === wayPinId(id)));
+            if (doors.length !== 1) missing.push(`${id}: its door on ${doors.length} layers of ${before}`);
         }
         expect(missing).toEqual([]);
     }, WHOLE_DISC_TIMEOUT_MS);

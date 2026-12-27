@@ -36,7 +36,7 @@ describe('the step pins of a place', () => {
     it('TWW-70: puts each step at the door it is behind, in the room that has it, and leaves out what no room has', () => {
         const [one, two] = spots(withStepPins('dragon-roost-cavern', [room(2, doors('M_Dra09')), room(10, doors('Cave01', 'M_DragB'))]));
         expect(one?.map(([id]) => id)).toEqual(['next_grappling_hook']);
-        expect(two?.map(([id]) => id)).toEqual(['next_gohma']);
+        expect(two?.map(([id]) => id)).toEqual(['next_gohma_way']);
         /* the second door of its room, not the first */
         expect(two?.[0]?.[1]).toMatchObject({ 0: expect.closeTo(2000, -2) as number });
         expect(spots(withStepPins('dragon-roost-cavern', [room(2)]))).toEqual([[]]);
@@ -79,11 +79,44 @@ describe('the step pins of a place', () => {
     });
 
     it('TWW-70: a pin is its step’s goal, named as the step, gated as the step and its chapter', () => {
-        const [pin] = withStepPins('earth-temple', [room(0, doors('M_DaiB'))])[0]?.pins ?? [];
+        const [pin] = withStepPins('earth-temple-jalhalla-boss-room', [room(0, { actors: [actor('big_pow', 1, 2, 3)] })])[0]?.pins ?? [];
         const chapter = walkthrough.chapters.find(c => c.id === 'earth_temple');
         const step = chapter?.steps.find(s => s.id === 'jalhalla');
-        expect(pin).toMatchObject({ id: 'next_jalhalla', label: step?.title, goal: { locationId: 'earth-temple', pinId: 'next_jalhalla' }, revealWhen: { all: [chapter?.revealWhen, step?.revealWhen] } });
+        expect(pin).toMatchObject({ id: 'next_jalhalla', label: step?.title, goal: { locationId: 'earth-temple-jalhalla-boss-room', pinId: 'next_jalhalla' }, revealWhen: { all: [chapter?.revealWhen, step?.revealWhen] } });
         expect(pin?.goal).not.toHaveProperty('always');
+    });
+});
+
+describe('a boss in a room of its own', () => {
+    /* the step, its room, the boss there, and the door to it in the place before: the test's own list */
+    const BOSSES = [
+        ['gohma', 'Dragon Roost Cavern Gohma Boss Room', 'Btd', 'Dragon Roost Cavern', 'M_DragB'],
+        ['kalle_demos', 'Forbidden Woods Kalle Demos Boss Room', 'Bkm', 'Forbidden Woods', 'kinBOSS'],
+        ['gohdan', 'Tower of the Gods Gohdan Boss Room', 'Bst', 'Tower of the Gods', 'SirenB'],
+        ['helmaroc', 'Forsaken Fortress Tower (2nd visit)', 'Bdk', 'Forsaken Fortress Sector', 'M2tower'],
+        ['jalhalla', 'Earth Temple Jalhalla Boss Room', 'big_pow', 'Earth Temple', 'M_DaiB'],
+        ['molgera', 'Wind Temple Molgera Boss Room', 'Bwd', 'Wind Temple', 'kazeB'],
+        ['gohma_again', 'Gohma Rematch', 'Btd', "Ganon's Tower Entrance", 'GanonB'],
+        ['kalle_demos_again', 'Kalle Demos Rematch', 'Bkm', "Ganon's Tower Entrance", 'GanonD'],
+        ['jalhalla_again', 'Jalhalla Rematch', 'big_pow', "Ganon's Tower Entrance", 'GanonE'],
+        ['molgera_again', 'Molgera Rematch', 'Bwd', "Ganon's Tower Entrance", 'GanonC'],
+        ['puppet_ganon', "Ganon's Tower Puppet Ganon", 'Bgn', "Ganon's Tower Stairs To Puppet Ganon", 'GanonK'],
+    ] as const;
+
+    it.each(BOSSES)('TWW-70: %s: Show on map stays in the boss’s room and marks the boss; the door to it is marked for the same goal', (id, place, name, before, stage) => {
+        const step = walkthrough.chapters.flatMap(c => c.steps).find(s => s.id === id);
+        /* the app stays on the player's map when the step's place is the one they're in */
+        expect([step?.locationId, step?.pinId]).toEqual([placeId(place), `next_${id}`]);
+        const goal = { locationId: step?.locationId, pinId: step?.pinId };
+        const inRoom = withStepPins(placeId(place), [room(0, { actors: [actor('kotubo', 9, 9, 9), actor(name, 4, 5, 6)] })])[0]?.pins.filter(p => p.goal);
+        expect(inRoom?.map(p => [p.id, p.world, p.goal])).toEqual([[`next_${id}`, [4, 5, 6], goal]]);
+        const atDoor = withStepPins(placeId(before), [room(0, doors(stage))])[0]?.pins.filter(p => p.goal?.pinId === `next_${id}`);
+        expect(atDoor?.map(p => [p.id, p.goal, p.label, p.revealWhen])).toEqual([[`next_${id}_way`, goal, inRoom?.[0]?.label, inRoom?.[0]?.revealWhen]]);
+    });
+
+    it('TWW-70: the whole sea marks the Helmaroc King’s door where it stands on the fortress, once', () => {
+        const pins = seaGoalPins([island('Forsaken Fortress Sector', doors('M2tower'))]).filter(p => p.goal?.pinId === 'next_helmaroc');
+        expect(pins.map(p => p.id)).toEqual(['next_helmaroc_way']);
     });
 });
 
@@ -201,7 +234,7 @@ describe('the built maps', () => {
 
     it('TWW-70: a dungeon’s map holds its step’s pin, seen before the player has been there, beside pins that wait', () => {
         const layers = layersOf('map.wind-temple', 'wind-temple');
-        expect(goalsOn(layers)).toEqual([[['next_molgera', undefined]]]);
+        expect(goalsOn(layers)).toEqual([[['next_molgera_way', undefined]]]);
         expect(layers[0]?.landmarks.find(p => p.kind === 'exit')?.area).toBe('wind-temple');
     });
 

@@ -19,6 +19,7 @@ import {
     NAYRUS_PEARL_TOLD,
     SHIELD_HELD,
     SWORD_HELD,
+    TETRA_MET,
     TRIFORCE_QUEST_STARTED,
 } from './conditions.js';
 import { chartStepId, getStepSpot, shardStepId, stepPinId } from './step-spots.js';
@@ -88,7 +89,7 @@ const story: Walkthrough = {
                     id: 'fairy_woods',
                     title: 'Find the girl in the woods',
                     text: 'Follow the path up the island, cutting the small trees in your way, then cross the bridge into the cave and the woods beyond. A few Bokoblins stand between you and her.',
-                    done: either(event('girlFound'), SHIELD_HELD),
+                    done: TETRA_MET,
                 },
                 {
                     id: 'shield',
@@ -105,6 +106,7 @@ const story: Walkthrough = {
             steps: [
                 {
                     id: 'pirates_charm',
+                    revealWhen: MET.tetra,
                     title: 'Take Tetra’s charm',
                     text: 'Talk to Tetra by the pirates’ ship when you’re ready to leave Outset. On the way she fires you into the fortress and slips a charm into your pocket, which lets her talk to you from far away.',
                     done: held('pirates-charm'),

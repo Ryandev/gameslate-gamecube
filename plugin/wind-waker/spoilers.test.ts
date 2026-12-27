@@ -84,6 +84,9 @@ const ALL_THREE = 0x07;
 const FRESH: FakeTww = { stayNo: 44, items: { 0: TELESCOPE }, collect: [0x01, 0x01, 0, 0, 0] };
 const save = (over: FakeTww): GameState => decode({ ...FRESH, ...over, items: { ...FRESH.items, ...over.items } });
 const fresh = save({});
+/* before the shield: the telescope just lent, then the girl in the woods found (event 0x0E20) */
+const LOOKOUT = save({ collect: [0, 0, 0, 0, 0] });
+const WOODS = save({ collect: [0x01, 0, 0, 0, 0], event: { 0x0e: 0x20 } });
 
 /* the save just past each gate's moment, the gated thing itself not yet found */
 const AT = {
@@ -325,8 +328,9 @@ describe('TWW-49: a figurine naming a boss or a twist waits for the meeting', ()
     /* the core's foundOf (widgets/Spoilers.tsx) */
     const foundOf = (status: string): ConditionResult => (status === 'collected' ? 'met' : status === 'missing' ? 'unmet' : 'unknown');
 
+    /* Tetra's crew have a figurine each, by their own names */
     it('gates every story name the figurines carry', () =>
-        expect([...STORY_NAMES.keys()].filter(n => !TWW_FIGURINES.some(f => f.name === n))).toEqual([]));
+        expect([...STORY_NAMES.keys()].filter(n => !TWW_FIGURINES.some(f => f.name === n))).toEqual(['Pirate']));
 
     it.each<[string, GameState, GameState]>([
         ['Princess Zelda', AT.sword, decode({ ...FRESH, collect: [SWORD_DRAWN, 0x01, 0, 0, 0], savedTables: { [TWW_BOSS_TABLES.helmarocKing]: { dungeonItem: BOSS_BIT } } })],
@@ -382,6 +386,9 @@ describe('TWW-49: the map', () => {
         ['p_zelda', 'Princess Zelda', AT.sword, decode({ ...FRESH, savedTables: { [TWW_BOSS_TABLES.helmarocKing]: { dungeonItem: BOSS_BIT } } })],
         ['Hi1', 'King of Hyrule', AT.sword, decode({ ...FRESH, savedTables: { [TWW_BOSS_TABLES.helmarocKing]: { dungeonItem: BOSS_BIT } } })],
         ['Gnd', 'Ganondorf', AT.sword, decode({ ...FRESH, savedTables: { [TWW_BOSS_TABLES.helmarocKing]: { dungeonItem: BOSS_BIT } } })],
+        ['Zl1', 'Tetra', LOOKOUT, WOODS],
+        ['P1a', 'Pirate', LOOKOUT, WOODS],
+        ['P2b', 'Pirate', LOOKOUT, fresh],
         ['Bwds', 'Molgera Larva', fresh, save({ items: { 19: HOOKSHOT } })],
     ])("a %s pin (%s) waits for the meeting", (actor, label, before, after) => {
         const pin = pinOf(entry(actor));

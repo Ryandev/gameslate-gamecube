@@ -42,6 +42,8 @@ export interface TwwPerson {
     readonly summary: string;
     readonly where: string;
     readonly notes?: readonly string[];
+    /** what the bird's visit to Outset changes for them, told only after it */
+    readonly since?: string;
 }
 
 export interface TwwHowTo {
@@ -197,7 +199,8 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
         metIn: 'outset',
         summary: 'The boy from Outset Island whom you play.',
         where: 'Outset Island, where the game begins.',
-        notes: ['He gets his green clothes on the day he comes of age, and sets out to bring his sister back.'],
+        notes: ['He gets his green clothes on the day he comes of age.'],
+        since: 'He has set out to bring his sister back.',
     }),
     person({
         id: 'grandma',
@@ -213,12 +216,11 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
         metIn: 'outset',
         summary: 'Link’s sister, who lends him her telescope.',
         where: 'The lookout platform on Outset Island.',
-        notes: ['The bird takes her by mistake, thinking she is Tetra.'],
+        since: 'The bird took her by mistake, thinking she was Tetra.',
     }),
     person({
         id: 'tetra',
         title: 'Tetra',
-        metIn: 'outset',
         summary: 'The young captain of a band of pirates.',
         where: 'Outset Island, in the woods behind the village.',
         notes: ['The crew call her Miss Tetra, and her whims decide who gets aboard.'],
@@ -226,7 +228,6 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
     person({
         id: 'pirates',
         title: 'Tetra’s pirates',
-        metIn: 'outset',
         summary: 'Tetra’s crew, who give Link a ride.',
         where: 'Their ship, moored off Outset Island.',
         notes: ['Gonzo talks with Link on the beach. Niko, the lowest of the crew, sets Link a swinging test below deck.'],
@@ -313,7 +314,7 @@ export const TWW_PEOPLE: readonly TwwPerson[] = [
     person({
         id: 'princess-zelda',
         title: 'Princess Zelda',
-        summary: 'The princess, hidden in plain sight as Tetra.',
+        summary: 'The princess, hidden in plain sight as a pirate captain.',
         where: 'She has been with Link all along, as Tetra.',
         notes: ['She is the heir to the drowned kingdom, and she holds the Triforce of Wisdom.'],
     }),
