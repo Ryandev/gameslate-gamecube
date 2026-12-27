@@ -216,7 +216,9 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   to Ganondorf, in our own words. A step ticks from an item, a song, a pearl, a count, or the event
   the game saves as a scene plays (`STORY_EVENTS`, TWW-68); where a scene may be past without its
   mark, what comes only after it ticks the step too, so Next never points back (`story-order.test.ts`,
-  TWW-69). The shards' hunt is a step a chart, one for Tingle, and a step a shard (TWW-72). Each
+  TWW-69). The shards' hunt is a step a chart, one for Tingle, and a step a shard (TWW-72). What a step
+  can't be done without is in its needs or comes from a step before it: Greatfish Isle before the pirates, the
+  Cabana Deed before the oasis, Tingle freed before he reads the charts (TWW-82). Each
   dungeon boss (Gohma, Kalle Demos, Gohdan, the Helmaroc King, Jalhalla, Molgera) ticks from the
   bit the game sets in its dungeon's save table as the boss dies, read from the dungeon's own copy
   while Link is in it (TWW-36). Puppet Ganon and Ganondorf leave no such mark: they tick from the

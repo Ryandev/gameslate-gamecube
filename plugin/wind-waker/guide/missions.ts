@@ -85,7 +85,7 @@ export const missions: CatalogueMission[] = [
         step('boomerang', 'Boomerang (Forbidden Woods)'),
         { id: 'kalle-demos', label: 'Clear the Forbidden Woods', done: BOSS_BEATEN.kalleDemos },
     ]),
-    pearl('nayrus-pearl', 'Nayru’s Pearl', 'Outset Island', NAYRUS_PEARL_TOLD, 'password', [
+    pearl('nayrus-pearl', 'Nayru’s Pearl', 'Outset Island', NAYRUS_PEARL_TOLD, 'greatfish_isle', [
         step('bombs', 'Bombs (Tetra’s ship)'),
     ]),
     {

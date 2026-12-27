@@ -385,3 +385,8 @@ confirmed on the game's screen shipped as not tracked.
   steps say what is missing. A quest is named by the time it has somewhere to go. The pin's name says nothing the quest's own row doesn't,
   and is never a "?" where the quest goes to it. Mrs. Marie's has a button for his first pendant, then with twenty in hand, then with any.
   _(the lead session, 2026-12-27, like the three headline games)_
+- **TWW-82** No step sends the player off without what it takes. A thing its words name is in its needs, or an earlier step or
+  the step itself gives it; each Triforce Chart's step lists what its checklist row does. Whoever or whatever has to be there first
+  has a step of its own before it: Greatfish Isle before the pirates at Windfall, Mrs. Marie's deed before the oasis, Tingle let out
+  before he reads the charts, the prince's letter delivered before Medli is met at the spring. A save already past one isn't sent back to
+  it. _(the walkthroughs' audit, 2026-12-27, after Majora's Mask sent the maintainer off without bombs)_

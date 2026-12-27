@@ -35,15 +35,15 @@ export const SHARDS: readonly ShardGuide[] = [
         chart: 'Private Oasis, once you hold the Cabana Deed (Mrs. Marie gives it) in your Delivery Bag. Show it at the door, shoot the bar in the ceiling with the Grappling Hook to put out the fire, drop down the chimney into the sewer maze, smash the pegs with the Skull Hammer, and play the Requiem on the wind symbol at the end.',
         chartAt: 'Private Oasis',
         sunk: 'Gale Isle',
-        needItems: ['grappling-hook', 'delivery-bag', 'skull-hammer', 'wind-waker', 'winds-requiem'],
+        needItems: ['cabana-deed', 'grappling-hook', 'delivery-bag', 'skull-hammer', 'wind-waker', 'winds-requiem'],
     },
     {
         no: 3,
         name: 'Stone Watcher Island’s shard',
-        chart: 'Bird’s Peak Rock: climb up with the Grappling Hook, shoot the Kargoroks, then summon a seagull with a Hyoi Pear and fly into every crystal switch. The gate opens; play the Requiem on the Triforce tile.',
+        chart: 'Bird’s Peak Rock. First buy a Bait Bag and a Hyoi Pear to go in it, both from Beedle’s shop ship. At the rock, climb up with the Grappling Hook, shoot the Kargoroks, then summon a seagull with the pear and fly into every crystal switch. The gate opens; play the Requiem on the Triforce tile.',
         chartAt: "Bird's Peak Rock",
         sunk: 'Stone Watcher Island, southwest of the little island',
-        needItems: ['grappling-hook', 'bow', 'wind-waker', 'winds-requiem'],
+        needItems: ['bait-bag', 'hyoi-pear', 'grappling-hook', 'bow', 'wind-waker', 'winds-requiem'],
     },
     {
         no: 4,

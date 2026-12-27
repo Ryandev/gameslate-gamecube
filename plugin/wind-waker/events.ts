@@ -29,6 +29,7 @@ export const EVENT_BYTES: readonly number[] = [
     0x16 /* the sages' songs played */, 0x2c /* the barrier cut */, 0x32 /* the old bosses again */, 0x40 /* the last fight reached */,
     0x3f /* the last fight won */, 0x0c /* the Song of Passing learned */,
     0xc0 /* the Joy Pendants given to Mrs. Marie */, 0xc4 /* Lenzo's pictures */,
+    0x0a /* Greatfish Isle reached */, 0x0b /* Tingle freed */,
 ];
 export const EVENTS_SET = 'events';
 export const DELIVERIES_SET = 'deliveries';
@@ -76,7 +77,8 @@ export const isEventSet = (saveBits: Bytes, no: number): boolean => (saveBits.re
  * code that sets them, not yet watched in play: d_a_tag_event.cpp (the girl found, the password
  * overheard), the event manager (the first fortress left), d_a_obj_doguu.cpp (the pearls and the
  * tower), d_a_npc_md.cpp and d_a_npc_cb1.cpp (each sage's song), d_a_obj_barrier.cpp, the bosses'
- * own deaths in their rematches, and the scenes of the last two fights.
+ * own deaths in their rematches, and the scenes of the last two fights. Greatfish Isle's is the one
+ * its island's own tag sets (d_a_tag_island.cpp), Tingle's the end of his rescue (d_a_npc_tc.cpp).
  */
 export const STORY_EVENTS = {
     /* d_a_npc_tt.cpp, once the dancer's tune is played back to him */
@@ -87,9 +89,13 @@ export const STORY_EVENTS = {
     faroresPearlSet: 0x1440,
     nayrusPearlSet: 0x1410,
     towerRaised: 0x1e40,
+    /* only then are the pirates and their ship at Windfall (d_a_tag_event.cpp, getLayerNo) */
+    greatfishReached: 0x0a02,
     passwordHeard: 0x2110,
     lyricPlayed: 0x1620,
     ariaPlayed: 0x1610,
+    /* without it he isn't on his island (d_a_npc_tc.cpp, isCreate) */
+    tingleFreed: 0x0b80,
     barrierCut: 0x2c02,
     gohmaAgain: 0x3240,
     kalleDemosAgain: 0x3220,

@@ -1,6 +1,6 @@
 import type { Condition, Walkthrough, WalkthroughStep } from '@gameslate/sdk';
 import { chartHeldBy, chartSalvagedBy, TRIFORCE_CHART_COUNT } from '../chart-bits.js';
-import { eventBit, STORY_EVENTS } from '../events.js';
+import { deliveryHandedOver, eventBit, STORY_EVENTS } from '../events.js';
 import { shardIcon } from '../items.js';
 import { placeId } from '../places.js';
 import { chestCollectedBy } from '../save-flags.js';
@@ -22,6 +22,7 @@ import {
     TETRA_MET,
     TRIFORCE_QUEST_STARTED,
 } from './conditions.js';
+import { DEED_GIVEN } from './side-spots.js';
 import { chartStepId, getStepSpot, shardStepId, stepPinId } from './step-spots.js';
 import { DECIPHER, SHARDS, type ShardGuide } from './triforce.js';
 
@@ -32,6 +33,8 @@ import { DECIPHER, SHARDS, type ShardGuide } from './triforce.js';
  * (events.ts, STORY_EVENTS). Where a scene can be past without its mark, what the player couldn't
  * have without it counts too. Next takes a chapter as behind once its last step is done, so a
  * chapter's last step can't be done with an earlier one still needed (TWW-69, guide.test.ts).
+ * What a step can't be done without is in its `needs`, or a step before it gives it; so is whatever
+ * has to have happened for the person or the door it sends the player to to be there (TWW-82).
  * Each step's place and pin are step-spots.ts'. Chapter places are TWW_PLACES ids.
  * A chapter or step ahead whose title would name what the player hasn't met (a boss, a pearl, a
  * song, the tower's sword) carries the same `revealWhen` as the thing it names (TWW-49).
@@ -50,20 +53,30 @@ const IN_CAVERN = either(chestCollectedBy(3, 0), held('grappling-hook'), { at: '
 
 const pearlSet = (name: 'dinsPearlSet' | 'faroresPearlSet' | 'nayrusPearlSet'): Condition => either(event(name), event('towerRaised'), held('command-melody'));
 
-const shardHeld = (s: ShardGuide): Condition => either({ has: shardIcon(s.no) }, chartSalvagedBy(s.no));
+const shardHeld = (no: number): Condition => either({ has: shardIcon(no) }, chartSalvagedBy(no));
 
 const chartStep = (s: ShardGuide): WalkthroughStep => ({
     id: chartStepId(s.no),
     title: `Find Triforce Chart ${s.no}`,
     text: s.chart,
-    done: either(chartHeldBy(s.no), shardHeld(s)),
+    needs: [...s.needItems],
+    done: either(chartHeldBy(s.no), shardHeld(s.no)),
 });
+
+/** What only one errand gives, asked for just before the chart it opens the way to. */
+const deedStep: WalkthroughStep = {
+    id: 'cabana_deed',
+    title: 'Get the Cabana Deed',
+    text: 'Mrs. Marie, who runs the school on Windfall Island, is fond of Joy Pendants. Give her one, then 20 more in one go, and she makes over her cabana on the Private Oasis to you. Bokoblins carry a pendant each: take it off them with the Grappling Hook.',
+    done: either(DEED_GIVEN, chartHeldBy(2), shardHeld(2)),
+};
 
 const shardStep = (s: ShardGuide): WalkthroughStep => ({
     id: shardStepId(s.no),
     title: `Raise ${s.name}`,
     text: `Sail to ${s.sunk}. The deciphered chart shows which of the marked spots is yours: stop over the light on the water and lower the Grappling Hook.`,
-    done: shardHeld(s),
+    needs: ['grappling-hook'],
+    done: shardHeld(s.no),
 });
 
 const story: Walkthrough = {
@@ -154,7 +167,8 @@ const story: Walkthrough = {
                     id: 'delivery_bag',
                     title: 'Meet the Rito',
                     text: 'In the village, the postman Quill gives you a bag for letters and Medli hands you a letter for Prince Komali. Take it to him in his room.',
-                    done: held('delivery-bag'),
+                    /* the bag comes first; she is at the spring only once her letter is delivered (d_a_npc_md.cpp) */
+                    done: { all: [held('delivery-bag'), either(deliveryHandedOver(0x0c, 'fathers-letter'), IN_CAVERN)] },
                 },
                 {
                     id: 'cavern',
@@ -237,6 +251,13 @@ const story: Walkthrough = {
             title: 'Bombs from the pirates',
             locationId: 'windfall-island',
             steps: [
+                {
+                    id: 'greatfish_isle',
+                    revealWhen: NAYRUS_PEARL_TOLD,
+                    title: 'Sail to Greatfish Isle',
+                    text: 'The spirit who keeps the third pearl lives on Greatfish Isle. Sail right up to the island and see what is there. The pirates put in at Windfall only after you have been.',
+                    done: either(event('greatfishReached'), event('passwordHeard'), held('bombs')),
+                },
                 {
                     id: 'password',
                     title: 'Overhear the pirates',
@@ -457,11 +478,17 @@ const story: Walkthrough = {
                     text: 'Tingle charges 398 Rupees to read a chart, more than the smallest wallet holds. Great Fairies on Outset Island and Northern Fairy Island each enlarge it.',
                     done: either({ counter: 'walletCapacity', gte: 1000 }, { counter: 'chartsDeciphered', gte: TRIFORCE_CHART_COUNT }, ALL_SHARDS),
                 },
-                ...SHARDS.map(chartStep),
+                ...SHARDS.flatMap(s => (s.no === 2 ? [deedStep, chartStep(s)] : [chartStep(s)])),
+                {
+                    id: 'free_tingle',
+                    title: 'Let Tingle out of jail',
+                    text: 'Tingle reads the charts, but he is locked up on Windfall Island until you let him out. Go in by the door in the wall at the northwest of the town, break the jars and step on the switch they hide.',
+                    done: either(event('tingleFreed'), held('tingle-tuner'), { counter: 'chartsDeciphered', gte: 1 }, ALL_SHARDS),
+                },
                 {
                     id: 'charts',
                     title: 'Have Tingle read the charts',
-                    text: `${DECIPHER} A deciphered chart marks where its shard lies on the sea floor.`,
+                    text: `${DECIPHER} It is 398 Rupees each. A deciphered chart marks where its shard lies on the sea floor.`,
                     done: either({ counter: 'chartsDeciphered', gte: TRIFORCE_CHART_COUNT }, ALL_SHARDS),
                 },
                 ...SHARDS.map(shardStep),

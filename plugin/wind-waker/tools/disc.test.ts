@@ -248,6 +248,17 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         expect(middles).toEqual([]);
     }, WHOLE_DISC_TIMEOUT_MS);
 
+    /* Windfall loads layers 2 and 3 only from Greatfish Isle's visit to the third pearl (d_com_inf_game.cpp, getLayerNo), and the
+     * scene of the password is event tag 9's, which waits for the same visit (d_a_tag_event.cpp) */
+    it('TWW-82: the pirates are at Windfall, and tell their password, only once Link has been to Greatfish Isle', () => {
+        const gc = openGcDisc(disc());
+        const placedIn = (stage: string, room: number) => [...readArchive(gc.read(`res/Stage/${stage}/Room${room}.arc`))].flatMap(([file, bytes]) => (file.endsWith('.dzr') ? parseActors(bytes) : []));
+        const ships = placedIn('sea', TWW_SEA_ROOMS.indexOf('Windfall Island') + 1).filter(a => a.name === 'Pirates');
+        expect(ships.map(a => a.layer).sort()).toEqual(['2', '3']);
+        const PASSWORD_TAG = 9;
+        expect(placedIn('Obombh', 0).filter(a => a.name === 'TagEv').map(a => a.params & 0xff)).toEqual([PASSWORD_TAG]);
+    });
+
     it("draws Outset's and Windfall's islands, each well inside its sector, with their exits named", () => {
         expect(sea().every(isValidAssetOutput)).toBe(true);
         for (const id of ['outset-island', 'windfall-island']) {

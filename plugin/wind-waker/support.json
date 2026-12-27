@@ -209,7 +209,7 @@
     },
     "missions.walkthrough": {
       "state": "partial",
-      "note": "17 chapters and 68 steps from start to end, still to be checked in play."
+      "note": "17 chapters and 71 steps from start to end, still to be checked in play."
     },
     "missions.side": {
       "state": "yes"
@@ -219,7 +219,7 @@
     },
     "missions.requirements": {
       "state": "partial",
-      "note": "Quests list the items they take, but the story's steps do not."
+      "note": "Quests and the steps for the Triforce Charts list the items they take. The story's other steps do not."
     },
     "missions.collectibles": {
       "state": "yes"

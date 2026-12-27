@@ -69,6 +69,7 @@ function hold(c: Condition, s: GameState, events = true): boolean {
         if (!set) throw new Error(`no set ${c.bit.set}`);
         set[c.bit.index] = (set[c.bit.index] ?? 0) | c.bit.mask;
     } else if ('at' in c) return false;
+    else if ('not' in c) return evaluate(c.not, s) === 'unmet';
     else throw new Error(`can't hold ${JSON.stringify(c)}`);
     /* the shards and pearls held are what the decoder counts */
     const held = (of: (item: string) => boolean) => (s.inventory ?? []).filter(of).length;
@@ -141,6 +142,81 @@ describe('what the story has named', () => {
         }
         expect(asked).toBeGreaterThan(500);
         expect([...kept]).toEqual([]);
+    });
+});
+
+describe('what a step can’t be done without', () => {
+    /* a thing named that is nothing to bring, and why */
+    const NOT_TO_BRING: Readonly<Record<string, string>> = {
+        'bigger_wallet: Fairy': 'where the Great Fairies are: Northern Fairy Island',
+    };
+
+    it('TWW-82: a thing a step’s words name is in its needs, or an earlier step or the step itself gives it', () => {
+        const given = new Set<string>();
+        const unsaid: string[] = [];
+        const things = [...catalogue.items, ...catalogue.reference.filter(r => r.id === 'songs').flatMap(r => r.entries).map(e => ({ id: e.id, label: e.title }))];
+        for (const { step } of STEPS) {
+            const s = newGame();
+            if (step.done) hold(step.done, s);
+            const listed = new Set([...given, ...(s.inventory ?? []), ...(step.needs ?? [])]);
+            for (const { id, label } of things) {
+                const said = new RegExp(`(?<![\\p{L}\\p{N}])${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’]/g, "['’]")}(?![\\p{L}\\p{N}])`, 'u');
+                if (!listed.has(id) && said.test(step.text)) unsaid.push(`${step.id}: ${label}`);
+            }
+            for (const id of s.inventory ?? []) given.add(id);
+        }
+        expect(given.size).toBeGreaterThan(30);
+        expect([...new Set(unsaid)]).toEqual(Object.keys(NOT_TO_BRING));
+    });
+
+    it('TWW-82: each Triforce Chart’s step lists all its checklist row does', () => {
+        for (const s of SHARDS) expect(STEPS[indexOf(`chart_${s.no}`)]?.step.needs, `${s.no}`).toEqual(s.needItems);
+        expect(SHARDS.find(s => s.no === 2)?.needItems).toContain('cabana-deed');
+        expect(SHARDS.find(s => s.no === 3)?.needItems).toEqual(expect.arrayContaining(['bait-bag', 'hyoi-pear']));
+    });
+
+    /* who or what has to have happened first: no item says so */
+    it.each([
+        ['greatfish_isle', 'password', 'the pirates come to Windfall'],
+        ['cabana_deed', 'chart_2', 'the oasis’s door opens'],
+        ['free_tingle', 'charts', 'Tingle is on his island'],
+        ['delivery_bag', 'cavern', 'Medli is at the spring'],
+    ])('TWW-82: %s is next until it is done, then %s: only then %s', (first, then) => {
+        const s = before(first);
+        expect(nextOf(s)).toBe(first);
+        finish(s, first);
+        expect(nextOf(s)).toBe(then);
+    });
+
+    it('TWW-82: the letter for the prince has to be delivered, not only the bag held', () => {
+        const s = before('delivery_bag');
+        const deliveries = (...flags: number[]) => ({ ...s.flagSets, deliveries: flags });
+        const got = 1 << (0x0c & 7);
+        const bag = [...(s.inventory ?? []), 'delivery-bag'];
+        expect(nextOf({ ...s, inventory: bag })).toBe('delivery_bag');
+        expect(nextOf({ ...s, inventory: [...bag, 'fathers-letter'], flagSets: deliveries(0, got) })).toBe('delivery_bag');
+        expect(nextOf({ ...s, inventory: bag, flagSets: deliveries(0, got) })).toBe('cavern');
+        /* gone on without it, it is behind */
+        expect(nextOf({ ...s, inventory: bag, locationId: 'dragon-roost-cavern' })).toBe('grappling_hook');
+    });
+
+    /* saves from before these steps were there: each is past them by what the game keeps of later, without the new marks */
+    it('TWW-82: a save past a step added later is not sent back to it, and no chapter done opens again', () => {
+        const ADDED = ['greatfish_isle', 'cabana_deed', 'free_tingle'];
+        const old = ids.filter(id => !ADDED.includes(id));
+        const s = newGame();
+        for (const [i, id] of old.entries()) {
+            const next = nextOf(s);
+            const added = next !== undefined && ADDED.includes(next);
+            /* the step it was at, or the errand that comes right before it */
+            expect(added ? ids[indexOf(next) + 1] : next, `before ${id}`).toBe(id);
+            for (const c of walkthrough.chapters) {
+                const last = c.steps.at(-1)?.id ?? '';
+                if (old.indexOf(last) < i) expect(c.steps.map(x => x.id), `${c.id} at ${id}`).not.toContain(next);
+            }
+            finish(s, id);
+        }
+        expect(nextOf(s)).toBeUndefined();
     });
 });
 
