@@ -57,6 +57,21 @@ describe('the step pins of a place', () => {
         expect(spots(withStepPins('ganons-tower-maze', [room(0, { pins: [chest('chest_8_1', 1), chest('chest_8_0', 2)] })]))).toEqual([[['next_light_arrows', [2, 5, 0]]]]);
     });
 
+    it('TWW-70: a way in that’s a hole is where the hole is, whichever of the room’s exits it drops to', () => {
+        const hole = (exit: number, x: number): ActorEntry => ({ ...actor('Pitfall', x, 2, 3), params: 0xff00 + exit });
+        const at = (...actors: ActorEntry[]) =>
+            withStepPins('ice-ring-isle', [room(40, { exits: [{ stage: 'Cave01', room: 0 }, { stage: 'MiniHyo', room: 0 }], actors })])[0]?.pins.find(p => p.id === 'next_iron_boots')?.world;
+        expect(at(hole(0, 5), hole(1, 6))).toEqual([6, 2, 3]);
+        /* one that drops to no exit is no way in */
+        expect(at(hole(0xff, 5))).toBeUndefined();
+    });
+
+    it('TWW-70: Makar’s cave is entered where its own event starts, not another’s', () => {
+        const tag = (event: number, x: number): ActorEntry => ({ ...actor('TagEv', x, 2, 3), params: event * 2 ** 24 + 0xffffff });
+        const pins = withStepPins('forest-haven', [room(41, { actors: [tag(0x36, 5), tag(0x38, 6)] })])[0]?.pins;
+        expect(pins?.find(p => p.id === 'next_makar')?.world).toEqual([6, 2, 3]);
+    });
+
     it('TWW-70: a chart’s shard is marked at each spot it may lie at, and no other chart’s', () => {
         const pins = [chest('chart_44_4_0', 10), chest('chart_44_4_2', 20), chest('chart_44_41_0', 30)];
         const marked = withStepPins('outset-island', [room(44, { pins })])[0]?.pins.filter(p => p.goal?.pinId === 'next_shard_4');
@@ -115,6 +130,7 @@ describe('the pins a quest goes to', () => {
         const spot = (STEP_SPOTS.get(step) ?? SIDE_SPOTS.get(step)?.spot)?.find[0];
         if (!spot) throw new Error(`no spot for ${step}`);
         if ('door' in spot) return room(1, doors(spot.door));
+        if ('event' in spot) return room(1, { actors: [{ ...actor('TagEv', 1, 2, 3), params: spot.event * 2 ** 24 }] });
         if ('actor' in spot) return room(1, { actors: [{ ...actor(spot.actor, 1, 2, 3), layer: spot.layers?.[0] }] });
         if ('chest' in spot) return room(1, { pins: [chest(`chest_${spot.chest.join('_')}`, 5)] });
         if ('chartSpots' in spot) return room(1, { pins: [chest(`chart_1_${spot.chartSpots}_0`, 5)] });
@@ -205,5 +221,15 @@ describe('the built maps', () => {
         /* the made-up disc's Dragon Roost is all water */
         expect(sea).toContain('spot_wind_waker');
         expect(spotsOn('dragon-roost-island')).toHaveLength(1);
+    });
+
+    it('TWW-70: Medli stands where the sea’s own file puts her, in her island’s sector and no other', () => {
+        const [x, y, z] = [900, 300, -200500];
+        const withMedli = buildStageDisc('GZLE01.00', { sea: { ...SEA_POI_ROOMS, 11: { tris: square(-1000, -201000, 1000, -199000, 200) }, 13: { tris: square(199000, -201000, 201000, -199000, 200) } } }, {
+            sea: { actors: { ACTR: [{ name: 'Md1', pos: [x, y, z] }, { name: 'Md1', pos: [200000 + x, y, z] }] } },
+        });
+        const o = twwExtractor().buildAsset('map.the-great-sea', [inputFile('Wind Waker.iso', withMedli)]).find(a => a.kind === 'location' && a.id === 'dragon-roost-island');
+        if (o?.kind !== 'location') throw new Error('no Dragon Roost');
+        expect(o.location.map?.layers.flatMap(l => l.landmarks).find(p => p.id === 'next_medli')?.world).toEqual([200000 + x, y, z]);
     });
 });

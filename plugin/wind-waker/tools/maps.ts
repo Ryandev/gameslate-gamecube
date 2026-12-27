@@ -519,6 +519,12 @@ export function chartDrawing(here: number | undefined, islands: ReadonlyArray<re
     ]);
 }
 
+/** Whether a spot of the sea is in a room's sector. */
+export function inSector(room: number, at: { readonly x: number; readonly z: number }): boolean {
+    const { xMin, xMax, zMin, zMax } = sectorSquare(room);
+    return at.x >= xMin && at.x < xMax && at.z >= zMin && at.z < zMax;
+}
+
 /** A sector's island, framed on its ground, with its exits; nothing for a sector with no ground. */
 export function islandMap(
     locationId: string,

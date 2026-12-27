@@ -8,7 +8,7 @@ import { parseDzb } from './dzb.js';
 import { parseActors, stageChestRoom, type ActorEntry } from './actors.js';
 import { middayPaletteSlot, parseActorLight, parseExits, parseFloors, parseRoomLight, parseRoomPlacements, parseStageSaveTable, parseStageType, roomLightInFile, type BgLight, type ExitDestination, type FloorEntry, type RoomPlacement } from './dzx.js';
 import { buildIcons } from './icons.js';
-import { greatSeaMaps, islandMap, layerSurfaces, partsMap, pinsInArea, stageFloors, stageMap, withoutSea, type BuiltMap, type BuiltSea, type RoomData, type SeaSector } from './maps.js';
+import { greatSeaMaps, inSector, islandMap, layerSurfaces, partsMap, pinsInArea, stageFloors, stageMap, withoutSea, type BuiltMap, type BuiltSea, type RoomData, type SeaSector } from './maps.js';
 import { seaGoalPins, withStepPins } from './step-pins.js';
 import { greatFairyPins, tingleStatuePins } from './sea-pins.js';
 import { SHIP_ARCHIVE, submarineTypes } from './ships.js';
@@ -317,7 +317,8 @@ function seaSectors(arcs: Archives): { sectors: SeaSector[]; openSea: RoomData |
         const name = TWW_SEA_ROOMS[r.room - 1];
         if (name === undefined) throw new Error(`the sea's room ${r.room} is no sector`);
         const room = readRoom(arcs, r, sea);
-        return [{ room, name, locationId: placeId(name), actors: room.actors }];
+        /* the sea's own file puts Medli and Makar up on their islands, not their rooms' files */
+        return [{ room, name, locationId: placeId(name), actors: [...room.actors, ...sea.actors.filter(a => a.chunk === 'ACTR' && inSector(r.room, a))] }];
     });
     return { sectors, openSea };
 }

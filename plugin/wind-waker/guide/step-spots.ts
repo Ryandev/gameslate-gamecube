@@ -10,11 +10,13 @@ import { SHARDS, shardSector } from './triforce.js';
 
 /** What marks a step's spot in its place's rooms. */
 export type Spot =
-    /** a doorway into a stage */
+    /** a doorway into a stage: the room's collision, or a hole Link drops through */
     | { door: string }
     /** where the game puts an object or a person, by its name in the stage files; `every`: at each of
      * them; `layers`: only as these layers of the room place them, for someone who moves with the story */
     | { actor: string; every?: true; layers?: string }
+    /** a way in that's neither: where the game starts one of its stage's events, by its number */
+    | { event: number }
     /** a chest, by its save table and number */
     | { chest: readonly [table: number, no: number] }
     /** every spot a Triforce Chart's shard may lie at */
@@ -40,6 +42,8 @@ export const shardStepId = (no: number): string => `shard_${no}`;
 
 const ISLAND: Spot = { island: true };
 const door = (stage: string): Spot => ({ door: stage });
+/** the sea stage's event ("fall") that takes Link through the waterfall into Makar's cave */
+const THROUGH_THE_WATERFALL: Spot = { event: 0x38 };
 const actor = (name: string): Spot => ({ actor: name });
 
 /** On an island: its own spot, or the island where the disc has none for it. */
@@ -91,9 +95,9 @@ export const STEP_SPOTS: ReadonlyMap<string, StepSpot> = new Map([
     ['password', on('Windfall Island', door('Obombh'))],
     ['bombs', on('Windfall Island', actor('Pirates'))],
     ['nayrus_pearl', on('Outset Island', door('Pjavdou'), actor('Ajav'))],
-    ['place_dins_pearl', on('Northern Triangle Island', actor('MegamiD'), actor('DoguuD'))],
-    ['place_farores_pearl', on('Eastern Triangle Island', actor('MegamiF'), actor('DoguuD'))],
-    ['place_nayrus_pearl', on('Southern Triangle Island', actor('MegamiN'), actor('DoguuD'))],
+    ['place_dins_pearl', on('Northern Triangle Island', actor('Doguu'))],
+    ['place_farores_pearl', on('Eastern Triangle Island', actor('Doguu'))],
+    ['place_nayrus_pearl', on('Southern Triangle Island', actor('Doguu'))],
     ['command_melody', tower(actor('Hsh'))],
     ['bow', tower(door('SirenMB'))],
     ['gohdan', tower(door('SirenB'))],
@@ -110,7 +114,7 @@ export const STEP_SPOTS: ReadonlyMap<string, StepSpot> = new Map([
     ['jalhalla', earth('M_DaiB')],
     ['iron_boots', on('Ice Ring Isle', door('MiniHyo'))],
     ['wind_gods_aria', on('Gale Isle', door('Ekaze'))],
-    ['makar', on(FOREST_HAVEN, door('Otkura'))],
+    ['makar', on(FOREST_HAVEN, THROUGH_THE_WATERFALL)],
     ['hookshot', wind('kazeMB')],
     ['molgera', wind('kazeB')],
     ['bigger_wallet', on('Northern Fairy Island', door('Fairy01'))],

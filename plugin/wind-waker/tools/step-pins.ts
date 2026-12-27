@@ -67,13 +67,27 @@ const SIDE_GOALS: readonly StepGoal[] = [...SIDE_SPOTS].map(([id, { spot, label,
 
 const round = (n: number): number => Math.round(n * 10) / 10;
 
+const worldOf = (a: ActorEntry): World => [round(a.x), round(a.y), round(a.z)];
+
+/* daObj_Hole_c::getArg: the exit a hole drops Link through, 0xff for none */
+const HOLE = 'Pitfall';
+const HOLE_EXIT_MASK = 0xff;
+/* daTag_Event_c::getEventNo: the event the tag starts, of its stage's list */
+const EVENT_TAG = 'TagEv';
+const EVENT_NO_SHIFT = 24;
+
 /** Everywhere in a room a spot is. */
 function worldsOf(spot: Spot, room: SearchedRoom): World[] {
     /* at the door's sill, where Link stands to go through, so it's on that floor's map */
-    if ('door' in spot) return doorways(room, d => d.stage).flatMap(d => (d.dest.stage === spot.door ? [[d.pin.world[0], round(d.sillY), d.pin.world[2]]] : []));
+    if ('door' in spot) {
+        const walked = doorways(room, d => d.stage).flatMap((d): World[] => (d.dest.stage === spot.door ? [[d.pin.world[0], round(d.sillY), d.pin.world[2]]] : []));
+        const dropped = room.actors.filter(a => a.name === HOLE && room.exits[a.params & HOLE_EXIT_MASK]?.stage === spot.door);
+        return [...walked, ...dropped.map(worldOf)];
+    }
+    if ('event' in spot) return room.actors.filter(a => a.name === EVENT_TAG && a.params >>> EVENT_NO_SHIFT === spot.event).map(worldOf);
     if ('actor' in spot) {
         const at = room.actors.filter(a => a.name === spot.actor && (spot.layers === undefined || (a.layer !== undefined && spot.layers.includes(a.layer))));
-        return (spot.every ? at : at.slice(0, 1)).map(a => [round(a.x), round(a.y), round(a.z)]);
+        return (spot.every ? at : at.slice(0, 1)).map(worldOf);
     }
     if ('chest' in spot) {
         const [table, no] = spot.chest;

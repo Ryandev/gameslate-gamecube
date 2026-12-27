@@ -341,7 +341,7 @@ confirmed on the game's screen shipped as not tracked.
   temples, charts and shards are done in; and what the story still needs is never dropped because
   something later was done first.
 - **TWW-70** Every step names a place and a pin there, so Next and Missions show it on the Map: the
-  door it is behind, the person, the chest or the island, read from the player's disc. The pin is
+  door or hole it is behind, the person, the chest or the island, read from the player's disc. The pin is
   drawn only while its step is Next, on the floor it is on; the whole Great Sea marks the island
   as well, so a player at sea sees where to sail. A place the player hasn't visited doesn't hide it.
 - **TWW-71** Each main quest in Missions has Show on map, for the first of its steps still to do. The
