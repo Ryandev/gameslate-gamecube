@@ -1,7 +1,7 @@
 {
   "id": "gamecube",
   "name": "GameCube",
-  "version": "0.8.33",
+  "version": "0.8.34",
   "minSdk": "0.46.0",
   "sdkApi": 5,
   "credits": [
@@ -29,7 +29,7 @@
   "games": [
     {
       "id": "wind-waker",
-      "mapsSince": "0.8.33",
+      "mapsSince": "0.8.34",
       "title": "The Legend of Zelda: The Wind Waker",
       "aliases": [
         "tww",
