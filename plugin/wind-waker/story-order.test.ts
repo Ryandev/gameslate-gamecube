@@ -223,6 +223,28 @@ describe('what a step can’t be done without', () => {
     });
 });
 
+describe('what a step says is still there to read when it is needed', () => {
+    /* what Next says on a save where the steps up to and with this one are done */
+    const nextAfter = (id: string): string => {
+        const s = before(id);
+        finish(s, id);
+        return STEPS[indexOf(nextOf(s) ?? '')]?.step.text ?? '';
+    };
+
+    it('TWW-83: with the tower’s fight won, Next starts with the bell, not the portal it opens', () => {
+        const text = nextAfter('gohdan');
+        expect(text.search(/Swing on it with the Grappling Hook/)).toBeGreaterThan(-1);
+        expect(text.search(/Swing on it/)).toBeLessThan(text.search(/portal/));
+        expect(STEPS[indexOf('master_sword')]?.step.needs).toContain('grappling-hook');
+    });
+
+    it('TWW-83: with the sword drawn, Next starts with what bars the way out, and names no castle', () => {
+        const text = nextAfter('master_sword');
+        expect(text).toMatch(/^Still where you drew the sword\? .*every guard, upstairs too\./);
+        expect(text).not.toMatch(/castle/i);
+    });
+});
+
 describe('the story in another order', () => {
     it('TWW-69: with the Wind Temple first, the Earth Temple is next, and neither comes back', () => {
         const s = before('power_bracelets');

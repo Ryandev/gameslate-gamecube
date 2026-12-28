@@ -329,7 +329,7 @@ const story: Walkthrough = {
                     id: 'gohdan',
                     revealWhen: MET.gohdan,
                     title: 'Defeat Gohdan',
-                    text: 'Shoot the eyes in its hands, then the eyes in its face. When the head drops, throw bombs into its mouth. After the fight, climb to the top and swing on the bell with your hook.',
+                    text: 'Shoot the eyes in its hands, then the eyes in its face. When the head drops, throw bombs into its mouth.',
                     done: BOSS_BEATEN.gohdan,
                 },
             ],
@@ -343,7 +343,8 @@ const story: Walkthrough = {
                 {
                     id: 'master_sword',
                     title: 'Draw the Master Sword',
-                    text: 'The bell opens a portal down to a castle frozen in time. Push the three triangular blocks into a Triforce shape and a passage under the hero’s statue opens. Pull the sword from its pedestal below, then beat the castle’s guards, who start moving again.',
+                    text: 'Once the tower’s last fight is won, take the warp out and climb the ladder to the bell at the top. Swing on it with the Grappling Hook: a portal of light opens at the foot of the tower. Sail into it, down to a castle frozen in time. Push the three triangular blocks into a Triforce shape and a passage under the hero’s statue opens. Pull the sword from its pedestal below.',
+                    needs: ['grappling-hook'],
                     done: held('master-sword'),
                 },
             ],
@@ -356,7 +357,7 @@ const story: Walkthrough = {
                 {
                     id: 'skull_hammer',
                     title: 'Take the Skull Hammer',
-                    text: 'Blast the wooden gate with your boat’s bombs. In the courtyard, send Phantom Ganon’s magic back at him until he’s hurt, then slash. The hammer is in the chest that appears; use it on stakes and barricades.',
+                    text: 'Still where you drew the sword? The way out stays barred until you have beaten every guard, upstairs too. At the fortress, blast the wooden gate with your boat’s bombs. In the courtyard, send Phantom Ganon’s magic back at him until he’s hurt, then slash. The hammer is in the chest that appears; use it on stakes and barricades.',
                     done: held('skull-hammer'),
                 },
                 {

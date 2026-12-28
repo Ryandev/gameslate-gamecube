@@ -390,3 +390,6 @@ confirmed on the game's screen shipped as not tracked.
   has a step of its own before it: Greatfish Isle before the pirates at Windfall, Mrs. Marie's deed before the oasis, Tingle let out
   before he reads the charts, the prince's letter delivered before Medli is met at the spring. A save already past one isn't sent back to
   it. _(the walkthroughs' audit, 2026-12-27, after Majora's Mask sent the maintainer off without bombs)_
+- **TWW-83** What a step says to do after the thing that ticks it is said by the next one, which is what Missions shows by then:
+  the bell of the Tower of the Gods is in the step after its fight, and the guards who bar the way out in the step after the
+  sword. _(the steps' sweep, 2026-12-28: both lines folded away just as they were needed)_
