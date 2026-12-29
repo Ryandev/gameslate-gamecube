@@ -33,7 +33,7 @@ import { DELIVERIES_SET, deliveryFlagSet, EVENTS_SET, eventFlagSet, SPOILS_GOT_S
 import { chartCounters, chartFlagSets } from './charts.js';
 import { greatFairiesMet } from './great-fairies.js';
 import { tingleStatuesTaken } from './tingle-statues.js';
-import { queuedCreatures, readActorQueue, type QueuedActor } from './live-actors.js';
+import { queuedCreatures, readActorQueue, type ActorPlaces, type QueuedActor } from './live-actors.js';
 import { getLoadingPlace, getPlace, mapRoomId, TWW_MENUS } from './places.js';
 import { readWind, windWay, type TwwWind } from './wind.js';
 import { bossFightOn, SAVE_BITS_AT, SAVE_BITS_BYTES, saveFlagSets } from './save-flags.js';
@@ -113,8 +113,12 @@ function readLink(memory: GameMemory, at: number): TwwLink | null {
 const inMem1 = (at: number) => at >= MEM1_START && at < MEM1_END;
 
 /** One consistent read of everything the pack decodes, or null while memory can't be read. The
- * actor queue is walked only when `actors` is tracked: it is a read per actor. */
-export function readTwwRaw(memory: GameMemory, tracked: ReadonlySet<TwwEvidenceGroup> = TWW_TRACKED): TwwRaw | null {
+ * actor queue is walked only when `actors` is tracked; `places` is the session's own. */
+export function readTwwRaw(
+    memory: GameMemory,
+    tracked: ReadonlySet<TwwEvidenceGroup> = TWW_TRACKED,
+    places?: ActorPlaces,
+): TwwRaw | null {
     const info = TWW_SYMBOLS.g_dComIfG_gameInfo;
     const play = info + O.play;
     const frame = () => memory.read(BigInt(TWW_SYMBOLS.g_Counter), 4)?.readUInt32BE(0) ?? null;
@@ -130,7 +134,7 @@ export function readTwwRaw(memory: GameMemory, tracked: ReadonlySet<TwwEvidenceG
             throw new Error(`wind-waker: Link's actor pointer ${hex(linkPtr)} is outside MEM1`);
         const link = linkPtr === 0 ? null : readLink(memory, linkPtr);
         if (linkPtr !== 0 && !link) return null;
-        const actors = tracked.has('actors') ? readActorQueue(memory) : null;
+        const actors = tracked.has('actors') ? readActorQueue(memory, places) : null;
         if (tracked.has('actors') && !actors) return null;
         const wind = tracked.has('wind') ? readWind(memory) : null;
         if (tracked.has('wind') && !wind) return null;
@@ -443,11 +447,14 @@ export const twwSource: GamePlugin = {
     capabilities: ['location', 'stats', 'inventory', 'map_2d'],
     supportedBuildIds: new Map([[TWW_US_BUILD, { region: 'The Wind Waker (US, GZLE01, rev 0)' }]]),
     executableHints: [],
-    createSession: memory => ({
-        poll: () => {
-            const raw = readTwwRaw(memory);
-            return raw ? twwState(raw, Date.now()) : null;
-        },
-        close: () => undefined,
-    }),
+    createSession: memory => {
+        const places: ActorPlaces = { last: [] };
+        return {
+            poll: () => {
+                const raw = readTwwRaw(memory, TWW_TRACKED, places);
+                return raw ? twwState(raw, Date.now()) : null;
+            },
+            close: () => undefined,
+        };
+    },
 };

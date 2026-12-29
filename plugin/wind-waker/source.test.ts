@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { EVENT_BYTES } from './events.js';
 import { evaluate, findInventoryContradiction, GameStateSchema } from '@gameslate/sdk';
+import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_EVIDENCE_GROUPS, TWW_TRACKED, TWW_VERIFIED_FIGURINES, type TwwEvidenceGroup } from './evidence.js';
 import { FAKE_ACTORS_AT, fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
@@ -808,6 +809,71 @@ describe('the read', () => {
             },
         };
         expect(readTwwRaw(memory)).toBeNull();
+    });
+
+    /* the game steps as the actors are read, one by one or all at once: that walk is dropped with
+     * its frame, and the next frame's is shown whole */
+    it.each([
+        ['one by one', false],
+        ['all at once', true],
+    ])('TWW-84: walks the actors inside the frame check, read %s', (_, together) => {
+        const COUNT = 6;
+        const frameOf = (frame: number, x: number) =>
+            fakeTwwMemory(
+                fakeTwwMem1({
+                    stayNo: 3,
+                    frame,
+                    actors: Array.from({ length: COUNT }, (_, i) => ({ at: FAKE_ACTORS_AT + i * 0x1000, procId: i, procName: 0x00be, pos: [x, 0, 0] })),
+                }),
+            );
+        let now = frameOf(1, 10);
+        const next = frameOf(2, 20);
+        let steps = false;
+        const step = () => {
+            if (steps) now = next;
+        };
+        const read: GameMemory['read'] = (address, length) => {
+            const bytes = now.read(address, length);
+            if (Number(address) === FAKE_ACTORS_AT) step();
+            return bytes;
+        };
+        const memory: GameMemory = {
+            ...now,
+            read,
+            ...(together ? { readMany: (addresses, length) => addresses.map(a => now.read(a, length)).map((b, i, all) => (i === all.length - 1 ? (step(), b) : b)) } : {}),
+        };
+        const session = twwSource.createSession(memory);
+        const xs = () => session?.poll()?.enemies?.map(e => e.x);
+        expect(xs()).toEqual(Array.from({ length: COUNT }, () => 10));
+        steps = true;
+        expect(xs()).toEqual(Array.from({ length: COUNT }, () => 20));
+    });
+
+    it('TWW-84: a session remembers its own places, and no other session does', () => {
+        const base = fakeTwwMemory(
+            fakeTwwMem1({ stayNo: 3, actors: Array.from({ length: 200 }, (_, i) => ({ at: FAKE_ACTORS_AT + i * 0x1000, procId: i, procName: 0x00be, pos: [i, 0, 0] })) }),
+        );
+        let calls = 0;
+        const memory: GameMemory = {
+            ...base,
+            read: (address, length) => {
+                calls++;
+                return base.read(address, length);
+            },
+            readMany: (addresses, length) => {
+                calls++;
+                return addresses.map(a => base.read(a, length));
+            },
+        };
+        const poll = (session: ReturnType<typeof twwSource.createSession>) => {
+            calls = 0;
+            expect(session?.poll()?.enemies).toHaveLength(200);
+            return calls;
+        };
+        const session = twwSource.createSession(memory);
+        expect(poll(session)).toBeGreaterThan(200);
+        expect(poll(session)).toBeLessThan(15);
+        expect(poll(twwSource.createSession(memory))).toBeGreaterThan(200);
     });
 
     it("gives no state while Link's actor can't be read (its pointer in MEM1, its bytes past it)", () =>

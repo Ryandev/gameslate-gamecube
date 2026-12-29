@@ -1,3 +1,4 @@
+import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { MEM1_START, TWW_OFFSETS as O, TWW_SYMBOLS } from './addresses.js';
 import { FAKE_ACTORS_AT, fakeTwwMem1, fakeTwwMemory, type FakeActor, type FakeTww } from './fixtures/fake-tww.js';
@@ -90,7 +91,102 @@ describe("the game's actor queue", () => {
         /* the list readable, an actor not */
         expect(readActorQueue({ ...memory, read: (a, n) => (a === BigInt(FAKE_ACTORS_AT) ? null : memory.read(a, n)) })).toBeNull();
     });
+});
 
+/* the memory as the core hands it to a plugin, `readMany` with it, and what crossed the sandbox */
+function crossing(at: () => GameMemory) {
+    const calls = { read: 0, readMany: 0, asked: [] as number[] };
+    const memory: GameMemory = {
+        ...at(),
+        read: (a, n) => {
+            calls.read++;
+            return at().read(a, n);
+        },
+        readMany: (addresses, n) => {
+            calls.readMany++;
+            calls.asked = addresses.map(Number);
+            return addresses.map(a => at().read(a, n));
+        },
+    };
+    return { memory, calls };
+}
+
+describe('TWW-84: a crowded queue costs few calls out of the sandbox', () => {
+    const CROWD = 300;
+    const crowd = (count = CROWD, extra: (i: number) => Partial<FakeActor> = () => ({})) =>
+        Array.from({ length: count }, (_, i) => actor(i, i % 5 ? GRASS : BOKOBLIN, extra(i)));
+
+    it('one an actor on the first walk, then two however many there are', () => {
+        const now = fakeTwwMemory(fakeTwwMem1({ actors: crowd() }));
+        const { memory, calls } = crossing(() => now);
+        const places = { last: [] };
+        expect(readActorQueue(memory, places)).toHaveLength(CROWD);
+        expect(calls).toMatchObject({ read: 1 + CROWD, readMany: 0 });
+        calls.read = 0;
+        expect(readActorQueue(memory, places)).toHaveLength(CROWD);
+        expect(calls).toMatchObject({ read: 1, readMany: 1 });
+    });
+
+    /* every step is read by one session's walks, and by a walk that remembers nothing and reads
+     * each actor by itself, as all did before */
+    it('gives what a read of each actor gives, as the queue changes from walk to walk', () => {
+        const moved = (i: number): Partial<FakeActor> => ({ pos: [i + 0.5, 7, i], angleY: i, health: 1, maxHealth: 4 });
+        const without = (...gone: number[]) => crowd().filter((_, i) => !gone.includes(i));
+        const steps: Array<[string, FakeTww, wrong?: { unreadable?: number; loopsTo?: number }]> = [
+            ['a crowd', { actors: crowd() }],
+            ['the same crowd, moved', { actors: crowd(CROWD, moved) }],
+            ['some freed, first, middle and last', { actors: without(0, 150, 299) }],
+            ['the freed ones back, and more', { actors: crowd(CROWD + 20) }],
+            ['the other way round', { actors: crowd().reverse() }],
+            ['one no longer needed that can not be read', { actors: without(7) }, { unreadable: 7 }],
+            ['one needed that can not be read', { actors: crowd() }, { unreadable: 9 }],
+            ['after that', { actors: crowd() }],
+            ["a tag that isn't its actor's", { actors: crowd(CROWD, i => (i === 40 ? { tagData: 0x80123450 } : {})) }],
+            ['a count above the nodes', { actors: crowd(), queueSize: CROWD + 1 }],
+            ['a count below the nodes', { actors: crowd(), queueSize: CROWD - 1 }],
+            ['a loop', { actors: crowd(4), queueSize: 9 }, { loopsTo: 1 }],
+            ['another place', { actors: crowd(12, i => ({ at: FAKE_ACTORS_AT + 0x400000 + i * 0x800 })) }],
+            ['nothing', {}],
+            ['a crowd again', { actors: crowd() }],
+        ];
+        let now = fakeTwwMemory(fakeTwwMem1());
+        const { memory, calls } = crossing(() => now);
+        const places = { last: [] };
+        const seen = steps.map(([name, f, { unreadable, loopsTo } = {}]) => {
+            const mem = fakeTwwMem1(f);
+            const last = f.actors?.at(-1);
+            if (loopsTo !== undefined && last)
+                new DataView(mem.buffer).setUint32(last.at + O.actorTag + O.nodeNext - MEM1_START, actor(loopsTo, GRASS).at + O.actorTag);
+            const whole = fakeTwwMemory(mem);
+            const goneAt = unreadable === undefined ? null : BigInt(actor(unreadable, GRASS).at);
+            now = { ...whole, read: (a, n) => (a === goneAt ? null : whole.read(a, n)) };
+            const got = readActorQueue(memory, places);
+            expect(got, name).toEqual(readActorQueue(now));
+            return [name, got?.length ?? null];
+        });
+        expect(calls.readMany).toBeGreaterThan(steps.length - 3);
+        expect(seen.filter(([, count]) => count === null).map(([name]) => name)).toEqual([
+            'one needed that can not be read',
+            "a tag that isn't its actor's",
+            'a count above the nodes',
+            'a count below the nodes',
+            'a loop',
+        ]);
+    });
+
+    it('asks only for the last walk\'s places, never a longer and longer list', () => {
+        let now = fakeTwwMemory(fakeTwwMem1());
+        const { memory, calls } = crossing(() => now);
+        const places = { last: [] };
+        const last = [0, 1, 2].map(round => {
+            const actors = crowd(30, i => ({ at: FAKE_ACTORS_AT + (round * 30 + i) * 0x1000 }));
+            now = fakeTwwMemory(fakeTwwMem1({ actors }));
+            readActorQueue(memory, places);
+            return actors.map(a => a.at);
+        });
+        expect(calls.asked).toEqual(last[1]);
+        expect(places.last).toEqual(last[2]);
+    });
 });
 
 describe('the enemies and characters in it', () => {

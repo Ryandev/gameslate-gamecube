@@ -393,3 +393,9 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-83** What a step says to do after the thing that ticks it is said by the next one, which is what Missions shows by then:
   the bell of the Tower of the Gods is in the step after its fight, and the guards who bar the way out in the step after the
   sword. _(the steps' sweep, 2026-12-28: both lines folded away just as they were needed)_
+- **TWW-84** Reading the enemies and characters costs few calls out of the sandbox, however many actors are
+  loaded: a session's first walk of the queue reads each by itself, those after it fetch them all in one, by
+  where the last walk found them. What is said of them is the same as when each was read by itself, and the walk
+  is still dropped when the game steps under it. _(the lead session, 2026-12-29, after Doom's: at a call an
+  actor, a crowd took longer than a frame on a busy PC, so the poll was made three times over and often gave
+  nothing)_

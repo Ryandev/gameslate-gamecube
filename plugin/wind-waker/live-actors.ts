@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the actor queue (f_op_actor_tag.cpp's g_fopAcTg_Queue, c_list.h, c_tag.h) and the actor's fields (f_op_actor.h's fopAc_ac_c) */
-import type { EnemyActor, NpcActor } from '@gameslate/sdk';
+import type { Bytes, EnemyActor, NpcActor } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { MEM1_END, MEM1_START, TWW_OFFSETS as O, TWW_SIZES, TWW_SYMBOLS } from './addresses.js';
 import { TWW_ACTORS } from './actors.js';
@@ -37,32 +37,54 @@ export const QUEUE_WALK_TRIES = 4;
 
 type Walk = QueuedActor[] | 'torn' | null;
 
+/** Where a session's last walk found its actors, never what they held: at most a queue's worth. */
+export interface ActorPlaces {
+    last: readonly number[];
+}
+
 /** Every actor in the queue, in its order, or null while a read fails or every walk tears (the
  * game changing the queue under it). A count no queue can hold throws. */
-export function readActorQueue(memory: GameMemory): QueuedActor[] | null {
+export function readActorQueue(memory: GameMemory, places: ActorPlaces = { last: [] }): QueuedActor[] | null {
     for (let i = 0; i < QUEUE_WALK_TRIES; i++) {
-        const walk = walkQueue(memory);
+        const walk = walkQueue(memory, places);
         if (walk !== 'torn') return walk;
     }
     return null;
 }
 
+/* The actors where the last walk found them, in one read out of the sandbox: one each took a
+ * crowded walk past the game's 1/30 s frame. One that can't be read is left out, and matters only
+ * to a walk that comes to it; so does a sdk too old to read many at once. */
+function fetchAhead(memory: GameMemory, places: readonly number[]): Map<number, Bytes> {
+    const ahead = new Map<number, Bytes>();
+    if (places.length === 0) return ahead;
+    memory.readMany?.(places.map(BigInt), ACTOR_READ_BYTES).forEach((bytes, i) => {
+        const at = places[i];
+        if (bytes && at !== undefined) ahead.set(at, bytes);
+    });
+    return ahead;
+}
+
 /** One walk: torn when it doesn't hold together (a node outside MEM1, a tag that isn't its
  * actor's, more or fewer nodes than the queue's count). */
-function walkQueue(memory: GameMemory): Walk {
+function walkQueue(memory: GameMemory, places: ActorPlaces): Walk {
     const list = memory.read(BigInt(TWW_SYMBOLS.g_fopAcTg_Queue), 12);
     if (!list) return null;
     const size = list.readInt32BE(O.listSize);
     if (size < 0 || size > MAX_QUEUED_ACTORS)
         throw new Error(`wind-waker: the actor queue holds ${size} actors, not 0..${MAX_QUEUED_ACTORS}`);
+    const ahead = fetchAhead(memory, places.last);
+    const walked: number[] = [];
+    places.last = walked;
     const out: QueuedActor[] = [];
     let node = list.readUInt32BE(O.listHead);
     while (node !== 0) {
         if (out.length >= size) return 'torn';
         const actor = node - O.actorTag;
         if (!inMem1(node, TWW_SIZES.create_tag_class) || !inMem1(actor, ACTOR_READ_BYTES)) return 'torn';
-        const bytes = memory.read(BigInt(actor), ACTOR_READ_BYTES);
+        const bytes = ahead.get(actor) ?? memory.read(BigInt(actor), ACTOR_READ_BYTES);
         if (!bytes) return null;
+        walked.push(actor);
         if (bytes.readUInt32BE(O.actorTag + O.tagData) !== actor) return 'torn';
         out.push({
             procId: bytes.readUInt32BE(O.procId),
