@@ -21,7 +21,6 @@ const SECTIONS = 1;
 const SCRIPT_SECTION = 3;
 const PICKUP = 0x11;
 const WORLD_TELEPORTER = 0x62;
-const CONNECTION_BYTES = 12;
 /* a pickup's turn, size, box and the box's place, between its place and its item */
 const PICKUP_SHAPE_BYTES = 4 * 12;
 
@@ -49,26 +48,36 @@ function scriptOf(room: ByteRange): Bytes {
     return new Bytes(room.read(at, sizes[script] ?? 0));
 }
 
-/** Past an object's id, its connections, how many properties it has and its editor name. */
-function readId(c: Cursor): number {
+/** What an object does as another comes to a state: a message to a target. */
+export interface ScriptLink {
+    readonly message: number;
+    readonly target: number;
+}
+
+export interface ScriptObject {
+    readonly kind: number;
+    /** its id in its room, its layer among its bits */
+    readonly id: number;
+    readonly links: readonly ScriptLink[];
+    /** at the first of its properties after its editor name */
+    readonly properties: Cursor;
+}
+
+function readObject(kind: number, c: Cursor): ScriptObject {
     const id = c.u32();
-    c.skip(CONNECTION_BYTES * c.u32());
+    const links = c.list(c.u32(), () => {
+        c.skip(4);
+        return { message: c.u32(), target: c.u32() };
+    });
     c.u32();
     const nameEnd = c.bytes.indexOf(0, c.at);
     guard(nameEnd >= 0, "an object's name has no end");
     c.at = nameEnd + 1;
-    return id;
+    return { kind, id, links, properties: c };
 }
 
-function readPickup(c: Cursor): PickupObject {
-    const id = readId(c);
-    const at: Vec3 = [c.f32(), c.f32(), c.f32()];
-    c.skip(PICKUP_SHAPE_BYTES);
-    return { id, at, item: c.u32(), capacity: c.u32() };
-}
-
-/** What `read` makes of every object of a kind in a room's script, on any of its layers. */
-function readObjects<T>(room: ByteRange, wanted: number, read: (c: Cursor) => T): T[] {
+/** What `read` makes of every object of the wanted kinds in a room's script, on any of its layers. */
+export function readObjects<T>(room: ByteRange, wanted: (kind: number) => boolean, read: (o: ScriptObject) => T): T[] {
     const c = new Cursor(scriptOf(room));
     guard(c.u32() === SCLY_MAGIC, 'not a script (SCLY)');
     c.skip(4);
@@ -83,7 +92,7 @@ function readObjects<T>(room: ByteRange, wanted: number, read: (c: Cursor) => T)
             c.skip(1);
             const next = c.u32();
             const end = c.at + next;
-            if (kind === wanted) found.push(read(c));
+            if (wanted(kind)) found.push(read(readObject(kind, c)));
             c.at = end;
         }
         layerAt += size;
@@ -91,14 +100,23 @@ function readObjects<T>(room: ByteRange, wanted: number, read: (c: Cursor) => T)
     return found;
 }
 
+function readPickup({ id, properties: c }: ScriptObject): PickupObject {
+    const at: Vec3 = [c.f32(), c.f32(), c.f32()];
+    c.skip(PICKUP_SHAPE_BYTES);
+    return { id, at, item: c.u32(), capacity: c.u32() };
+}
+
 /** Every pickup a room's script places. */
-export const readPickups = (room: ByteRange): PickupObject[] => readObjects(room, PICKUP, readPickup);
+export const readPickups = (room: ByteRange): PickupObject[] => readObjects(room, kind => kind === PICKUP, readPickup);
 
 /** The worlds (MLVL ids) a room's script can send Samus to. */
 export const readTeleporters = (room: ByteRange): number[] =>
-    readObjects(room, WORLD_TELEPORTER, c => {
-        readId(c);
-        /* whether it starts on */
-        c.skip(1);
-        return c.u32();
-    });
+    readObjects(
+        room,
+        kind => kind === WORLD_TELEPORTER,
+        ({ properties: c }) => {
+            /* whether it starts on */
+            c.skip(1);
+            return c.u32();
+        },
+    );

@@ -2,7 +2,7 @@ import { evaluate, findInventoryContradiction, GameStateSchema } from '@gameslat
 import { describe, expect, it } from 'vitest';
 import { FAKE_MLVL, fakePrimeMem1, fakePrimeMemory, type FakePrime } from './fixtures/fake-prime.js';
 import { allPickups, namePickup, pickupId, PRIME_PICKUPS, takenWhen } from './pickups.js';
-import { areaBit, HINTS_SET, mappedSet, primeState, readPrimeRaw, stationFlag, visitedSet } from './source.js';
+import { areaBit, HINT_COUNT, HINTS_SET, mappedSet, primeState, readPrimeRaw, stationFlag, visitedSet } from './source.js';
 import { PRIME_WORLDS, type PrimeWorldId } from './worlds.js';
 
 const mlvlOf = (id: PrimeWorldId): number => PRIME_WORLDS.find(w => w.id === id)?.mlvl ?? 0;
@@ -125,8 +125,8 @@ describe('pickups', () => {
 
 describe("the game's hints", () => {
     it('gives each its state, and not the clock beside it', () => {
-        const { flagSets } = decode({ hints: [3, 0, 1, 2] });
-        expect(flagSets?.[HINTS_SET]).toEqual([3, 0, 1, 2]);
+        const hints = Array.from({ length: HINT_COUNT }, (_, i) => (i + 3) % 4);
+        expect(decode({ hints }).flagSets?.[HINTS_SET]).toEqual(hints);
     });
 
     it('refuses a state the game has none of, and a list too long for one', () => {
@@ -134,11 +134,18 @@ describe("the game's hints", () => {
         expect(read([0, 4])).toThrow('hint 1 is in state 4');
         expect(read(Array.from({ length: 65 }, () => 0))).toThrow('65 hints');
     });
+
+    it('refuses a game in play whose list is not the whole 32, which would read as a story far along', () => {
+        const some = (count: number) => Array.from({ length: count }, () => 0);
+        for (const count of [0, HINT_COUNT - 1, HINT_COUNT + 1]) expect(() => decode({ hints: some(count) }), `${count}`).toThrow(`${count} hints in play`);
+        /* while a world loads there is nothing to hold it to */
+        expect(decode({ hints: [], worldPhase: 0 }).flagSets?.[HINTS_SET] ?? []).toEqual([]);
+    });
 });
 
 describe('a read that fails', () => {
     it('drops the whole sample, whichever read it is', () => {
-        const mem = fakePrimeMem1({ worlds: [{ mlvl: FAKE_MLVL, visited: [1], relays: [5] }], hints: [1] });
+        const mem = fakePrimeMem1({ worlds: [{ mlvl: FAKE_MLVL, visited: [1], relays: [5] }] });
         let total = 0;
         expect(readPrimeRaw(fakePrimeMemory(mem, (_, reads) => ((total = reads), false)))).not.toBeNull();
         expect(total).toBeGreaterThan(20);

@@ -1,6 +1,7 @@
 import { Bytes } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { MEM1_START, PRIME_OFFSETS as O, PRIME_SIZES, PRIME_SYMBOLS } from '../addresses.js';
+import { HINT_COUNT } from '../source.js';
 
 /*
  * Hand-made Metroid Prime memory for tests: a MEM1 with only what the pack reads written into it, at
@@ -27,7 +28,7 @@ export interface FakePrime {
     /** item id → [amount, capacity] */
     items?: Readonly<Record<number, readonly [number, number]>>;
     health?: number;
-    /** each hint's state, in the disc's order */
+    /** each hint's state, in the disc's order; left out, all 32 never raised */
     hints?: readonly number[];
     initPhase?: number;
     worldPhase?: number;
@@ -104,7 +105,7 @@ export function fakePrimeMem1(f: FakePrime = {}): Uint8Array {
         u32(at, amount);
         u32(at + 4, capacity);
     }
-    const hints = f.hints ?? [];
+    const hints = f.hints ?? Array.from({ length: HINT_COUNT }, () => 0);
     const hintList = alloc(hints.length * PRIME_SIZES.SHintState);
     u32(GAME_STATE + O.gs_hints + O.vec_count, hints.length);
     u32(GAME_STATE + O.gs_hints + O.vec_items, hintList);

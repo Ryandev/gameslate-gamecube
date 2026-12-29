@@ -127,11 +127,13 @@ export const roomCell = (worldId: PrimeWorldId, index: number): string => `${wor
  */
 export const pinCell = (worldId: PrimeWorldId, index: number): string => `pins_${worldId}_${index}`;
 
-/** When the game's own map shows a room: Samus was there, or its map says so (CMapArea::GetIsVisibleToAutoMapper). */
+/**
+ * When the game's own map shows a room: Samus was there, a hint that is due has mapped it, or a used
+ * Map Station draws it (CMapWorldInfo::IsAreaVisible, CMapArea::GetIsVisibleToAutoMapper).
+ */
 export function roomShown(world: PrimeWorld, room: Pick<RoomPlace, 'index' | 'shownByStation'>): Condition {
     const bit = (set: string): Condition => ({ bit: { set, ...areaBit(room.index) } });
-    const visited = bit(visitedSet(world.id));
-    return room.shownByStation ? { any: [visited, bit(mappedSet(world.id)), { flag: stationFlag(world.id) }] } : visited;
+    return { any: [bit(visitedSet(world.id)), bit(mappedSet(world.id)), ...(room.shownByStation ? [{ flag: stationFlag(world.id) }] : [])] };
 }
 
 interface Frame {

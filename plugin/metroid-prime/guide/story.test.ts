@@ -1,53 +1,79 @@
 import { createEvaluationContext, evaluate, findNextStep, getMissionStatus, isMissionAvailable, namesMatcher, type Condition, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { fakePrimeMem1, fakePrimeMemory } from '../fixtures/fake-prime.js';
+import { HINT_TURNS, type HintTurn } from '../fixtures/hint-turns.js';
 import { PRIME_ARTIFACTS, PRIME_UPGRADES } from '../items.js';
 import { catalogue } from '../pack.js';
 import { allPickups, namePickup } from '../pickups.js';
-import { HINT_STATE, primeState, readPrimeRaw } from '../source.js';
+import { HINT_COUNT, HINT_STATE, primeState, readPrimeRaw } from '../source.js';
 import { PRIME_WORLDS, type PrimeWorldId } from '../worlds.js';
 import { placeNamed, SAVE_STATION_HINTS, SIDE_PLACES, STORY, type StoryPlace } from './story.js';
 import { walkthrough } from './walkthrough.js';
 
 /* PRIME-11 to PRIME-14: the story played through the pack's own source, on hand-made memory */
 
-const HINTS = 32;
+/* the rooms gone through before and after a place, where a hint is raised: from the disc's door graph */
+type Rooms = ReadonlyArray<readonly [PrimeWorldId, number]>;
+const ON_THE_WAY: Readonly<Record<string, Rooms>> = {
+    'mines-elevator': [['tallon-overworld', 27]],
+};
+const THEN_THROUGH: Readonly<Record<string, Rooms>> = {
+    'chozo-elevator': [['chozo-ruins', 0], ['chozo-ruins', 1]],
+    'magmoor-elevator': [['magmoor-caverns', 0]],
+    'phendrana-elevator': [['phendrana-drifts', 0], ['phendrana-drifts', 2]],
+    'phendrana-canyon': [['phendrana-drifts', 16]],
+    'crash-site': [['tallon-overworld', 27]],
+    'mines-elevator': [['phazon-mines', 0], ['phazon-mines', 2]],
+};
 /** A game under way: what its memory holds, changed as the player does things. */
 class Play {
-    readonly hints = Array.from({ length: HINTS }, (): number => HINT_STATE.never);
+    readonly hints = Array.from({ length: HINT_COUNT }, (): number => HINT_STATE.never);
     readonly held = new Set<number>([0, 5, 17, 20]);
     readonly been = new Map<PrimeWorldId, Set<number>>(PRIME_WORLDS.map(w => [w.id, new Set<number>()]));
     readonly relays = new Map<PrimeWorldId, number[]>(PRIME_WORLDS.map(w => [w.id, []]));
     world: PrimeWorldId = 'space-pirate-frigate';
 
+    /** What the disc's scripts do then. A raise counts only from never; a drop is for good, raised or not. */
+    private turn(does: (t: HintTurn) => boolean): void {
+        for (const t of HINT_TURNS) {
+            if (!does(t) || (t.needs !== undefined && !this.held.has(t.needs)) || (t.endsWith !== undefined && this.held.has(t.endsWith))) continue;
+            if (t.turn === 'drop') this.hints[t.hint] = HINT_STATE.done;
+            else if (this.hints[t.hint] === HINT_STATE.never) this.hints[t.hint] = HINT_STATE.waiting;
+        }
+    }
     visit(world: PrimeWorldId, room: number): this {
         this.world = world;
         this.been.get(world)?.add(room);
+        this.turn(t => t.when === 'visit' && t.world === world && t.room === room);
         return this;
     }
-    take(world: PrimeWorldId, object: number): void {
+    /** The fight won, or the wall broken, before what it guards is taken. */
+    win(world: PrimeWorldId, room: number): this {
+        this.visit(world, room).turn(t => t.when === 'win' && t.world === world && t.room === room);
+        return this;
+    }
+    take(world: PrimeWorldId, object: number): this {
         const found = allPickups().find(p => p.worldId === world && p.pickup.object === object);
         if (!found) throw new Error(`no pickup 0x${object.toString(16)}`);
         this.visit(world, found.pickup.room).held.add(found.pickup.item);
         this.relays.get(world)?.push(...found.pickup.relays);
-    }
-    /** Raised, only from never: the game drops a hint for good. */
-    raise(no: number): void {
-        if (this.hints[no] === HINT_STATE.never) this.hints[no] = HINT_STATE.waiting;
+        this.turn(t => t.when === 'take' && t.by === object);
+        return this;
     }
     /** The game's clock runs on: what waits is shown. */
     wait(): this {
         this.hints.forEach((state, no) => state === HINT_STATE.waiting && (this.hints[no] = HINT_STATE.shown));
         return this;
     }
-    /** What the place is for: its hints dropped, its upgrade taken, the next hint raised. */
+    /** What the place is for: the fight there, its upgrade, the ride on to the next world. */
     reach(p: StoryPlace): void {
-        this.visit(p.world, p.room);
-        for (const no of p.hints) this.hints[no] = HINT_STATE.done;
+        for (const [world, room] of ON_THE_WAY[p.id] ?? []) this.visit(world, room);
+        /* the last fight at the temple waits for all twelve artifacts */
+        if (p.id === 'artifact-temple') this.visit(p.world, p.room);
+        else this.win(p.world, p.room);
         if (p.upgrade) this.take(p.world, p.upgrade.object);
-        const lift = PRIME_WORLDS.find(w => w.id === p.world)?.lifts[p.room];
-        if (lift) this.visit(lift, 0);
-        for (const no of p.raises ?? []) this.raise(no);
+        /* the rooms past it whose scripts raise the next hint */
+        for (const [world, room] of THEN_THROUGH[p.id] ?? []) this.visit(world, room);
     }
     state(): GameState {
         const raw = readPrimeRaw(
@@ -74,10 +100,17 @@ const missionIn = (s: GameState, id: string) => {
     const ctx = createEvaluationContext(catalogue, s);
     return isMissionAvailable(mission, s, ctx) ? getMissionStatus(mission, s, ctx) : 'locked';
 };
+/* the place after which a skipped one is behind, where that isn't the very next: until then its hints
+ * say no more than a boss beaten or an elevator ridden early would */
+const GOES_ON_AFTER: Readonly<Record<string, string>> = {
+    sunchamber: 'phendrana-elevator',
+    'gravity-chamber': 'central-dynamo',
+    'geothermal-core': 'elite-quarters',
+    /* nothing but the suit or the crater, past the end of this list */
+    'elite-quarters': 'never',
+};
 const landed = () => {
-    const play = new Play().visit('space-pirate-frigate', 25).visit('tallon-overworld', 0);
-    play.raise(5);
-    return play;
+    return new Play().visit('space-pirate-frigate', 25).visit('tallon-overworld', 0);
 };
 const placeOf = (id: string | undefined) => STORY.find(p => p.id === id);
 const met = (c: Condition, s: GameState) => evaluate(c, s) === 'met';
@@ -88,12 +121,32 @@ const ITEM_NAMES = [...PRIME_UPGRADES, ...PRIME_ARTIFACTS];
 describe('the table of places', () => {
     it("gives each of the game's 32 hints one place", () => {
         const all = [...STORY.flatMap(p => p.hints), ...SIDE_PLACES.flatMap(p => p.hints), ...SAVE_STATION_HINTS];
-        expect(all.sort((a, b) => a - b)).toEqual(Array.from({ length: HINTS }, (_, i) => i));
+        expect(all.sort((a, b) => a - b)).toEqual(Array.from({ length: HINT_COUNT }, (_, i) => i));
     });
 
     it('goes on from each place to a later one, whatever its number', () => {
         STORY.forEach((p, i) => {
-            for (const no of p.raises ?? []) expect(STORY.findIndex(q => q.hints.includes(no)), p.id).toBeGreaterThan(i);
+            for (const no of p.later ?? []) expect(STORY.findIndex(q => q.hints.includes(no)), p.id).toBeGreaterThan(i);
+        });
+    });
+
+    it("takes no hint as a sign the place is behind that the disc touches before its upgrade is held", () => {
+        STORY.forEach((p, i) => {
+            for (const no of p.later ?? []) {
+                const turns = HINT_TURNS.filter(t => t.hint === no);
+                expect(turns.length, `${p.id}: hint ${no}`).toBeGreaterThan(0);
+                for (const t of turns) {
+                    const why = `${p.id}: hint ${no}, ${t.turn} in ${t.world} ${t.room}`;
+                    const own = t.by === p.upgrade?.object || (t.world === p.world && t.room === p.room);
+                    /* in the room itself only the prize will do, never the fight or the visit */
+                    if (own) expect(t.when, why).toBe('take');
+                    /* a way in that needs no upgrade: anyone can ride an elevator */
+                    if (t.when === 'visit') expect(PRIME_WORLDS.find(w => w.id === t.world)?.lifts[t.room], why).toBeUndefined();
+                    /* elsewhere, at a place the story comes to after this one */
+                    const at = STORY.findIndex(q => q.upgrade?.object === t.by || (q.world === t.world && q.room === t.room));
+                    if (!own && at >= 0) expect(at, why).toBeGreaterThan(i);
+                }
+            }
         });
     });
 
@@ -157,12 +210,65 @@ describe('PRIME-12: the story in any order', () => {
             play.wait().reach(p);
             const next = play.next?.replace('before-', '');
             const at = STORY.findIndex(q => q.id === next);
-            if (i > skipped) expect(next, `after ${p.id}`).not.toBe(id);
+            const from = GOES_ON_AFTER[id];
+            const goesOn = from === undefined ? skipped + 1 : from === 'never' ? STORY.length : STORY.findIndex(q => q.id === from);
+            if (i > skipped) expect(next === id, `${id} after ${p.id}`).toBe(i < goesOn);
             /* never back to a place that is done */
             if (at >= 0) expect(at === skipped || at > i, `${next} after ${p.id}`).toBe(true);
         });
         /* the artifacts are left, whatever was skipped, but for the temple itself */
-        expect(play.next).toBe(id === 'artifact-temple' ? 'before-artifact-temple' : 'find-artifacts');
+        const left: Record<string, string> = { 'artifact-temple': 'before-artifact-temple', 'elite-quarters': 'elite-quarters' };
+        expect(play.next).toBe(left[id] ?? 'find-artifacts');
+    });
+
+    it('keeps the ruins first when an early ride drops the hint on the way out of them', () => {
+        const play = landed();
+        for (const p of STORY.slice(0, 2)) play.wait().reach(p);
+        /* missiles alone open the way from the canyon to the caverns' elevator, and its far end */
+        play.visit('tallon-overworld', 23).visit('magmoor-caverns', 16).visit('tallon-overworld', 23);
+        expect(play.hints[11]).toBe(HINT_STATE.done);
+        const missed = () => catalogue.missions.filter(m => m.id.startsWith('missed-') && missionIn(play.state(), m.id) !== 'locked').map(m => m.id);
+        for (const p of STORY.slice(2, 5)) {
+            expect([play.next?.replace('before-', ''), missed()]).toEqual([p.id, []]);
+            play.wait().reach(p);
+        }
+        /* she has been in the caverns, so the way there is known */
+        expect([play.next, missed()]).toEqual(['phendrana-elevator', []]);
+        expect(met(placeNamed(STORY[5] ?? { hints: [], world: 'chozo-ruins', room: 0 }), play.state())).toBe(false);
+    });
+
+    it.each([
+        ['sunchamber', 'chozo-ruins', 37],
+        ['tallon-canyon', 'tallon-overworld', 6],
+        ['quarantine-cave', 'phendrana-drifts', 24],
+        ['elite-quarters', 'phazon-mines', 26],
+    ] as const)('stays at %s between the fight and its prize', (id, world, room) => {
+        const play = landed();
+        for (const p of STORY.slice(0, STORY.findIndex(p => p.id === id))) play.wait().reach(p);
+        play.wait().win(world, room).wait();
+        expect(play.next).toBe(id);
+        expect(missionIn(play.state(), `missed-${id}`)).toBe('locked');
+    });
+
+    it('keeps the Gravity Chamber first when the ice doors take her to the mines early', () => {
+        const play = landed();
+        for (const p of STORY.slice(0, STORY.findIndex(p => p.id === 'gravity-chamber'))) play.wait().reach(p);
+        play.wait().visit('tallon-overworld', 8).visit('tallon-overworld', 43).visit('phazon-mines', 0).visit('phazon-mines', 2);
+        expect(play.wait().next).toBe('gravity-chamber');
+        expect(missionIn(play.state(), 'missed-gravity-chamber')).toBe('locked');
+        const suit = placeOf('gravity-chamber');
+        if (suit) play.reach(suit);
+        /* the mines are open already, so the wreck is no longer the way there */
+        expect(play.wait().next).toBe('central-dynamo');
+    });
+
+    it('sends her on for the beam when the visor beyond it was taken first', () => {
+        const play = landed();
+        for (const p of STORY.slice(0, STORY.findIndex(p => p.id === 'geothermal-core'))) play.wait().reach(p);
+        const grove = placeOf('life-grove');
+        if (grove) play.wait().reach(grove);
+        expect(play.wait().next).toBe('geothermal-core');
+        expect(missionIn(play.state(), 'missed-geothermal-core')).toBe('locked');
     });
 
     it('done backwards, it never sends her to a place done with, or one the game has not named', () => {
@@ -180,6 +286,8 @@ describe('PRIME-12: the story in any order', () => {
 
     it('on a save whose hints are all done, only the artifacts are left', () => {
         const play = landed().visit('tallon-overworld', 16);
+        /* the two places only their own upgrade says is done */
+        for (const p of STORY) if (p.upgrade && !p.later) play.take(p.world, p.upgrade.object);
         play.hints.fill(HINT_STATE.done);
         expect(play.next).toBe('find-artifacts');
     });
@@ -201,6 +309,8 @@ describe('PRIME-13: Missions', () => {
         const play = landed();
         const skipped = placeOf(id);
         for (const p of STORY) if (p !== skipped) play.wait().reach(p);
+        /* the last one is only left behind for good at the crater */
+        if (id === 'elite-quarters') play.visit('impact-crater', 0);
         expect(missionIn(play.state(), `missed-${id}`)).toBe('active');
         if (skipped) play.reach(skipped);
         expect(missionIn(play.state(), `missed-${id}`)).toBe('locked');
@@ -222,7 +332,7 @@ describe('PRIME-13: Missions', () => {
         const play = landed();
         const id = `side-${p.id}`;
         expect(missionIn(play.state(), id)).toBe('locked');
-        for (const no of p.hints) play.raise(no);
+        for (const no of p.hints) play.hints[no] = HINT_STATE.waiting;
         expect(missionIn(play.wait().state(), id)).toBe('active');
         play.take(p.world, p.object);
         expect(missionIn(play.state(), id)).toBe('done');

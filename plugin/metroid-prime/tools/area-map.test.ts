@@ -1,10 +1,10 @@
 import { cellViewFor, evaluate, isPinHidden, type GameState, type MapLayer } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { STORY, storyPin } from '../guide/story.js';
-import { areaBit, stationFlag, visitedSet } from '../source.js';
+import { areaBit, mappedSet, stationFlag, visitedSet } from '../source.js';
 import { PRIME_PICKUPS } from '../pickups.js';
 import { PRIME_WORLDS, type PrimeWorldId } from '../worlds.js';
-import { buildWorldMap, doorPins, pinCell, worldTold, type PlacedRoom } from './area-map.js';
+import { buildWorldMap, doorPins, pinCell, roomShown, worldTold, type PlacedRoom } from './area-map.js';
 import type { DoorKind, Vec3 } from './mapa.js';
 
 /* hand-made rooms: a door's two records, one in each room, a unit apart */
@@ -25,7 +25,7 @@ function stateOf(visited: readonly number[], inventory: string[]): GameState {
         const { index, mask } = areaBit(i);
         bytes[index] = (bytes[index] ?? 0) | mask;
     }
-    return { phase: 'in_stage', provenance: { source: 'ram', asOf: 1 }, locationId: world?.id ?? '', position: null, objectives: {}, flags: {}, inventory, flagSets: { [visitedSet('space-pirate-frigate')]: bytes } };
+    return { phase: 'in_stage', provenance: { source: 'ram', asOf: 1 }, locationId: world?.id ?? '', position: null, objectives: {}, flags: {}, inventory, flagSets: { [visitedSet('space-pirate-frigate')]: bytes, [mappedSet('space-pirate-frigate')]: [0, 0, 0, 0] } };
 }
 const drawn = (rooms: readonly PlacedRoom[], state: GameState) =>
     doorPins(world, rooms).filter(p => !isPinHidden({ id: p.id, label: p.label, ...(p.hiddenWhen ? { hiddenWhen: p.hiddenWhen } : {}) }, [], state)).map(p => `${p.id} ${p.category}`);
@@ -68,14 +68,14 @@ const worldOf = (id: PrimeWorldId) => {
     if (!found) throw new Error(`no world ${id}`);
     return found;
 };
+const NO_ROOMS = Object.fromEntries(PRIME_WORLDS.flatMap(w => [visitedSet(w.id), mappedSet(w.id)].map(set => [set, Array.from({ length: 8 }, () => 0)])));
 const visited = (id: PrimeWorldId, rooms: readonly number[]): GameState => {
     const bytes = Array.from({ length: 8 }, () => 0);
     for (const i of rooms) {
         const { index, mask } = areaBit(i);
         bytes[index] = (bytes[index] ?? 0) | mask;
     }
-    const none = Object.fromEntries(PRIME_WORLDS.map(w => [visitedSet(w.id), Array.from({ length: 8 }, () => 0)]));
-    return { ...stateOf([], []), flagSets: { ...none, [visitedSet(id)]: bytes } };
+    return { ...stateOf([], []), flagSets: { ...NO_ROOMS, [visitedSet(id)]: bytes } };
 };
 const LEVELS = ['found', 'left', 'all'] as const;
 const levelsOf = (id: PrimeWorldId, shownByStation = false): MapLayer[] => {
@@ -127,6 +127,21 @@ describe("a room the game's own map doesn't show yet", () => {
         if (!level) throw new Error('no level');
         const used: GameState = { ...visited('chozo-ruins', []), flags: { [stationFlag('chozo-ruins')]: true } };
         expect(viewsOf(level, pinCell('chozo-ruins', 5), used)).toEqual(['shown', 'shown', 'shown']);
+    });
+
+    it.each([true, false])('PRIME-02: is shown by a visit or by a hint that maps it, and by the station only where one draws it (%s)', shownByStation => {
+        const shown = roomShown(worldOf('chozo-ruins'), { index: 61, shownByStation });
+        const { index, mask } = areaBit(61);
+        const withRoom = (set: string, used = false): GameState => ({
+            ...visited('chozo-ruins', []),
+            flagSets: { ...NO_ROOMS, [set]: Array.from({ length: 8 }, (_, i) => (i === index ? mask : 0)) },
+            flags: { [stationFlag('chozo-ruins')]: used },
+        });
+        const none = 'none';
+        expect(evaluate(shown, withRoom(none))).toBe('unmet');
+        expect(evaluate(shown, withRoom(visitedSet('chozo-ruins')))).toBe('met');
+        expect(evaluate(shown, withRoom(mappedSet('chozo-ruins')))).toBe('met');
+        expect(evaluate(shown, withRoom(none, true))).toBe(shownByStation ? 'met' : 'unmet');
     });
 
     it('PRIME-11: Next marks a pin that is on the map, in the room it names', () => {

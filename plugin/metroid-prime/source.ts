@@ -16,6 +16,8 @@ const MAX_WORLDS = 32;
 const MAX_AREAS = 256;
 const MAX_RELAYS = 512;
 const MAX_HINTS = 64;
+/** The disc's list of hints is this long, and the save's is made from it. */
+export const HINT_COUNT = 32;
 const WORD_BITS = 32;
 const TANK_ENERGY = 100;
 const TRANSFORM_BYTES = 48;
@@ -140,12 +142,16 @@ export function readPrimeRaw(memory: GameMemory): PrimeRaw | 'no-game' | null {
             const first = r.u32(gameState + O.gs_worldStates + O.vec_items);
             guard(count <= MAX_WORLDS, () => `metroid-prime: ${count} worlds in the save`);
             const playerState = r.shared(gameState + O.gs_playerState);
+            const hints = readHints(r, gameState);
+            const play = readPlay(r, playerState, mlvl);
+            /* a short list reads as hints never raised or unknown, and Next would name a place far along */
+            guard(play === null || !findPrimeWorld(mlvl) || hints.length === HINT_COUNT, () => `metroid-prime: ${hints.length} hints in play, not ${HINT_COUNT}`);
             return {
                 mlvl,
                 worlds: Array.from({ length: count }, (_, i) => readWorld(r, first + i * PRIME_SIZES.CWorldState)),
                 player: r.bytes(playerState, PRIME_SIZES.CPlayerState),
-                hints: readHints(r, gameState),
-                play: readPlay(r, playerState, mlvl),
+                hints,
+                play,
             };
         });
         return sampled?.value ?? null;

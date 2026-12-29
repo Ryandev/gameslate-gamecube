@@ -7,7 +7,7 @@ artifacts).
 - **PRIME-01** The Map follows Samus: the world she is in, where she stands and the way she faces,
   read from the running game. _(the maintainer, 2026-12-29)_
 - **PRIME-02** Every world has its map, built from the player's own disc, with a room drawn once the
-  game's own map screen shows it. _(the maintainer, 2026-12-29)_
+  game's own map screen shows it: visited, mapped by a hint, or drawn by a used Map Station. _(the maintainer, 2026-12-29)_
 - **PRIME-03** A pickup's pin ticks by itself, and its counter goes up, once it is taken in the game;
   no other does. _(the maintainer, 2026-12-29)_
 - **PRIME-04** The Phazon Mines are three levels, the game's own, and the Impact Crater three, so no
@@ -27,12 +27,15 @@ artifacts).
 - **PRIME-10** A pin's picture stands out from the pack's dark ground: only the core's orange,
   yellow and grey pins and its plain ones do, so no pin is red, blue, green or purple. _(the lead,
   2026-12-29)_
-- **PRIME-11** Next names a place, and marks it on the Map, only once the game's own hint has named
-  it; until then Next says what to try, naming no room, world, upgrade or boss the player hasn't
-  met. _(the lead, 2026-12-29)_
+- **PRIME-11** Next names a place, and marks it on the Map, only once the game's own hint for it
+  is due by the game's own record; until then Next says what to try, naming no room, world, upgrade
+  or boss the player hasn't met. With hints switched off in the game Next still names it: a player
+  who opens Next wants to know, the spoiler level governs the rest, and no text promises a hint
+  from the game. _(the lead, 2026-12-29)_
 - **PRIME-12** Next follows what the story needs, not the hints' numbers: a place skipped or done
-  early never holds it up, and it never sends her back to one that is done with. _(the lead,
-  2026-12-29)_
+  early never holds it up, and it never sends her back to one that is done with. Nor does it go on
+  before a place is done: a boss beaten with its prize still there, or an elevator ridden early,
+  puts nothing behind her. _(the lead, 2026-12-29)_
 - **PRIME-13** The upgrades come up as the story's steps, one at a time. Side Quests has the
   artifacts as one quest with a count, once the game has told of them, the extras the game's hints
   lead to, and an upgrade the story went on without, until she holds it. _(the lead, 2026-12-29)_

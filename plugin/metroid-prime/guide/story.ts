@@ -7,11 +7,15 @@ import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 /*
  * The places the game's own hints send Samus to, in the order the story needs them. That order is
  * not the hints' numbers: it is which pickup or room raises which hint (checked against the disc's
- * scripts, 2026-12-29). A hint is raised, waits some minutes, is shown on the game's map, and is done
- * once its place is reached. So the pack names a place when the game has, and not before.
+ * scripts, 2026-12-29). A hint is raised, waits some minutes, is due, and is done once a script drops
+ * it, which can be before it was ever raised. The game keeps that record with its hints switched off
+ * too, so a place is named when its hint is due, whether or not the game shows one: a player who
+ * opens Next wants to know, and the spoiler level governs the rest.
  *
- * Text is our own words. Each tip is in two public walkthroughs (omegametroid.com's
- * and metroid.retropixel.net's) and names no upgrade, boss or other room the player may not have met.
+ * Text is our own words. The ways to a place were read in public walkthroughs (omegametroid.com's and
+ * metroid.retropixel.net's) and checked against the doors between rooms on the disc; the lines for
+ * before a place is named are general advice. None names an upgrade, a boss or a room the player may
+ * not have met.
  */
 
 /* a hint's byte: 1 waiting, 2 shown, 3 done */
@@ -19,6 +23,7 @@ const RAISED = 0b11;
 const SHOWN = 0b10;
 const hint = (no: number, mask: number): Condition => ({ bit: { set: HINTS_SET, index: no, mask } });
 const hintDone = (no: number): Condition => ({ all: [hint(no, 0b01), hint(no, 0b10)] });
+const hintShown = (no: number): Condition => ({ all: [hint(no, SHOWN), { not: hintDone(no) }] });
 
 const ANY_BIT = 0xff;
 const BITS_PER_BYTE = 8;
@@ -48,14 +53,18 @@ export interface StoryPlace {
     readonly room: number;
     /** the room as the game names it */
     readonly name: string;
-    /** Next until the game has named the place: names nothing that isn't held or seen by then */
+    /** Next until the hint for the place is due: names nothing that isn't held or seen by then */
     readonly before: { readonly title: string; readonly text: string };
     readonly title: string;
     readonly text: string;
     /** what shows she has done what the place is for */
     readonly done: Condition;
-    /** the hints that only doing it raises: the story has gone on, whatever `done` says */
-    readonly raises?: readonly number[];
+    /**
+     * The hints no script touches, to raise or to drop, until the story is past this place: any of them
+     * under way says it has gone on, whatever `done` says. Not one that a boss's fall raises before its
+     * prize is taken, nor one an elevator open from early on drops (fixtures/hint-turns.ts has them all).
+     */
+    readonly later?: readonly number[];
     readonly needs?: readonly string[];
     /** the upgrade there, for Missions, and the pickup's object (pickups.ts) */
     readonly upgrade?: { readonly item: string; readonly object: number };
@@ -63,8 +72,8 @@ export interface StoryPlace {
 
 const has = (item: string): Condition => ({ has: item });
 
-/* the place's name comes when the game's own hint does, which can take some minutes */
-const WAIT = 'The game’s own hint comes after a while, and this page names the place once it does.';
+/* true with the game's hints switched off too, which would show none */
+const WAIT = 'If you haven’t found the way after a while, this page names the place.';
 
 export const STORY: readonly StoryPlace[] = [
     {
@@ -78,7 +87,6 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Find the Transport to Chozo Ruins West',
         text: 'Leave the landing site by the door on the ship’s right. It is the one way open to you, and it leads through a canyon to the elevator.',
         done: beenTo('chozo-ruins'),
-        raises: [6],
     },
     {
         id: 'hive-totem',
@@ -89,9 +97,9 @@ export const STORY: readonly StoryPlace[] = [
         name: 'Hive Totem',
         before: { title: 'Go into the ruins', text: `Go on from the elevator. ${WAIT}` },
         title: 'Go to the Hive Totem',
-        text: 'What stands in the middle of the room is bait. Be ready for a fight before you take it.',
+        text: 'The prize on show there is bait. Be ready for a fight before you reach for it.',
         done: has('missile-launcher'),
-        raises: [7],
+        later: [7],
         upgrade: { item: 'missile-launcher', object: 0x2401dc },
     },
     {
@@ -105,7 +113,7 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Go to the Ruined Shrine',
         text: 'A shielded door in the big plaza leads there: break the shield with a missile and follow the winding hall. Walking up to the prize starts a fight.',
         done: has('morph-ball'),
-        raises: [8],
+        later: [8],
         needs: ['missile-launcher'],
         upgrade: { item: 'morph-ball', object: 0x90024 },
     },
@@ -118,9 +126,9 @@ export const STORY: readonly StoryPlace[] = [
         name: 'Burn Dome',
         before: { title: 'Roll through the low openings', text: `Small gaps you walked past are ways through now. ${WAIT}` },
         title: 'Go to the Burn Dome',
-        text: 'The way starts at a low opening you had to leave: the one in the room where you broke your first shielded door and found an Energy Tank.',
+        text: 'Climb the ledges in the Main Plaza to the far door and roll through the low openings of the winding corridor. Go on past the fountain and round the great tree to a shielded door, then up the hall beyond. The last low opening is by a pool.',
         done: has('morph-ball-bomb'),
-        raises: [10],
+        later: [10],
         needs: ['morph-ball'],
         upgrade: { item: 'morph-ball-bomb', object: 0x30278a },
     },
@@ -133,9 +141,10 @@ export const STORY: readonly StoryPlace[] = [
         name: 'Sunchamber',
         before: { title: 'Bomb the cracked walls', text: `Weak blocks and walls give way to a bomb. ${WAIT}` },
         title: 'Go to the Sunchamber',
-        text: 'Climb the room with the giant tree and scan its four symbols: they open the door at the top. Save first, for the fight at the end is a big one.',
+        text: 'Go back to the great tree and climb. Scan four symbols on the way up, and the gate at the top opens; bomb the wall behind it. Save first, for the fight at the end is a big one.',
         done: has('varia-suit'),
-        raises: [11],
+        /* not 11: the boss's fall raises it before the prize, and the caverns' other elevator drops it */
+        later: [13],
         needs: ['morph-ball-bomb'],
         upgrade: { item: 'varia-suit', object: 0x2528ee },
     },
@@ -150,7 +159,6 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Take the Transport to Magmoor Caverns North',
         text: 'The heat at the bottom of this elevator would have killed you before. Your new suit stands it.',
         done: beenTo('magmoor-caverns'),
-        raises: [12],
         needs: ['varia-suit'],
     },
     {
@@ -164,7 +172,6 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Take the Transport to Phendrana Drifts North',
         text: 'Cross the lava lakes by their platforms and go on past the Monitor Station. The elevator is on its far side.',
         done: beenTo('phendrana-drifts'),
-        raises: [13],
     },
     {
         id: 'phendrana-canyon',
@@ -177,7 +184,7 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Go to Phendrana Canyon',
         text: 'Scan the symbol by the floating ice. The platforms line up, and are your steps to the tower at the far end.',
         done: has('boost-ball'),
-        raises: [14],
+        later: [15],
         upgrade: { item: 'boost-ball', object: 0x1000e1 },
     },
     {
@@ -191,7 +198,7 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Go back to Tallon Canyon',
         text: 'Boost up its half-pipe to the high ledge and bomb the way open. You come out high above your ship: cross the gaps to the door beyond.',
         done: has('space-jump-boots'),
-        raises: [15],
+        later: [15],
         needs: ['boost-ball', 'morph-ball-bomb'],
         upgrade: { item: 'space-jump-boots', object: 0x40007 },
     },
@@ -206,7 +213,7 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Go to the Chapel of the Elders',
         text: 'A gate at the top of the ice temple bars the way. Break the right statue with a missile: the slot behind it lowers the gate. Bomb the tunnel beyond, and expect a fight at its end.',
         done: has('wave-beam'),
-        raises: [18],
+        later: [18],
         needs: ['space-jump-boots', 'morph-ball-bomb'],
         upgrade: { item: 'wave-beam', object: 0xe0058 },
     },
@@ -221,7 +228,7 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Go to the Research Core',
         text: 'Three force fields close off the middle of the room. Scan a panel for each as you go down. The lights go out when you take what they guard.',
         done: has('thermal-visor'),
-        raises: [19],
+        later: [19],
         needs: ['wave-beam'],
         upgrade: { item: 'thermal-visor', object: 0x428011c },
     },
@@ -236,7 +243,7 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Go to the Quarantine Cave',
         text: 'A door on the way has no power. See its conduit with the Thermal Visor and charge it with the Wave Beam. A big fight waits in the cave.',
         done: has('spider-ball'),
-        raises: [20],
+        later: [21],
         needs: ['thermal-visor', 'wave-beam'],
         upgrade: { item: 'spider-ball', object: 0x1801ca },
     },
@@ -251,7 +258,7 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Go to the Antechamber',
         text: 'It opens off a pool. Bomb the drain at the bottom, and boost up the empty basin to the walkway and its doors.',
         done: has('ice-beam'),
-        raises: [21],
+        later: [21],
         needs: ['morph-ball-bomb', 'boost-ball'],
         upgrade: { item: 'ice-beam', object: 0x3d0003 },
     },
@@ -266,7 +273,8 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Go to the Gravity Chamber',
         text: 'It lies under water, beyond a cave with a lake. Shoot down the stalactites there and use them to cross to the door.',
         done: has('gravity-suit'),
-        raises: [22],
+        /* not 23: the ice doors lead round to the elevator that drops it */
+        later: [25],
         needs: ['ice-beam'],
         upgrade: { item: 'gravity-suit', object: 0x35001f },
     },
@@ -280,9 +288,10 @@ export const STORY: readonly StoryPlace[] = [
         before: { title: 'Explore under water', text: `Water no longer slows you or spoils your jumps. ${WAIT}` },
         title: 'Go to the Frigate Crash Site',
         text: 'The way into the wreck is the white door at its front.',
-        /* she may have come by here long before, so a visit alone doesn't do it: the hint does */
-        done: hintDone(22),
-        raises: [23],
+        /* a visit alone doesn't do it: the game drops the hint there only once she has the suit. Nor
+         * is there a need to come once the mines, or the wreck itself, are open to her with it */
+        done: { any: [hintDone(22), { all: [has('gravity-suit'), hint(23, RAISED)] }] },
+        later: [25],
         needs: ['gravity-suit', 'ice-beam'],
     },
     {
@@ -296,7 +305,6 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Take the Transport to Phazon Mines East',
         text: 'The wreck lets you out by a great hollow tree. The elevator is not far beyond it. Save before you go down: the fights get much harder.',
         done: beenTo('phazon-mines'),
-        raises: [24],
         needs: ['gravity-suit', 'thermal-visor', 'wave-beam'],
     },
     {
@@ -310,7 +318,7 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Go to the Central Dynamo',
         text: 'Destroy the drone that guards the floor and a hole opens. Below it, roll through the electric maze to the middle, bombing what bars the way.',
         done: has('power-bomb'),
-        raises: [25],
+        later: [25],
         needs: ['morph-ball-bomb'],
         upgrade: { item: 'power-bomb', object: 0x1b04b1 },
     },
@@ -325,7 +333,7 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Go back to Ore Processing',
         text: 'Clear its rubble with a Power Bomb, then turn the pillar until the tracks line up. They carry you to the top floor and the door there.',
         done: has('grapple-beam'),
-        raises: [27],
+        later: [27],
         needs: ['power-bomb', 'spider-ball'],
         upgrade: { item: 'grapple-beam', object: 0x90003 },
     },
@@ -340,7 +348,7 @@ export const STORY: readonly StoryPlace[] = [
         title: 'Go to the Geothermal Core',
         text: 'Bring Power Bombs. The room is a climb from bottom to top, and what you came for is through the door at its very top.',
         done: has('plasma-beam'),
-        raises: [29, 30],
+        later: [30],
         needs: ['grapple-beam', 'power-bomb'],
         upgrade: { item: 'plasma-beam', object: 0x15001f },
     },
@@ -353,10 +361,10 @@ export const STORY: readonly StoryPlace[] = [
         name: 'Life Grove',
         before: { title: 'Try the red doors', text: `Your new beam opens them, and melts ice. ${WAIT}` },
         title: 'Go to the Life Grove',
-        text: 'Climb the hall by the great tree to the door at the top. In the tunnel beyond, a Power Bomb clears the rock and you roll the rest of the way.',
+        text: 'In the hall by the great hollow tree, a magnetic track runs up to the white door at the top. In the tunnel beyond, a Power Bomb clears the rock and you roll the rest of the way.',
         /* the next place's hint comes with the same pickup as this one's, so only what follows it tells */
         done: { any: [has('x-ray-visor'), has('phazon-suit')] },
-        needs: ['power-bomb'],
+        needs: ['spider-ball', 'power-bomb'],
         upgrade: { item: 'x-ray-visor', object: 0x2a0021 },
     },
     {
@@ -369,8 +377,8 @@ export const STORY: readonly StoryPlace[] = [
         before: { title: 'Go deeper into the mines', text: `There is more below the floor where you found the Power Bomb. ${WAIT}` },
         title: 'Go to the Elite Quarters',
         text: 'It is at the bottom of the mines. Melt the ice off the lock over the door with the Plasma Beam. Save first, for a very hard fight waits inside.',
-        done: has('phazon-suit'),
-        raises: [31],
+        /* the next hint comes as the boss falls, before the suit is hers, so it says nothing */
+        done: { any: [has('phazon-suit'), beenTo('impact-crater')] },
         needs: ['plasma-beam', 'x-ray-visor'],
         upgrade: { item: 'phazon-suit', object: 0x1a04b8 },
     },
@@ -388,11 +396,13 @@ export const STORY: readonly StoryPlace[] = [
     },
 ];
 
-/** The game has shown the hint for the place, or it is done with. */
-export const placeNamed = (p: Pick<StoryPlace, 'hints'>): Condition => ({ any: p.hints.map(no => hint(no, SHOWN)) });
+/** A hint for the place is due, or was done with there: one dropped from elsewhere never named it. */
+export const placeNamed = (p: Pick<StoryPlace, 'hints' | 'world' | 'room'>): Condition => ({
+    any: [...p.hints.map(hintShown), { all: [beenIn(p.world, p.room), { any: p.hints.map(hintDone) }] }],
+});
 
 /** The story is past the place: what it is for is done, or only what comes after it is left. */
-export const placeBehind = (p: Pick<StoryPlace, 'done' | 'raises'>): Condition => ({ any: [p.done, ...(p.raises ?? []).map(no => hint(no, RAISED))] });
+export const placeBehind = (p: Pick<StoryPlace, 'done' | 'later'>): Condition => ({ any: [p.done, ...(p.later ?? []).map(no => hint(no, RAISED))] });
 
 /**
  * The pin Next marks for a place, and where the map code finds it: the pickup itself where it lies in
@@ -418,7 +428,7 @@ export interface SidePlace {
 
 export const SIDE_PLACES: readonly SidePlace[] = [
     { id: 'transport-access-north', hints: [2], world: 'chozo-ruins', room: 30, name: 'Transport Access North', object: 0x1e0172, text: 'In plain sight, behind the shielded door of the room where you fought for your first missiles.', needs: 'Missiles' },
-    { id: 'furnace', hints: [3], world: 'chozo-ruins', room: 49, name: 'Furnace', object: 0x31000a, text: 'Roll on through the narrow tunnel past the room where you got your bombs: it comes out there.', needs: 'Bombs' },
+    { id: 'furnace', hints: [3], world: 'chozo-ruins', room: 49, name: 'Furnace', object: 0x31000a, text: 'Beyond the locked door in the room with the pool, before the one where you got your bombs. Bombs in three slots there open it, against the clock; past it, a corridor and a low opening lead in.', needs: 'Bombs' },
     { id: 'watery-hall', hints: [17], world: 'chozo-ruins', room: 41, name: 'Watery Hall', object: 0x290085, text: 'Four symbols hidden about the room open its gate: find and scan them all.' },
 ];
 

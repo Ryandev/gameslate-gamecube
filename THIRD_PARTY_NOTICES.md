@@ -284,9 +284,10 @@ SOFTWARE.
 
 ## PrimeDecomp/prime
 
-https://github.com/PrimeDecomp/prime (CC0 1.0 Universal), the decompilation of Metroid Prime. That
-page answered 404 on 2026-12-29; what was read is a public fork's commit
-`65e6a7b669ba86e1c62ab8a36e37738f6945cd3e`, whose LICENSE is CC0 1.0. Followed for RAM addresses,
+The decompilation of Metroid Prime (CC0 1.0 Universal), as read in the public fork rzkowskii/prime at
+commit `65e6a7b669ba86e1c62ab8a36e37738f6945cd3e`, whose LICENSE is CC0 1.0:
+https://github.com/rzkowskii/prime/tree/65e6a7b669ba86e1c62ab8a36e37738f6945cd3e
+The original's own page, PrimeDecomp/prime, answered 404 on 2026-12-29. Followed for RAM addresses,
 struct offsets and sizes, item and world ids, and file formats:
 
 - `plugin/metroid-prime/addresses.ts`: the globals from `config/GM8E01_00/symbols.txt`, the offsets

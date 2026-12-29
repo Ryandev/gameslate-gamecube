@@ -22,9 +22,9 @@
       "url": "https://github.com/CryZe/WindWakerSaves"
     },
     {
-      "name": "PrimeDecomp/prime",
-      "for": "The Metroid Prime decompilation (CC0-1.0): RAM addresses, struct layouts, file formats and item ids",
-      "url": "https://github.com/PrimeDecomp/prime"
+      "name": "PrimeDecomp/prime, in the fork rzkowskii/prime",
+      "for": "The Metroid Prime decompilation (CC0-1.0): RAM addresses, struct layouts, file formats and item ids, read at commit 65e6a7b",
+      "url": "https://github.com/rzkowskii/prime/tree/65e6a7b669ba86e1c62ab8a36e37738f6945cd3e"
     },
     {
       "name": "RetroArch and its Dolphin core",

@@ -5,7 +5,7 @@ import { beenIn, beenTo, placeBehind, placeNamed, STORY, storyPin, type StoryCha
 
 /*
  * The story as Next shows it. The Next card always shows its step's title, so a place is two steps:
- * a look round that names nothing, done once the game's own hint has named the place, then the place
+ * a look round that names nothing, done once the game's own hint for the place is due, then the place
  * itself. The frigate, before the first hint, and the crater, after the last, go by rooms visited and
  * the artifacts held. A place skipped or done out of order is behind once what it leads to is under
  * way (`placeBehind`); Missions still lists its upgrade (missions.ts).

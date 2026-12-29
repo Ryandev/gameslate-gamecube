@@ -20,21 +20,24 @@ The US disc's first revision, `GM8E01.00`, run in RetroArch's Dolphin core. Its 
 sha1 `ac20c744db18fdf0339f37945e880708fd317231`, from `gameslate drive sha1` on the disc image,
 2026-12-29. Other regions and revisions are refused.
 
-The addresses come from PrimeDecomp/prime (CC0): the globals from its `GM8E01_00` symbol map, the
+The addresses come from PrimeDecomp/prime (CC0), read at commit `65e6a7b` of the public fork
+[rzkowskii/prime](https://github.com/rzkowskii/prime/tree/65e6a7b669ba86e1c62ab8a36e37738f6945cd3e),
+as the original's page is gone: the globals from its `GM8E01_00` symbol map, the
 struct offsets from `tools/probes/prime-probe.cpp`, compiled with clang for PowerPC big-endian
 against the decomp's headers. That decompilation targets this same revision.
 
 Build makes everything from the player's own disc image (a plain `.iso` or `.gcm`): each world's
-map from the shapes of the game's own map screen, and the lists that name rooms. No room's name,
-shape or place is in this repo. A build takes under half a minute.
+map from the shapes of the game's own map screen, and the lists that name rooms. The repo itself names
+only the rooms Next and Side Quests send Samus to; every other room's name, and every shape and
+place, comes from the disc. A build takes under half a minute.
 
 ## Map
 
 - **Seven worlds, each its own map**, tilting in 3D. The Phazon Mines are split into the three
   levels the game's own map screen lifts apart. The Impact Crater's three are ours: the game draws
   it as one shaft, whose turns lie over each other.
-- **A room shows once the game's own map shows it:** Samus has been there, or used the Map Station
-  that draws it.
+- **A room shows once the game's own map shows it:** Samus has been there, a hint that is due has
+  put it there, or she used the Map Station that draws it.
 - **Pickups:** all 100 upgrades, tanks, expansions and artifacts, each ticked by the game's own
   record that it was taken.
 - **Doors**, named by their colour. The Map starts with the ones Samus can't open yet; those she can
@@ -42,7 +45,7 @@ shape or place is in this repo. A build takes under half a minute.
 - **Elevators, Save Stations and Missile Stations.** An elevator says which world it goes to.
 - **A pin waits for its room:** below "Everything" nothing marks a room the game's own map doesn't
   show yet. The Items tab still counts what is left.
-- **Next's place is marked** once the game's own hint has named it and its map shows the room.
+- **Next's place is marked** once Next names it.
 
 ## Vitals, Inventory, Missions & Reference
 
@@ -50,9 +53,9 @@ shape or place is in this repo. A build takes under half a minute.
   artifacts once the Artifact Temple has been visited.
 - **Checklists on the Items tab:** Energy Tanks, Missile Expansions, Power Bomb Expansions, artifacts
   and rooms, by world and room.
-- **Missions:** the story in chapters, from the frigate to the crater. The game's own hints lead it:
-  until one names a room, Next says what to try with what Samus has just found; then it names the
-  room, how to get in and what that takes. Skip a place and Next goes on when the story does.
+- **Missions:** the story in chapters, from the frigate to the crater. It follows the
+  game's own record of its hints: until one is due, Next says what to try with what Samus has just
+  found; then it names the room, how to get in and what that takes. Skip a place and Next goes on when the story does.
 - **Side Quests:** the artifacts with their count, three extras the game's hints lead to, and any
   upgrade the story went on without.
 - **Reference** is not written yet.
@@ -64,8 +67,9 @@ shape or place is in this repo. A build takes under half a minute.
 - **Not shown:** the name of the room Samus is in, the Map Stations, and pictures of the items.
 - **Can be wrong:** rooms that cross at different heights in one world overlap from above; tilt the
   map to tell them apart. An item in a cave the game's own map leaves out stands beside its room.
-  Next can lag behind you: the game's hints wait some minutes before they name a place, and Next waits
-  with them, even with hints switched off in the game's options.
+  Next can lag behind you: it names a place only when the game's own hint for it is due, which
+  can take some minutes. With hints switched off in the game's options none comes up there, but
+  Next still names the place.
 - **Not supported:** the PAL and Japanese discs, the later US revision, the Trilogy and Remastered.
 
 ## Verification
@@ -82,5 +86,9 @@ shape or place is in this repo. A build takes under half a minute.
   finished ones. **A hint half way, waiting or on show, was never seen in the running game:** no save
   from the middle of the story was found, so Next between the first room and the last is tested on
   made-up memory only.
+- **Run before release:** the tests that need the player's own files, which CI skips:
+  `tools/disc.test.ts` (`PRIME_DISC`: every map, pickup, elevator, and which room each hint names and
+  what raises and drops it), `snapshots.test.ts` (`PRIME_SNAPSHOTS`: the saves above) and
+  `addresses.test.ts` (`PRIME_DECOMP` and `PRIME_CLANG`: the struct offsets).
 - **Not seen in play:** an elevator ride between worlds, the return to the title, and the Impact
   Crater.
