@@ -65,7 +65,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'leave-frigate',
                     title: 'Get back to your ship',
-                    text: 'Once the fight is won you have seven minutes. A hatch by the blocked door starts the way back up, and it is a different way from the one you came.',
+                    text: 'Once the fight is won you have seven minutes. The doors are blocked: a way opens into the ship’s ventilation shafts, and they lead back up.',
                     done: beenTo('tallon-overworld'),
                     revealWhen: beenIn(FRIGATE, REACTOR_CORE),
                 },
@@ -114,7 +114,7 @@ export const walkthrough: Walkthrough = {
                     revealWhen: inCrater,
                 },
                 /* the game keeps nothing of its last fight */
-                { id: 'last-fight', title: 'Win the last fight', text: 'This is the end of it. There is no save from here on.', revealWhen: beenIn(CRATER, LAST_ROOM) },
+                { id: 'last-fight', title: 'Win the last fight', text: 'This is the end of it.', revealWhen: beenIn(CRATER, LAST_ROOM) },
             ],
         },
     ],
