@@ -2,6 +2,9 @@
 import type { Bytes, Condition } from '@gameslate/sdk';
 import { TWW_OFFSETS as O, TWW_SIZES } from './addresses.js';
 
+/** Whether this read has the save's values: false on the title, the file select and a load (which has a real place). */
+export const SAVE_READ_FLAG = 'save-read';
+
 /*
  * The save bits that say a collectible was taken, streamed as flag sets the map's pins test:
  *

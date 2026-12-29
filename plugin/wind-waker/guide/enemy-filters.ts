@@ -7,6 +7,7 @@ import {
     type Condition,
 } from '@gameslate/sdk';
 import { findStoryReveal, held, MET } from './conditions.js';
+import { SAVE_READ_FLAG } from '../save-flags.js';
 import type { TwwFoe } from './foes.js';
 
 /*
@@ -73,8 +74,9 @@ export const TWW_ENEMY_FILTERS: ActorFilter[] = [
     },
 ];
 
-/* The app draws an enemy whose `seenWhen` it can't read as met, and at the title nothing of the save is read. */
-export const inAFile = (when?: Condition): Condition => ({ all: [{ not: { at: 'menus' } }, ...(when ? [when] : [])] });
+/* The app draws an enemy whose `seenWhen` it can't read as met, and at the title nothing of the save is read, nor on a
+ * load, which has a real place. One met from the start stays named through a load. */
+export const inAFile = (when?: Condition): Condition => ({ all: [{ not: { at: 'menus' } }, ...(when ? [{ flag: SAVE_READ_FLAG }, when] : [])] });
 
 export const TWW_ENEMIES_REFERENCE: ActorNotesReference = {
     id: 'enemies',

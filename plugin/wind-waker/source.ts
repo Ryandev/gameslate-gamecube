@@ -36,7 +36,7 @@ import { tingleStatuesTaken } from './tingle-statues.js';
 import { queuedCreatures, readActorQueue, type ActorPlaces, type QueuedActor } from './live-actors.js';
 import { getLoadingPlace, getPlace, mapRoomId, TWW_MENUS } from './places.js';
 import { readWind, windWay, type TwwWind } from './wind.js';
-import { bossFightOn, SAVE_BITS_AT, SAVE_BITS_BYTES, saveFlagSets } from './save-flags.js';
+import { bossFightOn, SAVE_BITS_AT, SAVE_BITS_BYTES, SAVE_READ_FLAG, saveFlagSets } from './save-flags.js';
 
 export const TWW_GAME_ID = 'wind-waker';
 /** The US disc's first revision: its header's id and revision, as the core reads them. */
@@ -416,7 +416,7 @@ export function twwState(
         /* a play stage whose Link isn't loaded yet is still that place */
         const inPlay = phase === 'loading' && raw.stage !== '';
         const locationId = inPlay ? getLoadingPlace(raw.stage, raw.stayNo).id : TWW_MENUS.id;
-        return { phase, provenance, locationId, position: null, objectives: {}, flags: {} };
+        return { phase, provenance, locationId, position: null, objectives: {}, flags: { [SAVE_READ_FLAG]: false } };
     }
     const p = raw.player;
     const inventory = INVENTORY_GROUPS.every(g => tracked.has(g));
@@ -437,7 +437,7 @@ export function twwState(
         ...flagSetsOf(raw, tracked),
         ...twwCreatures(raw, tracked),
         objectives: {},
-        flags: {},
+        flags: { [SAVE_READ_FLAG]: true },
     };
 }
 
