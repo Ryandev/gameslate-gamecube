@@ -138,8 +138,8 @@
             "note": "Save and Missile Stations, but not the Map Stations."
         },
         "map.clearsFound": {
-            "state": "partial",
-            "note": "Every pickup matched against shared saves, still to be watched ticking in play."
+            "state": "yes",
+            "seen": "An Energy Tank picked up in the running game ticked its own pin and no other."
         },
         "map.nextMarked": {
             "state": "no"

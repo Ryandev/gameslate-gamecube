@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Metroid Prime](README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, POIs, auto-hide, notes | items (full)+gear; missions (collectibles) | — |
 
-**2 stars: 34%**
+**2 stars: 35%**
 
-Map 12 of 31, Items 4 of 8, Missions 0 of 7, Manual 0 of 14, Chat 0 of 3
+Map 13 of 31, Items 4 of 8, Missions 0 of 7, Manual 0 of 14, Chat 0 of 3
 
 Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
 
@@ -66,5 +66,8 @@ shape or place is in this repo. A build takes under half a minute.
   the next room appeared.
 - **Two of the game's records agree on every one of those saves:** the pickups marked taken add up
   to the capacities Samus has.
-- **Not seen in play:** a pickup ticking as it is taken, an elevator ride between worlds, the return
-  to the title, and the Impact Crater.
+- **An Energy Tank picked up in the running game (2026-12-29)**, on a copy of a shared save changed
+  so that the tank was still there: the memory after it ticks that pickup and no other, and the tank
+  count rises by one.
+- **Not seen in play:** an elevator ride between worlds, the return to the title, and the Impact
+  Crater.

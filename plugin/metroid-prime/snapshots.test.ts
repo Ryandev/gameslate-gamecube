@@ -10,7 +10,7 @@ import { allPickups, namePickup, takenWhen } from './pickups.js';
 import { primeState, readPrimeRaw } from './source.js';
 import { readRooms } from './tools/area-map.js';
 import { openPak } from './tools/pak.js';
-import { findPrimeWorld } from './worlds.js';
+import { findPrimeWorld, PRIME_WORLDS } from './worlds.js';
 
 /*
  * Memory dumps of headless runs (PRIME_SNAPSHOTS), each beside what the game's own screen showed at
@@ -27,16 +27,28 @@ const SeenSchema = z
         room: z.string().optional(),
         counters: z.record(z.string(), z.number()),
         inventoryLacks: z.array(z.string()).default([]),
+        /* what the game said Samus picked up, in the same run, since an earlier dump */
+        took: z.object({ name: z.string(), since: z.string() }).optional(),
     })
     .strict();
 const names = DIR ? fs.readdirSync(DIR).flatMap(f => (f.endsWith('.seen.json') ? [f.slice(0, -'.seen.json'.length)] : [])) : [];
+
+const readDump = (name: string) => readPrimeRaw(fakePrimeMemory(new Uint8Array(fs.readFileSync(path.join(DIR ?? '', `${name}.bin`)))));
+const readSeen = (name: string) => SeenSchema.parse(JSON.parse(fs.readFileSync(path.join(DIR ?? '', `${name}.seen.json`), 'utf8')));
+/* what the pins and the checklists tick */
+const tickedIn = (name: string) => {
+    const raw = readDump(name);
+    if (!raw || raw === 'no-game') throw new Error(`no game in ${name}`);
+    const state = primeState(raw, 1);
+    return allPickups().filter(({ worldId, pickup }) => evaluate(takenWhen(worldId, pickup), state) === 'met');
+};
 
 describe.runIf(DIR && DISC)('against the screen', () => {
     it('has dumps to check', () => expect(names.length).toBeGreaterThan(0));
 
     it.each(names)('%s', name => {
-        const seen = SeenSchema.parse(JSON.parse(fs.readFileSync(path.join(DIR ?? '', `${name}.seen.json`), 'utf8')));
-        const raw = readPrimeRaw(fakePrimeMemory(new Uint8Array(fs.readFileSync(path.join(DIR ?? '', `${name}.bin`)))));
+        const seen = readSeen(name);
+        const raw = readDump(name);
         if (!raw || raw === 'no-game') throw new Error('no game in the dump');
         const state = primeState(raw, 1);
         expect(state.phase).toBe('in_stage');
@@ -78,4 +90,14 @@ describe.runIf(DIR && DISC)('against the screen', () => {
         expect(state.position?.z).toBeGreaterThan(Math.min(...zs));
         expect(state.position?.z).toBeLessThan(Math.max(...zs));
     }, 60_000);
+
+    it.each(names.filter(n => readSeen(n).took))('%s: the one pickup taken is the one that ticks', name => {
+        const { took, world } = readSeen(name);
+        if (!took) throw new Error('nothing taken');
+        const before = tickedIn(took.since);
+        const after = tickedIn(name);
+        const fresh = after.filter(a => !before.some(b => b.pickup === a.pickup));
+        expect(before.filter(b => !after.some(a => a.pickup === b.pickup))).toEqual([]);
+        expect(fresh.map(f => `${PRIME_WORLDS.find(w => w.id === f.worldId)?.name ?? ''}: ${namePickup(f.pickup).name}`)).toEqual([`${world}: ${took.name}`]);
+    });
 });
