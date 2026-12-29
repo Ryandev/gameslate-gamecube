@@ -23,6 +23,7 @@ export const PRIME_SIZES = {
     CGameState: 0x230,
     CPlayerState: 0x198,
     CPowerUp: 0x8,
+    SHintState: 0xc,
     CWorldState: 0x18,
     CMapWorldInfo: 0x3c,
     CStateManager: 0xf98,
@@ -41,6 +42,8 @@ export const PRIME_OFFSETS = {
     gs_worldStates: 0x88,
     gs_playerState: 0x98,
     gs_playTime: 0xa0,
+    /* CHintOptions: how far the game's own hints have got, for Missions */
+    gs_hints: 0x1f8,
     /* CPlayerState */
     ps_beam: 0x8,
     ps_health: 0xc,

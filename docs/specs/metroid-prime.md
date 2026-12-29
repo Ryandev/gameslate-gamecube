@@ -18,3 +18,10 @@ artifacts).
   held; the title, the menus and a new game name nothing. _(the maintainer, 2026-12-29)_
 - **PRIME-07** The rooms visited are counted and listed, but the frigate's, which can't be gone back
   to, are not. _(the maintainer, 2026-12-29)_
+- **PRIME-08** An elevator says which world it goes to ("Elevator to Magmoor Caverns"), once the
+  game's own map shows its room, whose name says the same. _(the lead, 2026-12-29)_
+- **PRIME-09** A pin in a room the game's own map doesn't show yet is a "?" below "Everything".
+  _(the lead, 2026-12-29)_
+- **PRIME-10** A pin's picture stands out from the pack's dark ground: only the core's orange,
+  yellow and grey pins and its plain ones do, so no pin is red, blue, green or purple. _(the lead,
+  2026-12-29)_

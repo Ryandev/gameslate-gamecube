@@ -6,10 +6,10 @@ import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { openGcDisc } from '../../gamecube/disc.js';
 import { PHAZON_SUIT_SPARE, pickupsOf, PRIME_PICKUPS } from '../pickups.js';
 import { mappedSet, PRIME_US_BUILD, stationFlag, visitedSet } from '../source.js';
-import { LISTED_ROOMS, PRIME_WORLDS } from '../worlds.js';
+import { findPrimeWorld, LISTED_ROOMS, PRIME_WORLDS } from '../worlds.js';
 import { buildWorldMap, readRooms, roomCell } from './area-map.js';
 import { primeExtractor } from './assets.js';
-import { readPickups } from './script.js';
+import { readPickups, readTeleporters } from './script.js';
 import { firstString, openPak, parseMlvl } from './pak.js';
 
 /*
@@ -115,6 +115,17 @@ describe.runIf(DISC)("the player's disc", () => {
             );
             expect(onDisc.filter(p => p.relays.length === 0).map(p => p.object), world.id).toEqual(world.id === 'phazon-mines' ? [PHAZON_SUIT_SPARE] : []);
             expect(onDisc.filter(p => p.relays.length > 0)).toEqual(PRIME_PICKUPS[world.id]);
+        }
+    }, BUILD_TIMEOUT_MS);
+
+    it('PRIME-08: sends each elevator to the world the table says', () => {
+        const disc = openDisc();
+        for (const world of PRIME_WORLDS) {
+            const pak = openPak(disc.open(world.pak));
+            const { rooms } = parseMlvl(pak.read('MLVL', world.mlvl));
+            const withLift = new Set(readRooms(pak, world).flatMap(r => (r.objects.some(o => o.kind === 'lift') ? [r.index] : [])));
+            const onDisc = Object.fromEntries([...withLift].map(i => [i, readTeleporters(pak.open('MREA', rooms[i]?.areaId ?? 0)).map(id => findPrimeWorld(id)?.id)]));
+            expect(onDisc, world.id).toEqual(Object.fromEntries(Object.entries(world.lifts).map(([i, to]) => [i, [to]])));
         }
     }, BUILD_TIMEOUT_MS);
 

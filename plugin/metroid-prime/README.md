@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Metroid Prime](README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, POIs, auto-hide, notes | items (full)+gear; missions (collectibles) | — |
 
-**1.5 stars: 33%**
+**2 stars: 34%**
 
-Map 11 of 31, Items 4 of 8, Missions 0 of 7, Manual 0 of 14, Chat 0 of 3
+Map 12 of 31, Items 4 of 8, Missions 0 of 7, Manual 0 of 14, Chat 0 of 3
 
 Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
 
@@ -37,9 +37,10 @@ shape or place is in this repo. A build takes under half a minute.
   that draws it.
 - **Pickups:** all 100 upgrades, tanks, expansions and artifacts, each ticked by the game's own
   record that it was taken.
-- **Doors** in their own colours. The Map starts with the ones Samus can't open yet; those she can
+- **Doors**, named by their colour. The Map starts with the ones Samus can't open yet; those she can
   are a switch in its options.
-- **Elevators, Save Stations and Missile Stations**, each naming its room once that room is known.
+- **Elevators, Save Stations and Missile Stations**, each a "?" until the game's own map shows its
+  room, as pickups and doors are. An elevator then says which world it goes to.
 
 ## Vitals, Inventory, Missions & Reference
 
@@ -53,8 +54,7 @@ shape or place is in this repo. A build takes under half a minute.
 
 - **Not tracked:** scans and the log book, bosses and enemies, doors already opened, and pickups on
   the frigate, which has none that last.
-- **Not shown:** the name of the room Samus is in, the Map Stations, where an elevator goes, and
-  pictures of the items.
+- **Not shown:** the name of the room Samus is in, the Map Stations, and pictures of the items.
 - **Can be wrong:** rooms that cross at different heights in one world overlap from above; tilt the
   map to tell them apart. An item in a cave the game's own map leaves out stands beside its room.
 - **Not supported:** the PAL and Japanese discs, the later US revision, the Trilogy and Remastered.

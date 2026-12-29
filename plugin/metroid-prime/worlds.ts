@@ -18,6 +18,8 @@ export interface PrimeWorld {
      * other. Absent: the world is one level.
      */
     readonly levels?: readonly number[];
+    /** the rooms with an elevator, and the world each goes to */
+    readonly lifts: Readonly<Record<number, PrimeWorldId>>;
 }
 
 /** The game's own: its map screen lifts and drops the Mines' rooms by these three groups. */
@@ -26,13 +28,13 @@ const MINES_LEVELS = [...'000000000000000111121221122121121221212222'].map(Numbe
 const CRATER_LEVELS = [...'000000011112'].map(Number);
 
 export const PRIME_WORLDS: readonly PrimeWorld[] = [
-    { mlvl: 0x158efe17, id: 'space-pirate-frigate', name: 'Space Pirate Frigate', pak: 'Metroid1.pak', rooms: 28 },
-    { mlvl: 0x83f6ff6f, id: 'chozo-ruins', name: 'Chozo Ruins', pak: 'Metroid2.pak', rooms: 64 },
-    { mlvl: 0xa8be6291, id: 'phendrana-drifts', name: 'Phendrana Drifts', pak: 'Metroid3.pak', rooms: 56 },
-    { mlvl: 0x39f2de28, id: 'tallon-overworld', name: 'Tallon Overworld', pak: 'Metroid4.pak', rooms: 44 },
-    { mlvl: 0xb1ac4d65, id: 'phazon-mines', name: 'Phazon Mines', pak: 'metroid5.pak', rooms: 42, levels: MINES_LEVELS },
-    { mlvl: 0x3ef8237c, id: 'magmoor-caverns', name: 'Magmoor Caverns', pak: 'Metroid6.pak', rooms: 29 },
-    { mlvl: 0xc13b09d1, id: 'impact-crater', name: 'Impact Crater', pak: 'Metroid7.pak', rooms: 12, levels: CRATER_LEVELS },
+    { mlvl: 0x158efe17, id: 'space-pirate-frigate', name: 'Space Pirate Frigate', pak: 'Metroid1.pak', rooms: 28, lifts: {} },
+    { mlvl: 0x83f6ff6f, id: 'chozo-ruins', name: 'Chozo Ruins', pak: 'Metroid2.pak', rooms: 64, lifts: { 0: 'tallon-overworld', 24: 'magmoor-caverns', 62: 'tallon-overworld', 63: 'tallon-overworld' } },
+    { mlvl: 0xa8be6291, id: 'phendrana-drifts', name: 'Phendrana Drifts', pak: 'Metroid3.pak', rooms: 56, lifts: { 0: 'magmoor-caverns', 29: 'magmoor-caverns' } },
+    { mlvl: 0x39f2de28, id: 'tallon-overworld', name: 'Tallon Overworld', pak: 'Metroid4.pak', rooms: 44, lifts: { 14: 'chozo-ruins', 22: 'chozo-ruins', 23: 'magmoor-caverns', 41: 'chozo-ruins', 43: 'phazon-mines' } },
+    { mlvl: 0xb1ac4d65, id: 'phazon-mines', name: 'Phazon Mines', pak: 'metroid5.pak', rooms: 42, levels: MINES_LEVELS, lifts: { 0: 'tallon-overworld', 25: 'magmoor-caverns' } },
+    { mlvl: 0x3ef8237c, id: 'magmoor-caverns', name: 'Magmoor Caverns', pak: 'Metroid6.pak', rooms: 29, lifts: { 0: 'chozo-ruins', 13: 'phendrana-drifts', 16: 'tallon-overworld', 26: 'phazon-mines', 27: 'phendrana-drifts' } },
+    { mlvl: 0xc13b09d1, id: 'impact-crater', name: 'Impact Crater', pak: 'Metroid7.pak', rooms: 12, levels: CRATER_LEVELS, lifts: {} },
 ];
 
 /** The world of that id; undefined for the credits' own (Metroid8.pak) and any other. */

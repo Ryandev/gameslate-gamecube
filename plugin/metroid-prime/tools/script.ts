@@ -20,6 +20,7 @@ const SIZES_AT = COUNTS_AT + COUNTS * 4;
 const SECTIONS = 1;
 const SCRIPT_SECTION = 3;
 const PICKUP = 0x11;
+const WORLD_TELEPORTER = 0x62;
 const CONNECTION_BYTES = 12;
 /* a pickup's turn, size, box and the box's place, between its place and its item */
 const PICKUP_SHAPE_BYTES = 4 * 12;
@@ -48,26 +49,31 @@ function scriptOf(room: ByteRange): Bytes {
     return new Bytes(room.read(at, sizes[script] ?? 0));
 }
 
-function readPickup(c: Cursor): PickupObject {
+/** Past an object's id, its connections, how many properties it has and its editor name. */
+function readId(c: Cursor): number {
     const id = c.u32();
     c.skip(CONNECTION_BYTES * c.u32());
-    /* how many properties, then its editor name */
     c.u32();
     const nameEnd = c.bytes.indexOf(0, c.at);
-    guard(nameEnd >= 0, "a pickup's name has no end");
+    guard(nameEnd >= 0, "an object's name has no end");
     c.at = nameEnd + 1;
+    return id;
+}
+
+function readPickup(c: Cursor): PickupObject {
+    const id = readId(c);
     const at: Vec3 = [c.f32(), c.f32(), c.f32()];
     c.skip(PICKUP_SHAPE_BYTES);
     return { id, at, item: c.u32(), capacity: c.u32() };
 }
 
-/** Every pickup a room's script places, on any of its layers. */
-export function readPickups(room: ByteRange): PickupObject[] {
+/** What `read` makes of every object of a kind in a room's script, on any of its layers. */
+function readObjects<T>(room: ByteRange, wanted: number, read: (c: Cursor) => T): T[] {
     const c = new Cursor(scriptOf(room));
     guard(c.u32() === SCLY_MAGIC, 'not a script (SCLY)');
     c.skip(4);
     const layers = c.list(c.u32(), () => c.u32());
-    const pickups: PickupObject[] = [];
+    const found: T[] = [];
     let layerAt = c.at;
     for (const size of layers) {
         c.at = layerAt + 1;
@@ -77,10 +83,22 @@ export function readPickups(room: ByteRange): PickupObject[] {
             c.skip(1);
             const next = c.u32();
             const end = c.at + next;
-            if (kind === PICKUP) pickups.push(readPickup(c));
+            if (kind === wanted) found.push(read(c));
             c.at = end;
         }
         layerAt += size;
     }
-    return pickups;
+    return found;
 }
+
+/** Every pickup a room's script places. */
+export const readPickups = (room: ByteRange): PickupObject[] => readObjects(room, PICKUP, readPickup);
+
+/** The worlds (MLVL ids) a room's script can send Samus to. */
+export const readTeleporters = (room: ByteRange): number[] =>
+    readObjects(room, WORLD_TELEPORTER, c => {
+        readId(c);
+        /* whether it starts on */
+        c.skip(1);
+        return c.u32();
+    });

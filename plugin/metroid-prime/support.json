@@ -127,8 +127,8 @@
             "seen": "Built from the game's own disc, every place of it."
         },
         "map.exits": {
-            "state": "partial",
-            "note": "Every door and elevator is there; where an elevator goes is only in its room's name."
+            "state": "yes",
+            "seen": "Every door and elevator is read from the disc, an elevator with the world it goes to."
         },
         "map.stairLinks": {
             "state": "no"

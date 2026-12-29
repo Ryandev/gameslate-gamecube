@@ -55,6 +55,8 @@ O(off_gs_worldStates, CGameState, mWorldStates)
 O(off_gs_playerState, CGameState, mPlayerState)
 O(off_gs_playTime, CGameState, mPlayTime)
 O(off_gs_saveIdx, CGameState, mSaveIdx)
+O(off_gs_hints, CGameState, mHintOptions)
+Z(size_SHintState, CHintOptions::SHintState)
 
 O(off_ps_enabled, CPlayerState, mEnabledItems)
 O(off_ps_beam, CPlayerState, mCurrentBeam)

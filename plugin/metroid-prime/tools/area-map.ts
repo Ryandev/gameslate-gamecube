@@ -1,7 +1,7 @@
 import { guard, guardNotNull, indexMesh, meshWithCells, type Condition, type FloorplanDrawingOutput, type FloorplanLayer, type LocationMeta, type MapLandmark, type MapLayer } from '@gameslate/sdk';
 import { areaBit, mappedSet, stationFlag, toMapAxes, visitedSet } from '../source.js';
 import { namePickup, pickupId, PRIME_PICKUPS, takenWhen, type PickupKind } from '../pickups.js';
-import type { PrimeWorld, PrimeWorldId } from '../worlds.js';
+import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 import { inWorld, parseMapa, type DoorKind, type MapObject, type RoomMap, type Vec3 } from './mapa.js';
 import { firstString, parseMapw, parseMlvl, type Pak, type WorldRoom } from './pak.js';
 import { readPickups } from './script.js';
@@ -21,21 +21,16 @@ const HEADER_BYTES = 32;
 /* the heading's turn, as the Wind Waker's maps have it: the same axes on the page */
 const HEADING_OFFSET_DEG = 180;
 const HEADING_SIGN = -1;
+const BITS_PER_BYTE = 8;
+const ANY_BIT = 0xff;
 const OPAQUE = 255;
 /* a ceiling or a wall is see-through, so the floors under it show */
 const SEE_THROUGH = 70;
 /* a face turned up more than this is a floor */
 const FLOOR_UP = 0.35;
 
-/** The colours the map's key gives a door, in our own shades. */
-export const DOOR_TINTS: Readonly<Record<DoorKind, MapLandmark['tint']>> = {
-    any: 'blue',
-    missile: 'grey',
-    ice: undefined,
-    wave: 'purple',
-    plasma: 'red',
-};
-/* named by the look, as the player sees it: what opens it waits until Samus holds it */
+/* named by the look, as the player sees it: what opens it waits until Samus holds it. The colour is
+ * in the words only: the core draws a red, blue or purple pin's picture too dark for this pack's ground */
 const DOOR_LABELS: Readonly<Record<DoorKind, string>> = {
     any: 'Blue door',
     missile: 'Door behind a missile shield',
@@ -43,7 +38,7 @@ const DOOR_LABELS: Readonly<Record<DoorKind, string>> = {
     wave: 'Purple door',
     plasma: 'Red door',
 };
-const STATION_LABELS = { lift: 'Elevator', save: 'Save Station', missiles: 'Missile Station' } as const;
+const STATION_LABELS = { save: 'Save Station', missiles: 'Missile Station' } as const;
 
 /** A room by its number and name, and what puts it on the game's map. */
 export interface RoomPlace {
@@ -234,19 +229,20 @@ export function buildAreaMesh(worldId: PrimeWorldId, rooms: readonly PlacedRoom[
 
 const roundWorld = (p: Vec3): [number, number, number] => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, Math.round(p[2] * 10) / 10];
 
-/* each kind's own category, which the map's options show or hide */
-const pickupCategory = (kind: PickupKind): Pick<MapLandmark, 'category'> => {
+/* each kind's own category, which the map's options show or hide, in a colour that stands out on
+ * the pack's dark ground: of the core's tints only orange, yellow and grey lighten the picture there */
+const pickupCategory = (kind: PickupKind): Pick<MapLandmark, 'category' | 'tint'> => {
     switch (kind) {
         case 'missiles':
-            return { category: 'missiles' };
+            return { category: 'missiles', tint: 'orange' };
         case 'energy-tanks':
-            return { category: 'energy-tanks' };
+            return { category: 'energy-tanks', tint: 'orange' };
         case 'power-bombs':
-            return { category: 'power-bombs' };
+            return { category: 'power-bombs', tint: 'orange' };
         case 'artifacts':
-            return { category: 'artifacts' };
+            return { category: 'artifacts', tint: 'yellow' };
         case 'upgrades':
-            return { category: 'upgrades' };
+            return { category: 'upgrades', tint: 'yellow' };
     }
 };
 
@@ -264,24 +260,40 @@ function pickupPins(world: PrimeWorld, room: PlacedRoom): MapLandmark[] {
                 cell: roomCell(world.id, room.index),
                 ...pickupCategory(kind),
                 collectedBy: takenWhen(world.id, p),
-                /* the room's name waits for the game's own map to show the room */
+                /* a "?" until the game's own map shows the room */
+                revealWhen: roomShown(world, room),
                 context: `In ${room.name}.`,
-                contextRevealWhen: roomShown(world, room),
             },
         ];
     });
 }
 
-const stationPin = (world: PrimeWorld, room: PlacedRoom, o: MapObject, kind: Exclude<MapObject['kind'], 'door'>, i: number): MapLandmark => ({
-    id: `${kind}_${room.index}_${i}`,
-    label: STATION_LABELS[kind],
-    world: roundWorld(o.at),
-    cell: roomCell(world.id, room.index),
-    /* an elevator's room says where it goes, once the game's own map shows the room */
-    context: `In ${room.name}.`,
-    contextRevealWhen: roomShown(world, room),
-    ...(kind === 'lift' ? { kind: 'exit' as const, category: 'elevators' } : { kind: 'poi' as const, category: 'stations' }),
-});
+function stationPin(world: PrimeWorld, room: PlacedRoom, o: MapObject, kind: Exclude<MapObject['kind'], 'door'>, i: number): MapLandmark {
+    const pin = {
+        id: `${kind}_${room.index}_${i}`,
+        world: roundWorld(o.at),
+        cell: roomCell(world.id, room.index),
+        /* the game's own map names an elevator's room by where it goes, once it shows the room */
+        revealWhen: roomShown(world, room),
+        context: `In ${room.name}.`,
+    };
+    if (kind !== 'lift') return { ...pin, label: STATION_LABELS[kind], kind: 'poi', category: 'stations', tint: 'grey' };
+    const to = PRIME_WORLDS.find(w => w.id === world.lifts[room.index]);
+    guard(to !== undefined, () => `${world.name}: no world for the elevator in room ${room.index}`);
+    return { ...pin, label: `Elevator to ${to.name}`, kind: 'exit', category: 'elevators' };
+}
+
+/**
+ * Samus has been in the world, or the game's own map shows her a room with an elevator to it, which
+ * it names by the world. So the app may name it too, on a device that never saw her there.
+ */
+export function worldTold(world: PrimeWorld): Condition {
+    const been = Array.from({ length: Math.ceil(world.rooms / BITS_PER_BYTE) }, (_, index): Condition => ({ bit: { set: visitedSet(world.id), index, mask: ANY_BIT } }));
+    const lifts = PRIME_WORLDS.flatMap(from =>
+        Object.entries(from.lifts).flatMap(([index, to]) => (to === world.id ? [roomShown(from, { index: Number(index), shownByStation: false })] : [])),
+    );
+    return { any: [...been, ...lifts] };
+}
 
 /** One room's side of a door. */
 interface DoorSide {
@@ -323,15 +335,14 @@ export function doorPins(world: PrimeWorld, rooms: readonly PlacedRoom[]): MapLa
 
 /* a door Samus can't open yet and one she can are two categories: the first is what's in her way */
 function doorSidePins(world: PrimeWorld, side: DoorSide, hidden: readonly Condition[]): MapLandmark[] {
-    const tint = DOOR_TINTS[side.opens];
     const key = DOOR_KEYS[side.opens];
     const pin = {
         id: side.id,
         label: DOOR_LABELS[side.opens],
         world: roundWorld(side.at),
         cell: roomCell(world.id, side.room.index),
+        revealWhen: roomShown(world, side.room),
         kind: 'exit' as const,
-        ...(tint ? { tint } : {}),
     };
     const when = (extra: readonly Condition[]) => ([...hidden, ...extra].length > 0 ? { hiddenWhen: { any: [...hidden, ...extra] } } : {});
     if (key === undefined) return [{ ...pin, category: 'doors', context: 'Any beam opens it.', ...when([]) }];
@@ -404,7 +415,7 @@ export function buildWorldMap(world: PrimeWorld, rooms: readonly PlacedRoom[]): 
         ? numbers.map(n => buildLevel(world, rooms.filter(r => levelOf[r.index] === n), frame, n + 1))
         : [buildLevel(world, rooms, frame, undefined)];
     return {
-        location: { name: world.name, map: { viewBox: [VIEW_W, VIEW_H], hysteresisMs: HYSTERESIS_MS, layers: levels.map(l => l.layer) } },
+        location: { name: world.name, reachedWhen: worldTold(world), map: { viewBox: [VIEW_W, VIEW_H], hysteresisMs: HYSTERESIS_MS, layers: levels.map(l => l.layer) } },
         levels,
     };
 }
