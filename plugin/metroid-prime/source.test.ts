@@ -1,0 +1,113 @@
+import { evaluate, findInventoryContradiction, GameStateSchema } from '@gameslate/sdk';
+import { describe, expect, it } from 'vitest';
+import { FAKE_MLVL, fakePrimeMem1, fakePrimeMemory, type FakePrime } from './fixtures/fake-prime.js';
+import { areaBit, mappedSet, primeState, readPrimeRaw, stationFlag, visitedSet } from './source.js';
+
+function decode(f: FakePrime = {}) {
+    const raw = readPrimeRaw(fakePrimeMemory(fakePrimeMem1(f)));
+    if (!raw) throw new Error('no read');
+    const state = primeState(raw, 1);
+    GameStateSchema.parse(state);
+    expect(findInventoryContradiction(state)).toBeUndefined();
+    return state;
+}
+
+describe('phase and place', () => {
+    it.each([
+        ['before the game has a state', { game: false }, 'title', 'menus'],
+        ['the title, with no world chosen', { mlvl: 0xffffffff }, 'menu', 'menus'],
+        ["the credits' own world", { mlvl: 0x13d79165 }, 'menu', 'menus'],
+        ['a world loading', { initPhase: 1 }, 'loading', 'phendrana-drifts'],
+        ['its first area loading', { worldPhase: 4 }, 'loading', 'phendrana-drifts'],
+        ['no Samus yet', { playerPtr: 0 }, 'loading', 'phendrana-drifts'],
+        ['the last world still loaded', { loadedMlvl: 0x83f6ff6f }, 'loading', 'phendrana-drifts'],
+        ["a game that was left: the manager has another save's player", { managerStale: true }, 'loading', 'phendrana-drifts'],
+        ['play', {}, 'in_stage', 'phendrana-drifts'],
+        ['play elsewhere', { mlvl: 0x3ef8237c }, 'in_stage', 'magmoor-caverns'],
+    ] as const)('%s', (_, f, phase, locationId) => {
+        const state = decode(f);
+        expect(state).toMatchObject({ phase, locationId });
+        expect(state.position === null).toBe(phase !== 'in_stage');
+        expect(state.counters === undefined).toBe(phase !== 'in_stage');
+    });
+});
+
+describe('Samus', () => {
+    /* the game's axes: x east, y north, z up; a turn's columns are right, forward, up */
+    it.each([
+        ['north', [1, 0, 0, 5, 0, 1, 0, 7, 0, 0, 1, 9], 180],
+        ['east', [0, 1, 0, 5, -1, 0, 0, 7, 0, 0, 1, 9], 90],
+        ['south', [-1, 0, 0, 5, 0, -1, 0, 7, 0, 0, 1, 9], 0],
+        ['west', [0, -1, 0, 5, 1, 0, 0, 7, 0, 0, 1, 9], 270],
+    ])('facing %s: up is y, north is -z', (_, transform, headingDeg) => {
+        const { position } = decode({ transform, nextArea: 45 });
+        expect(position).toMatchObject({ x: 5, y: 9, z: -7, roomId: 45 });
+        expect(position?.headingDeg).toBeCloseTo(headingDeg);
+    });
+
+    it('energy, tanks, missiles and power bombs, amount apart from capacity', () => {
+        const items = { 4: [47, 165], 7: [5, 6], 24: [13, 14], 29: [1, 1], 33: [1, 1] } as const;
+        expect(decode({ health: 1383.5, items }).counters).toEqual({
+            energy: 1383.5,
+            energyMax: 1499,
+            energyTanks: 14,
+            missiles: 47,
+            missilesMax: 165,
+            powerBombs: 5,
+            powerBombsMax: 6,
+            artifacts: 2,
+        });
+    });
+
+    it('holds an upgrade by its capacity, and nothing else', () => {
+        const { inventory } = decode({ items: { 0: [1, 1], 2: [1, 1], 4: [0, 5], 16: [0, 0], 24: [1, 1], 40: [1, 1] } });
+        expect(inventory).toEqual(['power-beam', 'wave-beam', 'missile-launcher', 'artifact-of-newborn']);
+    });
+});
+
+describe('the map', () => {
+    it('says which areas were visited, which are only mapped, and whether the station was used', () => {
+        const state = decode({
+            worlds: [
+                { mlvl: 0x83f6ff6f, areas: 64, visited: [0, 37], mapped: [2], stationUsed: true },
+                { mlvl: FAKE_MLVL, areas: 56, visited: [8] },
+                { mlvl: 0x13d79165, areas: 1, visited: [0] },
+            ],
+        });
+        const has = (set: string, area: number) => evaluate({ bit: { set, ...areaBit(area) } }, state) === 'met';
+        const visited = Array.from({ length: 64 }, (_, i) => i).filter(i => has(visitedSet('chozo-ruins'), i));
+        expect(visited).toEqual([0, 37]);
+        expect(has(mappedSet('chozo-ruins'), 2)).toBe(true);
+        expect(has(mappedSet('chozo-ruins'), 0)).toBe(false);
+        expect(has(visitedSet('phendrana-drifts'), 8)).toBe(true);
+        expect(state.flags).toEqual({ [stationFlag('chozo-ruins')]: true, [stationFlag('phendrana-drifts')]: false });
+    });
+
+    it('keeps the relays each world has set', () => {
+        const raw = readPrimeRaw(fakePrimeMemory(fakePrimeMem1({ worlds: [{ mlvl: FAKE_MLVL, area: 3, relays: [0x10, 0x20300ff] }] })));
+        expect(raw).toMatchObject({ worlds: [{ mlvl: FAKE_MLVL, area: 3, relays: [0x10, 0x20300ff] }] });
+    });
+});
+
+describe('a read that fails', () => {
+    it('drops the whole sample, whichever read it is', () => {
+        const mem = fakePrimeMem1({ worlds: [{ mlvl: FAKE_MLVL, visited: [1], relays: [5] }] });
+        let total = 0;
+        expect(readPrimeRaw(fakePrimeMemory(mem, (_, reads) => ((total = reads), false)))).not.toBeNull();
+        expect(total).toBeGreaterThan(20);
+        for (let blocked = 1; blocked <= total; blocked++) {
+            const addresses: number[] = [];
+            const memory = fakePrimeMemory(mem, (address, reads) => {
+                addresses.push(address);
+                /* the same address stays unreadable, so a retry fails too */
+                return reads >= blocked && address === addresses[blocked - 1];
+            });
+            expect(readPrimeRaw(memory), `read ${blocked}`).toBeNull();
+        }
+    });
+
+    it('refuses a list no world has, instead of reading it', () => {
+        const relays = Array.from({ length: 600 }, (_, i) => i);
+        expect(() => readPrimeRaw(fakePrimeMemory(fakePrimeMem1({ worlds: [{ mlvl: FAKE_MLVL, relays }] })))).toThrow('600 relays');
+    });
+});
