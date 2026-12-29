@@ -1,7 +1,11 @@
 import { evaluate, findInventoryContradiction, GameStateSchema } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { FAKE_MLVL, fakePrimeMem1, fakePrimeMemory, type FakePrime } from './fixtures/fake-prime.js';
+import { allPickups, namePickup, pickupId, PRIME_PICKUPS, takenWhen } from './pickups.js';
 import { areaBit, mappedSet, primeState, readPrimeRaw, stationFlag, visitedSet } from './source.js';
+import { PRIME_WORLDS, type PrimeWorldId } from './worlds.js';
+
+const mlvlOf = (id: PrimeWorldId): number => PRIME_WORLDS.find(w => w.id === id)?.mlvl ?? 0;
 
 function decode(f: FakePrime = {}) {
     const raw = readPrimeRaw(fakePrimeMemory(fakePrimeMem1(f)));
@@ -46,16 +50,15 @@ describe('Samus', () => {
     });
 
     it('energy, tanks, missiles and power bombs, amount apart from capacity', () => {
-        const items = { 4: [47, 165], 7: [5, 6], 24: [13, 14], 29: [1, 1], 33: [1, 1] } as const;
-        expect(decode({ health: 1383.5, items }).counters).toEqual({
-            energy: 1383.5,
+        const items = { 4: [47, 165], 7: [5, 6], 24: [13, 14] } as const;
+        expect(decode({ health: 1383.5, items }).counters).toMatchObject({
+            /* the HUD rounds up */
+            energy: 1384,
             energyMax: 1499,
-            energyTanks: 14,
             missiles: 47,
             missilesMax: 165,
             powerBombs: 5,
             powerBombsMax: 6,
-            artifacts: 2,
         });
     });
 
@@ -86,6 +89,37 @@ describe('the map', () => {
     it('keeps the relays each world has set', () => {
         const raw = readPrimeRaw(fakePrimeMemory(fakePrimeMem1({ worlds: [{ mlvl: FAKE_MLVL, area: 3, relays: [0x10, 0x20300ff] }] })));
         expect(raw).toMatchObject({ worlds: [{ mlvl: FAKE_MLVL, area: 3, relays: [0x10, 0x20300ff] }] });
+    });
+});
+
+describe('pickups', () => {
+    const chozo = (relays: number[]) => decode({ worlds: [{ mlvl: 0x83f6ff6f, areas: 64, relays, visited: [0, 63] }, { mlvl: 0x158efe17, areas: 28, visited: [3] }] });
+
+    it('PRIME-03: one relay, one pickup: its row and its counter, and no other', () => {
+        for (const { worldId, pickup } of allPickups()) {
+            for (const relay of pickup.relays) {
+                const state = decode({ mlvl: mlvlOf(worldId), worlds: [{ mlvl: mlvlOf(worldId), relays: [relay] }] });
+                const taken = PRIME_PICKUPS[worldId].filter(p => evaluate(takenWhen(worldId, p), state) === 'met');
+                expect(taken, pickupId(pickup)).toEqual([pickup]);
+                const { energyTanks = 0, missileExpansions = 0, powerBombExpansions = 0, artifacts = 0 } = state.counters ?? {};
+                expect(energyTanks + missileExpansions + powerBombExpansions + artifacts).toBe(namePickup(pickup).kind === 'upgrades' ? 0 : 1);
+            }
+        }
+    });
+
+    it('a relay that is no pickup takes none', () => {
+        const { counters } = chozo([0x30001b, 0x18253010]);
+        expect(counters).toMatchObject({ energyTanks: 0, missileExpansions: 0, powerBombExpansions: 0, artifacts: 0 });
+    });
+
+    it('PRIME-07: counts the rooms visited, but not the frigate she left', () => {
+        expect(chozo([]).counters).toMatchObject({ rooms: 2 });
+    });
+
+    it('the suit whose spare has no relay counts by the suit too', () => {
+        const suit = PRIME_PICKUPS['phazon-mines'].find(p => p.item === 23);
+        if (!suit) throw new Error('no suit');
+        expect(evaluate(takenWhen('phazon-mines', suit), decode({ items: { 23: [1, 1] } }))).toBe('met');
     });
 });
 

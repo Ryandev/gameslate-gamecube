@@ -4,6 +4,8 @@ import path from 'node:path';
 import { buildPlugin } from '@gameslate/sdk/build';
 import { AssetSandbox, InputSet, loadQuickJs, readPluginManifest } from '@gameslate/sdk/host';
 import { expect, it } from 'vitest';
+import { PRIME_WORLD_IDS } from './metroid-prime/worlds.js';
+import { findLocalEnv } from '../tools/local-env.mjs';
 import { buildStageDisc, floorModel, lightChunks, multEntry, paleEntry, SEA_POI_ROOMS, square, wall } from './wind-waker/fixtures/fake-stage.js';
 
 /*
@@ -60,7 +62,7 @@ it(
             now: stillClock,
         });
         try {
-            expect(sandbox.games()).toEqual(['wind-waker']);
+            expect(sandbox.games()).toEqual(['wind-waker', 'metroid-prime']);
             expect(sandbox.list('wind-waker', 'folder').assets.map(a => a.id)).toEqual([
                 'map.the-great-sea',
                 'render.outset-island',
@@ -93,4 +95,39 @@ it(
         }
     },
     BUILD_AND_SANDBOX_TIMEOUT_MS,
+);
+
+/* PRIME-02, PRIME-04: on the player's own disc, since a hand-made one would only prove itself. The
+ * sandbox has fewer globals than Node: a map built with TextEncoder passed every other test. */
+const PRIME_DISC = findLocalEnv('PRIME_DISC');
+const PRIME_TIMEOUT_MS = 180_000;
+it.runIf(PRIME_DISC)(
+    "builds every Metroid Prime part in the sandbox from the player's disc",
+    async () => {
+        const disc = PRIME_DISC ?? '';
+        const out = fs.mkdtempSync(path.join(os.tmpdir(), 'gamecube-assets-'));
+        await buildPlugin({ srcDir: path.resolve(__dirname), outDir: out, testedWith: ['test'] });
+        const read = readPluginManifest(out);
+        if ('problem' in read) throw new Error(read.problem);
+        const inputs = new InputSet([disc], path.dirname(disc));
+        const sandbox = new AssetSandbox(await loadQuickJs(), {
+            name: 'gamecube',
+            code: fs.readFileSync(path.join(out, read.manifest.assets?.file ?? ''), 'utf8'),
+            inputs,
+            log: () => {},
+            now: stillClock,
+        });
+        try {
+            const { assets } = sandbox.list('metroid-prime', 'folder');
+            expect(assets.map(a => a.id)).toEqual([...PRIME_WORLD_IDS.map(id => `map.${id}`), 'lists']);
+            for (const { id } of assets) {
+                const { outputs } = sandbox.build('metroid-prime', id);
+                expect(outputs.map(o => o.kind), id).toContain(id === 'lists' ? 'notes' : 'mesh');
+            }
+        } finally {
+            sandbox.dispose();
+            inputs.close();
+        }
+    },
+    PRIME_TIMEOUT_MS,
 );

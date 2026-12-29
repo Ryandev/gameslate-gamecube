@@ -5,6 +5,7 @@ import { checkCatalogue, spoilerProblems } from '@gameslate/sdk';
 import { buildPlugin } from '@gameslate/sdk/build';
 import { inspectPlugin, loadQuickJs, readPluginManifest } from '@gameslate/sdk/host';
 import { expect, it } from 'vitest';
+import { fakePrimeMem1, fakePrimeMemory } from './metroid-prime/fixtures/fake-prime.js';
 import { fakeTwwMem1, fakeTwwMemory } from './wind-waker/fixtures/fake-tww.js';
 
 /*
@@ -53,6 +54,13 @@ it(
             phase: 'in_stage',
             locationId: 'windfall-island',
             counters: { hearts: 2.75, heartsMax: 3, arrows: 39 },
+        });
+        /* PRIME-01: the same, for Metroid Prime */
+        const prime = plugin.live.sources.find(s => s.gameId === 'metroid-prime');
+        expect(prime?.createSession(fakePrimeMemory(fakePrimeMem1({ health: 1383.5 })))?.poll()).toMatchObject({
+            phase: 'in_stage',
+            locationId: 'phendrana-drifts',
+            counters: { energy: 1384 },
         });
         /* the pack contract: every condition, slot and counter names something the catalogue has */
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "gameId": "metroid-prime",
+  "requiresStateSchema": 2,
+  "title": "Metroid Prime",
+  "capabilities": [
+    "location",
+    "stats",
+    "inventory",
+    "map_2d"
+  ],
+  "items": {},
+  "locations": {
+    "menus": {
+      "name": "Menus"
+    },
+    "space-pirate-frigate": {
+      "name": "Space Pirate Frigate"
+    },
+    "chozo-ruins": {
+      "name": "Chozo Ruins"
+    },
+    "phendrana-drifts": {
+      "name": "Phendrana Drifts"
+    },
+    "tallon-overworld": {
+      "name": "Tallon Overworld"
+    },
+    "phazon-mines": {
+      "name": "Phazon Mines"
+    },
+    "magmoor-caverns": {
+      "name": "Magmoor Caverns"
+    },
+    "impact-crater": {
+      "name": "Impact Crater"
+    }
+  }
+}

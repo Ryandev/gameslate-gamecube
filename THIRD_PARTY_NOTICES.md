@@ -296,6 +296,10 @@ struct offsets and sizes, item and world ids, and file formats:
 - `plugin/metroid-prime/items.ts`: the item ids (`CPlayerState::EItemType`).
 - `plugin/metroid-prime/tools/pak.ts`: the PAK and MLVL formats (`CPakFile.cpp`, `CWorld.cpp`).
 - `plugin/metroid-prime/tools/mapa.ts`: the map-area format (`CMapArea.cpp`, `CMappableObject.hpp`).
+- `plugin/metroid-prime/tools/script.ts`: a room's script layers and the pickup object in them
+  (`CGameArea.cpp`, `ScriptLoader.cpp`).
+- `plugin/metroid-prime/pickups.ts`: what a memory relay and its messages do (`CWorldState.hpp`,
+  `ScriptObjectSupport.hpp`); the table is of ids, made from the player's disc.
 - `tools/probes/prime-probe.cpp`: names the decomp's structs and fields to probe; it includes the
   decomp's headers from a checkout and copies none of them.
 

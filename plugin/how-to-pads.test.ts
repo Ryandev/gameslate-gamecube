@@ -56,6 +56,10 @@ const GAMES: Readonly<Record<string, PadNotes>> = {
     },
 };
 
+/* no How to Play written yet: the first section one gets brings its row above */
+const UNWRITTEN = ['metroid-prime'];
+const packs = plugin.packs.filter(p => !UNWRITTEN.includes(p.id));
+
 const howTo = (pack: GamePack) => {
     const section = (pack.catalogue.reference ?? []).find(s => s.id === 'how_to_play');
     if (!section) throw new Error(`${pack.id} has no How to Play`);
@@ -72,9 +76,12 @@ const everyPad = (pack: GamePack) =>
     padSets(howTo(pack)).map(set => ({ set, ...padUses(set.pad, set.entries, () => 'shown') }));
 
 describe('how to play on the pad', () => {
-    it('PAD-01: covers every game', () => expect(plugin.packs.map(p => p.id)).toEqual(Object.keys(GAMES)));
+    it('PAD-01: covers every game', () => {
+        expect(packs.map(p => p.id)).toEqual(Object.keys(GAMES));
+        for (const pack of plugin.packs.filter(p => UNWRITTEN.includes(p.id))) expect(pack.catalogue.reference ?? [], pack.id).toEqual([]);
+    });
 
-    describe.each(plugin.packs.map(p => [p.id, p] as const))('%s', (id, pack) => {
+    describe.each(packs.map(p => [p.id, p] as const))('%s', (id, pack) => {
         const game = GAMES[id];
         if (!game) throw new Error(`no pad notes for ${id}`);
 

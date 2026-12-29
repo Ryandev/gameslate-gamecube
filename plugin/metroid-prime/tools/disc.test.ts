@@ -1,11 +1,15 @@
 import fs from 'node:fs';
-import { cellViewFor, isValidAssetOutput, meshProblem, parseMesh, type GameState, type InputFile } from '@gameslate/sdk';
+import { cellViewFor, CollectibleEntrySchema, isValidAssetOutput, LocationMetaSchema, meshProblem, parseMesh, type GameState, type InputFile } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { openGcDisc } from '../../gamecube/disc.js';
+import { PHAZON_SUIT_SPARE, pickupsOf, PRIME_PICKUPS } from '../pickups.js';
 import { mappedSet, PRIME_US_BUILD, stationFlag, visitedSet } from '../source.js';
-import { PRIME_WORLDS } from '../worlds.js';
-import { buildAreaMap, readRooms, roomCell } from './area-map.js';
+import { LISTED_ROOMS, PRIME_WORLDS } from '../worlds.js';
+import { buildWorldMap, readRooms, roomCell } from './area-map.js';
+import { primeExtractor } from './assets.js';
+import { readPickups } from './script.js';
 import { firstString, openPak, parseMlvl } from './pak.js';
 
 /*
@@ -20,10 +24,10 @@ const EDGE = 5;
 /* the bytes of the other areas, none visited: a bit past the last byte is not read, and shows */
 const NOWHERE = Array.from({ length: 7 }, () => 0);
 
-function openDisc() {
+function discInput(): InputFile {
     const file = DISC ?? '';
     const fd = fs.openSync(file, 'r');
-    const input: InputFile = {
+    return {
         name: 'prime.iso',
         size: fs.statSync(file).size,
         read: (offset, length) => {
@@ -32,28 +36,44 @@ function openDisc() {
             return out;
         },
     };
-    return openGcDisc(input);
 }
+const openDisc = () => openGcDisc(discInput());
 
 describe.runIf(DISC)("the player's disc", () => {
     it('is the build the pack reads', () => expect(openDisc().buildId).toBe(PRIME_US_BUILD));
 
     it.each(PRIME_WORLDS)(
-        '$name: its rooms make a map and a mesh the core takes',
+        'PRIME-02, PRIME-04: $name: its rooms make a map and a mesh the core takes',
         world => {
-            const pak = openPak(openDisc().read(world.pak));
+            const pak = openPak(openDisc().open(world.pak));
             expect(pak.ids('MLVL')).toEqual([world.mlvl]);
             const rooms = readRooms(pak, world);
             expect(rooms).toHaveLength(parseMlvl(pak.read('MLVL', world.mlvl)).rooms.length);
             expect(new Set(rooms.map(r => r.name)).size).toBeGreaterThan(rooms.length / 2);
-            const { layer, flat, mesh } = buildAreaMap(world, rooms);
-            expect(meshProblem(mesh)).toBeNull();
-            const cells = new Set(parseMesh(mesh).triangleCells);
-            expect(cells).toEqual(new Set(rooms.map(r => roomCell(r.index))));
-            expect(isValidAssetOutput({ kind: 'mesh', id: world.id, data: mesh, atlas: world.id })).toBe(true);
-            expect(isValidAssetOutput({ kind: 'floorplan', id: world.id, drawing: flat })).toBe(true);
-            /* a door's cell is a room of the map, so a hidden room hides it */
-            for (const pin of layer.landmarks) expect(cells.has(pin.cell), pin.id).toBe(true);
+            const { location, levels } = buildWorldMap(world, rooms);
+            LocationMetaSchema.parse(location);
+            const drawn: string[] = [];
+            const pins: string[] = [];
+            for (const { layer, flat, mesh } of levels) {
+                expect(meshProblem(mesh)).toBeNull();
+                const cells = new Set((parseMesh(mesh).triangleCells ?? []).flatMap(c => (c === undefined ? [] : [c])));
+                expect(cells).toEqual(new Set(layer.rooms.map(i => roomCell(world.id, i))));
+                drawn.push(...cells);
+                expect(isValidAssetOutput({ kind: 'mesh', id: layer.id, data: mesh, atlas: layer.id })).toBe(true);
+                expect(isValidAssetOutput({ kind: 'floorplan', id: layer.id, drawing: flat })).toBe(true);
+                /* a pin's cell is a room of its own level, so a hidden room hides it */
+                for (const pin of layer.landmarks) if (pin.kind !== 'calibration') expect(pin.cell !== undefined && cells.has(pin.cell), pin.id).toBe(true);
+                /* and stands on the drawing */
+                const [a, , c, , e, f] = layer.affine;
+                for (const pin of layer.landmarks) {
+                    const [px, py] = [a * pin.world[0] + c, e * pin.world[2] + f];
+                    expect(px > 0 && px < flat.width && py > 0 && py < flat.height, `${pin.id} at ${px}, ${py}`).toBe(true);
+                }
+                pins.push(...layer.landmarks.map(p => p.id));
+            }
+            expect(levels).toHaveLength(world.id === 'phazon-mines' || world.id === 'impact-crater' ? 3 : 1);
+            expect(drawn.sort()).toEqual(rooms.map(r => roomCell(world.id, r.index)).sort());
+            expect(pins.filter(id => id.startsWith('pickup-'))).toHaveLength(PRIME_PICKUPS[world.id].length);
             /* each door and station stands in its own room's box, or at its edge */
             for (const room of rooms) {
                 const points = room.surfaces.flatMap(surface => surface.triangles.flat());
@@ -75,18 +95,50 @@ describe.runIf(DISC)("the player's disc", () => {
                 flagSets: { [visitedSet(world.id)]: [2, ...NOWHERE], [mappedSet(world.id)]: [0, ...NOWHERE] },
                 flags: { [stationFlag(world.id)]: false },
             };
-            const view = cellViewFor(layer, state, 'found');
-            expect(rooms.filter(r => view(roomCell(r.index)) === 'shown').map(r => r.index)).toEqual([1]);
+            const shown = levels.flatMap(({ layer }) => layer.rooms.filter(i => cellViewFor(layer, state, 'found')(roomCell(world.id, i)) === 'shown'));
+            expect(shown).toEqual([1]);
         },
         BUILD_TIMEOUT_MS,
     );
 
+    /* a relay table's message that takes an object out of its room */
+    const DEACTIVATE = 4;
+    it('has every pickup the table names and no other, each taken out by its own relay', () => {
+        const disc = openDisc();
+        for (const world of PRIME_WORLDS) {
+            const pak = openPak(disc.open(world.pak));
+            const file = parseMlvl(pak.read('MLVL', world.mlvl));
+            const onDisc = file.rooms.flatMap((r, room) =>
+                readPickups(pak.open('MREA', r.areaId))
+                    .filter(p => p.capacity > 0)
+                    .map(p => ({ room, object: p.id, item: p.item, relays: file.relays.filter(l => l.target === p.id && l.message === DEACTIVATE).map(l => l.relay) })),
+            );
+            expect(onDisc.filter(p => p.relays.length === 0).map(p => p.object), world.id).toEqual(world.id === 'phazon-mines' ? [PHAZON_SUIT_SPARE] : []);
+            expect(onDisc.filter(p => p.relays.length > 0)).toEqual(PRIME_PICKUPS[world.id]);
+        }
+    }, BUILD_TIMEOUT_MS);
+
     it('names its worlds as the game does', () => {
         const disc = openDisc();
         for (const world of PRIME_WORLDS) {
-            const pak = openPak(disc.read(world.pak));
+            const pak = openPak(disc.open(world.pak));
             const nameId = pak.read('MLVL', world.mlvl).readUInt32BE(8);
             expect(firstString(pak.read('STRG', nameId)), world.id).toBe(world.name);
         }
+    }, BUILD_TIMEOUT_MS);
+
+    it('builds the lists, every row with a name and a pin its map has', () => {
+        const input = discInput();
+        const [out] = primeExtractor().buildAsset('lists', [input]);
+        if (out?.kind !== 'notes') throw new Error('no lists');
+        const lists = z.record(z.array(CollectibleEntrySchema)).parse(JSON.parse(out.json));
+        expect(Object.fromEntries(Object.entries(lists).map(([k, rows]) => [k, rows.length]))).toEqual({
+            rooms: LISTED_ROOMS,
+            missiles: pickupsOf('missiles'),
+            'energy-tanks': pickupsOf('energy-tanks'),
+            'power-bombs': pickupsOf('power-bombs'),
+            artifacts: pickupsOf('artifacts'),
+        });
+        for (const [key, rows] of Object.entries(lists)) expect(new Set(rows.map(r => r.id)).size, key).toBe(rows.length);
     }, BUILD_TIMEOUT_MS);
 });

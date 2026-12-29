@@ -3,7 +3,8 @@ import { guard, type Bytes, type GameState, type Position3D } from '@gameslate/s
 import { seqlockSample, type GameMemory, type GamePlugin } from '@gameslate/sdk/plugin';
 import { MEM1_END, MEM1_START, PRIME_CONSTANTS, PRIME_OFFSETS as O, PRIME_SIZES, PRIME_SYMBOLS } from './addresses.js';
 import { PRIME_ARTIFACTS, PRIME_ENERGY_TANKS, PRIME_MISSILES, PRIME_POWER_BOMBS, PRIME_UPGRADES } from './items.js';
-import { findPrimeWorld } from './worlds.js';
+import { namePickup, pickupBytes, pickupSet, PRIME_PICKUPS, type PickupKind } from './pickups.js';
+import { findPrimeWorld, LISTED_WORLDS, type PrimeWorldId } from './worlds.js';
 
 export const PRIME_GAME_ID = 'metroid-prime';
 /** The US disc's first revision: its header's id and revision, as the core reads them. */
@@ -156,25 +157,49 @@ function primePosition(play: NonNullable<PrimeRaw['play']>): Position3D {
     return { x, y, z, headingDeg: (turn + FULL_TURN_DEG) % FULL_TURN_DEG, roomId: play.area };
 }
 
-function primeCounters(player: Bytes): Record<string, number> {
-    const tanks = capacity(player, PRIME_ENERGY_TANKS);
+interface KnownWorld {
+    readonly id: PrimeWorldId;
+    readonly save: PrimeWorldSave;
+}
+
+/** How many pickups of a kind are taken, by the bits their own rows and pins read. */
+function countTaken(worlds: readonly KnownWorld[], kind: PickupKind): number {
+    return worlds.reduce((sum, { id, save }) => {
+        const relays = new Set(save.relays);
+        return sum + PRIME_PICKUPS[id].filter(p => namePickup(p).kind === kind && p.relays.some(r => relays.has(r))).length;
+    }, 0);
+}
+
+/** How many rooms Samus has been in, of the worlds on the list of rooms. */
+function countRooms(worlds: readonly KnownWorld[]): number {
+    return LISTED_WORLDS.reduce((sum, { id, rooms }) => {
+        const visited = worlds.find(w => w.id === id)?.save.visited ?? [];
+        return sum + Array.from({ length: rooms }, (_, i) => ((visited[Math.floor(i / WORD_BITS)] ?? 0) >>> i % WORD_BITS) & 1).filter(bit => bit === 1).length;
+    }, 0);
+}
+
+function primeCounters(player: Bytes, worlds: readonly KnownWorld[]): Record<string, number> {
     return {
-        energy: player.readFloatBE(O.ps_health),
-        energyMax: tanks * TANK_ENERGY + TANK_ENERGY - 1,
-        energyTanks: tanks,
+        /* the HUD rounds what's left up */
+        energy: Math.ceil(player.readFloatBE(O.ps_health)),
+        energyMax: capacity(player, PRIME_ENERGY_TANKS) * TANK_ENERGY + TANK_ENERGY - 1,
         missiles: amount(player, PRIME_MISSILES),
         missilesMax: capacity(player, PRIME_MISSILES),
         powerBombs: amount(player, PRIME_POWER_BOMBS),
         powerBombsMax: capacity(player, PRIME_POWER_BOMBS),
-        artifacts: PRIME_ARTIFACTS.filter(a => capacity(player, a.no) > 0).length,
+        energyTanks: countTaken(worlds, 'energy-tanks'),
+        missileExpansions: countTaken(worlds, 'missiles'),
+        powerBombExpansions: countTaken(worlds, 'power-bombs'),
+        artifacts: countTaken(worlds, 'artifacts'),
+        rooms: countRooms(worlds),
     };
 }
 
 /** The flag sets of a world's areas, one bit an area: Samus has been there, or the map shows it. */
-export const visitedSet = (worldId: string): string => `visited.${worldId}`;
-export const mappedSet = (worldId: string): string => `mapped.${worldId}`;
+export const visitedSet = (worldId: PrimeWorldId): string => `visited.${worldId}`;
+export const mappedSet = (worldId: PrimeWorldId): string => `mapped.${worldId}`;
 /** The flag that a world's Map Station was used, which draws most of its rooms. */
-export const stationFlag = (worldId: string): string => `map-station.${worldId}`;
+export const stationFlag = (worldId: PrimeWorldId): string => `map-station.${worldId}`;
 
 const BITS_PER_BYTE = 8;
 const BYTES_PER_WORD = 4;
@@ -192,7 +217,7 @@ export function primeState(raw: PrimeRaw | 'no-game', asOf: number): GameState {
     /* no world (the title and file select), the credits' own, or one still loading */
     if (!world) return { phase: 'menu', ...nowhere };
     if (!raw.play) return { phase: 'loading', ...nowhere, locationId: world.id };
-    const worlds = raw.worlds.flatMap(save => {
+    const worlds = raw.worlds.flatMap((save): KnownWorld[] => {
         const known = findPrimeWorld(save.mlvl);
         return known ? [{ id: known.id, save }] : [];
     });
@@ -202,11 +227,12 @@ export function primeState(raw: PrimeRaw | 'no-game', asOf: number): GameState {
         locationId: world.id,
         position: primePosition(raw.play),
         inventory: [...PRIME_UPGRADES, ...PRIME_ARTIFACTS].filter(i => capacity(raw.player, i.no) > 0).map(i => i.id),
-        counters: primeCounters(raw.player),
+        counters: primeCounters(raw.player, worlds),
         flagSets: Object.fromEntries(
             worlds.flatMap(({ id, save }) => [
                 [visitedSet(id), wordBytes(save.visited)],
                 [mappedSet(id), wordBytes(save.mapped)],
+                [pickupSet(id), pickupBytes(id, save.relays)],
             ]),
         ),
         flags: Object.fromEntries(worlds.map(({ id, save }) => [stationFlag(id), save.stationUsed])),

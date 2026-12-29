@@ -1,9 +1,13 @@
 import type { PluginAssetsModule } from '@gameslate/sdk/plugin';
+import { primeExtractor } from './metroid-prime/tools/assets.js';
 import { twwExtractor } from './wind-waker/tools/assets.js';
 
-/* What the cog's extraction jobs build from the player's own disc images: The Wind Waker's maps. */
+/* What the cog's extraction jobs build from the player's own disc images: each game's maps. */
 const plugin: PluginAssetsModule = {
     id: 'gamecube',
-    extractors: new Map([['wind-waker', twwExtractor]]),
+    extractors: new Map([
+        ['wind-waker', twwExtractor],
+        ['metroid-prime', primeExtractor],
+    ]),
 };
 export default plugin;

@@ -29,3 +29,4 @@ particular to these games is here.
 |---|---|
 | `wind-waker.md` | `TWW-01` … `TWW-61` |
 | `pads.md` | PAD |
+| `metroid-prime.md` | PRIME |

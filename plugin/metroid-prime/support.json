@@ -1,0 +1,266 @@
+{
+    "gameId": "metroid-prime",
+    "title": "Metroid Prime",
+    "builds": [
+        {
+            "id": "GM8E01.00",
+            "label": "US disc, first revision (GM8E01)",
+            "verification": "shared_save"
+        }
+    ],
+    "map": {
+        "status": "partial",
+        "assetSource": "local_rom",
+        "geometry": "3d_mesh",
+        "layers": "multi_floor",
+        "actors": {
+            "enemies": "none",
+            "npcs": "none",
+            "rivalsOrPlayers": "none"
+        }
+    },
+    "vitals": [
+        "energy",
+        "missiles",
+        "missilesMax",
+        "powerBombs",
+        "powerBombsMax",
+        "energyTanks",
+        "missileExpansions",
+        "powerBombExpansions",
+        "artifacts",
+        "rooms"
+    ],
+    "icons": "none",
+    "reference": [],
+    "links": [],
+    "features": {
+        "map.follow": {
+            "state": "yes"
+        },
+        "map.notes": {
+            "state": "yes"
+        },
+        "map.render": {
+            "state": "partial",
+            "note": "Drawn from the shapes of the game's own map screen, not its painted rooms."
+        },
+        "map.outline": {
+            "state": "yes",
+            "seen": "Built from the game's own disc, every place of it."
+        },
+        "map.hybrid": {
+            "state": "no"
+        },
+        "map.tilt3d": {
+            "state": "yes",
+            "seen": "Looked at in the app on maps built from the disc."
+        },
+        "map.rotate": {
+            "state": "yes",
+            "seen": "Every map turns with two fingers, in every game."
+        },
+        "map.heightShading": {
+            "state": "no"
+        },
+        "map.floors": {
+            "state": "yes",
+            "seen": "The Phazon Mines have the game's own three levels, and the Impact Crater three."
+        },
+        "map.floorNames": {
+            "state": "partial",
+            "note": "The levels are numbered, as the game gives them no names."
+        },
+        "map.floorsBelow": {
+            "state": "no"
+        },
+        "map.wholeMap": {
+            "state": "yes",
+            "seen": "Each world is one map, except the two with levels."
+        },
+        "map.everyArea": {
+            "state": "yes",
+            "seen": "Built from the game's own disc, every place of it."
+        },
+        "map.playerPosition": {
+            "state": "yes",
+            "seen": "Seen in the running game on shared saves."
+        },
+        "map.playerHeading": {
+            "state": "yes",
+            "seen": "Seen in the running game on shared saves."
+        },
+        "map.fogOfWar": {
+            "state": "partial",
+            "note": "Rooms wait for the game's own map to show them, but the shaded view leaves them out instead of greying them."
+        },
+        "map.secretAreasHidden": {
+            "state": "partial",
+            "note": "A room the game's map doesn't show yet is grey or left out, but its shape shows in the outline."
+        },
+        "map.enemies": {
+            "state": "no"
+        },
+        "map.enemyPictures": {
+            "state": "no"
+        },
+        "map.enemyHealthBars": {
+            "state": "no"
+        },
+        "map.enemyTips": {
+            "state": "no"
+        },
+        "map.bosses": {
+            "state": "no"
+        },
+        "map.bossTips": {
+            "state": "no"
+        },
+        "map.people": {
+            "state": "no"
+        },
+        "map.rivals": {
+            "state": "na"
+        },
+        "map.items": {
+            "state": "yes",
+            "seen": "Built from the game's own disc, every place of it."
+        },
+        "map.exits": {
+            "state": "partial",
+            "note": "Every door and elevator is there; where an elevator goes is only in its room's name."
+        },
+        "map.stairLinks": {
+            "state": "no"
+        },
+        "map.pointsOfInterest": {
+            "state": "partial",
+            "note": "Save and Missile Stations, but not the Map Stations."
+        },
+        "map.clearsFound": {
+            "state": "partial",
+            "note": "Every pickup matched against shared saves, still to be watched ticking in play."
+        },
+        "map.nextMarked": {
+            "state": "no"
+        },
+        "map.routes": {
+            "state": "no"
+        },
+        "items.carried": {
+            "state": "yes",
+            "seen": "Read from shared saves and compared with the game's own screens."
+        },
+        "items.equipment": {
+            "state": "yes",
+            "seen": "Read from shared saves and compared with the game's own screens."
+        },
+        "items.counts": {
+            "state": "yes",
+            "seen": "Two of the game's own records of its pickups agree on every shared save."
+        },
+        "items.vitals": {
+            "state": "yes",
+            "seen": "Compared with the energy, missiles and Power Bombs the game itself draws."
+        },
+        "items.level": {
+            "state": "na"
+        },
+        "items.gamePictures": {
+            "state": "no"
+        },
+        "items.details": {
+            "state": "no"
+        },
+        "items.whereToFind": {
+            "state": "partial",
+            "note": "Tanks, expansions and artifacts say their room; the upgrades don't yet."
+        },
+        "items.showOnMap": {
+            "state": "no"
+        },
+        "missions.main": {
+            "state": "no"
+        },
+        "missions.walkthrough": {
+            "state": "no"
+        },
+        "missions.side": {
+            "state": "no"
+        },
+        "missions.optionalBosses": {
+            "state": "no"
+        },
+        "missions.requirements": {
+            "state": "no"
+        },
+        "missions.collectibles": {
+            "state": "partial",
+            "note": "Tanks, expansions, artifacts and rooms are listed on the Items tab."
+        },
+        "missions.showOnMap": {
+            "state": "no"
+        },
+        "missions.timeline": {
+            "state": "na"
+        },
+        "ref.controls": {
+            "state": "no"
+        },
+        "ref.controllerPicture": {
+            "state": "no"
+        },
+        "ref.onScreen": {
+            "state": "no"
+        },
+        "ref.howToPlay": {
+            "state": "no"
+        },
+        "ref.moves": {
+            "state": "no"
+        },
+        "ref.moveButtons": {
+            "state": "no"
+        },
+        "ref.enemies": {
+            "state": "no"
+        },
+        "ref.enemyPictures": {
+            "state": "no"
+        },
+        "ref.enemyWeaknesses": {
+            "state": "no"
+        },
+        "ref.enemyFilters": {
+            "state": "no"
+        },
+        "ref.storySoFar": {
+            "state": "no"
+        },
+        "ref.backstory": {
+            "state": "no"
+        },
+        "ref.people": {
+            "state": "no"
+        },
+        "ref.fillsInAsYouPlay": {
+            "state": "no"
+        },
+        "chat.knowsYourGame": {
+            "state": "partial",
+            "note": "It is told the world, energy, missiles and what was found, and has no guide yet."
+        },
+        "chat.suggestions": {
+            "state": "no"
+        },
+        "chat.hints": {
+            "state": "no"
+        }
+    },
+    "pictures": [],
+    "notInGameReasons": {
+        "map.rivals": "There are no rivals and no other players",
+        "items.level": "There are no levels or experience",
+        "missions.timeline": "The game has no timetable of events"
+    }
+}

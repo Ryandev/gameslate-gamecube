@@ -1,6 +1,7 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): the PAK and MLVL layouts as its CPakFile and CWorld read them */
 import { Bytes, guard, guardNotNull } from '@gameslate/sdk';
 import { inflateRaw } from '../../inflate.js';
+import type { ByteRange } from '../../gamecube/disc.js';
 import type { Affine3 } from './mapa.js';
 
 /*
@@ -52,10 +53,15 @@ export interface Pak {
     /** the ids of every resource of a type, in the archive's order */
     ids(type: string): number[];
     read(type: string, id: number): Bytes;
+    /** an unpacked resource to read by range (a room is megabytes, its script a few kilobytes) */
+    open(type: string, id: number): ByteRange;
 }
 
-export function openPak(data: Uint8Array): Pak {
-    const c = new Cursor(new Bytes(data));
+/* the names and the table; the disc's archives need under half of it */
+const TABLE_BYTES = 0x200000;
+
+export function openPak(file: ByteRange): Pak {
+    const c = new Cursor(new Bytes(file.read(0, Math.min(TABLE_BYTES, file.size))));
     const version = c.u32();
     guard(version === PAK_VERSION, () => `not a Metroid Prime PAK (version 0x${version.toString(16)})`);
     c.u32();
@@ -65,18 +71,33 @@ export function openPak(data: Uint8Array): Pak {
     });
     const list = c.list(c.u32(), () => ({ compressed: c.u32() !== 0, type: fourCc(c.u32()), id: c.u32(), size: c.u32(), offset: c.u32() }));
     const entries = new Map(list.map(e => [`${e.type} ${e.id}`, e]));
+    const entryOf = (type: string, id: number) => {
+        const e = entries.get(`${type} ${id}`);
+        guardNotNull(e, `the PAK has no ${type} 0x${id.toString(16)}`);
+        guard(e.offset + e.size <= file.size, () => `${type} 0x${id.toString(16)} runs off its PAK`);
+        return e;
+    };
     return {
         ids: type => [...entries.values()].filter(e => e.type === type).map(e => e.id),
         read: (type, id) => {
-            const e = entries.get(`${type} ${id}`);
-            guardNotNull(e, `the PAK has no ${type} 0x${id.toString(16)}`);
-            guard(e.offset + e.size <= data.length, () => `${type} 0x${id.toString(16)} runs off its PAK`);
-            const raw = data.subarray(e.offset, e.offset + e.size);
+            const e = entryOf(type, id);
+            const raw = file.read(e.offset, e.size);
             if (!e.compressed) return new Bytes(raw);
             const size = new Bytes(raw).readUInt32BE(0);
             const unpacked = inflateRaw(raw.subarray(4 + ZLIB_HEADER_BYTES));
             guard(unpacked.length === size, () => `${type} 0x${id.toString(16)} unpacked to ${unpacked.length} bytes, not ${size}`);
             return new Bytes(unpacked);
+        },
+        open: (type, id) => {
+            const e = entryOf(type, id);
+            guard(!e.compressed, () => `${type} 0x${id.toString(16)} is packed, so it can't be read by range`);
+            return {
+                size: e.size,
+                read(offset, length) {
+                    guard(offset + length <= e.size, () => `${type} 0x${id.toString(16)}: ${length} bytes at ${offset} run off it`);
+                    return file.read(e.offset + offset, length);
+                },
+            };
         },
     };
 }
@@ -102,10 +123,20 @@ export function firstString(strg: Bytes): string {
 export interface WorldRoom {
     readonly nameId: number;
     readonly transform: Affine3;
+    /** the room itself (MREA) */
+    readonly areaId: number;
+}
+
+/** A memory relay: once it is set, entering its target's room sends the target this message. */
+export interface WorldRelay {
+    readonly relay: number;
+    readonly target: number;
+    readonly message: number;
 }
 
 export interface WorldFile {
     readonly rooms: readonly WorldRoom[];
+    readonly relays: readonly WorldRelay[];
     /** the MAPW: each room's MAPA */
     readonly mapId: number;
 }
@@ -115,15 +146,21 @@ export function parseMlvl(bytes: Bytes): WorldFile {
     const c = new Cursor(bytes);
     guard(c.u32() === MLVL_MAGIC, 'not a world (MLVL)');
     c.skip(16);
-    /* the memory relays: {relay, target, message, active} */
-    c.skip(11 * c.u32());
+    const relays = c.list(c.u32(), () => {
+        const entry = { relay: c.u32(), target: c.u32(), message: c.u16() };
+        /* whether it's sent once the room is running too */
+        c.skip(1);
+        return entry;
+    });
     const count = c.u32();
     c.u32();
     const rooms = c.list(count, () => {
         const nameId = c.u32();
         const transform = c.affine();
-        /* the box, the room's model and its id */
-        c.skip(24 + 8);
+        /* the box */
+        c.skip(24);
+        const areaId = c.u32();
+        c.skip(4);
         /* attached rooms, two dependency lists and their offsets */
         c.skip(2 * c.u32());
         c.skip(8 * c.u32());
@@ -133,9 +170,9 @@ export function parseMlvl(bytes: Bytes): WorldFile {
             c.skip(8 * c.u32());
             c.skip(12 * c.u32());
         });
-        return { nameId, transform };
+        return { nameId, transform, areaId };
     });
-    return { rooms, mapId: c.u32() };
+    return { rooms, relays, mapId: c.u32() };
 }
 
 /** The MAPA of each room, in the world's order. */

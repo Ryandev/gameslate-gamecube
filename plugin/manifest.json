@@ -22,6 +22,11 @@
       "url": "https://github.com/CryZe/WindWakerSaves"
     },
     {
+      "name": "PrimeDecomp/prime",
+      "for": "The Metroid Prime decompilation (CC0-1.0): RAM addresses, struct layouts, file formats and item ids",
+      "url": "https://github.com/PrimeDecomp/prime"
+    },
+    {
       "name": "RetroArch and its Dolphin core",
       "for": "The emulator the reads were confirmed in",
       "url": "https://github.com/libretro/dolphin"
@@ -58,6 +63,37 @@
           "name": "GZLE01 rev 0 (The Wind Waker US)",
           "kind": "image",
           "sha1": "baef7b91023a42336cb1e16677a205986fe54e34"
+        }
+      ]
+    },
+    {
+      "id": "metroid-prime",
+      "title": "Metroid Prime",
+      "aliases": [
+        "mp1"
+      ],
+      "inputs": [
+        {
+          "label": "Metroid Prime (US disc, GM8E01, first revision) as a plain disc image: .iso or .gcm",
+          "folders": [
+            "~/.local/share/chimera/content/ngc",
+            "~/Emulation/roms/gc",
+            "~/ROMs/gc",
+            "~/roms/gc",
+            "~/Games/GameCube"
+          ],
+          "extensions": [
+            ".iso",
+            ".gcm"
+          ]
+        }
+      ],
+      "builds": [
+        {
+          "id": "GM8E01.00",
+          "name": "GM8E01 rev 0 (Metroid Prime US)",
+          "kind": "image",
+          "sha1": "ac20c744db18fdf0339f37945e880708fd317231"
         }
       ]
     }

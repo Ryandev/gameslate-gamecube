@@ -1,4 +1,4 @@
-import { Bytes, type InputFile } from '@gameslate/sdk';
+import { Bytes, guard, guardNotNull, type InputFile } from '@gameslate/sdk';
 
 /*
  * A GameCube disc image (a plain .iso/.gcm: Dolphin's compressed RVZ, GCZ and WIA aren't read):
@@ -29,6 +29,14 @@ export interface GcDisc {
      * reads as `res/Stage/sea/Room1.arc`: the root has no name) */
     readonly files: ReadonlyMap<string, DiscFile>;
     read(path: string): Uint8Array;
+    /** the file to read by range: an archive of a hundred megabytes, of which a map needs little */
+    open(path: string): ByteRange;
+}
+
+/** Bytes read by range, from the file's own start. */
+export interface ByteRange {
+    readonly size: number;
+    read(offset: number, length: number): Uint8Array;
 }
 
 /** The header's build id; undefined when the file isn't a plain GameCube disc image (a player's
@@ -93,13 +101,24 @@ function readFst(file: InputFile): Map<string, DiscFile> {
 export function openGcDisc(file: InputFile): GcDisc {
     const buildId = readBuildId(file);
     const files = readFst(file);
+    const open = (path: string): ByteRange => {
+        const at = files.get(path);
+        guardNotNull(at, `the disc has no ${path}`);
+        return {
+            size: at.size,
+            read(offset, length) {
+                guard(offset >= 0 && length >= 0 && offset + length <= at.size, () => `${path}: ${length} bytes at ${offset} run off its ${at.size}`);
+                return file.read(at.offset + offset, length);
+            },
+        };
+    };
     return {
         buildId,
         files,
+        open,
         read(path: string): Uint8Array {
-            const at = files.get(path);
-            if (!at) throw new Error(`the disc has no ${path}`);
-            return file.read(at.offset, at.size);
+            const all = open(path);
+            return all.read(0, all.size);
         },
     };
 }

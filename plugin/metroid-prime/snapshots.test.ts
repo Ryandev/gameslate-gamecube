@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { evaluate } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc } from '../gamecube/disc.js';
 import { fakePrimeMemory } from './fixtures/fake-prime.js';
+import { allPickups, namePickup, takenWhen } from './pickups.js';
 import { primeState, readPrimeRaw } from './source.js';
 import { readRooms } from './tools/area-map.js';
 import { openPak } from './tools/pak.js';
@@ -15,6 +17,8 @@ import { findPrimeWorld } from './worlds.js';
  * that moment, read off a screenshot by hand: the HUD's numbers, and the room the map screen names,
  * which the disc's room list turns back into the number the source read. Nothing here is the dumps'.
  */
+/* a new game starts with items of its own, lost with the frigate */
+const FRIGATE = 0x158efe17;
 const DIR = findLocalEnv('PRIME_SNAPSHOTS');
 const DISC = findLocalEnv('PRIME_DISC');
 const SeenSchema = z
@@ -38,6 +42,16 @@ describe.runIf(DIR && DISC)('against the screen', () => {
         expect(state.phase).toBe('in_stage');
         expect(findPrimeWorld(raw.mlvl)?.name).toBe(seen.world);
         expect(state.counters).toMatchObject(seen.counters);
+        /* two of the game's own books agree: the relays of the pickups taken, and what they gave */
+        if (raw.mlvl !== FRIGATE) {
+            const c = state.counters ?? {};
+            expect(c['energyMax']).toBe((c['energyTanks'] ?? 0) * 100 + 99);
+            expect(c['missilesMax']).toBe((c['missileExpansions'] ?? 0) * 5 + (state.inventory?.includes('missile-launcher') ? 5 : 0));
+            expect(c['artifacts']).toBe(state.inventory?.filter(i => i.startsWith('artifact-of-')).length);
+            const upgrades = allPickups().filter(({ pickup }) => namePickup(pickup).kind === 'upgrades');
+            for (const { worldId, pickup } of upgrades)
+                expect(evaluate(takenWhen(worldId, pickup), state) === 'met', namePickup(pickup).name).toBe(state.inventory?.includes(namePickup(pickup).itemId ?? ''));
+        }
         for (const item of seen.inventoryLacks) expect(state.inventory).not.toContain(item);
         if (seen.room === undefined) return;
         const world = findPrimeWorld(raw.mlvl);
@@ -52,7 +66,7 @@ describe.runIf(DIR && DISC)('against the screen', () => {
                 return out;
             },
         });
-        const rooms = readRooms(openPak(disc.read(world.pak)), world);
+        const rooms = readRooms(openPak(disc.open(world.pak)), world);
         fs.closeSync(fd);
         const room = rooms.find(r => r.index === state.position?.roomId);
         expect(room?.name).toBe(seen.room);
