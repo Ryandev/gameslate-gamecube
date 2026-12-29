@@ -7,10 +7,11 @@ import { openGcDisc } from '../../gamecube/disc.js';
 import { PHAZON_SUIT_SPARE, pickupsOf, PRIME_PICKUPS } from '../pickups.js';
 import { mappedSet, PRIME_US_BUILD, stationFlag, visitedSet } from '../source.js';
 import { findPrimeWorld, LISTED_ROOMS, PRIME_WORLDS } from '../worlds.js';
-import { buildWorldMap, readRooms, roomCell } from './area-map.js';
+import { SAVE_STATION_HINTS, SIDE_PLACES, STORY } from '../guide/story.js';
+import { buildWorldMap, pinCell, readRoomPlaces, readRooms, roomCell } from './area-map.js';
 import { primeExtractor } from './assets.js';
 import { readPickups, readTeleporters } from './script.js';
-import { firstString, openPak, parseMlvl } from './pak.js';
+import { Cursor, firstString, openPak, parseMlvl } from './pak.js';
 
 /*
  * The map code on the player's own disc image (PRIME_DISC): skipped unless it's set. It asserts
@@ -39,6 +40,25 @@ function discInput(): InputFile {
 }
 const openDisc = () => openGcDisc(discInput());
 
+/** Where the game's list of hints (HINT) sends Samus, in its order: the first place of each. */
+function readHintTargets(c: Cursor) {
+    c.skip(4);
+    expect(c.u32()).toBe(1);
+    return c.list(c.u32(), () => {
+        c.at = c.bytes.indexOf(0, c.at) + 1;
+        /* its two times, its text and one more number */
+        c.skip(16);
+        const [first] = c.list(c.u32(), () => {
+            const world = findPrimeWorld(c.u32())?.id;
+            c.skip(4);
+            const room = c.u32();
+            c.skip(4);
+            return { world, room };
+        });
+        return first;
+    });
+}
+
 describe.runIf(DISC)("the player's disc", () => {
     it('is the build the pack reads', () => expect(openDisc().buildId).toBe(PRIME_US_BUILD));
 
@@ -62,7 +82,8 @@ describe.runIf(DISC)("the player's disc", () => {
                 expect(isValidAssetOutput({ kind: 'mesh', id: layer.id, data: mesh, atlas: layer.id })).toBe(true);
                 expect(isValidAssetOutput({ kind: 'floorplan', id: layer.id, drawing: flat })).toBe(true);
                 /* a pin's cell is a room of its own level, so a hidden room hides it */
-                for (const pin of layer.landmarks) if (pin.kind !== 'calibration') expect(pin.cell !== undefined && cells.has(pin.cell), pin.id).toBe(true);
+                const pinCells = new Set(layer.rooms.map(i => pinCell(world.id, i)));
+                for (const pin of layer.landmarks) if (pin.kind !== 'calibration') expect(pin.cell !== undefined && pinCells.has(pin.cell), pin.id).toBe(true);
                 /* and stands on the drawing */
                 const [a, , c, , e, f] = layer.affine;
                 for (const pin of layer.landmarks) {
@@ -127,6 +148,26 @@ describe.runIf(DISC)("the player's disc", () => {
             const onDisc = Object.fromEntries([...withLift].map(i => [i, readTeleporters(pak.open('MREA', rooms[i]?.areaId ?? 0)).map(id => findPrimeWorld(id)?.id)]));
             expect(onDisc, world.id).toEqual(Object.fromEntries(Object.entries(world.lifts).map(([i, to]) => [i, [to]])));
         }
+    }, BUILD_TIMEOUT_MS);
+
+    it("PRIME-15: sends Samus where each of the game's hints does, by the room's own name", () => {
+        const disc = openDisc();
+        const pak = openPak(disc.open('NoARAM.pak'));
+        const [id] = pak.ids('HINT');
+        const targets = readHintTargets(new Cursor(pak.read('HINT', id ?? 0)));
+        expect(targets).toHaveLength(32);
+        const rooms = new Map(PRIME_WORLDS.map(w => [w.id, readRoomPlaces(openPak(disc.open(w.pak)), w)]));
+        for (const place of [...STORY, ...SIDE_PLACES]) {
+            for (const no of place.hints) expect(targets[no], `${place.id}: hint ${no}`).toEqual({ world: place.world, room: place.room });
+            expect(rooms.get(place.world)?.[place.room]?.name, place.id).toBe(place.name);
+        }
+        for (const no of SAVE_STATION_HINTS) {
+            const { world, room } = targets[no] ?? {};
+            expect(world && rooms.get(world)?.[room ?? 0]?.name, `hint ${no}`).toMatch(/^Save Station/);
+        }
+        /* the two rooms the story goes by where no hint does */
+        expect(rooms.get('space-pirate-frigate')?.[25]?.name).toBe('Reactor Core');
+        expect(rooms.get('impact-crater')?.[11]?.name).toBe('Metroid Prime Lair');
     }, BUILD_TIMEOUT_MS);
 
     it('names its worlds as the game does', () => {

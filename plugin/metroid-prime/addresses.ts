@@ -42,7 +42,7 @@ export const PRIME_OFFSETS = {
     gs_worldStates: 0x88,
     gs_playerState: 0x98,
     gs_playTime: 0xa0,
-    /* CHintOptions: how far the game's own hints have got, for Missions */
+    /* CHintOptions: how far the game's own hints have got, a vector of SHintState */
     gs_hints: 0x1f8,
     /* CPlayerState */
     ps_beam: 0x8,

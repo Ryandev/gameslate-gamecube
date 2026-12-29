@@ -142,7 +142,8 @@
             "seen": "An Energy Tank picked up in the running game ticked its own pin and no other."
         },
         "map.nextMarked": {
-            "state": "no"
+            "state": "partial",
+            "note": "Once the game's own hint names the place and its map shows the room; not seen in play."
         },
         "map.routes": {
             "state": "no"
@@ -183,23 +184,27 @@
             "state": "no"
         },
         "missions.walkthrough": {
-            "state": "no"
+            "state": "partial",
+            "note": "Tested on made-up memory: no shared save from the middle of the story was found."
         },
         "missions.side": {
-            "state": "no"
+            "state": "partial",
+            "note": "The artifacts, three extras and any upgrade gone past, not every secret."
         },
         "missions.optionalBosses": {
             "state": "no"
         },
         "missions.requirements": {
-            "state": "no"
+            "state": "partial",
+            "note": "A step names the upgrades its place takes, but not every fight."
         },
         "missions.collectibles": {
             "state": "partial",
             "note": "Tanks, expansions, artifacts and rooms are listed on the Items tab."
         },
         "missions.showOnMap": {
-            "state": "no"
+            "state": "partial",
+            "note": "Once the game's own map shows the room."
         },
         "missions.timeline": {
             "state": "na"
@@ -248,7 +253,7 @@
         },
         "chat.knowsYourGame": {
             "state": "partial",
-            "note": "It is told the world, energy, missiles and what was found, and has no guide yet."
+            "note": "It is told the world, energy, missiles, what was found and the next step."
         },
         "chat.suggestions": {
             "state": "no"

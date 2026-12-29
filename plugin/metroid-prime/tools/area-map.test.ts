@@ -1,9 +1,10 @@
-import { evaluate, isPinHidden, spoilerView, type GameState } from '@gameslate/sdk';
+import { cellViewFor, evaluate, isPinHidden, type GameState, type MapLayer } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { areaBit, visitedSet } from '../source.js';
+import { STORY, storyPin } from '../guide/story.js';
+import { areaBit, stationFlag, visitedSet } from '../source.js';
 import { PRIME_PICKUPS } from '../pickups.js';
 import { PRIME_WORLDS, type PrimeWorldId } from '../worlds.js';
-import { buildWorldMap, doorPins, worldTold, type PlacedRoom } from './area-map.js';
+import { buildWorldMap, doorPins, pinCell, worldTold, type PlacedRoom } from './area-map.js';
 import type { DoorKind, Vec3 } from './mapa.js';
 
 /* hand-made rooms: a door's two records, one in each room, a unit apart */
@@ -76,32 +77,65 @@ const visited = (id: PrimeWorldId, rooms: readonly number[]): GameState => {
     const none = Object.fromEntries(PRIME_WORLDS.map(w => [visitedSet(w.id), Array.from({ length: 8 }, () => 0)]));
     return { ...stateOf([], []), flagSets: { ...none, [visitedSet(id)]: bytes } };
 };
-const pinsIn = (id: PrimeWorldId) => {
+const LEVELS = ['found', 'left', 'all'] as const;
+const levelsOf = (id: PrimeWorldId, shownByStation = false): MapLayer[] => {
     const at = (i: number): Vec3 => [i * 100, 0, i * 100];
     const rooms = Array.from({ length: worldOf(id).rooms }, (_, i): PlacedRoom => {
         const [x, y, z] = at(i);
         return {
             index: i,
             name: `Room ${i}`,
-            shownByStation: false,
+            shownByStation,
             surfaces: [{ normal: [0, 1, 0], triangles: [[[x, y, z], [x + 9, y, z], [x, y, z + 9]]], outlines: [] }],
             objects: worldOf(id).lifts[i] ? [{ kind: 'lift', at: at(i) }] : [],
             pickups: new Map(PRIME_PICKUPS[id].filter(p => p.room === i).map(p => [p.object, at(i)])),
         };
     });
-    return buildWorldMap(worldOf(id), rooms).levels.flatMap(l => l.layer.landmarks);
+    return buildWorldMap(worldOf(id), rooms).levels.map(l => l.layer);
 };
+const pinsIn = (id: PrimeWorldId) => levelsOf(id).flatMap(l => l.landmarks);
 
 describe("a room the game's own map doesn't show yet", () => {
-    it('PRIME-09: shows its pickups and elevators as nothing but a "?"', () => {
-        const pins = pinsIn('tallon-overworld');
-        expect(pins.length).toBe(PRIME_PICKUPS['tallon-overworld'].length + 5);
-        for (const pin of pins) {
-            if (!pin.revealWhen) throw new Error(`${pin.id} is always named`);
-            const room = Number(pin.cell?.split('_').at(-1));
-            const view = (rooms: readonly number[]) => (['found', 'left', 'all'] as const).map(level => spoilerView(level, { found: 'unmet', safe: evaluate(pin.revealWhen ?? { has: '' }, visited('tallon-overworld', rooms)), kind: 'find' }));
-            expect(view([]), pin.id).toEqual(['withheld', 'masked', 'shown']);
-            expect(view([room]), pin.id).toEqual(['shown', 'shown', 'shown']);
+    const viewsOf = (layer: MapLayer, cell: string, state: GameState) => LEVELS.map(level => cellViewFor(layer, state, level)(cell));
+
+    it('PRIME-09: has no pins at all, not even a "?", short of Everything', () => {
+        const [level] = levelsOf('tallon-overworld');
+        if (!level) throw new Error('no level');
+        const pins = [...level.landmarks, ...doorPins(world, [room(0, [['wave', 10]])])];
+        /* every pickup, five elevators, three places of the story, a door and its open twin */
+        expect(pins.length).toBe(PRIME_PICKUPS['tallon-overworld'].length + 5 + 3 + 2);
+        for (const pin of level.landmarks) {
+            const cell = pin.cell ?? '';
+            const at = Number(cell.split('_').at(-1));
+            expect(cell, pin.id).toBe(pinCell('tallon-overworld', at));
+            expect(viewsOf(level, cell, visited('tallon-overworld', [])), pin.id).toEqual(['withheld', 'withheld', 'shown']);
+            expect(viewsOf(level, cell, visited('tallon-overworld', [at])), pin.id).toEqual(['shown', 'shown', 'shown']);
+            /* and nothing else holds it back as a "?" */
+            expect(pin.revealWhen, pin.id).toBeUndefined();
+        }
+        for (const pin of doorPins(world, [room(3, [['wave', 10]])])) expect(pin).toMatchObject({ cell: pinCell('space-pirate-frigate', 3) });
+    });
+
+    it('PRIME-09: but keeps its shape in the outline', () => {
+        const [level] = levelsOf('tallon-overworld');
+        if (!level) throw new Error('no level');
+        expect(viewsOf(level, 'tallon-overworld_3', visited('tallon-overworld', []))).toEqual(['withheld', 'masked', 'shown']);
+    });
+
+    it('PRIME-09: a Map Station shows its pins as it shows the room', () => {
+        const [level] = levelsOf('chozo-ruins', true);
+        if (!level) throw new Error('no level');
+        const used: GameState = { ...visited('chozo-ruins', []), flags: { [stationFlag('chozo-ruins')]: true } };
+        expect(viewsOf(level, pinCell('chozo-ruins', 5), used)).toEqual(['shown', 'shown', 'shown']);
+    });
+
+    it('PRIME-11: Next marks a pin that is on the map, in the room it names', () => {
+        for (const p of STORY) {
+            const { pinId, kind } = storyPin(p);
+            const pin = levelsOf(p.world).flatMap(l => l.landmarks).find(l => (kind === 'lift' ? l.goal?.pinId : l.id) === pinId);
+            expect(pin?.cell, p.id).toBe(pinCell(p.world, p.room));
+            /* a pin made for Next is drawn for nothing else */
+            if (kind === 'room') expect(pin?.goal, p.id).toEqual({ locationId: p.world, pinId });
         }
     });
 
@@ -116,8 +150,8 @@ describe("a room the game's own map doesn't show yet", () => {
     it('PRIME-08: an elevator says the world it goes to', () => {
         const lifts = pinsIn('tallon-overworld').filter(p => p.category === 'elevators');
         expect(Object.fromEntries(lifts.map(p => [p.cell, p.label]))).toMatchObject({
-            'tallon-overworld_14': 'Elevator to Chozo Ruins',
-            'tallon-overworld_23': 'Elevator to Magmoor Caverns',
+            'pins_tallon-overworld_14': 'Elevator to Chozo Ruins',
+            'pins_tallon-overworld_23': 'Elevator to Magmoor Caverns',
         });
     });
 

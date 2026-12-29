@@ -1,6 +1,7 @@
 import { guard, guardNotNull, indexMesh, meshWithCells, type Condition, type FloorplanDrawingOutput, type FloorplanLayer, type LocationMeta, type MapLandmark, type MapLayer } from '@gameslate/sdk';
 import { areaBit, mappedSet, stationFlag, toMapAxes, visitedSet } from '../source.js';
 import { namePickup, pickupId, PRIME_PICKUPS, takenWhen, type PickupKind } from '../pickups.js';
+import { beenTo, STORY, storyPin } from '../guide/story.js';
 import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 import { inWorld, parseMapa, type DoorKind, type MapObject, type RoomMap, type Vec3 } from './mapa.js';
 import { firstString, parseMapw, parseMlvl, type Pak, type WorldRoom } from './pak.js';
@@ -21,8 +22,6 @@ const HEADER_BYTES = 32;
 /* the heading's turn, as the Wind Waker's maps have it: the same axes on the page */
 const HEADING_OFFSET_DEG = 180;
 const HEADING_SIGN = -1;
-const BITS_PER_BYTE = 8;
-const ANY_BIT = 0xff;
 const OPAQUE = 255;
 /* a ceiling or a wall is see-through, so the floors under it show */
 const SEE_THROUGH = 70;
@@ -120,6 +119,13 @@ function locatePickups(pak: Pak, worldId: PrimeWorldId, room: number, areaId: nu
 
 /** A room's cell, one no other world has: a list of every world's rooms marks its cells by it. */
 export const roomCell = (worldId: PrimeWorldId, index: number): string => `${worldId}_${index}`;
+
+/**
+ * The cell a room's pins are in, which nothing is drawn in. A room the game's map doesn't show yet
+ * keeps its shape in the outline (`exploredWhen`), but its pins are nothing at all until then, short
+ * of Everything (`secretWhen`): a "?" over no room says nothing a player can use.
+ */
+export const pinCell = (worldId: PrimeWorldId, index: number): string => `pins_${worldId}_${index}`;
 
 /** When the game's own map shows a room: Samus was there, or its map says so (CMapArea::GetIsVisibleToAutoMapper). */
 export function roomShown(world: PrimeWorld, room: Pick<RoomPlace, 'index' | 'shownByStation'>): Condition {
@@ -257,11 +263,9 @@ function pickupPins(world: PrimeWorld, room: PlacedRoom): MapLandmark[] {
                 label: name,
                 world: roundWorld(at),
                 kind: 'poi',
-                cell: roomCell(world.id, room.index),
+                cell: pinCell(world.id, room.index),
                 ...pickupCategory(kind),
                 collectedBy: takenWhen(world.id, p),
-                /* a "?" until the game's own map shows the room */
-                revealWhen: roomShown(world, room),
                 context: `In ${room.name}.`,
             },
         ];
@@ -272,15 +276,15 @@ function stationPin(world: PrimeWorld, room: PlacedRoom, o: MapObject, kind: Exc
     const pin = {
         id: `${kind}_${room.index}_${i}`,
         world: roundWorld(o.at),
-        cell: roomCell(world.id, room.index),
-        /* the game's own map names an elevator's room by where it goes, once it shows the room */
-        revealWhen: roomShown(world, room),
+        cell: pinCell(world.id, room.index),
         context: `In ${room.name}.`,
     };
     if (kind !== 'lift') return { ...pin, label: STATION_LABELS[kind], kind: 'poi', category: 'stations', tint: 'grey' };
     const to = PRIME_WORLDS.find(w => w.id === world.lifts[room.index]);
     guard(to !== undefined, () => `${world.name}: no world for the elevator in room ${room.index}`);
-    return { ...pin, label: `Elevator to ${to.name}`, kind: 'exit', category: 'elevators' };
+    /* the game's own map names the elevator's room by where it goes, once it shows the room */
+    const goal = GOAL_LIFTS.get(roomCell(world.id, room.index));
+    return { ...pin, label: `Elevator to ${to.name}`, kind: 'exit', category: 'elevators', ...(goal ? { goal: { locationId: world.id, pinId: goal, always: true } } : {}) };
 }
 
 /**
@@ -288,11 +292,10 @@ function stationPin(world: PrimeWorld, room: PlacedRoom, o: MapObject, kind: Exc
  * it names by the world. So the app may name it too, on a device that never saw her there.
  */
 export function worldTold(world: PrimeWorld): Condition {
-    const been = Array.from({ length: Math.ceil(world.rooms / BITS_PER_BYTE) }, (_, index): Condition => ({ bit: { set: visitedSet(world.id), index, mask: ANY_BIT } }));
     const lifts = PRIME_WORLDS.flatMap(from =>
         Object.entries(from.lifts).flatMap(([index, to]) => (to === world.id ? [roomShown(from, { index: Number(index), shownByStation: false })] : [])),
     );
-    return { any: [...been, ...lifts] };
+    return { any: [beenTo(world.id), ...lifts] };
 }
 
 /** One room's side of a door. */
@@ -340,8 +343,7 @@ function doorSidePins(world: PrimeWorld, side: DoorSide, hidden: readonly Condit
         id: side.id,
         label: DOOR_LABELS[side.opens],
         world: roundWorld(side.at),
-        cell: roomCell(world.id, side.room.index),
-        revealWhen: roomShown(world, side.room),
+        cell: pinCell(world.id, side.room.index),
         kind: 'exit' as const,
     };
     const when = (extra: readonly Condition[]) => ([...hidden, ...extra].length > 0 ? { hiddenWhen: { any: [...hidden, ...extra] } } : {});
@@ -354,9 +356,31 @@ function doorSidePins(world: PrimeWorld, side: DoorSide, hidden: readonly Condit
     ];
 }
 
+/* the elevators Next can send her to, by their room's cell: their own pin takes the mark */
+const GOAL_LIFTS: ReadonlyMap<string, string> = new Map(STORY.flatMap(p => (storyPin(p).kind === 'lift' ? [[roomCell(p.world, p.room), storyPin(p).pinId] as const] : [])));
+
+/** A place Next sends Samus to where no pin of its own stands: one in the middle of its room, drawn only while Next is it. */
+function goalPins(world: PrimeWorld, room: PlacedRoom): MapLandmark[] {
+    const place = STORY.find(p => p.world === world.id && p.room === room.index && storyPin(p).kind === 'room');
+    if (!place) return [];
+    const { min, max } = boxOf(pointsOf([room]));
+    const { pinId } = storyPin(place);
+    return [
+        {
+            id: pinId,
+            label: room.name,
+            world: roundWorld([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2]),
+            kind: 'poi',
+            cell: pinCell(world.id, room.index),
+            goal: { locationId: world.id, pinId },
+        },
+    ];
+}
+
 const pinsOf = (world: PrimeWorld, rooms: readonly PlacedRoom[]): MapLandmark[] => [
     ...doorPins(world, rooms),
     ...rooms.flatMap(room => [
+        ...goalPins(world, room),
         ...room.objects.flatMap((o, i) => (o.kind === 'door' ? [] : [stationPin(world, room, o, o.kind, i)])),
         ...pickupPins(world, room),
     ]),
@@ -385,6 +409,7 @@ const cornerPins = (rooms: readonly PlacedRoom[]): MapLandmark[] => {
 function buildLevel(world: PrimeWorld, rooms: readonly PlacedRoom[], frame: Frame, no: number | undefined): BuiltLevel {
     const id = no === undefined ? world.id : `${world.id}-${no}`;
     const pins = pinsOf(world, rooms);
+    const pinsWhen = Object.fromEntries(rooms.map(r => [pinCell(world.id, r.index), roomShown(world, r)]));
     const layer: MapLayer = {
         id,
         name: no === undefined ? world.name : `Level ${no}`,
@@ -395,7 +420,8 @@ function buildLevel(world: PrimeWorld, rooms: readonly PlacedRoom[], frame: Fram
         headingOffsetDeg: HEADING_OFFSET_DEG,
         headingSign: HEADING_SIGN,
         landmarks: pins.length < LAYER_PINS_MIN ? [...pins, ...cornerPins(rooms)] : pins,
-        exploredWhen: Object.fromEntries(rooms.map(r => [roomCell(world.id, r.index), roomShown(world, r)])),
+        exploredWhen: { ...Object.fromEntries(rooms.map(r => [roomCell(world.id, r.index), roomShown(world, r)])), ...pinsWhen },
+        secretWhen: pinsWhen,
         ...(no === undefined ? {} : { levels: [world.name, `Level ${no}`] }),
     };
     return { layer, flat: drawFlat(world.id, rooms, frame), mesh: buildAreaMesh(world.id, rooms) };

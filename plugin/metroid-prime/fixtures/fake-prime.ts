@@ -27,6 +27,8 @@ export interface FakePrime {
     /** item id → [amount, capacity] */
     items?: Readonly<Record<number, readonly [number, number]>>;
     health?: number;
+    /** each hint's state, in the disc's order */
+    hints?: readonly number[];
     initPhase?: number;
     worldPhase?: number;
     /** the world CStateManager has loaded, when it isn't the save's */
@@ -102,6 +104,15 @@ export function fakePrimeMem1(f: FakePrime = {}): Uint8Array {
         u32(at, amount);
         u32(at + 4, capacity);
     }
+    const hints = f.hints ?? [];
+    const hintList = alloc(hints.length * PRIME_SIZES.SHintState);
+    u32(GAME_STATE + O.gs_hints + O.vec_count, hints.length);
+    u32(GAME_STATE + O.gs_hints + O.vec_items, hintList);
+    hints.forEach((state, i) => {
+        u32(hintList + i * PRIME_SIZES.SHintState, state);
+        /* its clock, which the pack doesn't read */
+        f32(hintList + i * PRIME_SIZES.SHintState + 4, 900);
+    });
     const m = PRIME_SYMBOLS.stateManager;
     u32(m + O.sm_updateFrame, 1000);
     u32(m + O.sm_initPhase, f.initPhase ?? 2);

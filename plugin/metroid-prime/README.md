@@ -4,9 +4,9 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Metroid Prime](README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, POIs, auto-hide, notes | items (full)+gear; missions (collectibles) | — |
+| [Metroid Prime](README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side+collectibles) | — |
 
-**2 stars: 35%**
+**2 stars: 40%**
 
 Map 13 of 31, Items 4 of 8, Missions 0 of 7, Manual 0 of 14, Chat 0 of 3
 
@@ -39,8 +39,10 @@ shape or place is in this repo. A build takes under half a minute.
   record that it was taken.
 - **Doors**, named by their colour. The Map starts with the ones Samus can't open yet; those she can
   are a switch in its options.
-- **Elevators, Save Stations and Missile Stations**, each a "?" until the game's own map shows its
-  room, as pickups and doors are. An elevator then says which world it goes to.
+- **Elevators, Save Stations and Missile Stations.** An elevator says which world it goes to.
+- **A pin waits for its room:** below "Everything" nothing marks a room the game's own map doesn't
+  show yet. The Items tab still counts what is left.
+- **Next's place is marked** once the game's own hint has named it and its map shows the room.
 
 ## Vitals, Inventory, Missions & Reference
 
@@ -48,7 +50,12 @@ shape or place is in this repo. A build takes under half a minute.
   artifacts once the Artifact Temple has been visited.
 - **Checklists on the Items tab:** Energy Tanks, Missile Expansions, Power Bomb Expansions, artifacts
   and rooms, by world and room.
-- **Missions and Reference** are not written yet.
+- **Missions:** the story in chapters, from the frigate to the crater. The game's own hints lead it:
+  until one names a room, Next says what to try with what Samus has just found; then it names the
+  room, how to get in and what that takes. Skip a place and Next goes on when the story does.
+- **Side Quests:** the artifacts with their count, three extras the game's hints lead to, and any
+  upgrade the story went on without.
+- **Reference** is not written yet.
 
 ## Limitations
 
@@ -57,6 +64,8 @@ shape or place is in this repo. A build takes under half a minute.
 - **Not shown:** the name of the room Samus is in, the Map Stations, and pictures of the items.
 - **Can be wrong:** rooms that cross at different heights in one world overlap from above; tilt the
   map to tell them apart. An item in a cave the game's own map leaves out stands beside its room.
+  Next can lag behind you: the game's hints wait some minutes before they name a place, and Next waits
+  with them, even with hints switched off in the game's options.
 - **Not supported:** the PAL and Japanese discs, the later US revision, the Trilogy and Remastered.
 
 ## Verification
@@ -69,5 +78,9 @@ shape or place is in this repo. A build takes under half a minute.
 - **An Energy Tank picked up in the running game (2026-12-29)**, on a copy of a shared save changed
   so that the tank was still there: the memory after it ticks that pickup and no other, and the tank
   count rises by one.
+- **The game's hints on real saves (2026-12-29):** none raised in a new game, all done on three
+  finished ones. **A hint half way, waiting or on show, was never seen in the running game:** no save
+  from the middle of the story was found, so Next between the first room and the last is tested on
+  made-up memory only.
 - **Not seen in play:** an elevator ride between worlds, the return to the title, and the Impact
   Crater.

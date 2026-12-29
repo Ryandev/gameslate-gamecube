@@ -1,0 +1,426 @@
+/*! Derived from PrimeDecomp/prime (CC0-1.0): what a hint's states mean, from its CHintOptions */
+import { guardNotNull, type Condition } from '@gameslate/sdk';
+import { pickupId, PRIME_PICKUPS } from '../pickups.js';
+import { areaBit, HINTS_SET, visitedSet } from '../source.js';
+import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
+
+/*
+ * The places the game's own hints send Samus to, in the order the story needs them. That order is
+ * not the hints' numbers: it is which pickup or room raises which hint (checked against the disc's
+ * scripts, 2026-12-29). A hint is raised, waits some minutes, is shown on the game's map, and is done
+ * once its place is reached. So the pack names a place when the game has, and not before.
+ *
+ * Text is our own words. Each tip is in two public walkthroughs (omegametroid.com's
+ * and metroid.retropixel.net's) and names no upgrade, boss or other room the player may not have met.
+ */
+
+/* a hint's byte: 1 waiting, 2 shown, 3 done */
+const RAISED = 0b11;
+const SHOWN = 0b10;
+const hint = (no: number, mask: number): Condition => ({ bit: { set: HINTS_SET, index: no, mask } });
+const hintDone = (no: number): Condition => ({ all: [hint(no, 0b01), hint(no, 0b10)] });
+
+const ANY_BIT = 0xff;
+const BITS_PER_BYTE = 8;
+
+function worldOf(id: PrimeWorldId): PrimeWorld {
+    const world = PRIME_WORLDS.find(w => w.id === id);
+    guardNotNull(world, `metroid-prime: no world ${id}`);
+    return world;
+}
+
+/** Samus has been in that room. */
+export const beenIn = (world: PrimeWorldId, room: number): Condition => ({ bit: { set: visitedSet(world), ...areaBit(room) } });
+
+/** Samus has been in any room of that world. */
+export function beenTo(id: PrimeWorldId): Condition {
+    return { any: Array.from({ length: Math.ceil(worldOf(id).rooms / BITS_PER_BYTE) }, (_, index): Condition => ({ bit: { set: visitedSet(id), index, mask: ANY_BIT } })) };
+}
+
+export type StoryChapterId = 'ruins' | 'fire-and-snow' | 'further-in' | 'under-water' | 'mines' | 'last-doors' | 'artifacts';
+
+export interface StoryPlace {
+    readonly id: string;
+    readonly chapter: StoryChapterId;
+    /** the game's hints that send Samus here, by number: the first by the story, the rest by another way */
+    readonly hints: readonly number[];
+    readonly world: PrimeWorldId;
+    readonly room: number;
+    /** the room as the game names it */
+    readonly name: string;
+    /** Next until the game has named the place: names nothing that isn't held or seen by then */
+    readonly before: { readonly title: string; readonly text: string };
+    readonly title: string;
+    readonly text: string;
+    /** what shows she has done what the place is for */
+    readonly done: Condition;
+    /** the hints that only doing it raises: the story has gone on, whatever `done` says */
+    readonly raises?: readonly number[];
+    readonly needs?: readonly string[];
+    /** the upgrade there, for Missions, and the pickup's object (pickups.ts) */
+    readonly upgrade?: { readonly item: string; readonly object: number };
+}
+
+const has = (item: string): Condition => ({ has: item });
+
+/* the place's name comes when the game's own hint does, which can take some minutes */
+const WAIT = 'The game’s own hint comes after a while, and this page names the place once it does.';
+
+export const STORY: readonly StoryPlace[] = [
+    {
+        id: 'chozo-elevator',
+        chapter: 'ruins',
+        hints: [5],
+        world: 'tallon-overworld',
+        room: 14,
+        name: 'Transport to Chozo Ruins West',
+        before: { title: 'Look around where you landed', text: `Most ways out need something you don’t have yet. ${WAIT}` },
+        title: 'Find the Transport to Chozo Ruins West',
+        text: 'Leave the landing site by the door on the ship’s right. It is the one way open to you, and it leads through a canyon to the elevator.',
+        done: beenTo('chozo-ruins'),
+        raises: [6],
+    },
+    {
+        id: 'hive-totem',
+        chapter: 'ruins',
+        hints: [6],
+        world: 'chozo-ruins',
+        room: 36,
+        name: 'Hive Totem',
+        before: { title: 'Go into the ruins', text: `Go on from the elevator. ${WAIT}` },
+        title: 'Go to the Hive Totem',
+        text: 'What stands in the middle of the room is bait. Be ready for a fight before you take it.',
+        done: has('missile-launcher'),
+        raises: [7],
+        upgrade: { item: 'missile-launcher', object: 0x2401dc },
+    },
+    {
+        id: 'ruined-shrine',
+        chapter: 'ruins',
+        hints: [7],
+        world: 'chozo-ruins',
+        room: 9,
+        name: 'Ruined Shrine',
+        before: { title: 'Try your missiles on shielded doors', text: `A missile breaks the shield off a door. ${WAIT}` },
+        title: 'Go to the Ruined Shrine',
+        text: 'A shielded door in the big plaza leads there: break the shield with a missile and follow the winding hall. Walking up to the prize starts a fight.',
+        done: has('morph-ball'),
+        raises: [8],
+        needs: ['missile-launcher'],
+        upgrade: { item: 'morph-ball', object: 0x90024 },
+    },
+    {
+        id: 'burn-dome',
+        chapter: 'ruins',
+        hints: [8, 9],
+        world: 'chozo-ruins',
+        room: 48,
+        name: 'Burn Dome',
+        before: { title: 'Roll through the low openings', text: `Small gaps you walked past are ways through now. ${WAIT}` },
+        title: 'Go to the Burn Dome',
+        text: 'The way starts at a low opening you had to leave: the one in the room where you broke your first shielded door and found an Energy Tank.',
+        done: has('morph-ball-bomb'),
+        raises: [10],
+        needs: ['morph-ball'],
+        upgrade: { item: 'morph-ball-bomb', object: 0x30278a },
+    },
+    {
+        id: 'sunchamber',
+        chapter: 'ruins',
+        hints: [10],
+        world: 'chozo-ruins',
+        room: 37,
+        name: 'Sunchamber',
+        before: { title: 'Bomb the cracked walls', text: `Weak blocks and walls give way to a bomb. ${WAIT}` },
+        title: 'Go to the Sunchamber',
+        text: 'Climb the room with the giant tree and scan its four symbols: they open the door at the top. Save first, for the fight at the end is a big one.',
+        done: has('varia-suit'),
+        raises: [11],
+        needs: ['morph-ball-bomb'],
+        upgrade: { item: 'varia-suit', object: 0x2528ee },
+    },
+    {
+        id: 'magmoor-elevator',
+        chapter: 'fire-and-snow',
+        hints: [11],
+        world: 'chozo-ruins',
+        room: 24,
+        name: 'Transport to Magmoor Caverns North',
+        before: { title: 'Find a way out of the ruins', text: `You can stand far more heat than before. ${WAIT}` },
+        title: 'Take the Transport to Magmoor Caverns North',
+        text: 'The heat at the bottom of this elevator would have killed you before. Your new suit stands it.',
+        done: beenTo('magmoor-caverns'),
+        raises: [12],
+        needs: ['varia-suit'],
+    },
+    {
+        id: 'phendrana-elevator',
+        chapter: 'fire-and-snow',
+        hints: [12],
+        world: 'magmoor-caverns',
+        room: 13,
+        name: 'Transport to Phendrana Drifts North',
+        before: { title: 'Cross the caverns', text: `Keep out of the lava, which hurts whatever you wear. ${WAIT}` },
+        title: 'Take the Transport to Phendrana Drifts North',
+        text: 'Cross the lava lakes by their platforms and go on past the Monitor Station. The elevator is on its far side.',
+        done: beenTo('phendrana-drifts'),
+        raises: [13],
+    },
+    {
+        id: 'phendrana-canyon',
+        chapter: 'fire-and-snow',
+        hints: [13],
+        world: 'phendrana-drifts',
+        room: 16,
+        name: 'Phendrana Canyon',
+        before: { title: 'Look around in the snow', text: `Some doors here want a beam you don’t have. ${WAIT}` },
+        title: 'Go to Phendrana Canyon',
+        text: 'Scan the symbol by the floating ice. The platforms line up, and are your steps to the tower at the far end.',
+        done: has('boost-ball'),
+        raises: [14],
+        upgrade: { item: 'boost-ball', object: 0x1000e1 },
+    },
+    {
+        id: 'tallon-canyon',
+        chapter: 'further-in',
+        hints: [14],
+        world: 'tallon-overworld',
+        room: 6,
+        name: 'Tallon Canyon',
+        before: { title: 'Try the half-pipes', text: `Boosting from side to side takes you up to ledges you couldn’t reach. ${WAIT}` },
+        title: 'Go back to Tallon Canyon',
+        text: 'Boost up its half-pipe to the high ledge and bomb the way open. You come out high above your ship: cross the gaps to the door beyond.',
+        done: has('space-jump-boots'),
+        raises: [15],
+        needs: ['boost-ball', 'morph-ball-bomb'],
+        upgrade: { item: 'space-jump-boots', object: 0x40007 },
+    },
+    {
+        id: 'chapel-of-the-elders',
+        chapter: 'further-in',
+        hints: [15],
+        world: 'phendrana-drifts',
+        room: 14,
+        name: 'Chapel of the Elders',
+        before: { title: 'Jump to what was out of reach', text: `A second jump in the air reaches many places you passed. ${WAIT}` },
+        title: 'Go to the Chapel of the Elders',
+        text: 'A gate at the top of the ice temple bars the way. Break the right statue with a missile: the slot behind it lowers the gate. Bomb the tunnel beyond, and expect a fight at its end.',
+        done: has('wave-beam'),
+        raises: [18],
+        needs: ['space-jump-boots', 'morph-ball-bomb'],
+        upgrade: { item: 'wave-beam', object: 0xe0058 },
+    },
+    {
+        id: 'research-core',
+        chapter: 'further-in',
+        hints: [18],
+        world: 'phendrana-drifts',
+        room: 40,
+        name: 'Research Core',
+        before: { title: 'Try the purple doors', text: `Your new beam opens them. ${WAIT}` },
+        title: 'Go to the Research Core',
+        text: 'Three force fields close off the middle of the room. Scan a panel for each as you go down. The lights go out when you take what they guard.',
+        done: has('thermal-visor'),
+        raises: [19],
+        needs: ['wave-beam'],
+        upgrade: { item: 'thermal-visor', object: 0x428011c },
+    },
+    {
+        id: 'quarantine-cave',
+        chapter: 'further-in',
+        hints: [19],
+        world: 'phendrana-drifts',
+        room: 24,
+        name: 'Quarantine Cave',
+        before: { title: 'Get out through the dark', text: `A door with no power has a conduit near it, which shows as heat. ${WAIT}` },
+        title: 'Go to the Quarantine Cave',
+        text: 'A door on the way has no power. See its conduit with the Thermal Visor and charge it with the Wave Beam. A big fight waits in the cave.',
+        done: has('spider-ball'),
+        raises: [20],
+        needs: ['thermal-visor', 'wave-beam'],
+        upgrade: { item: 'spider-ball', object: 0x1801ca },
+    },
+    {
+        id: 'antechamber',
+        chapter: 'under-water',
+        hints: [20],
+        world: 'chozo-ruins',
+        room: 61,
+        name: 'Antechamber',
+        before: { title: 'Climb the magnetic tracks', text: `You can hold on to the tracks along walls and ceilings now. ${WAIT}` },
+        title: 'Go to the Antechamber',
+        text: 'It opens off a pool. Bomb the drain at the bottom, and boost up the empty basin to the walkway and its doors.',
+        done: has('ice-beam'),
+        raises: [21],
+        needs: ['morph-ball-bomb', 'boost-ball'],
+        upgrade: { item: 'ice-beam', object: 0x3d0003 },
+    },
+    {
+        id: 'gravity-chamber',
+        chapter: 'under-water',
+        hints: [21],
+        world: 'phendrana-drifts',
+        room: 53,
+        name: 'Gravity Chamber',
+        before: { title: 'Try the white doors', text: `Your new beam opens them. ${WAIT}` },
+        title: 'Go to the Gravity Chamber',
+        text: 'It lies under water, beyond a cave with a lake. Shoot down the stalactites there and use them to cross to the door.',
+        done: has('gravity-suit'),
+        raises: [22],
+        needs: ['ice-beam'],
+        upgrade: { item: 'gravity-suit', object: 0x35001f },
+    },
+    {
+        id: 'crash-site',
+        chapter: 'under-water',
+        hints: [22],
+        world: 'tallon-overworld',
+        room: 8,
+        name: 'Frigate Crash Site',
+        before: { title: 'Explore under water', text: `Water no longer slows you or spoils your jumps. ${WAIT}` },
+        title: 'Go to the Frigate Crash Site',
+        text: 'The way into the wreck is the white door at its front.',
+        /* she may have come by here long before, so a visit alone doesn't do it: the hint does */
+        done: hintDone(22),
+        raises: [23],
+        needs: ['gravity-suit', 'ice-beam'],
+    },
+    {
+        id: 'mines-elevator',
+        chapter: 'mines',
+        hints: [23],
+        world: 'tallon-overworld',
+        room: 43,
+        name: 'Transport to Phazon Mines East',
+        before: { title: 'Go through the wreck', text: 'Dead doors stop you all the way: find each one’s conduits with the Thermal Visor and charge them with the Wave Beam.' },
+        title: 'Take the Transport to Phazon Mines East',
+        text: 'The wreck lets you out by a great hollow tree. The elevator is not far beyond it. Save before you go down: the fights get much harder.',
+        done: beenTo('phazon-mines'),
+        raises: [24],
+        needs: ['gravity-suit', 'thermal-visor', 'wave-beam'],
+    },
+    {
+        id: 'central-dynamo',
+        chapter: 'mines',
+        hints: [24],
+        world: 'phazon-mines',
+        room: 27,
+        name: 'Central Dynamo',
+        before: { title: 'Work your way down the mines', text: `Save wherever you can. ${WAIT}` },
+        title: 'Go to the Central Dynamo',
+        text: 'Destroy the drone that guards the floor and a hole opens. Below it, roll through the electric maze to the middle, bombing what bars the way.',
+        done: has('power-bomb'),
+        raises: [25],
+        needs: ['morph-ball-bomb'],
+        upgrade: { item: 'power-bomb', object: 0x1b04b1 },
+    },
+    {
+        id: 'ore-processing',
+        chapter: 'mines',
+        hints: [25],
+        world: 'phazon-mines',
+        room: 6,
+        name: 'Ore Processing',
+        before: { title: 'Blow up what bombs couldn’t', text: `Your new bomb clears rubble the small ones only scratch. ${WAIT}` },
+        title: 'Go back to Ore Processing',
+        text: 'Clear its rubble with a Power Bomb, then turn the pillar until the tracks line up. They carry you to the top floor and the door there.',
+        done: has('grapple-beam'),
+        raises: [27],
+        needs: ['power-bomb', 'spider-ball'],
+        upgrade: { item: 'grapple-beam', object: 0x90003 },
+    },
+    {
+        id: 'geothermal-core',
+        chapter: 'last-doors',
+        hints: [27, 28],
+        world: 'magmoor-caverns',
+        room: 20,
+        name: 'Geothermal Core',
+        before: { title: 'Swing where you couldn’t cross', text: `Look for the hooks over wide gaps. ${WAIT}` },
+        title: 'Go to the Geothermal Core',
+        text: 'Bring Power Bombs. The room is a climb from bottom to top, and what you came for is through the door at its very top.',
+        done: has('plasma-beam'),
+        raises: [29, 30],
+        needs: ['grapple-beam', 'power-bomb'],
+        upgrade: { item: 'plasma-beam', object: 0x15001f },
+    },
+    {
+        id: 'life-grove',
+        chapter: 'last-doors',
+        hints: [29, 26],
+        world: 'tallon-overworld',
+        room: 42,
+        name: 'Life Grove',
+        before: { title: 'Try the red doors', text: `Your new beam opens them, and melts ice. ${WAIT}` },
+        title: 'Go to the Life Grove',
+        text: 'Climb the hall by the great tree to the door at the top. In the tunnel beyond, a Power Bomb clears the rock and you roll the rest of the way.',
+        /* the next place's hint comes with the same pickup as this one's, so only what follows it tells */
+        done: { any: [has('x-ray-visor'), has('phazon-suit')] },
+        needs: ['power-bomb'],
+        upgrade: { item: 'x-ray-visor', object: 0x2a0021 },
+    },
+    {
+        id: 'elite-quarters',
+        chapter: 'last-doors',
+        hints: [30],
+        world: 'phazon-mines',
+        room: 26,
+        name: 'Elite Quarters',
+        before: { title: 'Go deeper into the mines', text: `There is more below the floor where you found the Power Bomb. ${WAIT}` },
+        title: 'Go to the Elite Quarters',
+        text: 'It is at the bottom of the mines. Melt the ice off the lock over the door with the Plasma Beam. Save first, for a very hard fight waits inside.',
+        done: has('phazon-suit'),
+        raises: [31],
+        needs: ['plasma-beam', 'x-ray-visor'],
+        upgrade: { item: 'phazon-suit', object: 0x1a04b8 },
+    },
+    {
+        id: 'artifact-temple',
+        chapter: 'artifacts',
+        hints: [31],
+        world: 'tallon-overworld',
+        room: 16,
+        name: 'Artifact Temple',
+        before: { title: 'Look for what you have missed', text: `Little is closed to you now. ${WAIT}` },
+        title: 'Go to the Artifact Temple',
+        text: 'It is a short way from your ship. Walk down to the pillar in the middle.',
+        done: beenIn('tallon-overworld', 16),
+    },
+];
+
+/** The game has shown the hint for the place, or it is done with. */
+export const placeNamed = (p: Pick<StoryPlace, 'hints'>): Condition => ({ any: p.hints.map(no => hint(no, SHOWN)) });
+
+/** The story is past the place: what it is for is done, or only what comes after it is left. */
+export const placeBehind = (p: Pick<StoryPlace, 'done' | 'raises'>): Condition => ({ any: [p.done, ...(p.raises ?? []).map(no => hint(no, RAISED))] });
+
+/**
+ * The pin Next marks for a place, and where the map code finds it: the pickup itself where it lies in
+ * that very room, the elevator, or a pin of its own in the middle of the room.
+ */
+export function storyPin(p: StoryPlace): { readonly kind: 'pickup' | 'lift' | 'room'; readonly pinId: string } {
+    const own = `next-${p.id}`;
+    if (p.upgrade && PRIME_PICKUPS[p.world].some(o => o.object === p.upgrade?.object && o.room === p.room)) return { kind: 'pickup', pinId: pickupId(p.upgrade) };
+    return { kind: worldOf(p.world).lifts[p.room] ? 'lift' : 'room', pinId: own };
+}
+
+/** A hint that sends Samus to an extra, not on the story's way. */
+export interface SidePlace {
+    readonly id: string;
+    readonly hints: readonly number[];
+    readonly world: PrimeWorldId;
+    readonly room: number;
+    readonly name: string;
+    readonly object: number;
+    readonly text: string;
+    readonly needs?: string;
+}
+
+export const SIDE_PLACES: readonly SidePlace[] = [
+    { id: 'transport-access-north', hints: [2], world: 'chozo-ruins', room: 30, name: 'Transport Access North', object: 0x1e0172, text: 'In plain sight, behind the shielded door of the room where you fought for your first missiles.', needs: 'Missiles' },
+    { id: 'furnace', hints: [3], world: 'chozo-ruins', room: 49, name: 'Furnace', object: 0x31000a, text: 'Roll on through the narrow tunnel past the room where you got your bombs: it comes out there.', needs: 'Bombs' },
+    { id: 'watery-hall', hints: [17], world: 'chozo-ruins', room: 41, name: 'Watery Hall', object: 0x290085, text: 'Four symbols hidden about the room open its gate: find and scan them all.' },
+];
+
+/** Hints that send her to a save station, which the Map marks: nothing to do there, so no step. */
+export const SAVE_STATION_HINTS: readonly number[] = [0, 1, 4, 16];

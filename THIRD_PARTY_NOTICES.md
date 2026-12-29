@@ -293,6 +293,7 @@ struct offsets and sizes, item and world ids, and file formats:
   and sizes the probe printed.
 - `plugin/metroid-prime/source.ts`: what each field means (`CStateManager.hpp`, `CGameState.hpp`,
   `CWorldState.hpp`, `CMapWorldInfo.hpp`, `CPlayer.hpp`).
+- `plugin/metroid-prime/guide/story.ts`: what a hint's states mean (`CHintOptions`).
 - `plugin/metroid-prime/items.ts`: the item ids (`CPlayerState::EItemType`).
 - `plugin/metroid-prime/tools/pak.ts`: the PAK and MLVL formats (`CPakFile.cpp`, `CWorld.cpp`).
 - `plugin/metroid-prime/tools/mapa.ts`: the map-area format (`CMapArea.cpp`, `CMappableObject.hpp`).

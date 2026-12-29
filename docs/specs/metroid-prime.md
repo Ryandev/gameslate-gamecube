@@ -20,8 +20,23 @@ artifacts).
   to, are not. _(the maintainer, 2026-12-29)_
 - **PRIME-08** An elevator says which world it goes to ("Elevator to Magmoor Caverns"), once the
   game's own map shows its room, whose name says the same. _(the lead, 2026-12-29)_
-- **PRIME-09** A pin in a room the game's own map doesn't show yet is a "?" below "Everything".
-  _(the lead, 2026-12-29)_
+- **PRIME-09** A pickup, station, elevator or door in a room the game's own map doesn't show yet is
+  not on the Map at all, not even as a "?", below "Everything"; the room keeps its shape in the
+  outline. A used Map Station shows them as it shows the room. _(the lead, 2026-12-29, in place of
+  the "?" of the same day)_
 - **PRIME-10** A pin's picture stands out from the pack's dark ground: only the core's orange,
   yellow and grey pins and its plain ones do, so no pin is red, blue, green or purple. _(the lead,
   2026-12-29)_
+- **PRIME-11** Next names a place, and marks it on the Map, only once the game's own hint has named
+  it; until then Next says what to try, naming no room, world, upgrade or boss the player hasn't
+  met. _(the lead, 2026-12-29)_
+- **PRIME-12** Next follows what the story needs, not the hints' numbers: a place skipped or done
+  early never holds it up, and it never sends her back to one that is done with. _(the lead,
+  2026-12-29)_
+- **PRIME-13** The upgrades come up as the story's steps, one at a time. Side Quests has the
+  artifacts as one quest with a count, once the game has told of them, the extras the game's hints
+  lead to, and an upgrade the story went on without, until she holds it. _(the lead, 2026-12-29)_
+- **PRIME-14** The frigate, before the first hint, goes by the rooms visited; the end, after the
+  last, by the artifacts held and the crater's rooms. _(the lead, 2026-12-29)_
+- **PRIME-15** Every place a hint sends her to is the one the player's own disc gives that hint, by
+  the room's own name. _(the lead, 2026-12-29)_

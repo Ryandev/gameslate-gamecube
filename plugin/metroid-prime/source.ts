@@ -1,4 +1,4 @@
-/*! Derived from PrimeDecomp/prime (CC0-1.0): field meanings from its CStateManager, CGameState, CWorldState, CMapWorldInfo and CPlayerState headers */
+/*! Derived from PrimeDecomp/prime (CC0-1.0): field meanings from its CStateManager, CGameState, CWorldState, CMapWorldInfo, CPlayerState and CHintOptions headers */
 import { guard, type Bytes, type GameState, type Position3D } from '@gameslate/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@gameslate/sdk/plugin';
 import { MEM1_END, MEM1_START, PRIME_CONSTANTS, PRIME_OFFSETS as O, PRIME_SIZES, PRIME_SYMBOLS } from './addresses.js';
@@ -15,6 +15,7 @@ export const PRIME_MENUS_ID = 'menus';
 const MAX_WORLDS = 32;
 const MAX_AREAS = 256;
 const MAX_RELAYS = 512;
+const MAX_HINTS = 64;
 const WORD_BITS = 32;
 const TANK_ENERGY = 100;
 const TRANSFORM_BYTES = 48;
@@ -39,6 +40,8 @@ export interface PrimeRaw {
     readonly worlds: readonly PrimeWorldSave[];
     /** CPlayerState, as the game holds it */
     readonly player: Bytes;
+    /** how far each of the game's hints has got, a HINT_STATE each */
+    readonly hints: readonly number[];
     /** the world being played, once it runs and Samus is in it */
     readonly play: { readonly area: number; readonly transform: Bytes } | null;
 }
@@ -96,6 +99,20 @@ function readWorld(r: Reader, at: number): PrimeWorldSave {
     };
 }
 
+/** The state of each of the game's own hints, in the order of the disc's list. */
+function readHints(r: Reader, gameState: number): number[] {
+    const at = gameState + O.gs_hints;
+    const count = r.u32(at + O.vec_count);
+    guard(count <= MAX_HINTS, () => `metroid-prime: ${count} hints in the save`);
+    if (count === 0) return [];
+    const read = r.bytes(r.u32(at + O.vec_items), count * PRIME_SIZES.SHintState);
+    return Array.from({ length: count }, (_, i) => {
+        const state = read.readUInt32BE(i * PRIME_SIZES.SHintState);
+        guard(state <= HINT_STATE.done, () => `metroid-prime: hint ${i} is in state ${state}`);
+        return state;
+    });
+}
+
 /** The world being played: null while one loads, or after a game was left (the manager is static, so
  * its last world's fields stay behind, over memory that is another's by then). */
 function readPlay(r: Reader, playerState: number, mlvl: number): PrimeRaw['play'] {
@@ -127,6 +144,7 @@ export function readPrimeRaw(memory: GameMemory): PrimeRaw | 'no-game' | null {
                 mlvl,
                 worlds: Array.from({ length: count }, (_, i) => readWorld(r, first + i * PRIME_SIZES.CWorldState)),
                 player: r.bytes(playerState, PRIME_SIZES.CPlayerState),
+                hints: readHints(r, gameState),
                 play: readPlay(r, playerState, mlvl),
             };
         });
@@ -201,6 +219,12 @@ export const mappedSet = (worldId: PrimeWorldId): string => `mapped.${worldId}`;
 /** The flag that a world's Map Station was used, which draws most of its rooms. */
 export const stationFlag = (worldId: PrimeWorldId): string => `map-station.${worldId}`;
 
+/** The flag set of the game's hints: a byte a hint, its HINT_STATE. */
+export const HINTS_SET = 'hints';
+/** CHintOptions' EHintState. The game counts `waiting` down before it shows the hint, and a hint
+ * whose place is reached is `done`, raised before or not. */
+export const HINT_STATE = { never: 0, waiting: 1, shown: 2, done: 3 } as const;
+
 const BITS_PER_BYTE = 8;
 const BYTES_PER_WORD = 4;
 /** Where area `i`'s bit is in either set. */
@@ -228,13 +252,14 @@ export function primeState(raw: PrimeRaw | 'no-game', asOf: number): GameState {
         position: primePosition(raw.play),
         inventory: [...PRIME_UPGRADES, ...PRIME_ARTIFACTS].filter(i => capacity(raw.player, i.no) > 0).map(i => i.id),
         counters: primeCounters(raw.player, worlds),
-        flagSets: Object.fromEntries(
-            worlds.flatMap(({ id, save }) => [
+        flagSets: Object.fromEntries([
+            [HINTS_SET, [...raw.hints]],
+            ...worlds.flatMap(({ id, save }): Array<[string, number[]]> => [
                 [visitedSet(id), wordBytes(save.visited)],
                 [mappedSet(id), wordBytes(save.mapped)],
                 [pickupSet(id), pickupBytes(id, save.relays)],
             ]),
-        ),
+        ]),
         flags: Object.fromEntries(worlds.map(({ id, save }) => [stationFlag(id), save.stationUsed])),
     };
 }

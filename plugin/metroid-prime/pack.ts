@@ -1,6 +1,8 @@
 import { guard, themeFromSeeds, type Catalogue, type CollectibleSet, type GamePack, type GameState } from '@gameslate/sdk';
 import { ARTIFACTS_TOLD, primeItems, primeLayouts } from './inventory.js';
-import { mappedSet, PRIME_GAME_ID, PRIME_MENUS_ID, visitedSet } from './source.js';
+import { missions, missionSections } from './guide/missions.js';
+import { walkthrough } from './guide/walkthrough.js';
+import { HINTS_SET, mappedSet, PRIME_GAME_ID, PRIME_MENUS_ID, visitedSet } from './source.js';
 import { pickupSet, pickupsOf } from './pickups.js';
 import { LISTED_ROOMS, PRIME_WORLD_IDS, PRIME_WORLDS } from './worlds.js';
 
@@ -32,14 +34,16 @@ export const catalogue: Catalogue = {
         { id: 'artifacts', label: 'Chozo Artifacts', max: pickupsOf('artifacts'), revealWhen: ARTIFACTS_TOLD },
         { id: 'rooms', label: 'Rooms', max: LISTED_ROOMS },
     ],
-    flagSets: PRIME_WORLD_IDS.flatMap(id => [visitedSet(id), mappedSet(id), pickupSet(id)]),
+    flagSets: [HINTS_SET, ...PRIME_WORLD_IDS.flatMap(id => [visitedSet(id), mappedSet(id), pickupSet(id)])],
     inventoryLayouts: primeLayouts(),
     counterRow: [
         { kind: 'count', counter: 'missiles' },
         { kind: 'count', counter: 'powerBombs' },
         { kind: 'count', counter: 'artifacts', label: 'Artifacts' },
     ],
-    missions: [],
+    missions,
+    missionSections,
+    walkthrough,
     collectibles,
     reference: [],
     chips: [],
