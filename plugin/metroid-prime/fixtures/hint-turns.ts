@@ -1,9 +1,14 @@
+/*
+ * Ids only: hint, room, script object and item numbers, no value, text or place from the game ("ids
+ * commit, values don't", the core's data-licensing.md). tools/disc.test.ts, run where PRIME_DISC names
+ * the player's own disc, holds every row to it.
+ */
 import type { PrimeWorldId } from '../worlds.js';
 
 /*
- * What raises and drops each of the game's hints, as the disc's own scripts say (disc.test.ts holds
- * every row to them). The tests play by this table, never by what the guide believes: a hint raised
- * once is never raised again, and a drop counts even before the hint was raised. Ids only.
+ * What raises and drops each of the game's hints, as the disc's own scripts say. The tests play by this
+ * table, never by what the guide believes: a hint raised once is never raised again, and a drop counts
+ * even before the hint was raised.
  */
 export interface HintTurn {
     readonly hint: number;

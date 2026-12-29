@@ -55,9 +55,11 @@ place, comes from the disc. A build takes under half a minute.
   and rooms, by world and room.
 - **Missions:** the story in chapters, from the frigate to the crater. It follows the
   game's own record of its hints: until one is due, Next says what to try with what Samus has just
-  found; then it names the room, how to get in and what that takes. Skip a place and Next goes on when the story does.
-- **Side Quests:** the artifacts with their count, three extras the game's hints lead to, and any
-  upgrade the story went on without.
+  found; then it names the room, how to get in and what that takes. Skip a place and Next goes on
+  when the story does.
+- **Side Quests:** the artifacts with their count, two Energy Tanks and the Charge Beam, which the
+  game's hints lead to, and any upgrade the story went on without. The Charge Beam isn't optional:
+  the way to the Quarantine Cave needs it.
 - **Reference** is not written yet.
 
 ## Limitations
@@ -70,7 +72,11 @@ place, comes from the disc. A build takes under half a minute.
   Next can lag behind you: it names a place only when the game's own hint for it is due, which
   can take some minutes. With hints switched off in the game's options none comes up there, but
   Next still names the place.
-- **Not supported:** the PAL and Japanese discs, the later US revision, the Trilogy and Remastered.
+- **Can be wrong:** what was never seen in the running game. Next between the first room and the last
+  has only been tested on made-up memory: no hint was seen waiting or on show. Nor was an elevator
+  ride, the return to the title or the Impact Crater.
+- **Not supported:** anything but the first US disc in RetroArch's Dolphin core: not the PAL and
+  Japanese discs, the later US revision, the Trilogy or Remastered.
 
 ## Verification
 

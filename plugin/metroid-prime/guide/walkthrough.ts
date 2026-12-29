@@ -1,12 +1,13 @@
 import type { Condition, Walkthrough, WalkthroughChapter, WalkthroughStep } from '@gameslate/sdk';
 import { ARTIFACTS_TOLD } from '../inventory.js';
 import { pickupsOf } from '../pickups.js';
-import { beenIn, beenTo, placeBehind, placeNamed, STORY, storyPin, type StoryChapterId, type StoryPlace } from './story.js';
+import { beenIn, beenTo, placeBehind, placeNamed, placeWon, STORY, storyPin, type StoryChapterId, type StoryPlace } from './story.js';
 
 /*
  * The story as Next shows it. The Next card always shows its step's title, so a place is two steps:
  * a look round that names nothing, done once the game's own hint for the place is due, then the place
- * itself. The frigate, before the first hint, and the crater, after the last, go by rooms visited and
+ * itself. A boss's place is a third: once it has fallen, what it left is there to be picked up. The
+ * frigate, before the first hint, and the crater, after the last, go by rooms visited and
  * the artifacts held. A place skipped or done out of order is behind once what it leads to is under
  * way (`placeBehind`); Missions still lists its upgrade (missions.ts).
  */
@@ -18,9 +19,23 @@ const ARTIFACTS = pickupsOf('artifacts');
 
 const lookId = (id: string): string => `before-${id}`;
 
+/** What is left to do where the boss has fallen and its prize still lies. */
+function prizeStep(p: StoryPlace, title: string, won: Condition, behind: Condition): WalkthroughStep {
+    return {
+        id: `${p.id}-prize`,
+        title,
+        text: 'The fight here is won. What it was for is still in the room: pick it up before you go.',
+        locationId: p.world,
+        pinId: storyPin(p).pinId,
+        done: behind,
+        revealWhen: won,
+    };
+}
+
 function placeSteps(p: StoryPlace): WalkthroughStep[] {
     const behind = placeBehind(p);
-    const named: Condition = { any: [placeNamed(p), behind] };
+    const won = p.fightWon && placeWon(p.fightWon.hint);
+    const named: Condition = { any: [placeNamed(p), behind, ...(won ? [won] : [])] };
     return [
         /* its place shows only as a world she has been to */
         { id: lookId(p.id), title: p.before.title, text: p.before.text, locationId: p.world, done: named },
@@ -30,10 +45,11 @@ function placeSteps(p: StoryPlace): WalkthroughStep[] {
             text: p.text,
             locationId: p.world,
             pinId: storyPin(p).pinId,
-            done: behind,
+            done: won ? { any: [behind, won] } : behind,
             revealWhen: placeNamed(p),
             ...(p.needs ? { needs: [...p.needs] } : {}),
         },
+        ...(p.fightWon && won ? [prizeStep(p, p.fightWon.title, won, behind)] : []),
     ];
 }
 

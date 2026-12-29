@@ -17,6 +17,10 @@ type Rooms = ReadonlyArray<readonly [PrimeWorldId, number]>;
 const ON_THE_WAY: Readonly<Record<string, Rooms>> = {
     'mines-elevator': [['tallon-overworld', 27]],
 };
+/* what a later place needs and no place of the story gives: the Super Missile, then the Charge Beam */
+const TAKEN_BESIDE: Readonly<Record<string, Rooms>> = {
+    'research-core': [['phendrana-drifts', 0x1e02f6], ['chozo-ruins', 0x290085]],
+};
 const THEN_THROUGH: Readonly<Record<string, Rooms>> = {
     'chozo-elevator': [['chozo-ruins', 0], ['chozo-ruins', 1]],
     'magmoor-elevator': [['magmoor-caverns', 0]],
@@ -72,6 +76,7 @@ class Play {
         if (p.id === 'artifact-temple') this.visit(p.world, p.room);
         else this.win(p.world, p.room);
         if (p.upgrade) this.take(p.world, p.upgrade.object);
+        for (const [world, object] of TAKEN_BESIDE[p.id] ?? []) this.take(world, object);
         /* the rooms past it whose scripts raise the next hint */
         for (const [world, room] of THEN_THROUGH[p.id] ?? []) this.visit(world, room);
     }
@@ -115,6 +120,24 @@ const landed = () => {
 const placeOf = (id: string | undefined) => STORY.find(p => p.id === id);
 const met = (c: Condition, s: GameState) => evaluate(c, s) === 'met';
 
+/* what a tip can say and the upgrade that takes, with the word a side place's Needs line has for it */
+const ASKS_FOR: ReadonlyArray<readonly [RegExp, string, string?]> = [
+    [/shielded door|(?<!super )\bmissile/i, 'missile-launcher', 'Missiles'],
+    [/super missile/i, 'super-missile'],
+    [/charged beam|charge beam/i, 'charge-beam'],
+    [/\broll\b|low opening/i, 'morph-ball', 'Bombs'],
+    [/(?<!power )\bbomb(s|ing)?\b/i, 'morph-ball-bomb', 'Bombs'],
+    [/power bomb/i, 'power-bomb'],
+    [/\bboost/i, 'boost-ball'],
+    [/magnetic track|tracks (line up|along)/i, 'spider-ball'],
+    [/second jump/i, 'space-jump-boots'],
+    [/conduit/i, 'thermal-visor'],
+    [/conduit|purple door|wave beam/i, 'wave-beam'],
+    [/white door/i, 'ice-beam'],
+    [/plasma beam|red door|\bmelt/i, 'plasma-beam'],
+    [/\bswing\b/i, 'grapple-beam'],
+];
+
 const steps = walkthrough.chapters.flatMap(c => c.steps);
 const ITEM_NAMES = [...PRIME_UPGRADES, ...PRIME_ARTIFACTS];
 
@@ -148,6 +171,14 @@ describe('the table of places', () => {
                 }
             }
         });
+    });
+
+    it.each(STORY)('$id lists what its own words ask for', ({ title, text, needs }) => {
+        for (const [phrase, item] of ASKS_FOR) if (phrase.test(`${title} ${text}`)) expect(needs ?? [], `${phrase}`).toContain(item);
+    });
+
+    it.each(SIDE_PLACES)('$id lists what its own words ask for', ({ text, needs }) => {
+        for (const [phrase, , said] of ASKS_FOR) if (phrase.test(text)) expect(needs ?? '', `${phrase}`).toContain(said ?? 'nothing a side place asks for yet');
     });
 
     it('names every upgrade there as the pickups do', () => {
@@ -246,8 +277,16 @@ describe('PRIME-12: the story in any order', () => {
         const play = landed();
         for (const p of STORY.slice(0, STORY.findIndex(p => p.id === id))) play.wait().reach(p);
         play.wait().win(world, room).wait();
-        expect(play.next).toBe(id);
+        /* the fight is over: the card says to pick up what it left, not that a hard one waits */
+        const wonFight = id !== 'tallon-canyon';
+        expect(play.next).toBe(wonFight ? `${id}-prize` : id);
+        const step = steps.find(s => s.id === `${id}-prize`);
+        if (wonFight) expect(step?.text).toMatch(/pick it up/i);
+        else expect(step).toBeUndefined();
         expect(missionIn(play.state(), `missed-${id}`)).toBe('locked');
+        const place = placeOf(id);
+        if (place?.upgrade) play.take(place.world, place.upgrade.object);
+        expect(play.next).not.toContain(id);
     });
 
     it('keeps the Gravity Chamber first when the ice doors take her to the mines early', () => {

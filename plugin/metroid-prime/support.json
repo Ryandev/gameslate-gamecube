@@ -189,7 +189,7 @@
         },
         "missions.side": {
             "state": "partial",
-            "note": "The artifacts, three extras and any upgrade gone past, not every secret."
+            "note": "The artifacts, two Energy Tanks, the Charge Beam and any upgrade gone past, not every secret."
         },
         "missions.optionalBosses": {
             "state": "no"

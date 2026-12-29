@@ -35,10 +35,12 @@ artifacts).
 - **PRIME-12** Next follows what the story needs, not the hints' numbers: a place skipped or done
   early never holds it up, and it never sends her back to one that is done with. Nor does it go on
   before a place is done: a boss beaten with its prize still there, or an elevator ridden early,
-  puts nothing behind her. _(the lead, 2026-12-29)_
+  puts nothing behind her. With the boss beaten the step says to pick up what it left, and each
+  place lists every upgrade its own words ask for. _(the lead, 2026-12-29)_
 - **PRIME-13** The upgrades come up as the story's steps, one at a time. Side Quests has the
-  artifacts as one quest with a count, once the game has told of them, the extras the game's hints
-  lead to, and an upgrade the story went on without, until she holds it. _(the lead, 2026-12-29)_
+  artifacts as one quest with a count, once the game has told of them, two Energy Tanks and the
+  Charge Beam, which the game's hints lead to, and an upgrade the story went on without, until she
+  holds it. _(the lead, 2026-12-29)_
 - **PRIME-14** The frigate, before the first hint, goes by the rooms visited; the end, after the
   last, by the artifacts held and the crater's rooms. _(the lead, 2026-12-29)_
 - **PRIME-15** Every place a hint sends her to is the one the player's own disc gives that hint, by

@@ -65,6 +65,9 @@ export interface StoryPlace {
      * prize is taken, nor one an elevator open from early on drops (fixtures/hint-turns.ts has them all).
      */
     readonly later?: readonly number[];
+    /** the hint that the fall of the place's boss raises, and Next until what it left is picked up */
+    readonly fightWon?: { readonly hint: number; readonly title: string };
+    /** every upgrade its text asks for, and no more than the way there takes */
     readonly needs?: readonly string[];
     /** the upgrade there, for Missions, and the pickup's object (pickups.ts) */
     readonly upgrade?: { readonly item: string; readonly object: number };
@@ -129,7 +132,7 @@ export const STORY: readonly StoryPlace[] = [
         text: 'Climb the ledges in the Main Plaza to the far door and roll through the low openings of the winding corridor. Go on past the fountain and round the great tree to a shielded door, then up the hall beyond. The last low opening is by a pool.',
         done: has('morph-ball-bomb'),
         later: [10],
-        needs: ['morph-ball'],
+        needs: ['missile-launcher', 'morph-ball'],
         upgrade: { item: 'morph-ball-bomb', object: 0x30278a },
     },
     {
@@ -145,6 +148,7 @@ export const STORY: readonly StoryPlace[] = [
         done: has('varia-suit'),
         /* not 11: the boss's fall raises it before the prize, and the caverns' other elevator drops it */
         later: [13],
+        fightWon: { hint: 11, title: 'Take what you won in the ruins' },
         needs: ['morph-ball-bomb'],
         upgrade: { item: 'varia-suit', object: 0x2528ee },
     },
@@ -214,7 +218,7 @@ export const STORY: readonly StoryPlace[] = [
         text: 'A gate at the top of the ice temple bars the way. Break the right statue with a missile: the slot behind it lowers the gate. Bomb the tunnel beyond, and expect a fight at its end.',
         done: has('wave-beam'),
         later: [18],
-        needs: ['space-jump-boots', 'morph-ball-bomb'],
+        needs: ['missile-launcher', 'space-jump-boots', 'morph-ball-bomb'],
         upgrade: { item: 'wave-beam', object: 0xe0058 },
     },
     {
@@ -241,10 +245,11 @@ export const STORY: readonly StoryPlace[] = [
         name: 'Quarantine Cave',
         before: { title: 'Get out through the dark', text: `A door with no power has a conduit near it, which shows as heat. ${WAIT}` },
         title: 'Go to the Quarantine Cave',
-        text: 'A door on the way has no power. A worn statue over it hides the conduit, and only a missile fired from a charged beam breaks it. Then see the conduit with the Thermal Visor and charge it with the Wave Beam. A big fight waits in the cave.',
+        text: 'A door on the way has no power. A worn statue over it hides the conduit, and only a Super Missile breaks it. That is in Phendrana’s Observatory, which you pass on the way to the Thermal Visor. Firing it takes the Charge Beam too, which Side Quests finds for you once you hold the Super Missile. Then see the conduit with the Thermal Visor and charge it with the Wave Beam. A big fight waits in the cave.',
         done: has('spider-ball'),
         later: [21],
-        needs: ['thermal-visor', 'wave-beam'],
+        fightWon: { hint: 20, title: 'Take what you won in the ice' },
+        needs: ['charge-beam', 'super-missile', 'thermal-visor', 'wave-beam'],
         upgrade: { item: 'spider-ball', object: 0x1801ca },
     },
     {
@@ -259,7 +264,7 @@ export const STORY: readonly StoryPlace[] = [
         text: 'It opens off a pool. Bomb the drain at the bottom, and boost up the empty basin to the walkway and its doors.',
         done: has('ice-beam'),
         later: [21],
-        needs: ['morph-ball-bomb', 'boost-ball'],
+        needs: ['morph-ball-bomb', 'boost-ball', 'spider-ball'],
         upgrade: { item: 'ice-beam', object: 0x3d0003 },
     },
     {
@@ -319,7 +324,7 @@ export const STORY: readonly StoryPlace[] = [
         text: 'Destroy the drone that guards the floor and a hole opens. Below it, roll through the electric maze to the middle, bombing what bars the way.',
         done: has('power-bomb'),
         later: [25],
-        needs: ['morph-ball-bomb'],
+        needs: ['morph-ball', 'morph-ball-bomb'],
         upgrade: { item: 'power-bomb', object: 0x1b04b1 },
     },
     {
@@ -334,7 +339,7 @@ export const STORY: readonly StoryPlace[] = [
         text: 'Clear its rubble with a Power Bomb, then turn the pillar until the tracks line up. They carry you to the top floor and the door there.',
         done: has('grapple-beam'),
         later: [27],
-        needs: ['power-bomb', 'spider-ball'],
+        needs: ['morph-ball-bomb', 'power-bomb', 'spider-ball'],
         upgrade: { item: 'grapple-beam', object: 0x90003 },
     },
     {
@@ -364,7 +369,7 @@ export const STORY: readonly StoryPlace[] = [
         text: 'In the hall by the great hollow tree, a magnetic track runs up to the white door at the top. In the tunnel beyond, a Power Bomb clears the rock and you roll the rest of the way.',
         /* the next place's hint comes with the same pickup as this one's, so only what follows it tells */
         done: { any: [has('x-ray-visor'), has('phazon-suit')] },
-        needs: ['spider-ball', 'power-bomb'],
+        needs: ['ice-beam', 'morph-ball', 'spider-ball', 'power-bomb'],
         upgrade: { item: 'x-ray-visor', object: 0x2a0021 },
     },
     {
@@ -379,7 +384,8 @@ export const STORY: readonly StoryPlace[] = [
         text: 'It is at the bottom of the mines. Melt the ice off the lock over the door with the Plasma Beam. Save first, for a very hard fight waits inside.',
         /* the next hint comes as the boss falls, before the suit is hers, so it says nothing */
         done: { any: [has('phazon-suit'), beenTo('impact-crater')] },
-        needs: ['plasma-beam', 'x-ray-visor'],
+        fightWon: { hint: 31, title: 'Take what you won in the mines' },
+        needs: ['power-bomb', 'plasma-beam', 'x-ray-visor'],
         upgrade: { item: 'phazon-suit', object: 0x1a04b8 },
     },
     {
@@ -414,7 +420,16 @@ export function storyPin(p: StoryPlace): { readonly kind: 'pickup' | 'lift' | 'r
     return { kind: worldOf(p.world).lifts[p.room] ? 'lift' : 'room', pinId: own };
 }
 
-/** A hint that sends Samus to an extra, not on the story's way. */
+/**
+ * The boss there has fallen, by the hint its fall raises. Once that hint is done with it says nothing:
+ * another room can drop it before the fight.
+ */
+export const placeWon = (no: number): Condition => ({ all: [hint(no, RAISED), { not: hintDone(no) }] });
+
+/**
+ * A place a hint sends Samus to that no step of the story is for: two tanks, and the Charge Beam, which
+ * the way to the Quarantine Cave needs.
+ */
 export interface SidePlace {
     readonly id: string;
     readonly hints: readonly number[];
