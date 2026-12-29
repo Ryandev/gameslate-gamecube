@@ -241,7 +241,7 @@ export const STORY: readonly StoryPlace[] = [
         name: 'Quarantine Cave',
         before: { title: 'Get out through the dark', text: `A door with no power has a conduit near it, which shows as heat. ${WAIT}` },
         title: 'Go to the Quarantine Cave',
-        text: 'A door on the way has no power. See its conduit with the Thermal Visor and charge it with the Wave Beam. A big fight waits in the cave.',
+        text: 'A door on the way has no power. A worn statue over it hides the conduit, and only a missile fired from a charged beam breaks it. Then see the conduit with the Thermal Visor and charge it with the Wave Beam. A big fight waits in the cave.',
         done: has('spider-ball'),
         later: [21],
         needs: ['thermal-visor', 'wave-beam'],
