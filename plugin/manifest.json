@@ -2,7 +2,7 @@
   "id": "gamecube",
   "name": "GameCube",
   "author": "Ryandev",
-  "version": "0.8.37",
+  "version": "0.8.38",
   "minSdk": "0.46.0",
   "sdkApi": 5,
   "credits": [
