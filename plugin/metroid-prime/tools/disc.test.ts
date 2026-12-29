@@ -7,7 +7,7 @@ import { openGcDisc } from '../../gamecube/disc.js';
 import { PHAZON_SUIT_SPARE, pickupsOf, PRIME_PICKUPS } from '../pickups.js';
 import { mappedSet, PRIME_US_BUILD, stationFlag, visitedSet } from '../source.js';
 import { findPrimeWorld, LISTED_ROOMS, PRIME_WORLDS } from '../worlds.js';
-import { SAVE_STATION_HINTS, SIDE_PLACES, STORY } from '../guide/story.js';
+import { NEXT_MARKS, SAVE_STATION_HINTS, SIDE_PLACES, STORY } from '../guide/story.js';
 import { HINT_TURNS, type HintTurn } from '../fixtures/hint-turns.js';
 import { buildWorldMap, pinCell, readRoomPlaces, readRooms, roomCell } from './area-map.js';
 import { primeExtractor } from './assets.js';
@@ -122,9 +122,10 @@ describe.runIf(DISC)("the player's disc", () => {
                 drawn.push(...cells);
                 expect(isValidAssetOutput({ kind: 'mesh', id: layer.id, data: mesh, atlas: layer.id })).toBe(true);
                 expect(isValidAssetOutput({ kind: 'floorplan', id: layer.id, drawing: flat })).toBe(true);
-                /* a pin's cell is a room of its own level, so a hidden room hides it */
+                /* a pin's cell is a room of its own level, so a hidden room hides it: all but the mark set ahead of her */
+                const ahead = new Set(NEXT_MARKS.filter(m => m.ahead).map(m => m.pinId));
                 const pinCells = new Set(layer.rooms.map(i => pinCell(world.id, i)));
-                for (const pin of layer.landmarks) if (pin.kind !== 'calibration') expect(pin.cell !== undefined && pinCells.has(pin.cell), pin.id).toBe(true);
+                for (const pin of layer.landmarks) if (pin.kind !== 'calibration') expect(pin.cell !== undefined && pinCells.has(pin.cell), pin.id).toBe(!ahead.has(pin.id));
                 /* and stands on the drawing */
                 const [a, , c, , e, f] = layer.affine;
                 for (const pin of layer.landmarks) {
@@ -209,6 +210,9 @@ describe.runIf(DISC)("the player's disc", () => {
         /* the two rooms the story goes by where no hint does */
         expect(rooms.get('space-pirate-frigate')?.[25]?.name).toBe('Reactor Core');
         expect(rooms.get('impact-crater')?.[11]?.name).toBe('Metroid Prime Lair');
+        /* and those Next's own marks stand in: where the shafts lead down from, and where she landed */
+        expect(rooms.get('impact-crater')?.[5]?.name).toBe('Phazon Infusion Chamber');
+        expect(rooms.get('space-pirate-frigate')?.[0]?.name).toBe('Exterior Docking Hangar');
     }, BUILD_TIMEOUT_MS);
 
     it('PRIME-12: raises and drops each hint where the table of the tests says, and nowhere else', () => {

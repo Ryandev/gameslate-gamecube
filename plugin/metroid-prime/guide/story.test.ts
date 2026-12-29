@@ -118,6 +118,7 @@ const landed = () => {
     return new Play().visit('space-pirate-frigate', 25).visit('tallon-overworld', 0);
 };
 const placeOf = (id: string | undefined) => STORY.find(p => p.id === id);
+const hiddenIn = (s: GameState, when: Condition | undefined) => when !== undefined && evaluate(when, s, createEvaluationContext(catalogue, s)) === 'unmet';
 const met = (c: Condition, s: GameState) => evaluate(c, s) === 'met';
 
 /* what a tip can say and the upgrade that takes, with the word a side place's Needs line has for it */
@@ -191,7 +192,20 @@ describe('the table of places', () => {
     });
 });
 
+/* the steps with nothing for the Map to mark, and why */
+const NO_PIN: Readonly<Record<string, string>> = {
+    'explore-frigate': 'the frigate has one way on, and where it leads is its surprise',
+    'find-artifacts': 'twelve places, each with its own pin and its own row in the list',
+};
+
 describe('PRIME-11: Next names a place once the game has', () => {
+    it('has a pin to show for every step, but those that name no one place', () => {
+        const without = steps.filter(s => s.pinId === undefined).map(s => s.id);
+        /* a look round is there because the game has named no place yet */
+        expect(without.filter(id => !id.startsWith('before-'))).toEqual(Object.keys(NO_PIN));
+        expect(without.filter(id => id.startsWith('before-'))).toEqual(STORY.map(p => `before-${p.id}`));
+    });
+
     it('looks round while the hint waits, and names the place as it is shown', () => {
         const play = landed();
         for (const p of STORY) {
@@ -364,7 +378,7 @@ describe('PRIME-13: Missions', () => {
         for (const { worldId, pickup } of artifacts.slice(1)) play.take(worldId, pickup.object);
         expect([missionIn(play.state(), 'artifacts'), play.state().counters?.['artifacts']]).toEqual(['active', 11]);
         for (const { worldId, pickup } of artifacts.slice(0, 1)) play.take(worldId, pickup.object);
-        expect(missionIn(play.state(), 'artifacts')).toBe('done');
+        expect([missionIn(play.state(), 'artifacts-found'), hiddenIn(play.state(), catalogue.missions.find(m => m.id === 'artifacts')?.when)]).toEqual(['done', true]);
     });
 
     it.each(SIDE_PLACES)('$name comes with its own hint', p => {
@@ -373,8 +387,26 @@ describe('PRIME-13: Missions', () => {
         expect(missionIn(play.state(), id)).toBe('locked');
         for (const no of p.hints) play.hints[no] = HINT_STATE.waiting;
         expect(missionIn(play.wait().state(), id)).toBe('active');
+        const listed = () => catalogue.missions.filter(m => m.title === p.name && !hiddenIn(play.state(), m.when));
+        expect(listed().map(m => [m.id, m.reward])).toEqual([[id, undefined]]);
         play.take(p.world, p.object);
-        expect(missionIn(play.state(), id)).toBe('done');
+        /* only now is what was there named */
+        const prize = allPickups().find(a => a.worldId === p.world && a.pickup.object === p.object);
+        expect(listed().map(m => [m.id, m.reward])).toEqual([[`${id}-found`, prize && namePickup(prize.pickup).name]]);
+        expect(missionIn(play.state(), `${id}-found`)).toBe('done');
+    });
+
+    it('lists what is left before what is found', () => {
+        const isFound = catalogue.missions.map(m => m.id.endsWith('-found'));
+        expect(isFound.indexOf(true)).toBe(isFound.lastIndexOf(false) + 1);
+        const play = landed();
+        for (const p of STORY) play.wait().reach(p);
+        const [first] = SIDE_PLACES;
+        if (first) play.take(first.world, first.object);
+        const state = play.state();
+        const shown = catalogue.missions.filter(m => m.group === 'side' && !hiddenIn(state, m.when) && missionIn(state, m.id) !== 'locked').map(m => missionIn(state, m.id));
+        expect(shown).toContain('active');
+        expect(shown.slice(shown.indexOf('done'))).toEqual(shown.filter(s => s === 'done'));
     });
 });
 

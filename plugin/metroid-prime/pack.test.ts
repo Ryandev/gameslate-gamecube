@@ -18,6 +18,10 @@ describe('the catalogue', () => {
         expect(spoilerProblems(catalogue)).toEqual([]);
     });
 
+    it('PRIME-16: lists only the missiles and rooms still to find: one left among 49 is the one row', () => {
+        expect(catalogue.collectibles.filter(set => set.rows === 'left').map(set => set.id)).toEqual(['missiles', 'rooms']);
+    });
+
     it('draws every item once', () => {
         const slots = catalogue.inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? l.slots : []));
         expect([...slots].sort()).toEqual(catalogue.items.map(i => i.id).sort());

@@ -12,7 +12,8 @@ const fromDisc = (key: string) => ({ localSource: { file: LISTS_FILE, key } });
 
 const collectibles: CollectibleSet[] = [
     { id: 'energy-tanks', title: 'Energy Tanks', noun: 'Energy Tank', counter: 'energyTanks', ...fromDisc('energy-tanks') },
-    { id: 'missiles', title: 'Missile Expansions', noun: 'Missile Expansion', counter: 'missileExpansions', ...fromDisc('missiles') },
+    /* 49 of them: late on, the ticked ones would bury the one still to find */
+    { id: 'missiles', title: 'Missile Expansions', noun: 'Missile Expansion', counter: 'missileExpansions', rows: 'left', ...fromDisc('missiles') },
     { id: 'power-bombs', title: 'Power Bomb Expansions', noun: 'Power Bomb Expansion', counter: 'powerBombExpansions', ...fromDisc('power-bombs') },
     { id: 'artifacts', title: 'Chozo Artifacts', noun: 'Chozo Artifact', counter: 'artifacts', revealWhen: ARTIFACTS_TOLD, ...fromDisc('artifacts') },
     { id: 'rooms', title: 'Rooms', noun: 'room', counter: 'rooms', rows: 'left', ...fromDisc('rooms') },

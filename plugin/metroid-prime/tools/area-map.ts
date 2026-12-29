@@ -1,7 +1,7 @@
 import { guard, guardNotNull, indexMesh, meshWithCells, type Condition, type FloorplanDrawingOutput, type FloorplanLayer, type LocationMeta, type MapLandmark, type MapLayer } from '@gameslate/sdk';
 import { areaBit, mappedSet, stationFlag, toMapAxes, visitedSet } from '../source.js';
 import { namePickup, pickupId, PRIME_PICKUPS, takenWhen, type PickupKind } from '../pickups.js';
-import { beenTo, STORY, storyPin } from '../guide/story.js';
+import { beenTo, NEXT_MARKS, STORY, storyPin, type NextMark } from '../guide/story.js';
 import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 import { inWorld, parseMapa, type DoorKind, type MapObject, type RoomMap, type Vec3 } from './mapa.js';
 import { firstString, parseMapw, parseMlvl, type Pak, type WorldRoom } from './pak.js';
@@ -361,22 +361,25 @@ function doorSidePins(world: PrimeWorld, side: DoorSide, hidden: readonly Condit
 /* the elevators Next can send her to, by their room's cell: their own pin takes the mark */
 const GOAL_LIFTS: ReadonlyMap<string, string> = new Map(STORY.flatMap(p => (storyPin(p).kind === 'lift' ? [[roomCell(p.world, p.room), storyPin(p).pinId] as const] : [])));
 
-/** A place Next sends Samus to where no pin of its own stands: one in the middle of its room, drawn only while Next is it. */
+/** The marks of the places Next sends Samus to, in the middle of the room, each drawn only while Next is it. */
 function goalPins(world: PrimeWorld, room: PlacedRoom): MapLandmark[] {
-    const place = STORY.find(p => p.world === world.id && p.room === room.index && storyPin(p).kind === 'room');
-    if (!place) return [];
+    const here = (p: { readonly world: PrimeWorldId; readonly room: number }) => p.world === world.id && p.room === room.index;
+    const places = STORY.filter(p => here(p) && storyPin(p).kind === 'room').map((p): NextMark => {
+        const { pinId } = storyPin(p);
+        return { pinId, goal: { locationId: p.world, pinId }, world: p.world, room: p.room, label: room.name };
+    });
+    const marks = [...places, ...NEXT_MARKS.filter(here)];
+    if (marks.length === 0) return [];
     const { min, max } = boxOf(pointsOf([room]));
-    const { pinId } = storyPin(place);
-    return [
-        {
-            id: pinId,
-            label: room.name,
-            world: roundWorld([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2]),
-            kind: 'poi',
-            cell: pinCell(world.id, room.index),
-            goal: { locationId: world.id, pinId },
-        },
-    ];
+    return marks.map(m => ({
+        id: m.pinId,
+        label: m.label,
+        world: roundWorld([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2]),
+        kind: 'poi',
+        ...(m.ahead ? {} : { cell: pinCell(world.id, room.index) }),
+        goal: { ...m.goal },
+        ...(m.context ? { context: m.context } : {}),
+    }));
 }
 
 const pinsOf = (world: PrimeWorld, rooms: readonly PlacedRoom[]): MapLandmark[] => [

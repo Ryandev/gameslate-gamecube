@@ -1,6 +1,5 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): what a hint's states mean, from its CHintOptions */
 import { guardNotNull, type Condition } from '@gameslate/sdk';
-import { pickupId, PRIME_PICKUPS } from '../pickups.js';
 import { areaBit, HINTS_SET, visitedSet } from '../source.js';
 import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 
@@ -411,14 +410,47 @@ export const placeNamed = (p: Pick<StoryPlace, 'hints' | 'world' | 'room'>): Con
 export const placeBehind = (p: Pick<StoryPlace, 'done' | 'later'>): Condition => ({ any: [p.done, ...(p.later ?? []).map(no => hint(no, RAISED))] });
 
 /**
- * The pin Next marks for a place, and where the map code finds it: the pickup itself where it lies in
- * that very room, the elevator, or a pin of its own in the middle of the room.
+ * The pin Next marks for a place: the elevator's own, or one in the middle of the room, by the room's
+ * name. Never the pickup's: its name is the prize's, which the Map holds back, so Next would go unnamed.
  */
-export function storyPin(p: StoryPlace): { readonly kind: 'pickup' | 'lift' | 'room'; readonly pinId: string } {
-    const own = `next-${p.id}`;
-    if (p.upgrade && PRIME_PICKUPS[p.world].some(o => o.object === p.upgrade?.object && o.room === p.room)) return { kind: 'pickup', pinId: pickupId(p.upgrade) };
-    return { kind: worldOf(p.world).lifts[p.room] ? 'lift' : 'room', pinId: own };
+export const storyPin = (p: Pick<StoryPlace, 'id' | 'world' | 'room'>): { readonly kind: 'lift' | 'room'; readonly pinId: string } => ({
+    kind: worldOf(p.world).lifts[p.room] ? 'lift' : 'room',
+    pinId: `next-${p.id}`,
+});
+
+/** A mark of Next's that no hint of the game's gives, by our own words for it. */
+export interface NextMark {
+    readonly pinId: string;
+    /** the step it stands for, by its world and pin */
+    readonly goal: { readonly locationId: PrimeWorldId; readonly pinId: string };
+    readonly world: PrimeWorldId;
+    readonly room: number;
+    readonly label: string;
+    readonly context?: string;
+    /** drawn though the game's map doesn't show the room yet: nothing before the end tells of it */
+    readonly ahead?: boolean;
 }
+
+const FRIGATE = 'space-pirate-frigate';
+const CRATER = 'impact-crater';
+const TEMPLE_ROOM = 16;
+const CRATER_GOALS = [
+    { pinId: 'next-cross-crater', room: 5, label: 'The way down', ahead: true },
+    /* the room's own name is the boss's */
+    { pinId: 'next-last-fight', room: 11, label: 'The last fight' },
+];
+
+export const NEXT_MARKS: readonly NextMark[] = [
+    { pinId: 'next-leave-frigate', goal: { locationId: FRIGATE, pinId: 'next-leave-frigate' }, world: FRIGATE, room: 0, label: 'Your ship' },
+    ...CRATER_GOALS.flatMap((g): NextMark[] => {
+        const goal = { locationId: CRATER, pinId: g.pinId } as const;
+        return [
+            { ...g, goal, world: CRATER },
+            /* back in Tallon, the way there */
+            { pinId: `${g.pinId}-from-tallon`, goal, world: 'tallon-overworld', room: TEMPLE_ROOM, label: 'The way into the crater', context: 'The light in the middle leads down.' },
+        ];
+    }),
+];
 
 /**
  * The boss there has fallen, by the hint its fall raises. Once that hint is done with it says nothing:

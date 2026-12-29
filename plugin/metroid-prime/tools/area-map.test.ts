@@ -1,6 +1,7 @@
 import { cellViewFor, evaluate, isPinHidden, type GameState, type MapLayer } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { STORY, storyPin } from '../guide/story.js';
+import { walkthrough } from '../guide/walkthrough.js';
 import { areaBit, mappedSet, stationFlag, visitedSet } from '../source.js';
 import { PRIME_PICKUPS } from '../pickups.js';
 import { PRIME_WORLDS, type PrimeWorldId } from '../worlds.js';
@@ -102,8 +103,10 @@ describe("a room the game's own map doesn't show yet", () => {
         const [level] = levelsOf('tallon-overworld');
         if (!level) throw new Error('no level');
         const pins = [...level.landmarks, ...doorPins(world, [room(0, [['wave', 10]])])];
-        /* every pickup, five elevators, three places of the story, a door and its open twin */
-        expect(pins.length).toBe(PRIME_PICKUPS['tallon-overworld'].length + 5 + 3 + 2);
+        /* every pickup, five elevators, a door and its open twin, and what Next can mark */
+        const goals = pins.filter(p => p.goal && !p.goal.always);
+        expect(goals.length).toBeGreaterThan(3);
+        expect(pins.length).toBe(PRIME_PICKUPS['tallon-overworld'].length + 5 + goals.length + 2);
         for (const pin of level.landmarks) {
             const cell = pin.cell ?? '';
             const at = Number(cell.split('_').at(-1));
@@ -144,14 +147,40 @@ describe("a room the game's own map doesn't show yet", () => {
         expect(evaluate(shown, withRoom(none, true))).toBe(shownByStation ? 'met' : 'unmet');
     });
 
-    it('PRIME-11: Next marks a pin that is on the map, in the room it names', () => {
+    /* what the Map of a world marks while Next is a step: what the core's goalPinMarked says */
+    const markedIn = (id: PrimeWorldId, step: { locationId?: string | undefined; pinId?: string | undefined }) =>
+        pinsIn(id).filter(l => l.goal !== undefined && l.goal.locationId === step.locationId && l.goal.pinId === step.pinId);
+
+    it('PRIME-11: Next marks the room it names, by the name of the room and not of what lies there', () => {
         for (const p of STORY) {
             const { pinId, kind } = storyPin(p);
-            const pin = levelsOf(p.world).flatMap(l => l.landmarks).find(l => (kind === 'lift' ? l.goal?.pinId : l.id) === pinId);
+            const [pin, ...others] = markedIn(p.world, { locationId: p.world, pinId });
+            expect(others, p.id).toEqual([]);
             expect(pin?.cell, p.id).toBe(pinCell(p.world, p.room));
+            if (kind === 'lift') continue;
             /* a pin made for Next is drawn for nothing else */
-            if (kind === 'room') expect(pin?.goal, p.id).toEqual({ locationId: p.world, pinId });
+            expect(pin?.goal, p.id).toEqual({ locationId: p.world, pinId });
+            expect(pin?.label, p.id).toBe(`Room ${p.room}`);
         }
+    });
+
+    it('PRIME-11: every step with a pin marks one on the map of its world', () => {
+        const steps = walkthrough.chapters.flatMap(c => c.steps.map(s => ({ id: s.id, pinId: s.pinId, locationId: s.locationId ?? c.locationId })));
+        for (const step of steps.filter(s => s.pinId !== undefined)) {
+            const world = PRIME_WORLDS.find(w => w.id === step.locationId);
+            expect(world && markedIn(world.id, step).length, step.id).toBe(1);
+        }
+    });
+
+    it.each(['cross-crater', 'last-fight'])('PRIME-14: back in Tallon the temple is marked as the way to %s', id => {
+        const chapter = walkthrough.chapters.find(c => c.id === 'crater');
+        const step = { locationId: chapter?.locationId, pinId: chapter?.steps.find(s => s.id === id)?.pinId };
+        expect(markedIn('tallon-overworld', step).map(p => p.cell)).toEqual([pinCell('tallon-overworld', 16)]);
+        /* the last room's own name is the last boss's */
+        const inCrater = markedIn('impact-crater', step);
+        for (const pin of [...markedIn('tallon-overworld', step), ...inCrater]) expect(pin.label).not.toMatch(/^Room/);
+        /* the game's map shows no room of the crater she hasn't been in, so the first mark waits for none */
+        expect(inCrater.map(p => p.cell)).toEqual([id === 'cross-crater' ? undefined : pinCell('impact-crater', 11)]);
     });
 
     it('PRIME-10: no pin wears a colour that is dark on the pack\'s ground', () => {

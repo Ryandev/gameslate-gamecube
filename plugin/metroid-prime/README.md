@@ -45,21 +45,23 @@ place, comes from the disc. A build takes under half a minute.
 - **Elevators, Save Stations and Missile Stations.** An elevator says which world it goes to.
 - **A pin waits for its room:** below "Everything" nothing marks a room the game's own map doesn't
   show yet. The Items tab still counts what is left.
-- **Next's place is marked** once Next names it.
+- **Next's place is marked** by its name once Next names it, on the map of its own world. Back in Tallon
+  from the crater, the Artifact Temple is marked as the way in.
 
 ## Vitals, Inventory, Missions & Reference
 
 - **Items:** energy, missiles, Power Bombs, every beam, combo, ball, suit and visor, and the twelve
   artifacts once the Artifact Temple has been visited.
 - **Checklists on the Items tab:** Energy Tanks, Missile Expansions, Power Bomb Expansions, artifacts
-  and rooms, by world and room.
+  and rooms, by world and room. Missile Expansions and rooms list only what is left.
 - **Missions:** the story in chapters, from the frigate to the crater. It follows the
   game's own record of its hints: until one is due, Next says what to try with what Samus has just
   found; then it names the room, how to get in and what that takes. Skip a place and Next goes on
   when the story does.
-- **Side Quests:** the artifacts with their count, two Energy Tanks and the Charge Beam, which the
-  game's hints lead to, and any upgrade the story went on without. The Charge Beam isn't optional:
-  the way to the Quarantine Cave needs it.
+- **Side Quests:** what is left first, then what is found, with what was there. They are the
+  artifacts with their count, two Energy Tanks and the Charge Beam, which the game's hints lead to,
+  and any upgrade the story went on without. The Charge Beam isn't optional: the way to the
+  Quarantine Cave needs it.
 - **Reference** is not written yet.
 
 ## Limitations

@@ -31,7 +31,9 @@ artifacts).
   is due by the game's own record; until then Next says what to try, naming no room, world, upgrade
   or boss the player hasn't met. With hints switched off in the game Next still names it: a player
   who opens Next wants to know, the spoiler level governs the rest, and no text promises a hint
-  from the game. _(the lead, 2026-12-29)_
+  from the game. The mark is the room's, by the room's name as Missions says it, never by what lies
+  there. Every step names a pin but a look round, the frigate's first and the search for the
+  artifacts, which name no one place. _(the lead, 2026-12-29)_
 - **PRIME-12** Next follows what the story needs, not the hints' numbers: a place skipped or done
   early never holds it up, and it never sends her back to one that is done with. Nor does it go on
   before a place is done: a boss beaten with its prize still there, or an elevator ridden early,
@@ -40,8 +42,12 @@ artifacts).
 - **PRIME-13** The upgrades come up as the story's steps, one at a time. Side Quests has the
   artifacts as one quest with a count, once the game has told of them, two Energy Tanks and the
   Charge Beam, which the game's hints lead to, and an upgrade the story went on without, until she
-  holds it. _(the lead, 2026-12-29)_
+  holds it. What is left comes first; what is found stands last, and only there is the prize
+  named. _(the lead, 2026-12-29)_
 - **PRIME-14** The frigate, before the first hint, goes by the rooms visited; the end, after the
-  last, by the artifacts held and the crater's rooms. _(the lead, 2026-12-29)_
+  last, by the artifacts held and the crater's rooms. The crater's way down is marked from the start,
+  and back in Tallon the temple is marked as the way there. _(the lead, 2026-12-29)_
 - **PRIME-15** Every place a hint sends her to is the one the player's own disc gives that hint, by
   the room's own name. _(the lead, 2026-12-29)_
+- **PRIME-16** The lists of Missile Expansions and of rooms name only what is left, by world and room, so
+  the last one missing is not under 48 that are ticked. _(the lead, 2026-12-29)_
