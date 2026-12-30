@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { decodeHeights, type InputFile, type MapLayer } from '@gameslate/sdk';
+import { decodeHeights, type InputFile, type MapLayer } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { placeId, TWW_SEA_LOADING } from '../places.js';

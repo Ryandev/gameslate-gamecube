@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the BMG layout of f_op_msg_mng.cpp (mesg_header, mesg_info, mesg_data) and f_op_msg_mng.h (JMSMesgEntry_c) */
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 
 /*
  * BMG, JSystem's message file (The Wind Waker's res/Msg/bmgres.arc holds zel_00.bmg): a 0x20-byte

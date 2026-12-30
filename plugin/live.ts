@@ -1,4 +1,4 @@
-import type { PluginModule } from '@gameslate/sdk/plugin';
+import type { PluginModule } from '@mabelguide/sdk/plugin';
 import { primePack } from './metroid-prime/pack.js';
 import { primeSource } from './metroid-prime/source.js';
 import { twwPack } from './wind-waker/pack.js';

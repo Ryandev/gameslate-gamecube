@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the BTI header of JUTTexture.h (ResTIMG) */
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 
 /*
  * BTI, the GameCube's texture file (JUTTexture's ResTIMG): a 0x20-byte header, then the palette

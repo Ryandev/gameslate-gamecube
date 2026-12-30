@@ -1,4 +1,4 @@
-import { createEvaluationContext, evaluate, findNextStep, getMissionStatus, isMissionAvailable, namesMatcher, unseenNames, type Condition, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, findNextStep, getMissionStatus, isMissionAvailable, namesMatcher, unseenNames, type Condition, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { fakePrimeMem1, fakePrimeMemory } from '../fixtures/fake-prime.js';
 import { HINT_TURNS, type HintTurn } from '../fixtures/hint-turns.js';

@@ -1,4 +1,4 @@
-import type { CollectibleEntry } from '@gameslate/sdk';
+import type { CollectibleEntry } from '@mabelguide/sdk';
 import { visitedSet, areaBit } from '../source.js';
 import { namePickup, pickupId, PRIME_PICKUPS, takenWhen, type PickupKind } from '../pickups.js';
 import { LISTED_WORLDS, type PrimeWorld } from '../worlds.js';

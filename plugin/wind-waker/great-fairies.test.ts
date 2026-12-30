@@ -1,4 +1,4 @@
-import { getCollectibleStatus, type GameState } from '@gameslate/sdk';
+import { getCollectibleStatus, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_TRACKED } from './evidence.js';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';

@@ -1,4 +1,4 @@
-import { meshProblem } from '@gameslate/sdk';
+import { meshProblem } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import type { TimgTexture } from '../../gamecube/j3d-texture.js';
 import type { ModelVertex } from '../../gamecube/j3d.js';

@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the save's event bits and registers (d_save.cpp's dSv_event_c onEventBit, isEventBit and getEventReg, d_save_event_flag.inc's numbers), a letter's states (d_letter.cpp) and the deliveries received (d_save.cpp's dSv_player_get_bag_item_c isReserve and isBeast, d_item.cpp's item_func_mo_letter and its spoils' own) */
-import type { Bytes, Condition } from '@gameslate/sdk';
+import type { Bytes, Condition } from '@mabelguide/sdk';
 import { TWW_OFFSETS as O } from './addresses.js';
 import { SAVE_BITS_AT } from './save-flags.js';
 

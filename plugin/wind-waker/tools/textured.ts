@@ -1,4 +1,4 @@
-import type { AssetOutput, MapLayer } from '@gameslate/sdk';
+import type { AssetOutput, MapLayer } from '@mabelguide/sdk';
 import { buildMesh } from './mesh.js';
 import { renderLayer, textureCache, type LayerFrame } from './render.js';
 import type { Triangle } from './raster.js';

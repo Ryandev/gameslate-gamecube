@@ -1,4 +1,4 @@
-import { guard, type CatalogueMission, type Condition, type MissionSection } from '@gameslate/sdk';
+import { guard, type CatalogueMission, type Condition, type MissionSection } from '@mabelguide/sdk';
 import { ARTIFACTS_TOLD } from '../inventory.js';
 import { allPickups, namePickup, pickupId, pickupsOf, takenWhen } from '../pickups.js';
 import type { PrimeWorldId } from '../worlds.js';

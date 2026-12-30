@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): J3D's defaults for an unset material index (J3DMaterialFactory's newColorChan, newTevColor, newTevKColor; J3DTevs.cpp's j3dDefaultColorChanInfo, j3dDefaultColInfo), the MAT3 block's layout (J3DMaterialBlock, J3DMaterialInitData, J3DTevOrderInfo, J3DTevStageInfo, J3DTexCoordInfo, J3DColorChanInfo, J3DAlphaCompInfo, J3DBlendInfo in J3DGraphLoader) and which materials draw see-through (J3DMaterialFactory's material modes) */
-import type { Bytes } from '@gameslate/sdk';
+import type { Bytes } from '@mabelguide/sdk';
 import type { Rgba, TevSetup, TevStage } from './tev.js';
 
 /*
@@ -101,7 +101,7 @@ function transparencyOf({ bytes, table }: Tables, m: number): Transparency {
  * registers, the colour inputs to ZERO (15) and the alpha inputs to ZERO (7) */
 function checkStage(s: number, colorIn: number[], alphaIn: number[], [cOp, cBias, cScale, cReg, aOp, aBias, aScale, aReg]: number[]): void {
     const bad = (what: string, v: number | undefined) => {
-        throw new Error(`TEV stage ${s}: ${what} ${v ?? '?'} isn't one GameSlate evaluates`);
+        throw new Error(`TEV stage ${s}: ${what} ${v ?? '?'} isn't one Mabel evaluates`);
     };
     for (const [op, bias, scale] of [[cOp, cBias, cScale], [aOp, aBias, aScale]]) {
         if (op === undefined || (op > 1 && op < 8) || op > 15) bad('operation', op);

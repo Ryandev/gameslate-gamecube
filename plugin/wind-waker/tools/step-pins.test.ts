@@ -1,4 +1,4 @@
-import { catalogueRowPins, goalPinProblems, goalPinVisible, knownGoalPins, type MapLandmark, type MapLayer } from '@gameslate/sdk';
+import { catalogueRowPins, goalPinProblems, goalPinVisible, knownGoalPins, type MapLandmark, type MapLayer } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
 import { buildDzb, buildStageDisc, SEA_POI_ROOMS, square, wall } from '../fixtures/fake-stage.js';

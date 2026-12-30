@@ -1,5 +1,5 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): the room and script layouts as its CGameArea and ScriptLoader read them */
-import { Bytes, guard } from '@gameslate/sdk';
+import { Bytes, guard } from '@mabelguide/sdk';
 import type { ByteRange } from '../../gamecube/disc.js';
 import { Cursor } from './pak.js';
 import type { Vec3 } from './mapa.js';

@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the Great Sea's sector grid (dComIfGd_getMeshSceneList) and surface (daSea_packet_c::BASE_HEIGHT), and a dungeon's floor by height (dMap_GetFloorNo, dMap_GetFloorInfoDtP) */
-import type { FloorplanDrawingOutput, LocationMeta, MapLandmark, MapLayer, PlaceName } from '@gameslate/sdk';
+import type { FloorplanDrawingOutput, LocationMeta, MapLandmark, MapLayer, PlaceName } from '@mabelguide/sdk';
 import type { ActorEntry } from './actors.js';
 import { ATTRIBUTE, EXIT_SPECIAL_FIRST, isGround, type CollisionTri, type Vec3 } from './dzb.js';
 import { FLOOR_1F, STAGE_TYPE, type ExitDestination, type FloorEntry } from './dzx.js';

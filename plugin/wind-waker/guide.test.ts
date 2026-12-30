@@ -1,4 +1,4 @@
-import type { GameState, ReferenceEntry } from '@gameslate/sdk';
+import type { GameState, ReferenceEntry } from '@mabelguide/sdk';
 import {
     GameManifestSchema,
     HintGraphSchema,
@@ -13,7 +13,7 @@ import {
     findInventoryContradiction,
     getStepStatus,
     slotItemIds,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';

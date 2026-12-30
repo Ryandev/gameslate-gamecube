@@ -1,4 +1,4 @@
-import { ActorNotesFileSchema, actorLabelToSlug, type ActorFacts, type AssetOutput } from '@gameslate/sdk';
+import { ActorNotesFileSchema, actorLabelToSlug, type ActorFacts, type AssetOutput } from '@mabelguide/sdk';
 import { foeFilters, foeMet, foeOrder, foeWhere, inAFile } from '../guide/enemy-filters.js';
 import { TWW_FOES, type TwwFoe } from '../guide/foes.js';
 import { enemyPictureId, TWW_ENEMIES_PICTURES } from '../ref-pictures.js';

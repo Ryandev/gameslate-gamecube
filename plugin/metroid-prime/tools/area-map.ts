@@ -1,4 +1,4 @@
-import { guard, guardNotNull, indexMesh, meshWithCells, type Condition, type FloorplanDrawingOutput, type FloorplanLayer, type LocationMeta, type MapLandmark, type MapLayer } from '@gameslate/sdk';
+import { guard, guardNotNull, indexMesh, meshWithCells, type Condition, type FloorplanDrawingOutput, type FloorplanLayer, type LocationMeta, type MapLandmark, type MapLayer } from '@mabelguide/sdk';
 import { areaBit, mappedSet, stationFlag, toMapAxes, visitedSet } from '../source.js';
 import { namePickup, pickupId, PRIME_PICKUPS, takenWhen, type PickupKind } from '../pickups.js';
 import { beenTo, ERRANDS, NEXT_MARKS, STORY, storyPin, type NextMark } from '../guide/story.js';

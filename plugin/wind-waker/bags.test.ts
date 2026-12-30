@@ -1,4 +1,4 @@
-import { getReferenceEntryStatus, createEvaluationContext, type GameState } from '@gameslate/sdk';
+import { getReferenceEntryStatus, createEvaluationContext, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { bagCountId, bagItemGuide, TWW_BAG_ITEMS } from './bags.js';
 import { TWW_ALL_GROUPS, TWW_TRACKED } from './evidence.js';

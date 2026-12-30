@@ -1,4 +1,4 @@
-import { checkCatalogue, createEvaluationContext, findInventoryContradiction, GameStateSchema, layoutSlotViews, slotItemIds, type CatalogueLayout, type GameState } from '@gameslate/sdk';
+import { checkCatalogue, createEvaluationContext, findInventoryContradiction, GameStateSchema, layoutSlotViews, slotItemIds, type CatalogueLayout, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { bagCountId, TWW_BAG_ITEMS } from './bags.js';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';

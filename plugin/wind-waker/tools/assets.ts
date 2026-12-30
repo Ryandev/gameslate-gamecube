@@ -1,5 +1,5 @@
-import { isCoreInput, type AssetList, type AssetOutput, type InputFile, type MapLayer } from '@gameslate/sdk';
-import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import { isCoreInput, type AssetList, type AssetOutput, type InputFile, type MapLayer } from '@mabelguide/sdk';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
 import { readArchive, type RarcFiles } from '../../gamecube/rarc.js';
 import { getPlace, mapRoomId, placeId, TWW_SEA_LOADING, TWW_SEA_STAGE } from '../places.js';
@@ -508,7 +508,7 @@ export function twwExtractor(): AssetExtractor {
     const noDisc = (inputs: readonly InputFile[]): string => {
         const others = inputs.map(discBuildId).filter(id => id?.startsWith('GZLE01'));
         return others.length
-            ? `The Wind Waker ${others.join(', ')} isn't the disc GameSlate reads: only ${TWW_DISC_BUILD} (the US disc's first revision)`
+            ? `The Wind Waker ${others.join(', ')} isn't the disc Mabel reads: only ${TWW_DISC_BUILD} (the US disc's first revision)`
             : `no ${TWW_DISC_BUILD} disc image (.iso or .gcm) in these files`;
     };
     return {

@@ -1,4 +1,4 @@
-import { evaluate, themeFromSeeds, type Catalogue, type CollectibleSet, type GamePack, type GameState } from '@gameslate/sdk';
+import { evaluate, themeFromSeeds, type Catalogue, type CollectibleSet, type GamePack, type GameState } from '@mabelguide/sdk';
 import { TWW_VERIFIED_FIGURINES } from './evidence.js';
 import { bagCounters, bagItemGuide } from './bags.js';
 import { CHARTS_DECIPHERED_SET, CHARTS_HELD_SET, CHARTS_SALVAGED_SET, TRIFORCE_CHART_COUNT } from './chart-bits.js';

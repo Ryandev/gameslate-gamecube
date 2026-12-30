@@ -1,4 +1,4 @@
-import type { Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import type { Condition, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
 import { TWW_ITEMS } from '../items.js';
 import { refPictureId } from '../ref-pictures.js';
 import { ALL_SHARDS, ARYLL_TAKEN, BOSS_BEATEN, findStoryReveal, held, MASTER_SWORD_HELD, MET, TRIFORCE_QUEST_STARTED } from './conditions.js';

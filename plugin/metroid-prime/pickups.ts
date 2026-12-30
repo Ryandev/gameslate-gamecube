@@ -1,5 +1,5 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): what a memory relay is and what sets it, from its CScriptMemoryRelay and CScriptMailbox */
-import { guardNotNull, type Condition } from '@gameslate/sdk';
+import { guardNotNull, type Condition } from '@mabelguide/sdk';
 import { PRIME_ARTIFACTS, PRIME_ENERGY_TANKS, PRIME_MISSILES, PRIME_POWER_BOMBS, PRIME_UPGRADES, type PrimeItem } from './items.js';
 import { PRIME_WORLD_IDS, type PrimeWorldId } from './worlds.js';
 

@@ -1,6 +1,6 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): field meanings from its CStateManager, CGameState, CWorldState, CMapWorldInfo, CPlayerState and CHintOptions headers */
-import { guard, type Bytes, type GameState, type Position3D } from '@gameslate/sdk';
-import { seqlockSample, type GameMemory, type GamePlugin } from '@gameslate/sdk/plugin';
+import { guard, type Bytes, type GameState, type Position3D } from '@mabelguide/sdk';
+import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import { MEM1_END, MEM1_START, PRIME_CONSTANTS, PRIME_OFFSETS as O, PRIME_SIZES, PRIME_SYMBOLS } from './addresses.js';
 import { PRIME_ARTIFACTS, PRIME_ENERGY_TANKS, PRIME_MISSILES, PRIME_POWER_BOMBS, PRIME_UPGRADES } from './items.js';
 import { namePickup, pickupBytes, pickupSet, PRIME_PICKUPS, type PickupKind } from './pickups.js';

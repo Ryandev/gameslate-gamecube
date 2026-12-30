@@ -1,4 +1,4 @@
-import type { CatalogueItem, CatalogueLayout } from '@gameslate/sdk';
+import type { CatalogueItem, CatalogueLayout } from '@mabelguide/sdk';
 import { PRIME_ARTIFACTS, PRIME_UPGRADES, type PrimeItem } from './items.js';
 import { areaBit, visitedSet } from './source.js';
 

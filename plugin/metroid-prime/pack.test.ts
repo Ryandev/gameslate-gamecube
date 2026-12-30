@@ -1,4 +1,4 @@
-import { checkCatalogue, evaluate, spoilerProblems, spoilerView, type Condition, type GameState } from '@gameslate/sdk';
+import { checkCatalogue, evaluate, spoilerProblems, spoilerView, type Condition, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { FAKE_MLVL, fakePrimeMem1, fakePrimeMemory, type FakePrime } from './fixtures/fake-prime.js';
 import { catalogue, primePack } from './pack.js';

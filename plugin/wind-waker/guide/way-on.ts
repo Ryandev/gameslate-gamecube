@@ -1,4 +1,4 @@
-import { guardNotNull, type CatalogueItem, type Condition, type ReferenceEntry, type ReferenceSection } from '@gameslate/sdk';
+import { guardNotNull, type CatalogueItem, type Condition, type ReferenceEntry, type ReferenceSection } from '@mabelguide/sdk';
 import { held } from './conditions.js';
 
 /*

@@ -1,5 +1,5 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): the map-area layout as its CMapArea and CMappableObject read it */
-import { guard, guardNotNull, type Bytes } from '@gameslate/sdk';
+import { guard, guardNotNull, type Bytes } from '@mabelguide/sdk';
 import { Cursor } from './pak.js';
 
 /*

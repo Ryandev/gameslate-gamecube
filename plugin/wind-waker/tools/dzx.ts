@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the chunk list of d_stage.h (dStage_fileHeader, dStage_nodeHeader), its SCLS entries (stage_scls_info_class), indexed by an exit id as dStage_changeScene does, its FLOR entries (dStage_FloorInfo_dt_c), banded by height as dMap_GetFloorInfoDtP reads them, and its STAG's stage type and save table (stage_stag_info_class, dStage_stagInfo_GetSTType, dStage_stagInfo_GetSaveTbl, StageType), and its MULT entries (dStage_Mult_info), found by room as dComIfGp_getMapTrans finds them; its light palettes (stage_palet_info_class, stage_pselect_info_class, stage_envr_info_class), chosen for a room as dScnKy_env_light_c::setLight_palno_get chooses them (the room's EnvR entry, the clear-weather colour set, the time's palette from l_time_attribute, or a boss stage's l_time_attribute_boss), and an actor's colours from a palette (mActor_C0, mActor_K0), as settingTevStruct gives them to an actor's TEV */
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 
 /*
  * A stage's or room's chunk file (`dzs/stage.dzs`, `dzr/room.dzr`): a count, then 12-byte chunk

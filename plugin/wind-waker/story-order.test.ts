@@ -9,8 +9,8 @@ import {
     unseenNames,
     type Condition,
     type GameState,
-} from '@gameslate/sdk';
-import { playAsNext } from '@gameslate/sdk/testing';
+} from '@mabelguide/sdk';
+import { playAsNext } from '@mabelguide/sdk/testing';
 import { describe, expect, it } from 'vitest';
 import { chartHeldBy, chartSalvagedBy } from './chart-bits.js';
 import { BOSS_BEATEN, SWORD_FULL_POWER } from './guide/conditions.js';

@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the save's stage memories and where the stage Link is in keeps its own (d_save.h's dSv_memBit_c, dSv_ocean_c, dSv_info_c and dSv_save_c's stage numbers; d_stage.cpp's dStage_stagInfoInit, getSave and putSave; d_save.cpp's isTbox, isItem, isOceanSvBit) */
-import type { Bytes, Condition } from '@gameslate/sdk';
+import type { Bytes, Condition } from '@mabelguide/sdk';
 import { TWW_OFFSETS as O, TWW_SIZES } from './addresses.js';
 
 /** Whether this read has the save's values: false on the title, the file select and a load (which has a real place). */

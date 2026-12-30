@@ -1,4 +1,4 @@
-import type { CatalogueItem, CatalogueLayout, CatalogueSlot } from '@gameslate/sdk';
+import type { CatalogueItem, CatalogueLayout, CatalogueSlot } from '@mabelguide/sdk';
 import { bagCatalogueItems, bagLayouts } from './bags.js';
 import { TWW_BORROWED_ICONS, TWW_ICON_TEXTURES } from './icons.js';
 import {

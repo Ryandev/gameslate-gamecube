@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): GX's primitive, attribute, component and colour numbers (GXPrimitive, GXAttr, GXAttrType, GXCompType, GXCompCnt in dolphin/gx/GXEnum.h) */
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 
 /*
  * GX display lists, the GPU's command stream: a draw command names a primitive and a vertex
@@ -62,7 +62,7 @@ const componentBytes = (type: number): number => {
         case COMP.F32:
             return 4;
     }
-    throw new Error(`GX component type ${type} isn't one GameSlate reads`);
+    throw new Error(`GX component type ${type} isn't one Mabel reads`);
 };
 
 const colourBytes = (type: number): number => {
@@ -77,7 +77,7 @@ const colourBytes = (type: number): number => {
         case COLOUR.RGBA8:
             return 4;
     }
-    throw new Error(`GX colour format ${type} isn't one GameSlate reads`);
+    throw new Error(`GX colour format ${type} isn't one Mabel reads`);
 };
 
 const isColour = (attr: number): boolean => attr === GX_ATTR.CLR0 || attr === GX_ATTR.CLR1;
@@ -103,7 +103,7 @@ function readComponent(b: Bytes, at: number, type: number, scale: number): numbe
         case COMP.F32:
             return b.readFloatBE(at);
     }
-    throw new Error(`GX component type ${type} isn't one GameSlate reads`);
+    throw new Error(`GX component type ${type} isn't one Mabel reads`);
 }
 
 function readColour(b: Bytes, at: number, type: number): [number, number, number, number] {
@@ -128,7 +128,7 @@ function readColour(b: Bytes, at: number, type: number): [number, number, number
         case COLOUR.RGBA8:
             return [b.readUInt8(at), b.readUInt8(at + 1), b.readUInt8(at + 2), b.readUInt8(at + 3)];
     }
-    throw new Error(`GX colour format ${type} isn't one GameSlate reads`);
+    throw new Error(`GX colour format ${type} isn't one Mabel reads`);
 }
 
 interface ArrayReader {
@@ -191,7 +191,7 @@ export function drawnTriangles(
     const readers = attrs.map(({ attr, type }) => {
         if (type === GX_ATTR_TYPE.NONE) return { attr, type, size: 0, reader: undefined };
         if (type === GX_ATTR_TYPE.DIRECT) {
-            if (attr > GX_ATTR.TEX7MTXIDX) throw new Error(`attribute ${attr} is sent direct, which GameSlate doesn't read`);
+            if (attr > GX_ATTR.TEX7MTXIDX) throw new Error(`attribute ${attr} is sent direct, which Mabel doesn't read`);
             return { attr, type, size: 1, reader: undefined };
         }
         if (type !== GX_ATTR_TYPE.INDEX8 && type !== GX_ATTR_TYPE.INDEX16) throw new Error(`attribute ${attr} has type ${type}`);
@@ -214,8 +214,8 @@ export function drawnTriangles(
         if (op === LOAD_BP) { p += 4; continue; }
         if (op === LOAD_XF) { p += 4 + (b.readUInt16BE(p) + 1) * 4; continue; }
         if (op >= LOAD_INDX_FIRST && op <= LOAD_INDX_LAST && (op & 7) === 0) { p += 4; continue; }
-        if (op === CALL_DL) throw new Error('a display list calls another, which GameSlate doesn\'t follow');
-        if (op < DRAW_FIRST) throw new Error(`display list command ${op.toString(16)} at ${p - 1} isn't one GameSlate reads`);
+        if (op === CALL_DL) throw new Error('a display list calls another, which Mabel doesn\'t follow');
+        if (op < DRAW_FIRST) throw new Error(`display list command ${op.toString(16)} at ${p - 1} isn't one Mabel reads`);
         const prim = op & 0xf8;
         const n = b.readUInt16BE(p);
         p += 2;
@@ -264,5 +264,5 @@ export function trianglesOf<T>(prim: number, v: readonly T[]): Array<[T, T, T]> 
         case PRIMITIVE.POINTS:
             return out;
     }
-    throw new Error(`GX primitive ${prim.toString(16)} isn't one GameSlate reads`);
+    throw new Error(`GX primitive ${prim.toString(16)} isn't one Mabel reads`);
 }

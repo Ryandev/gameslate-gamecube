@@ -1,4 +1,4 @@
-import { isValidAssetOutput, type AssetOutput } from '@gameslate/sdk';
+import { isValidAssetOutput, type AssetOutput } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { rgb5a3 } from '../../gamecube/bti.js';
 import { buildDisc, inputFile } from '../../gamecube/fixtures/fake-disc.js';

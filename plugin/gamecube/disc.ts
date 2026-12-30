@@ -1,4 +1,4 @@
-import { Bytes, guard, guardNotNull, type InputFile } from '@gameslate/sdk';
+import { Bytes, guard, guardNotNull, type InputFile } from '@mabelguide/sdk';
 
 /*
  * A GameCube disc image (a plain .iso/.gcm: Dolphin's compressed RVZ, GCZ and WIA aren't read):

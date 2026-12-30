@@ -1,9 +1,9 @@
-import type { RewardTier } from '@gameslate/sdk';
+import type { RewardTier } from '@mabelguide/sdk';
 
 /*
  * The five Tingle Statues, one per main dungeon: which dungeon, where in it, and how to make the
  * chest appear. Our own words, cut from the git-ignored private/wind-waker/master-tingle-statues.md
- * and checked with `gameslate-plugin overlap`. GameCube game only: the HD remake dropped the Tingle
+ * and checked with `mabel-plugin overlap`. GameCube game only: the HD remake dropped the Tingle
  * Tuner and lets plain bombs do the job. Numbered 1-5 in dungeon order, as the game's item numbers
  * (TINGLE_STATUE_1..5) run.
  */

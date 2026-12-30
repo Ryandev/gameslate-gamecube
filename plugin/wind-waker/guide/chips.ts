@@ -1,4 +1,4 @@
-import type { CatalogueChip, Condition } from '@gameslate/sdk';
+import type { CatalogueChip, Condition } from '@mabelguide/sdk';
 import { placeId, TWW_MENUS, TWW_PLACES } from '../places.js';
 import { TWW_SEA_ROOMS, TWW_STAGES } from '../stages.js';
 import { ALL_PEARLS, ALL_SHARDS, held, TRIFORCE_QUEST_STARTED } from './conditions.js';

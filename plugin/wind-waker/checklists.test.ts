@@ -1,4 +1,4 @@
-import { checkCatalogue, getCollectibleStatus, getReferenceEntryStatus, createEvaluationContext, type GameState } from '@gameslate/sdk';
+import { checkCatalogue, getCollectibleStatus, getReferenceEntryStatus, createEvaluationContext, type GameState } from '@mabelguide/sdk';
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HEART_PIECES } from './guide/heart-pieces.js';

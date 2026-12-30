@@ -1,4 +1,4 @@
-import { encodeHeights, type FloorplanDrawingOutput, type FloorplanLayer, type MapLandmark } from '@gameslate/sdk';
+import { encodeHeights, type FloorplanDrawingOutput, type FloorplanLayer, type MapLandmark } from '@mabelguide/sdk';
 import type { Affine } from './drawing.js';
 import type { Vec3 } from './dzb.js';
 import type { Triangle } from './raster.js';
@@ -6,7 +6,7 @@ import type { Triangle } from './raster.js';
 /*
  * A map's ground with its heights, for the app to shade by its height relative to Link (the core's
  * MAP-65 to MAP-92; TWW-57 to TWW-60). The collision's y runs up, as Link's own does. Adapted from
- * gameslate-ps1's plugin/height-shading.ts (this project's own MIT code; a plugin repo can't
+ * mabelguide-ps1's plugin/height-shading.ts (this project's own MIT code; a plugin repo can't
  * import another's).
  *
  * The flat fills and their edges stay in the drawing, marked: the app swaps them for its shading,

@@ -1,4 +1,4 @@
-import { decodeHeights, isValidAssetOutput, LocationMetaSchema, selectMapLayer, worldToMapPoint, type MapLandmark, type MapLayer } from '@gameslate/sdk';
+import { decodeHeights, isValidAssetOutput, LocationMetaSchema, selectMapLayer, worldToMapPoint, type MapLandmark, type MapLayer } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { buildDzb, square, wall, type FakeTri } from '../fixtures/fake-stage.js';
 import { COLOURS } from './drawing.js';

@@ -1,4 +1,4 @@
-import { isValidAssetOutput } from '@gameslate/sdk';
+import { isValidAssetOutput } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { GX_TF } from '../gamecube/bti.js';
 import { buildDisc, buildRarc, inputFile, yaz0Literal } from '../gamecube/fixtures/fake-disc.js';

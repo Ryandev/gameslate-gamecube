@@ -2,7 +2,7 @@
  * Every chart in the GameCube game, one row each: 41 Treasure Charts and 8 Triforce Charts. Where the
  * chart itself is, what it takes to get it, the sea square its chest is sunk in, and what the chest
  * holds. Our own words, cut from the git-ignored private/wind-waker/master-charts.md and checked with
- * `gameslate-plugin overlap`. GameCube game only (the HD remake adds charts 42-46 and swaps five
+ * `mabel-plugin overlap`. GameCube game only (the HD remake adds charts 42-46 and swaps five
  * Triforce Charts for treasure). Numbers are the game's own, as the item screen shows them. A sunken
  * chest is lifted with the Grappling Hook on the boat, from the beam of light the chart shows.
  */

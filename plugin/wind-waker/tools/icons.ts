@@ -1,4 +1,4 @@
-import type { AssetOutput } from '@gameslate/sdk';
+import type { AssetOutput } from '@mabelguide/sdk';
 import { decodeBti, type RgbaImage } from '../../gamecube/bti.js';
 import type { GcDisc } from '../../gamecube/disc.js';
 import { readArchive, type RarcFiles } from '../../gamecube/rarc.js';

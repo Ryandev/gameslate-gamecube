@@ -2,7 +2,7 @@
  * Every Piece of Heart in the GameCube game (44), one row each: what it is called, which island
  * or place it belongs to, where and how to get it, and the catalogue items it takes. Our own
  * words, cut from the git-ignored private/wind-waker/master-heart-pieces.md and checked with
- * `gameslate-plugin overlap`. The HD remake moves some pieces; this follows the GameCube game.
+ * `mabel-plugin overlap`. The HD remake moves some pieces; this follows the GameCube game.
  * Order: the early islands in story order (Outset, the Fortress, Windfall, Dragon Roost, Forest
  * Haven, Greatfish), then the rest of the Great Sea island by island across the chart grid,
  * west to east and top to bottom. A sunken piece is salvaged with the Grappling Hook on the

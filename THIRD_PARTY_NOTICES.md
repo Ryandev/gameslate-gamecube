@@ -435,7 +435,7 @@ zlib's reference inflate, `contrib/puff/puff.c`, <https://github.com/madler/zlib
 it, and altered (rewritten in TypeScript, reading the sandbox's byte arrays, throwing on bad
 input):
 
-- `plugin/inflate.ts`: the raw DEFLATE decoder for Metroid Prime's PAK entries (the same file as gameslate-n64's), after puff's `construct()`, `decode()`,
+- `plugin/inflate.ts`: the raw DEFLATE decoder for Metroid Prime's PAK entries (the same file as mabelguide-n64's), after puff's `construct()`, `decode()`,
   `stored()`, `codes()`, `fixed()` and `dynamic()`.
 
 ```text

@@ -1,4 +1,4 @@
-import type { Condition, MapLandmark } from '@gameslate/sdk';
+import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import { missions } from '../guide/missions.js';
 import { SIDE_SPOTS } from '../guide/side-spots.js';
 import { getStepSpot, spotPinId, stepPinId, UNMARKED_STEPS, wayPinId, type Spot, type StepSpot } from '../guide/step-spots.js';

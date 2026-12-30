@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): who gives what and when: d_a_npc_tt.cpp (Tott), d_a_npc_rsh1.cpp (Zunari's shop, countShop), d_a_npc_roten.cpp (the traders, l_item_dat), d_a_npc_ho.cpp (Mrs. Marie), the object names (d_stage.cpp's l_objectName) */
-import type { Condition, RowPin } from '@gameslate/sdk';
+import type { Condition, RowPin } from '@mabelguide/sdk';
 import { bagCountId, spoilGotBy } from '../bags.js';
 import { deliveryReceived, PENDANT_GIVEN } from '../events.js';
 import { placeId } from '../places.js';

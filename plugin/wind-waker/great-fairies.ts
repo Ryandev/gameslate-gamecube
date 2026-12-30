@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): which event bits are the seven Great Fairies' (d_a_npc_photo.cpp's check of all seven). Which is whose is read from the pinned disc's own d_a_bigelf module (getEventFlag, by the fairy's type), which the decomp hasn't matched */
-import type { Bytes, CollectibleSet, Condition } from '@gameslate/sdk';
+import type { Bytes, CollectibleSet, Condition } from '@mabelguide/sdk';
 import { eventBit, isEventSet } from './events.js';
 import { GREAT_FAIRIES, type GreatFairyGuide } from './guide/great-fairies.js';
 

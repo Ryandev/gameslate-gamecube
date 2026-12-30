@@ -1,4 +1,4 @@
-import { cellViewFor, evaluate, isPinHidden, type GameState, type MapLayer } from '@gameslate/sdk';
+import { cellViewFor, evaluate, isPinHidden, type GameState, type MapLayer } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { ERRANDS, STORY, storyPin } from '../guide/story.js';
 import { walkthrough } from '../guide/walkthrough.js';

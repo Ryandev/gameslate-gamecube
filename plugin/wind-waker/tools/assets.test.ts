@@ -1,5 +1,5 @@
-import { isValidAssetOutput } from '@gameslate/sdk';
-import { currentLocationFirst } from '@gameslate/sdk/assets-core';
+import { isValidAssetOutput } from '@mabelguide/sdk';
+import { currentLocationFirst } from '@mabelguide/sdk/assets-core';
 import { describe, expect, it } from 'vitest';
 import { inputFile, writer } from '../../gamecube/fixtures/fake-disc.js';
 import { buildStageDisc, floorModel, lightChunks, multEntry, paleEntry, SEA_POI_ROOMS, square, wall } from '../fixtures/fake-stage.js';
@@ -119,7 +119,7 @@ describe('The Wind Waker extractor', () => {
     it('says why it builds nothing without the US first-revision disc, and refuses an unknown asset', () => {
         const rev2 = buildStageDisc('GZLE01.02', { LinkRM: { 0: { tris: square(0, 0, 1, 1) } } });
         expect(twwExtractor().listAssets([inputFile('ww.iso', rev2)], 'folder').notes).toEqual([
-            "The Wind Waker GZLE01.02 isn't the disc GameSlate reads: only GZLE01.00 (the US disc's first revision)",
+            "The Wind Waker GZLE01.02 isn't the disc Mabel reads: only GZLE01.00 (the US disc's first revision)",
         ]);
         expect(twwExtractor().listAssets([inputFile('ww.rvz', disc)], 'folder')).toEqual({
             assets: [],

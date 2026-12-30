@@ -77,7 +77,7 @@ function konstOf(sel: number, konst: readonly Rgba[]): Rgba {
         const v = k[Math.floor((sel - 0x10) / 4)] ?? 0;
         return [v, v, v, v];
     }
-    throw new Error(`TEV constant selection ${sel} isn't one GameSlate reads`);
+    throw new Error(`TEV constant selection ${sel} isn't one Mabel reads`);
 }
 
 const clamp = (v: number): number => (v < 0 ? 0 : v > 255 ? 255 : v);

@@ -1,4 +1,4 @@
-import { createEvaluationContext, evaluate, guardNotNull, resolveNamedConditions, type Condition, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, guardNotNull, resolveNamedConditions, type Condition, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { fakeTwwMem1, fakeTwwMemory, type FakeTww } from './fixtures/fake-tww.js';
 import { twwPack } from './pack.js';
@@ -8,7 +8,7 @@ import { foeFacts } from './tools/foe-notes.js';
 /*
  * On a title or loading screen a source reads no save, so a condition on one is `unknown`. The core draws an
  * enemy whose `seenWhen` is unknown by name, at every spoiler level: Chrono Trigger and Castlevania named every
- * boss there (gameslate-ps1, 2026-12-29). So nothing the pack gates may be open on such a screen that a new
+ * boss there (mabelguide-ps1, 2026-12-29). So nothing the pack gates may be open on such a screen that a new
  * game keeps shut.
  */
 function shown(f: FakeTww): GameState {

@@ -1,6 +1,6 @@
 # The Wind Waker
 
-From the maintainer's brief for gameslate-gamecube#1 (2026-12-14): the place and phase at least,
+From the maintainer's brief for mabelguide-gamecube#1 (2026-12-14): the place and phase at least,
 then hearts, rupees, items, Triforce shards and songs as the evidence backs, and everything not
 confirmed on the game's screen shipped as not tracked.
 
@@ -109,7 +109,7 @@ confirmed on the game's screen shipped as not tracked.
   version (the maintainer, 2026-12-15). A place only some of whose rooms are lit from past the
   file's end is listed, with a note naming those rooms: their models aren't drawn, so their
   ground takes the floor's vector colour, never a light the file doesn't hold
-  (gameslate-gamecube#12, Bird's Peak Rock Cave).
+  (mabelguide-gamecube#12, Bird's Peak Rock Cave).
 - **TWW-29** Each textured layer has a 3D mesh with its texture atlas, so the map tilts and turns
   as OoT's does (the maintainer, 2026-12-15).
 - **TWW-30** The textured views keep the vector map's frame: each layer's image and mesh are
@@ -128,10 +128,10 @@ confirmed on the game's screen shipped as not tracked.
   Nintendo Gallery figurine instead, the game's own model of it, framed as that figurine's
   checklist picture is: a label for one kind of creature one of its kind's, a label for two people
   a figurine of the two together. Every label is drawn or left out by name, with why
-  (gameslate-gamecube#10).
+  (mabelguide-gamecube#10).
 - **TWW-33** The Inventory tab's Nintendo Gallery card opens a checklist of the 134 figurines,
   each named by its subject and grouped by the gallery hall it stands in, as the game names and
-  places them (the maintainer, 2026-12-15, gameslate-gamecube#2).
+  places them (the maintainer, 2026-12-15, mabelguide-gamecube#2).
 - **TWW-34** A figurine reads made or not made from its own save bit, and the card counts them,
   only once that bit has been seen set and clear on the gallery's own screen across two saves;
   until then it reads not tracked, never missing (the maintainer, 2026-12-15).
@@ -169,20 +169,20 @@ confirmed on the game's screen shipped as not tracked.
   Treasure Chart (1 to 41) and Triforce Chart (1 to 8) by the game's own number, saying where the
   chart is, the square its chest lies in and what it holds, with the items it takes shown held or
   not, each read from the save's own bit for that chart. Until the chart screen of two saves has
-  been matched, they read not tracked, never missing (gameslate-gamecube#6).
+  been matched, they read not tracked, never missing (mabelguide-gamecube#6).
 - **TWW-41** The Tingle Statues card opens a checklist of the five statues, one a dungeon, each
   saying where it is and what raising its chest takes, pointing at the chest's map pin, and read
   taken from that chest's opened bit, which is all the game keeps of a statue
-  (gameslate-gamecube#7).
+  (mabelguide-gamecube#7).
 - **TWW-42** The Great Fairies card opens a checklist of the seven Great Fairies, by island, each
   saying how to reach her and what she gives, read from the event she sets in the save herself
   (TWW-55), so each of a pair (two wallet, two bomb bag, two quiver) ticks alone, whichever was
-  met first (gameslate-gamecube#8; until 2026-12-23 only the sizes were read, and a pair one step
+  met first (mabelguide-gamecube#8; until 2026-12-23 only the sizes were read, and a pair one step
   up read not tracked for both).
 - **TWW-43** The Inventory tab draws the Spoils, Bait and Delivery Bags as grids of everything
   each can hold, with the count held on each (a spoil's own count, the bait in all its slots),
   each picture the game's own, and a tap says what it is for and where it comes from
-  (gameslate-gamecube#9).
+  (mabelguide-gamecube#9).
 - **TWW-44** On the open sea the Map tab opens on the whole Great Sea, all 49 squares at once as
   the game's Sea Chart draws them, every island in its square and Link on it where the game has
   him, facing his way; his island's close-up is the map's second layer. The whole sea pins the
@@ -212,7 +212,7 @@ confirmed on the game's screen shipped as not tracked.
   untested; and the two whole-sea pins with no doorway of their own, Outset's Great Fairy at the
   Fairy Woods' doorway and the Tower of the Gods' Tingle Statue on the tower, each pin's text
   saying its position is approximate; and the sea's sunken treasure at the spots no chart marks,
-  ticking from its sector's salvage bit (the maintainer, 2026-12-16, gameslate-gamecube#5: switch
+  ticking from its sector's salvage bit (the maintainer, 2026-12-16, mabelguide-gamecube#5: switch
   it on and test it by hand). The sizes, the two pins and the sunken treasure were checked on
   screen on 2026-12-16 and leave Caveats; of these only the payment stays there, untested (TWW-55 adds its own).
 - **TWW-47** A tapped item slot (Items, Equipment, a bag or a Triforce Shard) and a Ref entry say
@@ -293,7 +293,7 @@ confirmed on the game's screen shipped as not tracked.
   read this way that no one has watched tick on screen is in the README's Caveats as untested.
 - **TWW-56** Items' Link card and the AI say which way the wind blows, by the map's eight points, or
   that there is none: the wind the game is using, whether the Wind Waker set it or the place did.
-  _(gameslate-gamecube#16, agreed 2026-12-23; an arrow on the Map needs the core)_
+  _(mabelguide-gamecube#16, agreed 2026-12-23; an arrow on the Map needs the core)_
 - **TWW-57** Every house, cave, dungeon floor and island hands the Map its ground with its heights,
   up being more, in the units of Link's own height, and in the recorded runs his height is that of
   the drawn ground he stands on: ground at his height is always the same mid grey, higher ground

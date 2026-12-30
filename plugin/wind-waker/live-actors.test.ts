@@ -1,4 +1,4 @@
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { MEM1_START, TWW_OFFSETS as O, TWW_SYMBOLS } from './addresses.js';
 import { FAKE_ACTORS_AT, fakeTwwMem1, fakeTwwMemory, type FakeActor, type FakeTww } from './fixtures/fake-tww.js';

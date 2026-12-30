@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { checkCatalogue, getCollectibleStatus, progressCountProblems, spoilerProblems, type GameState } from '@gameslate/sdk';
+import { checkCatalogue, getCollectibleStatus, progressCountProblems, spoilerProblems, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_TRACKED, TWW_VERIFIED_FIGURINES } from './evidence.js';
 import { TWW_FIGURINES_NOT_DRAWN } from './figurine-models.js';

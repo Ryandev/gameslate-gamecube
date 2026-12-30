@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): cBgD_t's layout (c_bg_w.h), the ground test cBgW_CheckBGround, and the poly-info bits dBgS::GetExitId, GetAttributeCodeDirect, GetGroundCode (d_bg_s.cpp), daPy_lk_c::checkFallCode and dBgW::GetPolyLinkThrough read, the plane normal of cM3d_CalcPla, the special exits of dStage_changeSceneExitId, and d_a_bg.cpp's GLOBAL load */
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 
 /*
  * A room's collision (`dzb/room.dzb`, cBgD_t): a 0x34-byte header of counts and offsets from the

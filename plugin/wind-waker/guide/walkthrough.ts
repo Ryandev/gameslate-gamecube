@@ -1,4 +1,4 @@
-import type { Condition, Walkthrough, WalkthroughStep } from '@gameslate/sdk';
+import type { Condition, Walkthrough, WalkthroughStep } from '@mabelguide/sdk';
 import { chartHeldBy, chartSalvagedBy, TRIFORCE_CHART_COUNT } from '../chart-bits.js';
 import { deliveryHandedOver, eventBit, STORY_EVENTS } from '../events.js';
 import { shardIcon } from '../items.js';
@@ -28,7 +28,7 @@ import { DECIPHER, GHOST_SHIP_SHARD, SHARDS, type ShardGuide } from './triforce.
 
 /*
  * The story in chapters: enough to get unstuck, not a full route. Our own words, cut from the
- * master in the git-ignored private/wind-waker/master.md and checked with `gameslate-plugin
+ * master in the git-ignored private/wind-waker/master.md and checked with `mabel-plugin
  * overlap`. A step ticks from an item, a song, a pearl, a count, a boss's bit or a scene's event
  * (events.ts, STORY_EVENTS). Where a scene can be past without its mark, what the player couldn't
  * have without it counts too. Next takes a chapter as behind once its last step is done, so a

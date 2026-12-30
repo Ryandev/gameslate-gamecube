@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the title screen's archive, layout, pane and model names and the subtitle's offset (d_a_title.cpp's ARCNAME, proc_init2D, proc_init3D, set_mtx and L_attr) */
-import { extent, type AssetOutput } from '@gameslate/sdk';
+import { extent, type AssetOutput } from '@mabelguide/sdk';
 import { decodeBti, type RgbaImage } from '../../gamecube/bti.js';
 import type { GcDisc } from '../../gamecube/disc.js';
 import { readJ3d } from '../../gamecube/j3d.js';

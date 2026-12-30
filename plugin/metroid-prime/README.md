@@ -1,6 +1,6 @@
 # Metroid Prime
 
-<!-- gameslate:game-support:start -->
+<!-- mabel:game-support:start -->
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
@@ -12,12 +12,12 @@ Map 13 of 31, Items 4 of 8, Missions 0 of 7, Manual 0 of 14, Chat 0 of 3
 
 Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
 
-<!-- gameslate:game-support:end -->
+<!-- mabel:game-support:end -->
 
 ## Builds & Asset Extraction
 
 The US disc's first revision, `GM8E01.00`, run in RetroArch's Dolphin core. Its pin:
-sha1 `ac20c744db18fdf0339f37945e880708fd317231`, from `gameslate drive sha1` on the disc image,
+sha1 `ac20c744db18fdf0339f37945e880708fd317231`, from `mabel drive sha1` on the disc image,
 2026-12-29. Other regions and revisions are refused.
 
 The addresses come from PrimeDecomp/prime (CC0), read at commit `65e6a7b` of the public fork

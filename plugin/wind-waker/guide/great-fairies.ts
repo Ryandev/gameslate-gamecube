@@ -1,7 +1,7 @@
 /*
  * Every Great Fairy and the Queen of Fairies: the island, how to get in, and the upgrade she gives.
  * Our own words, cut from the git-ignored private/wind-waker/master-great-fairies.md and checked with
- * `gameslate-plugin overlap`. Numbers follow the game's fountain stages (Fairy01 to Fairy06); the
+ * `mabel-plugin overlap`. Numbers follow the game's fountain stages (Fairy01 to Fairy06); the
  * Big Octo's fairy and the Queen have no fountain stage of their own. Wallet, bomb bag and quiver
  * fairies each give the next size up, so the first one you reach gives the first step.
  */

@@ -94,7 +94,7 @@ export const TWW_ICON_TEXTURES: Readonly<Record<string, string>> = {
 /**
  * The starting quiver, bomb bag and wallet: the menu never draws them, so the disc has no picture
  * of them (only of their upgrades). Each borrows one of the game's own pictures (the maintainer,
- * 2026-12-15, gameslate-gamecube#3): the quiver the bow's, the bag the bombs', and the wallet
+ * 2026-12-15, mabelguide-gamecube#3): the quiver the bow's, the bag the bombs', and the wallet
  * the Big Wallet's dimmed (the rupee's is a grey shape the game tints as it draws it).
  */
 export const TWW_BORROWED_ICONS: Readonly<Record<string, { texture: string; dimmed: boolean }>> = {

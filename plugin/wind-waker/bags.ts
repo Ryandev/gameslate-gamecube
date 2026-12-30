@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the bags' slots and counts (d_save.h's dSv_player_bag_item_c and dSv_player_bag_item_record_c, d_save.cpp's setBeastItem, setBaitItem and setReserveItem, d_menu_item.cpp's equipBeastItem, d_com_inf_game.h's dBeastIdx), item ids (d_item_data.h) and their menu pictures (d_item_data.cpp's item_resource) */
-import { guard, type Bytes, type CatalogueItem, type CatalogueLayout, type Condition, type ReferenceEntry } from '@gameslate/sdk';
+import { guard, type Bytes, type CatalogueItem, type CatalogueLayout, type Condition, type ReferenceEntry } from '@mabelguide/sdk';
 import { TWW_OFFSETS as O } from './addresses.js';
 import { spoilGot } from './events.js';
 import { BAGS, type BagItemGuide } from './guide/bags.js';

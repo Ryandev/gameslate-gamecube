@@ -1,8 +1,8 @@
-import type { ReferenceRow } from '@gameslate/sdk';
+import type { ReferenceRow } from '@mabelguide/sdk';
 
 /*
  * The Ref manual's text (manual.ts wires when each entry shows), in our own words from the
- * sources the commit names, all on the GameCube release; `gameslate-plugin overlap` finds no run
+ * sources the commit names, all on the GameCube release; `mabel-plugin overlap` finds no run
  * of 6 or more words shared with them. Names of people, places, items and enemies only; no game
  * text.
  */

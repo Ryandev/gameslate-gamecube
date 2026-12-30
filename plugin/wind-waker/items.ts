@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): item ids (d_item_data.h), inventory slots, and the menu's equipment choice (d_menu_collect.cpp) */
-import type { CatalogueItem } from '@gameslate/sdk';
+import type { CatalogueItem } from '@mabelguide/sdk';
 
 /*
  * The Wind Waker's items, by the ids the save holds (zeldaret/tww's d_item_data.h, dItemNo_*_e)

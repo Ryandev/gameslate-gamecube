@@ -1,6 +1,6 @@
 /*! Derived from zeldaret/tww (CC0-1.0): field meanings from its d_save.h and d_com_inf_game.h */
-import type { Bytes, GameState, Position3D } from '@gameslate/sdk';
-import { seqlockSample, type GameMemory, type GamePlugin } from '@gameslate/sdk/plugin';
+import type { Bytes, GameState, Position3D } from '@mabelguide/sdk';
+import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import {
     MEM1_END,
     MEM1_START,

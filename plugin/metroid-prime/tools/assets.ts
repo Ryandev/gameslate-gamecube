@@ -1,5 +1,5 @@
-import { guard, guardNotNull, isCoreInput, type AssetList, type AssetOutput, type InputFile } from '@gameslate/sdk';
-import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import { guard, guardNotNull, isCoreInput, type AssetList, type AssetOutput, type InputFile } from '@mabelguide/sdk';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
 import { PRIME_US_BUILD } from '../source.js';
 import { PRIME_WORLDS, type PrimeWorld } from '../worlds.js';

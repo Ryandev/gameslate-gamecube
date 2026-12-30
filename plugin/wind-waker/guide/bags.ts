@@ -1,12 +1,12 @@
 /*
  * What the three bags can hold, one row per thing: the Spoils Bag's eight sorts, the Bait Bag's two
  * and the Delivery Bag's letters and papers. Our own words, cut from the git-ignored
- * private/wind-waker/master-bags.md and checked with `gameslate-plugin overlap`. GameCube game only.
+ * private/wind-waker/master-bags.md and checked with `mabel-plugin overlap`. GameCube game only.
  * A spoil or bait says where it is found and what it is for; a delivery says who it is from and
  * who it goes to.
  */
 
-import type { Reward } from '@gameslate/sdk';
+import type { Reward } from '@mabelguide/sdk';
 
 export type BagId = 'spoils-bag' | 'bait-bag' | 'delivery-bag';
 

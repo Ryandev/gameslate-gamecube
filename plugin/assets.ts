@@ -1,4 +1,4 @@
-import type { PluginAssetsModule } from '@gameslate/sdk/plugin';
+import type { PluginAssetsModule } from '@mabelguide/sdk/plugin';
 import { primeExtractor } from './metroid-prime/tools/assets.js';
 import { twwExtractor } from './wind-waker/tools/assets.js';
 

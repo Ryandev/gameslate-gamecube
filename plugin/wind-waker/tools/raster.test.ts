@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cellLoops, gridSize, trianglesToCells, type Cells, type Loop, type Triangle } from './raster.js';
 
-/* adapted with raster.ts from gameslate-shipofharkinian's plugin/zelda/tools/map/raster.test.ts */
+/* adapted with raster.ts from mabelguide-shipofharkinian's plugin/zelda/tools/map/raster.test.ts */
 
 const tri = (a: [number, number], b: [number, number], c: [number, number]): Triangle => [
     { x: a[0], y: 0, z: a[1] },

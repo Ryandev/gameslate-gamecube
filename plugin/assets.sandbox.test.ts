@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildPlugin } from '@gameslate/sdk/build';
-import { AssetSandbox, InputSet, loadQuickJs, readPluginManifest } from '@gameslate/sdk/host';
+import { buildPlugin } from '@mabelguide/sdk/build';
+import { AssetSandbox, InputSet, loadQuickJs, readPluginManifest } from '@mabelguide/sdk/host';
 import { expect, it } from 'vitest';
 import { PRIME_WORLD_IDS } from './metroid-prime/worlds.js';
 import { findLocalEnv } from '../tools/local-env.mjs';
@@ -19,7 +19,7 @@ const stillClock = (): number => 0;
 const ISLAND_Y = 200;
 
 /* Building the bundle and starting the sandbox ran past vitest's 5 s default under load in
- * gameslate-n64 (2026-12-06): this test gets room for its own work. */
+ * mabelguide-n64 (2026-12-06): this test gets room for its own work. */
 const BUILD_AND_SANDBOX_TIMEOUT_MS = 30_000;
 
 /* The extractor as the core runs it: bundled, in the asset sandbox, reading a hand-made disc

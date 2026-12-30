@@ -1,4 +1,4 @@
-import { createEvaluationContext, evaluate, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from './evidence.js';
 import { spoilGotBy } from './bags.js';

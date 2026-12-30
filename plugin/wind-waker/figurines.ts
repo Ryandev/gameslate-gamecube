@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the figurines' save bits and halls (d_a_obj_figure.cpp's l_figure_comp and TOTAL_FIGURE_COUNT, daObjFigure_c::isFigureGet; d_snap.cpp's l_CharaData figRoom; d_a_npc_mt.cpp's l_figure_room_name) */
-import type { Bytes, Condition } from '@gameslate/sdk';
+import type { Bytes, Condition } from '@mabelguide/sdk';
 import { TWW_OFFSETS as O, TWW_SIZES } from './addresses.js';
 import { SAVE_BITS_AT, SAVE_BITS_BYTES } from './save-flags.js';
 

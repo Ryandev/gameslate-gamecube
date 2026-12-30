@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): what the wind's fields mean (d_kankyo_wether.cpp) */
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { TWW_OFFSETS as O, TWW_SIZES, TWW_SYMBOLS } from './addresses.js';
 
 /*

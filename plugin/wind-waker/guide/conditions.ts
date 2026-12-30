@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { chartSalvagedBy, TRIFORCE_CHART_COUNT } from '../chart-bits.js';
 import { eventBit, STORY_EVENTS } from '../events.js';
 import { findItemGotBit, TWW_SONGS } from '../items.js';

@@ -1,4 +1,4 @@
-import { checkCatalogue, getCollectibleStatus, type CollectibleSet, type GameState } from '@gameslate/sdk';
+import { checkCatalogue, getCollectibleStatus, type CollectibleSet, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { chartCollectNo, chartsDecipheredChecklist, chartTreasureChecklist, TREASURE_CHART_COLLECT_NO, treasureChartsHeldChecklist, triforceChartsHeldChecklist } from './charts.js';
 import { TREASURE_CHARTS, TRIFORCE_CHARTS } from './guide/charts.js';

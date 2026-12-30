@@ -1,4 +1,4 @@
-import type { ReferenceEntry } from '@gameslate/sdk';
+import type { ReferenceEntry } from '@mabelguide/sdk';
 import { bottleContentId, bottleSlotId, TWW_BOTTLE_CONTENTS, TWW_BOTTLE_SLOTS } from '../items.js';
 import { placeId } from '../places.js';
 import { DECIPHER, SHARD_SUMMARY, SHARDS, shardSector } from './triforce.js';
@@ -6,7 +6,7 @@ import { DECIPHER, SHARD_SUMMARY, SHARDS, shardSector } from './triforce.js';
 /*
  * What each item does and where it is: the entry a tapped Items or Equipment slot opens (the
  * catalogue's itemGuide). Our own words, cut from the git-ignored private/wind-waker/master.md
- * and checked with `gameslate-plugin overlap`. An upgraded item counts as held through its
+ * and checked with `mabel-plugin overlap`. An upgraded item counts as held through its
  * upgrade: the inventory lists the bow and the Picto Box under theirs, and the equipment row
  * draws only the best sword and shield. A place is a TWW_PLACES id (guide.test.ts).
  */

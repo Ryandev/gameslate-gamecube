@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the J3D model blocks' layouts (J3DGraphLoader: J3DModelLoader.h, J3DShapeFactory.h, J3DJointFactory.h, J3DMaterialFactory.h; J3DStruct.h), the joint matrix (J3DGetTranslateRotateMtx) and how a shape loads its matrices (J3DShapeMtx, J3DShapeMtxMulti) */
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 import { readTimg, TIMG_BYTES, type TimgTexture } from './j3d-texture.js';
 import { drawnTriangles, type VertexFormat } from './gx-display-list.js';
 import { readMaterials, type ModelMaterial } from './j3d-material.js';

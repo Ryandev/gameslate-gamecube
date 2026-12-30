@@ -1,4 +1,4 @@
-import type { MapLandmark } from '@gameslate/sdk';
+import type { MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { buildDzb, wall } from '../fixtures/fake-stage.js';
 import { greatFairyChecklist, greatFairyMet, TWW_GREAT_FAIRIES } from '../great-fairies.js';

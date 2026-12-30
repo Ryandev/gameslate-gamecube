@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the object names (d_stage.cpp's l_objectName) and stage names of where each step of the story happens */
-import { guardNotNull } from '@gameslate/sdk';
+import { guardNotNull } from '@mabelguide/sdk';
 import { SHARDS, shardSector } from './triforce.js';
 
 /*

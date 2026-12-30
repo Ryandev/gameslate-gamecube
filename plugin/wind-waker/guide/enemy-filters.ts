@@ -5,7 +5,7 @@ import {
     type ActorFilter,
     type ActorNotesReference,
     type Condition,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { findStoryReveal, held, MET } from './conditions.js';
 import { SAVE_READ_FLAG } from '../save-flags.js';
 import type { TwwFoe } from './foes.js';

@@ -8,7 +8,7 @@ import {
     type GameState,
     type ReferenceEntry,
     type ReferenceSection,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { foeFacts } from '../tools/foe-notes.js';
 import { TWW_ALL_GROUPS, TWW_TRACKED, type TwwEvidenceGroup } from '../evidence.js';

@@ -8,7 +8,7 @@ import { findLocalEnv } from '../../../tools/local-env.mjs';
  * JAIZelInst::mMelodyPattern: each row is the beats to the bar, then each beat as the arm the
  * C-Stick points (m_Do_audio.h's mDoAud_ARM_*_e, read by mDoAud_getTactDirection); setBeat picks
  * the time from the Control Stick's arm. Our sources disagreed on the Earth God's Lyric
- * (gameslate-gamecube#13): this holds every song's beats to the game's own table. */
+ * (mabelguide-gamecube#13): this holds every song's beats to the game's own table. */
 const decomp = findLocalEnv('TWW_DECOMP');
 const read = (file: string): string => fs.readFileSync(path.join(decomp ?? '', file), 'utf8');
 const plain = (s: string): string => s.replace(/[’']/g, "'").toLowerCase();

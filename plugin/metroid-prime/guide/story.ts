@@ -1,5 +1,5 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): what a hint's states mean, from its CHintOptions */
-import { guardNotNull, type Condition } from '@gameslate/sdk';
+import { guardNotNull, type Condition } from '@mabelguide/sdk';
 import { areaBit, HINTS_SET, visitedSet } from '../source.js';
 import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 

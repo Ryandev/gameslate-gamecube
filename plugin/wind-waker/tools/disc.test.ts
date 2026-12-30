@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { catalogueRowPins, goalPinVisible, isValidAssetOutput, MIN_ICON_CONTRAST, rowPinProblems, slotIconContrast, yaz0Decode, type InputFile, type MapLayer } from '@gameslate/sdk';
+import { catalogueRowPins, goalPinVisible, isValidAssetOutput, MIN_ICON_CONTRAST, rowPinProblems, slotIconContrast, yaz0Decode, type InputFile, type MapLayer } from '@mabelguide/sdk';
 import { twwPack } from '../pack.js';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
@@ -22,7 +22,7 @@ import { SEA_LAYER_NAME, SECTOR_SPAN } from './maps.js';
 import { GREAT_FAIRY_EVENTS, TWW_GREAT_FAIRIES } from '../great-fairies.js';
 import { HEART_PIECE_SLOTS, heartPieceChecklist } from '../heart-pieces.js';
 import { SHARDS, shardSector } from '../guide/triforce.js';
-import type { MapLandmark } from '@gameslate/sdk';
+import type { MapLandmark } from '@mabelguide/sdk';
 import { TRIFORCE_CHART_COUNT } from '../chart-bits.js';
 import { chartCollectNo, TREASURE_CMAP_OFFSET } from '../charts.js';
 import { CHARTS, squareRoom } from '../guide/charts.js';
@@ -118,7 +118,7 @@ const layersOf = (outputs: ReturnType<ReturnType<typeof twwExtractor>['buildAsse
 /* the world span a layer's affine frames across the canvas's 790 units of height or 840 of width */
 const framedSpan = (layer: MapLayer | undefined): number => 840 / (layer?.affine[0] ?? Infinity);
 
-/* the mean WCAG luminance of every opaque pixel in the pictures (as gameslate-n64's Doom 64 measures its own) */
+/* the mean WCAG luminance of every opaque pixel in the pictures (as mabelguide-n64's Doom 64 measures its own) */
 function meanLuminance(icons: ReadonlyArray<{ pixels: Uint8Array }>): number {
     const lin = (v: number) => {
         const c = v / 255;
@@ -706,7 +706,7 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         }
         /* one picture each, but where the game's own two files hold one picture: a wrong read
          * gives one picture many times */
-        /* and the starting quiver and bomb bag, which borrow the bow's and the bombs' (gameslate-gamecube#3) */
+        /* and the starting quiver and bomb bag, which borrow the bow's and the bombs' (mabelguide-gamecube#3) */
         expect([...byPicture.values()].filter(ids => ids.length > 1).sort()).toEqual([
             ['bombs', 'bomb-bag'],
             ['bow', 'quiver'],

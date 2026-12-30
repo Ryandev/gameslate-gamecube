@@ -1,5 +1,5 @@
-import { Bytes } from '@gameslate/sdk';
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import { Bytes } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { MEM1_START, PRIME_OFFSETS as O, PRIME_SIZES, PRIME_SYMBOLS } from '../addresses.js';
 import { HINT_COUNT } from '../source.js';
 

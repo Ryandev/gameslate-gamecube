@@ -1,4 +1,4 @@
-import type { FloorplanDrawingOutput, FloorplanLayer, MapLandmark } from '@gameslate/sdk';
+import type { FloorplanDrawingOutput, FloorplanLayer, MapLandmark } from '@mabelguide/sdk';
 import type { Loop } from './raster.js';
 
 /*

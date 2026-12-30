@@ -1,4 +1,4 @@
-import { guard, guardNotNull, type CatalogueMission, type Condition, type MissionSection, type RowPin } from '@gameslate/sdk';
+import { guard, guardNotNull, type CatalogueMission, type Condition, type MissionSection, type RowPin } from '@mabelguide/sdk';
 import { LENZO_PICTURES_DONE, PENDANT_GIVEN } from '../events.js';
 import { TWW_TRIFORCE_SHARDS } from '../items.js';
 import {

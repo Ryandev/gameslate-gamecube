@@ -1,6 +1,6 @@
 # The Legend of Zelda: The Wind Waker
 
-<!-- gameslate:game-support:start -->
+<!-- mabel:game-support:start -->
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
@@ -12,12 +12,12 @@ Map 19 of 31, Items 7 of 8, Missions 3 of 6, Manual 12 of 14, Chat 2 of 3
 
 Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Optional bosses (Every dungeon's boss is part of the story); Timeline or best results (The game has no timetable of events or best results)
 
-<!-- gameslate:game-support:end -->
+<!-- mabel:game-support:end -->
 
 ## Builds & Asset Extraction
 
 The US disc's first revision, `GZLE01.00`, run in RetroArch's Dolphin core. Its pin:
-sha1 `baef7b91023a42336cb1e16677a205986fe54e34`, from `gameslate drive sha1` on the PC, 2026-12-14. Other regions and revisions are refused.
+sha1 `baef7b91023a42336cb1e16677a205986fe54e34`, from `mabel drive sha1` on the PC, 2026-12-14. Other regions and revisions are refused.
 
 The addresses come from zeldaret/tww (CC0) at `ebb9a6cc`: the globals from its GZLE01
 `symbols.txt`, the struct offsets from `tools/probes/tww-probe.cpp`, compiled with clang for
@@ -163,7 +163,7 @@ Knight, Jalhalla, the Moblin Statue, Valoo, the Warship, the Servants of the Tow
 Aryll, Tetra, Tingle, Grandma, Beedle, the King of Hyrule, Zunari, Jabun and Orca. 42 more,
 whose own model the decomp's code doesn't name or doesn't read alone, are drawn from their
 Nintendo Gallery figurine, the game's own model of them, whole and posed in one file, drawn as
-that figurine's checklist picture is (gameslate-gamecube#10): among them the Koroks (Olivio's),
+that figurine's checklist picture is (mabelguide-gamecube#10): among them the Koroks (Olivio's),
 the Rito (Quill's), Komali, Medli, Makar, Princess Zelda, Ganondorf, the Floormaster, Stalfos,
 ChuChu, Big Octo, Morth, Darknut, Poe, Peahat, Kalle Demos, Gohdan, the Helmaroc King, Molgera and
 "Zephos or Cyclos" (their figurine stands the two together). A figurine shows its subject as the
@@ -401,7 +401,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   the same pair for every enemy.
 - **The wind (untested):** the way it blows is read from the same value the game turns its own
   minimap arrow by, but hasn't been compared with that arrow on screen yet. There is no arrow on
-  GameSlate's Map: that needs the core.
+  Mabel's Map: that needs the core.
 - **Forest water in a bottle (untested):** its slot was only seen as the game turned it to plain
   water, never named on the item screen. It should read held until its time runs out.
 - **Two map pins, position approximate:** on the whole sea, Outset Island's Great Fairy
@@ -434,7 +434,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   they stand before their fortunes turn (the game swaps in a second model after). Ref draws the boat
   and the puppet, cut to them (TWW-62); the checklist's rows don't yet. A figurine not
   yet tracked (TWW-34) keeps its picture greyed, as the app greys every row it can't read made.
-- **Not shown:** a picture for 18 creatures (TWW-32, gameslate-gamecube#10; `TWW_TOKENS_NOT_DRAWN`
+- **Not shown:** a picture for 18 creatures (TWW-32, mabelguide-gamecube#10; `TWW_TOKENS_NOT_DRAWN`
   in `tools/token-models.ts`), whose own model can't be read off the decomp's code or doesn't
   read alone, and who have no figurine that does: the Blade Traps, the Rat Hole, Molgera's larvae
   and the Beamos have no figurine; "Mesa or Abe", "Joel or Zill", "Willi or Obli", "Jin, Jan or
@@ -464,7 +464,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   a sea sector's own floors (only the Forsaken Fortress's sector has any); the
   special charts (Tingle's, the Ghost Ship's, the island charts);
   cutscenes and the pause menu read as play; a picture for the rupees (the game's is a grey shape
-  it tints as it draws it) and of its own for the starting wallet, quiver and bomb bag (the game has none: they borrow the bow's, the bombs' and the Big Wallet's dimmed, gameslate-gamecube#3); a picture of its own for each Master Sword stage, each song,
+  it tints as it draws it) and of its own for the starting wallet, quiver and bomb bag (the game has none: they borrow the bow's, the bombs' and the Big Wallet's dimmed, mabelguide-gamecube#3); a picture of its own for each Master Sword stage, each song,
   and forest water (the game draws the Master Sword with its first picture, every song with the
   Wind Waker's baton, and water and forest water with one picture in two files).
 - **Not shown:** the Queen of Fairies on the Great Fairies checklist (she gives no upgrade; she
@@ -521,7 +521,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   tables, indirect stages, texture matrices or clamp bits (every stage's result is clamped), and a material's other textures are sampled where
   its main one is, so a surface whose textures scroll or scale apart shows them aligned. Lava
   and water are drawn still, and every room is lit as at midday in clear weather, with no lights
-  placed in a room (torches) and no time of day. This is deliberate (gameslate-gamecube#11): the
+  placed in a room (torches) and no time of day. This is deliberate (mabelguide-gamecube#11): the
   map is for finding things, and midday shows the ground and pins best. Each hour drawn would be
   another full build under the asset time limit, plus a clock read the decoder doesn't make yet.
   Moving textures would make the map redraw every frame on the phone, where now it draws only when
@@ -533,13 +533,13 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   there are a few big trees on the rim, and its distant model, `LOD44`, has the same hole), so Outset's map leaves the
   hilltop empty, as its vector map does. The Fairy Woods' own frame isn't the sea's (its models
   stand about another origin), and no file gives the move from one to the other, so its picture
-  isn't laid into Outset's (gameslate-gamecube#12). The mesh keeps a room's walls and roofs that
+  isn't laid into Outset's (mabelguide-gamecube#12). The mesh keeps a room's walls and roofs that
   face up, so tilted it can hide a room's floor behind them, as OoT's does. A room the game lights from past
   the stage's palette lists and past the stage file's end (Bird's Peak Rock Cave's rooms 3 to 6)
   draws no model: the game reads its light from past the end of the stage archive it loaded
   (stage.dzs is that archive's last file, and `JKRMemArchive` holds the archive alone), from
   whatever the heap holds there, so what it's lit with isn't on the disc. Its ground takes the
-  vector map's floor colour, and a note in the cog names the rooms (gameslate-gamecube#12); the
+  vector map's floor colour, and a note in the cog names the rooms (mabelguide-gamecube#12); the
   cave's rooms 0 to 2, lit from the file, are drawn textured. A place all of whose rooms were
   lit so would list no textured map, and keep its vector map. The gated disc test holds that
   Bird's Peak Rock Cave is the only such place, so a wrong read of the light chunks can't drop
@@ -573,7 +573,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     `02-GFCS-PasswordSkip-SwimToFH.gci` (`a0d8b4aef74cb6421bb2cc89556aa49eea069715`),
     `03-DTCS-SwimtoFF2-Helmaroc.gci` (`138d499c9321c0fd432f9311c6e010a1bb2180d8`) and
     `05-PotLidBurn-MorthHover-Ganondorf.gci` (`df967e666fe2a42d2ef9c0f4589f0bf811f455ad`).
-- v0.1.0's runs (the gaming PC's `~/.local/share/gameslate-dev/runs/headless/20261214-*-3629939604`):
+- v0.1.0's runs (the gaming PC's `~/.local/share/mabel-dev/runs/headless/20261214-*-3629939604`):
   - **ww6** (`191340`), gcsaves Quest Log 1, `wind-waker-load-1.steps`: the file select shows 16
     hearts, the whole Triforce and three pearls; loaded, the HUD shows 16 hearts, 820 rupees in
     four digits and a doubled magic meter about half full. No state log was kept for this run
@@ -689,7 +689,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   (`gs-game headless`, no input): the subtitle sits under "Zelda", its "the" over the Z's foot,
   as there. The disc, the screenshot and the logo stayed on the PC and in the dev machine's
   scratch folder.
-- **Icons (2026-12-15, TWW-24):** on the gaming PC, `gameslate extract-assets wind-waker` with
+- **Icons (2026-12-15, TWW-24):** on the gaming PC, `mabel extract-assets wind-waker` with
   this plugin's build built `Icons: Items and Quest Status` (55 pictures, the rupee's then among them) beside the 158 maps,
   none failing; `tools/disc.test.ts` there passed, and failed with the sail's texture swapped for
   the telescope's (two ids, one picture). A contact sheet of the 55 was read: each the pause menu's
@@ -704,7 +704,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   read throw rather than guess.
 - The probe (2026-12-14): `addresses.test.ts` against zeldaret/tww `ebb9a6cc` with clang 18 passed;
   with `life` changed to `0x3` in `addresses.ts` it failed (`life: expected 2 to be 3`).
-- **Maps (2026-12-14):** on the gaming PC, `gameslate extract-assets wind-waker` with this
+- **Maps (2026-12-14):** on the gaming PC, `mabel extract-assets wind-waker` with this
   plugin's build built every map it listed from the maintainer's disc image, none failing, and
   `tools/disc.test.ts` passed there with `TWW_DISC` set (the build id; Outset's and Windfall's
   islands each well inside its sector, with exits; every listed map built, one the core takes,
@@ -737,7 +737,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     and Link drank it: the screen showed the bar full and an empty bottle on Y, and Items the first
     bottle empty beside a blue potion and two fairies. The state went to magic 32 of 32 at
     23:31:28.8 and listed an empty bottle 0.8 s later. RAM dumps taken before and after with
-    `gameslate drive ram` (kept on the PC) hold the meter's two bytes `20 11` then `20 20` and the
+    `mabel drive ram` (kept on the PC) hold the meter's two bytes `20 11` then `20 20` and the
     first bottle's item `53` then `50`, the decomp's blue potion and empty bottle.
   - With ww8 (`02-GFCS…` QL1: no meter on the HUD, the state 0 of 0) and ww14 (gcsaves QL1: the
     doubled bar half full, the state 17 of 32), that is the GameCube row: three snapshots from two
@@ -756,7 +756,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   reached by steering with the camera (`verify/wind-waker-pot-windfall-3.steps`; the presses were
   sent by a scratch driver over the same network pad, the stick a little off the recipe's
   diagonals in ww42, and C-stick turns the recipe names `Right Stick Left`):
-  - The run folders are `~/.cache/gameslate-dev/ww/runs17/ww35` to `…/ww43` on the PC (screens and
+  - The run folders are `~/.cache/mabel-dev/ww/runs17/ww35` to `…/ww43` on the PC (screens and
     RAM dumps), each run's state log beside them (`watch-ww35.jsonl` …). The wrapper's launch log
     names `GZLE01.00` for each run, and the image-hash cache's sha1 for the image is the pin's
     (`baef7b91…`). ww35 (calibration) found the shoulder button the scratch driver pressed
@@ -768,14 +768,14 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   - **ww42**: the same legs, then up and left into the pot, a slash and a
     spin attack. The pot broke, a green rupee came out, and the HUD's counter went 004 to 005 (a
     second green rupee lay by Link's feet in the last screen); the state's rupees went 4 to 5 at
-    04:06:08.9. RAM dumps before and after (`gameslate drive ram`, kept on the PC) hold `mRupee`
+    04:06:08.9. RAM dumps before and after (`mabel drive ram`, kept on the PC) hold `mRupee`
     (`0x803C4C0C`) as `00 04` then `00 05`.
   - **ww43**: the recipe as committed, its diagonals pushed as written (the scratch driver
     sending the recipe's own steps). The legs ran a few degrees off ww42's, the turn into the pot
     still found it, and the spin broke it: three green rupees on the screen, the HUD 004 to 007, the state 4
     to 5 to 7 (04:12:00.8 and 04:12:01.0, as Link walked over them), the RAM dumps `00 04` then
     `00 07`.
-  - ww44 (`~/.local/share/gameslate-dev/runs/headless/20261215-042713-3629939604`): the same
+  - ww44 (`~/.local/share/mabel-dev/runs/headless/20261215-042713-3629939604`): the same
     file through `gs-game recipe` itself, after the core learned its C-stick and diagonals, missed
     the pot (004 stayed): the recipe still wants tuning under gs-game's own timing.
   - With the counters matched before (the state logs and the HUD: ww7 200, ww8 4, ww9 32, ww16 60,
@@ -790,13 +790,13 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   come from `mCurStage`'s name (`0x803C9D3C`, `dComIfG_play_c` at `0x803C5EA8` + `0x3E94`); the
   Labyrinth's map is the first use that needs the name itself, since its three stages share one
   place. Two runs on the gaming PC with a scratch daemon (the installed 0.6.0 plugin, whose stage
-  read is this one), its state logged from the WebSocket and a RAM dump (`gameslate drive ram`)
+  read is this one), its state logged from the WebSocket and a RAM dump (`mabel drive ram`)
   taken as each place first read in play (by the state, not by a press). Both runs launched the
   same shortcut's image, whose sha1 in the image-hash cache is the pin's (`baef7b91…`); the
   wrapper's launch log names `GZLE01.00` for ww47 (it keeps only the last launch, so ww46's entry
   is gone). Run folders
-  `~/.cache/gameslate-dev/ww-lab/ww46`, `…/ww47` (dumps, state logs), screens in
-  `~/.local/share/gameslate-dev/runs/headless/20261215-043842-3629939604` and `…-044033-…`:
+  `~/.cache/mabel-dev/ww-lab/ww46`, `…/ww47` (dumps, state logs), screens in
+  `~/.local/share/mabel-dev/runs/headless/20261215-043842-3629939604` and `…-044033-…`:
   - **ww46**, gcsaves QL2, `verify/wind-waker-stage-2.steps`: loaded, the screen showed Link on
     the Phantom Ganon room's warp pad (200 rupees, the bow on Y with 25), the state
     `ganons-tower-phantom-ganon`, the dump's stage name `GanonM`; 8 s of the stick up took him
@@ -825,11 +825,11 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   name at `+0x8`, position `+0x1F8`, room `+0x20A` and heading `+0x20C`; the probe passed with
   `TWW_DECOMP` and `TWW_CLANG` set, 2026-12-15) read by an evidence build of this source with
   every group on, its state logged from a scratch daemon's WebSocket, a RAM dump taken after each
-  recipe's last shot (`gameslate drive ram`, by the emulator's PID), walked again offline by
+  recipe's last shot (`mabel drive ram`, by the emulator's PID), walked again offline by
   `readActorQueue` (every node's tag naming its actor, the count matching the queue's). Recipes
   `verify/wind-waker-actors-*.steps`, written before each run; the wrapper attached by the pinned
-  build. On the gaming PC: screens in `~/.local/share/gameslate-dev/runs/headless/`, state logs
-  (`watch-pins-N.jsonl`) and dumps (`ram-pins-N.bin`) in `~/.cache/gameslate-dev/ww-pins/`:
+  build. On the gaming PC: screens in `~/.local/share/mabel-dev/runs/headless/`, state logs
+  (`watch-pins-N.jsonl`) and dumps (`ram-pins-N.bin`) in `~/.cache/mabel-dev/ww-pins/`:
   - **pins-6**, `04-BarrierSkip-TrialSkip-PuppetGanon.gci` (CryZe/WindWakerSaves `e8b4aa6e`,
     `Any%/NTSC`, sha1 `201969d3d5202da205ebb8fb7d9039d0f671a918`) QL1,
     `wind-waker-actors-hyrule-1.steps`, screens `20261215-091115-3629939604`: Hyrule Castle's
@@ -867,8 +867,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   on the PC. An evidence build with every group on logged the state from a scratch daemon's
   WebSocket; recipes `verify/wind-waker-look-1.steps` (load, look ahead, turn the camera round, a
   step on) and `verify/wind-waker-open-1.steps`, written before the runs, followed blind; screens
-  in `~/.local/share/gameslate-dev/runs/headless/20261215-14*-3629939604`, state logs in
-  `~/.cache/gameslate-dev/ww-col/` on the PC:
+  in `~/.local/share/mabel-dev/runs/headless/20261215-14*-3629939604`, state logs in
+  `~/.cache/mabel-dev/ww-col/` on the PC:
   - **Chests: col-chest2A, col-chest2B, col-open1** (`20261215-142311`, `…-142511`,
     `…-142730`), the Dragon Roost Island Secret Cave's chest straight ahead of spawn point 6
     (save table 13, chest 0, the pin `chest_13_0`). chest2A (sha1 after
@@ -889,7 +889,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     Shop with a rupee the player had taken (table 11, bit 27, set in their save), read the bit 1
     then 0 but the camera, close behind Link, never showed the rupee's spot. **take-1**
     (`20261215-154507`, recipe `verify/wind-waker-take-1.steps`, state log in
-    `~/.cache/gameslate-dev/ww-gc6/take-1/` on the PC) loaded `gcsaves-usa.gci` with only Quest
+    `~/.cache/mabel-dev/ww-gc6/take-1/` on the PC) loaded `gcsaves-usa.gci` with only Quest
     Log 1's return place moved to the same spawn point (sha1 after
     `6fc58eaf40e37e34f2c4f8a3e2cb4b143c0cd3f3`; 24 bytes changed, the return place and the sums),
     so both rupees' bits were the player's own, clear: both red rupees lay in the courtyard,
@@ -907,7 +907,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     out to turn the boat, paddle to a night light and salvage it, but two seconds into the turn
     something knocked Link out of the boat (a quarter heart lost) and he swam until the game put
     him back at the start: no spot was salvaged, and no run has yet.
-  - **Sunken treasure, the player's own salvaged spots (2026-12-16, gameslate-gamecube#5; not
+  - **Sunken treasure, the player's own salvaged spots (2026-12-16, mabelguide-gamecube#5; not
     shipped).** Quest Log 1 of `gcsaves-usa.gci` has salvaged spots of its own. Runs salv-s37own
     and salv-s37clr (spawn 0 by the island) and salv-s22own and salv-s22clr
     (`verify/wind-waker-look-2.steps`, midnight; save sha1s after `bbc6f067`, `a2a15d7e`,
@@ -921,7 +921,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     cleared copy lit. A chart's spots (the Triforce and Treasure Charts' sunken treasure) don't
     use this byte: their pins take the chart's own salvaged bit (`chartSalvagedBy`, the `charts`
     group's), so they ship with that group.
-  - **The Sea Chart and the bags on two shared saves, a first try (2026-12-16, gameslate-gamecube#6, #9; not
+  - **The Sea Chart and the bags on two shared saves, a first try (2026-12-16, mabelguide-gamecube#6, #9; not
     shipped).** Runs cb2-ql1 (`20261216-101341`, save `cf26f533`, Quest Log 1 at sea) and cb2-ql3
     (`20261216-101553`, `3c963f19`, Quest Log 3 returned to the sea), recipe
     `wind-waker-charts-bags-2` (scratch; corrected as `verify/wind-waker-charts-bags-3.steps`). On
@@ -932,7 +932,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     names Y for it). The bags' runs showed only their notes: A on a bag shows its note, which
     says Y, Z or X opens it. The item screen shows the arrows and bombs held, not the quiver's or
     the bag's size, and no menu showed the wallet's.
-  - **The bags opened, shipped (2026-12-16, TWW-43, gameslate-gamecube#6).** Runs cb3-ql1
+  - **The bags opened, shipped (2026-12-16, TWW-43, mabelguide-gamecube#6).** Runs cb3-ql1
     (`20261216-102316`, save `cf26f533`) and cb3-ql3 (`20261216-102609`, `3c963f19`), recipe
     `verify/wind-waker-charts-bags-3.steps` (Y on each bag), on the build with every group on.
     Quest Log 1's Spoils Bag showed Blue Chu Jelly 8, Knight's Crest 6, Skull Necklace 19, Boko
@@ -944,7 +944,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     and none of the Blue Chu Jelly or Golden Feather Quest Log 1 held. Quest Log 3 has no Bait
     Bag (the state held none), so its cursor moves fell short and its Delivery Bag wasn't opened;
     the state held no delivery there.
-  - **The Sea Chart's list, shipped (2026-12-16, TWW-40, gameslate-gamecube#9).** Runs cb5-ql1
+  - **The Sea Chart's list, shipped (2026-12-16, TWW-40, mabelguide-gamecube#9).** Runs cb5-ql1
     (`20261216-103558`, save `cf26f533`) and cb5-ql3 (`20261216-103834`, `3c963f19`), recipe
     `verify/wind-waker-charts-bags-3.steps`: the Sea Chart, Y for its list, R to focus the chart
     panel, then a stick press right a chart with a shot each. Quest Log 1's list paged through
@@ -992,8 +992,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   `verify/wind-waker-boss-1.steps` (load, then only look: ahead, round in four steps, ahead
   again after 6 s and 14 s), written before the runs, followed blind, the same for all twelve;
   an evidence build with every group on, its state logged from a scratch daemon's WebSocket;
-  screens in `~/.local/share/gameslate-dev/runs/headless/20261215-1649*` to `…-171012-3629939604`,
-  state logs in `~/.cache/gameslate-dev/ww-boss/<boss>-set|clear/` on the PC:
+  screens in `~/.local/share/mabel-dev/runs/headless/20261215-1649*` to `…-171012-3629939604`,
+  state logs in `~/.cache/mabel-dev/ww-boss/<boss>-set|clear/` on the PC:
   - **set** (`gohma-set` `164949`, `kalle-set` `165332`, `gohdan-set` `165714`,
     `helmaroc-set` `170057`, `jalhalla-set` `170439`, `molgera-set` `170821`): each room
     empty, its fight over: Dragon Roost Cavern's lava pit cooled dark with the warp's sparkle,
@@ -1022,7 +1022,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   item number (five of the eight charts' spots are on the sea's maps: 1, 2, 4, 7 and 8) lies at
   the place its Triforce row is named for (TWW-38). Swapping two islands' chests, and then two
   shards' places, each failed it.
-- **The songs' beats (2026-12-16, gameslate-gamecube#13):** our sources disagreed on the Earth
+- **The songs' beats (2026-12-16, mabelguide-gamecube#13):** our sources disagreed on the Earth
   God's Lyric. The decomp settles it: the game judges a song by `JAIZelInst::mMelodyPattern`
   (each row the beats to the bar, then each beat as the C-Stick's arm, `mDoAud_ARM_*_e`, as
   `mDoAud_getTactDirection` reads it), and `setBeat` takes the time from the Control Stick's arm.
@@ -1094,7 +1094,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   enemies 117 s of the 600 s an asset gets (the bosses' hall, 85 s there, had taken 46 s on the
   gaming PC). No number traced from the disc is in the tests.
 - **The Nintendo Gallery's figurines on the gaming PC (2026-12-15 and 16, `GZLE01.00`,
-  TWW-34, gameslate-gamecube#2; all 134 shipped, each run named in
+  TWW-34, mabelguide-gamecube#2; all 134 shipped, each run named in
   `figurine-sightings.ts`).** Edited copies of `gcsaves-usa.gci` (above), made by a scratch
   save editor that checks the original's checksums, rewrites both card copies and fixes each Quest Log's two sums,
   moved each Quest Log's return place into one of the seven halls and set Quest Log 3's figurine
@@ -1102,12 +1102,12 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
   `hallG-odd`); each file's sha1 before (`d46efe2e…`) and after, and the bytes changed (the
   return place and the registers, in both copies, and the sums), are in the scratchpad's edit
   log, never committed. Runs fig-1 to fig-3 and fig-A-1 to fig-A-odd
-  (`~/.local/share/gameslate-dev/runs/headless/20261215-12*-3629939604`,
+  (`~/.local/share/mabel-dev/runs/headless/20261215-12*-3629939604`,
   `verify/wind-waker-gallery-{1,2,3}.steps`) read the state's `figurines` set as each Quest Log
   holds it, but their frames didn't line up across saves.
   - **fd2-A-even to fd2-G-odd** (`20261215-1516*` to `…-1542*`, recipe
     `verify/wind-waker-gallery-door-3.steps`, an evidence build with every group on, state logs in
-    `~/.cache/gameslate-dev/ww-gc6/fd2-*` on the PC): each hall's even and odd save loaded where
+    `~/.cache/mabel-dev/ww-gc6/fd2-*` on the PC): each hall's even and odd save loaded where
     the game walks Link in at the door; the recipe then only looks, in the first-person view
     (no step), panning a step at a time across the hall, eleven frames, the same presses for both
     saves. The state's `figurines` set read every even bit (`0x55` in each register) or every odd
@@ -1119,8 +1119,8 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     behind front ones, two stands of one half side by side whose figures can't be told apart
     (the Koroks, the Rito, two old men), and a visitor walking across a stand in one save's frames.
   - **walk-A0v3 to walk-G4v3, walk-B1, walk-D2v3 and look-A0 to look-E3** (2026-12-16,
-    `~/.local/share/gameslate-dev/runs/headless/20261216-08*` to `…-10*-3629939604`, state logs in
-    `~/.cache/gameslate-dev/ww-fig2/<run>/` on the PC; the same evidence build): the other 61,
+    `~/.local/share/mabel-dev/runs/headless/20261216-08*` to `…-10*-3629939604`, state logs in
+    `~/.cache/mabel-dev/ww-fig2/<run>/` on the PC; the same evidence build): the other 61,
     split per hall into sparse sets, no two neighbouring stands in one save, so a back-row figure
     shows above the empty stands before it, each set in its own copy of `gcsaves-usa.gci`
     (`hA0` to `hG4` and `hD2`, Quest Log 3 returning to its hall with only that set made; sha1s
@@ -1184,7 +1184,7 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
     listed stopped the test, so only the Forsaken Fortress's was named. The test now finds the
     place in whichever vector asset builds it; run on the PC from a scratch copy (niced, deleted
     after, 2026-12-16) the whole gated disc test passed, 17 of 17.
-- **Sunken treasure shipped untested (2026-12-16, gameslate-gamecube#5). Decided (the maintainer,
+- **Sunken treasure shipped untested (2026-12-16, mabelguide-gamecube#5). Decided (the maintainer,
   2026-12-16):** switch it on and test it by hand; until that test passes it carries its Caveats
   line. A Treasure or Triforce Chart's spots keep the chart's own salvaged bit (the `charts`
   group); the other spots (kinds 2, 3 and 4) read the `salvage` set. The decomp (zeldaret/tww

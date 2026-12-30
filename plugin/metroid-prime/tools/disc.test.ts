@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { cellViewFor, CollectibleEntrySchema, isValidAssetOutput, LocationMetaSchema, meshProblem, parseMesh, type GameState, type InputFile } from '@gameslate/sdk';
+import { cellViewFor, CollectibleEntrySchema, isValidAssetOutput, LocationMetaSchema, meshProblem, parseMesh, type GameState, type InputFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { findLocalEnv } from '../../../tools/local-env.mjs';

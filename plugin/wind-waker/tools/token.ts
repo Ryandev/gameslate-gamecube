@@ -11,7 +11,7 @@ import { bakedTexture, cornerColour, litTev, meanTexel, type SceneTriangle } fro
  * An actor's map token (`actors/<slug>.webp`): its model in the pose its joints hold at rest,
  * lit as the game lights an actor (its materials' TEV with the palette's actor colours in C0 and
  * K0, setLightTevColorType), seen from a little above and to one side and framed to its bounds, as
- * gameslate-shipofharkinian's OoT tokens are (plugin/zelda/tools/token.ts, this project's own MIT
+ * mabelguide-shipofharkinian's OoT tokens are (plugin/zelda/tools/token.ts, this project's own MIT
  * code: its view, framing and shade by the way a surface faces).
  *
  * An actor's toon ramp is a texture looked up by the lit colour (a generated coordinate): a token

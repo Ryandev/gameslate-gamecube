@@ -1,4 +1,4 @@
-import type { MapLandmark } from '@gameslate/sdk';
+import type { MapLandmark } from '@mabelguide/sdk';
 import { greatFairyMet, TWW_GREAT_FAIRIES } from '../great-fairies.js';
 import { TINGLE_STATUES } from '../guide/tingle-statues.js';
 import { TWW_SEA_ROOMS } from '../stages.js';

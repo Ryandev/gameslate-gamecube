@@ -1,4 +1,4 @@
-import { actorFilterEntryProblems, actorLabelToSlug, evaluate, type GameState } from '@gameslate/sdk';
+import { actorFilterEntryProblems, actorLabelToSlug, evaluate, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { TWW_ACTORS } from '../actors.js';
 import { buildDisc, inputFile } from '../../gamecube/fixtures/fake-disc.js';

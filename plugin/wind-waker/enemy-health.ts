@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): an actor's health and max_health (f_op_actor.h's fopAc_ac_c, d_cc_uty.cpp's cc_at_check), and the game's own enemy and boss meters (d_meter.cpp's dMeter_enemyMove, dMeter_zakoEnemyMove, dMeter_bossEnemyMove) */
-import type { EnemyActor } from '@gameslate/sdk';
+import type { EnemyActor } from '@mabelguide/sdk';
 
 /*
  * What is left of an enemy, as the game's own meter has it: once Link wears the Hero's Charm the

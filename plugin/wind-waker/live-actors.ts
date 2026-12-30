@@ -1,6 +1,6 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the actor queue (f_op_actor_tag.cpp's g_fopAcTg_Queue, c_list.h, c_tag.h) and the actor's fields (f_op_actor.h's fopAc_ac_c) */
-import type { Bytes, EnemyActor, NpcActor } from '@gameslate/sdk';
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import type { Bytes, EnemyActor, NpcActor } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { MEM1_END, MEM1_START, TWW_OFFSETS as O, TWW_SIZES, TWW_SYMBOLS } from './addresses.js';
 import { TWW_ACTORS } from './actors.js';
 import { enemyFight, type TwwFighter } from './enemy-health.js';

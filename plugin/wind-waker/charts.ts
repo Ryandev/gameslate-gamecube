@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the charts' save bits (d_save.h's dSv_player_map_c, d_save.cpp's isGetMap, isCompleteMap and isTriforce, d_com_inf_game.h's collect-map accessors, d_item.cpp's item_func_collectmapNN, d_a_salvage.cpp's onCompleteCollectMap) and the chart table's layout (d_menu_fmapSv.h's aramCmapDatPnt_t) */
-import type { Bytes, CollectibleSet } from '@gameslate/sdk';
+import type { Bytes, CollectibleSet } from '@mabelguide/sdk';
 import { TWW_OFFSETS as O } from './addresses.js';
 import { TINGLE_FEE, TREASURE_CHARTS, TRIFORCE_CHARTS, type ChartGuide } from './guide/charts.js';
 import { TRIFORCE_QUEST_STARTED } from './guide/conditions.js';

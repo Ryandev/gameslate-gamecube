@@ -1,4 +1,4 @@
-import type { Condition, Walkthrough, WalkthroughChapter, WalkthroughStep } from '@gameslate/sdk';
+import type { Condition, Walkthrough, WalkthroughChapter, WalkthroughStep } from '@mabelguide/sdk';
 import { ARTIFACTS_TOLD } from '../inventory.js';
 import { pickupsOf } from '../pickups.js';
 import { beenIn, beenTo, errandDue, placeBehind, placeNamed, placeWon, STORY, storyPin, type Errand, type StoryChapterId, type StoryPlace } from './story.js';

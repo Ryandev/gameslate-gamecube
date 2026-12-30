@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the charts' save bits (d_save.cpp's isGetMap and isCompleteMap), as charts.ts reads them */
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 
 /* The conditions on a chart's bits, apart from charts.ts's checklists: those need the guide's
  * conditions, which need these. */

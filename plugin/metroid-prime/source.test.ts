@@ -1,4 +1,4 @@
-import { evaluate, findInventoryContradiction, GameStateSchema } from '@gameslate/sdk';
+import { evaluate, findInventoryContradiction, GameStateSchema } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { FAKE_MLVL, fakePrimeMem1, fakePrimeMemory, type FakePrime } from './fixtures/fake-prime.js';
 import { allPickups, namePickup, pickupId, PRIME_PICKUPS, takenWhen } from './pickups.js';

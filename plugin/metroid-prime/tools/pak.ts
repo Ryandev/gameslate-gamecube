@@ -1,5 +1,5 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): the PAK and MLVL layouts as its CPakFile and CWorld read them */
-import { Bytes, guard, guardNotNull } from '@gameslate/sdk';
+import { Bytes, guard, guardNotNull } from '@mabelguide/sdk';
 import { inflateRaw } from '../../inflate.js';
 import type { ByteRange } from '../../gamecube/disc.js';
 import type { Affine3 } from './mapa.js';

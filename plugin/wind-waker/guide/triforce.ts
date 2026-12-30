@@ -1,7 +1,7 @@
 /*
  * The eight Triforce Shards: where each chart is, where its shard is sunk, and what reaching them
  * takes. Our own words, cut from the git-ignored private/wind-waker/master-triforce.md and checked
- * with `gameslate-plugin overlap`. GameCube game only (the HD remake hands some shards out directly).
+ * with `mabel-plugin overlap`. GameCube game only (the HD remake hands some shards out directly).
  * The Triforce checklist's rows and the Inventory's shard slots both read this.
  */
 

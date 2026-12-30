@@ -116,7 +116,7 @@ export const TWW_TRACKED: ReadonlySet<TwwEvidenceGroup> = new Set<TwwEvidenceGro
     /* the sea's sunken treasure at the spots no chart marks: d_a_salvage.cpp's end_salvage sets
      * the spot's bit in its sector's word as Link brings it up, and dSalvage_control_c::entry
      * skips a spot whose bit is set. Checked on screen on 2026-12-16: a salvage at Four-Eye Reef
-     * set its bit and ticked its pin (gameslate-gamecube#5; README, Verification) */
+     * set its bit and ticked its pin (mabelguide-gamecube#5; README, Verification) */
     'salvage',
     /* untested on screen (README, Caveats; memory-offsets.md, "ship untested with a caveat"): each
      * bit is the one the pinned disc's own code sets as it hands the reward over, in the array the

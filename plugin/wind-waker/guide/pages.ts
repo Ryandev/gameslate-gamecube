@@ -1,4 +1,4 @@
-import { guardNotNull, type Catalogue, type Condition, type Manual, type ReferenceEntry, type ReferenceSection } from '@gameslate/sdk';
+import { guardNotNull, type Catalogue, type Condition, type Manual, type ReferenceEntry, type ReferenceSection } from '@mabelguide/sdk';
 import { bottleContentId, bottleSlotId, TWW_BOTTLE_CONTENTS, TWW_BOTTLE_SLOTS } from '../items.js';
 import { TWW_LOGO_ICON } from '../icons.js';
 import { ANY_FOE_MET, TWW_ENEMIES_REFERENCE } from './enemy-filters.js';

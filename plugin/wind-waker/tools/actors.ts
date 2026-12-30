@@ -1,5 +1,5 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the actor chunks of d_stage.cpp (ACTR, TRES and SCOB and their layers' ACT0..ACTb, TRE0..TREb, SCO0..SCOb), their entries (stage_actor_data_class, stage_tgsc_data_class, fopAcM_prmBase_class), and a stage TRES entry's room (daTbox_c: home.angle.x & 0x3F) */
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 
 /*
  * The actors a room or stage file places: each entry's object name (d_stage.cpp's l_objectName
