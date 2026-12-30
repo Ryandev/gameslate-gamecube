@@ -2,7 +2,7 @@
   "id": "gamecube",
   "name": "GameCube",
   "author": "Ryandev",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "minSdk": "0.46.0",
   "sdkApi": 5,
   "credits": [
@@ -35,7 +35,7 @@
   "games": [
     {
       "id": "wind-waker",
-      "mapsSince": "0.8.34",
+      "mapsSince": "0.9.1",
       "title": "The Legend of Zelda: The Wind Waker",
       "aliases": [
         "tww",
@@ -68,6 +68,7 @@
     },
     {
       "id": "metroid-prime",
+      "mapsSince": "0.9.1",
       "title": "Metroid Prime",
       "aliases": [
         "mp1"
