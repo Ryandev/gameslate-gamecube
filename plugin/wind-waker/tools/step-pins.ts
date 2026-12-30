@@ -90,7 +90,7 @@ const EVENT_NO_SHIFT = 24;
 function worldsOf(spot: Spot, room: SearchedRoom): World[] {
     /* at the door's sill, where Link stands to go through, so it's on that floor's map */
     if ('door' in spot) {
-        const walked = doorways(room, d => d.stage).flatMap((d): World[] => (d.dest.stage === spot.door ? [[d.pin.world[0], round(d.sillY), d.pin.world[2]]] : []));
+        const walked = doorways(room, d => d.stage).flatMap((d): World[] => (d.dest.stage === spot.door && (spot.exit === undefined || d.exitId === spot.exit) ? [[d.pin.world[0], round(d.sillY), d.pin.world[2]]] : []));
         const dropped = room.actors.filter(a => a.name === HOLE && room.exits[a.params & HOLE_EXIT_MASK]?.stage === spot.door);
         return [...walked, ...dropped.map(worldOf)];
     }

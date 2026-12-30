@@ -73,6 +73,13 @@ describe('the step pins of a place', () => {
         expect(pins.find(p => p.id === 'next_castle_way_out')?.world).toEqual([7, 8, 9]);
     });
 
+    /* the castle has two doors out to the same place, and the barrier is beyond the second */
+    it('TWW-85: from inside the castle the barrier’s step is marked at the back door, every other way out at the front', () => {
+        const pins = withStepPins('hyrule-castle-interior', [room(0, doors('Hyrule', 'Hyrule'))])[0]?.pins ?? [];
+        const x = (id: string) => pins.find(p => p.id === id)?.world[0];
+        expect([x('next_castle_way_out_way'), x('next_castle_left_again_way'), x('next_return_to_hyrule_way')]).toEqual([expect.closeTo(1000, -2), expect.closeTo(1000, -2), expect.closeTo(2000, -2)]);
+    });
+
     it('TWW-70: Makar’s cave is entered where its own event starts, not another’s', () => {
         const tag = (event: number, x: number): ActorEntry => ({ ...actor('TagEv', x, 2, 3), params: event * 2 ** 24 + 0xffffff });
         const pins = withStepPins('forest-haven', [room(41, { actors: [tag(0x36, 5), tag(0x38, 6)] })])[0]?.pins;

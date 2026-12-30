@@ -88,7 +88,7 @@ const MID_GAME: FakeTww = {
     symbol: 0x07,
     triforce: 0,
     /* out of the castle with the sword, back in it with Tetra, and Zelda awake: he sails again */
-    event: { 0x2d: 0x03, 0x38: 0x14 },
+    event: { 0x18: 0x20, 0x2d: 0x03, 0x38: 0x14 },
     savedTables: {
         [TWW_BOSS_TABLES.helmarocKing]: { dungeonItem: 0x3b },
         [TWW_BOSS_TABLES.gohma]: { dungeonItem: 0x3f },
@@ -331,7 +331,7 @@ describe('the walkthrough', () => {
 });
 
 /* read from events alone, which need no inventory */
-const READ_WITHOUT_ITEMS: ReadonlySet<string> = new Set(['castle_way_out', 'fortress_top', 'sword_chamber', 'puppet_ganon', 'ganondorf']);
+const READ_WITHOUT_ITEMS: ReadonlySet<string> = new Set(['castle_way_out', 'fortress_top', 'sword_chamber', 'castle_left_again', 'puppet_ganon', 'ganondorf']);
 
 /* each boss step, by chapter and step id, with the table its bit is in */
 const BOSS_STEPS: ReadonlyArray<readonly [string, string, number]> = [

@@ -10,8 +10,9 @@ import { SHARDS, shardSector } from './triforce.js';
 
 /** What marks a step's spot in its place's rooms. */
 export type Spot =
-    /** a doorway into a stage: the room's collision, or a hole Link drops through */
-    | { door: string }
+    /** a doorway into a stage: the room's collision, or a hole Link drops through; `exit`: only the
+     * room's exit of that number, for a stage with two doors to one place */
+    | { door: string; exit?: number }
     /** where the game puts an object or a person, by its name in the stage files; `every`: at each of
      * them; `layers`: only as these layers of the room place them, for someone who moves with the story */
     | { actor: string; every?: true; layers?: string }
@@ -74,6 +75,11 @@ const rematch = (stage: string, room: string, name: string) => boss(room, name, 
 /** The sword's chamber, from inside the castle, and the castle's front door for one still outside. */
 const SWORD_CHAMBER: StepSpot = { ...inside('Hyrule Castle Interior', TOWER, door('kenroom')), way: { place: 'Hyrule Castle', find: [door('Hyroom')] } };
 
+/** Where the light stands that takes him up to the sea, and the castle's front door for one still inside. */
+const CASTLE_LIGHT: StepSpot = { place: 'Hyrule Castle', island: TOWER, find: [actor('Ghrwp')], way: { place: 'Hyrule Castle Interior', find: [door('Hyrule')] } };
+/** The castle's lower door, out to the barrier's side. */
+const CASTLE_BACK_DOOR: Spot = { door: 'Hyrule', exit: 1 };
+
 /* the way in to each chart, where the island has a doorway of its own */
 const CHART_DOORS: ReadonlyMap<number, string> = new Map([[1, 'ShipD'], [3, 'TF_03'], [6, 'Cave09'], [7, 'TF_01'], [8, 'TF_02']]);
 const chartSpot = (no: number, island: string): StepSpot => {
@@ -118,12 +124,12 @@ export const STEP_SPOTS: ReadonlyMap<string, StepSpot> = new Map([
     ['bow', tower(door('SirenMB'))],
     ['gohdan', boss('Tower of the Gods Gohdan Boss Room', 'Bst', tower(door('SirenB')))],
     ['master_sword', inside('Hyrule Castle Interior', TOWER, door('kenroom'))],
-    /* where the light stands that takes him up */
-    ['castle_way_out', { place: 'Hyrule Castle', island: TOWER, find: [actor('Ghrwp')], way: { place: 'Hyrule Castle Interior', find: [door('Hyrule')] } }],
+    ['castle_way_out', CASTLE_LIGHT],
     ['skull_hammer', on(FORTRESS, { chest: [0, 16] })],
     ['helmaroc', boss('Forsaken Fortress Tower (2nd visit)', 'Bdk', inside(FORTRESS, FORTRESS, door('M2tower')))],
     ['fortress_top', inside('Forsaken Fortress Tower (2nd visit)', FORTRESS, door('M2ganon'))],
     ['sword_chamber', SWORD_CHAMBER],
+    ['castle_left_again', CASTLE_LIGHT],
     /* the wind god waits at several places, so each is marked, on the whole sea */
     ['ballad_of_gales', inside('The Great Sea', 'Mother and Child Isles', { actor: 'Ytrnd00', every: true })],
     ['fire_and_ice_arrows', on('Mother and Child Isles')],
@@ -146,7 +152,7 @@ export const STEP_SPOTS: ReadonlyMap<string, StepSpot> = new Map([
     ...SHARDS.map((s): [string, StepSpot] => [shardStepId(s.no), on(shardSector(s), { chartSpots: s.no })]),
     ['castle_basement', SWORD_CHAMBER],
     /* the tower's own door: the barrier's spot is the middle of its ring, under the castle, and it is cut from the edge (d_a_obj_barrier.cpp) */
-    ['return_to_hyrule', inside('Hyrule Castle', TOWER, door('GanonA'))],
+    ['return_to_hyrule', { ...inside('Hyrule Castle', TOWER, door('GanonA')), way: { place: 'Hyrule Castle Interior', find: [CASTLE_BACK_DOOR] } }],
     ['gohma_again', rematch('GanonB', 'Gohma Rematch', 'Btd')],
     ['kalle_demos_again', rematch('GanonD', 'Kalle Demos Rematch', 'Bkm')],
     ['jalhalla_again', rematch('GanonE', 'Jalhalla Rematch', 'big_pow')],

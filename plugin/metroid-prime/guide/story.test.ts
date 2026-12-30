@@ -1,4 +1,4 @@
-import { createEvaluationContext, evaluate, findNextStep, getMissionStatus, isMissionAvailable, namesMatcher, type Condition, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, findNextStep, getMissionStatus, isMissionAvailable, namesMatcher, unseenNames, type Condition, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { fakePrimeMem1, fakePrimeMemory } from '../fixtures/fake-prime.js';
 import { HINT_TURNS, type HintTurn } from '../fixtures/hint-turns.js';
@@ -273,6 +273,27 @@ describe('PRIME-17: what the Quarantine Cave asks for is fetched first', () => {
         expect(beamFirst.next).toBe('observatory');
         expect(beamFirst.take(...SUPER_MISSILE).next).toBe('quarantine-cave');
         for (const e of ERRANDS) expect(steps.find(s => s.id === e.id), e.id).toMatchObject({ locationId: e.world, pinId: `next-${e.id}`, text: expect.stringContaining(e.id === 'observatory' ? 'on the way down to the visor' : e.name) });
+    });
+
+    it('holds back no name the step it shows needs, and shows each fetch only in its turn', () => {
+        const unseen = (play: Play) => {
+            const state = play.state();
+            const ctx = createEvaluationContext(catalogue, state);
+            return (['found', 'left'] as const).flatMap(level => unseenNames({ catalogue, state, ctx, level, isRevealed: () => false, unvisitedAreas: [] }));
+        };
+        const shown = (play: Play, id: string) => {
+            const state = play.state();
+            return evaluate(steps.find(s => s.id === id)?.revealWhen ?? { any: [] }, state, createEvaluationContext(catalogue, state));
+        };
+        const play = atTheVisor().wait();
+        /* the Charge Beam's own hint isn't told yet: the cave's is what sends her to its room */
+        play.hints[17] = HINT_STATE.never;
+        expect([play.next, unseen(play).includes('Observatory'), unseen(play).includes('Watery Hall'), shown(play, 'watery-hall')]).toEqual(['observatory', false, true, 'unmet']);
+        play.take(...SUPER_MISSILE);
+        for (const state of [HINT_STATE.never, HINT_STATE.waiting]) {
+            play.hints[17] = state;
+            expect([play.next, unseen(play).includes('Watery Hall'), shown(play, 'watery-hall'), missionIn(play.state(), 'side-watery-hall')]).toEqual(['watery-hall', false, 'met', 'active']);
+        }
     });
 
     it('sends nobody back who is past the cave without them, or has won its fight', () => {

@@ -395,7 +395,8 @@ confirmed on the game's screen shipped as not tracked.
   sword. _(the steps' sweep, 2026-12-28: both lines folded away just as they were needed)_
 - **TWW-85** A step is one place, so the Map marks where Link is to go now. The way out of the sunken castle is a step before the
   fortress, and the fight in its basement one before the barrier. After the Helmaroc King come the door at the top of his tower,
-  which stays Next until Link stands in the castle, then the chamber he takes Tetra to: no boat sails until both are done. The Ghost
+  which stays Next until Link stands in the castle, then the chamber he takes Tetra to: no boat sails until both are done. Then the way up to the sea is a step again. Out
+  of the castle, the barrier is by its lower door and the light by the front one, and each step marks its own. The Ghost
   Ship's own chart is a step before the ship. The ship's step has no pin, because the moon picks its island, and the moon comes from the
   save's day and hour, which the pack doesn't read: it says so, and that the sea chart marks the ship once its chart has been
   opened. _(the lead session, 2026-12-30, from the steps' sweep: Next marked the wrong place, or nothing at all)_

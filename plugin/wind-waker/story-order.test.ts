@@ -205,7 +205,7 @@ describe('what a step can’t be done without', () => {
 
     /* saves from before these steps were there: each is past them by what the game keeps of later, without the new marks */
     it('TWW-82: a save past a step added later is not sent back to it, and no chapter done opens again', () => {
-        const ADDED = ['greatfish_isle', 'cabana_deed', 'free_tingle', 'castle_way_out', 'fortress_top', 'sword_chamber', 'ghost_ship_chart', 'castle_basement'];
+        const ADDED = ['greatfish_isle', 'cabana_deed', 'free_tingle', 'castle_way_out', 'fortress_top', 'sword_chamber', 'castle_left_again', 'ghost_ship_chart', 'castle_basement'];
         const old = ids.filter(id => !ADDED.includes(id));
         const s = newGame();
         for (const [i, id] of old.entries()) {
@@ -218,8 +218,8 @@ describe('what a step can’t be done without', () => {
                 if (old.indexOf(last) < i) expect(c.steps.map(x => x.id), `${c.id} at ${id}`).not.toContain(next);
             }
             finish(s, id);
-            /* a save past them has both scenes' marks, as the game wrote them: no boat sails between */
-            if (id === 'helmaroc') finish(s, 'fortress_top', 'sword_chamber');
+            /* a save past them has all three marks, as the game wrote them: no boat sails between */
+            if (id === 'helmaroc') finish(s, 'fortress_top', 'sword_chamber', 'castle_left_again');
         }
         expect(nextOf(s)).toBeUndefined();
     });
@@ -255,7 +255,7 @@ describe('a step for each place the story goes', () => {
     };
     const stepOf = (id: string) => STEPS[indexOf(id)]?.step;
 
-    it('TWW-85: from the Helmaroc King’s defeat, Next is the room above him, then the chamber with Tetra, then the sea', () => {
+    it('TWW-85: from the Helmaroc King’s defeat, Next is the room above him, then the chamber with Tetra, then the light up to the sea', () => {
         const s = before('helmaroc');
         hold(BOSS_BEATEN.helmarocKing, s);
         expect(nextOf(s)).toBe('fortress_top');
@@ -263,15 +263,17 @@ describe('a step for each place the story goes', () => {
         expect(nextWith(s, 0x2d01)).toBe('fortress_top');
         /* the courtyard's scene, as he stands in the castle */
         expect(nextWith(s, STORY_EVENTS.courtyardSeen)).toBe('sword_chamber');
-        expect(nextWith(s, STORY_EVENTS.zeldaAwake)).toBe('ballad_of_gales');
+        expect(nextWith(s, STORY_EVENTS.zeldaAwake)).toBe('castle_left_again');
+        for (const id of ['castle_way_out', 'castle_left_again']) expect(stepOf(id)?.text, id).toMatch(/boat.*sail into the light/);
+        expect(nextWith(s, STORY_EVENTS.seaWithZeldaAwake)).toBe('ballad_of_gales');
     });
 
-    it('TWW-85: neither is named before the Helmaroc King is beaten, nor waits for one who is past it', () => {
+    it('TWW-85: none is named before the Helmaroc King is beaten, nor waits for one who is past it', () => {
         const s = before('helmaroc');
-        for (const id of ['fortress_top', 'sword_chamber']) expect(evaluate(stepOf(id)?.revealWhen ?? { all: [] }, s, createEvaluationContext(catalogue, s)), id).toBe('unmet');
+        for (const id of ['fortress_top', 'sword_chamber', 'castle_left_again']) expect(evaluate(stepOf(id)?.revealWhen ?? { all: [] }, s, createEvaluationContext(catalogue, s)), id).toBe('unmet');
         finish(s, 'helmaroc');
         hold(BOSS_BEATEN.molgera, s);
-        expect(['fortress_top', 'sword_chamber']).not.toContain(nextOf(s));
+        expect(['fortress_top', 'sword_chamber', 'castle_left_again']).not.toContain(nextOf(s));
     });
 
     it('TWW-85: with the sword drawn, Next is the way out until the light has taken him up, then the hammer', () => {

@@ -49,7 +49,8 @@ const LAST_FIGHT_WON = event('ganondorfBeaten');
 const LAST_FIGHT_REACHED = either(event('puppetGanonBeaten'), LAST_FIGHT_WON);
 
 /* the temples come only after: the boat takes nobody aboard between the two scenes (d_a_ship.cpp) */
-const PAST_THE_CHAMBER = either(event('zeldaAwake'), BOSS_BEATEN.jalhalla, BOSS_BEATEN.molgera);
+const TEMPLE_WON = either(BOSS_BEATEN.jalhalla, BOSS_BEATEN.molgera);
+const PAST_THE_CHAMBER = either(event('zeldaAwake'), TEMPLE_WON);
 const SEEN_WITH_TETRA = either(event('courtyardSeen'), PAST_THE_CHAMBER);
 
 /* inside it now, or its first room's chest open, or its prize won: out again with neither, the way in is next again */
@@ -380,7 +381,7 @@ const story: Walkthrough = {
                 {
                     id: 'castle_way_out',
                     title: 'Get back to the sea',
-                    text: 'Still where you drew the sword? The way out stays barred until you have beaten every guard, upstairs too. Then go out by the front door to the light you came in by.',
+                    text: 'Still where you drew the sword? The way out stays barred until you have beaten every guard, upstairs too. Then go out by the front door, board your boat and sail into the light you came in by.',
                     done: either(event('castleLeft'), held('skull-hammer')),
                 },
                 {
@@ -408,8 +409,15 @@ const story: Walkthrough = {
                     revealWhen: BOSS_BEATEN.helmarocKing,
                     title: 'Go down to the sword’s chamber',
                     text: 'You are in the sunken castle with Tetra. Go in by the front door and down to the chamber where you drew the sword: someone is waiting for you both. Your boat won’t take you aboard until you have been.',
+                    done: PAST_THE_CHAMBER,
+                },
+                {
+                    id: 'castle_left_again',
+                    revealWhen: BOSS_BEATEN.helmarocKing,
+                    title: 'Sail back up to the sea',
+                    text: 'Your boat takes you aboard again. Go out by the front door, board it and sail into the light you came in by.',
                     /* last of its chapter, so the bird's fall counts: one of the temples can't be won before it */
-                    done: { all: [BOSS_BEATEN.helmarocKing, PAST_THE_CHAMBER] },
+                    done: { all: [BOSS_BEATEN.helmarocKing, either(event('seaWithZeldaAwake'), TEMPLE_WON)] },
                 },
             ],
         },

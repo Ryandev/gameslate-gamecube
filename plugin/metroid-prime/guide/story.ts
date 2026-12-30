@@ -448,6 +448,19 @@ export const placeNamed = (p: Pick<StoryPlace, 'hints' | 'world' | 'room'>): Con
     any: [...p.hints.map(hintShown), { all: [beenIn(p.world, p.room), { any: p.hints.map(hintDone) }] }],
 });
 
+/** An errand's turn: its place is named, and what the errands before it fetch is held, for its words speak of that. */
+export const errandDue = (e: Errand): Condition => {
+    const place = STORY.find(p => p.errands?.includes(e));
+    guardNotNull(place, `${e.id}: no place asks for it`);
+    const before = (place.errands ?? []).slice(0, place.errands?.indexOf(e));
+    return { all: [placeNamed(place), ...before.map((b): Condition => ({ has: b.item }))] };
+};
+
+/** What names a side place: its own hint, or the errand to the same pickup, whose step says the room (PRIME-17). */
+export const sidePlaceNamed = (p: SidePlace): Condition => ({
+    any: [placeNamed(p), ...ERRANDS.filter(e => e.world === p.world && e.object === p.object).map(errandDue)],
+});
+
 /** The story is past the place: what it is for is done, or only what comes after it is left. */
 export const placeBehind = (p: Pick<StoryPlace, 'done' | 'later'>): Condition => ({ any: [p.done, ...(p.later ?? []).map(no => hint(no, RAISED))] });
 

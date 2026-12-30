@@ -153,7 +153,7 @@ const meanOf = (tris: readonly CollisionTri[]): Vec3 => {
  * several places (two doorways out to one island) gets a pin at each, numbered from the left
  * after the first. The game's special exits (a boat's shop, the submarines) lead by an actor, so
  * get none. */
-export function doorways(room: RoomData, placeOf: (dest: ExitDestination) => string): Array<{ pin: MapLandmark; sillY: number; dest: ExitDestination }> {
+export function doorways(room: RoomData, placeOf: (dest: ExitDestination) => string): Array<{ pin: MapLandmark; sillY: number; exitId: number; dest: ExitDestination }> {
     const byExit = new Map<number, CollisionTri[]>();
     for (const t of room.tris) {
         if (t.exitId >= EXIT_SPECIAL_FIRST) continue;
@@ -171,6 +171,7 @@ export function doorways(room: RoomData, placeOf: (dest: ExitDestination) => str
         return pieces.map(({ at, sillY }, i) => ({
             pin: { id: i === 0 ? id : `${id}_${i + 1}`, label: `To ${placeOf(dest)}`, world: roundWorld(at), kind: 'exit' },
             sillY,
+            exitId,
             dest,
         }));
     });

@@ -238,7 +238,9 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         /* inside, the front door is the higher of the two out */
         const out = [...inside].filter(([, p]) => p.kind === 'exit' && p.label.endsWith('Hyrule Castle')).map(([, p]) => p.world[1]);
         expect(out).toHaveLength(2);
-        expect(inside.get('next_castle_way_out_way')?.world[1]).toBeCloseTo(Math.max(...out), 0);
+        for (const id of ['next_castle_way_out_way', 'next_castle_left_again_way']) expect(inside.get(id)?.world[1], id).toBeCloseTo(Math.max(...out), 0);
+        /* and the barrier's side is the lower */
+        expect(inside.get('next_return_to_hyrule_way')?.world[1]).toBeCloseTo(Math.min(...out), 0);
     }, WHOLE_DISC_TIMEOUT_MS);
 
     it("TWW-71: puts every pin a quest goes to on its place's map, drawn whatever Next is", () => {

@@ -3,7 +3,7 @@ import { ARTIFACTS_TOLD } from '../inventory.js';
 import { allPickups, namePickup, pickupId, pickupsOf, takenWhen } from '../pickups.js';
 import type { PrimeWorldId } from '../worlds.js';
 import { PRIME_WORLDS } from '../worlds.js';
-import { placeBehind, placeNamed, SIDE_PLACES, STORY, type SidePlace } from './story.js';
+import { placeBehind, placeNamed, SIDE_PLACES, sidePlaceNamed, STORY, type SidePlace } from './story.js';
 
 /*
  * What the walkthrough doesn't carry, on the Side Quests tab (beside a walkthrough the app draws no
@@ -24,7 +24,7 @@ function prizeOf(p: SidePlace): { name: string; taken: Condition; told: Conditio
     const found = allPickups().find(a => a.worldId === p.world && a.pickup.object === p.object);
     guard(found !== undefined, () => `${p.id}: no such pickup`);
     const taken = takenWhen(found.worldId, found.pickup);
-    return { name: namePickup(found.pickup).name, taken, told: { any: [placeNamed(p), taken] } };
+    return { name: namePickup(found.pickup).name, taken, told: { any: [sidePlaceNamed(p), taken] } };
 }
 
 const allArtifacts: Condition = { counter: 'artifacts', gte: pickupsOf('artifacts') };
@@ -49,7 +49,7 @@ export const missions: CatalogueMission[] = [
             ...(p.needs ? { needsText: p.needs } : {}),
             done: taken,
             when: { not: taken },
-            availableWhen: placeNamed(p),
+            availableWhen: sidePlaceNamed(p),
             revealWhen: told,
             pins: [{ pinId: pickupId(p), locationId: p.world }],
         };

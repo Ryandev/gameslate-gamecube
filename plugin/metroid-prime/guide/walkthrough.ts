@@ -1,7 +1,7 @@
 import type { Condition, Walkthrough, WalkthroughChapter, WalkthroughStep } from '@gameslate/sdk';
 import { ARTIFACTS_TOLD } from '../inventory.js';
 import { pickupsOf } from '../pickups.js';
-import { beenIn, beenTo, placeBehind, placeNamed, placeWon, STORY, storyPin, type Errand, type StoryChapterId, type StoryPlace } from './story.js';
+import { beenIn, beenTo, errandDue, placeBehind, placeNamed, placeWon, STORY, storyPin, type Errand, type StoryChapterId, type StoryPlace } from './story.js';
 
 /*
  * The story as Next shows it. The Next card always shows its step's title, so a place is two steps:
@@ -33,14 +33,14 @@ function prizeStep(p: StoryPlace, title: string, won: Condition, behind: Conditi
 }
 
 /** What the place asks for, fetched first: the place itself could only send her on to where it is. */
-const errandStep = (e: Errand, p: StoryPlace, past: Condition): WalkthroughStep => ({
+const errandStep = (e: Errand, past: Condition): WalkthroughStep => ({
     id: e.id,
     title: e.title,
     text: e.text,
     locationId: e.world,
     pinId: storyPin(e).pinId,
     done: { any: [{ has: e.item }, past] },
-    revealWhen: placeNamed(p),
+    revealWhen: errandDue(e),
     ...(e.needs ? { needs: [...e.needs] } : {}),
 });
 
@@ -53,7 +53,7 @@ function placeSteps(p: StoryPlace): WalkthroughStep[] {
     return [
         /* its place shows only as a world she has been to */
         { id: lookId(p.id), title: p.before.title, text: p.before.text, locationId: p.world, done: named },
-        ...(p.errands ?? []).map(e => errandStep(e, p, past)),
+        ...(p.errands ?? []).map(e => errandStep(e, past)),
         {
             id: p.id,
             title: p.title,

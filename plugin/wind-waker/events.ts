@@ -31,6 +31,7 @@ export const EVENT_BYTES: readonly number[] = [
     0xc0 /* the Joy Pendants given to Mrs. Marie */, 0xc4 /* Lenzo's pictures */,
     0x0a /* Greatfish Isle reached */, 0x0b /* Tingle freed */,
     0x2d /* Zelda awake */, 0x38 /* the castle left, and seen again with Tetra */,
+    0x18 /* the sea again with Zelda awake */,
 ];
 export const EVENTS_SET = 'events';
 export const DELIVERIES_SET = 'deliveries';
@@ -102,6 +103,8 @@ export const STORY_EVENTS = {
     castleLeft: 0x3810,
     courtyardSeen: 0x3804,
     zeldaAwake: 0x2d02,
+    /* set as the sea at the Tower of the Gods loads with her awake (d_a_warpdm20.cpp, CreateInit) */
+    seaWithZeldaAwake: 0x1820,
     /* the two Darknuts at the pedestal beaten (d_a_obj_firewall, read off the disc's own module: the decomp has it undone) */
     basementWon: 0x2c01,
     barrierCut: 0x2c02,
