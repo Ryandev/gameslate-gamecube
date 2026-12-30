@@ -43,6 +43,22 @@ export function beenTo(id: PrimeWorldId): Condition {
 
 export type StoryChapterId = 'ruins' | 'fire-and-snow' | 'further-in' | 'under-water' | 'mines' | 'last-doors' | 'artifacts';
 
+/** What a place can't be done without and no place of the story gives: fetched before it, each from a room she can reach by then. */
+export interface Errand {
+    readonly id: string;
+    readonly world: PrimeWorldId;
+    readonly room: number;
+    /** the room as the game names it */
+    readonly name: string;
+    /** not the room's name where Side Quests holds that back (SIDE_PLACES) */
+    readonly title: string;
+    /** what lies there isn't named: she doesn't hold it yet */
+    readonly text: string;
+    readonly needs?: readonly string[];
+    readonly item: string;
+    readonly object: number;
+}
+
 export interface StoryPlace {
     readonly id: string;
     readonly chapter: StoryChapterId;
@@ -66,6 +82,8 @@ export interface StoryPlace {
     readonly later?: readonly number[];
     /** the hint that the fall of the place's boss raises, and Next until what it left is picked up */
     readonly fightWon?: { readonly hint: number; readonly title: string };
+    /** Next once the place is named, until each is held or the place is done with without it */
+    readonly errands?: readonly Errand[];
     /** every upgrade its text asks for, and no more than the way there takes */
     readonly needs?: readonly string[];
     /** the upgrade there, for Missions, and the pickup's object (pickups.ts) */
@@ -244,10 +262,32 @@ export const STORY: readonly StoryPlace[] = [
         name: 'Quarantine Cave',
         before: { title: 'Get out through the dark', text: `A door with no power has a conduit near it, which shows as heat. ${WAIT}` },
         title: 'Go to the Quarantine Cave',
-        text: 'A door on the way has no power. A worn statue over it hides the conduit, and only a Super Missile breaks it. That is in Phendrana’s Observatory, which you pass on the way to the Thermal Visor. Firing it takes the Charge Beam too, which Side Quests finds for you once you hold the Super Missile. Then see the conduit with the Thermal Visor and charge it with the Wave Beam. A big fight waits in the cave.',
+        text: 'A door on the way has no power. A worn statue over it hides the conduit: break it with a Super Missile, which the Charge Beam fires. Then see the conduit with the Thermal Visor and charge it with the Wave Beam. A big fight waits in the cave.',
         done: has('spider-ball'),
         later: [21],
         fightWon: { hint: 20, title: 'Take what you won in the ice' },
+        errands: [
+            {
+                id: 'observatory',
+                world: 'phendrana-drifts',
+                room: 30,
+                name: 'Observatory',
+                title: 'Go back to the Observatory',
+                text: 'You passed through it on the way down to the visor. What the next door in Phendrana asks for hangs high over the middle of the room, above its upper doors.',
+                item: 'super-missile',
+                object: 0x1e02f6,
+            },
+            {
+                id: 'watery-hall',
+                world: 'chozo-ruins',
+                room: 41,
+                name: 'Watery Hall',
+                title: 'Go back to the Chozo Ruins',
+                text: 'What you took from the Observatory won’t fire without the beam that waits in the Watery Hall. Four symbols hidden about that room open its gate: find and scan them all.',
+                item: 'charge-beam',
+                object: 0x290085,
+            },
+        ],
         needs: ['charge-beam', 'super-missile', 'thermal-visor', 'wave-beam'],
         upgrade: { item: 'spider-ball', object: 0x1801ca },
     },
@@ -400,6 +440,8 @@ export const STORY: readonly StoryPlace[] = [
         done: beenIn('tallon-overworld', 16),
     },
 ];
+
+export const ERRANDS: readonly Errand[] = STORY.flatMap(p => p.errands ?? []);
 
 /** A hint for the place is due, or was done with there: one dropped from elsewhere never named it. */
 export const placeNamed = (p: Pick<StoryPlace, 'hints' | 'world' | 'room'>): Condition => ({

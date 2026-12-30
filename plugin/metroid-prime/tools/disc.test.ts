@@ -7,7 +7,7 @@ import { openGcDisc } from '../../gamecube/disc.js';
 import { PHAZON_SUIT_SPARE, pickupsOf, PRIME_PICKUPS } from '../pickups.js';
 import { mappedSet, PRIME_US_BUILD, stationFlag, visitedSet } from '../source.js';
 import { findPrimeWorld, LISTED_ROOMS, PRIME_WORLDS } from '../worlds.js';
-import { NEXT_MARKS, SAVE_STATION_HINTS, SIDE_PLACES, STORY } from '../guide/story.js';
+import { ERRANDS, NEXT_MARKS, SAVE_STATION_HINTS, SIDE_PLACES, STORY } from '../guide/story.js';
 import { HINT_TURNS, type HintTurn } from '../fixtures/hint-turns.js';
 import { buildWorldMap, pinCell, readRoomPlaces, readRooms, roomCell } from './area-map.js';
 import { primeExtractor } from './assets.js';
@@ -203,6 +203,7 @@ describe.runIf(DISC)("the player's disc", () => {
             for (const no of place.hints) expect(targets[no]?.to, `${place.id}: hint ${no}`).toEqual({ world: place.world, room: place.room });
             expect(rooms.get(place.world)?.[place.room]?.name, place.id).toBe(place.name);
         }
+        for (const e of ERRANDS) expect(rooms.get(e.world)?.[e.room]?.name, e.id).toBe(e.name);
         for (const no of SAVE_STATION_HINTS) {
             const { world, room } = targets[no]?.to ?? {};
             expect(world && rooms.get(world)?.[room ?? 0]?.name, `hint ${no}`).toMatch(/^Save Station/);

@@ -61,7 +61,7 @@ place, comes from the disc. A build takes under half a minute.
 - **Side Quests:** what is left first, then what is found, with what was there. They are the
   artifacts with their count, two Energy Tanks and the Charge Beam, which the game's hints lead to,
   and any upgrade the story went on without. The Charge Beam isn't optional: the way to the
-  Quarantine Cave needs it.
+  Quarantine Cave needs it, so Next marks its room, and the Super Missile's, before the cave (PRIME-17).
 - **Reference** is not written yet.
 
 ## Limitations

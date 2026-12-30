@@ -51,3 +51,8 @@ artifacts).
   the room's own name. _(the lead, 2026-12-29)_
 - **PRIME-16** The lists of Missile Expansions and of rooms name only what is left, by world and room, so
   the last one missing is not under 48 that are ticked. _(the lead, 2026-12-29)_
+- **PRIME-17** What a place can't be done without, and no place of the story gives, is fetched first. Once the
+  Quarantine Cave is named, Next marks the Observatory until the Super Missile is held, then the Watery Hall until
+  the Charge Beam is, and only then the cave: whichever is still missing. Neither names what lies there, and
+  one past the cave without them is sent to neither. _(the lead session, 2026-12-30, from the steps' sweep:
+  the step marked a cave that couldn't be opened yet, and said where the rest was only in its words)_

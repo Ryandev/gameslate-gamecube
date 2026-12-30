@@ -7,7 +7,7 @@ import { catalogue } from '../pack.js';
 import { allPickups, namePickup } from '../pickups.js';
 import { HINT_COUNT, HINT_STATE, primeState, readPrimeRaw } from '../source.js';
 import { PRIME_WORLDS, type PrimeWorldId } from '../worlds.js';
-import { placeNamed, SAVE_STATION_HINTS, SIDE_PLACES, STORY, type StoryPlace } from './story.js';
+import { ERRANDS, placeNamed, SAVE_STATION_HINTS, SIDE_PLACES, STORY, type StoryPlace } from './story.js';
 import { walkthrough } from './walkthrough.js';
 
 /* PRIME-11 to PRIME-14: the story played through the pack's own source, on hand-made memory */
@@ -182,6 +182,12 @@ describe('the table of places', () => {
         for (const [phrase, , said] of ASKS_FOR) if (phrase.test(text)) expect(needs ?? '', `${phrase}`).toContain(said ?? 'nothing a side place asks for yet');
     });
 
+    it.each(ERRANDS)('$id lists what its own words ask for, and is for what its room holds', ({ title, text, needs, item, object, world, room }) => {
+        for (const [phrase, asked] of ASKS_FOR) if (phrase.test(`${title} ${text}`)) expect(needs ?? [], `${phrase}`).toContain(asked);
+        const found = allPickups().find(a => a.worldId === world && a.pickup.object === object);
+        expect([found?.pickup.room, found && namePickup(found.pickup).itemId]).toEqual([room, item]);
+    });
+
     it('names every upgrade there as the pickups do', () => {
         for (const p of STORY) {
             if (!p.upgrade) continue;
@@ -244,6 +250,45 @@ describe('PRIME-11: Next names a place once the game has', () => {
             for (const need of p.needs ?? []) expect(state.inventory, `${p.id} needs`).toContain(need);
             play.reach(p);
         }
+    });
+});
+
+describe('PRIME-17: what the Quarantine Cave asks for is fetched first', () => {
+    /* at the visor, with neither the Super Missile nor the Charge Beam: the cave's hint waits */
+    const atTheVisor = () => {
+        const play = landed();
+        for (const p of STORY.slice(0, STORY.findIndex(p => p.id === 'research-core'))) play.wait().reach(p);
+        return play.wait().visit('phendrana-drifts', 40).take('phendrana-drifts', 0x428011c);
+    };
+    const SUPER_MISSILE = ['phendrana-drifts', 0x1e02f6] as const;
+    const CHARGE_BEAM = ['chozo-ruins', 0x290085] as const;
+
+    it('marks the room of whichever is still missing, then the cave', () => {
+        const play = atTheVisor();
+        expect(play.next).toBe('before-quarantine-cave');
+        expect(play.wait().next).toBe('observatory');
+        expect(play.take(...SUPER_MISSILE).next).toBe('watery-hall');
+        expect(play.take(...CHARGE_BEAM).next).toBe('quarantine-cave');
+        const beamFirst = atTheVisor().wait().take(...CHARGE_BEAM);
+        expect(beamFirst.next).toBe('observatory');
+        expect(beamFirst.take(...SUPER_MISSILE).next).toBe('quarantine-cave');
+        for (const e of ERRANDS) expect(steps.find(s => s.id === e.id), e.id).toMatchObject({ locationId: e.world, pinId: `next-${e.id}`, text: expect.stringContaining(e.id === 'observatory' ? 'on the way down to the visor' : e.name) });
+    });
+
+    it('sends nobody back who is past the cave without them, or has won its fight', () => {
+        const won = atTheVisor().wait().win('phendrana-drifts', 24).wait();
+        expect(won.next).toBe('quarantine-cave-prize');
+        const cave = placeOf('quarantine-cave');
+        if (cave?.upgrade) won.take(cave.world, cave.upgrade.object);
+        expect(won.next).toBe('antechamber');
+    });
+
+    it('names neither room before the cave is named, nor what lies there before it is taken', () => {
+        const play = atTheVisor();
+        for (const e of ERRANDS) expect(hiddenIn(play.state(), steps.find(s => s.id === e.id)?.revealWhen), e.id).toBe(true);
+        play.wait();
+        const unheld = ['Super Missile', 'Charge Beam'];
+        for (const e of ERRANDS) for (const words of [e.title, e.text]) expect(namesMatcher(unheld)(words), `${e.id}: ${words}`).toBe(false);
     });
 });
 

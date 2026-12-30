@@ -1,7 +1,7 @@
 import type { Condition, Walkthrough, WalkthroughChapter, WalkthroughStep } from '@gameslate/sdk';
 import { ARTIFACTS_TOLD } from '../inventory.js';
 import { pickupsOf } from '../pickups.js';
-import { beenIn, beenTo, placeBehind, placeNamed, placeWon, STORY, storyPin, type StoryChapterId, type StoryPlace } from './story.js';
+import { beenIn, beenTo, placeBehind, placeNamed, placeWon, STORY, storyPin, type Errand, type StoryChapterId, type StoryPlace } from './story.js';
 
 /*
  * The story as Next shows it. The Next card always shows its step's title, so a place is two steps:
@@ -9,7 +9,7 @@ import { beenIn, beenTo, placeBehind, placeNamed, placeWon, STORY, storyPin, typ
  * itself. A boss's place is a third: once it has fallen, what it left is there to be picked up. The
  * frigate, before the first hint, and the crater, after the last, go by rooms visited and
  * the artifacts held. A place skipped or done out of order is behind once what it leads to is under
- * way (`placeBehind`); Missions still lists its upgrade (missions.ts).
+ * way (`placeBehind`). What a place asks for that no place gives is an errand, a step before it (PRIME-17); Missions still lists its upgrade (missions.ts).
  */
 const FRIGATE = 'space-pirate-frigate';
 const REACTOR_CORE = 25;
@@ -32,20 +32,35 @@ function prizeStep(p: StoryPlace, title: string, won: Condition, behind: Conditi
     };
 }
 
+/** What the place asks for, fetched first: the place itself could only send her on to where it is. */
+const errandStep = (e: Errand, p: StoryPlace, past: Condition): WalkthroughStep => ({
+    id: e.id,
+    title: e.title,
+    text: e.text,
+    locationId: e.world,
+    pinId: storyPin(e).pinId,
+    done: { any: [{ has: e.item }, past] },
+    revealWhen: placeNamed(p),
+    ...(e.needs ? { needs: [...e.needs] } : {}),
+});
+
 function placeSteps(p: StoryPlace): WalkthroughStep[] {
     const behind = placeBehind(p);
     const won = p.fightWon && placeWon(p.fightWon.hint);
+    /* the fight won, only its prize is left here */
+    const past: Condition = won ? { any: [behind, won] } : behind;
     const named: Condition = { any: [placeNamed(p), behind, ...(won ? [won] : [])] };
     return [
         /* its place shows only as a world she has been to */
         { id: lookId(p.id), title: p.before.title, text: p.before.text, locationId: p.world, done: named },
+        ...(p.errands ?? []).map(e => errandStep(e, p, past)),
         {
             id: p.id,
             title: p.title,
             text: p.text,
             locationId: p.world,
             pinId: storyPin(p).pinId,
-            done: won ? { any: [behind, won] } : behind,
+            done: past,
             revealWhen: placeNamed(p),
             ...(p.needs ? { needs: [...p.needs] } : {}),
         },

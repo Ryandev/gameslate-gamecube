@@ -1,7 +1,7 @@
 import { guard, guardNotNull, indexMesh, meshWithCells, type Condition, type FloorplanDrawingOutput, type FloorplanLayer, type LocationMeta, type MapLandmark, type MapLayer } from '@gameslate/sdk';
 import { areaBit, mappedSet, stationFlag, toMapAxes, visitedSet } from '../source.js';
 import { namePickup, pickupId, PRIME_PICKUPS, takenWhen, type PickupKind } from '../pickups.js';
-import { beenTo, NEXT_MARKS, STORY, storyPin, type NextMark } from '../guide/story.js';
+import { beenTo, ERRANDS, NEXT_MARKS, STORY, storyPin, type NextMark } from '../guide/story.js';
 import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 import { inWorld, parseMapa, type DoorKind, type MapObject, type RoomMap, type Vec3 } from './mapa.js';
 import { firstString, parseMapw, parseMlvl, type Pak, type WorldRoom } from './pak.js';
@@ -364,7 +364,7 @@ const GOAL_LIFTS: ReadonlyMap<string, string> = new Map(STORY.flatMap(p => (stor
 /** The marks of the places Next sends Samus to, in the middle of the room, each drawn only while Next is it. */
 function goalPins(world: PrimeWorld, room: PlacedRoom): MapLandmark[] {
     const here = (p: { readonly world: PrimeWorldId; readonly room: number }) => p.world === world.id && p.room === room.index;
-    const places = STORY.filter(p => here(p) && storyPin(p).kind === 'room').map((p): NextMark => {
+    const places = [...STORY, ...ERRANDS].filter(p => here(p) && storyPin(p).kind === 'room').map((p): NextMark => {
         const { pinId } = storyPin(p);
         return { pinId, goal: { locationId: p.world, pinId }, world: p.world, room: p.room, label: room.name };
     });

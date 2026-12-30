@@ -1,6 +1,6 @@
 import { cellViewFor, evaluate, isPinHidden, type GameState, type MapLayer } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { STORY, storyPin } from '../guide/story.js';
+import { ERRANDS, STORY, storyPin } from '../guide/story.js';
 import { walkthrough } from '../guide/walkthrough.js';
 import { areaBit, mappedSet, stationFlag, visitedSet } from '../source.js';
 import { PRIME_PICKUPS } from '../pickups.js';
@@ -152,7 +152,7 @@ describe("a room the game's own map doesn't show yet", () => {
         pinsIn(id).filter(l => l.goal !== undefined && l.goal.locationId === step.locationId && l.goal.pinId === step.pinId);
 
     it('PRIME-11: Next marks the room it names, by the name of the room and not of what lies there', () => {
-        for (const p of STORY) {
+        for (const p of [...STORY, ...ERRANDS]) {
             const { pinId, kind } = storyPin(p);
             const [pin, ...others] = markedIn(p.world, { locationId: p.world, pinId });
             expect(others, p.id).toEqual([]);
