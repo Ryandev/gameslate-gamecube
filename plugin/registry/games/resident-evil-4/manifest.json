@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "gameId": "resident-evil-4",
+  "requiresStateSchema": 2,
+  "title": "Resident Evil 4",
+  "capabilities": [
+    "location",
+    "stats",
+    "inventory",
+    "map_2d"
+  ],
+  "items": {},
+  "locations": {
+    "menus": {
+      "name": "Menus"
+    },
+    "r100": {
+      "name": "Forest road"
+    },
+    "r101": {
+      "name": "Village"
+    },
+    "r102": {
+      "name": "Tunnel to the church"
+    },
+    "r103": {
+      "name": "Farm"
+    },
+    "r104": {
+      "name": "Valley"
+    },
+    "r105": {
+      "name": "Village chief's house"
+    },
+    "r106": {
+      "name": "Ravine and house"
+    },
+    "r107": {
+      "name": "Path under the house"
+    },
+    "r108": {
+      "name": "Church and graveyard"
+    },
+    "r109": {
+      "name": "Quarry"
+    },
+    "r10a": {
+      "name": "Swamp"
+    },
+    "r10b": {
+      "name": "Lake"
+    },
+    "r10c": {
+      "name": "Waterfall"
+    },
+    "r10d": {
+      "name": "Hut on the water"
+    },
+    "r10e": {
+      "name": "Underground landing"
+    },
+    "r10f": {
+      "name": "Cable cars"
+    },
+    "r111": {
+      "name": "Village, by night"
+    },
+    "r112": {
+      "name": "Tunnel to the church, by night"
+    },
+    "r113": {
+      "name": "Farm, by night"
+    },
+    "r117": {
+      "name": "Inside the church"
+    },
+    "r118": {
+      "name": "Church and graveyard, by night"
+    },
+    "r119": {
+      "name": "Quarry, by night"
+    },
+    "r11a": {
+      "name": "Swamp, by night"
+    },
+    "r11b": {
+      "name": "Lake, by night"
+    },
+    "r11c": {
+      "name": "Cabin and bridge"
+    },
+    "r11d": {
+      "name": "Left-hand path"
+    },
+    "r11e": {
+      "name": "Right-hand path"
+    },
+    "r11f": {
+      "name": "Barn"
+    },
+    "r200": {
+      "name": "Castle gate"
+    },
+    "r201": {
+      "name": "Castle hall"
+    },
+    "r202": {
+      "name": "Ramparts"
+    },
+    "r203": {
+      "name": "Audience hall"
+    },
+    "r204": {
+      "name": "Chandelier hall"
+    },
+    "r205": {
+      "name": "Castle sewer"
+    },
+    "r206": {
+      "name": "Wall hall"
+    },
+    "r207": {
+      "name": "Rampart house"
+    },
+    "r208": {
+      "name": "Hall of water"
+    },
+    "r209": {
+      "name": "Gallery and halls"
+    },
+    "r20a": {
+      "name": "Way to the garden"
+    },
+    "r20b": {
+      "name": "Hedge maze"
+    },
+    "r20c": {
+      "name": "Dining rooms"
+    },
+    "r20d": {
+      "name": "Library"
+    },
+    "r20e": {
+      "name": "Rooms behind the library"
+    },
+    "r20f": {
+      "name": "Red halls"
+    },
+    "r210": {
+      "name": "Castle railway, first platform"
+    },
+    "r211": {
+      "name": "Hall of two statues"
+    },
+    "r212": {
+      "name": "Room of four switches"
+    },
+    "r213": {
+      "name": "Drawbridge hall"
+    },
+    "r214": {
+      "name": "Clock tower approach"
+    },
+    "r215": {
+      "name": "Throne room"
+    },
+    "r216": {
+      "name": "Knights’ hall"
+    },
+    "r217": {
+      "name": "Clock tower"
+    },
+    "r218": {
+      "name": "Tower corridor"
+    },
+    "r219": {
+      "name": "Castle railway, second platform"
+    },
+    "r21a": {
+      "name": "Underground ruins"
+    },
+    "r21b": {
+      "name": "Mine railway"
+    },
+    "r21d": {
+      "name": "Caves of the seals"
+    },
+    "r220": {
+      "name": "Mine lift"
+    },
+    "r221": {
+      "name": "Drains"
+    },
+    "r222": {
+      "name": "Dragon hall"
+    },
+    "r223": {
+      "name": "Mine"
+    },
+    "r224": {
+      "name": "Furnace"
+    },
+    "r225": {
+      "name": "Way out of the mine"
+    },
+    "r226": {
+      "name": "Statue bridge"
+    },
+    "r227": {
+      "name": "Tower lift"
+    },
+    "r228": {
+      "name": "Top of the tower"
+    },
+    "r229": {
+      "name": "Lower drains"
+    },
+    "r22a": {
+      "name": "Castle harbour"
+    },
+    "r22c": {
+      "name": "Shooting range"
+    },
+    "r300": {
+      "name": "Island landing"
+    },
+    "r301": {
+      "name": "Island cliffs"
+    },
+    "r303": {
+      "name": "Kitchen"
+    },
+    "r304": {
+      "name": "Monitor room"
+    },
+    "r305": {
+      "name": "Shutter hall"
+    },
+    "r306": {
+      "name": "Laboratory corridors"
+    },
+    "r307": {
+      "name": "Operating room"
+    },
+    "r308": {
+      "name": "Freezer"
+    },
+    "r309": {
+      "name": "Research room"
+    },
+    "r30a": {
+      "name": "Communications tower"
+    },
+    "r30b": {
+      "name": "Waste disposal"
+    },
+    "r30c": {
+      "name": "Cells"
+    },
+    "r30d": {
+      "name": "Island tunnels"
+    },
+    "r30e": {
+      "name": "Storage corridors"
+    },
+    "r30f": {
+      "name": "Lorry tunnel"
+    },
+    "r310": {
+      "name": "Crate halls"
+    },
+    "r311": {
+      "name": "Wrecking hall"
+    },
+    "r312": {
+      "name": "Island store room"
+    },
+    "r315": {
+      "name": "House in the tunnel"
+    },
+    "r316": {
+      "name": "Furnace rooms"
+    },
+    "r317": {
+      "name": "Lift shaft"
+    },
+    "r318": {
+      "name": "Laser corridor"
+    },
+    "r31a": {
+      "name": "Lift, upper floor"
+    },
+    "r31b": {
+      "name": "Hanging cages"
+    },
+    "r31c": {
+      "name": "Ruins"
+    },
+    "r31d": {
+      "name": "Way to the ruins"
+    },
+    "r320": {
+      "name": "Island camp"
+    },
+    "r321": {
+      "name": "Camp, inner yard"
+    },
+    "r325": {
+      "name": "Island chapel"
+    },
+    "r326": {
+      "name": "Prison"
+    },
+    "r327": {
+      "name": "Prison yard"
+    },
+    "r329": {
+      "name": "Laboratory"
+    },
+    "r330": {
+      "name": "Laboratory tunnels"
+    },
+    "r331": {
+      "name": "Shore under the tower"
+    },
+    "r332": {
+      "name": "Building site"
+    },
+    "r333": {
+      "name": "Sea cave"
+    }
+  }
+}

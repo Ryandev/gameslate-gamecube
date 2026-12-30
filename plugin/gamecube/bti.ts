@@ -216,8 +216,10 @@ function tileTexels(b: Bytes, format: number, at: number, palette: readonly Rgba
 const PALETTED: ReadonlySet<number> = new Set([GX_TF.C4, GX_TF.C8, GX_TF.C14X2]);
 
 /** A texture's top mip level as RGBA, from the BTI header at `at`. */
-export function decodeBti(data: Uint8Array, at = 0): RgbaImage {
-    const h = readBtiHeader(data, at);
+export const decodeBti = (data: Uint8Array, at = 0): RgbaImage => decodeTexture(data, at, readBtiHeader(data, at));
+
+/** The same from any header that says what a BTI's does; its offsets count from `at`. */
+export function decodeTexture(data: Uint8Array, at: number, h: BtiHeader): RgbaImage {
     const tile = TILES[h.format];
     if (!tile) throw new Error(`BTI: format 0x${h.format.toString(16)} isn't one the GameCube draws`);
     if (h.width === 0 || h.height === 0) throw new Error(`BTI: a ${h.width}×${h.height} texture`);

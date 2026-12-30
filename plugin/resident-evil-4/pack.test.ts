@@ -1,0 +1,23 @@
+import { checkCatalogue, spoilerProblems, themeProblems } from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import live from '../live.js';
+import { toldFromTheStart } from '../testing/told.js';
+import { catalogue, re4Pack } from './pack.js';
+import { PIN_CATEGORIES } from './pin-categories.js';
+
+describe('the pack', () => {
+    it('is one the core takes, in a theme that reads', () => {
+        expect(checkCatalogue(catalogue)).toEqual([]);
+        expect(spoilerProblems(catalogue, { allowedNames: toldFromTheStart(catalogue) })).toEqual([]);
+        expect(themeProblems(re4Pack.theme ?? {})).toEqual([]);
+    });
+
+    it('has a switch for every kind of pin the maps carry, and no other', () => {
+        expect(catalogue.pinCategories?.map(c => c.id).sort()).toEqual(Object.values(PIN_CATEGORIES).sort());
+    });
+
+    it('is offered, with its reader', () => {
+        expect(live.packs).toContain(re4Pack);
+        expect(live.sources.map(p => p.gameId)).toContain(re4Pack.id);
+    });
+});

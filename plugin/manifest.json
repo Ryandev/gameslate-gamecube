@@ -27,6 +27,21 @@
       "url": "https://github.com/rzkowskii/prime/tree/65e6a7b669ba86e1c62ab8a36e37738f6945cd3e"
     },
     {
+      "name": "adonis-singh/re4",
+      "for": "The Resident Evil 4 decompilation of a debug build: how its archives are packed (CC0-1.0 tools), and what the fields mean, read at commit 9b76ff0",
+      "url": "https://github.com/adonis-singh/re4"
+    },
+    {
+      "name": "st4rwhx/Resident-Evil-4-Native-Port",
+      "for": "Resident Evil 4's RAM addresses in the US discs' program (CC0-1.0), read at commit 5b9e40f",
+      "url": "https://github.com/st4rwhx/Resident-Evil-4-Native-Port"
+    },
+    {
+      "name": "maxutka3006/Godot-RE4GC-Importer",
+      "for": "How Resident Evil 4's rooms and messages are laid out (CC0-1.0), read at commit b2324c7",
+      "url": "https://github.com/maxutka3006/Godot-RE4GC-Importer"
+    },
+    {
       "name": "RetroArch and its Dolphin core",
       "for": "The emulator the reads were confirmed in",
       "url": "https://github.com/libretro/dolphin"
@@ -95,6 +110,43 @@
           "name": "GM8E01 rev 0 (Metroid Prime US)",
           "kind": "image",
           "sha1": "ac20c744db18fdf0339f37945e880708fd317231"
+        }
+      ]
+    },
+    {
+      "id": "resident-evil-4",
+      "title": "Resident Evil 4",
+      "aliases": [
+        "re4"
+      ],
+      "inputs": [
+        {
+          "label": "Resident Evil 4 (US, G4BE08), both discs, as plain disc images: .iso or .gcm",
+          "folders": [
+            "~/.local/share/chimera/content/ngc",
+            "~/Emulation/roms/gc",
+            "~/ROMs/gc",
+            "~/roms/gc",
+            "~/Games/GameCube"
+          ],
+          "extensions": [
+            ".iso",
+            ".gcm"
+          ]
+        }
+      ],
+      "builds": [
+        {
+          "id": "G4BE08.00",
+          "name": "G4BE08 rev 0, disc 1 (Resident Evil 4 US)",
+          "kind": "image",
+          "sha1": "9de89c7f6d8ffb2e27423900a39d4aec1439f4e3"
+        },
+        {
+          "id": "G4BE08.00.d2",
+          "name": "G4BE08 rev 0, disc 2 (Resident Evil 4 US)",
+          "kind": "image",
+          "sha1": "c75f7936814636ffe03277f363fc3427c98602ee"
         }
       ]
     }

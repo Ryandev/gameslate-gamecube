@@ -1,0 +1,283 @@
+{
+    "gameId": "resident-evil-4",
+    "title": "Resident Evil 4",
+    "builds": [
+        {
+            "id": "G4BE08.00",
+            "label": "US disc 1 (G4BE08)",
+            "verification": "unit_only"
+        },
+        {
+            "id": "G4BE08.00.d2",
+            "label": "US disc 2 (G4BE08)",
+            "verification": "unit_only"
+        }
+    ],
+    "map": {
+        "status": "partial",
+        "assetSource": "local_rom",
+        "geometry": "3d_mesh",
+        "layers": "multi_floor",
+        "actors": {
+            "enemies": "none",
+            "npcs": "none",
+            "rivalsOrPlayers": "none"
+        }
+    },
+    "vitals": [
+        "health",
+        "healthMax",
+        "pesetas"
+    ],
+    "icons": "rom",
+    "reference": [
+        "how_to_play",
+        "weapons",
+        "enemies",
+        "treasure-sets"
+    ],
+    "links": [],
+    "features": {
+        "map.follow": {
+            "state": "yes"
+        },
+        "map.notes": {
+            "state": "yes"
+        },
+        "map.render": {
+            "state": "yes",
+            "seen": "Every map built from the discs was looked at."
+        },
+        "map.outline": {
+            "state": "yes",
+            "seen": "Built from the game's own two discs, every room of it."
+        },
+        "map.hybrid": {
+            "state": "yes",
+            "seen": "Built from the game's own two discs, every room of it."
+        },
+        "map.tilt3d": {
+            "state": "yes"
+        },
+        "map.rotate": {
+            "state": "yes",
+            "seen": "Every map turns with two fingers, in every game."
+        },
+        "map.heightShading": {
+            "state": "no"
+        },
+        "map.floors": {
+            "state": "yes",
+            "seen": "Rooms with floors over each other have a map of each, looked at in the app."
+        },
+        "map.floorNames": {
+            "state": "partial",
+            "note": "The game gives its floors no names: they are Upper level, Lower level or numbered."
+        },
+        "map.floorsBelow": {
+            "state": "no"
+        },
+        "map.wholeMap": {
+            "state": "partial",
+            "note": "Each room is a map of its own, as the game loads them; there is none of the whole village or castle."
+        },
+        "map.everyArea": {
+            "state": "partial",
+            "note": "All of the main story but the lorry tunnel, which has no ground of its own. Not the side games."
+        },
+        "map.playerPosition": {
+            "state": "yes",
+            "seen": "Seen in the running game."
+        },
+        "map.playerHeading": {
+            "state": "yes",
+            "seen": "Seen in the running game."
+        },
+        "map.fogOfWar": {
+            "state": "no"
+        },
+        "map.secretAreasHidden": {
+            "state": "partial",
+            "note": "A room's name and pins wait until you have been there, but its outline shows."
+        },
+        "map.enemies": {
+            "state": "no"
+        },
+        "map.enemyPictures": {
+            "state": "no"
+        },
+        "map.enemyHealthBars": {
+            "state": "no"
+        },
+        "map.enemyTips": {
+            "state": "no"
+        },
+        "map.bosses": {
+            "state": "no"
+        },
+        "map.bossTips": {
+            "state": "no"
+        },
+        "map.people": {
+            "state": "no"
+        },
+        "map.rivals": {
+            "state": "na"
+        },
+        "map.items": {
+            "state": "partial",
+            "note": "What lies in a room, but not what crates and enemies drop or a scene hands you."
+        },
+        "map.exits": {
+            "state": "yes",
+            "seen": "Built from the game's own two discs, every room of it."
+        },
+        "map.stairLinks": {
+            "state": "no"
+        },
+        "map.pointsOfInterest": {
+            "state": "yes",
+            "seen": "Typewriters, ladders and the merchant, built from the discs."
+        },
+        "map.clearsFound": {
+            "state": "yes",
+            "seen": "A key taken in the running game ticked its own pin."
+        },
+        "map.nextMarked": {
+            "state": "partial",
+            "note": "Seen moving on twice in the running game; most steps are still to be checked in play."
+        },
+        "map.routes": {
+            "state": "no"
+        },
+        "items.carried": {
+            "state": "yes",
+            "seen": "Compared with the game's own case in the running game."
+        },
+        "items.equipment": {
+            "state": "yes",
+            "seen": "Compared with the game's own case in the running game."
+        },
+        "items.counts": {
+            "state": "yes",
+            "seen": "Rounds, herbs and money compared with the game's own screens."
+        },
+        "items.vitals": {
+            "state": "yes",
+            "seen": "Health was watched falling in a fight in the running game."
+        },
+        "items.level": {
+            "state": "na"
+        },
+        "items.gamePictures": {
+            "state": "yes",
+            "seen": "Built from the game's own discs."
+        },
+        "items.details": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "items.whereToFind": {
+            "state": "partial",
+            "note": "Treasures, medallions and keys say where they are; guns say where they are sold or found."
+        },
+        "items.showOnMap": {
+            "state": "partial",
+            "note": "The treasures and the medallions lead to their pins; keys and guns do not."
+        },
+        "missions.main": {
+            "state": "no"
+        },
+        "missions.walkthrough": {
+            "state": "partial",
+            "note": "Every chapter from start to end. Two steps were seen in the running game, the rest rests on shared saves of the end."
+        },
+        "missions.side": {
+            "state": "yes"
+        },
+        "missions.optionalBosses": {
+            "state": "no"
+        },
+        "missions.requirements": {
+            "state": "partial",
+            "note": "Steps name the keys they take, but not what a fight wants."
+        },
+        "missions.collectibles": {
+            "state": "yes"
+        },
+        "missions.showOnMap": {
+            "state": "partial",
+            "note": "Most steps and side quests have a spot on the Map; still to be checked in play."
+        },
+        "missions.timeline": {
+            "state": "na"
+        },
+        "ref.controls": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.controllerPicture": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.onScreen": {
+            "state": "no"
+        },
+        "ref.howToPlay": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.moves": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.moveButtons": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.enemies": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.enemyPictures": {
+            "state": "no"
+        },
+        "ref.enemyWeaknesses": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.enemyFilters": {
+            "state": "no"
+        },
+        "ref.storySoFar": {
+            "state": "no"
+        },
+        "ref.backstory": {
+            "state": "no"
+        },
+        "ref.people": {
+            "state": "no"
+        },
+        "ref.fillsInAsYouPlay": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "chat.knowsYourGame": {
+            "state": "partial",
+            "note": "It is told the room, health, money and the next step, but not every gun and round."
+        },
+        "chat.suggestions": {
+            "state": "partial",
+            "note": "Two: what to sell, and how to save bullets."
+        },
+        "chat.hints": {
+            "state": "no"
+        }
+    },
+    "pictures": [],
+    "notInGameReasons": {
+        "map.rivals": "There are no rivals and no other players",
+        "items.level": "There are no levels or experience",
+        "missions.timeline": "The game has no timetable of events"
+    }
+}

@@ -31,7 +31,7 @@ const XLU_ALPHA_MIN = 48;
 const XLU_ALPHA_MAX = 215;
 
 /** Where a texture sits in the atlas: u, v, width, height (atlas pixels). */
-type Rect = readonly [number, number, number, number];
+export type Rect = readonly [number, number, number, number];
 /* the top-left 4 × 4 is white, for untextured faces */
 const WHITE: Rect = [1, 1, 2, 2];
 
@@ -60,7 +60,8 @@ export function shrink(img: RgbaImage, max: number): RgbaImage {
     return { width, height, pixels };
 }
 
-class Atlas {
+/** The pictures of a mesh side by side, each once. */
+export class Atlas {
     readonly pixels = new Uint8Array(ATLAS_WIDTH * ATLAS_MAX_HEIGHT * 4);
     private shelfX = 6;
     private shelfY = 0;
@@ -117,7 +118,7 @@ class Atlas {
 }
 
 /** The world rectangle a frame shows, grown by a margin. */
-function frameWorld(frame: LayerFrame): { x0: number; x1: number; z0: number; z1: number } {
+export function frameWorld(frame: LayerFrame): { x0: number; x1: number; z0: number; z1: number } {
     const [a, , tx, , d, ty] = frame.affine;
     const [w, h] = frame.viewBox;
     const [xa, xb] = [(0 - tx) / a, (w - tx) / a];

@@ -1,5 +1,6 @@
 import type { PluginAssetsModule } from '@mabelguide/sdk/plugin';
 import { primeExtractor } from './metroid-prime/tools/assets.js';
+import { re4Extractor } from './resident-evil-4/tools/assets.js';
 import { twwExtractor } from './wind-waker/tools/assets.js';
 
 /* What the cog's extraction jobs build from the player's own disc images: each game's maps. */
@@ -8,6 +9,7 @@ const plugin: PluginAssetsModule = {
     extractors: new Map([
         ['wind-waker', twwExtractor],
         ['metroid-prime', primeExtractor],
+        ['resident-evil-4', re4Extractor],
     ]),
 };
 export default plugin;

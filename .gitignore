@@ -22,3 +22,6 @@ private/
 *.iso
 *.gcm
 *.rvz
+
+# the module yarn build:wasm makes from tools/wasm/
+plugin/wasm/

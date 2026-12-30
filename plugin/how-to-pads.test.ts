@@ -23,6 +23,9 @@ const BUTTON_WORDS: ReadonlyArray<readonly [RegExp, ...string[]]> = [
     [/\bR\b/, 'R'],
     [/\bA\b/, 'A'],
     [/\bB\b/, 'B'],
+    [/\bpress X\b/i, 'X'],
+    [/\bpress Y\b/i, 'Y'],
+    [/\bpress Z\b/i, 'Z'],
     [/\bX, Y and Z Buttons\b/, 'X', 'Y', 'Z'],
 ];
 
@@ -53,6 +56,18 @@ const GAMES: Readonly<Record<string, PadNotes>> = {
             'how_moves/Parry': ['L'],
         },
         notHeld: ['how_controls/L Button'],
+    },
+    'resident-evil-4': {
+        sets: ['shared'],
+        heldWith: {
+            'how-moving/Run': ['B'],
+            'how-moving/Turn round': ['stick'],
+            'how-fighting/Shoot': ['R'],
+            'how-fighting/Reload': ['R'],
+            'how-fighting/Knife': ['L'],
+        },
+        /* the dot follows the stick, and things are turned in the case: said beside the button the row is for */
+        unjoined: { 'how-fighting/Aim': ['stick'], 'how-screens/Attaché case': ['L', 'R'] },
     },
 };
 

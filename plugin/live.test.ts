@@ -5,6 +5,7 @@ import { checkCatalogue, spoilerProblems } from '@mabelguide/sdk';
 import { buildPlugin } from '@mabelguide/sdk/build';
 import { inspectPlugin, loadQuickJs, readPluginManifest } from '@mabelguide/sdk/host';
 import { expect, it } from 'vitest';
+import { toldFromTheStart } from './testing/told.js';
 import { fakePrimeMem1, fakePrimeMemory } from './metroid-prime/fixtures/fake-prime.js';
 import { fakeTwwMem1, fakeTwwMemory } from './wind-waker/fixtures/fake-tww.js';
 
@@ -66,7 +67,7 @@ it(
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);
         /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the core's
          * spoiler level would hold the gated thing back and the text would give it away */
-        for (const pack of plugin.live.packs) expect(spoilerProblems(pack.catalogue)).toEqual([]);
+        for (const pack of plugin.live.packs) expect(spoilerProblems(pack.catalogue, { allowedNames: toldFromTheStart(pack.catalogue) })).toEqual([]);
     },
     BUILD_AND_SANDBOX_TIMEOUT_MS,
 );
