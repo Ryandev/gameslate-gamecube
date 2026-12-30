@@ -344,7 +344,7 @@ confirmed on the game's screen shipped as not tracked.
   order, from the telescope to Ganondorf; a step once done is never next again, whatever order the
   temples, charts and shards are done in; and what the story still needs is never dropped because
   something later was done first.
-- **TWW-70** Every step names a place and a pin there, so Next and Missions show it on the Map: the
+- **TWW-70** Every step names a place and a pin there (but the Ghost Ship's: TWW-85), so Next and Missions show it on the Map: the
   door or hole it is behind, the person, the chest or the island, read from the player's disc. The pin is
   drawn only while its step is Next, on the floor it is on; the whole Great Sea marks the island
   as well, so a player at sea sees where to sail. A place the player hasn't visited doesn't hide it.
@@ -393,6 +393,12 @@ confirmed on the game's screen shipped as not tracked.
 - **TWW-83** What a step says to do after the thing that ticks it is said by the next one, which is what Missions shows by then:
   the bell of the Tower of the Gods is in the step after its fight, and the guards who bar the way out in the step after the
   sword. _(the steps' sweep, 2026-12-28: both lines folded away just as they were needed)_
+- **TWW-85** A step is one place, so the Map marks where Link is to go now. The way out of the sunken castle is a step before the
+  fortress, and the fight in its basement one before the barrier. After the Helmaroc King come the door at the top of his tower,
+  which stays Next until Link stands in the castle, then the chamber he takes Tetra to: no boat sails until both are done. The Ghost
+  Ship's own chart is a step before the ship. The ship's step has no pin, because the moon picks its island, and the moon comes from the
+  save's day and hour, which the pack doesn't read: it says so, and that the sea chart marks the ship once its chart has been
+  opened. _(the lead session, 2026-12-30, from the steps' sweep: Next marked the wrong place, or nothing at all)_
 - **TWW-84** Reading the enemies and characters costs few calls out of the sandbox, however many actors are
   loaded: a session's first walk of the queue reads each by itself, those after it fetch them all in one, by
   where the last walk found them. What is said of them is the same as when each was read by itself, and the walk

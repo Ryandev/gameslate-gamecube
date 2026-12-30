@@ -218,7 +218,8 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
   mark, what comes only after it ticks the step too, so Next never points back (`story-order.test.ts`,
   TWW-69). The shards' hunt is a step a chart, one for Tingle, and a step a shard (TWW-72). What a step
   can't be done without is in its needs or comes from a step before it: Greatfish Isle before the pirates, the
-  Cabana Deed before the oasis, Tingle freed before he reads the charts (TWW-82). Each
+  Cabana Deed before the oasis, Tingle freed before he reads the charts (TWW-82). A step is one place: the
+  castle's way out, its chamber with Tetra and its basement's fight are steps of their own (TWW-85). Each
   dungeon boss (Gohma, Kalle Demos, Gohdan, the Helmaroc King, Jalhalla, Molgera) ticks from the
   bit the game sets in its dungeon's save table as the boss dies, read from the dungeon's own copy
   while Link is in it (TWW-36). Puppet Ganon and Ganondorf leave no such mark: they tick from the
@@ -374,16 +375,18 @@ What ships with a known gap, in a line or two each. [Limitations](#limitations) 
 - **Figurine pictures:** three figurines (Puppet Ganon, the Queen of Fairies, Link & the King of
   Red Lions) show no picture, and 18 kinds of creature keep the plain map marker. Accepted as is.
 - **Steps ticked by a scene (untested in play):** the girl in the woods, leaving the first fortress,
-  the pirates' password, each pearl set, the two songs played to a sage, the barrier cut, the old
+  the pirates' password, each pearl set, the two songs played to a sage, the castle left, reached again with
+  Tetra and its basement won, the barrier cut, the old
   bosses beaten again, Puppet Ganon and Ganondorf tick from events read off the game's code, and no
   run has watched one tick. All but the last two tick from the next thing won as well.
 - **What the game takes away (untested in play):** it empties the bow's slot for the last fight and
   hands back old items, songs, pearls and shards for each old boss's rematch. The guide goes by the
   game's own record of every item ever got, the pearls set, the charts salvaged and the barrier
   cut, read off the game's code. No run has stood in one of those fights.
-- **Next's spots on the Map (untested on the disc):** the pins were built from hand-made rooms only.
-  `tools/disc.test.ts` checks that every step's pin is found on the real disc: run it where the disc
-  is before a release. The four spots of each shard are all marked, as the game picks one a file.
+- **Next's spots on the Map (untested in play):** every step's pin is found on the real disc
+  (`tools/disc.test.ts`, run 2026-12-30: run it again after a change to them), and no run has followed them.
+  The Ghost Ship has none: the moon picks its island, from the save's day and hour, which the pack doesn't
+  read. Its step says how the game's own sea chart shows it. The four spots of each shard are all marked, as the game picks one a file.
 - **Tingle Island's payment (untested):** the amounts on the Tingle Statues' Reward line haven't
   been seen paid on screen.
 - **Rewards ticked by the save's events (untested):** the 16 Pieces of Heart someone gives you (a

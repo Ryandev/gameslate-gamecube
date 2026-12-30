@@ -31,7 +31,7 @@ import { getTingleStatueTable, TINGLE_STATUE_CHEST } from '../tingle-statues.js'
 import { APPROXIMATE, TINGLE_STATUE_WAY_IN } from './sea-pins.js';
 import { walkthrough } from '../guide/walkthrough.js';
 import { SIDE_SPOTS } from '../guide/side-spots.js';
-import { getStepSpot, STEP_SPOTS, wayPinId } from '../guide/step-spots.js';
+import { getStepSpot, STEP_SPOTS, UNMARKED_STEPS, wayPinId } from '../guide/step-spots.js';
 
 /*
  * The extractor on the player's own disc image (TWW_DISC, the US disc's first revision): skipped
@@ -208,6 +208,7 @@ describe.runIf(discPath)('on the player’s disc image', () => {
         const built = new Map<string, MapLayer[]>();
         const isSector = new Set(TWW_SEA_ROOMS.map(placeId));
         for (const { id, pinId, locationId = '' } of walkthrough.chapters.flatMap(c => c.steps)) {
+            if (UNMARKED_STEPS.has(id)) continue;
             const layers = built.get(locationId) ?? (isSector.has(locationId) || locationId === TWW_SEA_LOADING.id ? locationLayers(locationId) : layersOf(extractor.buildAsset(`map.${locationId}`, [disc()])));
             built.set(locationId, layers);
             const here = layers.filter(l => l.landmarks.some(p => p.id === pinId));
@@ -223,6 +224,21 @@ describe.runIf(discPath)('on the player’s disc image', () => {
             if (doors.length !== 1) missing.push(`${id}: its door on ${doors.length} layers of ${before}`);
         }
         expect(missing).toEqual([]);
+    }, WHOLE_DISC_TIMEOUT_MS);
+
+    it('TWW-85: marks the castle at its front door on the way in and out, and the last tower past the back one', () => {
+        const pinsOn = (id: string) => layerPinsById([...layersOf(extractor.buildAsset(`map.${id}`, [disc()]))]);
+        const [outside, inside] = [pinsOn('hyrule-castle'), pinsOn('hyrule-castle-interior')];
+        const [light, front, tower] = ['next_castle_way_out', 'next_sword_chamber_way', 'next_return_to_hyrule'].map(id => outside.get(id)?.world ?? [NaN, NaN, NaN]);
+        const doorsIn = [...outside].filter(([id]) => id.startsWith('exit_')).map(([, p]) => p.world);
+        const from = (a: readonly number[] = [], b: readonly number[] = []) => Math.hypot((a[0] ?? NaN) - (b[0] ?? NaN), (a[2] ?? NaN) - (b[2] ?? NaN));
+        /* the front door is the one nearest the light, the tower's the furthest from it */
+        expect(from(light, front)).toBeCloseTo(Math.min(...doorsIn.map(d => from(light, d))), 0);
+        expect(from(light, tower)).toBeCloseTo(Math.max(...doorsIn.map(d => from(light, d))), 0);
+        /* inside, the front door is the higher of the two out */
+        const out = [...inside].filter(([, p]) => p.kind === 'exit' && p.label.endsWith('Hyrule Castle')).map(([, p]) => p.world[1]);
+        expect(out).toHaveLength(2);
+        expect(inside.get('next_castle_way_out_way')?.world[1]).toBeCloseTo(Math.max(...out), 0);
     }, WHOLE_DISC_TIMEOUT_MS);
 
     it("TWW-71: puts every pin a quest goes to on its place's map, drawn whatever Next is", () => {

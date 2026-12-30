@@ -12,9 +12,9 @@ import {
 } from '@gameslate/sdk';
 import { playAsNext } from '@gameslate/sdk/testing';
 import { describe, expect, it } from 'vitest';
-import { chartSalvagedBy } from './chart-bits.js';
+import { chartHeldBy, chartSalvagedBy } from './chart-bits.js';
 import { BOSS_BEATEN, SWORD_FULL_POWER } from './guide/conditions.js';
-import { STEP_SPOTS } from './guide/step-spots.js';
+import { STEP_SPOTS, UNMARKED_STEPS } from './guide/step-spots.js';
 import { SHARDS, shardSector } from './guide/triforce.js';
 import { TRIFORCE_CHARTS } from './guide/charts.js';
 import { walkthrough } from './guide/walkthrough.js';
@@ -205,19 +205,21 @@ describe('what a step can’t be done without', () => {
 
     /* saves from before these steps were there: each is past them by what the game keeps of later, without the new marks */
     it('TWW-82: a save past a step added later is not sent back to it, and no chapter done opens again', () => {
-        const ADDED = ['greatfish_isle', 'cabana_deed', 'free_tingle'];
+        const ADDED = ['greatfish_isle', 'cabana_deed', 'free_tingle', 'castle_way_out', 'fortress_top', 'sword_chamber', 'ghost_ship_chart', 'castle_basement'];
         const old = ids.filter(id => !ADDED.includes(id));
         const s = newGame();
         for (const [i, id] of old.entries()) {
             const next = nextOf(s);
             const added = next !== undefined && ADDED.includes(next);
-            /* the step it was at, or the errand that comes right before it */
-            expect(added ? ids[indexOf(next) + 1] : next, `before ${id}`).toBe(id);
+            /* the step it was at, or an errand added right before it */
+            expect(added ? ids.slice(indexOf(next)).find(x => !ADDED.includes(x)) : next, `before ${id}`).toBe(id);
             for (const c of walkthrough.chapters) {
-                const last = c.steps.at(-1)?.id ?? '';
+                const last = c.steps.filter(x => !ADDED.includes(x.id)).at(-1)?.id ?? '';
                 if (old.indexOf(last) < i) expect(c.steps.map(x => x.id), `${c.id} at ${id}`).not.toContain(next);
             }
             finish(s, id);
+            /* a save past them has both scenes' marks, as the game wrote them: no boat sails between */
+            if (id === 'helmaroc') finish(s, 'fortress_top', 'sword_chamber');
         }
         expect(nextOf(s)).toBeUndefined();
     });
@@ -245,6 +247,67 @@ describe('what a step says is still there to read when it is needed', () => {
     });
 });
 
+/* each part of the story one step used to hold, played one mark at a time as the game writes them */
+describe('a step for each place the story goes', () => {
+    const nextWith = (s: GameState, ...events: number[]): string | undefined => {
+        for (const no of events) hold(eventBit(no), s);
+        return nextOf(s);
+    };
+    const stepOf = (id: string) => STEPS[indexOf(id)]?.step;
+
+    it('TWW-85: from the Helmaroc King’s defeat, Next is the room above him, then the chamber with Tetra, then the sea', () => {
+        const s = before('helmaroc');
+        hold(BOSS_BEATEN.helmarocKing, s);
+        expect(nextOf(s)).toBe('fortress_top');
+        /* the captives' rescue plays first: he still has the way up there */
+        expect(nextWith(s, 0x2d01)).toBe('fortress_top');
+        /* the courtyard's scene, as he stands in the castle */
+        expect(nextWith(s, STORY_EVENTS.courtyardSeen)).toBe('sword_chamber');
+        expect(nextWith(s, STORY_EVENTS.zeldaAwake)).toBe('ballad_of_gales');
+    });
+
+    it('TWW-85: neither is named before the Helmaroc King is beaten, nor waits for one who is past it', () => {
+        const s = before('helmaroc');
+        for (const id of ['fortress_top', 'sword_chamber']) expect(evaluate(stepOf(id)?.revealWhen ?? { all: [] }, s, createEvaluationContext(catalogue, s)), id).toBe('unmet');
+        finish(s, 'helmaroc');
+        hold(BOSS_BEATEN.molgera, s);
+        expect(['fortress_top', 'sword_chamber']).not.toContain(nextOf(s));
+    });
+
+    it('TWW-85: with the sword drawn, Next is the way out until the light has taken him up, then the hammer', () => {
+        const s = before('castle_way_out');
+        expect(nextOf(s)).toBe('castle_way_out');
+        expect(nextWith(s, STORY_EVENTS.castleLeft)).toBe('skull_hammer');
+        expect(stepOf('skull_hammer')?.text).toMatch(/^At the fortress/);
+        const missed = before('castle_way_out');
+        finish(missed, 'skull_hammer');
+        expect(nextOf(missed)).toBe('helmaroc');
+    });
+
+    it('TWW-85: with every shard raised, Next is the fight in the basement, then the barrier it leads to', () => {
+        const s = before('castle_basement');
+        expect(nextOf(s)).toBe('castle_basement');
+        expect(nextWith(s, STORY_EVENTS.basementWon)).toBe('return_to_hyrule');
+        expect(nextWith(s, STORY_EVENTS.barrierCut)).toBe('gohma_again');
+    });
+
+    it('TWW-85: the Ghost Ship’s own chart is a step before the ship, which says it moves and marks no island', () => {
+        const s = before('ghost_ship_chart');
+        expect(nextOf(s)).toBe('ghost_ship_chart');
+        expect(STEP_SPOTS.get('ghost_ship_chart')?.island).toBe('Diamond Steppe Island');
+        hold(chartHeldBy(36), s);
+        expect(nextOf(s)).toBe('chart_4');
+        const ship = stepOf('chart_4');
+        expect(ship?.pinId).toBeUndefined();
+        expect(ship?.text).toMatch(/moon/);
+        expect(ship?.text).toMatch(/Ghost Ship Chart/);
+        /* with Tingle's chart in hand already the errand is behind */
+        const held = before('ghost_ship_chart');
+        finish(held, 'chart_4');
+        expect(nextOf(held)).toBe('chart_5');
+    });
+});
+
 describe('the story in another order', () => {
     it('TWW-69: with the Wind Temple first, the Earth Temple is next, and neither comes back', () => {
         const s = before('power_bracelets');
@@ -258,7 +321,7 @@ describe('the story in another order', () => {
 
     it('TWW-69: with the shards hunted one by one from the last, Next names what is left of the hunt until nothing is', () => {
         const s = before('bigger_wallet');
-        const hunt = chapterSteps('triforce').filter(id => id !== 'return_to_hyrule');
+        const hunt = chapterSteps('triforce').filter(id => id !== 'castle_basement' && id !== 'return_to_hyrule');
         const done = new Set<string>();
         for (const id of [...SHARDS].reverse().flatMap(({ no }) => [`chart_${no}`, `shard_${no}`])) {
             const next = nextOf(s);
@@ -266,7 +329,7 @@ describe('the story in another order', () => {
             finish(s, id);
             done.add(id);
         }
-        expect(nextOf(s)).toBe('return_to_hyrule');
+        expect(nextOf(s)).toBe('castle_basement');
     });
 
     it('TWW-69: the pearls set in any order, each once', () => {
@@ -388,11 +451,12 @@ describe('what the game takes away', () => {
 });
 
 describe('where each step is', () => {
-    it('TWW-70: every step names a place the pack knows and its own pin there, and no spot is spare', () => {
-        expect([...STEP_SPOTS.keys()].sort()).toEqual([...ids].sort());
+    it('TWW-70: every step names a place the pack knows and its own pin there, but the one whose place no disc tells, and no spot is spare', () => {
+        expect([...UNMARKED_STEPS]).toEqual([['chart_4', 'The Great Sea']]);
+        expect([...STEP_SPOTS.keys(), ...UNMARKED_STEPS.keys()].sort()).toEqual([...ids].sort());
         for (const { step } of STEPS) {
             expect(TWW_PLACES.has(step.locationId ?? ''), step.id).toBe(true);
-            expect(step.pinId).toBe(`next_${step.id}`);
+            expect(step.pinId).toBe(UNMARKED_STEPS.has(step.id) ? undefined : `next_${step.id}`);
         }
         for (const [id, spot] of STEP_SPOTS) expect(TWW_SEA_ROOMS, id).toContain(spot.island);
     });

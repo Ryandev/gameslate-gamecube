@@ -629,9 +629,9 @@ describe('evidence groups', () => {
             return found[0] ?? '';
         };
         expect(item(/^\*\*Figurine pictures/)).toMatch(/Accepted as is/);
-        /* TWW-68, TWW-70: read off the code and built from hand-made rooms, seen on no real save or disc yet */
+        /* TWW-68, TWW-70: read off the code, and found on the disc (disc.test.ts, 2026-12-30), but followed in no run yet */
         expect(item(/^\*\*Steps ticked by a scene/)).toMatch(/\(untested in play\)/);
-        expect(item(/^\*\*Next's spots on the Map/)).toMatch(/\(untested on the disc\)/);
+        expect(item(/^\*\*Next's spots on the Map/)).toMatch(/\(untested in play\)/);
         /* untested still: Tingle Island's payment, the events the rewards are read from and forest water; the
          * rest were checked on screen on 2026-12-16 */
         expect(item(/^\*\*Rewards ticked by the save's events/)).toMatch(/\(untested\)/);

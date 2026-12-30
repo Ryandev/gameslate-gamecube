@@ -17,7 +17,7 @@ import {
     TRIFORCE_QUEST_STARTED,
 } from './conditions.js';
 import { DEED_GIVEN, PENDANT_FOUND, SIDE_PINS, THREE_GOODS, WINDFALL_SEEN } from './side-spots.js';
-import { shardStepId, spotPinId } from './step-spots.js';
+import { shardStepId, spotPinId, UNMARKED_STEPS } from './step-spots.js';
 import { SHARDS } from './triforce.js';
 import { walkthrough } from './walkthrough.js';
 
@@ -35,12 +35,12 @@ import { walkthrough } from './walkthrough.js';
  */
 
 /** Show on map for a quest: the walkthrough's steps `from` to `to`, the first still to do
- * (TWW-71). Each has a pin of its own at the step's spot: the step's is drawn only while Next is it. */
+ * (TWW-71) that has a mark. Each has a pin of its own at the step's spot: the step's is drawn only while Next is it. */
 function stepsOnMap(from: string, to: string): RowPin[] {
     const all = walkthrough.chapters.flatMap(c => c.steps);
     const [first, last] = [all.findIndex(s => s.id === from), all.findIndex(s => s.id === to)];
     guard(first >= 0 && last >= first, `wind-waker: no steps from ${from} to ${to}`);
-    return all.slice(first, last + 1).map(({ id, done, locationId }) => {
+    return all.slice(first, last + 1).filter(s => !UNMARKED_STEPS.has(s.id)).map(({ id, done, locationId }) => {
         guardNotNull(done, `wind-waker: step ${id} has no done`);
         guardNotNull(locationId, `wind-waker: step ${id} has no place`);
         return { when: { not: done }, pinId: spotPinId(id), locationId };
@@ -154,7 +154,7 @@ export const missions: CatalogueMission[] = [
         done: held('light-arrows'),
         revealWhen: ALL_SHARDS,
         steps: [{ id: 'shards', label: 'All eight Triforce shards', done: ALL_SHARDS }],
-        pins: stepsOnMap('return_to_hyrule', 'light_arrows'),
+        pins: stepsOnMap('castle_basement', 'light_arrows'),
         ask: 'How do I get through the last tower from here?',
     },
     {

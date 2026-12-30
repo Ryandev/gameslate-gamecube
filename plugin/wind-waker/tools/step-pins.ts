@@ -1,7 +1,7 @@
 import type { Condition, MapLandmark } from '@gameslate/sdk';
 import { missions } from '../guide/missions.js';
 import { SIDE_SPOTS } from '../guide/side-spots.js';
-import { getStepSpot, spotPinId, stepPinId, wayPinId, type Spot, type StepSpot } from '../guide/step-spots.js';
+import { getStepSpot, spotPinId, stepPinId, UNMARKED_STEPS, wayPinId, type Spot, type StepSpot } from '../guide/step-spots.js';
 import { walkthrough } from '../guide/walkthrough.js';
 import { chestPinId } from '../pin-ids.js';
 import { placeId, TWW_SEA_LOADING } from '../places.js';
@@ -30,7 +30,7 @@ interface StepGoal {
 }
 
 const GOALS: readonly StepGoal[] = walkthrough.chapters.flatMap(c =>
-    c.steps.map(s => {
+    c.steps.filter(s => !UNMARKED_STEPS.has(s.id)).map(s => {
         const spot = getStepSpot(s.id);
         const locationId = placeId(spot.place);
         const pinId = stepPinId(s.id);

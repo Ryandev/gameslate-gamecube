@@ -23,8 +23,8 @@ import {
     TRIFORCE_QUEST_STARTED,
 } from './conditions.js';
 import { DEED_GIVEN } from './side-spots.js';
-import { chartStepId, getStepSpot, shardStepId, stepPinId } from './step-spots.js';
-import { DECIPHER, SHARDS, type ShardGuide } from './triforce.js';
+import { chartStepId, getStepSpot, shardStepId, stepPinId, UNMARKED_STEPS } from './step-spots.js';
+import { DECIPHER, GHOST_SHIP_SHARD, SHARDS, type ShardGuide } from './triforce.js';
 
 /*
  * The story in chapters: enough to get unstuck, not a full route. Our own words, cut from the
@@ -48,6 +48,10 @@ const LIGHT_ARROWS_HELD: Condition = held('light-arrows');
 const LAST_FIGHT_WON = event('ganondorfBeaten');
 const LAST_FIGHT_REACHED = either(event('puppetGanonBeaten'), LAST_FIGHT_WON);
 
+/* the temples come only after: the boat takes nobody aboard between the two scenes (d_a_ship.cpp) */
+const PAST_THE_CHAMBER = either(event('zeldaAwake'), BOSS_BEATEN.jalhalla, BOSS_BEATEN.molgera);
+const SEEN_WITH_TETRA = either(event('courtyardSeen'), PAST_THE_CHAMBER);
+
 /* inside it now, or its first room's chest open, or its prize won: out again with neither, the way in is next again */
 const IN_CAVERN = either(chestCollectedBy(3, 0), held('grappling-hook'), { at: 'dragon-roost-cavern' }, { at: 'dragon-roost-cavern-moblin-miniboss-room' });
 
@@ -55,10 +59,26 @@ const pearlSet = (name: 'dinsPearlSet' | 'faroresPearlSet' | 'nayrusPearlSet'): 
 
 const shardHeld = (no: number): Condition => either({ has: shardIcon(no) }, chartSalvagedBy(no));
 
+/* isGetCollectMap(0x24) */
+const GHOST_SHIP_CHART_NO = 36;
+
+/** The Ghost Ship's own chart, asked for just before the chart aboard it: without it the ship can't be entered (d_a_ghostship.cpp). */
+const ghostShipChartStep: WalkthroughStep = {
+    id: 'ghost_ship_chart',
+    title: 'Fetch the Ghost Ship Chart',
+    text: 'On Diamond Steppe Island, Hookshot up the palm tree to the hole. The caves below are joined by warping cauldrons, and the chart is in a chest at the end of them.',
+    needs: ['hookshot'],
+    done: either(chartHeldBy(GHOST_SHIP_CHART_NO), chartHeldBy(GHOST_SHIP_SHARD), shardHeld(GHOST_SHIP_SHARD)),
+};
+
+/* gShipMarkAnimeInit (d_menu_fmap.cpp): the sea chart's own mark, at night, once the Ghost Ship Chart has been opened */
+const ABOARD_THE_GHOST_SHIP =
+    'It shows only at night, from seven until six, at an island that changes with the moon. Open the Ghost Ship Chart once: you can’t board without having read it, and from then on your sea chart marks at night where the ship is. Aboard, beat the two Poes and the Wizzrobe, then open the chest.';
+
 const chartStep = (s: ShardGuide): WalkthroughStep => ({
     id: chartStepId(s.no),
     title: `Find Triforce Chart ${s.no}`,
-    text: s.chart,
+    text: s.no === GHOST_SHIP_SHARD ? ABOARD_THE_GHOST_SHIP : s.chart,
     needs: [...(s.usedUp ?? []), ...s.needItems],
     done: either(chartHeldBy(s.no), shardHeld(s.no)),
 });
@@ -70,6 +90,9 @@ const deedStep: WalkthroughStep = {
     text: 'Mrs. Marie, who runs the school on Windfall Island, is fond of Joy Pendants. Give her one, then 20 more in one go, and she makes over her cabana on the Private Oasis to you. Bokoblins carry a pendant each: take it off them with the Grappling Hook.',
     done: either(DEED_GIVEN, chartHeldBy(2), shardHeld(2)),
 };
+
+/** The errand each chart needs run first, by its shard. */
+const ERRAND_FIRST: ReadonlyMap<number, readonly WalkthroughStep[]> = new Map([[2, [deedStep]], [GHOST_SHIP_SHARD, [ghostShipChartStep]]]);
 
 const shardStep = (s: ShardGuide): WalkthroughStep => ({
     id: shardStepId(s.no),
@@ -355,9 +378,15 @@ const story: Walkthrough = {
             locationId: 'forsaken-fortress-sector',
             steps: [
                 {
+                    id: 'castle_way_out',
+                    title: 'Get back to the sea',
+                    text: 'Still where you drew the sword? The way out stays barred until you have beaten every guard, upstairs too. Then go out by the front door to the light you came in by.',
+                    done: either(event('castleLeft'), held('skull-hammer')),
+                },
+                {
                     id: 'skull_hammer',
                     title: 'Take the Skull Hammer',
-                    text: 'Still where you drew the sword? The way out stays barred until you have beaten every guard, upstairs too. At the fortress, blast the wooden gate with your boat’s bombs. In the courtyard, send Phantom Ganon’s magic back at him until he’s hurt, then slash. The hammer is in the chest that appears; use it on stakes and barricades.',
+                    text: 'At the fortress, blast the wooden gate with your boat’s bombs. In the courtyard, send Phantom Ganon’s magic back at him until he’s hurt, then slash. The hammer is in the chest that appears; use it on stakes and barricades.',
                     done: held('skull-hammer'),
                 },
                 {
@@ -366,6 +395,21 @@ const story: Walkthrough = {
                     title: 'Defeat the Helmaroc King',
                     text: 'Run up the tower as the path breaks behind you. At the top, hit the bird’s mask with the hammer until it cracks, then cut at its head.',
                     done: BOSS_BEATEN.helmarocKing,
+                },
+                {
+                    id: 'fortress_top',
+                    revealWhen: BOSS_BEATEN.helmarocKing,
+                    title: 'Climb to the last door',
+                    text: 'The captives are free, but someone is still up there. The door is at the very top of the tower, higher than where the bird fell. What happens behind it takes you back under the sea.',
+                    done: SEEN_WITH_TETRA,
+                },
+                {
+                    id: 'sword_chamber',
+                    revealWhen: BOSS_BEATEN.helmarocKing,
+                    title: 'Go down to the sword’s chamber',
+                    text: 'You are in the sunken castle with Tetra. Go in by the front door and down to the chamber where you drew the sword: someone is waiting for you both. Your boat won’t take you aboard until you have been.',
+                    /* last of its chapter, so the bird's fall counts: one of the temples can't be won before it */
+                    done: { all: [BOSS_BEATEN.helmarocKing, PAST_THE_CHAMBER] },
                 },
             ],
         },
@@ -479,7 +523,7 @@ const story: Walkthrough = {
                     text: 'Tingle charges 398 Rupees to read a chart, more than the smallest wallet holds. Great Fairies on Outset Island and Northern Fairy Island each enlarge it.',
                     done: either({ counter: 'walletCapacity', gte: 1000 }, { counter: 'chartsDeciphered', gte: TRIFORCE_CHART_COUNT }, ALL_SHARDS),
                 },
-                ...SHARDS.flatMap(s => (s.no === 2 ? [deedStep, chartStep(s)] : [chartStep(s)])),
+                ...SHARDS.flatMap(s => [...(ERRAND_FIRST.get(s.no) ?? []), chartStep(s)]),
                 {
                     id: 'free_tingle',
                     title: 'Let Tingle out of jail',
@@ -494,10 +538,17 @@ const story: Walkthrough = {
                 },
                 ...SHARDS.map(shardStep),
                 {
-                    id: 'return_to_hyrule',
+                    id: 'castle_basement',
                     revealWhen: ALL_SHARDS,
                     title: 'Return to the sunken castle',
-                    text: 'With the shards whole, go back down to the sunken castle through the Tower of the Gods’ portal. Two tough Darknuts attack in the basement. Then cut through the red barrier outside with the Master Sword and cross to the last tower.',
+                    text: 'With the shards whole, go back down to the sunken castle through the Tower of the Gods’ portal, then down to the chamber where you drew the sword. Two tough Darknuts attack there, and the barrier outside holds until both are beaten.',
+                    done: either(event('basementWon'), event('barrierCut'), LIGHT_ARROWS_HELD),
+                },
+                {
+                    id: 'return_to_hyrule',
+                    revealWhen: ALL_SHARDS,
+                    title: 'Cut through the barrier',
+                    text: 'The way to the last tower is behind the castle, across a red barrier. The Master Sword cuts it now; then cross to the tower.',
                     /* last of the hunt, so the hunt is behind only with every shard raised */
                     done: { all: [ALL_SHARDS, either(event('barrierCut'), LIGHT_ARROWS_HELD)] },
                 },
@@ -562,8 +613,10 @@ const story: Walkthrough = {
     ],
 };
 
-/** A step with the place and the pin its row in step-spots.ts gives it (TWW-70). */
+/** A step with the place and the pin its row in step-spots.ts gives it (TWW-70), or its place alone (TWW-85). */
 function withPin(step: WalkthroughStep): WalkthroughStep {
+    const unmarked = UNMARKED_STEPS.get(step.id);
+    if (unmarked !== undefined) return { ...step, locationId: placeId(unmarked) };
     return { ...step, locationId: placeId(getStepSpot(step.id).place), pinId: stepPinId(step.id) };
 }
 

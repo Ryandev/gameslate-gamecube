@@ -90,6 +90,9 @@ export const SHARDS: readonly ShardGuide[] = [
     },
 ];
 
+/** The shard whose chart is aboard the Ghost Ship: the ship's own chart, fetched first, is a step of its own. */
+export const GHOST_SHIP_SHARD = 4;
+
 /** who deciphers the charts, and what that takes (one sentence; no price) */
 export const DECIPHER =
     'Take each chart to Tingle on Tingle Island to be deciphered; he charges for every one.';

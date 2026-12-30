@@ -31,8 +31,8 @@ export interface StepSpot {
     readonly island: string;
     /** tried in order: the first the rooms have is the pin */
     readonly find: readonly Spot[];
-    /** for a boss in a room of its own: the way to it, marked too on the map of the place before,
-     * so the goal is in sight from either side of the door */
+    /** for a spot behind a door the player may be on either side of (a boss in a room of its own):
+     * the way to it, marked too on the map of the place before, so the goal is in sight from either side of the door */
     readonly way?: { readonly place: string; readonly find: readonly Spot[] };
 }
 
@@ -71,12 +71,20 @@ const wind = (stage: string) => inside('Wind Temple', 'Gale Isle', door(stage));
 const boss = (room: string, name: string, before: StepSpot): StepSpot => ({ place: room, island: before.island, find: [actor(name)], way: { place: before.place, find: before.find } });
 const rematch = (stage: string, room: string, name: string) => boss(room, name, inside("Ganon's Tower Entrance", TOWER, door(stage)));
 
+/** The sword's chamber, from inside the castle, and the castle's front door for one still outside. */
+const SWORD_CHAMBER: StepSpot = { ...inside('Hyrule Castle Interior', TOWER, door('kenroom')), way: { place: 'Hyrule Castle', find: [door('Hyroom')] } };
+
 /* the way in to each chart, where the island has a doorway of its own */
-const CHART_DOORS: ReadonlyMap<number, string> = new Map([[1, 'ShipD'], [3, 'TF_03'], [4, 'WarpD'], [6, 'Cave09'], [7, 'TF_01'], [8, 'TF_02']]);
+const CHART_DOORS: ReadonlyMap<number, string> = new Map([[1, 'ShipD'], [3, 'TF_03'], [6, 'Cave09'], [7, 'TF_01'], [8, 'TF_02']]);
 const chartSpot = (no: number, island: string): StepSpot => {
     const stage = CHART_DOORS.get(no);
     return stage === undefined ? on(island) : on(island, door(stage));
 };
+
+/** The steps with no pin, and the place each is at: no disc says where on it. The Ghost Ship is at the
+ * island tonight's moon picks, and the moon comes from the save's day and hour (dKy_moon_type_chk),
+ * which the pack doesn't read: a mark at any one island would be wrong most nights. */
+export const UNMARKED_STEPS: ReadonlyMap<string, string> = new Map([[chartStepId(4), 'The Great Sea']]);
 
 /** Each step's spot, by the step's id. */
 export const STEP_SPOTS: ReadonlyMap<string, StepSpot> = new Map([
@@ -110,8 +118,12 @@ export const STEP_SPOTS: ReadonlyMap<string, StepSpot> = new Map([
     ['bow', tower(door('SirenMB'))],
     ['gohdan', boss('Tower of the Gods Gohdan Boss Room', 'Bst', tower(door('SirenB')))],
     ['master_sword', inside('Hyrule Castle Interior', TOWER, door('kenroom'))],
+    /* where the light stands that takes him up */
+    ['castle_way_out', { place: 'Hyrule Castle', island: TOWER, find: [actor('Ghrwp')], way: { place: 'Hyrule Castle Interior', find: [door('Hyrule')] } }],
     ['skull_hammer', on(FORTRESS, { chest: [0, 16] })],
     ['helmaroc', boss('Forsaken Fortress Tower (2nd visit)', 'Bdk', inside(FORTRESS, FORTRESS, door('M2tower')))],
+    ['fortress_top', inside('Forsaken Fortress Tower (2nd visit)', FORTRESS, door('M2ganon'))],
+    ['sword_chamber', SWORD_CHAMBER],
     /* the wind god waits at several places, so each is marked, on the whole sea */
     ['ballad_of_gales', inside('The Great Sea', 'Mother and Child Isles', { actor: 'Ytrnd00', every: true })],
     ['fire_and_ice_arrows', on('Mother and Child Isles')],
@@ -127,11 +139,14 @@ export const STEP_SPOTS: ReadonlyMap<string, StepSpot> = new Map([
     ['molgera', boss('Wind Temple Molgera Boss Room', 'Bwd', wind('kazeB'))],
     ['bigger_wallet', on('Northern Fairy Island', door('Fairy01'))],
     ['cabana_deed', on('Windfall Island', door('Nitiyou'))],
-    ...SHARDS.map((s): [string, StepSpot] => [chartStepId(s.no), chartSpot(s.no, s.chartAt)]),
+    ['ghost_ship_chart', on('Diamond Steppe Island', door('WarpD'))],
+    ...SHARDS.filter(s => !UNMARKED_STEPS.has(chartStepId(s.no))).map((s): [string, StepSpot] => [chartStepId(s.no), chartSpot(s.no, s.chartAt)]),
     ['free_tingle', on('Windfall Island', door('Pnezumi'))],
     ['charts', on('Tingle Island', actor('Tc'))],
     ...SHARDS.map((s): [string, StepSpot] => [shardStepId(s.no), on(shardSector(s), { chartSpots: s.no })]),
-    ['return_to_hyrule', inside('Hyrule Castle', TOWER, actor('Ycage00'), door('GanonA'))],
+    ['castle_basement', SWORD_CHAMBER],
+    /* the tower's own door: the barrier's spot is the middle of its ring, under the castle, and it is cut from the edge (d_a_obj_barrier.cpp) */
+    ['return_to_hyrule', inside('Hyrule Castle', TOWER, door('GanonA'))],
     ['gohma_again', rematch('GanonB', 'Gohma Rematch', 'Btd')],
     ['kalle_demos_again', rematch('GanonD', 'Kalle Demos Rematch', 'Bkm')],
     ['jalhalla_again', rematch('GanonE', 'Jalhalla Rematch', 'big_pow')],

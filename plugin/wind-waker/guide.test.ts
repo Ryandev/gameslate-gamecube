@@ -87,6 +87,8 @@ const MID_GAME: FakeTww = {
     tact: 0x07,
     symbol: 0x07,
     triforce: 0,
+    /* out of the castle with the sword, back in it with Tetra, and Zelda awake: he sails again */
+    event: { 0x2d: 0x03, 0x38: 0x14 },
     savedTables: {
         [TWW_BOSS_TABLES.helmarocKing]: { dungeonItem: 0x3b },
         [TWW_BOSS_TABLES.gohma]: { dungeonItem: 0x3f },
@@ -241,7 +243,7 @@ describe('the walkthrough', () => {
         expect(walkthrough.chapters.at(-1)?.steps.at(-1)?.id).toBe('ganondorf');
     });
 
-    it('TWW-16: with the inventory unread every step but the bosses’ and the last two fights’ reads not tracked', () => {
+    it('TWW-16: with the inventory unread every step but the bosses’, the castle’s scenes’ and the last two fights’ reads not tracked', () => {
         const ctx = ctxOf(today);
         for (const c of walkthrough.chapters)
             for (const s of c.steps)
@@ -271,6 +273,11 @@ describe('the walkthrough', () => {
     it('TWW-16: points a mid-game save at the Earth Temple’s song, past the Fire Mountain it has done', () => {
         const next = findNextStep(walkthrough, midGame, ctxOf(midGame));
         expect([next?.chapter.id, next?.step.id]).toEqual(['earth_temple', 'earth_gods_lyric']);
+    });
+
+    it('TWW-85: a save at sea with neither of the castle’s scenes is still owed the room at the tower’s top', () => {
+        const owed = decode({ ...MID_GAME, event: {} }, TWW_ALL_GROUPS);
+        expect(findNextStep(walkthrough, owed, ctxOf(owed))?.step.id).toBe('fortress_top');
     });
 
     it('TWW-16: counts the sword and shield steps done through their upgrades', () => {
@@ -324,7 +331,7 @@ describe('the walkthrough', () => {
 });
 
 /* read from events alone, which need no inventory */
-const READ_WITHOUT_ITEMS: ReadonlySet<string> = new Set(['puppet_ganon', 'ganondorf']);
+const READ_WITHOUT_ITEMS: ReadonlySet<string> = new Set(['castle_way_out', 'fortress_top', 'sword_chamber', 'puppet_ganon', 'ganondorf']);
 
 /* each boss step, by chapter and step id, with the table its bit is in */
 const BOSS_STEPS: ReadonlyArray<readonly [string, string, number]> = [

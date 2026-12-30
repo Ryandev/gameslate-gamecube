@@ -66,6 +66,13 @@ describe('the step pins of a place', () => {
         expect(at(hole(0xff, 5))).toBeUndefined();
     });
 
+    /* the barrier is a ring round the castle, and its own spot is the middle: under the castle's floor */
+    it('TWW-85: the barrier’s step is marked at the way across it, not at the castle it rings', () => {
+        const pins = withStepPins('hyrule-castle', [room(0, { ...doors('Hyroom', 'GanonA'), actors: [actor('Ycage00', 5, -9000, 5), actor('Ghrwp', 7, 8, 9)] })])[0]?.pins ?? [];
+        expect(pins.find(p => p.id === 'next_return_to_hyrule')?.world[0]).toBeCloseTo(2000, -2);
+        expect(pins.find(p => p.id === 'next_castle_way_out')?.world).toEqual([7, 8, 9]);
+    });
+
     it('TWW-70: Makar’s cave is entered where its own event starts, not another’s', () => {
         const tag = (event: number, x: number): ActorEntry => ({ ...actor('TagEv', x, 2, 3), params: event * 2 ** 24 + 0xffffff });
         const pins = withStepPins('forest-haven', [room(41, { actors: [tag(0x36, 5), tag(0x38, 6)] })])[0]?.pins;
@@ -135,6 +142,8 @@ describe('the steps on the whole sea', () => {
         expect(goalPinProblems(pins, knownGoalPins(walkthrough))).toEqual([]);
         expect(new Set(pins.map(p => p.id)).size).toBe(pins.length);
     });
+
+    it('TWW-85: has no mark for the ship that moves with the moon', () => expect(pins.filter(p => /chart_4/.test(p.id))).toEqual([]));
 
     it('TWW-70: marks a step on an island at its own spot, one inside a place at the island it is reached from', () => {
         expect(find('next_sail')).toEqual([100, 10, 200]);
