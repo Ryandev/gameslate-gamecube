@@ -49,6 +49,9 @@ export const berryCounter = (spray: Spray): string => `berries-${spray}`;
 /** The flag that holds once the ship makes a spray. */
 export const sprayFlag = (spray: Spray): string => `makes-${spray}`;
 
+/** A number as it is read, 10,000: the sandbox a plugin runs in has no `Intl`, and `toLocaleString` leaves the comma out there. */
+export const readable = (n: number): string => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+
 export const COLOUR_NAMES: Readonly<Record<Colour, string>> = { blue: 'Blue', red: 'Red', yellow: 'Yellow', purple: 'Purple', white: 'White' };
 /** As the game's own screens list them. */
 export const SHOWN_ORDER: readonly Colour[] = ['red', 'yellow', 'blue', 'purple', 'white'];

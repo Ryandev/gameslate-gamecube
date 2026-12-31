@@ -1,6 +1,6 @@
 /*! Derived from projectPiki/pikmin2 (CC0-1.0): when an Onion stands where (ItemOnyon::Mgr::generatorBirth) and what each gate, bridge and weight is (GateColor, BRIDGETYPE, DFTYPE) */
 import { guard, guardNotNull, type MapLandmark } from '@mabelguide/sdk';
-import { caveCounter, caveFlag, COLOUR_NAMES, hasBeen, hasOnion, workFlag } from '../flags.js';
+import { caveCounter, caveFlag, COLOUR_NAMES, hasBeen, hasOnion, readable, workFlag } from '../flags.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import { COLOURS, type Area } from '../stages.js';
 import { GROUND_TREASURES, hasTreasure, treasureId, unknownPin, UNKNOWN_TREASURE, type TreasureList } from '../treasures.js';
@@ -44,7 +44,7 @@ function treasure({ list, index, held }: Extract<Thing, { kind: 'treasure' }>, l
     guardNotNull(known, () => `${area.name} has ${id} lying in it, which the pack does not name`);
     const load = loads[list][index];
     guardNotNull(load, () => `nothing says how many carry ${id}`);
-    const takes = load.least > MOST_OUT ? `It takes the strength of ${load.least.toLocaleString('en-US')} to carry it.${STRONGER}` : `It takes ${load.least} Pikmin to carry it${held ? '' : `; there is room for ${load.most}`}.`;
+    const takes = load.least > MOST_OUT ? `It takes the strength of ${readable(load.least)} to carry it.${STRONGER}` : `It takes ${load.least} Pikmin to carry it${held ? '' : `; there is room for ${load.most}`}.`;
     const context = held ? `A creature here has it: beat it first. ${takes}` : takes + BURIED[load.buried];
     const shared = { category: PIN_CATEGORIES.treasures, tint: TREASURE_TINT, collectedBy: hasTreasure(id), context };
     return [

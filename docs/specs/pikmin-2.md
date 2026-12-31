@@ -15,7 +15,8 @@ and the four areas above ground; the caves, Missions and Ref come after.
 - **PIKTWO-05** Which day it is, and how long is left of it as it runs. _(the lead, 2026-12-31)_
 - **PIKTWO-06** The Pikmin outside by colour, those in the ground with them, and those in the Onions and the ship by leaf,
   bud and flower. _(the lead, 2026-12-31)_
-- **PIKTWO-07** A colour he has not met is not named. _(the lead, 2026-12-31)_
+- **PIKTWO-07** A colour he has not met is not counted. Purple and white, which nobody expects, are not named anywhere
+  before; the three with an Onion are, where something needs them. _(the lead, 2026-12-31)_
 - **PIKTWO-08** A treasure counts once the ship has it, not when it has only been seen. _(the lead, 2026-12-31)_
 - **PIKTWO-09** The Pokos earned, and what is left of the debt until it is paid. _(the lead, 2026-12-31)_
 - **PIKTWO-10** Which areas are open and visited, and how many treasures were found above ground and down each cave.

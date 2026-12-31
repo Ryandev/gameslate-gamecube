@@ -2,6 +2,7 @@ import { evaluate, type CatalogueMission, type Condition, type GameState } from 
 import { describe, expect, it } from 'vitest';
 import { SURPRISES } from './creatures.js';
 import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
+import { readable } from './flags.js';
 import { CAVE_NOTES } from './guide/cave-notes.js';
 import { FOES } from './guide/creature-notes.js';
 import { reference } from './guide/manual.js';
@@ -81,6 +82,8 @@ describe('Missions', () => {
     });
 
     it('PIKTWO-37: the debt is done at 10,000 Pokos', () => {
+        expect(missions[0]?.title).toBe('Pay the company’s debt of 10,000 Pokos');
+        expect([999, 1000, 1234567].map(readable)).toEqual(['999', '1,000', '1,234,567']);
         const isDone = (pokos: number): boolean => holds(missions[0]?.done, stateOf({ pokos }));
         expect([isDone(9999), isDone(10000)]).toEqual([false, true]);
     });

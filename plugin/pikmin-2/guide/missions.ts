@@ -1,5 +1,5 @@
 import { guardNotNull, type CatalogueMission, type Condition } from '@mabelguide/sdk';
-import { caveCounter, caveFlag, COLOUR_NAMES, DEBT_COUNTER, hasBeen, hasMet, POKOS_COUNTER } from '../flags.js';
+import { caveCounter, caveFlag, COLOUR_NAMES, DEBT_COUNTER, hasBeen, hasMet, POKOS_COUNTER, readable } from '../flags.js';
 import { DEBT } from '../source.js';
 import { AREAS, type Cave } from '../stages.js';
 import { GROUND_TREASURES, hasTreasure, unknownPin } from '../treasures.js';
@@ -17,7 +17,7 @@ const NOT_YET = 'Pikmin of a colour you haven’t met yet';
 
 /** What to bring, in a line. */
 export function bringLine({ least, only, wet }: TreasureNotes): string {
-    if (only === 'purple') return `The strength of ${least.toLocaleString('en-US')}: a purple one has the strength of ten`;
+    if (only === 'purple') return `The strength of ${readable(least)}: a purple one has the strength of ten`;
     if (only === 'white') return wet ? `Some white ones to dig, and ${least} blue Pikmin to carry` : `${least} Pikmin, white ones to dig among them`;
     return wet ? `${least} blue Pikmin` : `${least} Pikmin`;
 }
@@ -35,7 +35,7 @@ function treasureRows(notes: TreasureNotes, section: string): CatalogueMission[]
     const still = (...more: Condition[]): Condition => ({ all: [been, { not: has }, ...more] });
     const title = `A treasure ${lower(where)}`;
     const now = { id: `${id}_unknown`, title, ...shared, revealWhen: been, needsText: bringLine(notes), detail: wet ? how + HOME_WET : how, when: only ? still(hasMet(only)) : still(), pins };
-    const later = only && { id: `${id}_later`, title, ...shared, revealWhen: been, needsText: NOT_YET, detail: least > MOST_OUT ? `It takes the strength of ${least.toLocaleString('en-US')}, and no more than ${MOST_OUT} can be out at once: leave it until you have met stronger ones.` : 'It is wholly in the ground, where none of the Pikmin you know find it. Leave it until you have met some that do.', when: still({ not: hasMet(only) }), pins };
+    const later = only && { id: `${id}_later`, title, ...shared, revealWhen: been, needsText: NOT_YET, detail: least > MOST_OUT ? `It takes the strength of ${readable(least)}, and no more than ${MOST_OUT} can be out at once: leave it until you have met stronger ones.` : 'It is wholly in the ground, where none of the Pikmin you know find it. Leave it until you have met some that do.', when: still({ not: hasMet(only) }), pins };
     return [...(later ? [later] : []), now, { id, title: known.name, ...shared, revealWhen: has, where, when: has }];
 }
 
@@ -79,7 +79,7 @@ function caveRows(cave: Cave, area: string, section: string): CatalogueMission[]
 
 const DEBT_ROW: CatalogueMission = {
     id: DEBT_COUNTER,
-    title: `Pay the company’s debt of ${DEBT.toLocaleString('en-US')} Pokos`,
+    title: `Pay the company’s debt of ${readable(DEBT)} Pokos`,
     group: 'main',
     done: { counter: POKOS_COUNTER, gte: DEBT },
     progress: { counter: POKOS_COUNTER, target: DEBT },
