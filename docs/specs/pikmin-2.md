@@ -99,7 +99,7 @@ and the four areas above ground; the caves, Missions and Ref come after.
   with how to beat it, done once the game's own log has one of its kind beaten. _(the lead, 2026-12-31)_
 - **PIKTWO-49** Until then a row says where something big waits, by sublevel, in places he has been to, and never what. Two
   that come above ground only on some days are told of from the day on which they can. Where each waits is the
-  disc's. _(the lead, 2026-12-31)_
+  disc's, and a row for a cave opens the cave's mouth on the Map. _(the lead, 2026-12-31)_
 - **PIKTWO-50** The creatures of the area he is in are on the Map where the game has them now, each by its own name, with the
   health its gauge shows; one that never has a gauge is there without. One that is beaten, one that hides in the ground or as
   a leaf, and what is no creature are left out. None are told of down a cave, which has no map. A read that fails drops the
@@ -108,3 +108,21 @@ and the four areas above ground; the caves, Missions and Ref come after.
   _(the lead, 2026-12-31)_
 - **PIKTWO-52** A big one that hides where it only comes on some days is on the Map as a "?" while it is there, without
   health; where a pin already marks it, the pin does until it shows itself. _(the lead, 2026-12-31)_
+- **PIKTWO-53** Next says one thing at a time, from what is left, the Pikmin he has and the areas open: an Onion first, then
+  what opens another area, then what his Pikmin can fetch or get into, then a better area, then the colour to grow. Down a
+  cave it is that cave, and with everything on the ship nothing. It is no plan for the days. _(the lead, 2026-12-31)_
+- **PIKTWO-54** Whom a treasure or a cave takes is what its own row says: the strength of a hundred at most, a purple one
+  counting ten, and one colour where the way asks for it. _(the lead, 2026-12-31)_
+- **PIKTWO-55** Under it each area he has been to has its Onion, treasures and caves as steps, each ticked by the game, and at
+  least four steps in five open their place on the Map. _(the lead, 2026-12-31)_
+- **PIKTWO-56** No step's title names a treasure, a cave, an area or a colour he hasn't found. _(the lead, 2026-12-31)_
+- **PIKTWO-57** The chat answers without an AI for what Next says now: a nudge, then the place or the one trick, then all of it.
+  The first two name nothing he hasn't found. _(the lead, 2026-12-31)_
+- **PIKTWO-58** The creatures of the Manual can be picked by area, starting where he is, and the bosses by themselves. An area is a
+  choice once he has been there. _(the lead, 2026-12-31)_
+- **PIKTWO-59** The Manual tells the story as far as he has played it, what came before, and who is who. What comes after the debt
+  waits until he has landed in the last area, and how it ends is never told. _(the lead, 2026-12-31)_
+- **PIKTWO-60** The Manual says what each part of the game's own screen means and what a captain can do, with the buttons. A move that
+  needs a purple Pikmin or a spray waits until he has it. _(the lead, 2026-12-31)_
+- **PIKTWO-61** Missions lists the treasures still lying above ground in the areas he has been to, by their place. The chat is
+  told which creatures are about, by the names the Map gives them. _(the lead, 2026-12-31)_

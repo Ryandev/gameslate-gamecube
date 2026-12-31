@@ -5,6 +5,9 @@ import plugin from './live.js';
 import { hasBeen } from './pikmin/flags.js';
 import { NEXT_FLAGS } from './pikmin/next.js';
 import { AREAS } from './pikmin/stages.js';
+import { NEXT_FLAGS as NEXT_FLAGS_2 } from './pikmin-2/next.js';
+import { hasBeen as hasBeen2 } from './pikmin-2/flags.js';
+import { AREAS as AREAS_2 } from './pikmin-2/stages.js';
 
 /*
  * Steps that name a held-back thing on purpose, by pack: the step's id, and why ("the song it
@@ -17,7 +20,10 @@ const SAID_ON_PURPOSE: Record<string, Record<string, string>> = {
 
 /* a pack whose Next follows no story but what the reader picks: every step it can pick, held from the start,
  * in the areas he has to be in for it */
-const PICKED: Record<string, Condition> = { pikmin: { all: [...AREAS.map(a => hasBeen(a.id)), ...NEXT_FLAGS.map(flag => ({ flag }))] } };
+const PICKED: Record<string, Condition> = {
+    pikmin: { all: [...AREAS.map(a => hasBeen(a.id)), ...NEXT_FLAGS.map(flag => ({ flag }))] },
+    'pikmin-2': { all: [...AREAS_2.map(a => hasBeen2(a.id)), ...NEXT_FLAGS_2.map(flag => ({ flag }))] },
+};
 
 /*
  * The Next card, the AI's facts and its question all say the next step's title, so that title may

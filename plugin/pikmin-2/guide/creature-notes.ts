@@ -1,5 +1,8 @@
-import { ActorNotesFileSchema, actorLabelToSlug, type AssetOutput } from '@mabelguide/sdk';
-import type { Surprise } from '../creatures.js';
+import { ActorNotesFileSchema, actorLabelToSlug, type ActorFacts, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
+import { BIG_ONES, SURPRISES, type Surprise } from '../creatures.js';
+import { caveFlag, hasBeen, seenFlag } from '../flags.js';
+import { AREAS } from '../stages.js';
+import { BIG_WAITS, isBig } from './big-waits.js';
 
 /*
  * How each creature is beaten, in our own words. An ordinary one is told of once he has been
@@ -75,8 +78,34 @@ export const SURPRISE_NOTES: Readonly<Record<Surprise, SurpriseNotes>> = {
 };
 
 /* a flower is no enemy, and has no card */
-const PAGES = [...FOES.filter(f => f.id !== 'candypop'), ...Object.values(SURPRISE_NOTES)];
+const PLACES = AREAS.flatMap(({ id, folder, caves }) => [{ code: folder, area: id, been: hasBeen(id) }, ...caves.map(c => ({ code: c.code, area: id, been: { flag: caveFlag(c.id) } }))]);
 
-/** The file of cards a tapped creature opens, made with the maps: how each is beaten, by its page in Ref. */
+/** The list in Ref, and the file of cards a tapped creature opens, made with the maps. */
 export const CREATURE_NOTES = 'creatures';
-export const buildCreatureNotes = (): AssetOutput => ({ kind: 'notes', id: CREATURE_NOTES, json: JSON.stringify(ActorNotesFileSchema.parse({ actors: Object.fromEntries(PAGES.map(({ title, how }) => [actorLabelToSlug(title), { tip: how }])) })) });
+export const CREATURES: ActorNotesReference = {
+    id: CREATURE_NOTES,
+    title: 'Creatures',
+    intro: 'How each is beaten. More get their names as you reach where they live, or meet them.',
+    filters: [
+        { id: 'area', label: 'Area', startsOnHere: true, choices: AREAS.map(a => ({ id: a.id, label: a.name, locationIds: [a.id, ...a.caves.map(c => c.id)], revealWhen: hasBeen(a.id) })) },
+        { id: 'kind', label: 'Kind', choices: [{ id: 'boss', label: 'Bosses' }] },
+    ],
+};
+
+/* the areas it lives in, or down whose caves it does */
+const areasOf = (codes: readonly string[]): string[] => [...new Set(PLACES.filter(p => codes.includes(p.code)).map(p => p.area))];
+const page = (title: string, how: string, codes: readonly string[], seenWhen: Condition, isBoss: boolean): [string, ActorFacts] => [actorLabelToSlug(title), { name: title, seenWhen, tip: how, filters: { area: areasOf(codes), ...(isBoss ? { kind: ['boss'] } : {}) } }];
+
+/* Mamuta is no boss of the game's, so it has no row in Missions to say where it waits */
+const MAMUTA_LIVES = ['t_03', 'l_01', 'l_02'];
+const surpriseLives = (id: Surprise): readonly string[] => (isBig(id) ? Object.keys(BIG_WAITS[id]) : MAMUTA_LIVES);
+
+export const creatureFacts = (): Record<string, ActorFacts> =>
+    Object.fromEntries([
+        ...FOES.map(({ id, title, lives, how }) => {
+            const codes = lives.split(' ');
+            return page(title, how, codes, { any: PLACES.filter(p => codes.includes(p.code)).map(p => p.been) }, BIG_ONES.some(b => b.id === id));
+        }),
+        ...SURPRISES.map(({ id }) => page(SURPRISE_NOTES[id].title, SURPRISE_NOTES[id].how, surpriseLives(id), { flag: seenFlag(id) }, isBig(id))),
+    ]);
+export const buildCreatureNotes = (): AssetOutput => ({ kind: 'notes', id: CREATURE_NOTES, json: JSON.stringify(ActorNotesFileSchema.parse({ actors: creatureFacts() })) });

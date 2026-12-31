@@ -1,4 +1,4 @@
-import { checkCatalogue, spoilerProblems, themeProblems } from '@mabelguide/sdk';
+import { checkCatalogue, evaluate, spoilerProblems, themeProblems } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
 import { catalogue, pikmin2Pack } from './pack.js';
@@ -51,5 +51,29 @@ describe('the pack', () => {
         expect(told({ map: true, captains: [], course: 2 })).toEqual(['Loading Perplexing Pool']);
         expect(told({ day: 3, pokos: 50, treasures: [['treasure', 1]], alive: [0, 12], inside: [[0, 0, 0], [1, 2, 3]] })).toEqual(['In Awakening Wood', 'Day 3; treasures: 1 of 201, Pokos: 50', 'Red Pikmin: 12 outside, 6 in the Onion']);
         expect(told({ course: 0, cave: ['t_02', 4], met: 0b01000, alive: [0, 0, 0, 7], inside: [] })).toEqual(['In Subterranean Complex, sublevel 5', 'Day 8; treasures: 0 of 201, Pokos: 0', 'Purple Pikmin: 7 outside, 0 in the ship']);
+    });
+
+    it('PIKTWO-61: the treasures left are those above ground, by place, in the areas he has been to', () => {
+        const [left] = catalogue.collectibles;
+        const s = stateOf({ course: 0, areas: [{ open: true, visited: true }, { open: true }, {}, {}], treasures: [['treasure', 47]] });
+        const listed = (left?.entries ?? []).filter(e => !e.when || evaluate(e.when, s) === 'met');
+        expect(left?.entries).toHaveLength(GROUND_TREASURES.length);
+        expect(new Set(listed.map(e => e.locationId))).toEqual(new Set(['valley-of-repose']));
+        expect(listed.filter(e => e.collectedBy && evaluate(e.collectedBy, s) === 'met').map(e => e.id)).toEqual(['left-treasure-47']);
+        expect(listed.filter(e => e.revealWhen && evaluate(e.revealWhen, s) === 'met').map(e => e.id)).toEqual(['left-treasure-47']);
+        expect(listed.filter(e => !e.where)).toEqual([]);
+    });
+
+    it('PIKTWO-61: the chat has questions of its own above ground, another down a cave, and none in the menus', () => {
+        const offered = (f: FakePikmin2): string[] => catalogue.chips.filter(c => !c.when || evaluate(c.when, stateOf(f)) === 'met').map(c => c.id);
+        expect(offered({ course: 0 })).toEqual(['what-now', 'whom-to-bring', 'beat-it', 'grow']);
+        expect(offered({ course: 0, cave: ['t_02', 4] })).toEqual(['this-floor']);
+        expect(offered({ titles: true })).toEqual([]);
+    });
+
+    it('PIKTWO-61: it is told which creatures are about, by the names the Map gives them', () => {
+        const s = { ...stateOf({ course: 0 }), enemies: [{ label: 'Dwarf Bulborb' }, { label: 'Dwarf Bulborb' }, { label: '?' }].map((e, i) => ({ id: `e${i}`, x: 0, y: 0, z: 0, ...e })) };
+        const line = (pikmin2Pack.describeState?.(s) ?? []).find(l => l.includes('Bulborb'));
+        expect(line).toBe('Creatures in this area: Dwarf Bulborb (2)');
     });
 });

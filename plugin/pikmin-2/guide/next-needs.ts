@@ -1,0 +1,35 @@
+import type { Colour } from '../stages.js';
+
+/*
+ * Whom the way to a treasure or into a cave takes, beside those who carry: what missions.ts says in
+ * words, for the reader to choose by. A gate or a clog that is dealt with already asks for nobody,
+ * so at worst something is told of a little later than it could be.
+ */
+
+/** Colours the way takes: fire for red, an electric gate for yellow, a clog under water for blue. */
+export const TREASURE_HELPERS: Readonly<Partial<Record<string, readonly Colour[]>>> = {
+    'treasure-73': ['red'],
+    'treasure-62': ['blue'],
+    'treasure-44': ['yellow'],
+    'treasure-72': ['blue'],
+    'treasure-140': ['yellow'],
+    'treasure-152': ['yellow', 'blue'],
+    'treasure-53': ['blue'],
+    'treasure-50': ['yellow', 'blue'],
+};
+
+export interface CaveNeeds {
+    readonly colours?: readonly Colour[];
+    /** what the paper bag before it takes */
+    readonly weight?: number;
+    readonly blueOnly?: true;
+}
+
+export const CAVE_NEEDS: Readonly<Partial<Record<string, CaveNeeds>>> = {
+    'subterranean-complex': { colours: ['blue'] },
+    'white-flower-garden': { weight: 200 },
+    'bulblax-kingdom': { colours: ['yellow'] },
+    'gluttons-kitchen': { colours: ['yellow'] },
+    'shower-room': { colours: ['yellow', 'blue'] },
+    'submerged-castle': { colours: ['blue'], blueOnly: true },
+};

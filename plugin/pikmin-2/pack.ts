@@ -1,8 +1,11 @@
 import { guard, themeFromSeeds, type Catalogue, type Condition, type GamePack, type GameState } from '@mabelguide/sdk';
 import { berryCounter, caveCounter, caveFlag, COLOUR_NAMES, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, hasBeen, hasMet, insideCounter, LEVEL_COUNTER, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, SHOWN_ORDER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER, type Spray } from './flags.js';
-import { CREATURE_NOTES } from './guide/creature-notes.js';
+import { CREATURE_NOTES, CREATURES } from './guide/creature-notes.js';
 import { manual, reference } from './guide/manual.js';
 import { missions, missionSections } from './guide/missions.js';
+import { treasuresLeft } from './guide/treasures-left.js';
+import { walkthrough } from './guide/walkthrough.js';
+import { NOT_MET } from './foes.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { PIKMIN2_GAME_ID } from './read.js';
 import { DEBT, PIKMIN2_MENUS_ID } from './source.js';
@@ -15,6 +18,10 @@ const GROWN = { leaf: 'leaves', bud: 'buds', flower: 'flowers' } as const;
 const SPRAY_NAMES: Readonly<Record<Spray, string>> = { spicy: 'Ultra-spicy spray', bitter: 'Ultra-bitter spray' };
 /* the ship makes a spray of so many berries */
 const BERRIES = 10;
+
+/* out in an area, not in the menus nor down a cave */
+const OUTSIDE: Condition = { any: AREAS.map(a => ({ at: a.id })) };
+const DOWN_A_CAVE: Condition = { any: AREAS.flatMap(a => a.caves.map(c => ({ at: c.id }))) };
 
 const counted = (id: string, label: string, revealWhen: Condition): Counter => ({ id, label, amount: true, revealWhen });
 /* purple and white Pikmin have no Onion: they live in the ship */
@@ -36,6 +43,15 @@ const areaCounters: readonly Counter[] = AREAS.flatMap(a => [
     { ...counted(groundCounter(a.id), 'Above ground', hasBeen(a.id)), max: a.ground },
     ...a.caves.map(c => ({ ...counted(caveCounter(c.id), c.name, { flag: caveFlag(c.id) }), max: c.treasures })),
 ]);
+
+/** Questions of the game's own for the chat; none in the menus. */
+const CHIPS: Catalogue['chips'] = [
+    { id: 'what-now', label: 'What can I do with the Pikmin I have?', prompt: 'In Pikmin 2 I am in {location}. With the Pikmin I have now, what is worth doing here, and what should wait?', when: OUTSIDE },
+    { id: 'whom-to-bring', label: 'Whom do I bring?', prompt: 'In Pikmin 2 I am in {location}. How many Pikmin, and of which colours, do I bring for what is left here?', when: OUTSIDE },
+    { id: 'this-floor', label: 'How do I get through this sublevel?', prompt: 'In Pikmin 2 I am down {location}, on sublevel {counter:sublevel}. How do I get through it without losing Pikmin? Please don’t tell me what waits further down.', when: DOWN_A_CAVE },
+    { id: 'beat-it', label: 'How do I beat what is near me?', prompt: 'In Pikmin 2 I am in {location}. How do I beat the creatures near me with the Pikmin I have?', when: OUTSIDE },
+    { id: 'grow', label: 'How do I grow Pikmin faster?', prompt: 'In Pikmin 2 I am in {location}. What is the quickest way to grow more Pikmin with what I have now?', when: OUTSIDE },
+];
 
 export const catalogue: Catalogue = {
     items: [],
@@ -67,11 +83,12 @@ export const catalogue: Catalogue = {
     ],
     missions: [...missions],
     missionSections,
-    collectibles: [],
-    actorNotes: { file: `notes/${CREATURE_NOTES}.json` },
+    walkthrough,
+    collectibles: [treasuresLeft],
+    actorNotes: { file: `notes/${CREATURE_NOTES}.json`, reference: CREATURES },
     reference,
     manual,
-    chips: [],
+    chips: CHIPS,
     pinRules: [],
     pinCategories: [
         { id: PIN_CATEGORIES.treasures, label: 'Treasures', shownByDefault: true, icon: 'item', doneWord: 'Collected' },
@@ -88,6 +105,13 @@ function placeName(id: string): string {
     return name;
 }
 
+/** The creatures the Map shows, each kind once; one he hasn't met is left out, for the Map has no name for it either. */
+function creaturesNear({ enemies = [] }: GameState): string[] {
+    const many = new Map<string, number>();
+    for (const { label } of enemies) if (label !== NOT_MET) many.set(label, (many.get(label) ?? 0) + 1);
+    return many.size === 0 ? [] : [`Creatures in this area: ${[...many].map(([name, n]) => (n === 1 ? name : `${name} (${n})`)).join(', ')}`];
+}
+
 function describeState(state: GameState): string[] {
     if (state.locationId === PIKMIN2_MENUS_ID) return ['In the menus'];
     const place = placeName(state.locationId);
@@ -101,6 +125,7 @@ function describeState(state: GameState): string[] {
             const [out, inside] = [c[fieldCounter(colour)], c[insideCounter(colour)]];
             return out === undefined ? [] : [`${COLOUR_NAMES[colour]} Pikmin: ${out} outside, ${inside} ${homeOf(colour)}`];
         }),
+        ...creaturesNear(state),
     ];
 }
 

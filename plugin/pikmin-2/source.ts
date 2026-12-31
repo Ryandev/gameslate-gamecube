@@ -7,6 +7,7 @@ import { keptOnce } from '../pikmin/areas-left.js';
 import { STATE } from './addresses.js';
 import { beatenFlag, beenFlag, berryCounter, caveCounter, caveFlag, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, insideCounter, LEVEL_COUNTER, metFlag, onionFlag, openFlag, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, sprayCounter, seenFlag, sprayFlag, SPRAYS, TREASURES_COUNTER, workFlag } from './flags.js';
 import { readKept, type KeptWork } from './kept.js';
+import { NEXT_FLAGS, pickNext, type Pikmin } from './next.js';
 import { PIKMIN2_GAME_ID, readPikmin2Raw, type Captain, type Pikmin2Raw, type Place, type Story } from './read.js';
 import type { AreaLeft } from './works.js';
 import { areaOfCourse, AREAS, BULBMIN, COLOURS, PIKMIN2_US_BUILD } from './stages.js';
@@ -101,6 +102,30 @@ function partnerOf(place: Place, story: Story, played: Captain | undefined): Npc
     return place.captains.flatMap((c, i) => (c === played ? [] : [{ id: `captain-${i}`, label: nameOf(i, story), x: c.at[0], y: c.at[1], z: c.at[2], roomId: ONLY_ROOM }]));
 }
 
+const caveCounts = ({ areas }: Story): ReadonlyMap<string, number> => new Map(AREAS.flatMap((a, i) => a.caves.map((c, k): [string, number] => [c.id, areas[i]?.caves[k]?.found ?? 0])));
+
+/** What to do next, as one flag of many: none in the menus, but for the choice of areas. */
+function nextFlags({ state, place }: Pikmin2Raw, story: Story): Flags {
+    const choosing = state === STATE.select;
+    const all = (c: number): number => (choosing ? 0 : (place?.field[c] ?? 0)) + (story.inside[c] ?? []).reduce((sum, n) => sum + n, 0);
+    const [blue, red, yellow, purple, white] = COLOURS.map((_, c) => all(c));
+    const has: Pikmin = { blue: blue ?? 0, red: red ?? 0, yellow: yellow ?? 0, purple: purple ?? 0, white: white ?? 0 };
+    const found = caveCounts(story);
+    const next =
+        choosing || place
+            ? pickNext({
+                  area: choosing ? undefined : place?.area,
+                  cave: choosing ? undefined : place?.cave?.cave,
+                  open: new Set(AREAS.filter((_, i) => story.areas[i]?.open).map(a => a.id)),
+                  onions: new Set(COLOURS.filter((_, c) => (story.onions & (1 << c)) !== 0)),
+                  has,
+                  onShip: id => story.treasures.has(id),
+                  found: id => found.get(id) ?? 0,
+              })
+            : undefined;
+    return Object.fromEntries(NEXT_FLAGS.map(flag => [flag, flag === next]));
+}
+
 export type Keeper = (area: AreaLeft) => readonly KeptWork[];
 export const keeper = (): Keeper => keptOnce(({ data, sizes }) => readKept(data, sizes));
 
@@ -120,7 +145,7 @@ const FILM_STATES: ReadonlySet<number> = new Set([STATE.dayEnd, STATE.caveDayEnd
 export function pikmin2State(raw: Pikmin2Raw, asOf: number, keep: Keeper = keeper()): GameState {
     const { state, story, place } = raw;
     const { counters, flags: told } = story ? storyState(story, raw.day) : { counters: {}, flags: {} };
-    const flags = { ...told, ...worksState(raw, keep) };
+    const flags = { ...told, ...worksState(raw, keep), ...(story ? nextFlags(raw, story) : {}) };
     const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN2_MENUS_ID, position: null, objectives: {}, flags };
     if (state === null || state === STATE.file) return { phase: 'title', ...nowhere };
     if (MENU_STATES.has(state)) return { phase: 'menu', ...nowhere, counters };

@@ -1,8 +1,8 @@
-import type { Catalogue, Condition, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
-import { SURPRISES } from '../creatures.js';
-import { caveFlag, hasBeen, hasMet, seenFlag, sprayFlag } from '../flags.js';
-import { AREAS } from '../stages.js';
-import { FOES, SURPRISE_NOTES, type Foe } from './creature-notes.js';
+import type { Catalogue, ReferenceSection } from '@mabelguide/sdk';
+import { hasMet, sprayFlag } from '../flags.js';
+import { CREATURES } from './creature-notes.js';
+import { MOVES, ON_SCREEN } from './screen.js';
+import { BACKSTORY, PEOPLE, STORY } from './story.js';
 
 /*
  * Ref, in our own words: the pad, how a day and a cave go, the colours, and the creatures. The two
@@ -84,27 +84,16 @@ const COLOURS: ReferenceSection = {
     ],
 };
 
-const PLACES = AREAS.flatMap(({ id, folder, caves }) => [{ code: folder, been: hasBeen(id) }, ...caves.map(c => ({ code: c.code, been: { flag: caveFlag(c.id) } }))]);
-
-const ordinary = ({ id, title, lives, how }: Foe): ReferenceEntry => {
-    const codes = lives.split(' ');
-    const any: Condition[] = PLACES.filter(p => codes.includes(p.code)).map(p => p.been);
-    return { id, title, summary: how, revealWhen: { any } };
-};
-
-const CREATURES: ReferenceSection = {
-    id: 'creatures',
-    title: 'Creatures',
-    intro: 'How each is beaten. More appear as you get to where they live, or meet them.',
-    entries: [...FOES.map(ordinary), ...SURPRISES.map(({ id }): ReferenceEntry => ({ id, title: SURPRISE_NOTES[id].title, summary: SURPRISE_NOTES[id].how, revealWhen: { flag: seenFlag(id) } }))],
-};
-
-export const reference: ReferenceSection[] = [HOW_TO_PLAY, COLOURS, CREATURES];
+export const reference: ReferenceSection[] = [HOW_TO_PLAY, MOVES, ON_SCREEN, COLOURS, STORY, BACKSTORY, PEOPLE];
 
 export const manual: NonNullable<Catalogue['manual']> = {
     sections: [
+        { id: 'story', title: 'Story', kind: 'story', ref: BACKSTORY.id, soFar: STORY.id },
+        { id: 'people', title: 'People', kind: 'people', ref: PEOPLE.id },
         { id: 'controls', title: 'Controls', kind: 'controls', ref: HOW_TO_PLAY.id },
+        { id: 'moves', title: 'Moves', kind: 'items', ref: MOVES.id },
+        { id: 'on_screen', title: 'On the screen', kind: 'items', ref: ON_SCREEN.id },
         { id: 'colours', title: 'Pikmin and sprays', kind: 'items', ref: COLOURS.id },
-        { id: 'creatures', title: 'Creatures', kind: 'people', ref: CREATURES.id },
+        { id: 'creatures', title: 'Creatures', kind: 'bestiary', ref: CREATURES.id },
     ],
 };

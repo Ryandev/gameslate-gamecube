@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | exits, items, objectives, POIs, wayfind, notes | counters; missions (main+side) | ref (3), wayfind UI |
+| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | exits, items, objectives, POIs, wayfind, notes | counters; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
 
-**3 stars: 62%**
+**3.5 stars: 76%**
 
-Map 13 of 27, Items 2 of 2, Missions 3 of 8, Manual 4 of 14, Chat 0 of 3
+Map 13 of 27, Items 2 of 2, Missions 3 of 8, Manual 13 of 14, Chat 2 of 3
 
 Not in this game: Switch floors (No area has one floor over another); Floor names as in the game (No area has one floor over another); Other floors shown faintly (No area has one floor over another); Rivals and other players (The story has no rivals and no other players); Tap a stair to change floor (No area has one floor over another); Items carried (Nothing is carried in a bag); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience); The game's own pictures (Nothing is carried in a bag); Tap an item for what it does (Nothing is carried in a bag); Where to find each item (Nothing is carried in a bag); Show an item on the map (Nothing is carried in a bag)
 
@@ -70,8 +70,10 @@ own disc's; only names are here.
 | How many Pikmin a treasure takes | its pin, and its row in Missions |
 | How to get at a treasure or into a cave, and whom to bring | Missions, by area: by its place until he has it or has been down, then by its name |
 | What waits on which sublevel of a cave, and where a geyser goes up | the cave's row in Missions |
+| What to do next | Next, on the Map and in Missions: one thing at a time, which his Pikmin can do now |
+| A nudge when he is stuck | the chat's own hints, in three steps, without an AI |
 | Where something big waits, and how the ones he knows are beaten | Missions, "The big ones": by sublevel until he has met it, then by name; ticked by the game's own log |
-| What a button does, what a colour is good for, how a creature is beaten | Reference |
+| What a button does, what the screen shows, what a colour is good for, how a creature is beaten, the story so far | Manual |
 | How deep he is down a cave, and what this trip has brought | Inventory |
 
 Later: the caves' floors, if a map laid out while the game runs can be drawn.
@@ -84,11 +86,11 @@ Later: the caves' floors, if a map laid out while the game runs can be drawn.
 - **Not shown:** creatures and big ones down a cave, for there is no map to put them on: 12 of the 13 big ones wait there. Missions says on which sublevel.
 - **Not shown:** mitites, harmless flies, and the flowers and pellets that give new Pikmin.
 - **Not shown:** water in Render: the game draws it apart. The outline has it blue.
-- **Not shown:** Next.
 - **Not shown:** the name of a big one, and how to beat it, before the game's log has it: he has beaten one, or lost Pikmin to it.
 - **Can be wrong:** no creature was hurt or beaten above ground in the runs, so no bar has been seen to fall and no mark to go.
 - **Can be wrong:** no treasure, gate or bridge has been seen to tick in a running game, and none was seen to go to the pod; what was seen is under Verification.
 - **Can be wrong:** down a cave the count of treasures goes up as soon as the pod has one, and goes back if he gives up; the Pokos and the cave's own count wait until he is out. That is the game's program, read and not seen.
+- **Can be wrong:** Next goes by the Pikmin he has and what is left, not by how much of the day is left or how near a thing is.
 - **Not supported:** playing on a RetroArch Dolphin core built before 2026-10-23, if this game goes as Pikmin does, which often
   freezes there without Mabel too ([its README](../pikmin/README.md) says how we found out). Update the core first.
 - **Not supported:** the European and Japanese versions, and the Wii's.
@@ -100,7 +102,7 @@ The tests make their own memory and files. `tools/disc.test.ts` reads the player
 treasures above ground is marked once, in the area the game counts it in, every cave has its mouth, and all four levels
 read. `saves.test.ts` reads five shared saves (`PIKMIN2_SAVES`; from the Internet Archive's copy of GameFAQs' saves):
 each area kept ends at its own sizes, and its gates, bridges, bags and clogs are the very ones the Map ticks, in all four
-areas; and every kind of creature beaten in them has its words in Reference, but for the pellet plants, harmless flies
+areas; and every kind of creature beaten in them has its words in the Manual, but for the pellet plants, harmless flies
 and the wraith's rollers. `guide-disc.test.ts` holds the guide's numbers and places against the disc. What is read of the area he is in is held by the game's program (which functions each kind has) and by made-up
 memory. The maps and pins were looked at as pictures.
 

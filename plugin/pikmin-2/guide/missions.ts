@@ -38,7 +38,7 @@ function treasureRows(notes: TreasureNotes, section: string): CatalogueMission[]
     const title = `A treasure ${lower(where)}`;
     const now = { id: `${id}_unknown`, title, ...shared, revealWhen: been, needsText: bringLine(notes), detail: wet ? how + HOME_WET : how, when: only ? still(hasMet(only)) : still(), pins };
     const later = only && { id: `${id}_later`, title, ...shared, revealWhen: been, needsText: NOT_YET, detail: least > MOST_OUT ? `It takes the strength of ${readable(least)}, and no more than ${MOST_OUT} can be out at once: leave it until you have met stronger ones.` : 'It is wholly in the ground, where none of the Pikmin you know find it. Leave it until you have met some that do.', when: still({ not: hasMet(only) }), pins };
-    return [...(later ? [later] : []), now, { id, title: known.name, ...shared, revealWhen: has, where, when: has }];
+    return [...(later ? [later] : []), now, { id, title: known.name, ...shared, revealWhen: has, where, when: has, pins: [{ locationId: area, pinId: id }] }];
 }
 
 const list = (all: readonly (number | string)[]): string => (all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : `${all[0]}`);

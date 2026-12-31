@@ -26,7 +26,12 @@
     "icons": "none",
     "reference": [
         "how_to_play",
+        "moves",
+        "on_screen",
         "colours",
+        "story",
+        "before",
+        "people",
         "creatures"
     ],
     "links": [],
@@ -141,7 +146,8 @@
             "state": "no"
         },
         "map.nextMarked": {
-            "state": "no"
+            "state": "partial",
+            "note": "85 in 100 of the steps have their mark on the built maps; not looked at beside the running game."
         },
         "map.routes": {
             "state": "partial",
@@ -181,7 +187,8 @@
             "seen": "A row for every treasure above ground, every cave and the debt. On a shared save of day 5, six were done and the rest open."
         },
         "missions.walkthrough": {
-            "state": "no"
+            "state": "partial",
+            "note": "Every Onion, treasure above ground and cave, and one thing to do now; not seen moving on in the running game."
         },
         "missions.side": {
             "state": "partial",
@@ -196,11 +203,12 @@
             "seen": "How many Pikmin, of which colours, and what is in the way, held against the disc."
         },
         "missions.collectibles": {
-            "state": "no"
+            "state": "partial",
+            "note": "The treasures still above ground, by place; those down the caves are only counted."
         },
         "missions.showOnMap": {
             "state": "partial",
-            "note": "Each row opens its place on the Map; not seen in the running game."
+            "note": "Nine in ten of the rows and steps open their place on the built maps; not looked at beside the running game."
         },
         "missions.timeline": {
             "state": "no"
@@ -214,21 +222,24 @@
             "seen": "The GameCube pad."
         },
         "ref.onScreen": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Held against pictures of the running game."
         },
         "ref.howToPlay": {
             "state": "yes",
             "seen": "A day, carrying, caves, the five colours and the two sprays."
         },
         "ref.moves": {
-            "state": "no"
+            "state": "yes",
+            "seen": "13 moves, with what each does."
         },
         "ref.moveButtons": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The button is in each move’s own line."
         },
         "ref.enemies": {
-            "state": "partial",
-            "note": "44 kinds and families, each with how to beat it; not seen appearing in the running game."
+            "state": "yes",
+            "seen": "Every kind the disc places has its words, but for harmless flies and pellet plants."
         },
         "ref.enemyPictures": {
             "state": "no"
@@ -238,30 +249,36 @@
             "seen": "In each creature's own line."
         },
         "ref.enemyFilters": {
-            "state": "no"
+            "state": "yes",
+            "seen": "By area, starting where he is, and the bosses by themselves."
         },
         "ref.storySoFar": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Told by the areas, Pikmin and treasures he has."
         },
         "ref.backstory": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Why they fly out at all."
         },
         "ref.people": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The captains, the ship and the president."
         },
         "ref.fillsInAsYouPlay": {
-            "state": "partial",
-            "note": "By where he has been and what he has met; not looked at beside the running game."
+            "state": "yes",
+            "seen": "A creature appears once he has been where it lives, or has met it; the story as he plays it."
         },
         "chat.knowsYourGame": {
             "state": "partial",
-            "note": "It is told the place, the day, the treasures and the Pikmin, but not the creatures."
+            "note": "It is told the place, the day, the treasures, the Pikmin, the creatures and Next; no answer was looked at."
         },
         "chat.suggestions": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Five of the game’s own."
         },
         "chat.hints": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Three steps for everything Next can say above ground."
         }
     },
     "pictures": [],

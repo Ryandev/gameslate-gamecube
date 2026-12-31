@@ -1,11 +1,12 @@
-import { evaluate, type CatalogueMission, type Condition, type GameState } from '@mabelguide/sdk';
+import { actorFilterEntryProblems, evaluate, type CatalogueMission, type Condition, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { SURPRISES } from './creatures.js';
 import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
 import { readable } from './flags.js';
 import { CAVE_NOTES } from './guide/cave-notes.js';
-import { bigRows, BIG_SECTION, BIG_WAITS } from './guide/big-ones.js';
-import { FOES, SURPRISE_NOTES } from './guide/creature-notes.js';
+import { bigRows, BIG_SECTION } from './guide/big-ones.js';
+import { BIG_WAITS } from './guide/big-waits.js';
+import { creatureFacts, CREATURES, FOES, SURPRISE_NOTES } from './guide/creature-notes.js';
 import { reference } from './guide/manual.js';
 import { caveBring, caveDetail, missions } from './guide/missions.js';
 import { TREASURE_NOTES } from './guide/treasure-notes.js';
@@ -31,6 +32,7 @@ const ALL_MET = 0b11111;
 const BASIC = 0b00111;
 
 const refTitles = (s: GameState, id: string): string[] => (reference.find(r => r.id === id)?.entries ?? []).filter(e => holds(e.revealWhen, s)).map(e => e.title);
+const creatures = (s: GameState): string[] => Object.values(creatureFacts()).flatMap(c => (holds(c.seenWhen, s) && c.name ? [c.name] : []));
 
 describe('Missions', () => {
     it('PIKTWO-33: every treasure above ground and every cave has its row, in its area, once he has been there', () => {
@@ -157,11 +159,25 @@ describe('Missions', () => {
             const notes = CAVE_NOTES.find(c => c.id === AREAS.flatMap(a => a.caves).find(c => c.code === cave)?.id);
             if (notes) expect(notes.big, cave).toEqual(expect.arrayContaining([...levels]));
         }
-        expect(bigRows.flatMap(m => m.pins ?? []).map(p => `${p.locationId} ${p.pinId}`)).toEqual(['awakening-wood boss-burrowing-snagret', 'awakening-wood boss-burrowing-snagret', 'perplexing-pool boss-toady-bloyster']);
+        /* a cave's row opens its mouth, the others the one's own mark */
+        const mouths = AREAS.flatMap(a => a.caves.map(c => `${a.id} ${c.id}`));
+        const pinned = bigRows.map(m => ({ title: m.title, pins: (m.pins ?? []).map(p => `${p.locationId} ${p.pinId}`) }));
+        const inCaves = pinned.filter(r => / of /.test(r.title) && r.title.includes('sublevel'));
+        expect(inCaves.filter(r => r.pins.length !== 1 || !r.pins.every(p => mouths.includes(p)))).toEqual([]);
+        expect(pinned.filter(r => !inCaves.includes(r)).flatMap(r => r.pins)).toEqual(['awakening-wood boss-burrowing-snagret', 'awakening-wood boss-burrowing-snagret', 'perplexing-pool boss-toady-bloyster']);
     });
 
-    it('PIKTWO-39: no row tells of the ending', () => {
-        expect(JSON.stringify(catalogue)).not.toMatch(/louie|ending|credits/i);
+    it('PIKTWO-39: nothing tells of the ending, and what comes after the debt waits until he has landed in the last area', () => {
+        expect(JSON.stringify(catalogue)).not.toMatch(/ending|credits/i);
+        const isTale = (id: string): boolean => ['story', 'before', 'people'].includes(id);
+        expect(JSON.stringify({ ...catalogue, reference: reference.filter(r => !isTale(r.id)) })).not.toMatch(/louie/i);
+        const tale = (s: GameState): string => JSON.stringify(reference.filter(r => isTale(r.id)).flatMap(r => r.entries.filter(e => holds(e.revealWhen, s))));
+        const all = { met: ALL_MET, onions: 7, pokos: 20_000 };
+        const before = tale(stateOf({ ...all, areas: landed.map((a, i) => (i === 3 ? { open: true, visited: false } : a)) }));
+        expect(before).not.toMatch(/missing|space suit|look for him/i);
+        expect(tale(stateOf({ ...all, areas: landed }))).toMatch(/missing/);
+        /* and it says nothing of how the last area opens, nor where he is */
+        expect(JSON.stringify(reference)).not.toMatch(/dream den|titan dweevil|fourth area/i);
     });
 });
 
@@ -172,18 +188,18 @@ describe('Ref', () => {
     });
 
     it('PIKTWO-40: a creature is told of once he has been where it lives, above ground or down a cave', () => {
-        expect(refTitles(stateOf({ areas: NOWHERE }), 'creatures')).toEqual([]);
-        const valley = refTitles(stateOf({ areas: [{ open: true, visited: true }, {}, {}, {}] }), 'creatures');
+        expect(creatures(stateOf({ areas: NOWHERE }))).toEqual([]);
+        const valley = creatures(stateOf({ areas: [{ open: true, visited: true }, {}, {}, {}] }));
         expect(valley).toContain('Fiery Bulblax');
         expect(valley).not.toContain('Candypop Buds');
-        const down = refTitles(stateOf({ areas: [{ open: true, visited: true, caves: [[2, 0], [0, 0], [0, 0]] }, {}, {}, {}] }), 'creatures');
+        const down = creatures(stateOf({ areas: [{ open: true, visited: true, caves: [[2, 0], [0, 0], [0, 0]] }, {}, {}, {}] }));
         expect(down).toContain('Candypop Buds');
         const codes = new Set(AREAS.flatMap(a => [a.folder, ...a.caves.map(c => c.code)]));
         expect(FOES.flatMap(f => f.lives.split(' ').filter(l => !codes.has(l)))).toEqual([]);
     });
 
     it('PIKTWO-41: a surprise is told of once he has beaten one, or lost Pikmin to one', () => {
-        const seen = (foes: FakePikmin2['foes'] = {}): string[] => refTitles(stateOf({ areas: NOWHERE, foes }), 'creatures');
+        const seen = (foes: FakePikmin2['foes'] = {}): string[] => creatures(stateOf({ areas: NOWHERE, foes }));
         expect(seen({ 99: [0, 1] })).toEqual(['Waterwraith']);
         expect(seen({ 30: [1, 0] })).toEqual(['Empress Bulblax']);
         /* an ordinary one says nothing about them */
@@ -191,5 +207,33 @@ describe('Ref', () => {
         const flags = stateOf({}).flags;
         expect(SURPRISES.every(s => flags[`seen-${s.id}`] === false)).toBe(true);
         expect(() => stateOf({ foeKinds: 101 })).toThrow();
+    });
+
+    it('PIKTWO-58: the creatures can be picked by area, where he is first, and the bosses by themselves', () => {
+        const facts = Object.values(creatureFacts());
+        expect(actorFilterEntryProblems(CREATURES.filters, { actors: creatureFacts() })).toEqual([]);
+        expect(facts.filter(c => (c.filters?.area ?? []).length === 0).map(c => c.name)).toEqual([]);
+        expect(facts.filter(c => c.filters?.kind).map(c => c.name).sort()).toEqual(Object.values(KINDS).sort());
+        const [area] = CREATURES.filters ?? [];
+        expect(area?.startsOnHere).toBe(true);
+        expect(area?.choices.map(c => c.locationIds)).toEqual(AREAS.map(a => [a.id, ...a.caves.map(c => c.id)]));
+        expect(area?.choices.filter(c => holds(c.revealWhen, stateOf({ areas: [{ open: true, visited: true }, { open: true }, {}, {}] }))).map(c => c.label)).toEqual(['Valley of Repose']);
+    });
+
+    it('PIKTWO-59: the story grows as he plays it, and says who is who', () => {
+        const told = (f: FakePikmin2): number => refTitles(stateOf(f), 'story').length;
+        expect(told({ areas: NOWHERE, onions: 0, met: 0 })).toBe(0);
+        expect(told({ areas: landed, onions: 7, met: ALL_MET, pokos: 5000, treasures: [['treasure', 47]] })).toBe((reference.find(r => r.id === 'story')?.entries.length ?? 0) - 1);
+        expect(refTitles(stateOf({ areas: NOWHERE }), 'before')).toHaveLength(2);
+        expect(refTitles(stateOf({ areas: NOWHERE }), 'people')).toEqual(['Captain Olimar', 'Louie', 'The ship', 'The president']);
+    });
+
+    it('PIKTWO-60: the game’s own screen and a captain’s moves are told, a spray’s and a purple one’s once he has them', () => {
+        expect(refTitles(stateOf({}), 'on_screen').length).toBeGreaterThan(6);
+        const moves = (f: FakePikmin2) => (reference.find(r => r.id === 'moves')?.entries ?? []).filter(r => holds(r.revealWhen, stateOf(f)));
+        const early = moves({ met: BASIC });
+        expect(early.every(r => /Button|C-Stick/.test(r.summary ?? ''))).toBe(true);
+        expect(early.map(r => `${r.title} ${r.summary}`).join(' ')).not.toMatch(/purple|spray|Control Pad/i);
+        expect(moves({ met: ALL_MET, sprays: [{ count: 1, berries: 0 }, { count: 1, berries: 0 }] })).toHaveLength(early.length + 3);
     });
 });
