@@ -70,13 +70,13 @@ only the places' names and numbers are here.
 
 ## Caveats
 
-What ships before a screen has shown it. The decompilation names each read; one run on one save is not enough to call
-any of them verified. [Limitations](#limitations) has the rest, [Verification](#verification) what was seen.
+What ships before a screen has shown it. The decompilation names each read; two saves were laid beside the game's own
+screen, and not every value changed there. [Limitations](#limitations) has the rest, [Verification](#verification) what was seen.
 
 - **Pins ticking (untested):** a blue coin, a Shine Sprite or a nozzle box as it is had. The flags agree with 13 shared
-  saves; none was seen to change in a running game.
+  saves, and the counts with the screen on two; none was seen to change in a running game.
 - **Health and coins (untested):** health going down, coins and red coins going up. Only full health and no coins were seen.
-- **Rocket, Turbo and Yoshi (untested):** Inventory's nozzles and juice. Only Squirt and Hover were seen.
+- **Turbo and Yoshi (untested):** Inventory's Turbo Nozzle, and Yoshi with his juice.
 - **Places (untested):** every place but Delfino Plaza and Bianco Hills, and the episode inside the park, the hotel and
   the casino.
 - **The story's steps (untested):** Next past the first courses, the plaza under water included. It was played through on
@@ -97,7 +97,9 @@ any of them verified. [Limitations](#limitations) has the rest, [Verification](#
 ## Verification
 
 The label is unit tests alone: an address counts once it matches the game's screen in three snapshots from two saves,
-one a change the game made itself, and only one save has been seen beside the screen.
+one a change the game made itself. Mario's place and turn, the water and what the tank holds, his two nozzles, the stage and
+its episode have that. Shine Sprites and blue coins match on two saves but changed in neither; lives, health, coins and red
+coins were seen at one value alone.
 
 **The runs:** headless on the gaming PC in RetroArch's Dolphin core, 2026-12-30, on the image pinned above and one shared
 save, with 4 Shine Sprites and 2 blue coins. What Mabel said was laid beside the game's own screen, live and from 13
@@ -108,13 +110,23 @@ memory dumps (`snapshots.test.ts`, SUNSHINE_SNAPSHOTS):
   he sprays and full again after a change of place; the Hover Nozzle coming on with the X button; the pause; the way into Bianco
   Hills, the choice of an episode, and episode 3 there, with its pins, Next and Missions following.
 - **What the runs changed:** the choice of an episode was taken for the title.
-- **Not seen in play:** a blue coin or a Shine Sprite ticking as it is picked up; losing health; a nozzle box; coins going
-  up; Yoshi; any place but these two; a new game's start; the end.
+- **Not seen in play:** a blue coin or a Shine Sprite ticking as it is picked up; losing health; coins going up; the
+  Turbo Nozzle; Yoshi; any place but these two; a new game's start; the end.
 
-**The runs' save** is `20747` below without its first 272 bytes, a card file as Dolphin takes it (sha1
+**A second night** (2026-12-31, the same way, six runs, 7 more dumps in the same test) added a second save, with 41 Shine
+Sprites and 52 blue coins, 30 of them traded:
+
+- **Seen right:** its 41 Shine Sprites and 3 lives; the 22 blue coins the game's own screen counts, which are "Blue Coins to
+  trade", for it leaves out those traded; his place and turn as he walks; a box broken open, the Rocket Nozzle on his back
+  with its smaller tank full; the swap to Squirt, and the water going down.
+- **Tried and not got:** a blue coin from the pair of painted marks, by the statue and on the west dock. The dock's was washed
+  off whole in one run; no coin was at the statue when he got there, some 20 seconds later.
+
+**The first night's save** is `20747` below without its first 272 bytes, a card file as Dolphin takes it (sha1
 `5b5769e58f9bf7d978577b5760c10bfbc35c6609`), with its third file copied over its first so that a blind start opens it: a
 script put bytes 0xA040 to 0xE03F over 0x2040 to 0x603F, 188 of them different, sums included (sha1 after
-`46c93f4c1662d6b70f9bd5e178a7c9c4abbcddb4`).
+`46c93f4c1662d6b70f9bd5e178a7c9c4abbcddb4`). The second night's is that card file with the first file of save 2152 below,
+unchanged, in place of its own: bytes 0x2040 to 0x603F (sha1 after `0e384f143c8b0feeadcefac79a0ccd90c3a89f55`).
 
 **The saves read without the game** (`saves.test.ts`, SUNSHINE_SAVES). The first twelve are numbered as on GameFAQs, from
 the Internet Archive's copy of its saves (`gamefaqs-saves-2021-12-22`, folder `533287-super-mario-sunshine`); the last is

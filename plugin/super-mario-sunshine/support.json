@@ -156,11 +156,11 @@
         },
         "items.equipment": {
             "state": "yes",
-            "seen": "Seen changing with the X button in the running game."
+            "seen": "Seen changing with the X button and from a nozzle box in the running game."
         },
         "items.counts": {
             "state": "partial",
-            "note": "Shine Sprites, blue coins and lives match the game's own screen; none was picked up in the runs."
+            "note": "Shine Sprites, blue coins and lives match the game's own screen on two shared saves; none was picked up in the runs."
         },
         "items.vitals": {
             "state": "partial",

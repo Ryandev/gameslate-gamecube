@@ -19,6 +19,9 @@ const SeenSchema = z
         place: z.string().optional(),
         counters: z.record(z.string(), z.number()).default({}),
         facing: z.enum(['north']).optional(),
+        /** the nozzles on his tank, as its picture draws them, and that it was full */
+        worn: z.array(z.string()).optional(),
+        fullTank: z.literal(true).optional(),
         /** he sprayed, or walked straight on, in the same run since an earlier dump */
         sprayedSince: z.string().optional(),
         walkedSince: z.string().optional(),
@@ -58,6 +61,8 @@ describe.runIf(DIR)('against the screen', () => {
         if (seen.phase !== 'in_stage') return expect(state.counters).toBeUndefined();
         expect(PLACES.find(p => p.id === state.locationId)?.name).toBe(seen.place);
         expect(state.counters).toMatchObject(seen.counters);
+        if (seen.worn) expect(state.inventory).toEqual(seen.worn);
+        if (seen.fullTank) expect(counter(name, 'water')).toBe(counter(name, 'waterMax'));
         if (seen.facing === 'north') expect(state.position?.headingDeg).toBe(NORTH_DEG);
         /* the game's own two books agree: the flags, and the count it keeps beside them */
         const bits = state.flagSets?.[FLAG_SET] ?? [];
