@@ -294,12 +294,19 @@ struct offsets and sizes, item and world ids, and file formats:
   and sizes the probe printed.
 - `plugin/metroid-prime/source.ts`: what each field means (`CStateManager.hpp`, `CGameState.hpp`,
   `CWorldState.hpp`, `CMapWorldInfo.hpp`, `CPlayer.hpp`).
-- `plugin/metroid-prime/guide/story.ts`: what a hint's states mean (`CHintOptions`).
 - `plugin/metroid-prime/items.ts`: the item ids (`CPlayerState::EItemType`).
-- `plugin/metroid-prime/tools/pak.ts`: the PAK and MLVL formats (`CPakFile.cpp`, `CWorld.cpp`).
-- `plugin/metroid-prime/tools/mapa.ts`: the map-area format (`CMapArea.cpp`, `CMappableObject.hpp`).
-- `plugin/metroid-prime/tools/script.ts`: a room's script layers and the pickup object in them
-  (`CGameArea.cpp`, `ScriptLoader.cpp`).
+- `plugin/metroid/pak.ts`: the PAK format (`CPakFile.cpp`).
+- `plugin/metroid/room-map.ts`: the map-area format (`CMapArea.cpp`, `CMappableObject.hpp`).
+- `plugin/metroid/hints.ts`: what a hint's states mean (`CHintOptions`).
+- `plugin/metroid/reader.ts`: how the rstl containers lie in memory, as the probe printed them.
+- `plugin/metroid-prime/tools/pak.ts`: the MLVL and string-table formats (`CWorld.cpp`,
+  `CStringTable.cpp`).
+- `plugin/metroid-prime/tools/mapa.ts`: the map's object kinds (`CMappableObject.hpp`).
+- `plugin/metroid-prime/tools/script.ts`: a room's script layers and the pickups, actors and platforms in
+  them (`CGameArea.cpp`, `ScriptLoader.cpp`).
+- `plugin/metroid-prime/tools/room-file.ts`: a room's sections (`CGameArea.cpp`) and its collision's bits.
+- `plugin/metroid/rooms/collision.ts`: how the first game's collision differs (`CAreaOctTree.cpp`,
+  `COBBTree.cpp`, `CCollidableOBBTreeGroup.cpp`).
 - `plugin/metroid-prime/pickups.ts`: what a memory relay and its messages do (`CWorldState.hpp`,
   `ScriptObjectSupport.hpp`); the table is of ids, made from the player's disc.
 - `tools/probes/prime-probe.cpp`: names the decomp's structs and fields to probe; it includes the
@@ -991,14 +998,47 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## PrimeDecomp/echoes
+
+The decompilation of Metroid Prime 2: Echoes (CC0 1.0 Universal, the same text as above), as read in
+the public fork FrozenCactus/echoes at commit `d385ffc3b75768fb09d787281bd14677e544e4a5`:
+https://github.com/FrozenCactus/echoes/tree/d385ffc3b75768fb09d787281bd14677e544e4a5
+The original's own page, PrimeDecomp/echoes, answered 404 on 2026-12-30. Followed for RAM addresses,
+struct offsets and sizes, item ids and file formats. Its `src/LZO` is miniLZO (GPL) and was not used.
+
+- `plugin/metroid/hints.ts`: what a hint's states mean, the same as in the first game (`CHintOptions`).
+- `plugin/metroid-prime-2/addresses.ts`: the globals from `config/G2ME01/symbols.txt`, the offsets
+  and sizes the probe printed.
+- `plugin/metroid-prime-2/source.ts`: what each field means (`CStateManager.hpp`, `CGameState.hpp`,
+  `CWorldState.hpp`, `CMapWorldInfo.hpp`, `CScriptMailbox.hpp`, `CPlayerState.hpp`).
+- `plugin/metroid-prime-2/items.ts`: the item ids (`CPlayerState::EItemType`).
+- `plugin/metroid-prime-2/pickups.ts`: what a memory relay does (`CScriptMailbox.hpp`,
+  `CWorldState.hpp`); the table is of ids, made from the player's disc.
+- `plugin/metroid-prime-2/tools/world-files.ts`: the MLVL, MAPA, SAVW and string-table formats
+  (`CWorld.cpp`, `CMapArea.cpp`, `CWorldSaveGameInfo.cpp`, `CStringTable.cpp`), which layers of a
+  room's script start on (`CWorld.cpp`), and the map's object kinds (`CMappableObject.hpp`).
+- `plugin/metroid-prime-2/tools/script.ts`: a room's blocks and script layers (`CGameArea.cpp`,
+  `ScriptLoader.cpp`).
+- `plugin/metroid-prime-2/tools/room-file.ts`: a room's sections (`CGameArea.cpp`).
+- `plugin/metroid/rooms/room-model.ts`: its shapes and materials (`CCubeModel.cpp`,
+  `CCubeSurface.cpp`, `CCubeMaterial.cpp`).
+- `plugin/metroid/rooms/collision.ts`: what stops her, in a room and at a thing in it
+  (`CAreaOctTree.cpp`, `CCollisionPrimitive.cpp`, `COBBTree.cpp`, `CCollidableOBBTreeGroup.cpp`).
+- `plugin/metroid/rooms/lamps.ts`: its lights, how each fades and which reach a thing
+  (`CGameArea.cpp`, `CWorldLight.cpp`, `CActorLights.cpp`).
+- `plugin/metroid/rooms/textures.ts`: the textures' format (`CTexture.cpp`).
+- `tools/probes/prime2-probe.cpp`: names the decomp's structs and fields to probe; it includes the
+  decomp's headers from a checkout and copies none of them.
+
 ## madler/zlib: puff.c
 
 zlib's reference inflate, `contrib/puff/puff.c`, <https://github.com/madler/zlib>. Derived from
-it, and altered (rewritten in TypeScript, reading the sandbox's byte arrays, throwing on bad
-input):
+it, and altered (rewritten in AssemblyScript, over the module's memory, answering with a number on
+bad input):
 
-- `plugin/inflate.ts`: the raw DEFLATE decoder for Metroid Prime's PAK entries (the same file as mabelguide-n64's), after puff's `construct()`, `decode()`,
-  `stored()`, `codes()`, `fixed()` and `dynamic()`.
+- `tools/wasm/metroid-rooms.as`, and `metroid-rooms.wasm` built from it: the raw DEFLATE decoder for
+  Metroid Prime's packed resources, after puff's `construct()`, `decode()`, `stored()`, `codes()`,
+  `fixed()` and `dynamic()`.
 
 ```text
 Copyright (C) 2002-2013 Mark Adler, all rights reserved

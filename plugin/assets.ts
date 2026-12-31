@@ -1,4 +1,5 @@
 import type { PluginAssetsModule } from '@mabelguide/sdk/plugin';
+import { prime2Extractor } from './metroid-prime-2/tools/assets.js';
 import { primeExtractor } from './metroid-prime/tools/assets.js';
 import { re4Extractor } from './resident-evil-4/tools/assets.js';
 import { sunshineExtractor } from './super-mario-sunshine/tools/assets.js';
@@ -11,6 +12,7 @@ const plugin: PluginAssetsModule = {
     extractors: new Map([
         ['wind-waker', twwExtractor],
         ['metroid-prime', primeExtractor],
+        ['metroid-prime-2', prime2Extractor],
         ['resident-evil-4', re4Extractor],
         ['super-mario-sunshine', sunshineExtractor],
         ['paper-mario-ttyd', ttydExtractor],

@@ -7,6 +7,7 @@ import { inspectPlugin, loadQuickJs, readPluginManifest } from '@mabelguide/sdk/
 import { expect, it } from 'vitest';
 import { toldFromTheStart } from './testing/told.js';
 import { fakePrimeMem1, fakePrimeMemory } from './metroid-prime/fixtures/fake-prime.js';
+import { fakePrime2Mem1, fakePrime2Memory } from './metroid-prime-2/fixtures/fake-prime2.js';
 import { SHOWN_BY_THEN } from './super-mario-sunshine/shown-by-then.js';
 import { fakeTwwMem1, fakeTwwMemory } from './wind-waker/fixtures/fake-tww.js';
 
@@ -64,6 +65,12 @@ it(
             phase: 'in_stage',
             locationId: 'phendrana-drifts',
             counters: { energy: 1384 },
+        });
+        /* ECHOES-04: and for Metroid Prime 2 */
+        const prime2 = plugin.live.sources.find(s => s.gameId === 'metroid-prime-2');
+        expect(prime2?.createSession(fakePrime2Memory(fakePrime2Mem1({ health: 283.5 })))?.poll()).toMatchObject({
+            phase: 'in_stage',
+            counters: { energy: 284 },
         });
         /* the pack contract: every condition, slot and counter names something the catalogue has */
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);

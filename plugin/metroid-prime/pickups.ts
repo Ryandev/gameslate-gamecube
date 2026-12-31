@@ -1,5 +1,6 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): what a memory relay is and what sets it, from its CScriptMemoryRelay and CScriptMailbox */
 import { guardNotNull, type Condition } from '@mabelguide/sdk';
+import { areaBit, packBits } from '../metroid/area-bits.js';
 import { PRIME_ARTIFACTS, PRIME_ENERGY_TANKS, PRIME_MISSILES, PRIME_POWER_BOMBS, PRIME_UPGRADES, type PrimeItem } from './items.js';
 import { PRIME_WORLD_IDS, type PrimeWorldId } from './worlds.js';
 
@@ -143,21 +144,16 @@ export const PRIME_PICKUPS: Readonly<Record<PrimeWorldId, readonly PrimePickup[]
 /** The flag set of a world's pickups, a bit each in the table's order. */
 export const pickupSet = (worldId: PrimeWorldId): string => `pickups.${worldId}`;
 
-const BITS_PER_BYTE = 8;
-
 /** A world's pickups as its flag set's bytes: a bit is set once any of the pickup's relays is. */
 export function pickupBytes(worldId: PrimeWorldId, relays: readonly number[]): number[] {
     const set = new Set(relays);
-    const list = PRIME_PICKUPS[worldId];
-    return Array.from({ length: Math.ceil(list.length / BITS_PER_BYTE) }, (_, byte) =>
-        list.slice(byte * BITS_PER_BYTE, (byte + 1) * BITS_PER_BYTE).reduce((bits, p, i) => bits | (p.relays.some(r => set.has(r)) ? 1 << i : 0), 0),
-    );
+    return packBits(PRIME_PICKUPS[worldId].map(p => p.relays.some(r => set.has(r))));
 }
 
 /** When the pickup is taken, for its pin and its row alike. */
 export function takenWhen(worldId: PrimeWorldId, p: PrimePickup): Condition {
     const no = PRIME_PICKUPS[worldId].indexOf(p);
-    const bit: Condition = { bit: { set: pickupSet(worldId), index: Math.floor(no / BITS_PER_BYTE), mask: 1 << no % BITS_PER_BYTE } };
+    const bit: Condition = { bit: { set: pickupSet(worldId), ...areaBit(no) } };
     return p.item === PHAZON_SUIT ? { any: [bit, { has: itemOf(PHAZON_SUIT).id }] } : bit;
 }
 

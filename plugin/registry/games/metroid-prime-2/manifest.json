@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "gameId": "metroid-prime-2",
+  "requiresStateSchema": 2,
+  "title": "Metroid Prime 2: Echoes",
+  "capabilities": [
+    "location",
+    "stats",
+    "inventory",
+    "map_2d"
+  ],
+  "items": {},
+  "locations": {
+    "menus": {
+      "name": "Menus"
+    },
+    "temple-grounds": {
+      "name": "Temple Grounds"
+    },
+    "great-temple": {
+      "name": "Great Temple"
+    },
+    "agon-wastes": {
+      "name": "Agon Wastes"
+    },
+    "torvus-bog": {
+      "name": "Torvus Bog"
+    },
+    "sanctuary-fortress": {
+      "name": "Sanctuary Fortress"
+    }
+  }
+}

@@ -1,4 +1,6 @@
 import type { PluginModule } from '@mabelguide/sdk/plugin';
+import { prime2Pack } from './metroid-prime-2/pack.js';
+import { prime2Source } from './metroid-prime-2/source.js';
 import { primePack } from './metroid-prime/pack.js';
 import { primeSource } from './metroid-prime/source.js';
 import { re4Pack } from './resident-evil-4/pack.js';
@@ -10,5 +12,9 @@ import { ttydSource } from './paper-mario-ttyd/source.js';
 import { twwPack } from './wind-waker/pack.js';
 import { twwSource } from './wind-waker/source.js';
 
-const plugin: PluginModule = { id: 'gamecube', packs: [twwPack, primePack, re4Pack, sunshinePack, ttydPack], sources: [twwSource, primeSource, re4Source, sunshineSource, ttydSource] };
+const plugin: PluginModule = {
+    id: 'gamecube',
+    packs: [twwPack, primePack, prime2Pack, re4Pack, sunshinePack, ttydPack],
+    sources: [twwSource, primeSource, prime2Source, re4Source, sunshineSource, ttydSource],
+};
 export default plugin;

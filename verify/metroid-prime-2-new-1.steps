@@ -1,0 +1,57 @@
+# Metroid Prime 2: Echoes (G2ME01, rev 0), an empty card: a new game to its first room.
+# Starts at the health warning, once it is seen: a start here draws, stays black or stands still at random (README). Seen landing on 2026-12-30.
+A
+wait 24s
+Start
+wait 6s
+Start
+wait 8s
+Stick Right 0.4s
+wait 3s
+A
+wait 6s
+A
+wait 5s
+A
+wait 5s
+Stick Right 0.4s
+wait 3s
+A
+wait 7s
+A
+wait 6s
+A
+wait 6s
+A
+wait 12s
+Start
+wait 8s
+Start
+wait 8s
+Start
+wait 8s
+Start
+wait 8s
+Start
+wait 8s
+Start
+wait 8s
+Start
+wait 8s
+shot d1
+wait 25s
+shot d2
+wait 20s
+shot first-room
+wait 12s
+Stick Up 1.5s
+wait 2s
+shot walked
+wait 12s
+Z
+wait 5s
+shot map
+wait 12s
+Z
+wait 4s
+shot end

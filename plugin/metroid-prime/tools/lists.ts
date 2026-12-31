@@ -1,8 +1,10 @@
 import type { CollectibleEntry } from '@mabelguide/sdk';
-import { visitedSet, areaBit } from '../source.js';
+import { areaBit } from '../../metroid/area-bits.js';
+import { visitedSet } from '../source.js';
 import { namePickup, pickupId, PRIME_PICKUPS, takenWhen, type PickupKind } from '../pickups.js';
 import { LISTED_WORLDS, type PrimeWorld } from '../worlds.js';
-import { roomCell, roomShown, type RoomPlace } from './area-map.js';
+import { roomCell } from '../../metroid/cells.js';
+import { roomShown, type RoomPlace } from './area-map.js';
 
 /*
  * The checklists whose rows name a room, built on the player's PC from the disc's own room names

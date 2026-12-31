@@ -1,45 +1,33 @@
-import fs from 'node:fs';
-import { cellViewFor, CollectibleEntrySchema, isValidAssetOutput, LocationMetaSchema, meshProblem, parseMesh, type GameState, type InputFile } from '@mabelguide/sdk';
+import { cellViewFor, CollectibleEntrySchema, LocationMetaSchema, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { findLocalEnv } from '../../../tools/local-env.mjs';
-import { openGcDisc } from '../../gamecube/disc.js';
+import { BUILD_TIMEOUT_MS, DISC, discInput, openDisc } from '../fixtures/disc.js';
 import { PHAZON_SUIT_SPARE, pickupsOf, PRIME_PICKUPS } from '../pickups.js';
 import { mappedSet, PRIME_US_BUILD, stationFlag, visitedSet } from '../source.js';
 import { findPrimeWorld, LISTED_ROOMS, PRIME_WORLDS } from '../worlds.js';
 import { ERRANDS, NEXT_MARKS, SAVE_STATION_HINTS, SIDE_PLACES, STORY } from '../guide/story.js';
 import { HINT_TURNS, type HintTurn } from '../fixtures/hint-turns.js';
-import { buildWorldMap, pinCell, readRoomPlaces, readRooms, roomCell } from './area-map.js';
+import { pinCell, roomCell } from '../../metroid/cells.js';
+import { frameOf, VIEW_H, VIEW_W } from '../../metroid/draw.js';
+import { readGround } from '../../metroid/rooms/real-rooms.js';
+import { stacksOf } from '../../metroid/rooms/stacks.js';
+import { withMetroidModule } from '../../testing/wasm.js';
+import { buildWorldMap, levelsNamed, readRoomPlaces, readRooms, roomsToRead } from './area-map.js';
 import { primeExtractor } from './assets.js';
 import { readObjects, readPickups, readTeleporters } from './script.js';
-import { Cursor, firstString, openPak, parseMlvl } from './pak.js';
+import { Cursor } from '../../metroid/cursor.js';
+import { firstString, openPrimePak, parseMlvl } from './pak.js';
 
 /*
  * The map code on the player's own disc image (PRIME_DISC): skipped unless it's set. It asserts
  * shapes and the game's own names for its worlds, never the disc's numbers.
  */
-const DISC = findLocalEnv('PRIME_DISC');
-/* a world unpacks in a second or two; the room is for a loaded machine */
-const BUILD_TIMEOUT_MS = 120_000;
+withMetroidModule();
+
 /* how far past its room's drawing a door may stand, in the game's units */
 const EDGE = 5;
 /* the bytes of the other areas, none visited: a bit past the last byte is not read, and shows */
 const NOWHERE = Array.from({ length: 7 }, () => 0);
-
-function discInput(): InputFile {
-    const file = DISC ?? '';
-    const fd = fs.openSync(file, 'r');
-    return {
-        name: 'prime.iso',
-        size: fs.statSync(file).size,
-        read: (offset, length) => {
-            const out = new Uint8Array(length);
-            fs.readSync(fd, out, 0, length, offset);
-            return out;
-        },
-    };
-}
-const openDisc = () => openGcDisc(discInput());
 
 /** A name up to its closing 0. */
 function readName(c: Cursor): string {
@@ -104,39 +92,36 @@ describe.runIf(DISC)("the player's disc", () => {
     it('is the build the pack reads', () => expect(openDisc().buildId).toBe(PRIME_US_BUILD));
 
     it.each(PRIME_WORLDS)(
-        'PRIME-02, PRIME-04: $name: its rooms make a map and a mesh the core takes',
+        'PRIME-02, PRIME-04: $name: its rooms make a map the core takes',
         world => {
-            const pak = openPak(openDisc().open(world.pak));
+            const pak = openPrimePak(openDisc().open(world.pak));
             expect(pak.ids('MLVL')).toEqual([world.mlvl]);
             const rooms = readRooms(pak, world);
             expect(rooms).toHaveLength(parseMlvl(pak.read('MLVL', world.mlvl)).rooms.length);
             expect(new Set(rooms.map(r => r.name)).size).toBeGreaterThan(rooms.length / 2);
-            const { location, levels } = buildWorldMap(world, rooms);
+            const real = readGround(pak, rooms, roomsToRead(pak, world));
+            const { location, levels } = buildWorldMap(world, rooms, stacksOf(real, frameOf(rooms)));
             LocationMetaSchema.parse(location);
             const drawn: string[] = [];
             const pins: string[] = [];
-            for (const { layer, flat, mesh } of levels) {
-                expect(meshProblem(mesh)).toBeNull();
-                const cells = new Set((parseMesh(mesh).triangleCells ?? []).flatMap(c => (c === undefined ? [] : [c])));
-                expect(cells).toEqual(new Set(layer.rooms.map(i => roomCell(world.id, i))));
-                drawn.push(...cells);
-                expect(isValidAssetOutput({ kind: 'mesh', id: layer.id, data: mesh, atlas: layer.id })).toBe(true);
-                expect(isValidAssetOutput({ kind: 'floorplan', id: layer.id, drawing: flat })).toBe(true);
-                /* a pin's cell is a room of its own level, so a hidden room hides it: all but the mark set ahead of her */
+            for (const { layer } of levels) {
+                drawn.push(...layer.rooms.map(i => roomCell(world.id, i)));
+                /* a pin's cell is a room of the world, so a hidden room hides it: all but the mark set ahead of her */
                 const ahead = new Set(NEXT_MARKS.filter(m => m.ahead).map(m => m.pinId));
-                const pinCells = new Set(layer.rooms.map(i => pinCell(world.id, i)));
+                const pinCells = new Set(rooms.map(r => pinCell(world.id, r.index)));
                 for (const pin of layer.landmarks) if (pin.kind !== 'calibration') expect(pin.cell !== undefined && pinCells.has(pin.cell), pin.id).toBe(!ahead.has(pin.id));
                 /* and stands on the drawing */
                 const [a, , c, , e, f] = layer.affine;
                 for (const pin of layer.landmarks) {
                     const [px, py] = [a * pin.world[0] + c, e * pin.world[2] + f];
-                    expect(px > 0 && px < flat.width && py > 0 && py < flat.height, `${pin.id} at ${px}, ${py}`).toBe(true);
+                    expect(px > 0 && px < VIEW_W && py > 0 && py < VIEW_H, `${pin.id} at ${px}, ${py}`).toBe(true);
                 }
                 pins.push(...layer.landmarks.map(p => p.id));
             }
-            expect(levels).toHaveLength(world.id === 'phazon-mines' || world.id === 'impact-crater' ? 3 : 1);
+            expect(levels.map(l => l.layer.id)).toEqual(levelsNamed(world).map(l => l.id));
+            if (world.id === 'phazon-mines' || world.id === 'impact-crater') expect(levels).toHaveLength(3);
             expect(drawn.sort()).toEqual(rooms.map(r => roomCell(world.id, r.index)).sort());
-            expect(pins.filter(id => id.startsWith('pickup-'))).toHaveLength(PRIME_PICKUPS[world.id].length);
+            expect(new Set(pins.filter(id => id.startsWith('pickup-'))).size).toBe(PRIME_PICKUPS[world.id].length);
             /* each door and station stands in its own room's box, or at its edge */
             for (const room of rooms) {
                 const points = room.surfaces.flatMap(surface => surface.triangles.flat());
@@ -169,7 +154,7 @@ describe.runIf(DISC)("the player's disc", () => {
     it('has every pickup the table names and no other, each taken out by its own relay', () => {
         const disc = openDisc();
         for (const world of PRIME_WORLDS) {
-            const pak = openPak(disc.open(world.pak));
+            const pak = openPrimePak(disc.open(world.pak));
             const file = parseMlvl(pak.read('MLVL', world.mlvl));
             const onDisc = file.rooms.flatMap((r, room) =>
                 readPickups(pak.open('MREA', r.areaId))
@@ -184,7 +169,7 @@ describe.runIf(DISC)("the player's disc", () => {
     it('PRIME-08: sends each elevator to the world the table says', () => {
         const disc = openDisc();
         for (const world of PRIME_WORLDS) {
-            const pak = openPak(disc.open(world.pak));
+            const pak = openPrimePak(disc.open(world.pak));
             const { rooms } = parseMlvl(pak.read('MLVL', world.mlvl));
             const withLift = new Set(readRooms(pak, world).flatMap(r => (r.objects.some(o => o.kind === 'lift') ? [r.index] : [])));
             const onDisc = Object.fromEntries([...withLift].map(i => [i, readTeleporters(pak.open('MREA', rooms[i]?.areaId ?? 0)).map(id => findPrimeWorld(id)?.id)]));
@@ -194,11 +179,11 @@ describe.runIf(DISC)("the player's disc", () => {
 
     it("PRIME-15: sends Samus where each of the game's hints does, by the room's own name", () => {
         const disc = openDisc();
-        const pak = openPak(disc.open('NoARAM.pak'));
+        const pak = openPrimePak(disc.open('NoARAM.pak'));
         const [id] = pak.ids('HINT');
         const targets = readHintTargets(new Cursor(pak.read('HINT', id ?? 0)));
         expect(targets).toHaveLength(32);
-        const rooms = new Map(PRIME_WORLDS.map(w => [w.id, readRoomPlaces(openPak(disc.open(w.pak)), w)]));
+        const rooms = new Map(PRIME_WORLDS.map(w => [w.id, readRoomPlaces(openPrimePak(disc.open(w.pak)), w)]));
         for (const place of [...STORY, ...SIDE_PLACES]) {
             for (const no of place.hints) expect(targets[no]?.to, `${place.id}: hint ${no}`).toEqual({ world: place.world, room: place.room });
             expect(rooms.get(place.world)?.[place.room]?.name, place.id).toBe(place.name);
@@ -218,10 +203,10 @@ describe.runIf(DISC)("the player's disc", () => {
 
     it('PRIME-12: raises and drops each hint where the table of the tests says, and nowhere else', () => {
         const disc = openDisc();
-        const hintPak = openPak(disc.open('NoARAM.pak'));
+        const hintPak = openPrimePak(disc.open('NoARAM.pak'));
         const names = readHintTargets(new Cursor(hintPak.read('HINT', hintPak.ids('HINT')[0] ?? 0))).map(h => h.name);
         const onDisc = PRIME_WORLDS.flatMap(world => {
-            const pak = openPak(disc.open(world.pak));
+            const pak = openPrimePak(disc.open(world.pak));
             return parseMlvl(pak.read('MLVL', world.mlvl)).rooms.flatMap((r, room) => readHintTurns(pak.open('MREA', r.areaId), names).map(t => ({ ...t, world: world.id, room })));
         });
         const plain = (t: Omit<HintTurn, 'when'>) => [t.hint, t.turn, t.world, t.room, t.by, t.needs ?? 'any', t.endsWith ?? 'any'].join(' ');
@@ -237,7 +222,7 @@ describe.runIf(DISC)("the player's disc", () => {
     it('names its worlds as the game does', () => {
         const disc = openDisc();
         for (const world of PRIME_WORLDS) {
-            const pak = openPak(disc.open(world.pak));
+            const pak = openPrimePak(disc.open(world.pak));
             const nameId = pak.read('MLVL', world.mlvl).readUInt32BE(8);
             expect(firstString(pak.read('STRG', nameId)), world.id).toBe(world.name);
         }

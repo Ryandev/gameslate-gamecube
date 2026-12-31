@@ -42,19 +42,19 @@
             "state": "yes"
         },
         "map.render": {
-            "state": "partial",
-            "note": "Drawn from the shapes of the game's own map screen, not its painted rooms."
+            "state": "yes",
+            "seen": "The rooms' own shapes, textures and light, from the disc; looked at in the app, from saved states."
         },
         "map.outline": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every place of it."
+            "seen": "The ground she can get to, from the disc; looked at in the app, from saved states."
         },
         "map.hybrid": {
             "state": "no"
         },
         "map.tilt3d": {
             "state": "yes",
-            "seen": "Looked at in the app on maps built from the disc."
+            "seen": "Looked at in the app, from saved states, on maps built from the disc."
         },
         "map.rotate": {
             "state": "yes",
@@ -65,7 +65,7 @@
         },
         "map.floors": {
             "state": "yes",
-            "seen": "The Phazon Mines have the game's own three levels, and the Impact Crater three."
+            "seen": "Two to four where a room lies under another, the Mines and the Crater three; looked at in the app, from saved states."
         },
         "map.floorNames": {
             "state": "partial",
@@ -76,11 +76,11 @@
         },
         "map.wholeMap": {
             "state": "yes",
-            "seen": "Each world is one map, except the two with levels."
+            "seen": "A world is one map, and each floor draws the rest around it, but in the Mines and the Crater, where a level is its own rooms."
         },
         "map.everyArea": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every place of it."
+            "seen": "Every room of every world was built from the disc."
         },
         "map.playerPosition": {
             "state": "yes",
@@ -92,11 +92,11 @@
         },
         "map.fogOfWar": {
             "state": "partial",
-            "note": "Rooms wait for the game's own map to show them, but the shaded view leaves them out instead of greying them."
+            "note": "A room is grey until the game's own map shows it; the tilted map leaves it out."
         },
         "map.secretAreasHidden": {
             "state": "partial",
-            "note": "A room the game's map doesn't show yet is grey or left out, but its shape shows in the outline."
+            "note": "A room the game's map doesn't show yet is grey, so its shape shows."
         },
         "map.enemies": {
             "state": "no"
@@ -124,7 +124,7 @@
         },
         "map.items": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every place of it."
+            "seen": "Every item of every world is read from the disc."
         },
         "map.exits": {
             "state": "yes",
@@ -158,7 +158,7 @@
         },
         "items.counts": {
             "state": "yes",
-            "seen": "Two of the game's own records of its pickups agree on every shared save."
+            "seen": "Two of the game's own records of its pickups agree on both shared saves run."
         },
         "items.vitals": {
             "state": "yes",

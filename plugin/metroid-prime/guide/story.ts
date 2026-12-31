@@ -1,6 +1,7 @@
-/*! Derived from PrimeDecomp/prime (CC0-1.0): what a hint's states mean, from its CHintOptions */
 import { guardNotNull, type Condition } from '@mabelguide/sdk';
-import { areaBit, HINTS_SET, visitedSet } from '../source.js';
+import { areaBit } from '../../metroid/area-bits.js';
+import { hintDone, hintRaised, hintShown } from '../../metroid/hints.js';
+import { visitedSet } from '../source.js';
 import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 
 /*
@@ -16,13 +17,6 @@ import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
  * before a place is named are general advice. None names an upgrade, a boss or a room the player may
  * not have met.
  */
-
-/* a hint's byte: 1 waiting, 2 shown, 3 done */
-const RAISED = 0b11;
-const SHOWN = 0b10;
-const hint = (no: number, mask: number): Condition => ({ bit: { set: HINTS_SET, index: no, mask } });
-const hintDone = (no: number): Condition => ({ all: [hint(no, 0b01), hint(no, 0b10)] });
-const hintShown = (no: number): Condition => ({ all: [hint(no, SHOWN), { not: hintDone(no) }] });
 
 const ANY_BIT = 0xff;
 const BITS_PER_BYTE = 8;
@@ -334,7 +328,7 @@ export const STORY: readonly StoryPlace[] = [
         text: 'The way into the wreck is the white door at its front.',
         /* a visit alone doesn't do it: the game drops the hint there only once she has the suit. Nor
          * is there a need to come once the mines, or the wreck itself, are open to her with it */
-        done: { any: [hintDone(22), { all: [has('gravity-suit'), hint(23, RAISED)] }] },
+        done: { any: [hintDone(22), { all: [has('gravity-suit'), hintRaised(23)] }] },
         later: [25],
         needs: ['gravity-suit', 'ice-beam'],
     },
@@ -462,7 +456,7 @@ export const sidePlaceNamed = (p: SidePlace): Condition => ({
 });
 
 /** The story is past the place: what it is for is done, or only what comes after it is left. */
-export const placeBehind = (p: Pick<StoryPlace, 'done' | 'later'>): Condition => ({ any: [p.done, ...(p.later ?? []).map(no => hint(no, RAISED))] });
+export const placeBehind = (p: Pick<StoryPlace, 'done' | 'later'>): Condition => ({ any: [p.done, ...(p.later ?? []).map(no => hintRaised(no))] });
 
 /**
  * The pin Next marks for a place: the elevator's own, or one in the middle of the room, by the room's
@@ -511,7 +505,7 @@ export const NEXT_MARKS: readonly NextMark[] = [
  * The boss there has fallen, by the hint its fall raises. Once that hint is done with it says nothing:
  * another room can drop it before the fight.
  */
-export const placeWon = (no: number): Condition => ({ all: [hint(no, RAISED), { not: hintDone(no) }] });
+export const placeWon = (no: number): Condition => ({ all: [hintRaised(no), { not: hintDone(no) }] });
 
 /**
  * A place a hint sends Samus to that no step of the story is for: two tanks, and the Charge Beam, which

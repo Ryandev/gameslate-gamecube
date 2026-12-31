@@ -8,8 +8,6 @@
  * played), which is static.
  */
 
-export { MEM1_END, MEM1_START } from '../gamecube/mem1.js';
-
 export const PRIME_SYMBOLS = {
     /** a CGameState*, null until the game has made one */
     gpGameState: 0x805a8c40,
@@ -30,11 +28,6 @@ export const PRIME_SIZES = {
 } as const;
 
 export const PRIME_OFFSETS = {
-    /* rstl::vector and rstl::bit_vector */
-    vec_count: 0x4,
-    vec_items: 0xc,
-    bits_count: 0x0,
-    bits_words: 0x4,
     /* CGameState */
     gs_world: 0x84,
     gs_worldStates: 0x88,

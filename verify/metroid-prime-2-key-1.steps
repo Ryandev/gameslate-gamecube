@@ -1,0 +1,67 @@
+# Metroid Prime 2: Echoes (G2ME01, rev 0), a shared 100% save: the map screen's key, which says what each door's colour means, the world map and the pause screens.
+# Starts at the health warning, once it is seen: a start here draws, stays black or stands still at random (README). Seen landing on 2026-12-30.
+A
+wait 24s
+Start
+wait 6s
+Start
+wait 8s
+Stick Right 0.4s
+wait 3s
+A
+wait 6s
+A
+wait 5s
+A
+wait 5s
+Stick Right 0.4s
+wait 3s
+A
+wait 7s
+A
+wait 28s
+Z
+wait 5s
+Y
+wait 3s
+shot key
+wait 2s
+Y
+wait 3s
+A
+wait 4s
+shot world
+wait 2s
+Z
+wait 5s
+Start
+wait 4s
+Stick Up 0.4s
+wait 3s
+shot net
+A
+wait 4s
+shot inv1
+Stick Down 0.4s
+wait 3s
+shot inv2
+A
+wait 3s
+shot inv3
+Stick Down 0.4s
+wait 3s
+shot inv4
+A
+wait 3s
+shot inv5
+Start
+wait 5s
+shot play1
+wait 120s
+shot play2
+wait 120s
+shot play3
+wait 120s
+Stick Left 0.8s
+wait 3s
+shot play4

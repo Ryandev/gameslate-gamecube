@@ -1,0 +1,52 @@
+# Metroid Prime 2: Echoes (G2ME01, rev 0), the shared 100% save: the Morph Ball's own numbers, then straight on into the elevator, to a dark room of another world.
+# Starts at the health warning, once it is seen: a start here draws, stays black or stands still at random (README). Seen landing on 2026-12-30.
+A
+wait 24s
+Start
+wait 6s
+Start
+wait 8s
+Stick Right 0.4s
+wait 3s
+A
+wait 6s
+A
+wait 5s
+A
+wait 5s
+Stick Right 0.4s
+wait 3s
+A
+wait 7s
+A
+wait 28s
+X
+wait 4s
+shot ball
+wait 11s
+X
+wait 4s
+Stick Up 3s
+wait 1s
+shot mid
+wait 11s
+Stick Up 3s
+wait 1s
+A
+wait 2s
+shot door
+Stick Up 3s
+wait 1s
+A
+wait 2s
+Stick Up 3s
+wait 2s
+shot beyond
+wait 12s
+Z
+wait 5s
+shot map
+wait 11s
+Z
+wait 4s
+shot end

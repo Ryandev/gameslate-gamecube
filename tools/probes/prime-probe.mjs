@@ -31,7 +31,8 @@ const GAME_STATE = 'gpGameState';
  * compiler's; it is the one of CStateManager's size */
 const STATE_MANAGER = /^sAllocSpace\$\d+$/;
 
-function compile(decomp, clang) {
+/** A probe's assembly, compiled with clang against a decomp of the engine's headers. */
+export function compileProbe({ probe, decomp, clang, includes, defines }) {
     const stubs = fs.mkdtempSync(path.join(os.tmpdir(), 'prime-probe-'));
     const out = path.join(stubs, 'probe.s');
     try {
@@ -47,17 +48,17 @@ function compile(decomp, clang) {
                 '-fno-rtti',
                 '-nostdinc',
                 '-nostdinc++',
-                ...DEFINES.map(d => `-D${d}`),
+                ...defines.map(d => `-D${d}`),
                 /* private fields are probed by name; access doesn't move a field here */
                 '-Dprivate=public',
                 '-Dprotected=public',
                 '-w',
                 `-I${stubs}`,
-                ...INCLUDES.map(d => `-I${path.join(decomp, d)}`),
+                ...includes.map(d => `-I${path.join(decomp, d)}`),
                 '-S',
                 '-o',
                 out,
-                PROBE,
+                probe,
             ],
             { stdio: ['ignore', 'ignore', 'pipe'], encoding: 'utf8' },
         );
@@ -70,7 +71,7 @@ function compile(decomp, clang) {
 export function runPrimeProbe() {
     const decomp = requireLocalEnv('PRIME_DECOMP', "Metroid Prime's decompilation, for the address probe");
     const clang = requireLocalEnv('PRIME_CLANG', 'a clang with the PowerPC target, for the probe');
-    const probed = parseProbeLongs(compile(decomp, clang));
+    const probed = parseProbeLongs(compileProbe({ probe: PROBE, decomp, clang, includes: INCLUDES, defines: DEFINES }));
     const symbols = parseDtkSymbols(fs.readFileSync(path.join(decomp, SYMBOLS_FILE), 'utf8'));
     const gameState = symbols.get(GAME_STATE);
     if (!gameState) throw new Error(`${GAME_STATE} isn't in ${SYMBOLS_FILE}`);

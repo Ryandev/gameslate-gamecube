@@ -1,0 +1,62 @@
+# Metroid Prime 2: Echoes
+
+The next game (the maintainer, 2026-12-30). This is its groundwork: the map and the reads. The pack
+itself (its panels, missions and hints) comes after, with criteria of its own.
+
+- **ECHOES-01** Every world has its map, built from the player's own disc: its Aether rooms and its
+  Dark Aether rooms, each a map of its own, where the rooms really are, so one lies over the same
+  ground as the other. _(the maintainer, 2026-12-30)_
+- **ECHOES-02** A room is drawn once the game's own map screen shows it: visited, mapped by the game,
+  or drawn by a used Map Station, which draws Aether's rooms and never Dark Aether's.
+  _(the maintainer, 2026-12-30)_
+- **ECHOES-03** A half of a world is one floor, and has another only where its rooms really lie over each
+  other: as many as the most that do. That is two at most, but in Torvus Bog, whose flooded shaft has four
+  rooms one over another in each half. A lift is marked on the first floor wherever nothing lies over it.
+  _(the maintainer, 2026-12-30, in place of the floors of the game's own map screen)_
+- **ECHOES-04** The room Samus is in, where she stands, the way she faces, her energy, ammo and items
+  are read from the running game. Nothing of her is told at the title, in its main menu or while a world
+  loads. The game's own pause and its map screen are play: what she had as she paused stays.
+  _(the maintainer, 2026-12-30)_
+- **ECHOES-05** A pickup's pin ticks by itself, and its counter goes up, once it is taken in the
+  game; no other does. A Beam Ammo Expansion is one pin. _(the maintainer, 2026-12-30)_
+- **ECHOES-06** The game's own record of its hints is read, with its hints switched on or off, and a
+  record of another length than the disc's is refused. _(the maintainer, 2026-12-30)_
+- **ECHOES-07** A key found stays found once the temple's door has taken it, and every item the Items
+  tab lists can be had: Samus starts with it, picks it up or is given it. _(the maintainer, 2026-12-30)_
+- **ECHOES-08** Next names a place as soon as the story has sent Samus there, by the game's own record of its
+  hints, and the Map marks it even in a room it doesn't show yet. Between a boss and its prize it says
+  to pick the prize up. _(the maintainer, 2026-12-30)_
+- **ECHOES-09** Played in any order, Next never goes back to a place that is done, nor waits at one the story
+  has gone past; a dark temple's three keys come in any order. _(the maintainer, 2026-12-30)_
+- **ECHOES-10** What she went on without is on Side Quests until she has it, and the nine Sky Temple Keys are
+  one quest with a count, which doesn't fall as they are given back. _(the maintainer, 2026-12-30)_
+- **ECHOES-11** Nothing drawn below Everything names an item, a boss, a dark world or a later place before
+  she has met it: played in story order, and with every room visited and nothing held. _(the maintainer, 2026-12-30)_
+- **ECHOES-12** Which half of a world the Map shows is said by its name, and Dark Aether's is offered once she
+  has been in it or is sent there. _(the maintainer, 2026-12-30)_
+- **ECHOES-13** A translator gate is among the ways she can't open until she holds the translator it takes. _(the maintainer, 2026-12-30)_
+- **ECHOES-14** A pickup in a part of its room the game's own map leaves out says so. _(the maintainer, 2026-12-30)_
+- **ECHOES-15** Each place and each turn of the story is where the player's own disc has it. _(the maintainer, 2026-12-30)_
+- **ECHOES-16** The lists of missiles and rooms show only what is left, and every item is drawn once, by the
+  groups of the game's own screen. _(the maintainer, 2026-12-30)_
+- **ECHOES-17** Each place can be walked to from the one before it: by the rooms its words name, through the
+  doors they name, over the ways the player's own disc has between rooms, with no more than she holds by then.
+  _(the maintainer, 2026-12-30)_
+
+## The real rooms
+
+**Decided (the maintainer, 2026-12-30)**, for both Metroid Primes: "our map as a general rule should be the game
+not the map from the game", and of the pictures of it: "the render & outline both look fine". They take the
+place of the shapes the game's own map screen has.
+
+- **ECHOES-18** The Map draws the rooms themselves, from above, as the game has them: their own shapes,
+  textures and light, with no roof over the floor. Its outline is the ground she can get to. Every door
+  stands on what is drawn. _(the maintainer, 2026-12-30)_
+- **ECHOES-19** A room under another has a floor of its own, drawn over the same surroundings; the Map goes
+  to it as she enters the room. _(the maintainer, 2026-12-30)_
+- **ECHOES-20** What a room's script puts there for good is drawn with it, in Render and Outline: a bridge, a
+  platform, a lift where it rests. What comes and goes with the story isn't. Two rooms with a doorway between
+  them meet at it, and a room's own doorways are joined, but where she crosses a pit in the air or goes up or down a shaft. A floor
+  nothing shows on is no ground. _(the lead, 2026-12-30)_
+- **ECHOES-21** Each floor is built by itself, so a builder holds one picture at a time; a floor that fails is
+  named and leaves the others built. _(the lead, 2026-12-30)_

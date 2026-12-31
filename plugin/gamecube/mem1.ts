@@ -13,7 +13,7 @@ export class Mem1Reader {
     constructor(
         private readonly memory: GameMemory,
         /** the game's id, for the message */
-        private readonly gameId: string,
+        protected readonly gameId: string,
     ) {}
 
     bytes(at: number, length: number): Bytes {

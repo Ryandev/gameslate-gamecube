@@ -30,6 +30,7 @@ particular to these games is here.
 | `wind-waker.md` | `TWW-01` … `TWW-61` |
 | `pads.md` | PAD |
 | `metroid-prime.md` | PRIME |
+| `metroid-prime-2.md` | ECHOES |
 | `resident-evil-4.md` | `REFOUR-01` … `REFOUR-25` |
 | `super-mario-sunshine.md` | SUNSHINE |
 | `paper-mario-ttyd.md` | TTYD |

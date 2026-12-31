@@ -1,0 +1,78 @@
+# Metroid Prime 2: Echoes (G2ME01, rev 0), the shared 100% save.
+# Starts at the health warning, once it is seen: a start here draws, stays black or stands still at random (README). Seen landing on 2026-12-30.
+# Each stand is held for 12 s, longer than the 10 s between two memory dumps, so every picture has a dump of the same moment.
+A
+wait 24s
+Start
+wait 6s
+Start
+wait 8s
+Stick Right 0.4s
+wait 3s
+A
+wait 6s
+A
+wait 5s
+A
+wait 5s
+Stick Right 0.4s
+wait 3s
+A
+wait 7s
+A
+wait 28s
+shot loaded
+wait 12s
+# a missile, then a shot of each beam: only its own number falls
+Y
+wait 3s
+shot missile
+wait 12s
+Right Stick Right 0.3s
+wait 3s
+A
+wait 2s
+shot beam-right
+wait 12s
+Right Stick Down 0.3s
+wait 3s
+A
+wait 2s
+shot beam-down
+wait 12s
+Right Stick Left 0.3s
+wait 3s
+A
+wait 2s
+shot beam-left
+wait 12s
+# straight on, a turn to the left, straight on: the way she moved is the way she faced
+Stick Up 1s
+wait 2s
+shot ahead
+wait 12s
+Stick Left 0.8s
+wait 2s
+shot turned
+wait 12s
+Stick Up 1s
+wait 2s
+shot ahead-again
+wait 12s
+# the game's own map: the room's name, the doors' colours, then the pause screens
+Z
+wait 5s
+shot map
+wait 12s
+Z
+wait 4s
+Start
+wait 4s
+shot pause
+wait 12s
+R
+wait 3s
+shot pause-right
+Start
+wait 4s
+shot end

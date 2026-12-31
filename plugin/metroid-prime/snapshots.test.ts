@@ -9,7 +9,7 @@ import { fakePrimeMemory } from './fixtures/fake-prime.js';
 import { allPickups, namePickup, takenWhen } from './pickups.js';
 import { primeState, readPrimeRaw } from './source.js';
 import { readRooms } from './tools/area-map.js';
-import { openPak } from './tools/pak.js';
+import { openPrimePak } from './tools/pak.js';
 import { findPrimeWorld, PRIME_WORLDS } from './worlds.js';
 
 /*
@@ -78,7 +78,7 @@ describe.runIf(DIR && DISC)('against the screen', () => {
                 return out;
             },
         });
-        const rooms = readRooms(openPak(disc.open(world.pak)), world);
+        const rooms = readRooms(openPrimePak(disc.open(world.pak)), world);
         fs.closeSync(fd);
         const room = rooms.find(r => r.index === state.position?.roomId);
         expect(room?.name).toBe(seen.room);

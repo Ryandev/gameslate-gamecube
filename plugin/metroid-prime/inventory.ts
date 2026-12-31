@@ -1,6 +1,7 @@
 import type { CatalogueItem, CatalogueLayout } from '@mabelguide/sdk';
 import { PRIME_ARTIFACTS, PRIME_UPGRADES, type PrimeItem } from './items.js';
-import { areaBit, visitedSet } from './source.js';
+import { areaBit } from '../metroid/area-bits.js';
+import { visitedSet } from './source.js';
 
 /*
  * The Items tab: what the game's own pause screen lists, by its groups, then the twelve artifacts.

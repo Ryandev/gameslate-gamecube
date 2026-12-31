@@ -1,0 +1,277 @@
+{
+    "gameId": "metroid-prime-2",
+    "title": "Metroid Prime 2: Echoes",
+    "builds": [
+        {
+            "id": "G2ME01.00",
+            "label": "US disc, first revision (G2ME01); may stay black as it starts: start it again",
+            "verification": "unit_only"
+        }
+    ],
+    "map": {
+        "status": "partial",
+        "assetSource": "local_rom",
+        "geometry": "3d_mesh",
+        "layers": "multi_floor",
+        "actors": {
+            "enemies": "none",
+            "npcs": "none",
+            "rivalsOrPlayers": "none"
+        }
+    },
+    "vitals": [
+        "energy",
+        "missiles",
+        "missilesMax",
+        "darkAmmo",
+        "darkAmmoMax",
+        "lightAmmo",
+        "lightAmmoMax",
+        "powerBombs",
+        "powerBombsMax",
+        "energyTanks",
+        "missileExpansions",
+        "powerBombExpansions",
+        "beamAmmoExpansions",
+        "templeKeys",
+        "skyTempleKeys",
+        "rooms"
+    ],
+    "icons": "none",
+    "reference": [],
+    "links": [],
+    "features": {
+        "map.follow": {
+            "state": "yes"
+        },
+        "map.notes": {
+            "state": "yes"
+        },
+        "map.render": {
+            "state": "yes",
+            "seen": "The rooms' own shapes, textures and light, from the disc; looked at in the app, from saved states."
+        },
+        "map.outline": {
+            "state": "yes",
+            "seen": "The ground she can get to, from the disc; looked at in the app, from saved states."
+        },
+        "map.hybrid": {
+            "state": "no"
+        },
+        "map.tilt3d": {
+            "state": "yes",
+            "seen": "Looked at in the app, from saved states, on maps built from the disc."
+        },
+        "map.rotate": {
+            "state": "yes",
+            "seen": "Every map turns with two fingers, in every game."
+        },
+        "map.heightShading": {
+            "state": "no"
+        },
+        "map.floors": {
+            "state": "yes",
+            "seen": "A half has two where a room lies under another, Torvus Bog four; looked at in the app, from saved states."
+        },
+        "map.floorNames": {
+            "state": "partial",
+            "note": "Aether and Dark Aether by name; the levels within them are numbered, as the game gives them no names."
+        },
+        "map.floorsBelow": {
+            "state": "no"
+        },
+        "map.wholeMap": {
+            "state": "yes",
+            "seen": "Each half of a world is one map, and each floor draws the rest around it."
+        },
+        "map.everyArea": {
+            "state": "yes",
+            "seen": "Every room of every world was built from the disc."
+        },
+        "map.playerPosition": {
+            "state": "yes",
+            "seen": "Seen in the running game: the room its map screen names, on a finished save, after an elevator ride and in a new game."
+        },
+        "map.playerHeading": {
+            "state": "yes",
+            "seen": "Seen in the running game: twice she walked the way the reader said she faced."
+        },
+        "map.fogOfWar": {
+            "state": "partial",
+            "note": "A room is grey until the game's own map shows it; the tilted map leaves it out."
+        },
+        "map.secretAreasHidden": {
+            "state": "partial",
+            "note": "A room the game's map doesn't show yet is grey, so its shape shows."
+        },
+        "map.enemies": {
+            "state": "no"
+        },
+        "map.enemyPictures": {
+            "state": "no"
+        },
+        "map.enemyHealthBars": {
+            "state": "no"
+        },
+        "map.enemyTips": {
+            "state": "no"
+        },
+        "map.bosses": {
+            "state": "no"
+        },
+        "map.bossTips": {
+            "state": "no"
+        },
+        "map.people": {
+            "state": "no"
+        },
+        "map.rivals": {
+            "state": "na"
+        },
+        "map.items": {
+            "state": "yes",
+            "seen": "Every item of every world is read from the disc."
+        },
+        "map.exits": {
+            "state": "yes",
+            "seen": "Every door, translator gate, portal and elevator is read from the disc, a portal with the half it leads to."
+        },
+        "map.stairLinks": {
+            "state": "no"
+        },
+        "map.pointsOfInterest": {
+            "state": "partial",
+            "note": "Save and Ammo Stations, but not the Map Stations."
+        },
+        "map.clearsFound": {
+            "state": "partial",
+            "note": "By the game’s own record: all taken on a finished save, none in a new game. No pickup was watched being taken."
+        },
+        "map.nextMarked": {
+            "state": "partial",
+            "note": "Once the game’s own hint for the place is due; not seen in play."
+        },
+        "map.routes": {
+            "state": "no"
+        },
+        "items.carried": {
+            "state": "yes",
+            "seen": "A finished save, 100% on its own screen, reads as holding everything."
+        },
+        "items.equipment": {
+            "state": "yes",
+            "seen": "A finished save, 100% on its own screen, reads as holding everything."
+        },
+        "items.counts": {
+            "state": "yes",
+            "seen": "A finished save, 100% on its own screen, reads as every pickup taken; a new game as none."
+        },
+        "items.vitals": {
+            "state": "yes",
+            "seen": "Energy, missiles, both ammos and Power Bombs matched the game’s own screen."
+        },
+        "items.level": {
+            "state": "na"
+        },
+        "items.gamePictures": {
+            "state": "no"
+        },
+        "items.details": {
+            "state": "no"
+        },
+        "items.whereToFind": {
+            "state": "partial",
+            "note": "Tanks, expansions and keys say their room; the upgrades don’t yet."
+        },
+        "items.showOnMap": {
+            "state": "no"
+        },
+        "missions.main": {
+            "state": "no"
+        },
+        "missions.walkthrough": {
+            "state": "partial",
+            "note": "Tested on made-up memory; not seen in play."
+        },
+        "missions.side": {
+            "state": "partial",
+            "note": "What she went past, not every secret."
+        },
+        "missions.optionalBosses": {
+            "state": "no"
+        },
+        "missions.requirements": {
+            "state": "partial",
+            "note": "A step names the upgrades its place takes, but not every fight."
+        },
+        "missions.collectibles": {
+            "state": "partial",
+            "note": "Tanks, expansions, keys and rooms are listed on the Items tab."
+        },
+        "missions.showOnMap": {
+            "state": "partial",
+            "note": "Once the game's own map shows the room."
+        },
+        "missions.timeline": {
+            "state": "na"
+        },
+        "ref.controls": {
+            "state": "no"
+        },
+        "ref.controllerPicture": {
+            "state": "no"
+        },
+        "ref.onScreen": {
+            "state": "no"
+        },
+        "ref.howToPlay": {
+            "state": "no"
+        },
+        "ref.moves": {
+            "state": "no"
+        },
+        "ref.moveButtons": {
+            "state": "no"
+        },
+        "ref.enemies": {
+            "state": "no"
+        },
+        "ref.enemyPictures": {
+            "state": "no"
+        },
+        "ref.enemyWeaknesses": {
+            "state": "no"
+        },
+        "ref.enemyFilters": {
+            "state": "no"
+        },
+        "ref.storySoFar": {
+            "state": "no"
+        },
+        "ref.backstory": {
+            "state": "no"
+        },
+        "ref.people": {
+            "state": "no"
+        },
+        "ref.fillsInAsYouPlay": {
+            "state": "no"
+        },
+        "chat.knowsYourGame": {
+            "state": "partial",
+            "note": "It is told the world, energy, missiles, what was found and the next step."
+        },
+        "chat.suggestions": {
+            "state": "no"
+        },
+        "chat.hints": {
+            "state": "no"
+        }
+    },
+    "pictures": [],
+    "notInGameReasons": {
+        "map.rivals": "There are no rivals and no other players",
+        "items.level": "There are no levels or experience",
+        "missions.timeline": "The game has no timetable of events"
+    }
+}

@@ -2,7 +2,9 @@ import { evaluate, findInventoryContradiction, GameStateSchema } from '@mabelgui
 import { describe, expect, it } from 'vitest';
 import { FAKE_MLVL, fakePrimeMem1, fakePrimeMemory, type FakePrime } from './fixtures/fake-prime.js';
 import { allPickups, namePickup, pickupId, PRIME_PICKUPS, takenWhen } from './pickups.js';
-import { areaBit, HINT_COUNT, HINTS_SET, mappedSet, primeState, readPrimeRaw, stationFlag, visitedSet } from './source.js';
+import { areaBit } from '../metroid/area-bits.js';
+import { HINTS_SET } from '../metroid/hints.js';
+import { HINT_COUNT, mappedSet, primeState, readPrimeRaw, stationFlag, visitedSet } from './source.js';
 import { PRIME_WORLDS, type PrimeWorldId } from './worlds.js';
 
 const mlvlOf = (id: PrimeWorldId): number => PRIME_WORLDS.find(w => w.id === id)?.mlvl ?? 0;

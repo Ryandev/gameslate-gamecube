@@ -4,7 +4,11 @@ import path from 'node:path';
 import { buildPlugin } from '@mabelguide/sdk/build';
 import { AssetSandbox, InputSet, loadQuickJs, readPluginManifest } from '@mabelguide/sdk/host';
 import { expect, it } from 'vitest';
-import { PRIME_WORLD_IDS } from './metroid-prime/worlds.js';
+import { levelsNamed } from './metroid-prime/tools/area-map.js';
+import { PRIME_WORLDS } from './metroid-prime/worlds.js';
+import { PRIME2_WORLDS } from './metroid-prime-2/worlds.js';
+import { floorsNamed } from './metroid-prime-2/tools/area-map.js';
+import { MODULES } from '../tools/build-wasm.mjs';
 import { findLocalEnv } from '../tools/local-env.mjs';
 import { buildStageDisc, floorModel, lightChunks, multEntry, paleEntry, SEA_POI_ROOMS, square, wall } from './wind-waker/fixtures/fake-stage.js';
 
@@ -63,7 +67,7 @@ it(
             now: stillClock,
         });
         try {
-            expect(sandbox.games()).toEqual(['wind-waker', 'metroid-prime', 'resident-evil-4', 'super-mario-sunshine', 'paper-mario-ttyd']);
+            expect(sandbox.games()).toEqual(['wind-waker', 'metroid-prime', 'metroid-prime-2', 'resident-evil-4', 'super-mario-sunshine', 'paper-mario-ttyd']);
             expect(sandbox.list('wind-waker', 'folder').assets.map(a => a.id)).toEqual([
                 'map.the-great-sea',
                 'render.outset-island',
@@ -98,14 +102,16 @@ it(
     BUILD_AND_SANDBOX_TIMEOUT_MS,
 );
 
-/* PRIME-02, PRIME-04: on the player's own disc, since a hand-made one would only prove itself. The
+/* PRIME-02, PRIME-04, ECHOES-01: on the player's own disc, since a hand-made one would only prove itself. The
  * sandbox has fewer globals than Node: a map built with TextEncoder passed every other test. */
-const PRIME_DISC = findLocalEnv('PRIME_DISC');
-const PRIME_TIMEOUT_MS = 180_000;
-it.runIf(PRIME_DISC)(
-    "builds every Metroid Prime part in the sandbox from the player's disc",
-    async () => {
-        const disc = PRIME_DISC ?? '';
+const PRIME_DISCS = [
+    { gameId: 'metroid-prime', disc: findLocalEnv('PRIME_DISC') ?? '', parts: PRIME_WORLDS.flatMap(w => [...levelsNamed(w).map(l => `floor.${l.id}`), `map.${w.id}`]) },
+    { gameId: 'metroid-prime-2', disc: findLocalEnv('PRIME2_DISC') ?? '', parts: PRIME2_WORLDS.flatMap(w => [...floorsNamed(w).map(f => `floor.${f.id}`), `map.${w.id}`]) },
+];
+const PRIME_TIMEOUT_MS = 1_800_000;
+it.runIf(PRIME_DISCS.some(d => d.disc)).each(PRIME_DISCS.filter(d => d.disc))(
+    "builds every part of $gameId in the sandbox from the player's disc",
+    async ({ gameId, disc, parts }) => {
         const out = fs.mkdtempSync(path.join(os.tmpdir(), 'gamecube-assets-'));
         await buildPlugin({ srcDir: path.resolve(__dirname), outDir: out, testedWith: ['test'] });
         const read = readPluginManifest(out);
@@ -117,13 +123,14 @@ it.runIf(PRIME_DISC)(
             inputs,
             log: () => {},
             now: stillClock,
+            wasm: MODULES.map(({ file }) => ({ file, bytes: fs.readFileSync(path.join(out, file)) })),
         });
         try {
-            const { assets } = sandbox.list('metroid-prime', 'folder');
-            expect(assets.map(a => a.id)).toEqual([...PRIME_WORLD_IDS.map(id => `map.${id}`), 'lists']);
+            const { assets } = sandbox.list(gameId, 'folder');
+            expect(assets.map(a => a.id)).toEqual([...parts, 'lists']);
             for (const { id } of assets) {
-                const { outputs } = sandbox.build('metroid-prime', id);
-                expect(outputs.map(o => o.kind), id).toContain(id === 'lists' ? 'notes' : 'mesh');
+                const { outputs } = sandbox.build(gameId, id);
+                expect(outputs.map(o => o.kind), id).toContain(id === 'lists' ? 'notes' : id.startsWith('map.') ? 'location' : 'mesh');
             }
         } finally {
             sandbox.dispose();

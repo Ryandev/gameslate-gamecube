@@ -1,7 +1,10 @@
-/*! Derived from PrimeDecomp/prime (CC0-1.0): field meanings from its CStateManager, CGameState, CWorldState, CMapWorldInfo, CPlayerState and CHintOptions headers */
-import { guard, type Bytes, type GameState, type Position3D } from '@mabelguide/sdk';
-import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
-import { Mem1Reader, Unread } from '../gamecube/mem1.js';
+/*! Derived from PrimeDecomp/prime (CC0-1.0): field meanings from its CStateManager, CGameState, CWorldState, CMapWorldInfo and CPlayerState headers */
+import { guard, type Bytes, type GameState } from '@mabelguide/sdk';
+import type { GameMemory, GamePlugin } from '@mabelguide/sdk/plugin';
+import { countBits, wordBytes } from '../metroid/area-bits.js';
+import { positionOf, TRANSFORM_BYTES } from '../metroid/axes.js';
+import { HINTS_SET, readHints } from '../metroid/hints.js';
+import { Reader, RSTL, sampleWhole } from '../metroid/reader.js';
 import { PRIME_CONSTANTS, PRIME_OFFSETS as O, PRIME_SIZES, PRIME_SYMBOLS } from './addresses.js';
 import { PRIME_ARTIFACTS, PRIME_ENERGY_TANKS, PRIME_MISSILES, PRIME_POWER_BOMBS, PRIME_UPGRADES } from './items.js';
 import { namePickup, pickupBytes, pickupSet, PRIME_PICKUPS, type PickupKind } from './pickups.js';
@@ -12,17 +15,12 @@ export const PRIME_GAME_ID = 'metroid-prime';
 export const PRIME_US_BUILD = 'GM8E01.00';
 export const PRIME_MENUS_ID = 'menus';
 
-/* more than any world has of either (areas, relays): a count past it isn't a list */
+/* more than any world has of either (relays): a count past it isn't a list */
 const MAX_WORLDS = 32;
-const MAX_AREAS = 256;
 const MAX_RELAYS = 512;
-const MAX_HINTS = 64;
 /** The disc's list of hints is this long, and the save's is made from it. */
 export const HINT_COUNT = 32;
-const WORD_BITS = 32;
 const TANK_ENERGY = 100;
-const TRANSFORM_BYTES = 48;
-const FULL_TURN_DEG = 360;
 
 export interface PrimeWorldSave {
     readonly mlvl: number;
@@ -49,29 +47,12 @@ export interface PrimeRaw {
     readonly play: { readonly area: number; readonly transform: Bytes } | null;
 }
 
-class Reader extends Mem1Reader {
-    /** What a reference-counted pointer points at: it holds the address of {object, count}. */
-    shared(at: number): number {
-        return this.u32(this.u32(at));
-    }
-
-    words(at: number, count: number): number[] {
-        if (count === 0) return [];
-        const read = this.bytes(at, count * 4);
-        return Array.from({ length: count }, (_, i) => read.readUInt32BE(i * 4));
-    }
-
-    bits(at: number): number[] {
-        const count = this.u32(at + O.bits_count);
-        guard(count <= MAX_AREAS, () => `metroid-prime: ${count} bits for a world's areas`);
-        if (count === 0) return [];
-        return this.words(this.u32(at + O.bits_words + O.vec_items), Math.ceil(count / WORD_BITS));
-    }
-}
+/** What a reference-counted pointer points at: it holds the address of {object, count}. */
+const shared = (r: Reader, at: number): number => r.u32(r.u32(at));
 
 function readWorld(r: Reader, at: number): PrimeWorldSave {
-    const mailbox = r.shared(at + O.ws_mailbox);
-    const mapInfo = r.shared(at + O.ws_mapInfo);
+    const mailbox = shared(r, at + O.ws_mailbox);
+    const mapInfo = shared(r, at + O.ws_mapInfo);
     const relays = r.u32(mailbox);
     guard(relays <= MAX_RELAYS, () => `metroid-prime: ${relays} relays in a world`);
     return {
@@ -85,20 +66,6 @@ function readWorld(r: Reader, at: number): PrimeWorldSave {
     };
 }
 
-/** The state of each of the game's own hints, in the order of the disc's list. */
-function readHints(r: Reader, gameState: number): number[] {
-    const at = gameState + O.gs_hints;
-    const count = r.u32(at + O.vec_count);
-    guard(count <= MAX_HINTS, () => `metroid-prime: ${count} hints in the save`);
-    if (count === 0) return [];
-    const read = r.bytes(r.u32(at + O.vec_items), count * PRIME_SIZES.SHintState);
-    return Array.from({ length: count }, (_, i) => {
-        const state = read.readUInt32BE(i * PRIME_SIZES.SHintState);
-        guard(state <= HINT_STATE.done, () => `metroid-prime: hint ${i} is in state ${state}`);
-        return state;
-    });
-}
-
 /** The world being played: null while one loads, or after a game was left (the manager is static, so
  * its last world's fields stay behind, over memory that is another's by then). */
 function readPlay(r: Reader, playerState: number, mlvl: number): PrimeRaw['play'] {
@@ -107,7 +74,7 @@ function readPlay(r: Reader, playerState: number, mlvl: number): PrimeRaw['play'
     const world = r.u32(m + O.sm_world);
     if (r.u32(m + O.sm_initPhase) !== PRIME_CONSTANTS.initDone || player === 0 || world === 0) return null;
     /* the manager shares the save's CPlayerState while its world is the one being played */
-    if (r.shared(m + O.sm_playerState) !== playerState) return null;
+    if (shared(r, m + O.sm_playerState) !== playerState) return null;
     if (r.u32(world + O.w_phase) !== PRIME_CONSTANTS.worldDone || r.u32(world + O.w_id) !== mlvl) return null;
     return { area: r.u32(m + O.sm_nextArea), transform: r.bytes(player + O.p_transform, TRANSFORM_BYTES) };
 }
@@ -116,54 +83,32 @@ function readPlay(r: Reader, playerState: number, mlvl: number): PrimeRaw['play'
  * before the game has made its state. */
 export function readPrimeRaw(memory: GameMemory): PrimeRaw | 'no-game' | null {
     const r = new Reader(memory, PRIME_GAME_ID);
-    try {
-        const frame = () => r.u32(PRIME_SYMBOLS.stateManager + O.sm_updateFrame);
-        const sampled = seqlockSample<PrimeRaw | 'no-game'>(frame, () => {
-            const gameState = r.u32(PRIME_SYMBOLS.gpGameState);
-            if (gameState === 0) return 'no-game';
-            const mlvl = r.u32(gameState + O.gs_world);
-            const count = r.u32(gameState + O.gs_worldStates + O.vec_count);
-            const first = r.u32(gameState + O.gs_worldStates + O.vec_items);
-            guard(count <= MAX_WORLDS, () => `metroid-prime: ${count} worlds in the save`);
-            const playerState = r.shared(gameState + O.gs_playerState);
-            const hints = readHints(r, gameState);
-            const play = readPlay(r, playerState, mlvl);
-            /* a short list reads as hints never raised or unknown, and Next would name a place far along */
-            guard(play === null || !findPrimeWorld(mlvl) || hints.length === HINT_COUNT, () => `metroid-prime: ${hints.length} hints in play, not ${HINT_COUNT}`);
-            return {
-                mlvl,
-                worlds: Array.from({ length: count }, (_, i) => readWorld(r, first + i * PRIME_SIZES.CWorldState)),
-                player: r.bytes(playerState, PRIME_SIZES.CPlayerState),
-                hints,
-                play,
-            };
-        });
-        return sampled?.value ?? null;
-    } catch (e) {
-        /* a pointer that led nowhere: the game was between two states, so this poll has no sample */
-        if (e instanceof Unread) return null;
-        throw e;
-    }
+    const frame = () => r.u32(PRIME_SYMBOLS.stateManager + O.sm_updateFrame);
+    return sampleWhole<PrimeRaw | 'no-game'>(frame, () => {
+        const gameState = r.u32(PRIME_SYMBOLS.gpGameState);
+        if (gameState === 0) return 'no-game';
+        const mlvl = r.u32(gameState + O.gs_world);
+        const count = r.u32(gameState + O.gs_worldStates + RSTL.vec_count);
+        const first = r.u32(gameState + O.gs_worldStates + RSTL.vec_items);
+        guard(count <= MAX_WORLDS, () => `metroid-prime: ${count} worlds in the save`);
+        const playerState = shared(r, gameState + O.gs_playerState);
+        const hints = readHints(r, gameState + O.gs_hints, { game: PRIME_GAME_ID, hintBytes: PRIME_SIZES.SHintState });
+        const play = readPlay(r, playerState, mlvl);
+        /* a short list reads as hints never raised or unknown, and Next would name a place far along */
+        guard(play === null || !findPrimeWorld(mlvl) || hints.length === HINT_COUNT, () => `metroid-prime: ${hints.length} hints in play, not ${HINT_COUNT}`);
+        return {
+            mlvl,
+            worlds: Array.from({ length: count }, (_, i) => readWorld(r, first + i * PRIME_SIZES.CWorldState)),
+            player: r.bytes(playerState, PRIME_SIZES.CPlayerState),
+            hints,
+            play,
+        };
+    });
 }
 
 const itemAt = (no: number) => O.ps_powerups + 4 + no * PRIME_SIZES.CPowerUp;
 const amount = (player: Bytes, no: number) => player.readUInt32BE(itemAt(no));
 const capacity = (player: Bytes, no: number) => player.readUInt32BE(itemAt(no) + 4);
-
-/**
- * The game's axes to the app's: the game's z is up, so the app's height (y) is the game's z and its
- * z the game's y turned round, which keeps left and right as they are.
- */
-export const toMapAxes = (p: readonly [number, number, number]): [number, number, number] => [p[0], p[2], 0 - p[1]];
-
-function primePosition(play: NonNullable<PrimeRaw['play']>): Position3D {
-    const at = (row: number, column: number) => play.transform.readFloatBE((row * 4 + column) * 4);
-    const [x, y, z] = toMapAxes([at(0, 3), at(1, 3), at(2, 3)]);
-    /* the way Samus faces is the transform's second column */
-    const [fx, , fz] = toMapAxes([at(0, 1), at(1, 1), at(2, 1)]);
-    const turn = (Math.atan2(fx, fz) * FULL_TURN_DEG) / (2 * Math.PI);
-    return { x, y, z, headingDeg: (turn + FULL_TURN_DEG) % FULL_TURN_DEG, roomId: play.area };
-}
 
 interface KnownWorld {
     readonly id: PrimeWorldId;
@@ -181,8 +126,7 @@ function countTaken(worlds: readonly KnownWorld[], kind: PickupKind): number {
 /** How many rooms Samus has been in, of the worlds on the list of rooms. */
 function countRooms(worlds: readonly KnownWorld[]): number {
     return LISTED_WORLDS.reduce((sum, { id, rooms }) => {
-        const visited = worlds.find(w => w.id === id)?.save.visited ?? [];
-        return sum + Array.from({ length: rooms }, (_, i) => ((visited[Math.floor(i / WORD_BITS)] ?? 0) >>> i % WORD_BITS) & 1).filter(bit => bit === 1).length;
+        return sum + countBits(worlds.find(w => w.id === id)?.save.visited ?? [], rooms);
     }, 0);
 }
 
@@ -209,20 +153,6 @@ export const mappedSet = (worldId: PrimeWorldId): string => `mapped.${worldId}`;
 /** The flag that a world's Map Station was used, which draws most of its rooms. */
 export const stationFlag = (worldId: PrimeWorldId): string => `map-station.${worldId}`;
 
-/** The flag set of the game's hints: a byte a hint, its HINT_STATE. */
-export const HINTS_SET = 'hints';
-/** CHintOptions' EHintState. The game counts `waiting` down before it shows the hint, and a hint
- * whose place is reached is `done`, raised before or not. */
-export const HINT_STATE = { never: 0, waiting: 1, shown: 2, done: 3 } as const;
-
-const BITS_PER_BYTE = 8;
-const BYTES_PER_WORD = 4;
-/** Where area `i`'s bit is in either set. */
-export const areaBit = (area: number): { index: number; mask: number } => ({ index: Math.floor(area / BITS_PER_BYTE), mask: 1 << area % BITS_PER_BYTE });
-/* the game's words, bit 0 the first area, as the bytes a flag set is */
-const wordBytes = (words: readonly number[]): number[] =>
-    words.flatMap(word => Array.from({ length: BYTES_PER_WORD }, (_, i) => (word >>> (i * BITS_PER_BYTE)) & 0xff));
-
 export function primeState(raw: PrimeRaw | 'no-game', asOf: number): GameState {
     const provenance = { source: 'ram' as const, asOf };
     const nowhere = { provenance, locationId: PRIME_MENUS_ID, position: null, objectives: {}, flags: {} };
@@ -239,7 +169,7 @@ export function primeState(raw: PrimeRaw | 'no-game', asOf: number): GameState {
         phase: 'in_stage',
         ...nowhere,
         locationId: world.id,
-        position: primePosition(raw.play),
+        position: positionOf(raw.play.transform, raw.play.area),
         inventory: [...PRIME_UPGRADES, ...PRIME_ARTIFACTS].filter(i => capacity(raw.player, i.no) > 0).map(i => i.id),
         counters: primeCounters(raw.player, worlds),
         flagSets: Object.fromEntries([

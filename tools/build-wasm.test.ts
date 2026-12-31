@@ -3,42 +3,50 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { compileModule, MODULE, shippedProblem } from './build-wasm.mjs';
+import { compileModule, MODULES, shippedProblem } from './build-wasm.mjs';
 
 /* `yarn check` and the release run `build-wasm.mjs --check` on the plugin they built. */
 
-let made: Uint8Array;
-beforeAll(async () => {
-    made = await compileModule();
-});
-
-function built(module: Uint8Array | null, pinned: Uint8Array | null = module) {
+function built(file: string, module: Uint8Array | null, pinned: Uint8Array | null = module) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gamecube-wasm-'));
-    if (module) fs.writeFileSync(path.join(dir, MODULE), module);
+    if (module) fs.writeFileSync(path.join(dir, file), module);
     const sha256 = pinned && createHash('sha256').update(pinned).digest('hex');
-    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(sha256 ? { wasm: [{ file: MODULE, sha256 }] } : {}));
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(sha256 ? { wasm: [{ file, sha256 }] } : {}));
     return dir;
 }
 
-describe('the WebAssembly module', () => {
+it('builds every source there is', () => {
+    const sources = fs.readdirSync(path.join(import.meta.dirname, 'wasm')).filter(f => f.endsWith('.as'));
+    expect(MODULES.map(m => m.source).sort()).toEqual(sources.sort());
+    expect(MODULES.map(m => m.file)).toEqual(MODULES.map(m => m.source.replace('.as', '.wasm')));
+});
+
+describe.each(MODULES)('the WebAssembly module $file', module => {
+    let made: Uint8Array;
+    beforeAll(async () => {
+        made = await compileModule(module.source);
+    });
+
     it('is the same bytes from the same source, and passes as what ships', async () => {
-        expect(Buffer.compare(await compileModule(), made)).toBe(0);
-        expect(shippedProblem(built(made), made)).toBeNull();
+        expect(Buffer.compare(await compileModule(module.source), made)).toBe(0);
+        expect(shippedProblem(built(module.file, made), module, made)).toBeNull();
     });
 
     it('is refused when it is missing, is not its source’s, or the manifest pins another', () => {
         const altered = made.slice();
         altered[altered.length - 1] = (altered.at(-1) ?? 0) ^ 1;
-        expect(shippedProblem(built(null), made)).toMatch(/ships no room-pictures\.wasm/);
-        expect(shippedProblem(built(altered), made)).toMatch(/isn't what tools\/wasm\/room-pictures\.as makes/);
-        expect(shippedProblem(built(made, altered), made)).toMatch(/pins another/);
+        expect(shippedProblem(built(module.file, null), module, made)).toContain(`ships no ${module.file}`);
+        expect(shippedProblem(built(module.file, altered), module, made)).toContain(`isn't what tools/wasm/${module.source} makes`);
+        expect(shippedProblem(built(module.file, made, altered), module, made)).toContain(`pins another ${module.file}`);
     });
 
     it('asks for its memory, and no more', async () => {
         const imports = WebAssembly.Module.imports(await WebAssembly.compile(made.slice()));
         expect(imports.map(i => `${i.module}.${i.name}`).sort()).toEqual(['env.memory']);
     });
+});
 
+describe('building the WebAssembly', () => {
     it('says why source that does not compile does not', async () => {
         const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gamecube-wasm-')), 'bad.as');
         fs.writeFileSync(file, 'export function f(): i32 { return nothing; }');

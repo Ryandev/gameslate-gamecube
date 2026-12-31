@@ -27,6 +27,11 @@
       "url": "https://github.com/rzkowskii/prime/tree/65e6a7b669ba86e1c62ab8a36e37738f6945cd3e"
     },
     {
+      "name": "PrimeDecomp/echoes, in the fork FrozenCactus/echoes",
+      "for": "The Metroid Prime 2 decompilation (CC0-1.0): RAM addresses, struct layouts, file formats and item ids, read at commit d385ffc",
+      "url": "https://github.com/FrozenCactus/echoes/tree/d385ffc3b75768fb09d787281bd14677e544e4a5"
+    },
+    {
       "name": "adonis-singh/re4",
       "for": "The Resident Evil 4 decompilation of a debug build: how its archives are packed (CC0-1.0 tools), and what the fields mean, read at commit 9b76ff0",
       "url": "https://github.com/adonis-singh/re4"
@@ -120,6 +125,37 @@
           "name": "GM8E01 rev 0 (Metroid Prime US)",
           "kind": "image",
           "sha1": "ac20c744db18fdf0339f37945e880708fd317231"
+        }
+      ]
+    },
+    {
+      "id": "metroid-prime-2",
+      "title": "Metroid Prime 2: Echoes",
+      "aliases": [
+        "mp2"
+      ],
+      "inputs": [
+        {
+          "label": "Metroid Prime 2: Echoes (US disc, G2ME01) as a plain disc image: .iso or .gcm",
+          "folders": [
+            "~/.local/share/chimera/content/ngc",
+            "~/Emulation/roms/gc",
+            "~/ROMs/gc",
+            "~/roms/gc",
+            "~/Games/GameCube"
+          ],
+          "extensions": [
+            ".iso",
+            ".gcm"
+          ]
+        }
+      ],
+      "builds": [
+        {
+          "id": "G2ME01.00",
+          "name": "G2ME01 rev 0 (Metroid Prime 2: Echoes US)",
+          "kind": "image",
+          "sha1": "6af3496391bfe4ae97769f2fe85f0f575f2e3d5a"
         }
       ]
     },

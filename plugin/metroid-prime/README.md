@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Metroid Prime](README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side+collectibles) | — |
 
-**2 stars: 40%**
+**2 stars: 41%**
 
-Map 13 of 31, Items 4 of 8, Missions 0 of 7, Manual 0 of 14, Chat 0 of 3
+Map 14 of 31, Items 4 of 8, Missions 0 of 7, Manual 0 of 14, Chat 0 of 3
 
 Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
 
@@ -27,15 +27,20 @@ struct offsets from `tools/probes/prime-probe.cpp`, compiled with clang for Powe
 against the decomp's headers. That decompilation targets this same revision.
 
 Build makes everything from the player's own disc image (a plain `.iso` or `.gcm`): each world's
-map from the shapes of the game's own map screen, and the lists that name rooms. The repo itself names
+map from the rooms themselves, and the lists that name rooms. The repo itself names
 only the rooms Next and Side Quests send Samus to; every other room's name, and every shape and
-place, comes from the disc. A build takes under half a minute.
+place, comes from the disc. A build takes some four minutes and up to 4 GB of memory on a
+fast PC; on four cores, more time and less memory.
 
 ## Map
 
 - **Seven worlds, each its own map**, tilting in 3D. The Phazon Mines are split into the three
-  levels the game's own map screen lifts apart. The Impact Crater's three are ours: the game draws
-  it as one shaft, whose turns lie over each other.
+  levels the game's own map screen lifts apart. The Impact Crater's three are ours: it is one shaft,
+  whose turns lie over each other. The other worlds have a second floor only where a room lies under
+  another, a third in Tallon Overworld and a fourth in Phendrana Drifts.
+- **The rooms themselves, from above:** their own shapes, textures and light, with roofs left out. The
+  Outline is the ground she can get to, from what stops her in the game. Bridges, platforms and lifts that
+  stand there for good are drawn.
 - **A room shows once the game's own map shows it:** Samus has been there, a hint that is due has
   put it there, or she used the Map Station that draws it.
 - **Pickups:** all 100 upgrades, tanks, expansions and artifacts, each ticked by the game's own
@@ -69,9 +74,12 @@ place, comes from the disc. A build takes under half a minute.
 - **Not tracked:** scans and the log book, bosses and enemies, doors already opened, and pickups on
   the frigate, which has none that last.
 - **Not shown:** the name of the room Samus is in, the Map Stations, and pictures of the items.
-- **Can be wrong:** rooms that cross at different heights in one world overlap from above; tilt the
-  map to tell them apart. An item in a cave the game's own map leaves out stands beside its room.
-  Next can lag behind you: it names a place only when the game's own hint for it is due, which
+- **Not shown:** the levels inside one tall room: the highest ground is drawn, over whatever is under it. Nor
+  what comes and goes: doors, crates, gates, water, and a bridge the story raises.
+- **Can be wrong:** three rooms of the Phazon Mines and two of the Impact Crater lie partly under another on
+  their level; tilt the map to tell them apart. A tilted map is the ground alone, with no walls. The light on a
+  bridge, a platform or a lift is worked out from the room's lamps, with no shadows on it.
+- **Can be wrong:** an item in a cave the game's own map leaves out stands beside its room. Next can lag behind you: it names a place only when the game's own hint for it is due, which
   can take some minutes. With hints switched off in the game's options none comes up there, but
   Next still names the place.
 - **Can be wrong:** what was never seen in the running game. Next between the first room and the last
@@ -82,21 +90,30 @@ place, comes from the disc. A build takes under half a minute.
 
 ## Verification
 
-- **On three shared saves in the running game (2026-12-29):** the world, room, place and heading,
+- **On two shared saves and a new game in the running game (2026-12-29):** the world, room, place and heading,
   energy, missiles, Power Bombs and upgrades matched the game's own screens; a wave door opened and
-  the next room appeared.
-- **Two of the game's records agree on every one of those saves:** the pickups marked taken add up
+  the next room appeared. The runs were of the disc above.
+- **The saves:** both are on one memory card file, `metroid_prime_usa.gci` from
+  [gc-saves.com](https://gc-saves.com/saves/metroid_prime_usa.gci), sha1 `e07d76005ef2557c140cc85e6cc23954e8b2b562`: its first file
+  (79%, in Phendrana) and its third (over 99%, in Tallon). The second was never run. The new game was started in the empty first
+  file of `01-GM8E-MetroidPrime A.gci`, from JagDogger2525's RetroPie-Game-Saves on GitHub, sha1
+  `a8a875019bc47b337ed0cc8a9123da97a8316e59`.
+- **Two of the game's records agree on both saves:** the pickups marked taken add up
   to the capacities Samus has.
-- **An Energy Tank picked up in the running game (2026-12-29)**, on a copy of a shared save changed
-  so that the tank was still there: the memory after it ticks that pickup and no other, and the tank
+- **An Energy Tank picked up in the running game (2026-12-29)**, on a copy of the third file changed
+  so that the tank was still there, by a script of our own: 14 bytes, which hold that pickup's record, the tanks held (13
+  for 14), the world and room she starts in, and the card's checksum. Its sha1 is
+  `f7ecf2ff96d8c6cc0572c0f13df21fe26c1d208f`. The memory after it ticks that pickup and no other, and the tank
   count rises by one.
-- **The game's hints on real saves (2026-12-29):** none raised in a new game, all done on three
-  finished ones. **A hint half way, waiting or on show, was never seen in the running game:** no save
+- **The game's hints on real saves (2026-12-29):** none raised in a new game, and on both
+  saves all done but one, which nothing in the game raises. **A hint half way, waiting or on show, was never seen in the running game:** no save
   from the middle of the story was found, so Next between the first room and the last is tested on
   made-up memory only.
 - **Run before release:** the tests that need the player's own files, which CI skips:
-  `tools/disc.test.ts` (`PRIME_DISC`: every map, pickup, elevator, and which room each hint names and
-  what raises and drops it), `snapshots.test.ts` (`PRIME_SNAPSHOTS`: the saves above) and
+  `tools/disc.test.ts` (`PRIME_DISC`: every pickup, elevator, and which room each hint names and
+  what raises and drops it), `tools/real-rooms.disc.test.ts` (every room's ground at its doorways, and every
+  floor's picture), `snapshots.test.ts` (`PRIME_SNAPSHOTS`: the saves above) and
   `addresses.test.ts` (`PRIME_DECOMP` and `PRIME_CLANG`: the struct offsets).
-- **Not seen in play:** an elevator ride between worlds, the return to the title, and the Impact
+- **Not seen in play:** the Map with the rooms themselves (2026-12-30), which has only been looked at beside
+  the disc's own shapes; an elevator ride between worlds, the return to the title, and the Impact
   Crater.

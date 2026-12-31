@@ -2,7 +2,8 @@ import { guard, themeFromSeeds, type Catalogue, type CollectibleSet, type GamePa
 import { ARTIFACTS_TOLD, primeItems, primeLayouts } from './inventory.js';
 import { missions, missionSections } from './guide/missions.js';
 import { walkthrough } from './guide/walkthrough.js';
-import { HINTS_SET, mappedSet, PRIME_GAME_ID, PRIME_MENUS_ID, visitedSet } from './source.js';
+import { HINTS_SET } from '../metroid/hints.js';
+import { mappedSet, PRIME_GAME_ID, PRIME_MENUS_ID, visitedSet } from './source.js';
 import { pickupSet, pickupsOf } from './pickups.js';
 import { LISTED_ROOMS, PRIME_WORLD_IDS, PRIME_WORLDS } from './worlds.js';
 

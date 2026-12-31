@@ -2,11 +2,14 @@ import { cellViewFor, evaluate, isPinHidden, type GameState, type MapLayer } fro
 import { describe, expect, it } from 'vitest';
 import { ERRANDS, STORY, storyPin } from '../guide/story.js';
 import { walkthrough } from '../guide/walkthrough.js';
-import { areaBit, mappedSet, stationFlag, visitedSet } from '../source.js';
+import { areaBit } from '../../metroid/area-bits.js';
+import type { Vec3 } from '../../metroid/cursor.js';
+import { mappedSet, stationFlag, visitedSet } from '../source.js';
 import { PRIME_PICKUPS } from '../pickups.js';
 import { PRIME_WORLDS, type PrimeWorldId } from '../worlds.js';
-import { buildWorldMap, doorPins, pinCell, roomShown, worldTold, type PlacedRoom } from './area-map.js';
-import type { DoorKind, Vec3 } from './mapa.js';
+import { pinCell } from '../../metroid/cells.js';
+import { buildWorldMap, doorPins, roomShown, worldTold, type PlacedRoom } from './area-map.js';
+import type { DoorKind } from './mapa.js';
 
 /* hand-made rooms: a door's two records, one in each room, a unit apart */
 const [world] = PRIME_WORLDS;
@@ -92,9 +95,13 @@ const levelsOf = (id: PrimeWorldId, shownByStation = false): MapLayer[] => {
             pickups: new Map(PRIME_PICKUPS[id].filter(p => p.room === i).map(p => [p.object, at(i)])),
         };
     });
-    return buildWorldMap(worldOf(id), rooms).levels.map(l => l.layer);
+    /* as many floors as the world has, with a room on each below the first */
+    const { levels } = worldOf(id);
+    const depthOf = (r: { readonly index: number }): number => (typeof levels === 'number' && r.index < levels ? r.index : 0);
+    return buildWorldMap(worldOf(id), rooms, { depthOf, isUnder: () => false }).levels.map(l => l.layer);
 };
-const pinsIn = (id: PrimeWorldId) => levelsOf(id).flatMap(l => l.landmarks);
+/* a floor marks the rooms drawn round it too, so a pin may be on several, the same on each */
+const pinsIn = (id: PrimeWorldId) => [...new Map(levelsOf(id).flatMap(l => l.landmarks).map(p => [p.id, p])).values()];
 
 describe("a room the game's own map doesn't show yet", () => {
     const viewsOf = (layer: MapLayer, cell: string, state: GameState) => LEVELS.map(level => cellViewFor(layer, state, level)(cell));

@@ -1,24 +1,18 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): the room and script layouts as its CGameArea and ScriptLoader read them */
-import { Bytes, guard } from '@mabelguide/sdk';
+import { guard } from '@mabelguide/sdk';
 import type { ByteRange } from '../../gamecube/disc.js';
-import { Cursor } from './pak.js';
-import type { Vec3 } from './mapa.js';
+import { withoutLayer } from '../../metroid/area-bits.js';
+import { Cursor, inWorld, type Affine3, type Vec3 } from '../../metroid/cursor.js';
+import type { PlacedThing, ThingCollision } from '../../metroid/rooms/room-file.js';
+import { openRoom } from './room-file.js';
 
 /*
- * A room (MREA): a header, its sections' sizes, then the sections from the next 32-byte line. One
- * section is its script (SCLY): layers of objects, each a kind, a size, an id, its connections and
- * its properties.
+ * A room's script (SCLY), a section of it: layers of objects, each a kind, a size, an id, its
+ * connections and its properties, one after another in an order each kind has.
  */
-const MREA_MAGIC = 0xdeadbeef;
 const SCLY_MAGIC = 0x53434c59;
-const ALIGN = 32;
-/* the magic, the version and the room's transform */
-const COUNTS_AT = 8 + 48;
-const COUNTS = 10;
-const SIZES_AT = COUNTS_AT + COUNTS * 4;
-/* which of the counts is how many sections there are, and which the script's section */
-const SECTIONS = 1;
-const SCRIPT_SECTION = 3;
+const ACTOR = 0x00;
+const PLATFORM = 0x08;
 const PICKUP = 0x11;
 const WORLD_TELEPORTER = 0x62;
 /* a pickup's turn, size, box and the box's place, between its place and its item */
@@ -33,19 +27,6 @@ export interface PickupObject {
     readonly item: number;
     /** how much more of it Samus can hold: 0 for a drop that only refills */
     readonly capacity: number;
-}
-
-/** A room's script section, read without the megabytes of its shapes and textures. */
-function scriptOf(room: ByteRange): Bytes {
-    const head = new Bytes(room.read(0, SIZES_AT));
-    guard(head.readUInt32BE(0) === MREA_MAGIC, 'not a room (MREA)');
-    const count = head.readUInt32BE(COUNTS_AT + SECTIONS * 4);
-    const script = head.readUInt32BE(COUNTS_AT + SCRIPT_SECTION * 4);
-    guard(script < count, () => `a room of ${count} sections has its script in ${script}`);
-    const c = new Cursor(new Bytes(room.read(SIZES_AT, count * 4)));
-    const sizes = Array.from({ length: script + 1 }, () => c.u32());
-    const at = Math.ceil((SIZES_AT + count * 4) / ALIGN) * ALIGN + sizes.slice(0, script).reduce((sum, size) => sum + size, 0);
-    return new Bytes(room.read(at, sizes[script] ?? 0));
 }
 
 /** What an object does as another comes to a state: a message to a target. */
@@ -78,7 +59,8 @@ function readObject(kind: number, c: Cursor): ScriptObject {
 
 /** What `read` makes of every object of the wanted kinds in a room's script, on any of its layers. */
 export function readObjects<T>(room: ByteRange, wanted: (kind: number) => boolean, read: (o: ScriptObject) => T): T[] {
-    const c = new Cursor(scriptOf(room));
+    const file = openRoom(room);
+    const c = new Cursor(file.section(file.script));
     guard(c.u32() === SCLY_MAGIC, 'not a script (SCLY)');
     c.skip(4);
     const layers = c.list(c.u32(), () => c.u32());
@@ -120,3 +102,114 @@ export const readTeleporters = (room: ByteRange): number[] =>
             return c.u32();
         },
     );
+
+/* what takes a thing out of its room: switched off or over, or broken bit by bit (EScriptObjectMessage) */
+const REMOVES: ReadonlySet<number> = new Set([4, 5, 17]);
+const LAYER_SHIFT = 26;
+const NO_FILE = 0xffffffff;
+const WORD = 4;
+/* an animation: its character's file, which of its looks and its first move */
+const ANIMATION_BYTES = 3 * WORD;
+/* its health and what each weapon does to it, both counted */
+const HEALTH_BYTES = 3 * WORD;
+const WEAPONS = 18;
+const VULNERABILITY_BYTES = 28 * WORD;
+/* how it is lit and seen: a part of its own, with parts of its own, as every object of the disc has it */
+const LOOKS = 14;
+const LIGHTS = 14;
+const LIGHTS_BYTES = 67;
+
+/** Past how an object is lit and seen (LoadActorParameters). */
+function skipLooks(c: Cursor): void {
+    const looks = c.u32();
+    guard(looks === LOOKS, () => `an object with ${looks} looks`);
+    const lights = c.u32();
+    guard(lights === LIGHTS, () => `an object lit by ${lights} values`);
+    c.skip(LIGHTS_BYTES);
+    /* its scan, then its models in the other visors, then how it fades */
+    c.skip(c.u32() * WORD);
+    c.skip(4 * WORD + 1 + 2 * WORD);
+    /* which visors show it: two yes or no's round a word */
+    const visors = c.u32();
+    guard(visors === 3, () => `an object with ${visors} visor values`);
+    c.skip(1 + WORD + 1);
+    c.skip(3 + WORD);
+}
+
+const vecOf = (c: Cursor): Vec3 => [c.f32(), c.f32(), c.f32()];
+
+interface Body {
+    readonly at: Vec3;
+    readonly turn: Vec3;
+    readonly size: Vec3;
+    /** the box that stops her, where it has no shape of its own */
+    readonly box: ThingCollision;
+}
+
+/** Where an object is, and its box: turned as its room is, and always square to the world (GetCollisionBox). */
+function bodyOf(c: Cursor, room: Affine3): Body {
+    const [at, turn, size, extent, middle] = [vecOf(c), vecOf(c), vecOf(c), vecOf(c), vecOf(c)];
+    if (extent.some(n => n < 0) || extent.every(n => n === 0)) return { at, turn, size, box: 'bounds' };
+    const [rx, ry, rz] = room;
+    const turned = (p: Vec3): Vec3 => inWorld([[rx[0], rx[1], rx[2], at[0]], [ry[0], ry[1], ry[2], at[1]], [rz[0], rz[1], rz[2], at[2]]], p);
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map(k => turned([middle[0] + (extent[0] / 2) * (k & 1 ? 1 : -1), middle[1] + (extent[1] / 2) * (k & 2 ? 1 : -1), middle[2] + (extent[2] / 2) * (k & 4 ? 1 : -1)]));
+    const edge = (axis: 0 | 1 | 2, pick: (a: number, b: number) => number) => corners.map(p => p[axis]).reduce((a, b) => pick(a, b));
+    return { at, turn, size, box: { from: [edge(0, Math.min), edge(1, Math.min), edge(2, Math.min)], to: [edge(0, Math.max), edge(1, Math.max), edge(2, Math.max)] } };
+}
+
+interface Standing extends PlacedThing {
+    readonly active: boolean;
+}
+
+/** LoadActor's values, as far as whether it is there. */
+function readActor(c: Cursor, room: Affine3): Standing {
+    const { box, ...where } = bodyOf(c, room);
+    /* its mass and how fast it falls */
+    c.skip(2 * WORD + HEALTH_BYTES);
+    skipVulnerability(c);
+    const model = c.u32();
+    c.skip(ANIMATION_BYTES);
+    skipLooks(c);
+    /* whether it moves in a loop, and whether it can be pushed */
+    c.skip(2);
+    const [isSolid, , active] = [c.u8() !== 0, c.u8(), c.u8() !== 0];
+    return { ...where, model, collision: isSolid ? box : undefined, active };
+}
+
+/** LoadPlatform's. */
+function readPlatform(c: Cursor, room: Affine3): Standing {
+    const { box, ...where } = bodyOf(c, room);
+    const model = c.u32();
+    c.skip(ANIMATION_BYTES);
+    skipLooks(c);
+    /* its speed */
+    c.skip(WORD);
+    const active = c.u8() !== 0;
+    const file = c.u32();
+    return { ...where, model, collision: file === NO_FILE ? box : { file }, active };
+}
+
+function skipVulnerability(c: Cursor): void {
+    const count = c.u32();
+    guard(count === WEAPONS, () => `an object with ${count} weapons to hurt it`);
+    c.skip(VULNERABILITY_BYTES);
+}
+
+/**
+ * The things a script places that stand for good: there when a game begins, on a layer that is
+ * on then, with nothing in the room that takes them out. One that moves is where it rests.
+ */
+export function readStanding(room: ByteRange, transform: Affine3, startsOn: (layer: number) => boolean): PlacedThing[] {
+    const removed = new Set<number>();
+    const things = readObjects(
+        room,
+        () => true,
+        ({ kind, id, links, properties }) => {
+            for (const l of links) if (REMOVES.has(l.message)) removed.add(withoutLayer(l.target));
+            if ((kind !== ACTOR && kind !== PLATFORM) || !startsOn(id >>> LAYER_SHIFT)) return [];
+            const { active, ...thing } = kind === ACTOR ? readActor(properties, transform) : readPlatform(properties, transform);
+            return active && thing.model !== NO_FILE ? [{ id, thing }] : [];
+        },
+    ).flat();
+    return things.filter(t => !removed.has(withoutLayer(t.id))).map(t => t.thing);
+}

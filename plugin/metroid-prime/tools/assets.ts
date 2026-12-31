@@ -1,49 +1,47 @@
 import { guard, guardNotNull, isCoreInput, type AssetList, type AssetOutput, type InputFile } from '@mabelguide/sdk';
 import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
+import { frameOf, ORANGE } from '../../metroid/draw.js';
+import { drawFloor, readGround } from '../../metroid/rooms/real-rooms.js';
+import { stacksOf } from '../../metroid/rooms/stacks.js';
 import { PRIME_US_BUILD } from '../source.js';
 import { PRIME_WORLDS, type PrimeWorld } from '../worlds.js';
-import { buildWorldMap, readRoomPlaces, readRooms } from './area-map.js';
+import { buildWorldMap, levelsNamed, readRoomPlaces, readRooms, roomsToRead } from './area-map.js';
 import { buildLists, LISTS_ID } from './lists.js';
-import { openPak } from './pak.js';
+import { openPrimePak } from './pak.js';
 
 /*
- * What Build makes from the player's own disc image: each world's map, and the lists that name
+ * What Build makes from the player's own disc image: each floor of each world's map, a part of its
+ * own so that a builder holds one picture at a time; each world's marks; and the lists that name
  * rooms. Nothing here is committed: the rooms' shapes, names and pickups' places are the disc's.
  */
 const MAP = 'map.';
+const FLOOR = 'floor.';
 const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
 
 export const findPrimeDisc = (inputs: readonly InputFile[]): InputFile | undefined =>
     inputs.find(f => !isCoreInput(f.name) && DISC_EXTENSIONS.test(f.name) && findBuildId(f) === PRIME_US_BUILD);
 
-/* a mesh is textured, and these have only colours: a white picture for every triangle to take */
-const WHITE_SIDE = 4;
-const whiteAtlas = (id: string): AssetOutput => ({
-    kind: 'image',
-    id,
-    width: WHITE_SIDE,
-    height: WHITE_SIDE,
-    pixels: new Uint8Array(WHITE_SIDE * WHITE_SIDE * 4).fill(255),
-    encoding: { format: 'webp', lossless: true },
-});
+/** A world's rooms, their ground and its map's floors. */
+function layOut(disc: GcDisc, world: PrimeWorld) {
+    const pak = openPrimePak(disc.open(world.pak));
+    const placed = readRooms(pak, world);
+    const rooms = readGround(pak, placed, roomsToRead(pak, world));
+    const frame = frameOf(placed);
+    return { pak, rooms, frame, ...buildWorldMap(world, placed, stacksOf(rooms, frame)) };
+}
 
-function buildMap(disc: GcDisc, world: PrimeWorld): AssetOutput[] {
-    const { location, levels } = buildWorldMap(world, readRooms(openPak(disc.open(world.pak)), world));
-    return [
-        ...levels.flatMap(({ layer, flat, mesh }): AssetOutput[] => [
-            whiteAtlas(layer.id),
-            { kind: 'mesh', id: layer.id, data: mesh, atlas: layer.id },
-            { kind: 'floorplan', id: layer.id, drawing: flat },
-        ]),
-        { kind: 'location', id: world.id, location },
-    ];
+function buildFloor(disc: GcDisc, world: PrimeWorld, id: string): AssetOutput[] {
+    const { pak, rooms, frame, levels } = layOut(disc, world);
+    const level = levels.find(l => l.layer.id === id);
+    guardNotNull(level, () => `${world.name} has no floor ${id}`);
+    return drawFloor(pak, rooms, { id, worldId: world.id, floor: level.floor, palette: ORANGE, frame });
 }
 
 const buildListsFile = (disc: GcDisc): AssetOutput => ({
     kind: 'notes',
     id: LISTS_ID,
-    json: JSON.stringify(buildLists(PRIME_WORLDS.map(world => ({ world, rooms: readRoomPlaces(openPak(disc.open(world.pak)), world) })))),
+    json: JSON.stringify(buildLists(PRIME_WORLDS.map(world => ({ world, rooms: readRoomPlaces(openPrimePak(disc.open(world.pak)), world) })))),
 });
 
 export const primeExtractor = (): AssetExtractor => ({
@@ -52,7 +50,10 @@ export const primeExtractor = (): AssetExtractor => ({
         if (!disc) return { assets: [], notes: ['No Metroid Prime disc image here: a plain .iso or .gcm of the US disc’s first revision (GM8E01).'] };
         return {
             assets: [
-                ...PRIME_WORLDS.map(w => ({ id: `${MAP}${w.id}`, label: `Map: ${w.name}`, locations: [w.id] })),
+                ...PRIME_WORLDS.flatMap(w => [
+                    ...levelsNamed(w).map(l => ({ id: `${FLOOR}${l.id}`, label: `Map: ${w.name}, ${l.name}`, locations: [w.id] })),
+                    { id: `${MAP}${w.id}`, label: `Map: ${w.name}, its marks`, locations: [w.id] },
+                ]),
                 { id: LISTS_ID, label: 'Lists: rooms, tanks, expansions and artifacts' },
             ],
             notes: [],
@@ -63,8 +64,9 @@ export const primeExtractor = (): AssetExtractor => ({
         guardNotNull(file, 'the Metroid Prime disc image is gone');
         const disc = openGcDisc(file);
         if (id === LISTS_ID) return [buildListsFile(disc)];
-        const world = PRIME_WORLDS.find(w => id === `${MAP}${w.id}`);
+        const world = PRIME_WORLDS.find(w => id === `${MAP}${w.id}` || levelsNamed(w).some(l => id === `${FLOOR}${l.id}`));
         guard(world !== undefined, `Metroid Prime has no part ${id}`);
-        return buildMap(disc, world);
+        if (id.startsWith(FLOOR)) return buildFloor(disc, world, id.slice(FLOOR.length));
+        return [{ kind: 'location', id: world.id, location: layOut(disc, world).location }];
     },
 });

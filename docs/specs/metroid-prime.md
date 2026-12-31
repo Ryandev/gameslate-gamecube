@@ -57,3 +57,22 @@ artifacts).
   one past the cave without them is sent to neither. Each waits for the
   one before it, and while the Watery Hall is next its Side Quest is told too, so no name the step needs is held back. _(the lead session, 2026-12-30, from the steps' sweep:
   the step marked a cave that couldn't be opened yet, and said where the rest was only in its words)_
+
+## The real rooms
+
+**Decided (the maintainer, 2026-12-30)**, for both Metroid Primes: "our map as a general rule should be the game
+not the map from the game", and of Metroid Prime 2's pictures of it: "the render & outline both look fine". They
+take the place of the shapes the game's own map screen has. When a room is on show still follows that screen
+(PRIME-02).
+
+- **PRIME-18** The Map draws the rooms themselves, from above, as the game has them: their own shapes,
+  textures and light, with no roof over the floor. Its outline is the ground she can get to. Every door
+  stands on what is drawn. _(the maintainer, 2026-12-30)_
+- **PRIME-19** A room under another has a floor of its own, drawn over the same surroundings; the Map goes
+  to it as she enters the room. The Phazon Mines and the Impact Crater keep their three levels (PRIME-04), each
+  by itself, and a room there may lie partly under another. _(the lead, 2026-12-30)_
+- **PRIME-20** What a room's script puts there for good is drawn with it, in Render and Outline. Two rooms with
+  a doorway between them meet at it, and a room's own doorways are joined, but where she falls down a hole.
+  _(the lead, 2026-12-30)_
+- **PRIME-21** Each floor is built by itself, so a builder holds one picture at a time; a floor that fails is
+  named and leaves the others built. _(the lead, 2026-12-30)_

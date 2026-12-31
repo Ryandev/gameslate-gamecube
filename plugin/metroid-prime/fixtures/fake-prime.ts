@@ -1,13 +1,12 @@
-import { Bytes } from '@mabelguide/sdk';
 import type { GameMemory } from '@mabelguide/sdk/plugin';
-import { MEM1_START, PRIME_OFFSETS as O, PRIME_SIZES, PRIME_SYMBOLS } from '../addresses.js';
-import { HINT_COUNT } from '../source.js';
+import { FakeMem1, fakeMemory } from '../../metroid/fixtures/fake-memory.js';
+import { PRIME_OFFSETS as O, PRIME_SIZES, PRIME_SYMBOLS } from '../addresses.js';
+import { HINT_COUNT, PRIME_US_BUILD } from '../source.js';
 
 /*
  * Hand-made Metroid Prime memory for tests: a MEM1 with only what the pack reads written into it, at
  * the addresses addresses.ts names. Values are made up; none is copied from a save.
  */
-const MEM1_BYTES = 24 * 1024 * 1024;
 
 export interface FakeWorld {
     mlvl: number;
@@ -47,19 +46,13 @@ export const FAKE_MLVL = 0xa8be6291;
 const GAME_STATE = 0x80800000;
 const PLAYER = 0x80810000;
 const WORLD = 0x80820000;
-const FIRST_FREE = 0x80900000;
 
 export function fakePrimeMem1(f: FakePrime = {}): Uint8Array {
-    const mem = new Uint8Array(MEM1_BYTES);
-    const v = new DataView(mem.buffer);
-    const u32 = (at: number, value: number) => v.setUint32(at - MEM1_START, value);
-    const f32 = (at: number, value: number) => v.setFloat32(at - MEM1_START, value);
-    let free = FIRST_FREE;
-    const alloc = (bytes: number) => {
-        const at = free;
-        free += Math.ceil(bytes / 32) * 32 + 32;
-        return at;
-    };
+    const fake = new FakeMem1();
+    const { mem } = fake;
+    const u32 = (at: number, value: number) => fake.u32(at, value);
+    const f32 = (at: number, value: number) => fake.f32(at, value);
+    const alloc = (bytes: number) => fake.alloc(bytes);
     /* a reference-counted pointer: to {object, count} */
     const shared = (at: number, object: number) => {
         const ref = alloc(8);
@@ -67,21 +60,12 @@ export function fakePrimeMem1(f: FakePrime = {}): Uint8Array {
         u32(ref + 4, 1);
         u32(at, ref);
     };
-    const bits = (at: number, count: number, set: readonly number[]) => {
-        const words = alloc(Math.ceil(count / 32) * 4);
-        for (const i of set) u32(words + (i >> 5) * 4, v.getUint32(words + (i >> 5) * 4 - MEM1_START) | (1 << (i & 31)));
-        u32(at + O.bits_count, count);
-        u32(at + O.bits_words + O.vec_count, Math.ceil(count / 32));
-        u32(at + O.bits_words + O.vec_items, words);
-    };
     if (f.game === false) return mem;
     const mlvl = f.mlvl ?? FAKE_MLVL;
     u32(PRIME_SYMBOLS.gpGameState, GAME_STATE);
     u32(GAME_STATE + O.gs_world, mlvl);
     const worlds = f.worlds ?? [{ mlvl }];
-    const list = alloc(worlds.length * PRIME_SIZES.CWorldState);
-    u32(GAME_STATE + O.gs_worldStates + O.vec_count, worlds.length);
-    u32(GAME_STATE + O.gs_worldStates + O.vec_items, list);
+    const list = fake.vector(GAME_STATE + O.gs_worldStates, worlds.length, PRIME_SIZES.CWorldState);
     worlds.forEach((w, i) => {
         const at = list + i * PRIME_SIZES.CWorldState;
         u32(at + O.ws_world, w.mlvl);
@@ -92,9 +76,9 @@ export function fakePrimeMem1(f: FakePrime = {}): Uint8Array {
         relays.forEach((relay, k) => u32(mailbox + 4 + k * 4, relay));
         shared(at + O.ws_mailbox, mailbox);
         const info = alloc(PRIME_SIZES.CMapWorldInfo);
-        bits(info + O.mi_visited, w.areas ?? 8, w.visited ?? []);
-        bits(info + O.mi_mapped, w.areas ?? 8, w.mapped ?? []);
-        v.setUint8(info + O.mi_station - MEM1_START, w.stationUsed ? 0x80 : 0);
+        fake.bits(info + O.mi_visited, w.areas ?? 8, w.visited ?? []);
+        fake.bits(info + O.mi_mapped, w.areas ?? 8, w.mapped ?? []);
+        fake.u8(info + O.mi_station, w.stationUsed ? 0x80 : 0);
         shared(at + O.ws_mapInfo, info);
     });
     const state = alloc(PRIME_SIZES.CPlayerState);
@@ -106,9 +90,7 @@ export function fakePrimeMem1(f: FakePrime = {}): Uint8Array {
         u32(at + 4, capacity);
     }
     const hints = f.hints ?? Array.from({ length: HINT_COUNT }, () => 0);
-    const hintList = alloc(hints.length * PRIME_SIZES.SHintState);
-    u32(GAME_STATE + O.gs_hints + O.vec_count, hints.length);
-    u32(GAME_STATE + O.gs_hints + O.vec_items, hintList);
+    const hintList = fake.vector(GAME_STATE + O.gs_hints, hints.length, PRIME_SIZES.SHintState);
     hints.forEach((state, i) => {
         u32(hintList + i * PRIME_SIZES.SHintState, state);
         /* its clock, which the pack doesn't read */
@@ -128,21 +110,4 @@ export function fakePrimeMem1(f: FakePrime = {}): Uint8Array {
 }
 
 /** The memory a source reads; `fails` says which addresses can't be read now. */
-export function fakePrimeMemory(mem: Uint8Array, fails: (address: number, reads: number) => boolean = () => false): GameMemory {
-    let reads = 0;
-    const read = (address: bigint, length: number): Bytes | null => {
-        const at = Number(address) - MEM1_START;
-        reads++;
-        if (at < 0 || at + length > mem.length || fails(Number(address), reads)) return null;
-        return new Bytes(mem.slice(at, at + length));
-    };
-    return {
-        buildId: 'GM8E01.00',
-        commandLine: [],
-        moduleBase: 0n,
-        read,
-        isValidRange: (address, length) => read(address, length) !== null,
-        resolveSymbol: () => null,
-        refreshMappings: () => undefined,
-    };
-}
+export const fakePrimeMemory = (mem: Uint8Array, fails?: (address: number, reads: number) => boolean): GameMemory => fakeMemory(PRIME_US_BUILD, mem, fails);

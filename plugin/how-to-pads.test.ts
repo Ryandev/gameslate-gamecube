@@ -81,7 +81,7 @@ const GAMES: Readonly<Record<string, PadNotes>> = {
 };
 
 /* no How to Play written yet: the first section one gets brings its row above */
-const UNWRITTEN = ['metroid-prime'];
+const UNWRITTEN = ['metroid-prime', 'metroid-prime-2'];
 const packs = plugin.packs.filter(p => !UNWRITTEN.includes(p.id));
 
 const howTo = (pack: GamePack) => {
