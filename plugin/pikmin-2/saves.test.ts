@@ -4,8 +4,11 @@ import { Bytes, guard, type InputFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc } from '../gamecube/disc.js';
-import { KEPT_BYTES } from './addresses.js';
+import { FOE_KINDS, KEPT_BYTES } from './addresses.js';
+import { SURPRISES } from './creatures.js';
+import { KIND_NAMES } from './fixtures/kind-names.js';
 import { workFlag } from './flags.js';
+import { FOES } from './guide/creature-notes.js';
 import { readKept, type KeptWork } from './kept.js';
 import { areaOfCourse, AREAS } from './stages.js';
 import { pinsOf } from './tools/assets.js';
@@ -53,6 +56,22 @@ function keptIn(file: string): Kept[] {
     });
 }
 
+/* TekiStat::Mgr::write: how many kinds, then for each how many he has beaten, how many Pikmin it cost, and a byte of marks */
+const LOG_ROW_BYTES = 9;
+const LOG_MARKS = 3;
+const LOG_MOST = 100_000;
+
+/** Every log of creatures in a save, each as how many of a kind he has beaten. */
+function logsIn(data: Buffer): number[][] {
+    const logs: number[][] = [];
+    for (let at = 0; at + 4 + FOE_KINDS * LOG_ROW_BYTES <= data.length; at++) {
+        if (data.readUInt32BE(at) !== FOE_KINDS) continue;
+        const rows = Array.from({ length: FOE_KINDS }, (_, i) => at + 4 + i * LOG_ROW_BYTES).map(row => [data.readUInt32BE(row), data.readUInt32BE(row + 4), data.readUInt8(row + 8)] as const);
+        if (rows.every(([beaten, cost, marks]) => beaten < LOG_MOST && cost < LOG_MOST && marks <= LOG_MARKS)) logs.push(rows.map(([beaten]) => beaten));
+    }
+    return logs;
+}
+
 const savesIn = (folder: string): Kept[] => fs.readdirSync(folder).filter(f => f.endsWith('.gci')).flatMap(f => keptIn(path.join(folder, f)));
 
 function image(file: string): InputFile {
@@ -65,6 +84,15 @@ describe.skipIf(!SAVES)('the areas he has left, on shared saves', () => {
         const all = savesIn(SAVES ?? '');
         expect(new Set(all.map(k => areaOfCourse(k.course)?.id))).toEqual(new Set(AREAS.map(a => a.id)));
         for (const done of [true, false]) expect(all.some(k => k.works.some(w => w.done === done))).toBe(true);
+    });
+
+    it('PIKTWO-43: the log of creatures has as many kinds as are read, and those beaten in the saves are told of', () => {
+        const told = new Set<number>([...FOES.flatMap(f => f.kinds), ...SURPRISES.map(s => s.kind)]);
+        const logs = fs.readdirSync(SAVES ?? '').filter(f => f.endsWith('.gci')).flatMap(f => logsIn(fs.readFileSync(path.join(SAVES ?? '', f))));
+        expect(logs.length).toBeGreaterThan(0);
+        const beaten = new Set(logs.flatMap(log => log.flatMap((n, kind) => (n > 0 ? [kind] : []))));
+        expect(SURPRISES.filter(s => !beaten.has(s.kind)).map(s => s.id)).toEqual([]);
+        expect([...beaten].filter(k => !told.has(k)).map(k => KIND_NAMES[k]).sort()).toEqual(['Pelplant', 'ShijimiChou', 'Tyre']);
     });
 
     it.skipIf(!DISC)('PIKTWO-30: each work kept has its pin on the Map, and each pin with a tick its work', { timeout: TIMEOUT_MS }, () => {

@@ -42,10 +42,12 @@ describe('what an area places', () => {
     });
 
     it('PIKTWO-18: how many carry a thing, how many find room, and how much of it is in the ground', () => {
-        expect(readLoads(loadsText([{ min: 5, max: 10 }, { min: 1, max: 3, depth: 20 }, { min: 101, max: 200, depth: 40 }]))).toEqual([
+        expect(readLoads(loadsText([{ min: 5, max: 10 }, { min: 1, max: 3, depth: 20 }, { min: 101, max: 200, depth: 40 }, { min: 128, max: 128 }]))).toEqual([
             { least: 5, most: 10, buried: 'no' },
             { least: 1, most: 3, buried: 'partly' },
             { least: 101, most: 200, buried: 'whole' },
+            /* the game itself makes a thousand of this one */
+            { least: 1000, most: 128, buried: 'no' },
         ]);
     });
 

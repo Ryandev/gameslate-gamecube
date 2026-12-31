@@ -1,5 +1,7 @@
 import { guard, themeFromSeeds, type Catalogue, type Condition, type GamePack, type GameState } from '@mabelguide/sdk';
 import { berryCounter, caveCounter, caveFlag, COLOUR_NAMES, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, hasBeen, hasMet, insideCounter, LEVEL_COUNTER, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, SHOWN_ORDER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER, type Spray } from './flags.js';
+import { manual, reference } from './guide/manual.js';
+import { missions, missionSections } from './guide/missions.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { PIKMIN2_GAME_ID } from './read.js';
 import { DEBT, PIKMIN2_MENUS_ID } from './source.js';
@@ -62,9 +64,11 @@ export const catalogue: Catalogue = {
         { kind: 'counters', id: 'sprays', title: 'Sprays', counters: SPRAYS.flatMap(s => [sprayCounter(s), berryCounter(s)]), hideMissing: true },
         ...AREAS.map(a => ({ kind: 'counters' as const, id: `${a.id}-treasures`, title: `Treasures: ${a.name}`, counters: [groundCounter(a.id), ...a.caves.map(c => caveCounter(c.id))], hideMissing: true, revealWhen: hasBeen(a.id) })),
     ],
-    missions: [],
+    missions: [...missions],
+    missionSections,
     collectibles: [],
-    reference: [],
+    reference,
+    manual,
     chips: [],
     pinRules: [],
     pinCategories: [

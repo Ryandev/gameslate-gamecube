@@ -31,7 +31,7 @@ Decomp search (2026-12-31): one that builds this disc's own program byte for byt
 | Pikmin outside, and those in the ground | `GameStat` |
 | gates, bridges, paper bags and clogs where he is | `generatorCache`'s own list of placers, and the thing each made |
 | the same in the areas he has left | `generatorCache`'s store, which the save holds byte for byte |
-| Pikmin in the Onions and the ship, treasures, Pokos, areas, caves, sprays | `playData`, which the save is written from |
+| Pikmin in the Onions and the ship, treasures, Pokos, areas, caves, sprays, the log of creatures | `playData`, which the save is written from |
 
 At the titles the game keeps the last story in memory; what is gone there is `PelletOtakara::mgr`, so that is looked at first.
 
@@ -54,11 +54,13 @@ own disc's; only names are here.
 | How much of the day is left | Inventory |
 | How many Pikmin of each colour are out, and how many at home | Inventory, by colour, and by leaf, bud and flower |
 | Which treasures an area still has | the Map; Inventory counts them above ground and cave by cave |
-| How many Pikmin a treasure takes | its pin |
+| How many Pikmin a treasure takes | its pin, and its row in Missions |
+| How to get at a treasure or into a cave, and whom to bring | Missions, by area: by its place until he has it or has been down, then by its name |
+| What waits on which sublevel of a cave, and where a geyser goes up | the cave's row in Missions |
+| What a button does, what a colour is good for, how a creature is beaten | Reference |
 | How deep he is down a cave, and what this trip has brought | Inventory |
 
-Later, in this order: a run beside the game; Missions (each area's treasures, each cave with what to bring); Ref (the
-five colours, the sprays, creatures, controls); the caves' floors, if a map laid out while the game runs can be drawn.
+Later, in this order: a run beside the game; the caves' floors, if a map laid out while the game runs can be drawn.
 
 ## Limitations
 
@@ -67,7 +69,7 @@ five colours, the sprays, creatures, controls); the caves' floors, if a map laid
 - **Not shown:** the caves' floors. The game puts each together anew from pieces as he goes down.
 - **Not shown:** creatures, mitites, and the flowers and pellets that give new Pikmin.
 - **Not shown:** water in Render: the game draws it apart. The outline has it blue.
-- **Not shown:** Missions and Reference.
+- **Not shown:** Next, and how to beat a boss before the game's log has it: he has beaten one, or lost Pikmin to it.
 - **Can be wrong:** nothing here has been seen beside a running game yet.
 - **Not supported:** the European and Japanese versions, and the Wii's.
 - **Not supported:** the battle and the challenge: Mabel says it is at the titles.
@@ -78,5 +80,6 @@ The tests make their own memory and files. `tools/disc.test.ts` reads the player
 treasures above ground is marked once, in the area the game counts it in, every cave has its mouth, and all four levels
 read. `saves.test.ts` reads five shared saves (`PIKMIN2_SAVES`; from the Internet Archive's copy of GameFAQs' saves):
 each area kept ends at its own sizes, and its gates, bridges, bags and clogs are the very ones the Map ticks, in all four
-areas. What is read of the area he is in is held by the game's program (which functions each kind has) and by made-up
+areas; and every kind of creature beaten in them has its words in Reference, but for the pellet plants, harmless flies
+and the wraith's rollers. `guide-disc.test.ts` holds the guide's numbers and places against the disc. What is read of the area he is in is held by the game's program (which functions each kind has) and by made-up
 memory only, until a run. The maps and pins were looked at as pictures. Nothing has been started on the gaming PC.

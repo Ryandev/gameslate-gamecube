@@ -153,6 +153,11 @@ export interface Load {
     readonly buried: 'no' | 'partly' | 'whole';
 }
 
+/* Pellet::onInit: the disc's 128 stands for a thousand, more than its lists were made for */
+const WRITTEN_FOR_MOST = 128;
+const MOST_OF_ALL = 1000;
+const strength = (written: number): number => (written === WRITTEN_FOR_MOST ? MOST_OF_ALL : written);
+
 /** A list of treasures: its count, then a pair of words for each fact of each, closed by the word `end`. */
 export function readLoads(text: string): Load[] {
     return nodesOf(text)
@@ -160,6 +165,6 @@ export function readLoads(text: string): Load[] {
         .map(entry => {
             const fact = (name: string): number => num(entry[entry.indexOf(name) + 1]);
             const deep = fact('depth');
-            return { least: fact('min'), most: fact('max'), buried: deep <= 0 ? 'no' : deep < fact('depth_max') ? 'partly' : 'whole' };
+            return { least: strength(fact('min')), most: fact('max'), buried: deep <= 0 ? 'no' : deep < fact('depth_max') ? 'partly' : 'whole' };
         });
 }

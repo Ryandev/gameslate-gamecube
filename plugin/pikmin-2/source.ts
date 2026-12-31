@@ -1,8 +1,9 @@
 import type { GameState, NpcActor } from '@mabelguide/sdk';
 import type { GamePlugin } from '@mabelguide/sdk/plugin';
+import { SURPRISES } from './creatures.js';
 import { keptOnce } from '../pikmin/areas-left.js';
 import { STATE } from './addresses.js';
-import { beenFlag, berryCounter, caveCounter, caveFlag, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, insideCounter, LEVEL_COUNTER, metFlag, onionFlag, openFlag, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER, workFlag } from './flags.js';
+import { beenFlag, berryCounter, caveCounter, caveFlag, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, insideCounter, LEVEL_COUNTER, metFlag, onionFlag, openFlag, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, sprayCounter, seenFlag, sprayFlag, SPRAYS, TREASURES_COUNTER, workFlag } from './flags.js';
 import { readKept, type KeptWork } from './kept.js';
 import { PIKMIN2_GAME_ID, readPikmin2Raw, type Captain, type Pikmin2Raw, type Place, type Story } from './read.js';
 import type { AreaLeft } from './works.js';
@@ -54,6 +55,7 @@ function storyState(story: Story, day: number): { counters: Counters; flags: Fla
     for (const { id } of GROUND_TREASURES) flags[gotFlag(id)] = story.treasures.has(id);
     areasState(story, counters, flags);
     pikminState(story, counters, flags);
+    for (const { id, kind } of SURPRISES) flags[seenFlag(id)] = story.foes[kind] === true;
     SPRAYS.forEach((spray, i) => {
         const his = story.sprays[i];
         flags[sprayFlag(spray)] = his?.made === true;

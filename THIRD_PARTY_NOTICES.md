@@ -402,6 +402,7 @@ https://github.com/projectPiki/pikmin2 (CC0 1.0 Universal), the decompilation of
 offsets, ids and file layouts:
 
 - `plugin/pikmin-2/addresses.ts`: the globals from `config/GPVE01/symbols.txt` and the fields of its classes.
+- `plugin/pikmin-2/creatures.ts`, `plugin/pikmin-2/fixtures/kind-names.ts`: the numbers and names of the kinds of creature.
 - `plugin/pikmin-2/kept.ts`: how the game keeps an area between two visits (`GeneratorCache` and each thing's own).
 - `plugin/pikmin-2/read.ts`: what each field means.
 - `plugin/pikmin-2/stages.ts`: the areas' numbers and folders (`Stages`, `CourseInfo`), the caves' ids and the colours' order.

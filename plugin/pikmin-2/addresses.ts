@@ -50,6 +50,9 @@ export const PIKMIN2_OFFSETS = {
     p_met: 0x2e,
     p_story: 0x2f,
     p_told: 0x30,
+    /* TekiStat::Mgr: where it keeps an Info for each kind of creature, and for how many */
+    p_foes: 0x40,
+    p_foeCount: 0x44,
     p_inside: 0xa8 + 0x04,
     p_found: 0xb0,
     p_pod: 0xb8,
@@ -59,6 +62,10 @@ export const PIKMIN2_OFFSETS = {
     p_ground: 0xdc,
     p_caves: 0xe0,
     p_pokos: 0xe8,
+    /* TekiStat::Info: how many of its kind he has beaten, and how many Pikmin it has cost him */
+    y_beaten: 0x00,
+    y_cost: 0x04,
+    y_bytes: 0x0c,
     /* PelletCropMemory: a count, then where a byte for each thing is */
     k_treasure: 0x04,
     k_kit: 0x0c,
@@ -131,3 +138,5 @@ export const PLACES_ITEM = 0x6974656d;
 export const WORK_KINDS = { gate: 0x804b6784, electricGate: 0x804b6564, bridge: 0x804bb39c, bag: 0x804bc578, clog: 0x804bccb4 } as const;
 /** GENERATOR_CACHE_HEAP_SIZE */
 export const KEPT_BYTES = 0xa000;
+/** EnemyID_COUNT */
+export const FOE_KINDS = 102;

@@ -32,7 +32,10 @@ function onion(which: number, landed: boolean): Pin | undefined {
     };
 }
 
-const BURIED = { no: '', partly: ' Part of it is in the ground: any Pikmin dig it out.', whole: ' It is wholly in the ground: only white Pikmin find it and dig it out.' } as const;
+/* no colour is named here that he may not have met (PIKTWO-07): Missions says which, once he has */
+const MOST_OUT = 100;
+const STRONGER = ` No more than ${MOST_OUT} can be out at once, so it needs stronger ones.`;
+const BURIED = { no: '', partly: ' Part of it is in the ground: any Pikmin dig it out.', whole: ' It is wholly in the ground, where most Pikmin walk right over it.' } as const;
 
 /* two pins in one spot, one of them there at a time: the game names a treasure once the ship has it */
 function treasure({ list, index, held }: Extract<Thing, { kind: 'treasure' }>, loads: Loads, area: Area): Pin[] {
@@ -41,9 +44,8 @@ function treasure({ list, index, held }: Extract<Thing, { kind: 'treasure' }>, l
     guardNotNull(known, () => `${area.name} has ${id} lying in it, which the pack does not name`);
     const load = loads[list][index];
     guardNotNull(load, () => `nothing says how many carry ${id}`);
-    const context = held
-        ? `A creature here has it: beat it first. It takes ${load.least} Pikmin to carry it.`
-        : `It takes ${load.least} Pikmin to carry it; there is room for ${load.most}.${BURIED[load.buried]}`;
+    const takes = load.least > MOST_OUT ? `It takes the strength of ${load.least.toLocaleString('en-US')} to carry it.${STRONGER}` : `It takes ${load.least} Pikmin to carry it${held ? '' : `; there is room for ${load.most}`}.`;
+    const context = held ? `A creature here has it: beat it first. ${takes}` : takes + BURIED[load.buried];
     const shared = { category: PIN_CATEGORIES.treasures, tint: TREASURE_TINT, collectedBy: hasTreasure(id), context };
     return [
         { id: unknownPin(id), label: UNKNOWN_TREASURE, ...shared, revealWhen: hasBeen(area.id), hiddenWhen: hasTreasure(id) },
@@ -69,7 +71,7 @@ function gate(electric: boolean, black: boolean): Pick<Pin, 'label' | 'context'>
 }
 
 function weight(pikmin: number, seesaw: boolean): Pick<Pin, 'label' | 'context'> {
-    return seesaw ? { label: 'Seesaw block', context: 'Pikmin thrown on it push it down, and its other end up.' } : { label: 'Paper bag', context: `The weight of ${pikmin} Pikmin on top flattens it; a purple one weighs as much as ten.` };
+    return seesaw ? { label: 'Seesaw block', context: 'Pikmin thrown on it push it down, and its other end up.' } : { label: 'Paper bag', context: `The weight of ${pikmin} Pikmin on top flattens it.${pikmin > MOST_OUT ? STRONGER : ''}` };
 }
 
 function pinsOf({ thing, at, kept }: Placed, area: Area, loads: Loads): Pin[] {

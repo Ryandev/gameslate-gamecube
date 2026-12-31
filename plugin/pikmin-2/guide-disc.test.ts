@@ -1,0 +1,129 @@
+import fs from 'node:fs';
+import { guardNotNull, type InputFile } from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { findLocalEnv } from '../../tools/local-env.mjs';
+import { openGcDisc, type GcDisc } from '../gamecube/disc.js';
+import { getArchiveFile, readArchive } from '../gamecube/rarc.js';
+import { SURPRISES } from './creatures.js';
+import { KIND_NAMES } from './fixtures/kind-names.js';
+import { CAVE_NOTES, type Danger } from './guide/cave-notes.js';
+import { FOES } from './guide/creature-notes.js';
+import { TREASURE_NOTES } from './guide/treasure-notes.js';
+import { AREAS, type Area } from './stages.js';
+import { pinsOf } from './tools/assets.js';
+import { readWater } from './tools/collision.js';
+
+/* What Missions and Ref say in numbers and places, beside the player's own disc (PIKMIN2_DISC). */
+const discPath = findLocalEnv('PIKMIN2_DISC');
+const TIMEOUT_MS = 120_000;
+
+function discFile(path: string): InputFile {
+    const fd = fs.openSync(path, 'r');
+    return { name: 'mine.iso', size: fs.fstatSync(fd).size, read: (offset, length) => { const out = new Uint8Array(length); return out.subarray(0, fs.readSync(fd, out, 0, length, offset)); } };
+}
+
+/** What is a danger, and what is something big, by the game's names. */
+const DANGER_KINDS: Readonly<Record<Exclude<Danger, 'pool'>, readonly string[]>> = {
+    fire: ['Hiba', 'FireOtakara', 'Tank', 'FireChappy'],
+    water: ['WaterOtakara', 'Wtank'],
+    electric: ['ElecHiba', 'ElecBug', 'ElecOtakara'],
+    gas: ['GasHiba', 'GasOtakara'],
+    bombs: ['Bomb', 'BombOtakara', 'BombSarai'],
+};
+const BIG_KINDS = ['Houdai', 'Queen', 'KingChappy', 'SnakeCrow', 'SnakeWhole', 'Damagumo', 'BigFoot', 'DangoMushi', 'BigTreasure', 'UmiMushi', 'OoPanModoki', 'BlackMan'];
+const LONGEST_FIRST = [...KIND_NAMES].sort((a, b) => b.length - a.length);
+
+const text = (disc: GcDisc, path: string): string => Buffer.from(disc.read(path)).toString('latin1').replace(/#.*$/gm, '');
+
+/* a creature is written with how it comes ("$1") before its name, and what it holds after it ("_...") */
+function kindIn(word: string): string | undefined {
+    const bare = word.replace(/^\$\d?/, '').toLowerCase();
+    return LONGEST_FIRST.find(k => bare === k.toLowerCase() || bare.startsWith(`${k.toLowerCase()}_`));
+}
+
+interface Floor {
+    readonly kinds: ReadonlySet<string>;
+    readonly geyser: boolean;
+    readonly pool: boolean;
+}
+
+function floorsOf(disc: GcDisc, area: Area, index: number): Floor[] {
+    const units = 'user/Mukki/mapunits';
+    const wet = (unit: string): boolean => {
+        const files = readArchive(disc.read(`${units}/arc/${unit}/texts.szs`));
+        try {
+            return readWater(Buffer.from(getArchiveFile(files, 'waterbox.txt')).toString('latin1')).length > 0;
+        } catch (error) {
+            /* a unit with no water has no such file; anything else is a fault */
+            if (error instanceof Error && error.message.includes('waterbox')) return false;
+            throw error;
+        }
+    };
+    return text(disc, `${units}/caveinfo/${area.folder}_${index + 1}.txt`).split('{f000}').slice(1).map(floor => {
+        const list = /\{f008\}\s+-1\s+(\S+)/.exec(floor)?.[1];
+        guardNotNull(list, 'a floor names its units');
+        const rooms = new Set([...text(disc, `${units}/units/${list}`).matchAll(/\b((?:room|way|item|cap)\w*)\b/g)].flatMap(m => m[1] ?? []));
+        return {
+            kinds: new Set(floor.split(/\s+/).flatMap(w => (w.startsWith('{') || w.includes('.') ? [] : (kindIn(w) ?? [])))),
+            geyser: /\{f007\}\s+4\s+1/.test(floor),
+            pool: [...rooms].some(wet),
+        };
+    });
+}
+
+const levels = (floors: readonly Floor[], has: (f: Floor) => boolean): number[] => floors.flatMap((f, i) => (has(f) ? [i + 1] : []));
+
+/** The kinds that live in an area, above ground. */
+function above(disc: GcDisc, area: Area): Set<string> {
+    const files = ['defaultgen.txt', 'initgen.txt', 'plantsgen.txt'].map(f => text(disc, `user/Abe/map/${area.folder}/${f}`));
+    return new Set(files.flatMap(t => [...t.matchAll(/\{teki\}\s+\{000\d\}\s+(\d+)/g)].flatMap(m => KIND_NAMES[Number(m[1])] ?? [])));
+}
+
+describe.skipIf(!discPath)('the guide, beside the disc', () => {
+    /* opened by the tests: this body runs even where they are skipped */
+    const open = (): GcDisc => openGcDisc(discFile(discPath ?? ''));
+
+    it('PIKTWO-42: a treasure’s row says how many it takes, and whether it lies wholly in the ground', { timeout: TIMEOUT_MS }, () => {
+        const disc = open();
+        const seen = AREAS.flatMap(a => pinsOf(disc, a).filter(p => /^(treasure|kit)-\d+$/.test(p.id)).map(p => {
+            const least = Number(/takes (?:the strength of )?([\d,]+)/.exec(p.context ?? '')?.[1]?.replace(',', ''));
+            return [p.id, a.id, least, (p.context ?? '').includes('walk right over'), least > 100];
+        }));
+        const told = TREASURE_NOTES.map(t => [t.id, t.area, t.least, t.only === 'white', t.only === 'purple']);
+        expect([...told].sort()).toEqual([...seen].sort());
+    });
+
+    it('PIKTWO-42: a cave’s row says what waits on which sublevel', { timeout: TIMEOUT_MS }, () => {
+        const disc = open();
+        for (const area of AREAS) {
+            area.caves.forEach((cave, i) => {
+                const floors = floorsOf(disc, area, i);
+                const notes = CAVE_NOTES.find(c => c.id === cave.id);
+                const dangers = Object.fromEntries([
+                    ...Object.entries(DANGER_KINDS).map(([danger, kinds]) => [danger, levels(floors, f => kinds.some(k => f.kinds.has(k)))] as const),
+                    ['pool', levels(floors, f => f.pool)] as const,
+                ].filter(([, at]) => at.length > 0));
+                expect({ sublevels: notes?.sublevels, dangers: notes?.dangers, geysers: notes?.geysers, big: notes?.big }, cave.name).toEqual({
+                    sublevels: floors.length,
+                    dangers,
+                    geysers: levels(floors, f => f.geyser),
+                    big: levels(floors, f => BIG_KINDS.some(k => f.kinds.has(k))),
+                });
+            });
+        }
+    });
+
+    it('PIKTWO-42: a creature is told of where it lives, and every one that lives somewhere is told of', { timeout: TIMEOUT_MS }, () => {
+        const disc = open();
+        const places = AREAS.flatMap(a => [{ code: a.folder, kinds: above(disc, a) }, ...a.caves.map((c, i) => ({ code: c.code, kinds: new Set(floorsOf(disc, a, i).flatMap(f => [...f.kinds])) }))]);
+        const nameOf = (n: number): string => KIND_NAMES[n] ?? '';
+        for (const f of FOES) {
+            const lives = places.filter(p => f.kinds.some(n => p.kinds.has(nameOf(n)))).map(p => p.code);
+            expect(f.lives.split(' ').sort(), f.title).toEqual(lives.sort());
+        }
+        const told = new Set([...FOES.flatMap(f => f.kinds), ...SURPRISES.map(s => s.kind)].map(nameOf));
+        const left = [...new Set(places.flatMap(p => [...p.kinds]))].filter(k => !told.has(k)).sort();
+        /* plants, flies that do nothing, things that stand about, and the traps the caves' rows name */
+        expect(left).toEqual(['Bomb', 'Chiyogami', 'Clover', 'DaiodoGreen', 'DaiodoRed', 'Egg', 'ElecHiba', 'GasHiba', 'Hiba', 'HikariKinoko', 'KareOoinu_l', 'KareOoinu_s', 'Magaret', 'Nekojarashi', 'Ooinu_l', 'Ooinu_s', 'Rock', 'ShijimiChou', 'Tanpopo', 'Tukushi', 'Wakame_l', 'Wakame_s', 'Watage', 'Zenmai']);
+    });
+});

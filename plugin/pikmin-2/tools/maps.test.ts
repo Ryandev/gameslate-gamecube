@@ -43,7 +43,8 @@ describe('pins', () => {
         const words = (more: Partial<Load>, thing = pellet(3, 47)) => one(thing, loads(more))[0]?.context;
         expect(words({})).toBe('It takes 5 Pikmin to carry it; there is room for 10.');
         expect(words({ buried: 'partly' })).toContain('any Pikmin dig it out');
-        expect(words({ buried: 'whole' })).toContain('only white Pikmin');
+        expect(words({ buried: 'whole' })).toContain('most Pikmin walk right over it');
+        expect(words({ least: 1000 })).toBe('It takes the strength of 1,000 to carry it. No more than 100 can be out at once, so it needs stronger ones.');
         expect(words({ buried: 'whole' }, creature(0x032f))).toBe('A creature here has it: beat it first. It takes 5 Pikmin to carry it.');
     });
 
@@ -78,7 +79,8 @@ describe('pins', () => {
         const words = [item('gate', 1, 0), item('gate', 1, 1), item('dgat', 1), item('brdg', 1), item('dwfl', 30, 1, 0), item('dwfl', 1, 1, 1), item('barl')].map(t => one(t)[0]);
         expect(words.map(p => p?.label)).toEqual(['White gate', 'Black gate', 'Electric gate', 'Ramp', 'Paper bag', 'Seesaw block', 'Clog']);
         expect(words[2]?.context).toContain('Only yellow');
-        expect(words[4]?.context).toContain('30 Pikmin');
+        expect(words[4]?.context).toBe('The weight of 30 Pikmin on top flattens it.');
+        expect(one(item('dwfl', 200, 1, 0))[0]?.context).toContain('it needs stronger ones');
         /* the game keeps nothing of these: they have no tick to be wrong */
         expect(words.every(p => p?.collectedBy === undefined)).toBe(true);
     });

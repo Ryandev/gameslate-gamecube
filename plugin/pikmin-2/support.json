@@ -24,7 +24,11 @@
         "healthMax"
     ],
     "icons": "none",
-    "reference": [],
+    "reference": [
+        "how_to_play",
+        "colours",
+        "creatures"
+    ],
     "links": [],
     "features": {
         "map.follow": {
@@ -167,7 +171,8 @@
             "state": "no"
         },
         "missions.main": {
-            "state": "no"
+            "state": "partial",
+            "note": "Every treasure above ground, every cave and the debt; not seen ticking in the running game."
         },
         "missions.walkthrough": {
             "state": "no"
@@ -180,28 +185,32 @@
         },
         "missions.requirements": {
             "state": "partial",
-            "note": "A treasure's pin says how many Pikmin it takes; the rest comes with Missions."
+            "note": "How many Pikmin, of which colours, and what is in the way, held against the disc."
         },
         "missions.collectibles": {
             "state": "no"
         },
         "missions.showOnMap": {
-            "state": "no"
+            "state": "partial",
+            "note": "Each row opens its place on the Map; not seen in the running game."
         },
         "missions.timeline": {
             "state": "no"
         },
         "ref.controls": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The game's own buttons, from its program."
         },
         "ref.controllerPicture": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The GameCube pad."
         },
         "ref.onScreen": {
             "state": "no"
         },
         "ref.howToPlay": {
-            "state": "no"
+            "state": "yes",
+            "seen": "A day, carrying, caves, the five colours and the two sprays."
         },
         "ref.moves": {
             "state": "no"
@@ -210,13 +219,15 @@
             "state": "no"
         },
         "ref.enemies": {
-            "state": "no"
+            "state": "partial",
+            "note": "44 kinds and families, each with how to beat it; not seen appearing in the running game."
         },
         "ref.enemyPictures": {
             "state": "no"
         },
         "ref.enemyWeaknesses": {
-            "state": "no"
+            "state": "yes",
+            "seen": "In each creature's own line."
         },
         "ref.enemyFilters": {
             "state": "no"
@@ -231,7 +242,8 @@
             "state": "no"
         },
         "ref.fillsInAsYouPlay": {
-            "state": "no"
+            "state": "partial",
+            "note": "By where he has been and what he has met; not seen in the running game."
         },
         "chat.knowsYourGame": {
             "state": "partial",

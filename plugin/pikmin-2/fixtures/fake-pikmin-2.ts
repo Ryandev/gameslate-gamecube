@@ -1,7 +1,7 @@
 import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { MEM1_END, MEM1_START } from '../../gamecube/mem1.js';
 import { fakePikminMemory } from '../../pikmin/fixtures/fake-pikmin.js';
-import { COURSE, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, PLACES_ITEM, STATE, STORY_FUNCTIONS, STORY_MODE, WORK_KINDS } from '../addresses.js';
+import { FOE_KINDS, COURSE, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, PLACES_ITEM, STATE, STORY_FUNCTIONS, STORY_MODE, WORK_KINDS } from '../addresses.js';
 import { fakeKept, type FakeThing } from './fake-kept.js';
 import { AREAS, PIKMIN2_US_BUILD } from '../stages.js';
 import { TREASURE_LISTS, type TreasureList } from '../treasures.js';
@@ -10,7 +10,7 @@ import { TREASURE_LISTS, type TreasureList } from '../treasures.js';
  * Hand-made Pikmin 2 memory for tests: a MEM1 with only what the pack reads written into it, at the
  * places addresses.ts names. Values are made up; none is copied from a save.
  */
-const PLACE = { system: 0x80600000, section: 0x80601000, state: 0x80602000, course: 0x80603000, time: 0x80604000, movies: 0x80605000, map: 0x80606000, play: 0x80607000, inside: 0x80608000, told: 0x80609000, found: 0x8060a000, pod: 0x8060b000, marks: 0x8060c000, courses: 0x8060d000, ground: 0x8060d100, caves: 0x8060d200, cave: 0x8060e000, captains: 0x80610000, free: 0x80611000, list: 0x80612000, settings: 0x80614000, pad: 0x80616000, titles: 0x80617000, kept: 0x80618000, heap: 0x80619000, courses2: 0x80624000, placers: 0x80625000, objects: 0x80626000, things: 0x80627000, managers: 0x8062a000 } as const;
+const PLACE = { system: 0x80600000, section: 0x80601000, state: 0x80602000, course: 0x80603000, time: 0x80604000, movies: 0x80605000, map: 0x80606000, play: 0x80607000, inside: 0x80608000, told: 0x80609000, found: 0x8060a000, pod: 0x8060b000, marks: 0x8060c000, courses: 0x8060d000, ground: 0x8060d100, caves: 0x8060d200, cave: 0x8060e000, captains: 0x80610000, free: 0x80611000, list: 0x80612000, settings: 0x80614000, pad: 0x80616000, titles: 0x80617000, kept: 0x80618000, heap: 0x80619000, courses2: 0x80624000, placers: 0x80625000, objects: 0x80626000, things: 0x80627000, managers: 0x8062a000, foes: 0x8062b000 } as const;
 const CAVE_BYTES = 0x100;
 const VISITS = 0x80;
 const LIST_BYTES = 0x200;
@@ -64,6 +64,10 @@ export interface FakePikmin2 {
     inside?: readonly (readonly [number, number, number])[];
     alive?: readonly number[];
     seeds?: readonly number[];
+    /** by the game's number of the kind: how many he has beaten, and how many Pikmin it cost him */
+    foes?: Readonly<Record<number, readonly [beaten: number, cost: number]>>;
+    /** how many kinds the game says its log has */
+    foeKinds?: number;
     /** false: the store is not made yet */
     store?: boolean;
     /** what is kept of the areas he has left, by the game's number of each */
@@ -226,6 +230,15 @@ function putStore(put: Put, { left = [], leftFrom = 0, here = [] }: FakePikmin2)
     putHere(put, here);
 }
 
+function putFoes(put: Put, { foes = {}, foeKinds = FOE_KINDS }: FakePikmin2): void {
+    put.u32(PLACE.play + O.p_foes, PLACE.foes);
+    put.u32(PLACE.play + O.p_foeCount, foeKinds);
+    for (const [kind, [beaten, cost]] of Object.entries(foes)) {
+        put.u32(PLACE.foes + Number(kind) * O.y_bytes + O.y_beaten, beaten);
+        put.u32(PLACE.foes + Number(kind) * O.y_bytes + O.y_cost, cost);
+    }
+}
+
 export function fakePikmin2Mem1(f: FakePikmin2 = {}): Uint8Array {
     const mem = new Uint8Array(MEM1_END - MEM1_START);
     if (f.made === false) return mem;
@@ -250,6 +263,7 @@ export function fakePikmin2Mem1(f: FakePikmin2 = {}): Uint8Array {
     putStory(put, f);
     putPlace(put, f);
     if (f.store !== false) putStore(put, f);
+    putFoes(put, f);
     return mem;
 }
 

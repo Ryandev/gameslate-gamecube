@@ -2,7 +2,7 @@
 import { seqlockSample, type GameMemory } from '@mabelguide/sdk/plugin';
 import { Mem1Reader, Unread } from '../gamecube/mem1.js';
 import { readFloat, readVec, type Vec } from '../pikmin/reads.js';
-import { COURSE, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, STATE, STORY_FUNCTIONS, STORY_MODE } from './addresses.js';
+import { COURSE, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, FOE_KINDS, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, STATE, STORY_FUNCTIONS, STORY_MODE } from './addresses.js';
 import { GROWTH, SPRAYS } from './flags.js';
 import type { KeptWork } from './kept.js';
 import { areaOfCourse, AREAS, BULBMIN, COLOURS, type Area, type Cave } from './stages.js';
@@ -40,6 +40,8 @@ export interface Story {
     readonly met: number;
     /** in the Onions and the ship: colour by colour, each its leaves, buds and flowers */
     readonly inside: readonly (readonly number[])[];
+    /** by the game's number of its kind: whether he has beaten one, or lost Pikmin to one */
+    readonly foes: readonly boolean[];
     /** what the game keeps of the areas he has left */
     readonly left: readonly AreaLeft[];
     /** spicy, then bitter */
@@ -110,6 +112,13 @@ function readAreas(r: Mem1Reader, play: number): Story['areas'] {
     });
 }
 
+function readFoes(r: Mem1Reader, play: number): boolean[] {
+    const kinds = r.u32(play + O.p_foeCount);
+    if (kinds !== FOE_KINDS) throw new Unread(`pikmin-2: a log of ${kinds} kinds of creature`);
+    const log = r.bytes(r.u32(play + O.p_foes), kinds * O.y_bytes);
+    return Array.from({ length: kinds }, (_, i) => log.readUInt32BE(i * O.y_bytes + O.y_beaten) > 0 || log.readUInt32BE(i * O.y_bytes + O.y_cost) > 0);
+}
+
 function readStory(r: Mem1Reader): Story {
     const play = r.u32(S.play);
     const inside = r.u32(play + O.p_inside);
@@ -121,6 +130,7 @@ function readStory(r: Mem1Reader): Story {
         areas: readAreas(r, play),
         onions: r.u8(play + O.p_onions),
         met: r.u8(play + O.p_met),
+        foes: readFoes(r, play),
         left: readAreasLeft(r),
         inside: COLOURS.map((_, c) => GROWTH.map((__, g) => r.u32(inside + (c * GROWTH.length + g) * WORD))),
         sprays: SPRAYS.map((_, i) => {

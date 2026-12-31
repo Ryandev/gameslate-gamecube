@@ -1,6 +1,7 @@
 import { padProblems, padSets, padUses, type GamePack } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import plugin from './live.js';
+import { pikmin2Pack } from './pikmin-2/pack.js';
 
 /*
  * How to Play's rows on the game's pad (the core's docs/specs/pad-ref.md, #537): each row says in
@@ -81,11 +82,16 @@ const GAMES: Readonly<Record<string, PadNotes>> = {
     pikmin: {
         sets: ['shared'],
     },
+    'pikmin-2': {
+        sets: ['shared'],
+    },
 };
 
 /* no How to Play written yet: the first section one gets brings its row above */
 const UNWRITTEN = ['metroid-prime', 'metroid-prime-2'];
-const packs = plugin.packs.filter(p => !UNWRITTEN.includes(p.id));
+/* written, and not in the plugin's lists yet: once it is, it goes from here */
+const UNLISTED = [pikmin2Pack];
+const packs = [...plugin.packs, ...UNLISTED].filter(p => !UNWRITTEN.includes(p.id));
 
 const howTo = (pack: GamePack) => {
     const section = (pack.catalogue.reference ?? []).find(s => s.id === 'how_to_play');

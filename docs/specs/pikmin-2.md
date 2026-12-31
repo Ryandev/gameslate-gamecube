@@ -32,7 +32,7 @@ and the four areas above ground; the caves, Missions and Ref come after.
 
 - **PIKTWO-17** What an area places is read from the player's own disc, each thing where it stands, and only what the
   game itself would read. _(the lead, 2026-12-31)_
-- **PIKTWO-18** A treasure's pin says how many Pikmin carry it, and who can dig it out. _(the lead, 2026-12-31)_
+- **PIKTWO-18** A treasure's pin says how many Pikmin carry it, and whether they can dig it out. _(the lead, 2026-12-31)_
 - **PIKTWO-19** The ground, its water and the ways Pikmin carry along are the disc's own. _(the lead, 2026-12-31)_
 - **PIKTWO-20** A treasure is "A treasure" until the ship has it: then it goes by its name, and is ticked. _(the lead,
   2026-12-31)_
@@ -59,3 +59,25 @@ and the four areas above ground; the caves, Missions and Ref come after.
   cave keeps ground under it. _(the lead, 2026-12-31)_
 - **PIKTWO-32** Whatever a row or a pin asks, the reader answers yes or no while he plays; nothing is left out. _(the lead,
   2026-12-31)_
+
+## Missions and Reference
+
+- **PIKTWO-33** Every treasure above ground and every cave has a row under its area, once he has been there. _(the lead,
+  2026-12-31)_
+- **PIKTWO-34** One row at a time for each: by its place until the ship has the treasure or he has been down the cave, then
+  by its name. A treasure is done once the ship has it, a cave with its last treasure. _(the lead, 2026-12-31)_
+- **PIKTWO-35** What needs a colour he has not met says that it can't be done yet, and names the colour once he has met it.
+  _(the lead, 2026-12-31)_
+- **PIKTWO-36** A cave says how to get in, what waits on which sublevel, whom to bring, and where a geyser takes him out.
+  That something big waits is said, never what. _(the lead, 2026-12-31)_
+- **PIKTWO-37** The debt is a row of its own, done at 10,000 Pokos. _(the lead, 2026-12-31)_
+- **PIKTWO-38** A row still to do opens its pin on the Map. _(the lead, 2026-12-31)_
+- **PIKTWO-39** Nothing tells of the ending, or of how the last area opens. _(the lead, 2026-12-31)_
+- **PIKTWO-40** Reference tells how a creature is beaten once he has been in an area or a cave where it lives. _(the lead,
+  2026-12-31)_
+- **PIKTWO-41** Those nobody expects wait until the game's own log says he has beaten one or lost Pikmin to one. _(the
+  lead, 2026-12-31)_
+- **PIKTWO-42** On the disc itself: what a row says a treasure takes, what waits on each sublevel, and where each creature
+  lives. _(the lead, 2026-12-31)_
+- **PIKTWO-43** The log as the saves hold it has as many kinds as are read, and every kind beaten there is told of.
+  _(the lead, 2026-12-31)_
