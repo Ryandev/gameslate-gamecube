@@ -2,15 +2,16 @@
 import type { GameState, NpcActor } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import { Mem1Reader, Unread } from '../gamecube/mem1.js';
-import { keptReader, readAreasLeft, type AreaLeft } from './areas-left.js';
+import { readAreasLeft, type AreaLeft } from './areas-left.js';
 import { BOX_FUNCTIONS, BOX_IN_PLACE, BRIDGE_FUNCTIONS, KIND, PART_COUNT, PIKMIN_OFFSETS as O, PIKMIN_SYMBOLS as S, SCREEN, SECTION } from './addresses.js';
-import { beenFlag, DAY_COUNTER, GROWTH, grownCounter, inFieldCounter, inOnionCounter, onionFlag, workFlag } from './flags.js';
-import { isMoved, readLyingParts, type LyingPart } from './lying-parts.js';
+import { beenFlag, DAY_COUNTER, GROWTH, grownCounter, inFieldCounter, inOnionCounter, metFlag, NEEDED_COUNTER, onionFlag, openFlag, PARTS_COUNTER, workFlag } from './flags.js';
+import { keeper, type Keeper } from './keeper.js';
+import { readLyingParts, type LyingPart } from './lying-parts.js';
+import { readMet, SURPRISES } from './met.js';
 import { NEXT_FLAGS, pickNext } from './next.js';
 import { movedFlag, partFlag, PARTS, seenFlag, UNSEEN_PART } from './parts.js';
 import { linked, readFloat, readVec, type Vec } from './reads.js';
 import { areaOfStage, AREAS, COLOURS, PIKMIN_US_BUILD } from './stages.js';
-import type { KeptArea } from './store.js';
 
 export const PIKMIN_GAME_ID = 'pikmin';
 export const PIKMIN_MENUS_ID = 'menus';
@@ -26,6 +27,8 @@ export interface PikminRaw {
     readonly section: number;
     readonly screen: number;
     readonly loading: boolean;
+    /** a game is under way: not the titles, nor the choice of files */
+    readonly playing: boolean;
     /** a film plays over the area, or the day is ending */
     readonly film: boolean;
     readonly story: {
@@ -37,6 +40,10 @@ export interface PikminRaw {
         readonly seen: ReadonlySet<string>;
         /** the areas he has left, each as it was */
         readonly left: readonly AreaLeft[];
+        /** the creatures his log tells of (met.ts) */
+        readonly met: ReadonlySet<string>;
+        /** bit by bit, the areas open to him, by the game's own number */
+        readonly open: number;
         /** bit by bit, the colours whose onion he has */
         readonly onions: number;
     } | null;
@@ -164,6 +171,8 @@ function readStory(r: Mem1Reader): PikminRaw['story'] {
         })),
         seen: readSeen(r, player),
         left: readAreasLeft(r),
+        met: readMet(r, player),
+        open: r.u32(S.gameflow + O.f_open),
         onions: r.u8(player + O.p_onions),
     };
 }
@@ -186,6 +195,7 @@ export function readPikminRaw(memory: GameMemory): PikminRaw | null {
                     section,
                     screen,
                     loading,
+                    playing: told,
                     film,
                     story: told && !loading ? readStory(r) : null,
                     area,
@@ -206,24 +216,29 @@ const SECOND_MS = 1000;
 type Flags = Record<string, boolean>;
 type Story = NonNullable<PikminRaw['story']>;
 
+const isOpenStage = (story: Story, stage: number): boolean => (story.open & (1 << stage)) !== 0;
+
 /** What the areas he has left hold, and which he has been to: said of every one, for a flag left out is one nobody knows. */
-function areaFlags(raw: PikminRaw, story: Story, kept: (area: AreaLeft) => KeptArea): Flags {
+function areaFlags(raw: PikminRaw, story: Story, keep: Keeper): Flags {
     const flags: Flags = {};
-    const moved = new Set((raw.area?.parts ?? []).filter(isMoved).map(p => p.id));
+    const moved = new Set((raw.area?.parts ?? []).filter(keep.isMoved).map(p => p.id));
     const been = new Set(raw.area ? [raw.area.stage] : []);
     for (const left of story.left) {
-        const { works, parts } = kept(left);
+        const { works, parts } = keep.areaLeft(left);
         been.add(left.stage);
         for (const { spot, done } of works) flags[workFlag(left.stage, spot[0], spot[1])] = done;
-        for (const part of parts.filter(isMoved)) moved.add(part.id);
+        for (const part of parts.filter(keep.isMoved)) moved.add(part.id);
     }
-    for (const { id, stage } of AREAS) flags[beenFlag(id)] = been.has(stage);
+    for (const { id, stage } of AREAS) {
+        flags[beenFlag(id)] = been.has(stage);
+        flags[openFlag(id)] = been.has(stage) || isOpenStage(story, stage);
+    }
     for (const { id } of PARTS) flags[movedFlag(id)] = moved.has(id) && story.parts.get(id) !== true;
     return flags;
 }
 
 /** What to do next, as one flag of many. */
-function nextFlags({ area, inside }: PikminRaw, story: Story, known: Flags): Flags {
+function nextFlags({ area, inside }: PikminRaw, story: Story): Flags {
     const total = (colour: number): number => (area?.field[colour] ?? 0) + (inside[colour] ?? []).reduce((sum, n) => sum + n, 0);
     const fromShip = (id: string): number => {
         const at = area?.parts.find(p => p.id === id)?.at;
@@ -231,7 +246,8 @@ function nextFlags({ area, inside }: PikminRaw, story: Story, known: Flags): Fla
     };
     const next = pickNext({
         area: area ? areaOfStage(area.stage)?.id : undefined,
-        been: new Set(AREAS.map(a => a.id).filter(id => known[beenFlag(id)])),
+        open: new Set(AREAS.filter(a => isOpenStage(story, a.stage)).map(a => a.id)),
+        onions: new Set(COLOURS.filter((_, c) => (story.onions & (1 << c)) !== 0)),
         has: { blue: total(0), red: total(1), yellow: total(2) },
         onShip: id => story.parts.get(id) === true,
         fromShip,
@@ -240,14 +256,19 @@ function nextFlags({ area, inside }: PikminRaw, story: Story, known: Flags): Fla
 }
 
 /** What the story has so far; empty in the challenge, which has no days, parts or onions to find. */
-function storyState(raw: PikminRaw, kept: (area: AreaLeft) => KeptArea): { counters: Record<string, number>; flags: Flags } {
+function storyState(raw: PikminRaw, keep: Keeper): { counters: Record<string, number>; flags: Flags } {
     const counters: Record<string, number> = {};
     const { story, inside } = raw;
+    if (!raw.playing) keep.forget();
+    const met = keep.met(raw);
     if (!story) return { counters, flags: {} };
-    const flags = areaFlags(raw, story, kept);
-    Object.assign(flags, nextFlags(raw, story, flags));
+    const flags = areaFlags(raw, story, keep);
+    Object.assign(flags, nextFlags(raw, story));
+    for (const { id } of SURPRISES) flags[metFlag(id)] = met.has(id);
     counters[DAY_COUNTER] = story.day;
-    counters['parts'] = [...story.parts.values()].filter(got => got).length;
+    const has = PARTS.filter(p => story.parts.get(p.id) === true);
+    counters[PARTS_COUNTER] = has.length;
+    counters[NEEDED_COUNTER] = has.filter(p => !p.optional).length;
     for (const [id, got] of story.parts) {
         flags[partFlag(id)] = got;
         flags[seenFlag(id)] = got || story.seen.has(id);
@@ -264,12 +285,12 @@ function storyState(raw: PikminRaw, kept: (area: AreaLeft) => KeptArea): { count
 }
 
 /** A part that isn't where it first lay, as someone to follow: a pin stands still. By its name once he knows it. */
-function movedParts(area: Area, flags: Flags): NpcActor[] {
-    return area.parts.filter(isMoved).map(({ id, at: [x, y, z] }) => ({ id, label: (flags[seenFlag(id)] ? PARTS.find(p => p.id === id)?.name : undefined) ?? UNSEEN_PART, x, y, z, roomId: ONLY_ROOM }));
+function movedParts(area: Area, flags: Flags, keep: Keeper): NpcActor[] {
+    return area.parts.filter(keep.isMoved).map(({ id, at: [x, y, z] }) => ({ id, label: (flags[seenFlag(id)] ? PARTS.find(p => p.id === id)?.name : undefined) ?? UNSEEN_PART, x, y, z, roomId: ONLY_ROOM }));
 }
 
-export function pikminState(raw: PikminRaw, asOf: number, kept = keptReader()): GameState {
-    const { counters, flags } = storyState(raw, kept);
+export function pikminState(raw: PikminRaw, asOf: number, keep = keeper()): GameState {
+    const { counters, flags } = storyState(raw, keep);
     const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN_MENUS_ID, position: null, objectives: {}, flags };
     if (raw.section !== SECTION.story || raw.screen <= SCREEN.files) return { phase: 'title', ...nowhere };
     if (raw.loading) return { phase: 'loading', ...nowhere };
@@ -296,7 +317,7 @@ export function pikminState(raw: PikminRaw, asOf: number, kept = keptReader()): 
         position: { x, y, z, headingDeg: turned < 0 ? turned + FULL_TURN : turned, roomId: ONLY_ROOM },
         counters: { ...counters, health: Math.max(0, captain.health), healthMax: captain.full },
         flags,
-        npcs: movedParts(area, flags),
+        npcs: movedParts(area, flags, keep),
     };
 }
 
@@ -307,11 +328,11 @@ export const pikminSource: GamePlugin = {
     supportedBuildIds: new Map([[PIKMIN_US_BUILD, { region: 'Pikmin (US, GPIE01, revision 1)' }]]),
     executableHints: [],
     createSession: memory => {
-        const kept = keptReader();
+        const keep = keeper();
         return {
             poll: () => {
                 const raw = readPikminRaw(memory);
-                return raw ? pikminState(raw, Date.now(), kept) : null;
+                return raw ? pikminState(raw, Date.now(), keep) : null;
             },
             close: () => undefined,
         };

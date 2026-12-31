@@ -2,7 +2,7 @@
   "id": "gamecube",
   "name": "GameCube",
   "author": "Ryandev",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "minSdk": "0.46.0",
   "sdkApi": 5,
   "credits": [
@@ -55,6 +55,11 @@
       "name": "LLCOOLT/ttyd",
       "for": "The Thousand-Year Door decompilation (MIT): RAM addresses, struct layouts, the story's steps, flags and file formats, read at commit 555085a",
       "url": "https://github.com/LLCOOLT/ttyd"
+    },
+    {
+      "name": "projectPiki/pikmin",
+      "for": "The Pikmin decompilation (CC0-1.0): RAM addresses, struct layouts, ids and file formats, read at commit bf264c8",
+      "url": "https://github.com/projectPiki/pikmin"
     },
     {
       "name": "RetroArch and its Dolphin core",
@@ -257,6 +262,36 @@
           "name": "G8ME01 rev 0 (Paper Mario: The Thousand-Year Door US)",
           "kind": "image",
           "sha1": "53fbbb64f1965389f76072f46afdfd4dcd5b0bc2"
+        }
+      ]
+    },
+    {
+      "id": "pikmin",
+      "mapsSince": "0.11.0",
+      "title": "Pikmin",
+      "aliases": [],
+      "inputs": [
+        {
+          "label": "Pikmin (US, GPIE01, revision 1), as a plain disc image: .iso or .gcm",
+          "folders": [
+            "~/.local/share/chimera/content/ngc",
+            "~/Emulation/roms/gc",
+            "~/ROMs/gc",
+            "~/roms/gc",
+            "~/Games/GameCube"
+          ],
+          "extensions": [
+            ".iso",
+            ".gcm"
+          ]
+        }
+      ],
+      "builds": [
+        {
+          "id": "GPIE01.01",
+          "name": "GPIE01 rev 1 (Pikmin US)",
+          "kind": "image",
+          "sha1": "ddad408847f76dcbdd542b54329fca0c02fc4fd8"
         }
       ]
     }

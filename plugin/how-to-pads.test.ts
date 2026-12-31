@@ -78,6 +78,9 @@ const GAMES: Readonly<Record<string, PadNotes>> = {
     'paper-mario-ttyd': {
         sets: ['shared'],
     },
+    pikmin: {
+        sets: ['shared'],
+    },
 };
 
 /* no How to Play written yet: the first section one gets brings its row above */

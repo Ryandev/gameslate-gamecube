@@ -5,7 +5,7 @@
         {
             "id": "GPIE01.01",
             "label": "US, second print (GPIE01)",
-            "verification": "unit_only"
+            "verification": "shared_save"
         }
     ],
     "map": {
@@ -116,7 +116,7 @@
         },
         "map.items": {
             "state": "yes",
-            "seen": "Every one of the 30 ship parts, built from the disc."
+            "seen": "Every one of the 30 ship parts, built from the disc; one lying off its spot, in the running game."
         },
         "map.exits": {
             "state": "na"
@@ -130,11 +130,11 @@
         },
         "map.clearsFound": {
             "state": "partial",
-            "note": "Read and tested; not yet seen beside the running game."
+            "note": "Read and tested; none was seen ticking in the running game."
         },
         "map.nextMarked": {
             "state": "partial",
-            "note": "The part Next names is marked; not yet seen beside the running game."
+            "note": "The part or Onion Next names is marked; not seen in the running game."
         },
         "map.routes": {
             "state": "no"
@@ -151,7 +151,7 @@
         },
         "items.vitals": {
             "state": "partial",
-            "note": "Health was full both times, and the day's clock ran on and stood still in the pause; no number of the game's to put beside them."
+            "note": "Health and the day’s clock are read; the game shows no number to put beside them."
         },
         "items.level": {
             "state": "na"
@@ -169,31 +169,29 @@
             "state": "no"
         },
         "missions.main": {
-            "state": "partial",
-            "note": "The 25 parts the ship needs, by area; not yet seen beside the running game."
+            "state": "no"
         },
         "missions.walkthrough": {
             "state": "partial",
-            "note": "One step at a time: the nearest part he has the Pikmin for; not yet seen beside the running game."
+            "note": "One step at a time, for every part. Played through in the tests; not seen moving on in the running game."
         },
         "missions.side": {
             "state": "partial",
-            "note": "The five parts the ship can do without; not yet seen beside the running game."
+            "note": "The five parts the ship can do without; none was seen ticking in the running game."
         },
         "missions.optionalBosses": {
             "state": "no"
         },
         "missions.requirements": {
             "state": "partial",
-            "note": "How many Pikmin, of which colour, and what is in the way; not yet seen beside the running game."
+            "note": "How many Pikmin, of which colours, and what is in the way, held against the disc."
         },
         "missions.collectibles": {
-            "state": "partial",
-            "note": "15 and 29 parts, as the game counts them on two shared saves; none has been seen to tick."
+            "state": "no"
         },
         "missions.showOnMap": {
             "state": "partial",
-            "note": "Each part's row opens its place on the Map; not yet seen beside the running game."
+            "note": "Each part opens its place on the Map; not seen in the running game."
         },
         "missions.timeline": {
             "state": "no"
@@ -244,7 +242,7 @@
         },
         "ref.fillsInAsYouPlay": {
             "state": "yes",
-            "seen": "A creature appears once he has been where it lives."
+            "seen": "A creature appears once he has been where it lives, or has met it."
         },
         "chat.knowsYourGame": {
             "state": "partial",

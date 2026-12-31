@@ -1,10 +1,18 @@
 # Pikmin
 
 <!-- mabel:game-support:start -->
-<!-- mabel:game-support:end -->
 
-**Not in the plugin's lists yet.** The reader and the maps are built and tested offline. The game is switched on (in
-`plugin/live.ts`, `plugin/assets.ts` and `plugin/manifest.json`) once a run on the gaming PC has shown it right.
+| Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
+|---|---|---|---|---|---|---|---|
+| [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading) | items, objectives, POIs, auto-hide, notes | counters; missions (side) | ref (3) |
+
+**2 stars: 42%**
+
+Map 13 of 25, Items 1 of 7, Missions 0 of 8, Manual 6 of 14, Chat 0 of 3
+
+Not in this game: Switch floors (No area has one floor over another); Floor names as in the game (No area has one floor over another); Other floors shown faintly (No area has one floor over another); People (Nobody else is there to meet); Rivals and other players (There are no rivals and no other players); Exits (An area has no ways out: areas are chosen on a screen of their own); Tap a stair to change floor (No area has one floor over another); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience)
+
+<!-- mabel:game-support:end -->
 
 ## Builds & Asset Extraction
 
@@ -40,6 +48,8 @@ What each is read from, all of it found again in the disc's own `main.dol`, in t
 | walls | the list under `itemMgr` | the wall's own check of its stages |
 | the areas he has left: walls, bridges, boxes, parts put down | `generatorCache` | `GeneratorCache`'s `load` and `preload` |
 | the parts still lying in the area, and where each lay at first | `radarInfo` | the radar's own `getPartsPos`, `Pellet::startAI`, `BTeki::startAI` |
+| the creatures he has met | the log's pages, `playerState` + 0x78, and who holds a part near him | `ResultFlags::setFlag`, and its list of pages in the program |
+| the areas open to him | `gameflow` + 0x1c8 | the choice of areas' own check, `openStage` |
 | the parts he has been told of | `playerState`'s flags, from 32 on | `DemoFlags::isFlag` and the check that speaks of a part |
 | bridges and boxes | `workObjectMgr` | each one's own check that it is finished |
 
@@ -70,15 +80,19 @@ What a player looks at a second screen for, and where it stands:
 |---|---|
 | How much of the day is left, and which day of 30 it is | Inventory, as time left in minutes and seconds |
 | How many Pikmin of each colour are out, and how many in the Onion | Inventory, by colour; the Onions by leaf, bud and flower too |
-| What can I fetch now, with what I have | Next: the nearest to the ship of the parts he has the Pikmin for |
+| What can I do now, with what I have | Next: an Onion of a new colour, then the parts he has the Pikmin for, those the ship needs first and the nearest to the ship first, then another area that is open, then more Pikmin |
+| How many the ship needs, and how many are home | Inventory (25 it can't fly without, 30 in all) and Ref, "A day" |
 | Which part is where, and which the ship can do without | the Map, and Missions, by area |
 | What to bring for it, what is in the way, what guards it | the part's row in Missions |
 | What stands in the way, and what breaks it | the wall's, bridge's or box's pin |
-| How is this creature beaten | Ref, once he has been where it lives |
+| How is this creature beaten | Ref: an ordinary one once he has been where it lives, one that is a surprise once he has met it |
 
 **The words are ours**, from the game's own files (how many a part takes, where it lies, what lives near) and from facts
-read by hand on Pikipedia's pages of the five areas, of five parts and its list of the parts (2026-12-31). No sentence is copied. Missions names
-no day: the plan is the player's.
+read by hand on Pikipedia's pages of the five areas, of ten parts and its list of the parts (2026-12-31). No sentence is copied. Missions names
+no day to do a thing on: the plan is the player's.
+
+**Which colours a part takes** is held against the disc (`tools/ways.test.ts`): along the game's own paths from each part
+to the ship, no way round a stone wall asks for yellow, none round deep water for blue, and none round fire for red.
 
 Left for later: pictures of the parts from the disc, and creatures live with the days they come.
 
@@ -87,17 +101,22 @@ Left for later: pictures of the parts from the disc, and creatures live with the
 - **Not tracked:** a wall of an area he has never been to has no tick, and needs none.
 - **Not tracked:** where a part put down lies is on the Map only while he is in its area; elsewhere its first spot says it was moved.
 - **Not shown:** creatures, and the pellets and flowers that give new Pikmin.
-- **Can be wrong:** nothing here has been seen beside a running game yet.
-- **Can be wrong:** Next counts a colour as wanted for a wall even once that wall is down, so with none of that colour left it passes the part over.
+- **Can be wrong:** no part, wall or bridge has been seen to tick in a running game; what was seen is under Verification.
+- **Can be wrong:** a big creature he has met but not beaten can leave Ref again once Mabel or the game is started anew: the game forgets it at the day's end unless it wrote of it that evening.
+- **Can be wrong:** Next counts a colour as wanted for a wall even once that wall is down, so with too few of that colour left it passes the part over.
 - **Can be wrong:** Next goes by the way to the ship as the crow flies, not by the path they carry along.
 - **Can be wrong:** a bridge counts as built once its last stretch shows, for the game builds them in order.
+- **Can be wrong:** a part moved on one day and left again on another is drawn at its first spot if Mabel was started after that: the game no longer knows. In a game played on without a stop it is right.
+- **Can be wrong:** the emulator can stand still in this game, and then so does Mabel (Verification, at the end).
 - **Not supported:** the first print of the US version, and the European and Japanese ones.
 - **Not supported:** the challenge mode has its place and its Pikmin, but nothing of its score.
 
 ## Verification
 
 The tests make their own memory and files. `tools/disc.test.ts` reads the player's own disc (`PIKMIN_DISC`): each of the
-30 parts is marked once, in the area Missions has it in and with the number it asks for, and all five levels read. The maps were looked at in the app with made-up states.
+30 parts is marked once, in the area Missions has it in and with the number it asks for, and all five levels read.
+`tools/ways.test.ts` holds the guide to the same disc: each part's colours, which parts a creature holds, and the areas each
+creature of Ref lives in. `next.test.ts` plays whole games by doing only what Next says, at five paces, to the last part. The maps were looked at in the app with made-up states.
 
 **On shared saves** (2026-12-31), from archive.org's copy of GameFAQs' saves (`gamefaqs-saves-2021-12-22`, folder
 `516498-pikmin`). Each US file holds up to four games. In every one the count the file gives for a colour is the sum of
@@ -127,6 +146,27 @@ each picture):
 It found one fault: on the choice of areas the parts have no names in memory yet, so Mabel said 0 of 30. They are read by
 their order now, and by name too where there is one.
 
-**Still to be seen:** a part carried home, a part put down on the way, a wall that falls, the ponds in the game beside
-Render, the end of a day. The Dolphin core froze in eleven of some thirteen starts: the first
-seven before the title, the others while something loads, once its fast memory access was switched off.
+**A second run** (2026-12-31, ten minutes, headless and silent), on day 27 of `pikmin.2314.gci` with one change: 50 blue
+Pikmin in the Onion in place of 15, so that a part could be lifted (our own copy, sha1
+`928025d6ce3a51946e04e0d7acc1941cc6b829cf`).
+
+| Seen on the game's screen | Mabel |
+|---|---|
+| Choosing an area: 15 of 30 parts, 8 red, 63 yellow, 50 blue; the Distant Spring chosen | the same; "Land in the Distant Spring" |
+| Landed there: 9 Pikmin outside, 130 in all | 9 outside (1 blue, 1 red, 7 yellow), 130 in all |
+| All 50 blue called out: 50 with him, 59 outside; the blue Onion empty | 51 blue outside, 59 in all; none in the blue Onion |
+| In the pond by the ship, dark green under a pale net of light | the arrow in the water, the same green and net in Render |
+| The Repair-type Bolt in the water, off its ledge, where an earlier day left it | shown there by its name, its first spot grey |
+
+It found one fault, on that bolt: once an area is loaded the game takes a part's place for its first spot, so Mabel drew the
+bolt on its ledge. The first spot is now remembered from the choice of areas on. The last row is what the reader makes of the
+run's own memory since that fix.
+
+**Still to be seen:** a part carried home (the game stood still before the Pikmin had lifted it), a part put down, a wall that
+falls, the end of a day, and the second save in an area.
+
+**The emulator stands still.** The Dolphin core froze in eleven of some thirteen starts of the first run, the first seven
+before the title. What helped is its fast memory access switched off (`dolphin_fastmem = "disabled"`): with that the title
+came, and both starts of the second run reached an area in 40 seconds. Both then froze in play, after 20 seconds and after
+two and a half minutes. Keeping the graphics chip in step (`SyncGPU = True`) didn't stop it. No setting tried makes it reliable, so a
+player can meet this too. Mabel only reads, but the game wasn't tried here without it beside.

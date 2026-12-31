@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "gameId": "pikmin",
+  "requiresStateSchema": 2,
+  "title": "Pikmin",
+  "capabilities": [
+    "location",
+    "stats",
+    "inventory",
+    "map_2d"
+  ],
+  "items": {},
+  "locations": {
+    "menus": {
+      "name": "Menus"
+    },
+    "impact-site": {
+      "name": "The Impact Site"
+    },
+    "forest-of-hope": {
+      "name": "The Forest of Hope"
+    },
+    "forest-navel": {
+      "name": "The Forest Navel"
+    },
+    "distant-spring": {
+      "name": "The Distant Spring"
+    },
+    "final-trial": {
+      "name": "The Final Trial"
+    }
+  }
+}

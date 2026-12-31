@@ -4,6 +4,7 @@ import { primeExtractor } from './metroid-prime/tools/assets.js';
 import { re4Extractor } from './resident-evil-4/tools/assets.js';
 import { sunshineExtractor } from './super-mario-sunshine/tools/assets.js';
 import { ttydExtractor } from './paper-mario-ttyd/tools/assets.js';
+import { pikminExtractor } from './pikmin/tools/assets.js';
 import { twwExtractor } from './wind-waker/tools/assets.js';
 
 /* What the cog's extraction jobs build from the player's own disc images: each game's maps. */
@@ -16,6 +17,7 @@ const plugin: PluginAssetsModule = {
         ['resident-evil-4', re4Extractor],
         ['super-mario-sunshine', sunshineExtractor],
         ['paper-mario-ttyd', ttydExtractor],
+        ['pikmin', pikminExtractor],
     ]),
 };
 export default plugin;

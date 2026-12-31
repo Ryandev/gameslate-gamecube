@@ -48,9 +48,10 @@ reader and the Map, round 2 (2026-12-31) the water, the areas he has left, Missi
   game's own pictures and at its own strength. _(the lead, 2026-12-31: "draw it with the game's own water surface")_
 - **PIKMIN-31** The walls, bridges and boxes of an area he has left tick as he left them, from what the game itself keeps;
   an area it keeps, and the one he is in, count as visited. _(the lead, 2026-12-31)_
-- **PIKMIN-32** A part put down on the way is followed where it lies while he is in its area; its first spot then only
-  says that it lay there. Less than the game's own 40 units is no move, for it puts such a part back. _(the lead,
-  2026-12-31)_
+- **PIKMIN-32** A part put down on the way, or dropped by the creature that held it, is followed where it lies while he is
+  in its area; its first spot then only says that it lay there. Less than the game's own 40 units is no move, for it puts
+  such a part back; one a creature held has moved as soon as it is dropped. That holds on the days after too, though the game
+  forgets the first spot when it loads the area. _(the lead, 2026-12-31)_
 - **PIKMIN-33** At the strictest level a player new to an area sees where each part is, as "Ship part": the game's own
   radar marks them all alike and names none. It goes by its name once the game has told him of it. _(the lead,
   2026-12-31)_
@@ -62,14 +63,22 @@ reader and the Map, round 2 (2026-12-31) the water, the areas he has left, Missi
 ## Missions, Next and Ref
 
 - **PIKMIN-34** Missions has each ship part once, under its area, and only for areas he has been to: what to bring, what
-  is in the way and how to beat what guards it. The five the ship can do without are apart, as side quests. An unseen part goes by where
-  it is. No step names a day: the plan is his. _(the lead, 2026-12-31)_
-- **PIKMIN-35** How many a part asks for, and its area, are the disc's own. _(the lead, 2026-12-31)_
-- **PIKMIN-36** Next is the part nearest to the ship, in the area he is in, that he has the Pikmin for: enough to lift
-  it, of its colour where only one can carry it, and some of each colour the way takes. With none: another area where one
-  can be fetched, or more Pikmin. _(the lead, 2026-12-31)_
-- **PIKMIN-37** Ref has the controls, a day, the three colours, and each creature by how to beat it, once he has been
-  where it lives. _(the lead, 2026-12-31)_
+  is in the way and how to beat what guards it. The five the ship can do without are apart, as side quests. An unseen part
+  goes by where it is, and no word of its name is said. No step names a day to do it on: the plan is his. _(the lead,
+  2026-12-31)_
+- **PIKMIN-35** How many a part asks for, its area, and the colours its way home takes (yellow for stone walls, blue for
+  water, red for fire) are the disc's own. _(the lead, 2026-12-31)_
+- **PIKMIN-36** Next is one step he can do now, in this order: the Onion of a colour he hasn't got, where he is; the part
+  nearest to the ship that he has the Pikmin for, those the ship needs before those it can do without; another area that
+  is open, one with a new Onion first; more Pikmin, only when nothing anywhere can be done. On the choice of areas it says
+  which to land in. A player who does only what it says brings home every part. _(the lead, 2026-12-31)_
+- **PIKMIN-37** Ref has the controls, a day, the three colours, and each ordinary creature by how to beat it, once he has
+  been to an area it lives in. It names no area he hasn't been to. _(the lead, 2026-12-31)_
+- **PIKMIN-38** A creature that is a surprise is in Ref only once he has met it: the game's log has a page for it, he has
+  stood by it, or he was told of the part it held. _(the lead, 2026-12-31: "a boss only once he has been near it or it holds
+  a part he was told of")_
+- **PIKMIN-39** He reads that the ship needs 25 of its 30 parts by the end of day 30, how many of those he has, and at each of
+  the other five that the ship can fly without it. _(the lead, 2026-12-31)_
 
 ## The rest
 

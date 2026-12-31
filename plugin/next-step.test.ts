@@ -2,6 +2,9 @@ import type { Condition } from '@mabelguide/sdk';
 import { playAsNext } from '@mabelguide/sdk/testing';
 import { describe, expect, it } from 'vitest';
 import plugin from './live.js';
+import { hasBeen } from './pikmin/flags.js';
+import { NEXT_FLAGS } from './pikmin/next.js';
+import { AREAS } from './pikmin/stages.js';
 
 /*
  * Steps that name a held-back thing on purpose, by pack: the step's id, and why ("the song it
@@ -11,6 +14,10 @@ const SAID_ON_PURPOSE: Record<string, Record<string, string>> = {
     /* its quest waits for the pearls' count, which the game adds up from the pearls and this walk doesn't */
     'wind-waker': { master_sword: 'the sword it draws, long after the third pearl' },
 };
+
+/* a pack whose Next follows no story but what the reader picks: every step it can pick, held from the start,
+ * in the areas he has to be in for it */
+const PICKED: Record<string, Condition> = { pikmin: { all: [...AREAS.map(a => hasBeen(a.id)), ...NEXT_FLAGS.map(flag => ({ flag }))] } };
 
 /*
  * The Next card, the AI's facts and its question all say the next step's title, so that title may
@@ -80,7 +87,7 @@ describe('playing a walkthrough as Next', () => {
 it.each(plugin.packs.map(p => [p.id, p.catalogue] as const))(
     '%s: what is next names nothing the pack still holds back',
     (id, catalogue) => {
-        const { seen, told } = playAsNext(catalogue);
+        const { seen, told } = playAsNext(catalogue, PICKED[id]);
         expect(seen.length > 0).toBe(catalogue.walkthrough !== undefined);
         const onPurpose = Object.keys(SAID_ON_PURPOSE[id] ?? {});
         const stepOf = (line: string) => line.slice(0, line.indexOf(':'));

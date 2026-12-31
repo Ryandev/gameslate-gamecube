@@ -1,6 +1,6 @@
 /*! Derived from projectPiki/pikmin (CC0-1.0): which of its files a day loads (GameCoreSection's generators), when an onion stands where (GenObjectItem::birth), and what each wall and bridge is (its ObjTypes, WorkObjectMgr's names) */
 import type { Condition, MapLandmark } from '@mabelguide/sdk';
-import { COLOUR_NAMES, colourAt, DAY_COUNTER, hasBeen, hasOnion, workFlag } from '../flags.js';
+import { COLOUR_NAMES, colourAt, DAY_COUNTER, hasBeen, hasOnion, waitingOnionPin, workFlag } from '../flags.js';
 import { hasPart, movedPin, PARTS, partMoved, partSeen, UNSEEN_PART, unseenPin } from '../parts.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import type { Area } from '../stages.js';
@@ -43,7 +43,7 @@ function onion(colour: number, name: string): Pin | undefined {
     if (!which) return undefined;
     const waiting = name === NOT_YET;
     return {
-        id: waiting ? `${which}-onion-waiting` : `${which}-onion`,
+        id: waiting ? waitingOnionPin(which) : `${which}-onion`,
         label: `${COLOUR_NAMES[which]} Onion`,
         category: PIN_CATEGORIES.onions,
         tint: TINTS[which],
@@ -74,7 +74,7 @@ function part(id: string, loads: readonly Load[], held: boolean, area: Area): Pi
             category: PIN_CATEGORIES.parts,
             tint: LEFT_TINT,
             hiddenWhen: { not: partMoved(id) },
-            context: 'It has been carried some of the way, and lies where it was put down. While you are in this area the Map shows that spot too.',
+            context: 'It lies where it was dropped or put down since. While you are in this area the Map shows that spot too.',
         },
     ];
 }

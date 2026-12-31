@@ -1,4 +1,4 @@
-/*! Derived from projectPiki/pikmin (CC0-1.0): the US second print's symbols (config/GPIE01_01/symbols.txt) and the classes' fields (include/gameflow.h, FlowController.h, PlayerState.h, GameStat.h, Creature.h, Navi.h, Generator.h, RadarInfo.h, Pellet.h, Boss.h, teki.h, ObjectMgr.h, BuildingItem.h, WorkObject.h, system.h) */
+/*! Derived from projectPiki/pikmin (CC0-1.0): the US second print's symbols (config/GPIE01_01/symbols.txt) and the classes' fields (include/gameflow.h, FlowController.h, PlayerState.h, ResultFlags.h, GameStat.h, Creature.h, Navi.h, Generator.h, RadarInfo.h, Pellet.h, Boss.h, teki.h, ObjectMgr.h, BuildingItem.h, WorkObject.h, system.h) */
 
 /*
  * Where the game keeps what the pack reads. The decompilation builds this disc's own program byte
@@ -30,6 +30,8 @@ export const PIKMIN_SYMBOLS = {
 export const PIKMIN_OFFSETS = {
     /* the game's flow */
     f_settings: 0x20,
+    /* a bit for each area that is open to him */
+    f_open: 0x1c8,
     f_movies: 0x1dc,
     f_dayEnd: 0x1e4,
     f_section: 0x1ec,
@@ -58,6 +60,8 @@ export const PIKMIN_OFFSETS = {
     /* the player's progress */
     /* a bit for each thing he has been told: the parts he has come near from 32 on */
     p_told: 0x5c,
+    /* two bits for each page his log may get: what he met that day, or has beaten */
+    p_pages: 0x78,
     p_count: 0x174,
     p_parts: 0x178,
     p_onions: 0x184,
@@ -132,3 +136,6 @@ export const BOX_IN_PLACE = 2;
 /** How many bytes the game has for all the areas he has left. */
 export const KEPT_BYTES = 0x6c00;
 export const PART_COUNT = 30;
+/** Which page of his log a creature has, by its place in the game's list of pages (ResultFlags::flagTable), as this disc's own program has it. */
+export const PAGE = { progg: 30, puffstool: 32, longLegs: 36, snagret: 38, emperor: 39, goolix: 40, mamuta: 41, breadbug: 45 } as const;
+export const PAGE_BYTES = 38;

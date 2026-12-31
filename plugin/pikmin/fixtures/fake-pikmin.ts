@@ -1,6 +1,6 @@
 import { Bytes } from '@mabelguide/sdk';
 import type { GameMemory } from '@mabelguide/sdk/plugin';
-import { BOX_FUNCTIONS, BOX_IN_PLACE, BRIDGE_FUNCTIONS, KIND, PIKMIN_OFFSETS as O, PIKMIN_SYMBOLS as S, SCREEN, SECTION } from '../addresses.js';
+import { BOX_FUNCTIONS, BOX_IN_PLACE, BRIDGE_FUNCTIONS, KIND, PAGE, PAGE_BYTES, PIKMIN_OFFSETS as O, PIKMIN_SYMBOLS as S, SCREEN, SECTION } from '../addresses.js';
 import { MEM1_END, MEM1_START } from '../../gamecube/mem1.js';
 import { PARTS } from '../parts.js';
 import { fakeStore, type FakeAreaLeft } from './fake-store.js';
@@ -10,7 +10,7 @@ import { PIKMIN_US_BUILD } from '../stages.js';
  * Hand-made Pikmin memory for tests: a MEM1 with only what the pack reads written into it, at the
  * places addresses.ts names. Values are made up; none is copied from a save.
  */
-const PLACE = { settings: 0x80500000, movies: 0x80501000, area: 0x80502000, system: 0x80503000, player: 0x80504000, parts: 0x80505000, items: 0x80510000, fixed: 0x80511000, works: 0x80512000, captains: 0x80513000, list: 0x80513100, captain: 0x80514000, props: 0x80516000, map: 0x80518000, told: 0x80519000, radar: 0x8051a000, kept: 0x8051b000, keptAreas: 0x8051c000, keptBytes: 0x80520000, lying: 0x80700000, things: 0x80600000 } as const;
+const PLACE = { settings: 0x80500000, movies: 0x80501000, area: 0x80502000, system: 0x80503000, player: 0x80504000, parts: 0x80505000, items: 0x80510000, fixed: 0x80511000, works: 0x80512000, captains: 0x80513000, list: 0x80513100, captain: 0x80514000, props: 0x80516000, map: 0x80518000, told: 0x80519000, pages: 0x80519800, radar: 0x8051a000, kept: 0x8051b000, keptAreas: 0x8051c000, keptBytes: 0x80520000, lying: 0x80700000, things: 0x80600000 } as const;
 const THING_BYTES = 0x1000;
 const PART_BYTES = 0xe0;
 
@@ -62,6 +62,10 @@ export interface FakePikmin {
     lying?: readonly FakeLying[];
     /** the ids of the parts he has come near */
     seen?: readonly string[];
+    /** the pages of his log, by the game's place for each: 1 met today, 2 beaten */
+    pages?: Readonly<Record<number, 1 | 2>>;
+    /** bit by bit, the areas open to him */
+    open?: number;
     /** the areas he has left */
     left?: readonly FakeAreaLeft[];
     at?: readonly [number, number, number] | null;
@@ -93,6 +97,7 @@ export function fakePikminMem1(f: FakePikmin = {}): Uint8Array {
     f32(flow + O.f_hour, f.hour ?? 13);
     f32(flow + O.f_hourSeconds, 60);
     u32(flow + O.f_day, f.day ?? 8);
+    u32(flow + O.f_open, f.open ?? 0b1111);
     u32(S.system, PLACE.system);
     u32(PLACE.system + O.y_loading, f.loading ? 1 : 0);
     u32(S.flowCont + O.c_area, PLACE.area);
@@ -163,6 +168,14 @@ export function fakePikminMem1(f: FakePikmin = {}): Uint8Array {
     /* the four bytes of the parts lie behind others, which say nothing of them */
     u32(PLACE.told, 0xffffffff);
     PARTS.forEach(({ id }, i) => f.seen?.includes(id) && u8(PLACE.told + 4 + (i >> 3), (mem[PLACE.told + 4 + (i >> 3) - MEM1_START] ?? 0) | (1 << (i & 7))));
+
+    u32(PLACE.player + O.p_pages, PLACE.pages);
+    /* every page but those asked after is one he has read */
+    const asked = new Set<number>(Object.values(PAGE));
+    for (let page = 0; page < PAGE_BYTES * 4; page++) {
+        const [at, shift] = [PLACE.pages + (page >> 2), (page & 3) * 2];
+        u8(at, (mem[at - MEM1_START] ?? 0) | ((f.pages?.[page] ?? (asked.has(page) ? 0 : 2)) << shift));
+    }
 
     u32(S.radar, PLACE.radar);
     let shown = PLACE.radar + O.r_first;

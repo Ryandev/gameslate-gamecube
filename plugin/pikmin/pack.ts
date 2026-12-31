@@ -1,14 +1,16 @@
 import { guard, themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
-import { COLOUR_NAMES, DAY_COUNTER, GROWTH, grownCounter, hasOnion, inFieldCounter, inOnionCounter, SHOWN_ORDER } from './flags.js';
+import { COLOUR_NAMES, DAY_COUNTER, GROWTH, NEEDED_COUNTER, PARTS_COUNTER, grownCounter, hasOnion, inFieldCounter, inOnionCounter, SHOWN_ORDER } from './flags.js';
 import { PART_COUNT } from './addresses.js';
 import { manual, reference } from './guide/manual.js';
 import { missions, missionSections } from './guide/missions.js';
 import { walkthrough } from './guide/walkthrough.js';
+import { PARTS } from './parts.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { PIKMIN_GAME_ID, PIKMIN_MENUS_ID } from './source.js';
 import { AREAS, type Colour } from './stages.js';
 
 const LAST_DAY = 30;
+const NEEDED_PARTS = PARTS.filter(p => !p.optional).length;
 const GROWN = { leaf: 'leaves', bud: 'buds', flower: 'flowers' } as const;
 
 const counted = (id: string, label: string, colour: Colour): Catalogue['counters'][number] => ({ id, label, amount: true, revealWhen: hasOnion(colour) });
@@ -20,7 +22,8 @@ export const catalogue: Catalogue = {
         { id: 'healthMax', label: 'Full health', amount: true },
         { id: DAY_COUNTER, label: 'Day', max: LAST_DAY, amount: true },
         { id: 'dayLeft', label: 'Left of today', format: 'playtime', amount: true },
-        { id: 'parts', label: 'Ship parts', max: PART_COUNT, amount: true },
+        { id: NEEDED_COUNTER, label: 'Parts it can’t fly without', max: NEEDED_PARTS, amount: true },
+        { id: PARTS_COUNTER, label: 'All ship parts', max: PART_COUNT, amount: true },
         ...SHOWN_ORDER.flatMap(c => [
             counted(inFieldCounter(c), `${COLOUR_NAMES[c]} outside`, c),
             counted(inOnionCounter(c), `${COLOUR_NAMES[c]} in the Onion`, c),
@@ -29,7 +32,7 @@ export const catalogue: Catalogue = {
     ],
     flagSets: [],
     inventoryLayouts: [
-        { kind: 'counters', id: 'today', title: 'Today', counters: [DAY_COUNTER, 'dayLeft', 'parts'], hideMissing: true },
+        { kind: 'counters', id: 'today', title: 'Today', counters: [DAY_COUNTER, 'dayLeft', NEEDED_COUNTER, PARTS_COUNTER], hideMissing: true },
         { kind: 'counters', id: 'field', title: 'Outside', counters: SHOWN_ORDER.map(inFieldCounter), hideMissing: true },
         { kind: 'counters', id: 'onions', title: 'In the Onions', counters: SHOWN_ORDER.map(inOnionCounter), hideMissing: true },
         ...SHOWN_ORDER.map(c => ({ kind: 'counters' as const, id: `${c}-onion`, title: `${COLOUR_NAMES[c]} Onion`, counters: GROWTH.map(g => grownCounter(c, g)), hideMissing: true })),
@@ -58,7 +61,7 @@ function describeState(state: GameState): string[] {
     if (!c) return [`Loading ${area.name}`];
     return [
         `In ${area.name}`,
-        ...(c[DAY_COUNTER] === undefined ? [] : [`Day ${c[DAY_COUNTER]} of ${LAST_DAY}, with ${c['parts']} of ${PART_COUNT} ship parts`]),
+        ...(c[DAY_COUNTER] === undefined ? [] : [`Day ${c[DAY_COUNTER]} of ${LAST_DAY}, with ${c[PARTS_COUNTER]} of ${PART_COUNT} ship parts`]),
         ...SHOWN_ORDER.flatMap(colour => {
             const out = c[inFieldCounter(colour)];
             const inside = c[inOnionCounter(colour)];

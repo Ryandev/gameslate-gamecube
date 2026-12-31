@@ -1,30 +1,52 @@
+import { nextArea, nextFlag, nextLanding, nextOnion, NEXT_GROW, NEXT_GROW_CHOOSING } from './flags.js';
 import { PART_NOTES, type PartNotes } from './guide/part-notes.js';
-import { NEXT_AREA, NEXT_GROW, nextFlag } from './flags.js';
-import { COLOURS, type Colour } from './stages.js';
+import { PARTS } from './parts.js';
+import { AREAS, COLOURS, type Area, type Colour } from './stages.js';
 
 /** How many of each colour he has, outside and in the Onions together. */
 export type Pikmin = Readonly<Record<Colour, number>>;
 
-/** Whether the Pikmin he has can bring a part home: enough to lift it, and some of each colour the way there takes. */
-export function canFetch({ least, carriers, helpers = [] }: PartNotes, has: Pikmin): boolean {
+/** Whether the Pikmin he has can bring a part home: enough who can lift it, and as many of each colour as the way there and back takes. */
+export function canFetch({ least, carriers, helpers = {} }: PartNotes, has: Pikmin): boolean {
     const lifting = carriers ? has[carriers] : COLOURS.reduce((sum, c) => sum + has[c], 0);
-    return lifting >= least && helpers.every(c => has[c] > 0);
+    return lifting >= least && COLOURS.every(c => has[c] >= (helpers[c] ?? 0));
 }
 
-/**
- * The one flag of `nextFlag`, NEXT_AREA and NEXT_GROW that holds. A part of the area he is in comes
- * first, the nearest to the ship: the way it has to be carried. It is no plan for the day.
- */
-export function pickNext(now: { readonly area: string | undefined; readonly been: ReadonlySet<string>; readonly has: Pikmin; readonly onShip: (part: string) => boolean; readonly fromShip: (part: string) => number }): string | undefined {
-    const left = PART_NOTES.filter(p => now.been.has(p.area) && !now.onShip(p.id));
-    const can = left.filter(p => canFetch(p, now.has));
-    const here = can.filter(p => p.area === now.area).sort((a, b) => now.fromShip(a.id) - now.fromShip(b.id));
-    const nearest = here[0];
-    if (nearest) return nextFlag(nearest.id);
-    if (can.length > 0) return NEXT_AREA;
-    /* with all he knows of on the ship there is nothing to grow for: a new area is what is left */
-    if (left.length > 0) return NEXT_GROW;
-    return PART_NOTES.every(p => now.onShip(p.id)) ? undefined : NEXT_AREA;
+export interface Now {
+    /** where he is; undefined on the choice of areas */
+    readonly area: string | undefined;
+    /** the areas the game lets him choose */
+    readonly open: ReadonlySet<string>;
+    /** the colours whose Onion he has found */
+    readonly onions: ReadonlySet<Colour>;
+    readonly has: Pikmin;
+    readonly onShip: (part: string) => boolean;
+    readonly fromShip: (part: string) => number;
 }
 
-export const NEXT_FLAGS: readonly string[] = [...PART_NOTES.map(p => nextFlag(p.id)), NEXT_AREA, NEXT_GROW];
+const isNeeded = (id: string): boolean => PARTS.some(p => p.id === id && !p.optional);
+
+/** The one flag of NEXT_FLAGS that holds; undefined with every part on the ship. It is no plan for the days. */
+export function pickNext(now: Now): string | undefined {
+    const left = PART_NOTES.filter(p => !now.onShip(p.id));
+    if (left.length === 0) return undefined;
+    const can = left.filter(p => canFetch(p, now.has)).sort((a, b) => now.fromShip(a.id) - now.fromShip(b.id));
+    const newOnion = ({ onion }: Area): Colour | undefined => (onion && !now.onions.has(onion) ? onion : undefined);
+    const here = AREAS.find(a => a.id === now.area);
+    if (here) {
+        /* a new colour opens more than any one part, and it is found by walking there */
+        const colour = newOnion(here);
+        if (colour) return nextOnion(colour);
+        const lies = can.filter(p => p.area === here.id);
+        const first = lies.find(p => isNeeded(p.id)) ?? lies[0];
+        if (first) return nextFlag(first.id);
+    }
+    const others = AREAS.filter(a => a !== here && now.open.has(a.id));
+    const worth = (area: Area, counts: (part: PartNotes) => boolean): number => can.filter(p => p.area === area.id && counts(p)).length;
+    const most = (counts: (part: PartNotes) => boolean): Area | undefined => others.filter(a => worth(a, counts) > 0).sort((a, b) => worth(b, counts) - worth(a, counts))[0];
+    const area = others.find(newOnion) ?? most(p => isNeeded(p.id)) ?? most(() => true);
+    if (area) return here ? nextArea(area.id) : nextLanding(area.id);
+    return here ? NEXT_GROW : NEXT_GROW_CHOOSING;
+}
+
+export const NEXT_FLAGS: readonly string[] = [...PART_NOTES.map(p => nextFlag(p.id)), ...COLOURS.map(nextOnion), ...AREAS.flatMap(a => [nextArea(a.id), nextLanding(a.id)]), NEXT_GROW, NEXT_GROW_CHOOSING];

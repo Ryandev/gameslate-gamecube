@@ -1,6 +1,6 @@
 import { GameStateSchema, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
-import { keptReader } from './areas-left.js';
+import { keeper } from './keeper.js';
 import { PIKMIN_SYMBOLS as S, SCREEN, SECTION } from './addresses.js';
 import { fakePikminMem1, fakePikminMemory, type FakePikmin } from './fixtures/fake-pikmin.js';
 import { fakeStore } from './fixtures/fake-store.js';
@@ -193,11 +193,11 @@ describe('the areas he has left', () => {
     });
 
     it('PIKMIN-31: a day that changes what is kept is read, by the same reader', () => {
-        const kept = keptReader();
+        const keep = keeper();
         const flagOf = (stage: number) => {
             const raw = readPikminRaw(fakePikminMemory(fakePikminMem1({ left: [{ stage: 0, things: [{ kind: 'wall', at: [5, 6], stage }] }] })));
             if (!raw) throw new Error('no read');
-            return pikminState(raw, 1, kept).flags[workFlag(0, 5, 6)];
+            return pikminState(raw, 1, keep).flags[workFlag(0, 5, 6)];
         };
         expect([flagOf(2), flagOf(2), flagOf(3)]).toEqual([false, false, true]);
     });
@@ -224,6 +224,38 @@ describe('the areas he has left', () => {
         expect(on(decode({ lying }), 'moved-')).toEqual(['moved-uf08']);
     });
 
+    it('PIKMIN-32: one a creature held is somewhere else once it is dropped, though the game takes where it fell for its first spot', () => {
+        const at = [500, 0, 0] as const;
+        const held = ['ust1', 'uf02', 'uf03', 'uf06', 'uf09', 'un09', 'un11', 'un12'];
+        for (const { id } of PARTS) {
+            const flag = held.includes(id) ? [`moved-${id}`] : [];
+            expect(on(decode({ lying: [{ id, at }] }), 'moved-')).toEqual(flag);
+            expect(on(decode({ stage: 1, left: [{ stage: 0, parts: [{ id, at, from: at }] }] }), 'moved-')).toEqual(flag);
+            expect(on(decode({ lying: [{ id, at, in: 'creature' }] }), 'moved-')).toEqual([]);
+        }
+        expect(decode({ lying: [{ id: 'uf06', at }], seen: ['uf06'] }).npcs).toMatchObject([{ label: 'Geiger Counter', x: 500 }]);
+    });
+
+    it('PIKMIN-32: one put down on an earlier day is still told as moved once its area is loaded, where the game has lost its first spot', () => {
+        const [at, from] = [[500, 0, 0], [300, 0, 0]] as const;
+        const after = (keep: ReturnType<typeof keeper>, f: FakePikmin) => {
+            const raw = readPikminRaw(fakePikminMemory(fakePikminMem1(f)));
+            if (!raw) throw new Error('no read');
+            const state = pikminState(raw, 1, keep);
+            return [on(state, 'moved-'), (state.npcs ?? []).map(n => n.x)];
+        };
+        const keep = keeper();
+        const choosing: FakePikmin = { screen: SCREEN.areas, left: [{ stage: 0, parts: [{ id: 'un08', at, from }] }] };
+        const landed: FakePikmin = { lying: [{ id: 'un08', at }] };
+        expect(after(keep, choosing)).toEqual([['moved-un08'], []]);
+        expect(after(keep, landed)).toEqual([['moved-un08'], [500]]);
+        /* the day after, the store has lost it too */
+        expect(after(keep, { screen: SCREEN.areas, left: [{ stage: 0, parts: [{ id: 'un08', at, from: at }] }] })).toEqual([['moved-un08'], []]);
+        /* another save, where it was never moved */
+        after(keep, { screen: SCREEN.files });
+        expect(after(keep, landed)).toEqual([[], []]);
+    });
+
     it('PIKMIN-33: a part is seen once the game has told him of it, or it is on the ship', () => {
         for (const { id } of PARTS) expect(on(decode({ seen: [id], parts: ['ust5'] }), 'seen-')).toEqual([...new Set([`seen-${id}`, 'seen-ust5'])].sort());
     });
@@ -246,12 +278,24 @@ describe('what to do next', () => {
         expect(next({ lying: [{ id: 'un01', at: [0, 0, 700] }, { id: 'ust4', at: [100, 0, 0], in: holder }], outside: red(40) })).toEqual(['next-ust4']);
     });
 
-    it('PIKMIN-36: with too few for any he knows of, more Pikmin; with one elsewhere, another area', () => {
+    it('PIKMIN-37: an area counts as open once the game lets him choose it, before he has been there', () => {
+        expect(on(decode({ stage: 0, open: 0b00011 }), 'open-')).toEqual(['open-forest-of-hope', 'open-impact-site']);
+        expect(on(decode({ stage: 0, open: 0b00011 }), 'been-')).toEqual(['been-impact-site']);
+    });
+
+    it('PIKMIN-36: with too few for any that is left, more Pikmin, in words of its own on the choice of areas', () => {
         expect(next({ lying, outside: red(5) })).toEqual(['next-grow']);
-        expect(next({ outside: red(25), left: [{ stage: 2 }] })).toEqual(['next-area']);
-        /* all he knows of is on the ship: a new area is what is left */
-        expect(next({ stage: 0, outside: red(5), parts: ['ust5', 'un12'] })).toEqual(['next-area']);
+        expect(next({ outside: red(5), screen: SCREEN.areas })).toEqual(['next-grow-choosing']);
         expect(next({ outside: red(5), parts: PARTS.map(p => p.id) })).toEqual([]);
+    });
+
+    it('PIKMIN-36: the areas he may choose are the ones the game has opened', () => {
+        const day2 = { stage: 0, parts: ['ust5'], onions: 0b010, outside: red(25) };
+        expect(next({ ...day2, open: 0b00011 })).toEqual(['next-area-forest-of-hope']);
+        expect(next({ ...day2, open: 0b00011, screen: SCREEN.areas })).toEqual(['next-landing-forest-of-hope']);
+        expect(next({ ...day2, open: 0b00001 })).toEqual(['next-grow']);
+        expect(next({ ...day2, open: 0b00101 })).toEqual(['next-area-forest-navel']);
+        expect(next({ ...day2, stage: 1, open: 0b00011 })).toEqual(['next-onion-yellow']);
     });
 
     it('PIKMIN-36: carriers of one colour are counted alone', () => {
@@ -259,7 +303,38 @@ describe('what to do next', () => {
         const part = (id: string) => notesOf(id) ?? guardFail(id);
         expect([canFetch(part('ust3'), has(39, 100, 100)), canFetch(part('ust3'), has(40, 0, 0))]).toEqual([false, true]);
         expect([canFetch(part('uf09'), has(100, 29, 0)), canFetch(part('uf09'), has(0, 30, 0))]).toEqual([false, true]);
-        expect([canFetch(part('un11'), has(39, 1, 0)), canFetch(part('un11'), has(38, 1, 1))]).toEqual([false, true]);
+        expect([canFetch(part('un11'), has(39, 10, 0)), canFetch(part('un11'), has(29, 10, 1))]).toEqual([false, true]);
+    });
+});
+
+describe('the creatures nobody expects', () => {
+    const met = (f: FakePikmin) => on(decode(f), 'met-');
+    it('PIKMIN-38: one is met once his log has a page for it, today or for good', () => {
+        const pages = { snagret: 38, breadbug: 45, puffstool: 32, 'long-legs': 36, emperor: 39, goolix: 40, mamuta: 41, 'smoky-progg': 30 };
+        expect(met({})).toEqual([]);
+        for (const [id, page] of Object.entries(pages)) for (const state of [1, 2] as const) expect(met({ pages: { [page]: state } })).toEqual([`met-${id}`]);
+    });
+
+    it('PIKMIN-38: or once he stands by one that holds a part, and it stays met until he leaves for the titles', () => {
+        const by = (x: number, more: FakePikmin = {}): FakePikmin => ({ at: [0, 0, 0], lying: [{ id: 'uf09', at: [x, 0, 0], in: 'big' }], ...more });
+        expect(met(by(299))).toEqual(['met-puffstool']);
+        expect(met(by(301))).toEqual([]);
+        expect(met({ at: [0, 0, 0], lying: [{ id: 'uf09', at: [0, 0, 0] }] })).toEqual([]);
+        const keep = keeper();
+        const after = (f: FakePikmin) => {
+            const raw = readPikminRaw(fakePikminMemory(fakePikminMem1(f)));
+            if (!raw) throw new Error('no read');
+            return on(pikminState(raw, 1, keep), 'met-');
+        };
+        expect([after(by(10)), after(by(900)), after({ loading: true }), after({ screen: SCREEN.areas }), after({ screen: SCREEN.files }), after(by(900))]).toEqual([['met-puffstool'], ['met-puffstool'], [], ['met-puffstool'], [], []]);
+    });
+
+    it('PIKMIN-38: the reader the daemon runs keeps them too', () => {
+        let mem = fakePikminMem1({ at: [0, 0, 0], lying: [{ id: 'uf03', at: [9, 0, 0], in: 'big' }] });
+        const session = pikminSource.createSession({ ...fakePikminMemory(mem), read: (at, bytes) => fakePikminMemory(mem).read(at, bytes) });
+        session?.poll();
+        mem = fakePikminMem1({ at: [0, 0, 0] });
+        expect(session?.poll()?.flags['met-long-legs']).toBe(true);
     });
 });
 

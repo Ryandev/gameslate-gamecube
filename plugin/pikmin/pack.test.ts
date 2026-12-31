@@ -1,12 +1,13 @@
 import { checkCatalogue, evaluate, findNextStep, spoilerProblems, themeProblems, type Condition } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
-import { SCREEN } from './addresses.js';
+import { PAGE, SCREEN } from './addresses.js';
 import { fakePikminMem1, fakePikminMemory, type FakePikmin } from './fixtures/fake-pikmin.js';
-import { bringLine, notesOf } from './guide/part-notes.js';
+import { bringLine, PART_NOTES } from './guide/part-notes.js';
 import { catalogue, pikminPack } from './pack.js';
 import { PARTS } from './parts.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { pikminState, readPikminRaw } from './source.js';
+import { AREAS } from './stages.js';
 
 const stateOf = (f: FakePikmin) => {
     const raw = readPikminRaw(fakePikminMemory(fakePikminMem1(f)));
@@ -61,10 +62,10 @@ describe('the pack', () => {
         expect(row({}).map(m => m.title)).toEqual(['Ship part on a rise behind a stone wall, near where the yellow Onion waits']);
         expect(row({ seen: ['uf01'] }).map(m => m.title)).toEqual(['Whimsical Radar']);
         const moved = (id: string): FakePikmin => ({ seen: [id], lying: [{ id, at: [500, 0, 0], from: [0, 0, 0] }] });
-        expect(row(moved('uf01')).map(m => m.title)).toEqual(['Whimsical Radar, left on the way']);
+        expect(row(moved('uf01')).map(m => m.title)).toEqual(['Whimsical Radar, lying in the open']);
         const [side, ...more] = row(moved('un04'), 'un04');
         expect(more).toEqual([]);
-        expect(side?.told).toMatch(/It has been carried some of the way/);
+        expect(side?.told).toMatch(/^30 Pikmin .*The ship can fly without this one\. It lies where it was dropped or put down/);
     });
 
     it('PIKMIN-34: nothing told of an unseen part names one, and nothing names a day to do it on', () => {
@@ -72,18 +73,59 @@ describe('the pack', () => {
         const unseen = [...catalogue.missions, ...(catalogue.walkthrough?.chapters.flatMap(c => c.steps) ?? [])].filter(m => m.id.endsWith('_unseen'));
         expect(unseen).toHaveLength(60);
         for (const m of unseen) expect(JSON.stringify(m)).not.toMatch(names);
-        expect(JSON.stringify([catalogue.missions, catalogue.walkthrough])).not.toMatch(/\bday \d/i);
+        /* nor half of one: "the engine", "the rotor" */
+        const half = new Set(PARTS.flatMap(p => p.name.toLowerCase().split(/[^a-z-]+/)).filter(word => word.length > 3));
+        for (const { id, where, how, home } of PART_NOTES) expect([id, `${where} ${how} ${home}`.toLowerCase().split(/[^a-z-]+/).filter(word => half.has(word))]).toEqual([id, []]);
+        /* what waits on the stump comes with a day of its own: that is no plan for him */
+        expect(JSON.stringify([catalogue.missions, catalogue.walkthrough]).replaceAll('From day 8 on something big waits', '')).not.toMatch(/\bday \d/i);
     });
 
-    it('says what to bring as one would', () => {
-        expect(['ust4', 'uf01', 'ust3', 'un12', 'uf08', 'un11'].map(id => notesOf(id)).flatMap(p => (p ? [bringLine(p)] : []))).toEqual([
-            '40 Pikmin of any colour',
-            '20 Pikmin of any colour, some of them yellow',
-            '40 blue Pikmin',
-            '20 blue Pikmin, and some yellow ones',
-            '15 yellow Pikmin, and some red and blue ones',
-            '40 Pikmin of any colour, some of them red, yellow and blue',
-        ]);
+    it('PIKMIN-35: every part says how many it takes, of which colours', () => {
+        expect(Object.fromEntries(PART_NOTES.map(p => [p.id, bringLine(p)]))).toEqual({
+            ust5: '20 Pikmin of any colour',
+            un12: '20 blue Pikmin, and some yellow ones',
+            ust4: '40 Pikmin of any colour',
+            uf01: '20 Pikmin of any colour, with some yellow among them',
+            un07: '30 Pikmin of any colour, with some yellow among them',
+            un04: '30 Pikmin of any colour, with some yellow among them',
+            un01: '30 Pikmin of any colour',
+            uf05: '30 Pikmin of any colour, with some yellow and some blue among them',
+            uf06: '15 Pikmin of any colour, with some yellow and 10 blue among them',
+            uf07: '20 Pikmin of any colour, with some blue among them',
+            uf10: '15 blue Pikmin',
+            un02: '25 Pikmin of any colour, with some red among them',
+            un05: '15 Pikmin of any colour',
+            un09: '25 Pikmin of any colour',
+            ust3: '40 blue Pikmin',
+            uf08: '15 yellow Pikmin, and 15 red and some blue ones',
+            un13: '20 blue Pikmin, and 20 red ones',
+            uf09: '30 red Pikmin',
+            uf03: '20 red Pikmin, and some yellow ones',
+            un08: '20 blue Pikmin',
+            un10: '30 Pikmin of any colour, with some blue among them',
+            uf02: '20 blue Pikmin',
+            ust2: '50 Pikmin of any colour, with some blue among them',
+            un14: '10 yellow Pikmin',
+            un06: '30 Pikmin of any colour, with some yellow among them',
+            un03: '25 Pikmin of any colour, with some yellow among them',
+            ust1: '30 Pikmin of any colour, with some yellow among them',
+            uf04: '20 blue Pikmin, and some yellow ones',
+            uf11: '15 blue Pikmin, and some yellow ones',
+            un11: '40 Pikmin of any colour, with 10 red, some yellow and some blue among them',
+        });
+    });
+
+    it('PIKMIN-39: he reads that the ship needs 25 parts by day 30, and at each of the other five that it can do without', () => {
+        const { counters } = stateOf({ parts: ['ust5', 'un04', 'uf01'] });
+        expect(counters).toMatchObject({ needed: 2, parts: 3 });
+        expect(catalogue.counters.find(c => c.id === 'needed')).toMatchObject({ max: 25 });
+        expect(JSON.stringify(catalogue.reference)).toMatch(/needs 25 of them to fly home, by the end of day 30/);
+        const rows = [...catalogue.missions.map(m => ({ id: m.id, told: m.detail })), ...(catalogue.walkthrough?.chapters.flatMap(c => c.steps) ?? []).map(s => ({ id: s.id, told: s.text }))];
+        for (const { id, optional } of PARTS) {
+            const told = rows.filter(r => r.id.replace(/^next_/, '').replace(/_.*/, '') === id);
+            expect(told.length).toBeGreaterThanOrEqual(6);
+            for (const r of told) expect([r.id, r.told?.startsWith('The ship can fly without this one.')]).toEqual([r.id, optional === true]);
+        }
     });
 
     it('PIKMIN-36: Next is the one step the reader picked, with its place on the Map', () => {
@@ -91,16 +133,48 @@ describe('the pack', () => {
         const red40 = [[0, 0, 0, 0], [40, 0, 0, 0], [0, 0, 0, 0]] as const;
         expect(nextOf({ stage: 0, outside: red40 })).toMatchObject({ title: 'Ship part in the hollow behind the box', locationId: 'impact-site', pinId: 'ust5_unseen' });
         expect(nextOf({ stage: 0, outside: red40, seen: ['ust5'] })).toMatchObject({ title: 'Main Engine', pinId: 'ust5' });
-        expect(nextOf({ stage: 0 })).toMatchObject({ title: 'Grow more Pikmin' });
-        expect(nextOf({ stage: 0, parts: ['ust5', 'un12'] })).toMatchObject({ title: 'Another area' });
+        expect(nextOf({ stage: 0, open: 1 })).toMatchObject({ title: 'Grow more Pikmin' });
+        expect(nextOf({ stage: 0, parts: ['ust5', 'un12'] })).toMatchObject({ title: 'The Forest of Hope next' });
+        expect(nextOf({ stage: 0, parts: ['ust5'], onions: 0b010, open: 0b11, outside: red40, screen: SCREEN.areas })).toMatchObject({ title: 'Land in the Forest of Hope' });
+        expect(nextOf({ stage: 1, onions: 0b010, outside: red40 })).toMatchObject({ title: 'Find the Yellow Onion', locationId: 'forest-of-hope', pinId: 'yellow-onion-waiting' });
+        expect(nextOf({ onions: 0b111, screen: SCREEN.areas })).toMatchObject({ title: 'A day for growing Pikmin' });
     });
 
-    it('PIKMIN-37: Ref has the colours from the start, and a creature once he has been where it lives', () => {
-        const open = (f: FakePikmin) => catalogue.reference.flatMap(s => s.entries).filter(e => !e.revealWhen || evaluate(e.revealWhen, stateOf(f), {}) === 'met').map(e => e.id);
+    /* what Ref shows: each entry he may see, with the lines of it he may see */
+    const shown = (f: FakePikmin) => {
+        const state = stateOf(f);
+        const met = (when: Condition | undefined) => when === undefined || evaluate(when, state, {}) === 'met';
+        return catalogue.reference.flatMap(s => s.entries).filter(e => met(e.revealWhen)).map(e => ({ ...e, revealWhen: undefined, rows: e.rows?.filter(r => met(r.revealWhen)).map(r => ({ ...r, revealWhen: undefined })) }));
+    };
+    const open = (f: FakePikmin) => shown(f).map(e => e.id);
+    const everywhere = AREAS.map(a => a.stage);
+
+    it('PIKMIN-37: Ref has the colours from the start, and an ordinary creature once he has been where it lives', () => {
         const first = open({ stage: 0, day: 1, onions: 0b010 });
         expect(first).toEqual(expect.arrayContaining(['controls', 'red', 'yellow', 'blue', 'clamclamp']));
-        for (const later of ['goolix', 'puffstool', 'emperor']) expect(first).not.toContain(later);
-        expect(open({ stage: 2, onions: 0b111 })).toEqual(expect.arrayContaining(['puffstool']));
+        for (const later of ['dwarf-bulborb', 'fiery-blowhog', 'candypop']) expect(first).not.toContain(later);
+        for (const stage of [2, 3, 4]) expect(open({ stage })).toContain('candypop');
+        expect(open({ stage: 1 })).toContain('honeywisp');
+    });
+
+    it('PIKMIN-37: one nobody expects waits until he has met it, or seen the part it held', () => {
+        const held = { snagret: 'uf06', breadbug: 'un09', puffstool: 'uf09', 'long-legs': 'uf03', emperor: 'un11' };
+        const surprises = [...Object.keys(held), 'goolix', 'mamuta', 'smoky-progg'];
+        const all = { stage: 4, day: 30, left: everywhere.filter(s => s !== 4).map(stage => ({ stage })) };
+        for (const id of surprises) expect(open(all)).not.toContain(id);
+        for (const [id, part] of Object.entries(held)) expect(open({ ...all, seen: [part] }).filter(e => surprises.includes(e))).toEqual([id]);
+        expect(open({ ...all, pages: { 40: 1 } }).filter(e => surprises.includes(e))).toEqual(['goolix']);
+    });
+
+    it('PIKMIN-37: it names no area he has not been to', () => {
+        const every = Object.fromEntries(Object.values(PAGE).map(page => [page, 2 as const]));
+        for (const { name, stage } of AREAS) {
+            const others = everywhere.filter(s => s !== stage);
+            const here = others[0] ?? 0;
+            const missing = shown({ stage: here, left: others.filter(s => s !== here).map(s => ({ stage: s })) });
+            expect([name, missing.filter(e => JSON.stringify(e).includes(name)).map(e => e.id)]).toEqual([name, []]);
+            expect(JSON.stringify(shown({ stage, pages: every }))).toContain(name);
+        }
     });
 
     it('PIKMIN-27: tells the AI the area, the day, the parts and the Pikmin', () => {
