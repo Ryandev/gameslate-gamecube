@@ -142,8 +142,8 @@
             "seen": "A ship part brought home: its mark ticked and the count went from 15 to 16, as the game says."
         },
         "map.nextMarked": {
-            "state": "partial",
-            "note": "A step with one place is marked, and that place is on the map built from the disc; not seen in the running game."
+            "state": "yes",
+            "seen": "\"Show on map\" on Next opened the mark of its ship part, at the very spot the running game had it."
         },
         "map.routes": {
             "state": "partial",
@@ -160,8 +160,8 @@
             "seen": "The Onions on two shared saves, and Pikmin called out of one, as the game counts them."
         },
         "items.vitals": {
-            "state": "partial",
-            "note": "Health and the day’s clock are read; the game shows no number to put beside them."
+            "state": "yes",
+            "seen": "Health beside the game's own gauge at two moments of a fight: a third full, and nearly empty."
         },
         "items.level": {
             "state": "na"
@@ -182,8 +182,8 @@
             "state": "no"
         },
         "missions.walkthrough": {
-            "state": "partial",
-            "note": "One step at a time, for every part. Played through in the tests; not seen moving on in the running game."
+            "state": "yes",
+            "seen": "A ship part came home in the running game, and Next went on to another by itself."
         },
         "missions.side": {
             "state": "partial",
@@ -201,8 +201,8 @@
             "seen": "What is left in each area he has been to, held against the disc's 30 parts."
         },
         "missions.showOnMap": {
-            "state": "partial",
-            "note": "Each part's row opens its place on the Map, those it can do without too; not seen in the running game."
+            "state": "yes",
+            "seen": "\"Show on map\" on a part's row opened its mark, at the very spot the running game had it."
         },
         "missions.timeline": {
             "state": "no"

@@ -272,7 +272,7 @@
     },
     {
       "id": "pikmin",
-      "mapsSince": "0.12.0",
+      "mapsSince": "0.11.0",
       "title": "Pikmin",
       "aliases": [],
       "inputs": [
