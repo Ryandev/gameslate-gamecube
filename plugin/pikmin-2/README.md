@@ -93,7 +93,7 @@ own disc's; only names are here.
 | A nudge when he is stuck | the chat's own hints, in three steps, without an AI |
 | Where something big waits, and how the ones he knows are beaten | Missions, "The big ones": by sublevel until he has met it, then by name; ticked by the game's own log |
 | What a button does, what the screen shows, what a colour is good for, how a creature is beaten, the story so far | Manual |
-| Which pieces of the explorer's kit he has, what each does, and where the rest lie | Inventory, in the order of the game's own Items screen; one he hasn't got is "?" until he has been where it lies |
+| Which pieces of the explorer's kit he has, what each does, and where the rest lie | Inventory, in the order of the game's own Items screen; one he hasn't got is "?" until he has it, or taps it and presses Reveal |
 | How deep he is down a cave, and what this trip has brought | Inventory |
 
 Later: the caves' floors, if a map laid out while the game runs can be drawn.

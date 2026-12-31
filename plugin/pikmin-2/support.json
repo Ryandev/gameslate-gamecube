@@ -179,15 +179,15 @@
         },
         "items.details": {
             "state": "yes",
-            "seen": "A tap on any of the kit's twelve pieces says what it does, from the game's program."
+            "seen": "A tap on a piece he has, or has revealed, says what it does, from the game's program: all twelve."
         },
         "items.whereToFind": {
             "state": "yes",
-            "seen": "All twelve, by cave and sublevel, held against the disc."
+            "seen": "All twelve, by cave and sublevel, held against the disc: on the page of a piece he has or has revealed."
         },
         "items.showOnMap": {
             "state": "yes",
-            "seen": "All twelve open the cave or the spot they lie in."
+            "seen": "All twelve open the cave or the spot they lie in, from the page of a piece he has or has revealed."
         },
         "missions.main": {
             "state": "partial",

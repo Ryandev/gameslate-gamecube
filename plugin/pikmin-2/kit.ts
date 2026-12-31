@@ -6,8 +6,8 @@ import { treasureId, unknownPin } from './treasures.js';
 
 /*
  * What the ship makes of some treasures, as the game's own Items screen lists them: each works for
- * both captains from the moment the ship has its treasure. One he hasn't got may be named once he
- * has been where it lies.
+ * both captains from the moment the ship has its treasure. One he hasn't got has no name: having
+ * been where it lies isn't having seen it.
  */
 
 interface Piece {
@@ -62,9 +62,10 @@ function lying({ id, place, levels, held, index }: Piece): Lying[] {
     });
 }
 
-export const kitItems: readonly CatalogueItem[] = KIT.flatMap(p => lying(p).map(({ been }) => ({ id: p.id, label: p.name, icon: p.id, revealWhen: been })));
+export const kitItems: readonly CatalogueItem[] = KIT.map(p => ({ id: p.id, label: p.name, icon: p.id, revealWhen: { has: p.id } }));
 
-/** What a tap on a piece says: two of one that opens an area, for that has its name only once he has been there. */
+/** What a tap on a piece says: two of one that opens an area, for that has its name only once he has been there.
+ * One he chose to reveal says where it lies only once he has been there: the place has its own "?". */
 export const kitGuide: readonly ReferenceEntry[] = KIT.flatMap(p =>
     lying(p).flatMap(({ been, where, pins }) => {
         const entry = (id: string, does: string, when?: Condition) => ({ id, title: p.name, item: p.id, summary: does, uses: [does], where, pins, done: { has: p.id }, revealWhen: been, ...(when ? { when } : {}) });

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { evaluate, findEntryPin, type Condition, type GameState, type InputFile } from '@mabelguide/sdk';
+import { createEvaluationContext, evaluate, findEntryPin, layoutSlotViews, spoilerView, type Condition, type GameState, type InputFile, type SpoilerLevel } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc } from '../gamecube/disc.js';
@@ -34,7 +34,6 @@ describe('the explorer’s kit', () => {
     });
 
     it('PIKTWO-64: each says what it does and where it lies, and opens that place on the Map', () => {
-        const everywhere = AREAS.map(a => ({ open: true, visited: true, caves: a.caves.map((c): [number, number] => [2, c.treasures]) }));
         const places = new Set(AREAS.flatMap(a => a.caves.map(c => `${a.id} ${c.id}`)));
         expect([...new Set(kitGuide.map(e => e.item))]).toEqual(kitItems.map(i => i.id));
         /* the one above ground has another pin once the ship has it: the one the Map still draws */
@@ -57,12 +56,31 @@ describe('the explorer’s kit', () => {
         expect(says(3)).toEqual([wood, wood, pool, pool]);
     });
 
-    it('PIKTWO-64: one he hasn’t got has no name until he has been where it lies', () => {
-        const named = (f: FakePikmin2): string[] => kitItems.filter(i => holds(i.revealWhen, stateOf(f))).map(i => i.id);
-        expect(named({ areas: [{}, {}, {}, {}] })).toEqual([]);
-        expect(named({ areas: [{ open: true, visited: true, caves: [[2, 0], [0, 0], [0, 0]] }, {}, {}, {}] })).toEqual(['sphere-chart']);
-        expect(named({ areas: [{}, { open: true, visited: true }, {}, {}] })).toEqual(['survey-chart']);
-        expect(kitGuide.filter(e => JSON.stringify(e.revealWhen) !== JSON.stringify(kitItems.find(i => i.id === e.item)?.revealWhen))).toEqual([]);
+    /* each slot as the core draws it at a spoiler level: its name, a "?", or left out */
+    const drawn = (level: SpoilerLevel, f: FakePikmin2): string[] => {
+        const s = stateOf(f);
+        if (kitLayout.kind !== 'slotGrid') throw new Error('the kit is a grid');
+        return layoutSlotViews(kitLayout, s, createEvaluationContext(catalogue, s)).map(({ id, held }) => {
+            const item = kitItems.find(i => i.id === id);
+            const view = spoilerView(level, { found: held, kind: 'find', ...(item?.revealWhen ? { safe: evaluate(item.revealWhen, s) } : {}) });
+            return view === 'shown' ? (item?.label ?? id) : view === 'masked' ? '?' : '';
+        });
+    };
+    const everywhere = AREAS.map(a => ({ open: true, visited: true, caves: a.caves.map((c): [number, number] => [2, c.treasures]) }));
+
+    it('PIKTWO-64: with three held the other nine are "?" alike, though he has been everywhere', () => {
+        const three = { areas: everywhere, treasures: [['kit', 8], ['kit', 10], ['kit', 11]] } satisfies FakePikmin2;
+        expect(drawn('left', three)).toEqual(['?', '?', '?', '?', '?', '?', '?', '?', 'Treasure Gauge', 'Sphere Chart', 'Survey Chart', '?']);
+        expect(drawn('found', three).filter(d => d !== '')).toEqual(['Treasure Gauge', 'Sphere Chart', 'Survey Chart']);
+        expect(drawn('all', three)).toEqual(KIT.map(p => p.name));
+    });
+
+    it('PIKTWO-64: one he has the name of without having it says where it lies only once he has been there', () => {
+        const says = (f: FakePikmin2): string[] => [...new Set(kitGuide.filter(e => holds(e.revealWhen, stateOf(f))).map(e => e.item ?? ''))];
+        expect(says({ areas: [{}, {}, {}, {}] })).toEqual([]);
+        expect(says({ areas: [{ open: true, visited: true, caves: [[2, 0], [0, 0], [0, 0]] }, {}, {}, {}] })).toEqual(['sphere-chart']);
+        expect(says({ areas: [{}, { open: true, visited: true }, {}, {}] })).toEqual(['survey-chart']);
+        expect(says({ areas: everywhere })).toEqual(KIT.map(p => p.id));
     });
 });
 
