@@ -1,0 +1,137 @@
+# Super Mario Sunshine
+
+<!-- mabel:game-support:start -->
+
+| Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
+|---|---|---|---|---|---|---|---|
+| [Super Mario Sunshine](README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side) | ref (3) |
+
+**2.5 stars: 52%**
+
+Map 14 of 31, Items 5 of 8, Missions 1 of 7, Manual 8 of 14, Chat 0 of 3
+
+Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
+
+<!-- mabel:game-support:end -->
+
+## Builds & Asset Extraction
+
+The US version, `GMSE01`, revision 0. Its image's pin:
+sha1 `8d094f2c5c112aba9660f0478b16c7f2caf63cbf`, from `mabel drive sha1` on the disc image, 2026-12-30. Its program (`main.dol`, sha1
+`a6782903ef79d4196c8489ecb1b57decb5b3728f`) is the one the decompilation builds.
+
+- **Build time:** all 40 places and the pictures took 4 min 14 s on the gaming PC with the game's first run starting
+  beside it, and 12 min 41 s on a laptop with other work on it (2026-12-30).
+
+## Where the reads come from
+
+Decomp search (2026-12-30): one that builds this disc's own program byte for byte. What each source gave:
+
+| Source | Licence | What for |
+|---|---|---|
+| [doldecomp/sms](https://github.com/doldecomp/sms) at `15ffa7e`, the decompilation | CC0-1.0 | addresses, fields, the scene and collision files' layouts, flags |
+
+How each address was checked before a game was run ("Verification" has the runs):
+
+- **On the disc's own program:** every pointer and field in `addresses.ts` was found again in the function of
+  `main.dol` that loads it: health in the game's own getter, position and facing in the one that gives them to other
+  code, the tank, its water and its nozzles in the tank's own, the stage and episode in the application's loop and the
+  stage's setup. This was done on the disc because a compiler of today lays these classes out differently.
+- **On shared saves** (`saves.test.ts`): the 13 files under "Verification", US, European and Japanese, laid out alike.
+  Each save's own sum is right; it has as many Shine Sprite flags as the count beside them says; it has blue coins only
+  in areas it has been to (read one byte out, it doesn't); a finished one ticks every blue coin and Shine Sprite marked.
+- **On the disc's own places:** all 240 blue coins are marked, each by a flag of its own, once in any one scene and had the
+  same way in all of them. Each step's pin stands in the place, and the scene, the game is in while that step is Next.
+
+## Map
+
+Build makes a map for each of 40 places from the disc. Every shape, picture and position is the player's own disc's;
+only the places' names and numbers are here.
+
+- **What is drawn:** a place changes by episode, and one picture can't be all of them. Each is drawn as its last
+  episode leaves it: the goop washed off, by day. Most episodes share one model and differ in what stands in it, which
+  the pins follow by the episode the player is in. The plaza under water is a place of its own.
+- **The outline** is the collision, with that of the objects placed in a stage: the secret courses' floors are all such
+  objects.
+- **Which file each episode is** comes from the disc's own list, read as Build runs; none of it is here.
+- **How a map opens:** its page ends a little past where Mario can go and the pins, so the place fills the Map.
+- **Pictures:** coins, Shine Sprites, nozzles and the title are the disc's, each pin's on a pale plate.
+
+## Vitals, Inventory, Missions & Reference
+
+- **Missions:** the walkthrough is the way to the end of the story, 51 Shine Sprites and the plaza's steps between them, in
+  one order; the game lets you take the courses in another. The other 69 are rows by place: episode 8, the two hidden ones and
+  100 coins of each course, the plaza's own, and the 24 for blue coins as one that counts. The texts are ours, checked
+  against three public guides, and pass `mabel-plugin overlap` with nothing shared.
+- **An episode's title** is our own words with the game's number, not the game's name for it.
+- **Inventory:** the nozzles on now, Yoshi, water, lives and coins; Shine Sprites and blue coins by place, once been there;
+  blue coins left to trade.
+- **Manual:** the pad, the moves, the nozzles, and 30 enemies and bosses, each once it can be met.
+
+## Caveats
+
+What ships before a screen has shown it. The decompilation names each read; one run on one save is not enough to call
+any of them verified. [Limitations](#limitations) has the rest, [Verification](#verification) what was seen.
+
+- **Pins ticking (untested):** a blue coin, a Shine Sprite or a nozzle box as it is had. The flags agree with 13 shared
+  saves; none was seen to change in a running game.
+- **Health and coins (untested):** health going down, coins and red coins going up. Only full health and no coins were seen.
+- **Rocket, Turbo and Yoshi (untested):** Inventory's nozzles and juice. Only Squirt and Hover were seen.
+- **Places (untested):** every place but Delfino Plaza and Bianco Hills, and the episode inside the park, the hotel and
+  the casino.
+- **The story's steps (untested):** Next past the first courses, the plaza under water included. It was played through on
+  made-up saves and laid over the shared ones.
+
+## Limitations
+
+- **Not tracked:** which red coins were taken. The save keeps no flag for one, only the count in this episode.
+- **Not tracked:** which nozzle boxes were opened. A box ticks as unlocked for its area.
+- **Not shown:** a Shine Sprite that a fight, a race or 100 coins brings out: only those a scene places have a pin.
+- **Not shown:** the ground of the passages under the plaza and the harbor, which the game paints nearly black: they have an
+  outline alone.
+- **Not shown:** slime, and what an episode breaks or builds.
+- **Can be wrong:** what the runs didn't show ([Caveats](#caveats)).
+- **Can be wrong:** the outline takes hills nobody can stand on for sea where a place has a sea.
+- **Not supported:** the European and Japanese discs, and the Switch version.
+
+## Verification
+
+The label is unit tests alone: an address counts once it matches the game's screen in three snapshots from two saves,
+one a change the game made itself, and only one save has been seen beside the screen.
+
+**The runs:** headless on the gaming PC in RetroArch's Dolphin core, 2026-12-30, on the image pinned above and one shared
+save, with 4 Shine Sprites and 2 blue coins. What Mabel said was laid beside the game's own screen, live and from 13
+memory dumps (`snapshots.test.ts`, SUNSHINE_SNAPSHOTS):
+
+- **Seen right:** the title and the choice of a file as no place; Delfino Plaza with its 4 Shine Sprites, 2 blue coins,
+  3 lives and full health; Mario's place and the way he faces, standing, walking, jumping and swimming; the water going down as
+  he sprays and full again after a change of place; the Hover Nozzle coming on with the X button; the pause; the way into Bianco
+  Hills, the choice of an episode, and episode 3 there, with its pins, Next and Missions following.
+- **What the runs changed:** the choice of an episode was taken for the title.
+- **Not seen in play:** a blue coin or a Shine Sprite ticking as it is picked up; losing health; a nozzle box; coins going
+  up; Yoshi; any place but these two; a new game's start; the end.
+
+**The runs' save** is `20747` below without its first 272 bytes, a card file as Dolphin takes it (sha1
+`5b5769e58f9bf7d978577b5760c10bfbc35c6609`), with its third file copied over its first so that a blind start opens it: a
+script put bytes 0xA040 to 0xE03F over 0x2040 to 0x603F, 188 of them different, sums included (sha1 after
+`46c93f4c1662d6b70f9bd5e178a7c9c4abbcddb4`).
+
+**The saves read without the game** (`saves.test.ts`, SUNSHINE_SAVES). The first twelve are numbered as on GameFAQs, from
+the Internet Archive's copy of its saves (`gamefaqs-saves-2021-12-22`, folder `533287-super-mario-sunshine`); the last is
+from the GitHub repository `retired64/3D-All-Stars-Linux-EDITION`. None is in this repo.
+
+| Save | Version | sha1 |
+|---|---|---|
+| 2152 | US | `309dba27066f5a47de66918ad3a665e9732690b6` |
+| 2493 | US | `e979dfac5fffe4200980845f4c36a30ec6861093` |
+| 4635 | US | `4b2db660d3a51d1217d0f79bc51a61ee28f84039` |
+| 8737 | US | `e19d379f881f4cd78180d91855a6c996dfa06389` |
+| 20747 | US | `6153b98ebf5b0c75417041d9de9d01d8b982f46d` |
+| 14258 | European | `b9affb72d90aa2ca68f9af5a206e2fe55769813a` |
+| 20748 | European | `9fb5daf87747dcd1534c06918961be7789028bdf` |
+| 20749 | European | `673e618525152dc5f28371a50af909d7440f1b9d` |
+| 27231 | European | `4aa6d4ffc74014a6206293def72e20ca53a8a2eb` |
+| 20750 | Japanese | `0ddb994ff98c5936b07815bc856c424366d32294` |
+| 20751 | Japanese | `c514d90056e170a21a0b390a475c0ed09c22f005` |
+| 20752 | Japanese | `2b7fe56f96da6e69db626e1d62ac831e578bc505` |
+| `12-GMSE-super_mario_sunshine.gci` | US | `f7f4bb2f9d4f6856f4a6ec2ec79b187a162dc36c` |

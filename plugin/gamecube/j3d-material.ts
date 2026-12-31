@@ -12,9 +12,19 @@ import type { Rgba, TevSetup, TevStage } from './tev.js';
 
 export type Transparency = 'opaque' | 'cutout' | 'translucent';
 
+/** How a see-through surface joins what is behind it (J3DBlendInfo): GXBlendMode 1 mixes the two by
+ * its factors (GXBlendFactor), 3 takes the surface away from what is behind. */
+export interface Blend {
+    readonly mode: number;
+    readonly src: number;
+    readonly dst: number;
+}
+
 export interface ModelMaterial {
     readonly name: string;
     readonly transparency: Transparency;
+    /** undefined where the material sets none */
+    readonly blend: Blend | undefined;
     /** GXCullMode: 0 none, 1 front, 2 back, 3 all */
     readonly cull: number;
     /** colour channel 0's source: the vertex's colour, or the material's own (GX_SRC_REG) */
@@ -24,6 +34,9 @@ export interface ModelMaterial {
     readonly tev: TevSetup;
     /** the model's texture each of the eight texture maps holds */
     readonly maps: ReadonlyArray<number | undefined>;
+    /** where each of the eight texture coordinates comes from: the vertex's own set (0 to 7), or
+     * undefined for one made some other way */
+    readonly coords: ReadonlyArray<number | undefined>;
     /** the stage whose texture the surface shows (see `mainStage`); undefined when none samples one */
     readonly main: { readonly texture: number; readonly texCoord: number } | undefined;
     /** the texture maps a stage samples at a coordinate made from the lit colour (GX_TG_SRTG from
@@ -81,6 +94,13 @@ function channelSource({ bytes, table }: Tables, m: number, slot: number): 'vert
 function alphaSource(t: Tables, m: number): ModelMaterial['alpha'] {
     const source = channelSource(t, m, 1);
     return source === 'vertex' ? source : source[3];
+}
+
+function blendOf({ bytes, table }: Tables, m: number): Blend | undefined {
+    const index = bytes.readUInt16BE(m + 0x148);
+    if (index === NONE16) return undefined;
+    const at = table(0x70) + index * 4;
+    return { mode: bytes.readUInt8(at), src: bytes.readUInt8(at + 1), dst: bytes.readUInt8(at + 2) };
 }
 
 function transparencyOf({ bytes, table }: Tables, m: number): Transparency {
@@ -212,11 +232,13 @@ export function readMaterials(bytes: Bytes, at: number, names: readonly string[]
         return {
             name: nameOf(names, i),
             transparency: transparencyOf(t, m),
+            blend: blendOf(t, m),
             cull: bytes.readUInt32BE(table(0x1c) + bytes.readUInt8(m + 1) * 4),
             colour: channelSource(t, m, 0),
             alpha: alphaSource(t, m),
             tev,
             maps,
+            coords: Array.from({ length: MAPS }, (_, c) => texGen(c)),
             main: mainStage(tev, maps, texGen, c => isToonCoord(c) || isSheenCoord(c)),
             toonMaps: new Set(tev.stages.filter(st => st.texMap !== NONE8 && isToonCoord(st.texCoord)).map(st => st.texMap)),
             sheenMaps: new Set(tev.stages.filter(st => st.texMap !== NONE8 && isSheenCoord(st.texCoord)).map(st => st.texMap)),

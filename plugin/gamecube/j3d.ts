@@ -1,10 +1,10 @@
 /*! Derived from zeldaret/tww (CC0-1.0): the J3D model blocks' layouts (J3DGraphLoader: J3DModelLoader.h, J3DShapeFactory.h, J3DJointFactory.h, J3DMaterialFactory.h; J3DStruct.h), the joint matrix (J3DGetTranslateRotateMtx) and how a shape loads its matrices (J3DShapeMtx, J3DShapeMtxMulti) */
 import { Bytes } from '@mabelguide/sdk';
-import { readTimg, TIMG_BYTES, type TimgTexture } from './j3d-texture.js';
+import { readSmallestTimg, readTimg, TIMG_BYTES, type TimgTexture } from './j3d-texture.js';
 import { drawnTriangles, type VertexFormat } from './gx-display-list.js';
 import { readMaterials, type ModelMaterial } from './j3d-material.js';
 
-export type { ModelMaterial, Transparency } from './j3d-material.js';
+export type { Blend, ModelMaterial, Transparency } from './j3d-material.js';
 
 /*
  * A J3D model (`.bmd`, `.bdl`: JSystem's, which The Wind Waker draws its rooms with) as world-space
@@ -31,14 +31,20 @@ export interface ModelVertex {
 export interface ModelTriangle {
     readonly v: readonly [ModelVertex, ModelVertex, ModelVertex];
     readonly material: number;
+    /** the joint its shape hangs from, a number into the model's `joints` */
+    readonly joint: number;
 }
 
 export interface J3dModel {
     readonly triangles: readonly ModelTriangle[];
     readonly materials: readonly ModelMaterial[];
+    /** each joint's name */
+    readonly joints: readonly string[];
     readonly textureCount: number;
     /** a texture decoded on first use */
     texture(index: number): TimgTexture;
+    /** the texture's smallest copy, which the GPU reads far away */
+    farTexture(index: number): TimgTexture;
 }
 
 type Mtx = number[];
@@ -137,22 +143,28 @@ function jointLocals(b: Blocks): Mtx[] {
     return locals;
 }
 
+function jointNames(b: Blocks): string[] {
+    const at = blockAt(b, 'JNT1');
+    return namesAt(b, at + b.bytes.readUInt32BE(at + 0x14));
+}
+
 const NODE = { END: 0x00, OPEN: 0x01, CLOSE: 0x02, JOINT: 0x10, MATERIAL: 0x11, SHAPE: 0x12 } as const;
 
 /** The scene graph: each joint's world matrix (its parents' times its own) and each shape's material. */
-function sceneGraph(b: Blocks, locals: readonly Mtx[]): { joints: Mtx[]; shapeMaterial: Map<number, number> } {
+function sceneGraph(b: Blocks, locals: readonly Mtx[]): { joints: Mtx[]; shapeMaterial: Map<number, number>; shapeJoint: Map<number, number> } {
     const at = blockAt(b, 'INF1');
     let p = at + b.bytes.readUInt32BE(at + 0x14);
     const end = at + b.bytes.readUInt32BE(at + 4);
     const joints: Mtx[] = locals.map(() => IDENTITY);
     const shapeMaterial = new Map<number, number>();
-    let current = { joint: IDENTITY, material: -1 };
+    const shapeJoint = new Map<number, number>();
+    let current = { joint: IDENTITY, jointIndex: 0, material: -1 };
     let last = current;
     const stack: Array<typeof current> = [];
     for (; p + 4 <= end; p += 4) {
         const type = b.bytes.readUInt16BE(p);
         const index = b.bytes.readUInt16BE(p + 2);
-        if (type === NODE.END) return { joints, shapeMaterial };
+        if (type === NODE.END) return { joints, shapeMaterial, shapeJoint };
         if (type === NODE.OPEN) {
             stack.push(current);
             current = last;
@@ -166,12 +178,13 @@ function sceneGraph(b: Blocks, locals: readonly Mtx[]): { joints: Mtx[]; shapeMa
             if (!local) throw new Error(`the model graph names joint ${index} of ${locals.length}`);
             const world = multiply(current.joint, local);
             joints[index] = world;
-            last = { ...current, joint: world };
+            last = { ...current, joint: world, jointIndex: index };
         } else if (type === NODE.MATERIAL) {
             last = { ...current, material: index };
         } else if (type === NODE.SHAPE) {
             if (current.material < 0 && last.material < 0) throw new Error(`shape ${index} has no material over it`);
             shapeMaterial.set(index, last.material >= 0 ? last.material : current.material);
+            shapeJoint.set(index, last.jointIndex);
         } else throw new Error(`the model graph has a node of type ${type}`);
     }
     throw new Error('the model graph has no end');
@@ -251,9 +264,12 @@ function vertexFormats(b: Blocks): VertexFormat[] {
 
 /* ---- textures (TEX1) ---- */
 
-function textureReader(b: Blocks): { count: number; texture: (i: number) => TimgTexture } {
+function textureReader(b: Blocks): { count: number; texture: (i: number) => TimgTexture; far: (i: number) => TimgTexture } {
     const at = b.at.get('TEX1');
-    if (at === undefined) return { count: 0, texture: i => { throw new Error(`the model has no texture ${i}`); } };
+    if (at === undefined) {
+        const none = (i: number): never => { throw new Error(`the model has no texture ${i}`); };
+        return { count: 0, texture: none, far: none };
+    }
     const count = b.bytes.readUInt16BE(at + 8);
     const headers = at + b.bytes.readUInt32BE(at + 0xc);
     const cache = new Map<number, TimgTexture>();
@@ -267,6 +283,10 @@ function textureReader(b: Blocks): { count: number; texture: (i: number) => Timg
             cache.set(i, t);
             return t;
         },
+        far(i) {
+            if (!Number.isInteger(i) || i < 0 || i >= count) throw new Error(`the model has no texture ${i} (${count})`);
+            return readSmallestTimg(b.data, headers + i * TIMG_BYTES);
+        },
     };
 }
 
@@ -279,7 +299,7 @@ const SHAPE_MTX_MULTI = 3;
 export function readJ3d(data: Uint8Array): J3dModel {
     const b = blocksOf(data);
     const locals = jointLocals(b);
-    const { joints, shapeMaterial } = sceneGraph(b, locals);
+    const { joints, shapeMaterial, shapeJoint } = sceneGraph(b, locals);
     const draw = drawMatrices(b, joints);
     const formats = vertexFormats(b);
     const tex = textureReader(b);
@@ -341,14 +361,16 @@ export function readJ3d(data: Uint8Array): J3dModel {
                         z: (m[8] ?? 0) * p.x + (m[9] ?? 0) * p.y + (m[10] ?? 0) * p.z + (m[11] ?? 0),
                     };
                 };
-                triangles.push({ v: [place(0), place(1), place(2)], material });
+                triangles.push({ v: [place(0), place(1), place(2)], material, joint: shapeJoint.get(s) ?? 0 });
             }
         }
     }
     return {
         triangles,
         materials: mats,
+        joints: jointNames(b),
         textureCount: tex.count,
         texture: tex.texture,
+        farTexture: tex.far,
     };
 }

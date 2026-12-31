@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TimgTexture } from '../../gamecube/j3d-texture.js';
 import type { ModelVertex } from '../../gamecube/j3d.js';
 import type { Triangle } from './raster.js';
-import { OVER_GROUND, placement, renderLayer, RENDER_WIDTH, sunlight, wrapIndex, type LayerFrame } from './render.js';
+import { blended, OVER_GROUND, placement, renderLayer, RENDER_WIDTH, sunlight, wrapIndex, type LayerFrame } from './render.js';
 import type { SceneTriangle, Scenery } from './scenery.js';
 
 /* the world 1:1 onto a 1000 × 950 viewBox, rendered 1.2 pixels a unit */
@@ -119,5 +119,31 @@ describe('wrapIndex', () => {
         expect([wrapIndex(1.25, 4, 1), wrapIndex(-0.25, 4, 1)]).toEqual([1, 3]);
         expect([wrapIndex(1.25, 4, 2), wrapIndex(-0.25, 4, 2)]).toEqual([2, 0]);
         expect([wrapIndex(1.25, 4, 0), wrapIndex(-0.25, 4, 0)]).toEqual([3, 0]);
+    });
+});
+
+describe('blended', () => {
+    const over = [100, 100, 100];
+    const under = [200, 40, 0];
+
+    it.each([
+        ['adds light by its alpha', { mode: 1, src: 4, dst: 1 }, [250, 90, 50]],
+        ['mixes by its alpha', { mode: 1, src: 4, dst: 5 }, [150, 70, 50]],
+        ['darkens by its colour', { mode: 1, src: 0, dst: 2 }, [78, 16, 0]],
+        ['takes itself away', { mode: 3, src: 1, dst: 1 }, [100, 0, 0]],
+    ] as const)('%s', (_, blend, colour) => {
+        expect(blended(blend, over, 0.5, under).map(Math.round)).toEqual(colour);
+    });
+
+    it('refuses a factor it doesn’t draw', () => {
+        expect(() => blended({ mode: 1, src: 6, dst: 1 }, over, 1, under)).toThrow(/blend factor 6/);
+    });
+
+    it('lights only what is there', () => {
+        const light = square(0, 0, 200, 100, 10, [0, 0, 100, 255], { transparency: 'translucent', blend: { mode: 1, src: 4, dst: 1 } });
+        const img = renderLayer(scene([...light, ...square(0, 0, 100, 100, 0, [200, 0, 0, 255])]), frame, noTexture, []);
+        const [r, , b] = at(img, 50, 50);
+        expect([r, b]).toEqual([Math.floor(200 * UP_SUN), Math.floor(100 * UP_SUN)]);
+        expect(at(img, 150, 50)[3]).toBe(0);
     });
 });

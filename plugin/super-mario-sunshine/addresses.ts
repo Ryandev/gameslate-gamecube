@@ -1,0 +1,67 @@
+/*! Derived from doldecomp/sms (CC0-1.0): the retail US symbols (config/GMSE01/symbols.txt) and the classes' fields (include/System/Application.hpp, MarDirector.hpp, FlagManager.hpp, include/Player/Mario.hpp, WaterGun.hpp, NozzleBase.hpp) */
+
+/*
+ * Where the US version's program keeps what the pack reads. The decompilation builds this disc's own
+ * program byte for byte, and every place and field below was found again in the functions of that
+ * program which load it: README.md says which. README.md, "Verification", has the runs of the game they were read in.
+ */
+
+export { MEM1_END, MEM1_START } from '../gamecube/mem1.js';
+
+export const SUNSHINE_SYMBOLS = {
+    /** the application itself, not a pointer */
+    application: 0x803e9700,
+    /** a pointer to Mario, null until the first stage makes him */
+    mario: 0x8040e0e8,
+    /** a pointer to the flags, the save's and the stage's */
+    flags: 0x8040e160,
+    /** a pointer to what runs a stage, null between stages */
+    director: 0x8040e178,
+    /** counts up with every picture shown */
+    retraces: 0x8040e8d0,
+} as const;
+
+export const SUNSHINE_OFFSETS = {
+    /* the application */
+    a_state: 0x8,
+    a_stage: 0xe,
+    a_episode: 0xf,
+    /* what runs a stage */
+    d_stage: 0x7c,
+    d_episode: 0x7d,
+    d_ready: 0x260,
+    /* the flags */
+    f_saved: 0x0,
+    f_lives: 0x7c,
+    f_shines: 0xd0,
+    f_blueCoins: 0xd4,
+    f_coins: 0xd8,
+    f_redCoins: 0xf4,
+    f_end: 0xf8,
+    /* Mario */
+    m_position: 0x10,
+    m_facing: 0x96,
+    m_state: 0x118,
+    m_health: 0x120,
+    m_tank: 0x3e4,
+    /* the tank on his back */
+    t_nozzles: 0x1c68,
+    t_water: 0x1c80,
+    t_nozzle: 0x1c84,
+    /* the one the X button swaps to */
+    t_second: 0x1c85,
+    /* a nozzle */
+    n_waterMax: 0xcc,
+} as const;
+
+/** What the application runs. The choice of an episode is what the decompilation calls TITLE; the game's own title is a stage. */
+export const APP_STATE = { boot: 2, logo: 3, done: 4, play: 5, movie: 6, quit: 7, episodes: 8, testMenu: 9 } as const;
+/** The stage number of the screen where a file is chosen. */
+export const FILE_STAGE = 15;
+/** The bit of Mario's state that says he has the tank on. */
+export const WEARS_TANK = 0x8000;
+/** The nozzles by the game's own numbers; the third is never given, and while he rides Yoshi both are Yoshi's. */
+export const NOZZLES = { squirt: 0, rocket: 1, underwater: 2, yoshi: 3, hover: 4, turbo: 5 } as const;
+export const NOZZLE_COUNT = 6;
+/** The life meter's eight parts. */
+export const HEALTH_MAX = 8;

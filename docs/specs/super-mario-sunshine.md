@@ -1,0 +1,53 @@
+# Super Mario Sunshine
+
+What a player of Super Mario Sunshine gets. The game's README says what was seen in a running game and what wasn't.
+
+- **SUNSHINE-01** Every place a player goes to is read from the player's own disc: the plaza, the seven courses, the
+  hotel and casino, the secret courses and the fights. _(the lead, 2026-12-30)_
+- **SUNSHINE-02** The Map is the game's own place from straight above, with its own textures, never the game's map
+  screen and nothing smoothed. It is drawn as its last episode leaves it, with the plaza under water as a place of its
+  own. _(the maintainer, 2026-12: "the game, not the map from the game"; the episode, the lead, 2026-12-30)_
+- **SUNSHINE-03** The outline is what Mario can stand on, from the stage's collision and that of the things placed in
+  it, with water and water that hurts told apart. _(the lead, 2026-12-30)_
+- **SUNSHINE-04** Where ground lies under other ground, each has a floor of its own: the hotel's storeys, the passages
+  under the plaza and the harbor, Pianta Village's treetops and underneath. The page is as big as what the place holds.
+  _(the lead, 2026-12-30)_
+- **SUNSHINE-05** A thing is marked in the episodes that have it: away while the player is in another, and its card
+  says which, by the course's own numbers inside the park, the hotel and the casino too. _(the lead, 2026-12-30)_
+- **SUNSHINE-06** Shine Sprites, blue coins, red coins, nozzle boxes, Yoshi eggs and the ways into other places are
+  marked where the disc puts them; a blue coin's card says how it is had, a Shine Sprite's what it is for. _(the lead,
+  2026-12-30)_
+- **SUNSHINE-07** A pin ticks by the save's own flag for that one thing, and by no other. _(the lead, 2026-12-30)_
+- **SUNSHINE-08** A place and its pins wait until the player has been there, a fight's name and Corona Mountain's
+  too, and a Yoshi egg until one can hatch there. _(the lead, 2026-12-30)_
+- **SUNSHINE-10** The Map follows the game from place to place; the title, the choice of an episode, a film and a
+  change of place are told apart from play. _(the lead, 2026-12-30)_
+- **SUNSHINE-11** The player stands where the game has him, turned the way he faces. _(the lead, 2026-12-30)_
+- **SUNSHINE-12** Health, water, lives, coins, red coins, blue coins and Shine Sprites are what the player has; no
+  water is shown while the tank is off his back. _(the lead, 2026-12-30)_
+- **SUNSHINE-13** A place fills the Map as it opens: its picture goes to the edges of its canvas and holds where a
+  player can go and every pin, with a margin. Past that, only a long strip or a tiny place shows more of what is round
+  it. The sea and the hills at the edge are the game's own. _(the lead, 2026-12-30)_
+- **SUNSHINE-14** Coins, Shine Sprites, nozzles and the game's title are the disc's own pictures, and none is in the
+  repo. _(the lead, 2026-12-30)_
+- **SUNSHINE-15** A pin with the game's picture lies on a pale round plate with a dark rim, to stand out on dark water,
+  on the dark page and on sand. _(the lead, 2026-12-30: "blue coins are hard to see")_
+- **SUNSHINE-16** One read that fails drops the whole sample: nothing is shown from half of one. _(the lead,
+  2026-12-30)_
+- **SUNSHINE-17** Each of the 120 Shine Sprites is told once: 51 on the way to the end of the story, 45 beside it, and
+  the 24 for blue coins as one job that counts. Every pin it points at is on the Map; one from a fight, a race or 100
+  coins points at the way in, or at where the disc has it come out. _(the lead, 2026-12-30)_
+- **SUNSHINE-18** Next is one step at a time, in one order: the plaza's own steps, then episodes 1 to 7 of each course,
+  then the mountain. It never goes back as a save grows. _(the lead, 2026-12-30)_
+- **SUNSHINE-19** At a new player's level no course, fight, nozzle, enemy or Shine Sprite is named before it can be met or
+  had, and no other page gives it away. _(the lead, 2026-12-30)_
+- **SUNSHINE-20** Inventory shows the nozzles he has on now, or Yoshi alone while he rides him, when the tank's number is
+  juice and no water is shown. _(the lead, 2026-12-30)_
+- **SUNSHINE-21** Shine Sprites and blue coins are counted by place once he has been there, with those traded and the
+  blue coins left to trade. Inventory shows each number once: lives, coins and red coins in the strip, what is found
+  below. _(the lead, 2026-12-30)_
+- **SUNSHINE-22** The Manual has the pad, the moves, the nozzles, and the enemies with how each is beaten. _(the lead,
+  2026-12-30)_
+- **SUNSHINE-23** A step names the place the game is in while it is Next, and its pin stands there in that scene: the plaza
+  under water for the way to Corona Mountain, the inside for what an episode has inside. An episode the game takes
+  straight into another place names that one. _(the lead, 2026-12-30: with another place named, the Map marks nothing)_

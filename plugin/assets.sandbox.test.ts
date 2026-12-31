@@ -19,8 +19,9 @@ const stillClock = (): number => 0;
 const ISLAND_Y = 200;
 
 /* Building the bundle and starting the sandbox ran past vitest's 5 s default under load in
- * mabelguide-n64 (2026-12-06): this test gets room for its own work. */
-const BUILD_AND_SANDBOX_TIMEOUT_MS = 30_000;
+ * mabelguide-n64 (2026-12-06): this test gets room for its own work. With four games
+ * in the bundle, 30 s ran out beside other checks (2026-12-31). */
+const BUILD_AND_SANDBOX_TIMEOUT_MS = 120_000;
 
 /* The extractor as the core runs it: bundled, in the asset sandbox, reading a hand-made disc
  * image by range (no game data: buildStageDisc writes shapes this test chose). */
@@ -62,7 +63,7 @@ it(
             now: stillClock,
         });
         try {
-            expect(sandbox.games()).toEqual(['wind-waker', 'metroid-prime', 'resident-evil-4']);
+            expect(sandbox.games()).toEqual(['wind-waker', 'metroid-prime', 'resident-evil-4', 'super-mario-sunshine']);
             expect(sandbox.list('wind-waker', 'folder').assets.map(a => a.id)).toEqual([
                 'map.the-great-sea',
                 'render.outset-island',

@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "gameId": "super-mario-sunshine",
+  "requiresStateSchema": 2,
+  "title": "Super Mario Sunshine",
+  "capabilities": [
+    "location",
+    "stats",
+    "inventory",
+    "map_2d"
+  ],
+  "items": {},
+  "locations": {
+    "menus": {
+      "name": "Menus"
+    },
+    "delfino-airstrip": {
+      "name": "Delfino Airstrip"
+    },
+    "delfino-plaza": {
+      "name": "Delfino Plaza"
+    },
+    "delfino-plaza-flooded": {
+      "name": "Delfino Plaza, under water"
+    },
+    "bianco-hills": {
+      "name": "Bianco Hills"
+    },
+    "ricco-harbor": {
+      "name": "Ricco Harbor"
+    },
+    "gelato-beach": {
+      "name": "Gelato Beach"
+    },
+    "pinna-beach": {
+      "name": "Pinna Beach"
+    },
+    "pinna-park": {
+      "name": "Pinna Park"
+    },
+    "sirena-beach": {
+      "name": "Sirena Beach"
+    },
+    "hotel-delfino": {
+      "name": "Hotel Delfino"
+    },
+    "casino-delfino": {
+      "name": "Casino Delfino"
+    },
+    "pianta-village": {
+      "name": "Pianta Village"
+    },
+    "noki-bay": {
+      "name": "Noki Bay"
+    },
+    "noki-depths": {
+      "name": "Noki Bay: the depths"
+    },
+    "corona-mountain": {
+      "name": "Corona Mountain"
+    },
+    "airstrip-secret-1": {
+      "name": "Delfino Airstrip: secret course 1"
+    },
+    "plaza-secret-1": {
+      "name": "Delfino Plaza: secret course 1"
+    },
+    "plaza-secret-2": {
+      "name": "Delfino Plaza: secret course 2"
+    },
+    "plaza-secret-3": {
+      "name": "Delfino Plaza: secret course 3"
+    },
+    "plaza-secret-4": {
+      "name": "Delfino Plaza: secret course 4"
+    },
+    "plaza-secret-5": {
+      "name": "Delfino Plaza: secret course 5"
+    },
+    "bianco-secret-1": {
+      "name": "Bianco Hills: secret course 1"
+    },
+    "bianco-secret-2": {
+      "name": "Bianco Hills: secret course 2"
+    },
+    "ricco-secret-1": {
+      "name": "Ricco Harbor: secret course 1"
+    },
+    "ricco-secret-2": {
+      "name": "Ricco Harbor: secret course 2"
+    },
+    "gelato-secret-1": {
+      "name": "Gelato Beach: secret course 1"
+    },
+    "gelato-secret-2": {
+      "name": "Gelato Beach: secret course 2"
+    },
+    "pinna-secret-1": {
+      "name": "Pinna Park: secret course 1"
+    },
+    "pinna-secret-2": {
+      "name": "Pinna Park: secret course 2"
+    },
+    "sirena-secret-1": {
+      "name": "Sirena Beach: secret course 1"
+    },
+    "sirena-secret-2": {
+      "name": "Sirena Beach: secret course 2"
+    },
+    "pianta-secret-1": {
+      "name": "Pianta Village: secret course 1"
+    },
+    "noki-secret-1": {
+      "name": "Noki Bay: secret course 1"
+    },
+    "noki-secret-2": {
+      "name": "Noki Bay: secret course 2"
+    },
+    "bianco-arena": {
+      "name": "Bianco Hills: the arena"
+    },
+    "ricco-arena": {
+      "name": "Ricco Harbor: the arena"
+    },
+    "pinna-arena": {
+      "name": "Pinna Park: the arena"
+    },
+    "sirena-arena": {
+      "name": "Hotel Delfino: the arena"
+    },
+    "noki-arena": {
+      "name": "Noki Bay: the arena"
+    },
+    "corona-arena": {
+      "name": "Corona Mountain: the arena"
+    }
+  }
+}

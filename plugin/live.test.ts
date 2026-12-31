@@ -7,6 +7,7 @@ import { inspectPlugin, loadQuickJs, readPluginManifest } from '@mabelguide/sdk/
 import { expect, it } from 'vitest';
 import { toldFromTheStart } from './testing/told.js';
 import { fakePrimeMem1, fakePrimeMemory } from './metroid-prime/fixtures/fake-prime.js';
+import { SHOWN_BY_THEN } from './super-mario-sunshine/shown-by-then.js';
 import { fakeTwwMem1, fakeTwwMemory } from './wind-waker/fixtures/fake-tww.js';
 
 /*
@@ -20,8 +21,9 @@ const stillClock = (): number => 0;
  * Building the bundle and loading it in QuickJS took 4.1-4.4 s for mabelguide-n64 at a load average
  * of 30-50, and ran past vitest's 5 s default twice at about 27 (2026-12-06): this test gets room
  * for its own work, not a raised global default.
+ * With four games in it, 30 s ran out beside other checks (2026-12-31).
  */
-const BUILD_AND_SANDBOX_TIMEOUT_MS = 30_000;
+const BUILD_AND_SANDBOX_TIMEOUT_MS = 120_000;
 
 /* The plugin as the core runs it: built, checked and loaded in the core's own sandbox. */
 it(
@@ -67,7 +69,10 @@ it(
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);
         /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the core's
          * spoiler level would hold the gated thing back and the text would give it away */
-        for (const pack of plugin.live.packs) expect(spoilerProblems(pack.catalogue, { allowedNames: toldFromTheStart(pack.catalogue) })).toEqual([]);
+        for (const pack of plugin.live.packs) {
+            const allowedNames = pack.id === 'super-mario-sunshine' ? SHOWN_BY_THEN : toldFromTheStart(pack.catalogue);
+            expect(spoilerProblems(pack.catalogue, { allowedNames })).toEqual([]);
+        }
     },
     BUILD_AND_SANDBOX_TIMEOUT_MS,
 );

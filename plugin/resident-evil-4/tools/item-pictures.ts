@@ -1,6 +1,7 @@
 import { Bytes, guard, guardNotNull, type AssetOutput } from '@mabelguide/sdk';
 import type { RgbaImage } from '../../gamecube/bti.js';
 import type { GcDisc } from '../../gamecube/disc.js';
+import { sampleBetween } from '../../gamecube/sample.js';
 import { MODELLED, PICTURED, RE4_WEAPONS } from '../items.js';
 import { readModel, type ModelCorner, type ModelPart } from './model.js';
 import { readTpl } from './tpl.js';
@@ -68,24 +69,6 @@ function seenBox({ width, height, pixels }: RgbaImage): Box {
     return [left, top, right, bottom];
 }
 
-/* The colour at a place between points, each weighed by how solid it is. */
-function between({ width, height, pixels }: RgbaImage, x: number, y: number): [number, number, number, number] {
-    const [x0, y0] = [Math.floor(x), Math.floor(y)];
-    const sum: [number, number, number, number] = [0, 0, 0, 0];
-    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
-        const [px, py] = [x0 + dx, y0 + dy];
-        if (px < 0 || py < 0 || px >= width || py >= height) continue;
-        const at = (py * width + px) * 4;
-        const a = (pixels[at + 3] ?? 0) * (1 - Math.abs(x - px)) * (1 - Math.abs(y - py));
-        sum[0] += (pixels[at] ?? 0) * a;
-        sum[1] += (pixels[at + 1] ?? 0) * a;
-        sum[2] += (pixels[at + 2] ?? 0) * a;
-        sum[3] += a;
-    }
-    const a = sum[3];
-    return a === 0 ? sum : [sum[0] / a, sum[1] / a, sum[2] / a, a];
-}
-
 /** A picture in the middle of its frame, as large as it goes. */
 export function fitIn(from: RgbaImage, frame: Frame = SQUARE): RgbaImage {
     const [left, top, right, bottom] = seenBox(from);
@@ -99,7 +82,7 @@ export function fitIn(from: RgbaImage, frame: Frame = SQUARE): RgbaImage {
             for (let i = 0; i < steps * steps; i++) {
                 const sx = (x + ((i % steps) + 0.5) / steps - frame.width / 2) * scale + left + w / 2 - 0.5;
                 const sy = (y + (Math.floor(i / steps) + 0.5) / steps - frame.height / 2) * scale + top + h / 2 - 0.5;
-                const [r, g, b, a] = between(from, sx, sy);
+                const [r, g, b, a] = sampleBetween(from, sx, sy);
                 sum[0] = (sum[0] ?? 0) + r * a;
                 sum[1] = (sum[1] ?? 0) + g * a;
                 sum[2] = (sum[2] ?? 0) + b * a;

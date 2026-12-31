@@ -116,6 +116,16 @@ describe('bakeTev and rasterShade', () => {
         expect(rasterShade(s, [0, 0, 0, 255])[0]).toBe(255);
     });
 
+    it('bakes the share of a second texture its corners ask for', () => {
+        const other = { ...texture, pixels: Uint8Array.from([0, 0, 255, 255, 0, 0, 255, 255]) };
+        /* the first texture, then the second mixed in by the corner's alpha (GX_CC_RASA) */
+        const s = setup([stage({ texMap: 0, colorIn: [C.ZERO, C.ZERO, C.ZERO, C.TEXC] }), stage({ texMap: 1, colorIn: [C.CPREV, C.TEXC, 11, C.ZERO] })]);
+        const red = (alpha: number): number | undefined => bakeTev(s, texture, [texture, other], [255, 255, 255, alpha]).pixels[0];
+        expect([red(0), red(255)]).toEqual([255, 0]);
+        expect(red(128)).toBeGreaterThan(120);
+        expect(red(128)).toBeLessThan(135);
+    });
+
     it('caps a baked side at BAKE_SIDE texels', () => {
         const big = { width: BAKE_SIDE * 2, height: 4, pixels: new Uint8Array(BAKE_SIDE * 2 * 4 * 4) };
         const s = setup([stage({ texMap: 0, colorIn: [C.ZERO, C.ZERO, C.ZERO, C.TEXC] })]);

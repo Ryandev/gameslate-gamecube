@@ -27,6 +27,9 @@ const BUTTON_WORDS: ReadonlyArray<readonly [RegExp, ...string[]]> = [
     [/\bpress Y\b/i, 'Y'],
     [/\bpress Z\b/i, 'Z'],
     [/\bX, Y and Z Buttons\b/, 'X', 'Y', 'Z'],
+    [/\bX Button\b/, 'X'],
+    [/\bY Button\b/, 'Y'],
+    [/\bZ Button\b/, 'Z'],
 ];
 
 /** The words that say a button is held. */
@@ -68,6 +71,9 @@ const GAMES: Readonly<Record<string, PadNotes>> = {
         },
         /* the dot follows the stick, and things are turned in the case: said beside the button the row is for */
         unjoined: { 'how-fighting/Aim': ['stick'], 'how-screens/Attaché case': ['L', 'R'] },
+    },
+    'super-mario-sunshine': {
+        sets: ['shared'],
     },
 };
 

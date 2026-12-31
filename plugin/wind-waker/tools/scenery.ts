@@ -2,7 +2,7 @@
 import type { RgbaImage } from '../../gamecube/bti.js';
 import type { TimgTexture } from '../../gamecube/j3d-texture.js';
 import type { RarcFiles } from '../../gamecube/rarc.js';
-import { readJ3d, type J3dModel, type ModelMaterial, type ModelVertex, type Transparency } from '../../gamecube/j3d.js';
+import { readJ3d, type Blend, type J3dModel, type ModelMaterial, type ModelVertex, type Transparency } from '../../gamecube/j3d.js';
 import { bakeTev, rasterShade, untexturedColour, type Rgba, type TevSetup } from '../../gamecube/tev.js';
 import type { BgLight, RoomPlacement } from './dzx.js';
 
@@ -25,6 +25,8 @@ export interface SceneTriangle {
     readonly transparency: Transparency;
     /** GXCullMode: 0 none (seen from both sides), 1 front, 2 back */
     readonly cull: number;
+    /** how a see-through surface joins what is under it; undefined for the plain way, by its alpha */
+    readonly blend?: Blend | undefined;
 }
 
 export interface Scenery {
@@ -71,7 +73,7 @@ export function meanTexel({ pixels }: RgbaImage): RgbaImage {
 }
 
 /** A material's main texture baked through its TEV, decoded and baked when first asked for. */
-export function bakedTexture(model: J3dModel, mat: ModelMaterial, tev: TevSetup, texture: number, read = (_map: number, image: RgbaImage): RgbaImage => image): () => TimgTexture {
+export function bakedTexture(model: J3dModel, mat: ModelMaterial, tev: TevSetup, texture: number, read = (_map: number, image: RgbaImage): RgbaImage => image, ras?: Rgba, side?: number): () => TimgTexture {
     let baked: TimgTexture | undefined;
     return () => {
         if (baked) return baked;
@@ -82,7 +84,7 @@ export function bakedTexture(model: J3dModel, mat: ModelMaterial, tev: TevSetup,
             const { image } = model.texture(m);
             return mat.sheenMaps.has(k) ? meanTexel(image) : read(k, image);
         });
-        baked = { ...main, image: bakeTev(tev, main.image, maps) };
+        baked = { ...main, image: bakeTev(tev, main.image, maps, ras, side) };
         return baked;
     };
 }

@@ -143,6 +143,4 @@ export const TWW_CONSTANTS = {
     fpcNm_PLAYER_e: 0xa9,
 } as const;
 
-/** MEM1, where the GameCube's cached addresses point (the core reads only this). */
-export const MEM1_START = 0x80000000;
-export const MEM1_END = 0x81800000;
+export { MEM1_END, MEM1_START } from '../gamecube/mem1.js';

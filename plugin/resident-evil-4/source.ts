@@ -1,8 +1,9 @@
 /*! Derived from adonis-singh/re4 (CC0-1.0): field meanings from docs/ and config/; the retail places are addresses.ts' */
 import { guard, type Bytes, type GameState, type Position3D } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
+import { Mem1Reader, Unread } from '../gamecube/mem1.js';
 import { TREASURE_LISTS } from './guide/treasures.js';
-import { MEM1_END, MEM1_START, RE4_OFFSETS as O, RE4_SIZES, RE4_STEP, RE4_SYMBOLS } from './addresses.js';
+import { RE4_OFFSETS as O, RE4_SIZES, RE4_STEP, RE4_SYMBOLS } from './addresses.js';
 import { RE4_KEYS, RE4_SUPPLIES, RE4_TREASURES, RE4_WEAPONS, treasureCounter } from './items.js';
 import { DOORS_SET, STORY_SET } from './marks.js';
 import { medallionsShot } from './medallions.js';
@@ -59,27 +60,9 @@ export interface Re4Raw {
     readonly player: { readonly at: readonly [number, number, number]; readonly turn: number } | null;
 }
 
-const hex = (n: number) => `0x${n.toString(16)}`;
-
-/* A read that couldn't be made: the whole sample is dropped, and the next poll reads again. */
-class Unread extends Error {}
-
-class Reader {
-    constructor(private readonly memory: GameMemory) {}
-
-    bytes(at: number, length: number): Bytes {
-        const read = at >= MEM1_START && at + length <= MEM1_END ? this.memory.read(BigInt(at), length) : null;
-        if (!read) throw new Unread(`resident-evil-4: ${hex(at)} can't be read`);
-        return read;
-    }
-
-    u32 = (at: number): number => this.bytes(at, 4).readUInt32BE(0);
-    u16 = (at: number): number => this.bytes(at, 2).readUInt16BE(0);
-}
-
 const bytesOf = (b: Bytes, at: number, length: number): number[] => Array.from({ length }, (_, i) => b.readUInt8(at + i));
 
-function readHeld(r: Reader): HeldRaw[] {
+function readHeld(r: Mem1Reader): HeldRaw[] {
     const count = r.u32(RE4_SYMBOLS.items + O.im_count);
     guard(count <= MAX_ITEMS, () => `resident-evil-4: ${count} places for items`);
     if (count === 0) return [];
@@ -89,7 +72,7 @@ function readHeld(r: Reader): HeldRaw[] {
         .map(at => ({ no: list.readUInt16BE(at + O.i_id), count: list.readUInt16BE(at + O.i_count), owner: list.readUInt8(at + O.i_owner), loaded: list.readUInt16BE(at + O.i_loaded) & LOADED_BITS }));
 }
 
-function readRooms(r: Reader): RoomRaw[] {
+function readRooms(r: Mem1Reader): RoomRaw[] {
     const count = r.u16(RE4_SYMBOLS.rooms + O.rm_count);
     guard(count > 0 && count <= MAX_ROOMS, () => `resident-evil-4: ${count} rooms in the save`);
     const records = r.bytes(r.u32(RE4_SYMBOLS.rooms + O.rm_records), count * RE4_SIZES.roomRecord);
@@ -102,7 +85,7 @@ function readRooms(r: Reader): RoomRaw[] {
     }));
 }
 
-function readPlayer(r: Reader): Re4Raw['player'] {
+function readPlayer(r: Mem1Reader): Re4Raw['player'] {
     const at = r.u32(RE4_SYMBOLS.player);
     if (at === 0) return null;
     const place = r.bytes(at + O.p_position, VEC_BYTES);
@@ -112,7 +95,7 @@ function readPlayer(r: Reader): Re4Raw['player'] {
 /** One consistent read of everything the pack decodes; null while memory can't be read, 'no-game'
  * before the game has made its globals and its rooms' records: a boot's first moments, not a fault. */
 export function readRe4Raw(memory: GameMemory): Re4Raw | 'no-game' | null {
-    const r = new Reader(memory);
+    const r = new Mem1Reader(memory, RE4_GAME_ID);
     try {
         const g = r.u32(RE4_SYMBOLS.global);
         if (g === 0 || r.u16(RE4_SYMBOLS.rooms + O.rm_count) === 0) return 'no-game';

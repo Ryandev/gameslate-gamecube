@@ -1,7 +1,7 @@
 # mabelguide-gamecube
 
 A [Mabel](https://www.npmjs.com/package/@mabelguide/sdk) plugin for GameCube games, read in
-RetroArch's Dolphin core: The Legend of Zelda: The Wind Waker, Metroid Prime and Resident Evil 4 (US).
+RetroArch's Dolphin core: The Legend of Zelda: The Wind Waker, Metroid Prime, Resident Evil 4 and Super Mario Sunshine (US).
 
 ```bash
 yarn install     # `init` made this a git repository with its files staged and the hook on;
@@ -29,6 +29,7 @@ date; `yarn mabel-plugin support plugin --built dist/gamecube --write` rewrites 
 | [The Legend of Zelda: The Wind Waker](plugin/wind-waker/README.md) | `GZLE01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints |
 | [Metroid Prime](plugin/metroid-prime/README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side+collectibles) | — |
 | [Resident Evil 4](plugin/resident-evil-4/README.md) | `G4BE08.00` (unit), `G4BE08.00.d2` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (4), chips |
+| [Super Mario Sunshine](plugin/super-mario-sunshine/README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side) | ref (3) |
 
 <!-- mabel:support-table:end -->
 

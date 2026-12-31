@@ -57,6 +57,12 @@ describe('readJ3d', () => {
         expect([b?.x, b?.y, b?.z].map(n => Math.round(n ?? NaN))).toEqual([110, 0, 0]);
     });
 
+    it('names its joints, and says which one each triangle hangs from', () => {
+        const model = readJ3d(buildJ3d({ ...triangle, joints: [{}, { trans: [5, 0, 0] }], shapes: [{ material: 0, joint: 1, corners: [0, 1, 2] }] }));
+        expect(model.joints).toEqual(['joint0', 'joint1']);
+        expect(model.triangles.map(t => t.joint)).toEqual([1]);
+    });
+
     it('splits a strip into triangles', () => {
         const model = readJ3d(buildJ3d({ ...triangle, positions: [...triangle.positions, [10, 0, 10]], colours: undefined, uvs: undefined, materials: [{ ...textured, maps: [], texGens: [] }], shapes: [{ material: 0, primitive: PRIMITIVE_STRIP, corners: [0, 1, 2, 3] }] }));
         expect(model.triangles.map(t => t.v.map(v => v.x + v.z))).toEqual([[0, 10, 10], [10, 10, 20]]);

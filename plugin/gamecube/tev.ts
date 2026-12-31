@@ -173,14 +173,15 @@ const texelAt = (img: RgbaImage, s: number, t: number): Rgba => {
 };
 
 /**
- * A setup's colour over the texels of its main texture, lit full (the rasterised colour white),
- * at most `BAKE_SIDE` a side: every stage samples its own texture at the same place across it,
+ * A setup's colour over the texels of its main texture, lit full (the rasterised colour white, or
+ * `ras` where its alpha says how much of a second texture shows),
+ * at most `side` a side: every stage samples its own texture at the same place across it,
  * which holds while the textures share their coordinates (their scales differ in some materials,
  * which a map at its size doesn't show).
  */
-export function bakeTev(setup: TevSetup, main: RgbaImage, maps: ReadonlyArray<RgbaImage | undefined>): RgbaImage {
-    const width = Math.min(main.width, BAKE_SIDE);
-    const height = Math.min(main.height, BAKE_SIDE);
+export function bakeTev(setup: TevSetup, main: RgbaImage, maps: ReadonlyArray<RgbaImage | undefined>, ras: Rgba = WHITE, side = BAKE_SIDE): RgbaImage {
+    const width = Math.min(main.width, side);
+    const height = Math.min(main.height, side);
     const pixels = new Uint8Array(width * height * 4);
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
@@ -192,7 +193,7 @@ export function bakeTev(setup: TevSetup, main: RgbaImage, maps: ReadonlyArray<Rg
                     const map = maps[setup.stages[i]?.texMap ?? 0xff];
                     return map ? texelAt(map, s, t) : WHITE;
                 },
-                WHITE,
+                ras,
             );
             pixels.set(c.map(Math.round), (y * width + x) * 4);
         }

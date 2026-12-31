@@ -8,9 +8,7 @@
  * played), which is static.
  */
 
-/** GameCube MEM1, as the guest addresses it. */
-export const MEM1_START = 0x80000000;
-export const MEM1_END = 0x81800000;
+export { MEM1_END, MEM1_START } from '../gamecube/mem1.js';
 
 export const PRIME_SYMBOLS = {
     /** a CGameState*, null until the game has made one */

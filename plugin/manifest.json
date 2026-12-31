@@ -42,6 +42,11 @@
       "url": "https://github.com/maxutka3006/Godot-RE4GC-Importer"
     },
     {
+      "name": "doldecomp/sms",
+      "for": "The Super Mario Sunshine decompilation (CC0-1.0): RAM addresses, struct layouts, save flags and file formats, read at commit 15ffa7e",
+      "url": "https://github.com/doldecomp/sms"
+    },
+    {
       "name": "RetroArch and its Dolphin core",
       "for": "The emulator the reads were confirmed in",
       "url": "https://github.com/libretro/dolphin"
@@ -147,6 +152,38 @@
           "name": "G4BE08 rev 0, disc 2 (Resident Evil 4 US)",
           "kind": "image",
           "sha1": "c75f7936814636ffe03277f363fc3427c98602ee"
+        }
+      ]
+    },
+    {
+      "id": "super-mario-sunshine",
+      "mapsSince": "0.9.1",
+      "title": "Super Mario Sunshine",
+      "aliases": [
+        "sms"
+      ],
+      "inputs": [
+        {
+          "label": "Super Mario Sunshine (US, GMSE01), as a plain disc image: .iso or .gcm",
+          "folders": [
+            "~/.local/share/chimera/content/ngc",
+            "~/Emulation/roms/gc",
+            "~/ROMs/gc",
+            "~/roms/gc",
+            "~/Games/GameCube"
+          ],
+          "extensions": [
+            ".iso",
+            ".gcm"
+          ]
+        }
+      ],
+      "builds": [
+        {
+          "id": "GMSE01.00",
+          "name": "GMSE01 rev 0 (Super Mario Sunshine US)",
+          "kind": "image",
+          "sha1": "8d094f2c5c112aba9660f0478b16c7f2caf63cbf"
         }
       ]
     }

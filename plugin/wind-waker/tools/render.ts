@@ -1,6 +1,6 @@
 import type { TimgTexture } from '../../gamecube/j3d-texture.js';
 import type { RgbaImage } from '../../gamecube/bti.js';
-import type { ModelVertex } from '../../gamecube/j3d.js';
+import type { Blend, ModelVertex } from '../../gamecube/j3d.js';
 import { COLOURS } from './drawing.js';
 import type { Triangle } from './raster.js';
 import { inBand, shownNormal, type SceneTriangle, type Scenery } from './scenery.js';
@@ -120,6 +120,30 @@ function cover(
     }
 }
 
+const GX_BM_SUBTRACT = 3;
+
+/** One GXBlendFactor's share of a channel: `other` is the other side's colour there. */
+function blendFactor(factor: number, other: number, alpha: number): number {
+    switch (factor) {
+        case 0: return 0;
+        case 1: return 1;
+        case 2: return other / 255;
+        case 3: return 1 - other / 255;
+        case 4: return alpha;
+        case 5: return 1 - alpha;
+        default: throw new Error(`blend factor ${factor} isn't one Mabel draws`);
+    }
+}
+
+/** A see-through surface's colour joined with what is under it, as the GPU blends it. */
+export function blended({ mode, src, dst }: Blend, over: readonly number[], alpha: number, under: readonly number[]): number[] {
+    return over.map((s, i) => {
+        const d = under[i] ?? 0;
+        const v = mode === GX_BM_SUBTRACT ? d - s : s * blendFactor(src, d, alpha) + d * blendFactor(dst, s, alpha);
+        return Math.max(0, Math.min(255, v));
+    });
+}
+
 const lerp = (v: readonly [ModelVertex, ModelVertex, ModelVertex], k: keyof ModelVertex, w0: number, w1: number, w2: number): number =>
     v[0][k] * w0 + v[1][k] * w1 + v[2][k] * w2;
 
@@ -162,6 +186,12 @@ function drawTriangle(c: Canvas, t: SceneTriangle, m: readonly number[], texture
         /* straight-alpha "over": the surface on what's drawn under it */
         const as = (a / 255) * (lerp(t.v, 'a', w0, w1, w2) / 255);
         const ad = (c.rgba[o + 3] ?? 0) / 255;
+        if (t.blend) {
+            /* light added to, or shade taken from, what is under it: nothing where that is nothing */
+            if (ad === 0) return;
+            c.rgba.set(blended(t.blend, [r, g, b], as, [c.rgba[o] ?? 0, c.rgba[o + 1] ?? 0, c.rgba[o + 2] ?? 0]), o);
+            return;
+        }
         const ao = as + ad * (1 - as);
         if (ao <= 0) return;
         const mix = (src: number, dst: number) => Math.min(255, (src * as + dst * ad * (1 - as)) / ao);

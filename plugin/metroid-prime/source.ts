@@ -1,7 +1,8 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): field meanings from its CStateManager, CGameState, CWorldState, CMapWorldInfo, CPlayerState and CHintOptions headers */
 import { guard, type Bytes, type GameState, type Position3D } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
-import { MEM1_END, MEM1_START, PRIME_CONSTANTS, PRIME_OFFSETS as O, PRIME_SIZES, PRIME_SYMBOLS } from './addresses.js';
+import { Mem1Reader, Unread } from '../gamecube/mem1.js';
+import { PRIME_CONSTANTS, PRIME_OFFSETS as O, PRIME_SIZES, PRIME_SYMBOLS } from './addresses.js';
 import { PRIME_ARTIFACTS, PRIME_ENERGY_TANKS, PRIME_MISSILES, PRIME_POWER_BOMBS, PRIME_UPGRADES } from './items.js';
 import { namePickup, pickupBytes, pickupSet, PRIME_PICKUPS, type PickupKind } from './pickups.js';
 import { findPrimeWorld, LISTED_WORLDS, type PrimeWorldId } from './worlds.js';
@@ -48,24 +49,7 @@ export interface PrimeRaw {
     readonly play: { readonly area: number; readonly transform: Bytes } | null;
 }
 
-const hex = (n: number) => `0x${n.toString(16)}`;
-
-/* A read that couldn't be made: the whole sample is dropped, and the next poll reads again. */
-class Unread extends Error {}
-
-class Reader {
-    constructor(private readonly memory: GameMemory) {}
-
-    bytes(at: number, length: number): Bytes {
-        const read = at >= MEM1_START && at + length <= MEM1_END ? this.memory.read(BigInt(at), length) : null;
-        if (!read) throw new Unread(`metroid-prime: ${hex(at)} can't be read`);
-        return read;
-    }
-
-    u32(at: number): number {
-        return this.bytes(at, 4).readUInt32BE(0);
-    }
-
+class Reader extends Mem1Reader {
     /** What a reference-counted pointer points at: it holds the address of {object, count}. */
     shared(at: number): number {
         return this.u32(this.u32(at));
@@ -131,7 +115,7 @@ function readPlay(r: Reader, playerState: number, mlvl: number): PrimeRaw['play'
 /** One consistent read of everything the pack decodes; null while memory can't be read, 'no-game'
  * before the game has made its state. */
 export function readPrimeRaw(memory: GameMemory): PrimeRaw | 'no-game' | null {
-    const r = new Reader(memory);
+    const r = new Reader(memory, PRIME_GAME_ID);
     try {
         const frame = () => r.u32(PRIME_SYMBOLS.stateManager + O.sm_updateFrame);
         const sampled = seqlockSample<PrimeRaw | 'no-game'>(frame, () => {
