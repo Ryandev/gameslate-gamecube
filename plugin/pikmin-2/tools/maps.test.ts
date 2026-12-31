@@ -1,4 +1,4 @@
-import { evaluate, isValidAssetOutput, LandmarkSchema, type GameState, type MapLandmark } from '@mabelguide/sdk';
+import { evaluate, isValidAssetOutput, LandmarkSchema, reachedAreas, type GameState, type MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
 import type { TimgTexture } from '../../gamecube/j3d-texture.js';
@@ -6,6 +6,9 @@ import { buildJ3d, type FakeModel } from '../../gamecube/fixtures/fake-j3d.js';
 import { square } from '../../super-mario-sunshine/fixtures/fake-stage.js';
 import { drawModel, drawnTwice } from '../../wind-waker/tools/model-scenery.js';
 import { buildCodes, buildGrid, creature, item, pellet, pikmin2Disc, placesText, type FakePlaced } from '../fixtures/fake-files-2.js';
+import { fakePikmin2Mem1, fakePikmin2Memory } from '../fixtures/fake-pikmin-2.js';
+import { readPikmin2Raw } from '../read.js';
+import { pikmin2State } from '../source.js';
 import { AREAS } from '../stages.js';
 import { TREASURE_LISTS } from '../treasures.js';
 import { pikmin2Extractor } from './assets.js';
@@ -170,11 +173,20 @@ describe('Build', () => {
     it('PIKTWO-26: each map is a picture, a mesh and an outline in one frame, with the pins', () => {
         const made = pikmin2Extractor().buildAsset('map.valley-of-repose', [disc]);
         expect(made.every(isValidAssetOutput)).toBe(true);
-        expect(made.map(o => (o.kind === 'image' ? `${o.kind} ${o.purpose}` : o.kind))).toEqual(['location', 'image atlas', 'mesh', 'image map', 'floorplan']);
+        expect(made.map(o => (o.kind === 'image' ? `${o.kind} ${o.purpose}` : o.kind))).toEqual(['location', 'image atlas', 'mesh', 'image map', 'floorplan', 'location', 'location', 'location']);
         const [location] = made;
         if (location?.kind !== 'location') throw new Error('no location');
         expect(location.location.map?.layers[0]?.landmarks.filter(p => p.kind !== 'calibration').map(p => p.id)).toEqual(['ship', 'emergence-cave-unknown', 'emergence-cave', 'treasure-47-unknown', 'treasure-47']);
         expect(location.location.reachedWhen).toEqual({ flag: 'been-valley-of-repose' });
+    });
+
+    it('PIKTWO-46: a cave he has been down is a place he has reached, as an area is, and no other is', () => {
+        const places = Object.fromEntries(AREAS.flatMap(a => pikmin2Extractor().buildAsset(`map.${a.id}`, [disc])).flatMap(o => (o.kind === 'location' ? [[o.id, o.location]] : [])));
+        const raw = readPikmin2Raw(fakePikmin2Memory(fakePikmin2Mem1({ areas: [{ open: true, visited: true, caves: [[0, 0], [2, 0], [0, 0]] }, {}, {}, {}] })));
+        if (!raw) throw new Error('no read');
+        expect(reachedAreas(places, pikmin2State(raw, 1), {})).toEqual(['valley-of-repose', 'subterranean-complex']);
+        expect(places['subterranean-complex']?.name).toBe('Subterranean Complex');
+        expect(Object.keys(places)).toHaveLength(AREAS.flatMap(a => [a, ...a.caves]).length);
     });
 
     it('PIKTWO-26: a disc without its levels fails loud', () => {

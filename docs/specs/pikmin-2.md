@@ -82,3 +82,9 @@ and the four areas above ground; the caves, Missions and Ref come after.
   lives. _(the lead, 2026-12-31)_
 - **PIKTWO-43** The log as the saves hold it has as many kinds as are read, and every kind beaten there is told of.
   _(the lead, 2026-12-31)_
+- **PIKTWO-44** A treasure that lies higher than anyone walks says how it is got at: thrown up to, by yellow Pikmin only,
+  or by a seesaw block. On the disc itself this follows from the ground and the game's own throw. _(the lead, 2026-12-31)_
+- **PIKTWO-45** Whom to bring to a cave starts with who gets in: where the mouth stays under water, blue Pikmin and no
+  others. _(the lead, 2026-12-31)_
+- **PIKTWO-46** A cave he has been down is a place he has reached, so its pin keeps its name at every spoiler level.
+  _(the lead, 2026-12-31)_

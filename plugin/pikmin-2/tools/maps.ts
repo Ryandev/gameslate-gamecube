@@ -4,7 +4,7 @@ import type { TimgTexture } from '../../gamecube/j3d-texture.js';
 import { canvasOf, fromAbove, mapOf, pageOf, type Ground } from '../../pikmin/tools/maps.js';
 import type { Triangle } from '../../wind-waker/tools/raster.js';
 import type { SceneTriangle } from '../../wind-waker/tools/scenery.js';
-import { hasBeen } from '../flags.js';
+import { caveFlag, hasBeen } from '../flags.js';
 import type { Area } from '../stages.js';
 import type { CollisionTriangle, Water } from './collision.js';
 import type { Vec } from './places.js';
@@ -46,12 +46,14 @@ export interface AreaFiles {
     readonly pins: readonly MapLandmark[];
 }
 
-export function buildArea({ area: { id, name }, model, collision, waters, ways, pins }: AreaFiles): AssetOutput[] {
+export function buildArea({ area: { id, name, caves }, model, collision, waters, ways, pins }: AreaFiles): AssetOutput[] {
     const spots = [...ways, ...pins.map((p): Vec => [p.world[0], p.world[1], p.world[2]])];
     const canvas = canvasOf(pageOf(spots.map(([x, , z]) => [x, z])));
     const ground = groundOf({ collision, waters, spots });
     const triangles: SceneTriangle[] = [];
     const textures = new Map<string, () => TimgTexture>();
     drawModel({ triangles, textures }, id, model);
-    return mapOf({ id, name, reachedWhen: hasBeen(id), canvas, ground, scenery: fromAbove({ triangles, textures }, ground), pins });
+    /* a cave is a place with no map: once he has been down it, its name is no secret */
+    const mouths = caves.map((c): AssetOutput => ({ kind: 'location', id: c.id, location: { name: c.name, reachedWhen: { flag: caveFlag(c.id) } } }));
+    return [...mapOf({ id, name, reachedWhen: hasBeen(id), canvas, ground, scenery: fromAbove({ triangles, textures }, ground), pins }), ...mouths];
 }

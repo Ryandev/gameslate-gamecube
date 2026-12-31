@@ -16,9 +16,10 @@ const MOST_OUT = 100;
 const NOT_YET = 'Pikmin of a colour you haven’t met yet';
 
 /** What to bring, in a line. */
-export function bringLine({ least, only, wet }: TreasureNotes): string {
+export function bringLine({ least, only, wet, up }: TreasureNotes): string {
     if (only === 'purple') return `The strength of ${readable(least)}: a purple one has the strength of ten`;
     if (only === 'white') return wet ? `Some white ones to dig, and ${least} blue Pikmin to carry` : `${least} Pikmin, white ones to dig among them`;
+    if (up === 'yellow') return `${least} yellow Pikmin`;
     return wet ? `${least} blue Pikmin` : `${least} Pikmin`;
 }
 
@@ -45,8 +46,9 @@ const onLevels = (levels: readonly number[]): string => `on sublevel${levels.len
 const DANGER_NAMES: Readonly<Record<Danger, string>> = { fire: 'Fire', water: 'Creatures that spit water', electric: 'Electricity', gas: 'Poison gas', bombs: 'Bomb rocks', pool: 'Pools' };
 const HARMLESS_TO: readonly (readonly [Danger, keyof typeof COLOUR_NAMES])[] = [['fire', 'red'], ['electric', 'yellow'], ['water', 'blue'], ['pool', 'blue']];
 
-/** The colours the dangers of a cave do nothing to, but for the one he may not have met. */
-export function caveBring({ dangers }: CaveNotes): string | undefined {
+/** Whom to bring: those who get in at all, else the colours its dangers do nothing to, but for the one he may not have met. */
+export function caveBring({ dangers, blueOnly }: CaveNotes): string | undefined {
+    if (blueOnly) return 'Blue Pikmin, and no others';
     const colours = [...new Set(HARMLESS_TO.flatMap(([danger, colour]) => (dangers[danger] ? [colour] : [])))].map(c => COLOUR_NAMES[c].toLowerCase());
     return colours.length === 0 ? undefined : `${list(colours).replace(/^./, c => c.toUpperCase())} Pikmin`;
 }

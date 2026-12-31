@@ -10,7 +10,8 @@ import { CAVE_NOTES, type Danger } from './guide/cave-notes.js';
 import { FOES } from './guide/creature-notes.js';
 import { TREASURE_NOTES } from './guide/treasure-notes.js';
 import { AREAS, type Area } from './stages.js';
-import { pinsOf } from './tools/assets.js';
+import { isUnder, wayUp } from './fixtures/rise.js';
+import { filesOf, pinsOf } from './tools/assets.js';
 import { readWater } from './tools/collision.js';
 
 /* What Missions and Ref say in numbers and places, beside the player's own disc (PIKMIN2_DISC). */
@@ -91,6 +92,43 @@ describe.skipIf(!discPath)('the guide, beside the disc', () => {
         }));
         const told = TREASURE_NOTES.map(t => [t.id, t.area, t.least, t.only === 'white', t.only === 'purple']);
         expect([...told].sort()).toEqual([...seen].sort());
+    });
+
+    it('PIKTWO-44: a treasure higher than anyone walks says so, by the ground and the throw of the disc', { timeout: TIMEOUT_MS }, () => {
+        const disc = open();
+        const own = text(disc, 'user/Abe/piki/naviParms.txt');
+        const parm = (name: string): number => Number(new RegExp(`\\{${name}\\}\\s+\\d+\\s+([\\d.]+)`).exec(own)?.[1]);
+        const thrown = { far: parm('p010'), any: parm('p024'), yellow: parm('p054') };
+        expect(Object.values(thrown).every(n => n > 0)).toBe(true);
+        expect(thrown.yellow).toBeGreaterThan(thrown.any);
+        /* what a captain can do beside his Pikmin is never less than what the ground says he must */
+        const allowed = { walk: [undefined], any: ['throw', 'seesaw'], yellow: ['yellow', 'seesaw'], none: ['seesaw'] };
+        const wrong = AREAS.flatMap(area => {
+            const { collision, pins } = filesOf(disc, area);
+            const treasures = pins.filter(p => /^(treasure|kit)-\d+$/.test(p.id));
+            const seesaws = pins.filter(p => p.label === 'Seesaw block');
+            const walked = pins.filter(p => !/^(treasure|kit)-/.test(p.id) && !seesaws.includes(p)).map(p => p.world);
+            const up = wayUp({ collision, walked, thrown });
+            return treasures.flatMap(({ id, world: [x, y, z] }) => {
+                const says = TREASURE_NOTES.find(t => t.id === id)?.up;
+                const is = up([x, y, z]);
+                const near = says !== 'seesaw' || seesaws.some(s => Math.hypot(s.world[0] - x, s.world[2] - z) < 500);
+                return allowed[is].some(a => a === says) && near ? [] : [{ id, is, says }];
+            });
+        });
+        expect(wrong).toEqual([]);
+    });
+
+    it('PIKTWO-45: a cave only blue Pikmin get into is one whose mouth no clog runs dry', { timeout: TIMEOUT_MS }, () => {
+        const disc = open();
+        const wet = AREAS.flatMap(area => {
+            const { pins, waters } = filesOf(disc, area);
+            const clogs = pins.filter(p => p.label === 'Clog').map(p => p.world);
+            const stays = waters.filter(w => !clogs.some(([x, , z]) => x > w.min.x && x < w.max.x && z > w.min.z && z < w.max.z));
+            return area.caves.filter(c => pins.some(p => p.id === c.id && isUnder(p.world, stays))).map(c => c.id);
+        });
+        expect(wet.length).toBeGreaterThan(0);
+        expect(CAVE_NOTES.filter(c => c.blueOnly).map(c => c.id)).toEqual(wet);
     });
 
     it('PIKTWO-42: a cave’s row says what waits on which sublevel', { timeout: TIMEOUT_MS }, () => {

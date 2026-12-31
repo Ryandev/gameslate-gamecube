@@ -1,6 +1,17 @@
 # Pikmin 2
 
 <!-- mabel:game-support:start -->
+
+| Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
+|---|---|---|---|---|---|---|---|
+| [Pikmin 2](README.md) | `GPVE01.00` (unit) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading) | exits, items, objectives, POIs, auto-hide, notes | counters; missions (main) | ref (3) |
+
+**1.5 stars: 31%**
+
+Map 9 of 31, Items 0 of 7, Missions 0 of 8, Manual 4 of 14, Chat 0 of 3
+
+Not in this game: Rivals and other players (The story has no rivals and no other players); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience)
+
 <!-- mabel:game-support:end -->
 
 **Not in the plugin's lists yet.** The reader and the maps are built and tested offline. The game is switched on (in

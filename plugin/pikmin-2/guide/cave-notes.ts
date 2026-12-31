@@ -12,6 +12,8 @@ export interface CaveNotes {
     readonly where: string;
     /** what has to be done before he can go in */
     readonly way: string;
+    /** its mouth is under water that stays: only blue Pikmin get in, whatever waits inside */
+    readonly blueOnly?: true;
     readonly sublevels: number;
     /** the sublevels each is met on */
     readonly dangers: Readonly<Partial<Record<Danger, readonly number[]>>>;
@@ -35,7 +37,7 @@ export const CAVE_NOTES: readonly CaveNotes[] = [
     { id: 'citadel-of-spiders', where: 'in the west, in a hollow', way: 'Nothing is in the way.', sublevels: 5, dangers: { fire: [2, 4], electric: [3] }, geysers: [5], big: [5] },
     { id: 'gluttons-kitchen', where: 'in the north-west, behind an electric gate', way: 'Yellow Pikmin knock the gate down.', sublevels: 6, dangers: { electric: [3, 6] }, geysers: [6], big: [6], advice: 'Thieves live here: beat them, or keep them off what is being carried.' },
     { id: 'shower-room', where: 'at the bottom of the lake', way: 'Yellow Pikmin knock down the electric gate at the east side, then blue ones the clog behind it: the lake runs dry, and the mouth lies open.', sublevels: 7, dangers: { fire: [5], water: [1], electric: [1, 6], gas: [2, 5, 6], bombs: [6], pool: [3, 5, 6] }, geysers: [4, 7], big: [7] },
-    { id: 'submerged-castle', where: 'under the water in the far north', way: 'That water stays, so only blue Pikmin can go in with you.', sublevels: 5, dangers: { fire: [1, 2], electric: [3], gas: [4], bombs: [2, 4], pool: [1, 2, 3, 4] }, geysers: [1, 5], big: [1, 2, 3, 4, 5], advice: 'Don’t linger on a sublevel: after some minutes something comes down that blue Pikmin can’t hurt. Know where the hole down is before you carry anything.' },
+    { id: 'submerged-castle', where: 'under the water in the far north', way: 'That water stays, so only blue Pikmin can go in with you.', blueOnly: true, sublevels: 5, dangers: { fire: [1, 2], electric: [3], gas: [4], bombs: [2, 4], pool: [1, 2, 3, 4] }, geysers: [1, 5], big: [1, 2, 3, 4, 5], advice: 'Don’t linger on a sublevel: after some minutes something comes down that blue Pikmin can’t hurt. Know where the hole down is before you carry anything.' },
 
     { id: 'cavern-of-chaos', where: 'south of the ship', way: 'Nothing is in the way.', sublevels: 10, dangers: { fire: [1, 2, 4], water: [1], electric: [1, 6], gas: [7, 9], bombs: [1, 4, 9], pool: [4, 6, 9] }, geysers: [5, 10], big: [4, 10] },
     { id: 'hole-of-heroes', where: 'on the high ground in the south-east', way: 'The long bridge has to be built and both black gates down.', sublevels: 15, dangers: { fire: [3, 9, 14], water: [3, 14], electric: [2, 14], gas: [10, 14], bombs: [2, 3], pool: [6, 13, 14] }, geysers: [5, 8, 12, 15], big: [4, 7, 10, 11, 13, 14, 15], advice: 'The longest of them all. Bring a hundred, all in flower, and sprays.' },

@@ -41,7 +41,7 @@ export const catalogue: Catalogue = {
     counters: [
         { id: 'health', label: 'Health', role: 'health', max: 'healthMax', format: 'percent' },
         { id: 'healthMax', label: 'Full health', amount: true },
-        { id: PARTNER_COUNTER, label: 'The other captain’s health', max: 'healthMax', format: 'percent' },
+        { id: PARTNER_COUNTER, label: 'The other captain’s health', max: 'healthMax', format: 'percent', amount: true },
         { id: DAY_COUNTER, label: 'Day', amount: true },
         { id: 'dayLeft', label: 'Left of today', format: 'playtime', amount: true },
         { id: LEVEL_COUNTER, label: 'Sublevel', amount: true },

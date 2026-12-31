@@ -81,6 +81,35 @@ describe('Missions', () => {
         }
     });
 
+    it('PIKTWO-45: whom to bring to each cave starts with who gets in at all', () => {
+        expect(Object.fromEntries(CAVE_NOTES.map(c => [c.id, caveBring(c)]))).toEqual({
+            'emergence-cave': undefined,
+            'subterranean-complex': 'Red and yellow Pikmin',
+            'frontier-cavern': 'Red, yellow and blue Pikmin',
+            'hole-of-beasts': 'Red Pikmin',
+            'white-flower-garden': 'Red Pikmin',
+            'bulblax-kingdom': 'Red, yellow and blue Pikmin',
+            'snagret-hole': 'Yellow and blue Pikmin',
+            'citadel-of-spiders': 'Red and yellow Pikmin',
+            'gluttons-kitchen': 'Yellow Pikmin',
+            'shower-room': 'Red, yellow and blue Pikmin',
+            'submerged-castle': 'Blue Pikmin, and no others',
+            'cavern-of-chaos': 'Red, yellow and blue Pikmin',
+            'hole-of-heroes': 'Red, yellow and blue Pikmin',
+            'dream-den': 'Red, yellow and blue Pikmin',
+        });
+    });
+
+    it('PIKTWO-44: a treasure out of a captain’s reach says how it is got at, and asks for yellow Pikmin where no others get up', () => {
+        const words = { throw: /throw/i, yellow: /throw.*yellow|yellow.*throw/i, seesaw: /seesaw/i };
+        const high = TREASURE_NOTES.filter(t => t.up);
+        expect(high.filter(t => !words[t.up ?? 'throw'].test(t.how)).map(t => t.id)).toEqual([]);
+        const all = rows(stateOf({ areas: landed, met: ALL_MET }));
+        const needs = high.filter(t => t.up === 'yellow').map(t => all.find(m => m.id === `${t.id}_unknown`)?.needsText);
+        expect(needs.length).toBeGreaterThan(0);
+        expect(needs.filter(n => !/^\d+ yellow Pikmin$/.test(n ?? ''))).toEqual([]);
+    });
+
     it('PIKTWO-37: the debt is done at 10,000 Pokos', () => {
         expect(missions[0]?.title).toBe('Pay the company’s debt of 10,000 Pokos');
         expect([999, 1000, 1234567].map(readable)).toEqual(['999', '1,000', '1,234,567']);

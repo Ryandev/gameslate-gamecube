@@ -141,15 +141,14 @@
             "state": "no"
         },
         "items.carried": {
-            "state": "partial",
-            "note": "The two sprays and their berries; not yet seen beside the running game."
+            "state": "no"
         },
         "items.equipment": {
             "state": "na"
         },
         "items.counts": {
             "state": "partial",
-            "note": "Pikmin, treasures, Pokos and the debt; not yet seen beside the running game."
+            "note": "Pikmin, treasures, Pokos, the debt, sprays and berries; not yet seen beside the running game."
         },
         "items.vitals": {
             "state": "partial",
