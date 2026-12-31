@@ -2,7 +2,7 @@
   "id": "gamecube",
   "name": "GameCube",
   "author": "Ryandev",
-  "version": "0.9.2",
+  "version": "0.10.0",
   "minSdk": "0.46.0",
   "sdkApi": 5,
   "credits": [
@@ -98,7 +98,7 @@
     },
     {
       "id": "metroid-prime",
-      "mapsSince": "0.9.1",
+      "mapsSince": "0.10.0",
       "title": "Metroid Prime",
       "aliases": [
         "mp1"
