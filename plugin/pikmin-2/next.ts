@@ -1,7 +1,7 @@
-import { nextArea, nextCave, nextDown, nextFlag, nextGrow, nextLanding, nextOnion, NEXT_GROW, NEXT_GROW_CHOOSING } from './next-flags.js';
-import { CAVE_NEEDS, TREASURE_HELPERS } from './guide/next-needs.js';
+import { nextArea, nextCave, nextDown, nextFlag, nextFlower, nextGrow, nextLanding, nextOnion, NEXT_GROW, NEXT_GROW_CHOOSING } from './next-flags.js';
+import { CAVE_NEEDS, FLOWER_CAVES, TREASURE_HELPERS } from './guide/next-needs.js';
 import { TREASURE_NOTES, type TreasureNotes } from './guide/treasure-notes.js';
-import { AREAS, COLOURS, ONION_COLOURS, type Area, type Cave, type Colour } from './stages.js';
+import { AREAS, COLOURS, ONION_COLOURS, type Area, type Cave, type Colour, type ShipColour } from './stages.js';
 
 /** How many of each colour he has, outside and at home together. */
 export type Pikmin = Readonly<Record<Colour, number>>;
@@ -74,8 +74,35 @@ function goalsIn(area: Area, { onions, has, open, onShip, found }: Now): string[
     return [...onion, ...all.filter(g => opens.includes(g)), ...all.filter(g => !opens.includes(g))];
 }
 
-/** The colour to grow: of those that have an Onion, the one he has fewest of. */
-const fewest = ({ onions, has }: Now): Colour | undefined => ONION_COLOURS.filter(c => onions.has(c)).sort((a, b) => has[a] - has[b])[0];
+const openAreas = ({ area, open }: Now): Area[] => AREAS.filter(a => a === area || open.has(a.id));
+
+/** Whether there would be something to go for with plenty of these colours too. */
+function helps(now: Now, more: readonly Colour[]): boolean {
+    const has = { ...now.has };
+    for (const c of more) has[c] = Math.max(has[c], MOST_OUT);
+    return openAreas(now).some(a => goalsIn(a, { ...now, has }).length > 0);
+}
+
+/* white first, for one trip is enough; its flowers wait behind a bag that takes purple ones, so only once he has been in */
+const canPick = ({ found }: Now, colour: ShipColour): boolean => colour === 'purple' || found(FLOWER_CAVES.white.cave) > 0;
+
+/**
+ * What more Pikmin would help. Those of an Onion first: of the ones that help by themselves, or else of
+ * all, the one he has fewest of. With all of them plentiful and still nothing to go for, it is a colour
+ * that only the flowers down a cave make.
+ */
+function short(now: Now): string {
+    const { onions, has, area } = now;
+    const own = ONION_COLOURS.filter(c => onions.has(c)).sort((a, b) => has[a] - has[b]);
+    if (!helps(now, own) && inAll(has) >= A_GROUP) {
+        const flowers = (['white', 'purple'] as const).filter(c => canPick(now, c));
+        const colour = flowers.find(c => helps(now, [...own, c])) ?? (helps(now, [...own, ...flowers]) ? flowers[0] : undefined);
+        if (colour) return nextFlower(colour);
+    }
+    if (!area) return NEXT_GROW_CHOOSING;
+    const colour = own.find(c => helps(now, [c])) ?? own[0];
+    return colour === undefined ? NEXT_GROW : nextGrow(colour);
+}
 
 const isLeft = ({ onShip, found }: Now): boolean => TREASURE_NOTES.some(t => !onShip(t.id)) || AREAS.some(a => a.caves.some(c => found(c.id) < c.treasures));
 
@@ -89,15 +116,15 @@ export function pickNext(now: Now): string | undefined {
     const worth = (a: Area): number => goalsIn(a, now).length;
     const [other] = AREAS.filter(a => a !== area && open.has(a.id) && worth(a) > 0).sort((a, b) => worth(b) - worth(a));
     if (other) return area ? nextArea(other.id) : nextLanding(other.id);
-    if (!area) return NEXT_GROW_CHOOSING;
-    const colour = fewest(now);
-    return colour === undefined ? NEXT_GROW : nextGrow(colour);
+    return short(now);
 }
 
 export const NEXT_FLAGS: readonly string[] = [
     ...TREASURE_NOTES.map(t => nextFlag(t.id)),
     ...AREAS.flatMap(a => [nextArea(a.id), nextLanding(a.id), ...a.caves.flatMap(c => [nextCave(c.id), nextDown(c.id)])]),
     ...ONION_COLOURS.flatMap(c => [nextOnion(c), nextGrow(c)]),
+    nextFlower('purple'),
+    nextFlower('white'),
     NEXT_GROW,
     NEXT_GROW_CHOOSING,
 ];

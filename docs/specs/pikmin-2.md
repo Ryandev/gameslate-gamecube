@@ -110,7 +110,7 @@ and the four areas above ground; the caves, Missions and Ref come after.
 - **PIKTWO-52** A big one that hides where it only comes on some days is on the Map as a "?" while it is there, without
   health; where a pin already marks it, the pin does until it shows itself. _(the lead, 2026-12-31)_
 - **PIKTWO-53** Next says one thing at a time, from what is left, the Pikmin he has and the areas open: an Onion first, then
-  what opens another area, then what his Pikmin can fetch or get into, then a better area, then the colour to grow. Down a
+  what opens another area, then what his Pikmin can fetch or get into, then a better area, then the colour to grow, one that helps. Down a
   cave it is that cave, and with everything on the ship nothing. It is no plan for the days. _(the lead, 2026-12-31)_
 - **PIKTWO-54** Whom a treasure or a cave takes is what its own row says: the strength of a hundred at most, a purple one
   counting ten, and one colour where the way asks for it. _(the lead, 2026-12-31)_
@@ -132,4 +132,8 @@ and the four areas above ground; the caves, Missions and Ref come after.
 - **PIKTWO-63** The twelve pieces of the explorer's kit are listed in the order of the game's own Items screen. He has one once the
   ship has the treasure it is made of. _(the lead, 2026-12-31)_
 - **PIKTWO-64** Each piece says what it does and where it lies, and opens that place on the Map. One he hasn't got has no name
-  until he has been where it lies. Where each lies is the disc's. _(the lead, 2026-12-31)_
+  until he has been where it lies, nor has an area one of them opens until he has been there. Where each lies is the
+  disc's. _(the lead, 2026-12-31)_
+- **PIKTWO-65** When what is left takes more of a colour that has no Onion, Next says so and names the cave and the sublevels
+  whose flowers make it, finished or not. Doing what Next says always comes to something he can go for. The colour goes by
+  its name once he has met it. _(the lead, 2026-12-31)_

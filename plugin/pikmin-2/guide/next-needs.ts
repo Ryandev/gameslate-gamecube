@@ -1,4 +1,4 @@
-import type { Colour } from '../stages.js';
+import type { Colour, ShipColour } from '../stages.js';
 
 /*
  * Whom the way to a treasure or into a cave takes, beside those who carry: what missions.ts says in
@@ -32,4 +32,15 @@ export const CAVE_NEEDS: Readonly<Partial<Record<string, CaveNeeds>>> = {
     'gluttons-kitchen': { colours: ['yellow'] },
     'shower-room': { colours: ['yellow', 'blue'] },
     'submerged-castle': { colours: ['blue'], blueOnly: true },
+};
+
+/*
+ * Where to make more of the colours that have no Onion, finished or not. The game grows no flower of
+ * theirs on the first two sublevels, nor in the cave he meets the colour in, while he has `FLOWERS_STOP`
+ * of it or more (PomMgr, Mgr::birth); white is only ever short at none at all.
+ */
+export const FLOWERS_STOP = 20;
+export const FLOWER_CAVES: Readonly<Record<ShipColour, { readonly area: string; readonly cave: string; readonly sublevels: readonly number[] }>> = {
+    purple: { area: 'awakening-wood', cave: 'hole-of-beasts', sublevels: [2, 4] },
+    white: { area: 'awakening-wood', cave: 'white-flower-garden', sublevels: [3] },
 };

@@ -1,9 +1,10 @@
 import type { CatalogueMission, Condition, Walkthrough, WalkthroughStep } from '@mabelguide/sdk';
-import { COLOUR_NAMES, hasBeen, hasOnion } from '../flags.js';
-import { NEXT_GROW, NEXT_GROW_CHOOSING, nextArea, nextCave, nextDown, nextFlag, nextGrow, nextLanding, nextOnion } from '../next-flags.js';
+import { COLOUR_NAMES, hasBeen, hasMet, hasOnion } from '../flags.js';
+import { NEXT_GROW, NEXT_GROW_CHOOSING, nextArea, nextCave, nextDown, nextFlag, nextFlower, nextGrow, nextLanding, nextOnion } from '../next-flags.js';
 import { ONION_WAITS } from '../next.js';
-import { AREAS, ONION_COLOURS, type Area, type Colour } from '../stages.js';
+import { AREAS, ONION_COLOURS, type Area, type Colour, type ShipColour } from '../stages.js';
 import { missions } from './missions.js';
+import { FLOWER_CAVES, FLOWERS_STOP } from './next-needs.js';
 
 /*
  * Next: one step at a time, which the reader picks (next.ts) from what is left, whom he has to fetch
@@ -52,6 +53,24 @@ function goesTo(id: string, flag: string, [known, unknown]: readonly [title: str
 
 const FEWER = 'You have too few Pikmin for anything that is left. Carry pellets to the Onion of the same colour, and beaten creatures to any: each gives seeds. Missions says how many each treasure takes.';
 
+/* the reader says it only once he has been down that cave, so it may be named */
+const FLOWERS: Readonly<Record<ShipColour, string>> = {
+    purple: `Go down the Hole of Beasts again with Pikmin of other colours, and throw them into the flowers on sublevels 2 and 4: each comes back out as the other kind. With ${FLOWERS_STOP} or more of that kind, only the one on sublevel 4 still grows.`,
+    white: 'Go down the White Flower Garden again with Pikmin of other colours, and throw them into the flowers on sublevel 3: each comes back out as the other kind.',
+};
+
+/** More of a colour that has no Onion, which goes by its name once he has met it. */
+function flowerSteps(colour: ShipColour): WalkthroughStep[] {
+    const flag = nextFlower(colour);
+    const { area, cave } = FLOWER_CAVES[colour];
+    const pin = { locationId: area, pinId: cave };
+    const name = `${lower(colour)} Pikmin`;
+    return [
+        { ...goes(flag, 'Get more of a kind that has no Onion', `What is left takes Pikmin that no Onion grows. ${FLOWERS[colour]}`), id: `${flag}_new`, ...pin, when: { all: [{ flag }, { not: hasMet(colour) }] } },
+        { ...goes(flag, `Get more ${name}`, `What is left takes more ${name} than you have, and no Onion grows them. ${FLOWERS[colour]}`), ...pin, revealWhen: hasMet(colour), when: { all: [{ flag }, hasMet(colour)] } },
+    ];
+}
+
 export const walkthrough: Walkthrough = {
     chapters: [
         ...AREAS.map(area => ({
@@ -81,6 +100,8 @@ export const walkthrough: Walkthrough = {
                     ...goesTo(id, nextLanding(id), [`Land in ${name}`, 'Land in the area you haven’t been to'], 'Of the areas open to you, this is where the Pikmin you have can do the most.'),
                 ]),
                 ...ONION_COLOURS.map(c => ({ ...goes(nextGrow(c), `Grow more ${lower(c)} Pikmin`, FEWER), pinId: `${c}-onion` })),
+                ...flowerSteps('purple'),
+                ...flowerSteps('white'),
                 goes(NEXT_GROW, 'Grow more Pikmin', FEWER),
                 goes(NEXT_GROW_CHOOSING, 'A day for growing Pikmin', `${FEWER} Land where you know of pellets, and of creatures you can beat.`),
             ],

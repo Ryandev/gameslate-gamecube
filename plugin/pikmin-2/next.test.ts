@@ -4,14 +4,14 @@ import hintsFile from '../registry/games/pikmin-2/hints.json';
 import { STATE } from './addresses.js';
 import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
 import { hintFile, pikmin2HintGraph } from './hint-graph.js';
-import { canEnter, canFetch, NEXT_FLAGS, ONION_WAITS, strength, type Pikmin } from './next.js';
+import { canEnter, canFetch, NEXT_FLAGS, ONION_WAITS, pickNext, strength, type Now, type Pikmin } from './next.js';
 import { CAVE_NEEDS, TREASURE_HELPERS } from './guide/next-needs.js';
 import { CAVE_NOTES } from './guide/cave-notes.js';
 import { TREASURE_NOTES } from './guide/treasure-notes.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { readPikmin2Raw } from './read.js';
 import { pikmin2State } from './source.js';
-import { AREAS, ONION_COLOURS } from './stages.js';
+import { AREAS, COLOURS, ONION_COLOURS } from './stages.js';
 import { GROUND_TREASURES } from './treasures.js';
 
 const stateOf = (f: FakePikmin2): GameState => {
@@ -54,6 +54,56 @@ describe('Next', () => {
     it('PIKTWO-53: too few for anything left: the colour to grow is the one he has fewest of', () => {
         expect(next({ course: 1, areas: been(2), onions: 7, met: 7, alive: [1, 1], inside: [] })).toEqual(['next-grow-yellow']);
         expect(next({ course: 0, areas: been(1), onions: 0, met: 0, alive: [], inside: [], treasures: [] })).not.toContain('next-grow');
+    });
+
+    /* all four areas open and every Onion his, with one thing left */
+    const oneLeft = (left: string, has: Pikmin): Now => ({
+        area: AREAS[1], cave: undefined, open: new Set(AREAS.map(a => a.id)), onions: new Set(ONION_COLOURS), has,
+        onShip: id => id !== left, found: id => (id === left ? 0 : (AREAS.flatMap(a => a.caves).find(c => c.id === id)?.treasures ?? expect.fail(id))),
+    });
+    const plenty: Pikmin = { ...none, blue: 150, red: 150, yellow: 150 };
+
+    it('PIKTWO-65: when only a colour without an Onion is missing, it is the flowers down a cave, not an Onion colour to grow', () => {
+        const left = (index: number) => ({ course: 1, areas: been(4, 'all'), onions: 7, met: 31, treasures: ground.filter(([list, i]) => list !== 'treasure' || i !== index), inside: [] });
+        const step = (f: FakePikmin2) => shown(nextSteps, stateOf(f)).map(s => s.title);
+        /* the heaviest above ground, and one that lies buried */
+        expect(next({ ...left(76), alive: [150, 150, 150, 40, 5] })).toEqual(['next-flower-purple']);
+        expect(step({ ...left(76), alive: [150, 150, 150, 40, 5] })).toEqual(['Get more purple Pikmin']);
+        expect(next({ ...left(157), alive: [150, 150, 150, 40, 0] })).toEqual(['next-flower-white']);
+        expect(step({ ...left(157), alive: [150, 150, 150, 40, 0] })).toEqual(['Get more white Pikmin']);
+        expect(step({ ...left(157), alive: [150, 150, 150, 40, 0], met: 15 })).toEqual(['Get more of a kind that has no Onion']);
+        /* the same on the choice of areas; and with too few to go down anywhere, some to grow first */
+        expect(next({ ...left(76), state: STATE.select, alive: [], inside: [[150, 0, 0], [150, 0, 0], [150, 0, 0], [40, 0, 0]] })).toEqual(['next-flower-purple']);
+        expect(next({ ...left(76), alive: [5, 5, 5] })).toEqual(['next-grow-blue']);
+        /* the colour to grow is one that helps, though he has fewer of another */
+        expect(next({ ...left(77), alive: [0, 50, 9, 0, 0] })).toEqual(['next-grow-yellow']);
+    });
+
+    it('PIKTWO-65: what shuts the Pool, and a cave behind a bag too heavy for the rest, take purple ones', () => {
+        expect(pickNext({ ...oneLeft('kit-11', { ...plenty, white: 5 }), open: new Set(['valley-of-repose', 'awakening-wood']) })).toBe('next-flower-purple');
+        expect(pickNext(oneLeft('white-flower-garden', plenty))).toBe('next-flower-purple');
+        /* a buried one, with the only white flowers he could use behind that bag */
+        const both = oneLeft('treasure-157', plenty);
+        expect(pickNext({ ...both, found: id => (id === 'white-flower-garden' ? 0 : both.found(id)) })).toBe('next-flower-purple');
+    });
+
+    it('PIKTWO-65: whatever is left, and whomever he starts with, doing what Next says comes to something to go for', () => {
+        const all = [...TREASURE_NOTES.map(t => t.id), ...AREAS.flatMap(a => a.caves.map(c => c.id))];
+        const starts: Pikmin[] = [none, plenty, { ...none, red: 25 }, { ...none, purple: 100 }, { ...plenty, purple: 40, white: 20 }, { ...plenty, blue: 0 }];
+        for (const left of all)
+            for (const start of starts) {
+                let has = start;
+                const told: string[] = [];
+                for (let turn = 0; turn < COLOURS.length + 1; turn++) {
+                    const flag = pickNext(oneLeft(left, has)) ?? expect.fail(left);
+                    told.push(flag);
+                    const colour = COLOURS.find(c => flag === `next-grow-${c}` || flag === `next-flower-${c}`);
+                    if (!colour) break;
+                    has = { ...has, [colour]: 100 };
+                }
+                expect(told.at(-1), `${left}: ${told.join(', ')}`).not.toMatch(/^next-(grow|flower)/);
+                expect(new Set(told).size, `${left}: ${told.join(', ')}`).toBe(told.length);
+            }
     });
 
     it('PIKTWO-54: whom a treasure and a cave take: strength for most, one colour where the way asks for it', () => {
@@ -130,7 +180,7 @@ describe('the chat’s own hints', () => {
         const names = [...GROUND_TREASURES.map(t => t.name), ...AREAS.flatMap(a => a.caves.map(c => c.name))];
         const said = pikmin2HintGraph().hints.flatMap(h => [h.tiers['1'], h.tiers['2']]).join('\n');
         expect(names.filter(n => said.includes(n))).toEqual([]);
-        expect(said).not.toMatch(/purple|white Pikmin|white ones/i);
+        expect(said).not.toMatch(/purple|violet|ivory|white Pikmin|white ones/i);
         expect(ONION_COLOURS).toHaveLength(ONION_WAITS.length);
     });
 });

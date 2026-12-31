@@ -9,8 +9,10 @@ import { KIND_NAMES } from './fixtures/kind-names.js';
 import { SOME_DAYS } from './guide/big-ones.js';
 import { BIG_WAITS } from './guide/big-waits.js';
 import { CAVE_NOTES, type Danger } from './guide/cave-notes.js';
+import { FLOWER_CAVES } from './guide/next-needs.js';
 import { FOES } from './guide/creature-notes.js';
 import { TREASURE_NOTES } from './guide/treasure-notes.js';
+import { walkthrough } from './guide/walkthrough.js';
 import { AREAS, type Area } from './stages.js';
 import { isUnder, wayUp } from './fixtures/rise.js';
 import { filesOf, pinsOf } from './tools/assets.js';
@@ -156,6 +158,18 @@ describe.skipIf(!discPath)('the guide, beside the disc', () => {
                 });
             });
         }
+    });
+
+    it('PIKTWO-65: the flowers Next sends him to grow on the sublevels it says', { timeout: TIMEOUT_MS }, () => {
+        const disc = open();
+        for (const [colour, kind] of [['purple', 'BlackPom'], ['white', 'WhitePom']] as const) {
+            const { area: id, cave, sublevels } = FLOWER_CAVES[colour];
+            const area = AREAS.find(a => a.id === id) ?? expect.fail(id);
+            expect(levels(floorsOf(disc, area, area.caves.findIndex(c => c.id === cave)), f => f.kinds.has(kind)), cave).toEqual(sublevels);
+        }
+        /* and the words say the same */
+        const steps = walkthrough.chapters.flatMap(c => c.steps).filter(s => s.id.startsWith('next-flower-'));
+        expect(steps.map(s => /sublevels? (\d)(?: and (\d))?/.exec(s.text)?.slice(1).flatMap(n => (n ? [Number(n)] : [])))).toEqual([[2, 4], [2, 4], [3], [3]]);
     });
 
     it('PIKTWO-49: each of the big ones waits where the rows say, and nowhere else', { timeout: TIMEOUT_MS }, () => {

@@ -69,3 +69,4 @@ export type Colour = (typeof COLOURS)[number];
 /** Bulbmin come after them in the game's lists: they are only met in caves, and never kept. */
 export const BULBMIN = 5;
 export const ONION_COLOURS: readonly Colour[] = ['blue', 'red', 'yellow'];
+export type ShipColour = 'purple' | 'white';

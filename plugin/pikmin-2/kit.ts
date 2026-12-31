@@ -21,9 +21,11 @@ interface Piece {
     readonly levels: readonly number[];
     /** a creature there has it */
     readonly held: boolean;
+    /** the area it opens, which goes by its name once he has been there */
+    readonly opens?: string;
 }
 
-const piece = (id: string, index: number, name: string, place: string, levels: readonly number[], held: boolean, does: string): Piece => ({ id, index, name, place, levels, held, does });
+const piece = (id: string, index: number, name: string, place: string, levels: readonly number[], held: boolean, does: string, opens?: string): Piece => ({ id, index, name, place, levels, held, does, ...(opens ? { opens } : {}) });
 
 /** In the order of the game's Items screen, row by row. */
 export const KIT: readonly Piece[] = [
@@ -36,8 +38,8 @@ export const KIT: readonly Piece[] = [
     piece('rush-boots', 7, 'Rush Boots', 'frontier-cavern', [8], true, 'Both captains run faster, and no wind blows them over.'),
     piece('rocket-fist', 0, 'Rocket Fist', 'frontier-cavern', [5], true, 'Punches follow one another, and the third is the big one: keep pressing the A Button.'),
     piece('treasure-gauge', 8, 'Treasure Gauge', 'hole-of-beasts', [5], true, 'A needle on the screen shows how near the next treasure is, above ground and down a cave.'),
-    piece('sphere-chart', 10, 'Sphere Chart', 'emergence-cave', [2], false, 'Opens the Awakening Wood.'),
-    piece('survey-chart', 11, 'Survey Chart', 'awakening-wood', [], false, 'Opens the Perplexing Pool.'),
+    piece('sphere-chart', 10, 'Sphere Chart', 'emergence-cave', [2], false, 'Opens another area to land in.', 'awakening-wood'),
+    piece('survey-chart', 11, 'Survey Chart', 'awakening-wood', [], false, 'Opens another area to land in.', 'perplexing-pool'),
     piece('napsack', 9, 'Napsack', 'white-flower-garden', [5], true, 'Hold the X Button a moment and you lie down: Pikmin nearby carry you home.'),
 ];
 
@@ -46,23 +48,30 @@ const levelsOf = (levels: readonly number[]): string => (levels.length > 1 ? `su
 interface Lying {
     readonly been: Condition;
     readonly where: string;
-    readonly locationId: string;
-    readonly pinId: string;
+    readonly pins: NonNullable<ReferenceEntry['pins']>;
 }
 
-function lying({ place, levels, held, index }: Piece): Lying[] {
+function lying({ id, place, levels, held, index }: Piece): Lying[] {
     return AREAS.flatMap(area => {
-        if (area.id === place) return [{ been: hasBeen(area.id), where: `Above ground in the ${area.name}.`, locationId: area.id, pinId: unknownPin(treasureId('kit', index)) }];
+        const treasure = treasureId('kit', index);
+        /* its pin has another id once the ship has it, for it has its name then */
+        const above = [{ when: { has: id }, locationId: area.id, pinId: treasure }, { locationId: area.id, pinId: unknownPin(treasure) }];
+        if (area.id === place) return [{ been: hasBeen(area.id), where: `Above ground in the ${area.name}.`, pins: above }];
         const cave = area.caves.find(c => c.id === place);
-        return cave ? [{ been: { flag: caveFlag(cave.id) }, where: `${cave.name}, ${levelsOf(levels)}.${held ? ' A creature has it: beat it first.' : ''}`, locationId: area.id, pinId: cave.id }] : [];
+        return cave ? [{ been: { flag: caveFlag(cave.id) }, where: `${cave.name}, ${levelsOf(levels)}.${held ? ' A creature has it: beat it first.' : ''}`, pins: [{ locationId: area.id, pinId: cave.id }] }] : [];
     });
 }
 
 export const kitItems: readonly CatalogueItem[] = KIT.flatMap(p => lying(p).map(({ been }) => ({ id: p.id, label: p.name, revealWhen: been })));
 
-/** What a tap on a piece says. */
+/** What a tap on a piece says: two of one that opens an area, for that has its name only once he has been there. */
 export const kitGuide: readonly ReferenceEntry[] = KIT.flatMap(p =>
-    lying(p).map(({ been, where, locationId, pinId }) => ({ id: p.id, title: p.name, item: p.id, summary: p.does, uses: [p.does], where, locationId, pinId, done: { has: p.id }, revealWhen: been })),
+    lying(p).flatMap(({ been, where, pins }) => {
+        const entry = (id: string, does: string, when?: Condition) => ({ id, title: p.name, item: p.id, summary: does, uses: [does], where, pins, done: { has: p.id }, revealWhen: been, ...(when ? { when } : {}) });
+        const opens = AREAS.find(a => a.id === p.opens);
+        if (!opens) return [entry(p.id, p.does)];
+        return [entry(p.id, p.does, { not: hasBeen(opens.id) }), entry(`${p.id}_been`, `Opens the ${opens.name}.`, hasBeen(opens.id))];
+    }),
 );
 
 const COLUMNS = 3;

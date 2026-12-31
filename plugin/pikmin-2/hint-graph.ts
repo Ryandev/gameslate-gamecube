@@ -1,6 +1,6 @@
 import { guardNotNull, type HintGraph } from '@mabelguide/sdk';
-import { nextArea, nextCave, nextDown, nextFlag, nextGrow, nextOnion, NEXT_GROW } from './next-flags.js';
-import { CAVE_HINTS, DOWN_HINT, ELSEWHERE_HINT, GROW_HINT, ONION_HINTS, TREASURE_HINTS, type Hint } from './guide/hints.js';
+import { nextArea, nextCave, nextDown, nextFlag, nextFlower, nextGrow, nextOnion, NEXT_GROW } from './next-flags.js';
+import { CAVE_HINTS, DOWN_HINT, ELSEWHERE_HINT, FLOWER_HINT, GROW_HINT, ONION_HINTS, TREASURE_HINTS, type Hint } from './guide/hints.js';
 import { TREASURE_NOTES } from './guide/treasure-notes.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { ONION_WAITS } from './next.js';
@@ -38,6 +38,7 @@ export function pikmin2HintGraph(): HintGraph {
             ...AREAS.flatMap(a => a.caves.flatMap(({ id }) => [hint(nextCave(id), [a.id], written(CAVE_HINTS, id)), hint(nextDown(id), [id], DOWN_HINT)])),
             ...AREAS.map(({ id }) => hint(nextArea(id), everywhere.filter(e => e !== id), ELSEWHERE_HINT)),
             ...[NEXT_GROW, ...ONION_COLOURS.map(nextGrow)].map(flag => hint(flag, everywhere, GROW_HINT)),
+            ...(['purple', 'white'] as const).map(c => hint(nextFlower(c), everywhere, FLOWER_HINT)),
         ],
     };
 }

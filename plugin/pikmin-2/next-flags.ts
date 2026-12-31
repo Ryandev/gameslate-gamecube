@@ -1,4 +1,4 @@
-import type { Colour } from './stages.js';
+import type { Colour, ShipColour } from './stages.js';
 
 /*
  * What to do next, one of them at a time. The reader picks it (next.ts), for it hangs on how many
@@ -15,4 +15,6 @@ export const nextArea = (area: string): string => `next-area-${area}`;
 export const nextLanding = (area: string): string => `next-landing-${area}`;
 export const NEXT_GROW = 'next-grow';
 export const nextGrow = (colour: Colour): string => `next-grow-${colour}`;
+/** A colour with no Onion: only the flowers down a cave make more of it. */
+export const nextFlower = (colour: ShipColour): string => `next-flower-${colour}`;
 export const NEXT_GROW_CHOOSING = 'next-grow-choosing';

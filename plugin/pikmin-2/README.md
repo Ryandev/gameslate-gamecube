@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | exits, items, objectives, POIs, wayfind, notes | items (partial)+gear; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
 
-**3 stars: 64%**
+**3 stars: 63%**
 
-Map 11 of 31, Items 4 of 8, Missions 2 of 8, Manual 13 of 14, Chat 2 of 3
+Map 11 of 31, Items 4 of 8, Missions 2 of 8, Manual 12 of 14, Chat 2 of 3
 
 Not in this game: Rivals and other players (The story has no rivals and no other players); Level and experience (There are no levels or experience)
 
@@ -92,7 +92,9 @@ Later: the caves' floors, if a map laid out while the game runs can be drawn.
 - **Can be wrong:** no creature was hurt or beaten above ground in the runs, so no bar has been seen to fall and no mark to go.
 - **Can be wrong:** no treasure, gate or bridge has been seen to tick in a running game, and none was seen to go to the pod; what was seen is under Verification.
 - **Can be wrong:** down a cave the count of treasures goes up as soon as the pod has one, and goes back if he gives up; the Pokos and the cave's own count wait until he is out. That is the game's program, read and not seen.
+- **Can be wrong:** at the Map's first zoom the clog in the Perplexing Pool lies over a cave's mark and takes its tap, until the Map is zoomed in.
 - **Can be wrong:** Next goes by the Pikmin he has and what is left, not by how much of the day is left or how near a thing is.
+- **Can be wrong:** that a finished cave grows its flowers again, and stops at twenty of a colour near the top, is the game's program, read and not seen.
 - **Not supported:** playing on a RetroArch Dolphin core built before 2026-10-23, if this game goes as Pikmin does, which often
   freezes there without Mabel too ([its README](../pikmin/README.md) says how we found out). Update the core first.
 - **Not supported:** the European and Japanese versions, and the Wii's.
@@ -106,7 +108,8 @@ read. `saves.test.ts` reads five shared saves (`PIKMIN2_SAVES`; from the Interne
 each area kept ends at its own sizes, and its gates, bridges, bags and clogs are the very ones the Map ticks, in all four
 areas; and every kind of creature beaten in them has its words in the Manual, but for the pellet plants, harmless flies
 and the wraith's rollers. `guide-disc.test.ts` holds the guide's numbers and places against the disc. What is read of the area he is in is held by the game's program (which functions each kind has) and by made-up
-memory. The maps and pins were looked at as pictures.
+memory. On 2026-12-31 the maps and pins were looked at as pictures by the agent that made them, and four of those pictures by the
+lead.
 
 **Beside the running game** (2026-12-31, headless and silent, RetroArch's Dolphin core of 2026-12-30, Vulkan), on two of those
 saves: day 5 (save 26831, sha1 `ce84fe48ee37a81b450ffe1404ae1d821c66b77c`) and day 80 (save 22320, sha1

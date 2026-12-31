@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { evaluate, type Condition, type GameState, type InputFile } from '@mabelguide/sdk';
+import { evaluate, findEntryPin, type Condition, type GameState, type InputFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc } from '../gamecube/disc.js';
@@ -34,9 +34,27 @@ describe('the explorer’s kit', () => {
     });
 
     it('PIKTWO-64: each says what it does and where it lies, and opens that place on the Map', () => {
-        const places = new Set(AREAS.flatMap(a => [`${a.id} kit-11-unknown`, ...a.caves.map(c => `${a.id} ${c.id}`)]));
-        expect(kitGuide.map(e => e.id)).toEqual(kitItems.map(i => i.id));
-        expect(kitGuide.filter(e => !e.summary || !e.where || !places.has(`${e.locationId} ${e.pinId}`)).map(e => e.id)).toEqual([]);
+        const everywhere = AREAS.map(a => ({ open: true, visited: true, caves: a.caves.map((c): [number, number] => [2, c.treasures]) }));
+        const places = new Set(AREAS.flatMap(a => a.caves.map(c => `${a.id} ${c.id}`)));
+        expect([...new Set(kitGuide.map(e => e.item))]).toEqual(kitItems.map(i => i.id));
+        /* the one above ground has another pin once the ship has it: the one the Map still draws */
+        for (const [treasures, chart] of [[[], 'kit-11-unknown'], [KIT.map((p): ['kit', number] => ['kit', p.index]), 'kit-11']] as const) {
+            const s = stateOf({ areas: everywhere, treasures });
+            const opens = kitGuide.filter(e => e.when === undefined || holds(e.when, s)).map(e => ({ item: e.item, pin: findEntryPin(e, s, {}) }));
+            expect(opens.map(o => o.item)).toEqual(kitItems.map(i => i.id));
+            expect(opens.filter(({ pin }) => !pin || !places.has(`${pin.locationId} ${pin.pinId}`)).map(o => [o.item, o.pin?.locationId, o.pin?.pinId])).toEqual([['survey-chart', 'awakening-wood', chart]]);
+        }
+    });
+
+    it('PIKTWO-64: what a chart opens has no name until he has been there', () => {
+        const says = (many: number): string[] => {
+            const s = stateOf({ areas: AREAS.map((_, i) => ({ open: true, visited: i < many })) });
+            return kitGuide.filter(e => e.item?.endsWith('-chart') && holds(e.when, s)).flatMap(e => [e.summary ?? '', ...(e.uses ?? [])]);
+        };
+        const [unnamed, wood, pool] = ['Opens another area to land in.', 'Opens the Awakening Wood.', 'Opens the Perplexing Pool.'];
+        expect(says(1)).toEqual([unnamed, unnamed, unnamed, unnamed]);
+        expect(says(2)).toEqual([wood, wood, unnamed, unnamed]);
+        expect(says(3)).toEqual([wood, wood, pool, pool]);
     });
 
     it('PIKTWO-64: one he hasn’t got has no name until he has been where it lies', () => {
@@ -44,7 +62,7 @@ describe('the explorer’s kit', () => {
         expect(named({ areas: [{}, {}, {}, {}] })).toEqual([]);
         expect(named({ areas: [{ open: true, visited: true, caves: [[2, 0], [0, 0], [0, 0]] }, {}, {}, {}] })).toEqual(['sphere-chart']);
         expect(named({ areas: [{}, { open: true, visited: true }, {}, {}] })).toEqual(['survey-chart']);
-        expect(kitGuide.map(e => e.revealWhen)).toEqual(kitItems.map(i => i.revealWhen));
+        expect(kitGuide.filter(e => JSON.stringify(e.revealWhen) !== JSON.stringify(kitItems.find(i => i.id === e.item)?.revealWhen))).toEqual([]);
     });
 });
 

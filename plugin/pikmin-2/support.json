@@ -212,7 +212,7 @@
         },
         "missions.showOnMap": {
             "state": "partial",
-            "note": "Nine in ten of the rows and steps open their place on the built maps; not looked at beside the running game."
+            "note": "86 in 100 of the rows and steps open their place on the built maps; not looked at beside the running game."
         },
         "missions.timeline": {
             "state": "no"
@@ -226,8 +226,8 @@
             "seen": "The GameCube pad."
         },
         "ref.onScreen": {
-            "state": "yes",
-            "seen": "Held against pictures of the running game."
+            "state": "partial",
+            "note": "What each part of the game's screen means; nobody has held it beside the running game yet."
         },
         "ref.howToPlay": {
             "state": "yes",

@@ -63,4 +63,5 @@ export const ONION_HINTS: Readonly<Record<'red' | 'yellow' | 'blue', Hint>> = {
 /** While he is down a cave: the place is another each time, so only what holds everywhere. */
 export const DOWN_HINT: Hint = ['Look before you lead: leave the group by the pod and walk ahead alone.', 'Fetch what is near first, and know where the hole down is before you fight what is big.'];
 export const GROW_HINT: Hint = ['You are short of hands today.', 'Pellets near the Onions are the quickest seeds, and one of the Onion’s own colour gives the most.'];
+export const FLOWER_HINT: Hint = ['No Onion helps you with this one.', 'Some flowers down a cave change the Pikmin you throw in. A cave you have finished grows them again.'];
 export const ELSEWHERE_HINT: Hint = ['This place can wait.', 'Another area has more for the Pikmin you have now. Next says which.'];
