@@ -1,13 +1,22 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { checkCatalogue, spoilerProblems } from '@mabelguide/sdk';
+import {
+    checkCatalogue,
+    GameManifestSchema,
+    spoilerProblems,
+    type GamePack,
+    type GameState,
+} from '@mabelguide/sdk';
 import { buildPlugin } from '@mabelguide/sdk/build';
 import { inspectPlugin, loadQuickJs, readPluginManifest } from '@mabelguide/sdk/host';
+import { unreadConditions } from '@mabelguide/sdk/testing';
 import { expect, it } from 'vitest';
 import { toldFromTheStart } from './testing/told.js';
 import { fakePrimeMem1, fakePrimeMemory } from './metroid-prime/fixtures/fake-prime.js';
 import { fakePrime2Mem1, fakePrime2Memory } from './metroid-prime-2/fixtures/fake-prime2.js';
+import { PRIME_WORLDS } from './metroid-prime/worlds.js';
+import { PRIME2_WORLDS } from './metroid-prime-2/worlds.js';
 import { SHOWN_BY_THEN } from './super-mario-sunshine/shown-by-then.js';
 import { fakeTwwMem1, fakeTwwMemory } from './wind-waker/fixtures/fake-tww.js';
 
@@ -25,6 +34,23 @@ const stillClock = (): number => 0;
  * With four games in it, 30 s ran out beside other checks (2026-12-31).
  */
 const BUILD_AND_SANDBOX_TIMEOUT_MS = 120_000;
+
+/*
+ * What a game's conditions ask, its places' too, that this state doesn't say (sdk 0.60.0). Such a
+ * condition is `unknown`, not "no": a row reads "not tracked" for good, a pin meant to go stays,
+ * and nothing else reports it. What only another moment sends goes in `sentElsewhere`, each with
+ * its test there.
+ */
+function unread(packs: readonly GamePack[], id: string, state: GameState | null | undefined) {
+    const pack = packs.find(p => p.id === id);
+    if (!pack || state?.phase !== 'in_stage') throw new Error(`no pack, or no state in play: ${id}`);
+    const file = path.join(__dirname, 'registry/games', id, 'manifest.json');
+    /* a game with no places of its own has no such file */
+    const { locations: places, sharedLayers = [] } = fs.existsSync(file)
+        ? GameManifestSchema.parse(JSON.parse(fs.readFileSync(file, 'utf8')))
+        : { locations: {} };
+    return unreadConditions(pack.catalogue, state, { places, sharedLayers });
+}
 
 /* The plugin as the core runs it: built, checked and loaded in the core's own sandbox. */
 it(
@@ -52,6 +78,9 @@ it(
             items: { 12: 0x27 },
             arrows: 39,
             arrowsMax: 60,
+            /* a Joy Pendant held: what the bags don't hold has no count (bags.ts) */
+            beast: [0x1f],
+            beastNum: [0, 0, 0, 0, 0, 0, 0, 1],
         }));
         const state = plugin.live.sources[0]?.createSession(memory)?.poll();
         expect(state).toMatchObject({
@@ -59,19 +88,24 @@ it(
             locationId: 'windfall-island',
             counters: { hearts: 2.75, heartsMax: 3, arrows: 39 },
         });
-        /* PRIME-01: the same, for Metroid Prime */
+        /* PRIME-01: the same, for Metroid Prime. The game keeps every world of the disc from a new game on */
         const prime = plugin.live.sources.find(s => s.gameId === 'metroid-prime');
-        expect(prime?.createSession(fakePrimeMemory(fakePrimeMem1({ health: 1383.5 })))?.poll()).toMatchObject({
+        const primeState = prime?.createSession(fakePrimeMemory(fakePrimeMem1({ health: 1383.5, worlds: PRIME_WORLDS.map(({ mlvl, rooms }) => ({ mlvl, areas: rooms })) })))?.poll();
+        expect(primeState).toMatchObject({
             phase: 'in_stage',
             locationId: 'phendrana-drifts',
             counters: { energy: 1384 },
         });
         /* ECHOES-04: and for Metroid Prime 2 */
         const prime2 = plugin.live.sources.find(s => s.gameId === 'metroid-prime-2');
-        expect(prime2?.createSession(fakePrime2Memory(fakePrime2Mem1({ health: 283.5 })))?.poll()).toMatchObject({
+        const prime2State = prime2?.createSession(fakePrime2Memory(fakePrime2Mem1({ health: 283.5, worlds: PRIME2_WORLDS })))?.poll();
+        expect(prime2State).toMatchObject({
             phase: 'in_stage',
             counters: { energy: 284 },
         });
+        expect(unread(plugin.live.packs, 'wind-waker', state)).toEqual([]);
+        expect(unread(plugin.live.packs, 'metroid-prime', primeState)).toEqual([]);
+        expect(unread(plugin.live.packs, 'metroid-prime-2', prime2State)).toEqual([]);
         /* the pack contract: every condition, slot and counter names something the catalogue has */
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);
         /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the core's
