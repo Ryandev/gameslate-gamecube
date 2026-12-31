@@ -45,33 +45,53 @@ export const KIT: readonly Piece[] = [
 
 const levelsOf = (levels: readonly number[]): string => (levels.length > 1 ? `sublevels ${levels[0]} to ${levels.at(-1)}` : `sublevel ${levels[0]}`);
 
+/** What may be said of where a piece lies, by how far he has been. */
 interface Lying {
-    readonly been: Condition;
+    readonly id: string;
+    readonly when: Condition;
     readonly where: string;
-    readonly pins: NonNullable<ReferenceEntry['pins']>;
+    readonly pins?: NonNullable<ReferenceEntry['pins']>;
 }
 
+const HELD = ' A creature has it: beat it first.';
+
 function lying({ id, place, levels, held, index }: Piece): Lying[] {
-    return AREAS.flatMap(area => {
+    return AREAS.flatMap((area): Lying[] => {
+        const seen = hasBeen(area.id);
         const treasure = treasureId('kit', index);
         /* its pin has another id once the ship has it, for it has its name then */
         const above = [{ when: { has: id }, locationId: area.id, pinId: treasure }, { locationId: area.id, pinId: unknownPin(treasure) }];
-        if (area.id === place) return [{ been: hasBeen(area.id), where: `Above ground in the ${area.name}.`, pins: above }];
+        if (area.id === place) {
+            return [
+                { id: `${id}_far`, when: { not: seen }, where: 'Above ground in an area you have not been to yet.' },
+                { id, when: seen, where: `Above ground in the ${area.name}.`, pins: above },
+            ];
+        }
         const cave = area.caves.find(c => c.id === place);
-        return cave ? [{ been: { flag: caveFlag(cave.id) }, where: `${cave.name}, ${levelsOf(levels)}.${held ? ' A creature has it: beat it first.' : ''}`, pins: [{ locationId: area.id, pinId: cave.id }] }] : [];
+        if (!cave) return [];
+        const down = { flag: caveFlag(cave.id) };
+        const on = levelsOf(levels);
+        return [
+            { id: `${id}_far`, when: { all: [{ not: down }, { not: seen }] }, where: 'Down a cave in an area you have not been to yet.' },
+            { id: `${id}_near`, when: { all: [{ not: down }, seen] }, where: `In the ${area.name}, down a cave you have not been in yet, ${on}.${held ? HELD : ''}`, pins: [{ locationId: area.id, pinId: unknownPin(cave.id) }] },
+            { id, when: down, where: `${cave.name}, ${on}.${held ? HELD : ''}`, pins: [{ locationId: area.id, pinId: cave.id }] },
+        ];
     });
 }
 
 export const kitItems: readonly CatalogueItem[] = KIT.map(p => ({ id: p.id, label: p.name, icon: p.id, revealWhen: { has: p.id } }));
 
-/** What a tap on a piece says: two of one that opens an area, for that has its name only once he has been there.
- * One he chose to reveal says where it lies only once he has been there: the place has its own "?". */
+/**
+ * What a tap on a piece says, one entry for each moment: a place, or an area a chart opens, has its name only once he has
+ * been there. No entry has a reveal of its own: one he chose to reveal would then say nothing, and the chat is offered
+ * none he hasn't got without it.
+ */
 export const kitGuide: readonly ReferenceEntry[] = KIT.flatMap(p =>
-    lying(p).flatMap(({ been, where, pins }) => {
-        const entry = (id: string, does: string, when?: Condition) => ({ id, title: p.name, item: p.id, summary: does, uses: [does], where, pins, done: { has: p.id }, revealWhen: been, ...(when ? { when } : {}) });
+    lying(p).flatMap(({ id, when, where, pins }) => {
+        const entry = (at: string, does: string, now: Condition) => ({ id: at, title: p.name, item: p.id, summary: does, uses: [does], where, ...(pins ? { pins } : {}), done: { has: p.id }, when: now });
         const opens = AREAS.find(a => a.id === p.opens);
-        if (!opens) return [entry(p.id, p.does)];
-        return [entry(p.id, p.does, { not: hasBeen(opens.id) }), entry(`${p.id}_been`, `Opens the ${opens.name}.`, hasBeen(opens.id))];
+        if (!opens) return [entry(id, p.does, when)];
+        return [entry(id, p.does, { all: [when, { not: hasBeen(opens.id) }] }), entry(`${id}_been`, `Opens the ${opens.name}.`, { all: [when, hasBeen(opens.id)] })];
     }),
 );
 

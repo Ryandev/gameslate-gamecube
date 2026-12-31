@@ -132,17 +132,19 @@ and the four areas above ground; the caves, Missions and Ref come after.
 - **PIKTWO-63** The twelve pieces of the explorer's kit are listed in the order of the game's own Items screen. He has one once the
   ship has the treasure it is made of. _(the lead, 2026-12-31)_
 - **PIKTWO-64** A piece he hasn't got is a "?" with no name and no picture until he has it, wherever he has been: having been in
-  the cave isn't having seen the piece. A piece he has, or chose to reveal, says what it does and where it lies and opens
-  that place on the Map, but no place he hasn't been to is named, nor the area a chart opens. Where each lies is the
-  disc's. _(the lead, 2026-12-31)_
+  the cave isn't having seen the piece. A piece he has, or chose to reveal, says what it does and where it lies, and opens
+  that place on the Map. An area or a cave he hasn't been to is said without its name, and an area without its place on the
+  Map; so is the area a chart opens. The chat is offered no piece he hasn't got. Where each lies is the disc's.
+  _(the lead, 2026-12-31)_
 - **PIKTWO-65** When what is left takes more of a colour that has no Onion, Next says so and names the cave and the sublevels
   whose flowers make it, finished or not. Doing what Next says always comes to something he can go for. The colour goes by
-  its name once he has met it. The twenty it takes to go down are of the Onions' colours. _(the lead, 2026-12-31)_
+  its name once he has met it. Next sends him down for purple or white flowers only when he has twenty Pikmin of the
+  colours that have an Onion; before that it says to grow some. _(the lead, 2026-12-31)_
 - **PIKTWO-66** Every cave above ground can be tapped on the Map: a clog that lies on a cave's mouth has no mark of its own,
-  and the cave's card says it is there and what it takes. _(the lead, 2026-12-31)_
+  and the cave's card says it is there and what it takes, until he has been down it. _(the lead, 2026-12-31)_
 - **PIKTWO-67** Each creature on the Map and in Ref, and each piece of the kit, has the game's own small picture, made from the
   player's disc: the one under its own name there, at a whole multiple of its size. Two creatures that stay in one spot have
-  none, and wear the walking one's, whose model and colours the game gives them. One he has not met has "?" and no picture,
-  and a piece of the kit he hasn't got has none. _(the lead, 2026-12-31)_
+  none, and wear the walking one's, whose model and colours the game gives them. One of
+  the big and surprising ones he has not met has "?" and no picture (PIKTWO-51), and a piece of the kit he hasn't got has none. _(the lead, 2026-12-31)_
 - **PIKTWO-68** Of the two numbers the game shows over a load, the Manual says the upper is how many it takes and the lower how many
   are at it, as the game draws them. _(from a run's picture, 2026-12-31)_

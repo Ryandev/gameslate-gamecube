@@ -59,11 +59,13 @@ describe.skipIf(!discPath)('the disc itself', () => {
             return area.caves.map(cave => {
                 const mouth = pins.find(p => p.id === cave.id);
                 const near = pins.filter(p => p.id.replace('-unknown', '') !== cave.id && p.world && mouth?.world && Math.hypot(p.world[0] - mouth.world[0], p.world[2] - mouth.world[2]) < 20);
-                return { cave: cave.id, near: near.map(p => p.id), isUnder: mouth?.context?.includes('clog') };
+                return { cave: cave.id, near: near.map(p => p.id), isUnder: pins.find(p => p.id === `${cave.id}-unknown`)?.context?.includes('clog'), isTold: mouth?.context?.includes('clog') };
             });
         });
         expect(mouths.filter(m => m.near.length > 0)).toEqual([]);
         expect(mouths.filter(m => m.isUnder).map(m => m.cave)).toEqual(['shower-room']);
+        /* he has been down it: the clog is gone */
+        expect(mouths.filter(m => m.isTold).map(m => m.cave)).toEqual([]);
     });
 
     it('PIKTWO-27: every level reads, with ground, water where there is some, and ways', { timeout: TIMEOUT_MS }, () => {

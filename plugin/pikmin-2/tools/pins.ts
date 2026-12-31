@@ -73,14 +73,14 @@ function boss({ foe, holds }: Extract<Thing, { kind: 'creature' }>, area: Area):
 /* a clog that lies on a cave's mouth has no mark of its own: a finger could never tell the two apart */
 const UNDER_CLOG = ' A clog under water lies on its mouth: once blue Pikmin have knocked it out, the water runs off and the way down is open.';
 
-/* named once he has been down it, as in the game */
+/* named once he has been down it, as in the game; a clog on it is gone by then */
 function caveMouth(code: string, area: Area, clogged: boolean): Pin[] {
     const cave = area.caves.find(c => c.code === code);
     if (!cave) return [];
     const been = { flag: caveFlag(cave.id) };
-    const shared = { category: PIN_CATEGORIES.caves, tint: CAVE_TINT, collectedBy: { counter: caveCounter(cave.id), gte: cave.treasures }, context: `${cave.treasures} treasures are down there. The day’s clock stands still meanwhile.${clogged ? UNDER_CLOG : ''}` };
+    const shared = { category: PIN_CATEGORIES.caves, tint: CAVE_TINT, collectedBy: { counter: caveCounter(cave.id), gte: cave.treasures }, context: `${cave.treasures} treasures are down there. The day’s clock stands still meanwhile.` };
     return [
-        { id: `${cave.id}-unknown`, label: 'A cave', ...shared, revealWhen: hasBeen(area.id), hiddenWhen: been },
+        { id: unknownPin(cave.id), label: 'A cave', ...shared, context: shared.context + (clogged ? UNDER_CLOG : ''), revealWhen: hasBeen(area.id), hiddenWhen: been },
         { id: cave.id, label: cave.name, ...shared, revealWhen: been, hiddenWhen: { not: been } },
     ];
 }

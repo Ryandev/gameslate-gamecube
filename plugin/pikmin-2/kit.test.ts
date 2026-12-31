@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { createEvaluationContext, evaluate, findEntryPin, layoutSlotViews, spoilerView, type Condition, type GameState, type InputFile, type SpoilerLevel } from '@mabelguide/sdk';
+import { createEvaluationContext, evaluate, findEntryPin, layoutSlotViews, referenceFound, spoilerView, type Condition, type GameState, type InputFile, type SpoilerLevel } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc } from '../gamecube/disc.js';
@@ -39,7 +39,7 @@ describe('the explorer’s kit', () => {
         /* the one above ground has another pin once the ship has it: the one the Map still draws */
         for (const [treasures, chart] of [[[], 'kit-11-unknown'], [KIT.map((p): ['kit', number] => ['kit', p.index]), 'kit-11']] as const) {
             const s = stateOf({ areas: everywhere, treasures });
-            const opens = kitGuide.filter(e => e.when === undefined || holds(e.when, s)).map(e => ({ item: e.item, pin: findEntryPin(e, s, {}) }));
+            const opens = kitGuide.filter(e => holds(e.when, s)).map(e => ({ item: e.item, pin: findEntryPin(e, s, {}) }));
             expect(opens.map(o => o.item)).toEqual(kitItems.map(i => i.id));
             expect(opens.filter(({ pin }) => !pin || !places.has(`${pin.locationId} ${pin.pinId}`)).map(o => [o.item, o.pin?.locationId, o.pin?.pinId])).toEqual([['survey-chart', 'awakening-wood', chart]]);
         }
@@ -75,12 +75,35 @@ describe('the explorer’s kit', () => {
         expect(drawn('all', three)).toEqual(KIT.map(p => p.name));
     });
 
-    it('PIKTWO-64: one he has the name of without having it says where it lies only once he has been there', () => {
-        const says = (f: FakePikmin2): string[] => [...new Set(kitGuide.filter(e => holds(e.revealWhen, stateOf(f))).map(e => e.item ?? ''))];
-        expect(says({ areas: [{}, {}, {}, {}] })).toEqual([]);
-        expect(says({ areas: [{ open: true, visited: true, caves: [[2, 0], [0, 0], [0, 0]] }, {}, {}, {}] })).toEqual(['sphere-chart']);
-        expect(says({ areas: [{}, { open: true, visited: true }, {}, {}] })).toEqual(['survey-chart']);
-        expect(says({ areas: everywhere })).toEqual(KIT.map(p => p.id));
+    /* the one entry a tap opens, as the core finds it: the first whose moment it is, once no reveal of its own holds it back */
+    const page = (id: string, s: GameState): (typeof kitGuide)[number] | undefined => {
+        const now = kitGuide.filter(e => e.item === id && holds(e.when, s));
+        expect(now.length, id).toBe(1);
+        return now[0]?.revealWhen && !holds(now[0].revealWhen, s) ? undefined : now[0];
+    };
+    const placeNames = AREAS.flatMap(a => [a.name, ...a.caves.map(c => c.name)]);
+
+    it('PIKTWO-64: one he reveals without having it says what it does and where it lies, but names no place he hasn’t been to', () => {
+        const nowhere = stateOf({ areas: [{}, {}, {}, {}] });
+        const inTheAreas = stateOf({ areas: AREAS.map(a => ({ open: true, visited: true, caves: a.caves.map((): [number, number] => [0, 0]) })) });
+        for (const { id, does, levels } of KIT) {
+            const [far, near] = [page(id, nowhere), page(id, inTheAreas)];
+            expect([far?.uses, far?.where, findEntryPin(far ?? {}, nowhere, {})], id).toEqual([[does], expect.stringMatching(/an area you have not been to yet\.$/), null]);
+            /* on the Map a cave he hasn't been down is "A cave" */
+            expect(placeNames.filter(n => near?.where?.includes(n)), id).toEqual([AREAS.find(a => a.id === findEntryPin(near ?? {}, inTheAreas, {})?.locationId)?.name]);
+            expect(findEntryPin(near ?? {}, inTheAreas, {})?.pinId, id).toMatch(/-unknown$/);
+            expect(near?.where, id).toContain(levels.length > 0 ? `sublevel${levels.length > 1 ? 's' : ''} ${levels[0]}` : 'Above ground');
+        }
+        expect(page('napsack', stateOf({ areas: everywhere }))?.where).toBe('White Flower Garden, sublevel 5. A creature has it: beat it first.');
+    });
+
+    it('PIKTWO-64: the chat is offered no piece he hasn’t got', () => {
+        /* as the core offers an entry of the guide: its item's reveal, else what is found */
+        const offered = (s: GameState): string[] => {
+            const ctx = createEvaluationContext(catalogue, s);
+            return kitGuide.filter(e => holds(e.when, s) && spoilerView('left', { found: referenceFound(e, s, ctx), kind: 'find', ...(e.revealWhen ? { safe: evaluate(e.revealWhen, s, ctx) } : {}) }) === 'shown').map(e => e.item ?? e.id);
+        };
+        expect(offered(stateOf({ areas: everywhere, treasures: [['kit', 8]] }))).toEqual(['treasure-gauge']);
     });
 });
 

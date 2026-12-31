@@ -102,10 +102,10 @@ describe('pins', () => {
         expect(words.every(p => p?.collectedBy === undefined)).toBe(true);
     });
 
-    it('PIKTWO-66: a clog on a cave’s mouth has no mark of its own, and the cave’s says so; one beside it has', () => {
+    it('PIKTWO-66: a clog on a cave’s mouth has no mark of its own, and the cave’s says so until he has been down; one beside it has', () => {
         const cave = item('cave', 'a', 'b', '{t_01}');
         const see = (x: number, mouth = cave) => pinsFor([{ thing: mouth, at: [100, 0, 100] }, { thing: item('barl'), at: [x, 0, 100] }]).map(p => [p.id, p.context?.includes('A clog under water lies on its mouth') ?? false]);
-        expect(see(100)).toEqual([['emergence-cave-unknown', true], ['emergence-cave', true]]);
+        expect(see(100)).toEqual([['emergence-cave-unknown', true], ['emergence-cave', false]]);
         expect(see(400)).toEqual([['emergence-cave-unknown', false], ['emergence-cave', false], ['clog_400_100', false]]);
         /* over a mouth that leads nowhere, which has no mark, the clog keeps its own */
         expect(see(100, item('cave', 'a', 'b', '{test}'))).toEqual([['clog_100_100', false]]);

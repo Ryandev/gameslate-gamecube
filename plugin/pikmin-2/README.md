@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
+| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, wayfind, notes | items (partial)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
 
-**3.5 stars: 72%**
+**3.5 stars: 70%**
 
-Map 14 of 31, Items 7 of 8, Missions 2 of 8, Manual 13 of 14, Chat 2 of 3
+Map 13 of 31, Items 6 of 8, Missions 2 of 8, Manual 13 of 14, Chat 2 of 3
 
 Not in this game: Rivals and other players (The story has no rivals and no other players); Level and experience (There are no levels or experience)
 
@@ -110,6 +110,8 @@ Later: the caves' floors, if a map laid out while the game runs can be drawn.
 - **Not shown:** the name of a big one, and how to beat it, before the game's log has it: he has beaten one, or lost Pikmin to it.
 - **Can be wrong:** no treasure, gate or bridge has been seen to tick in a running game, and none was seen to go to the pod; what was seen is under Verification.
 - **Can be wrong:** down a cave the count of treasures goes up as soon as the pod has one, and goes back if he gives up; the Pokos and the cave's own count wait until he is out. That is the game's program, read and not seen.
+- **Can be wrong:** between knocking out the clog on the Shower Room's mouth and first going down, the cave's card still tells of the clog. The game keeps
+  whether it is out, but the card would need a second pin that Missions and Next follow too.
 - **Can be wrong:** Next goes by the Pikmin he has and what is left, not by how much of the day is left or how near a thing is.
 - **Can be wrong:** that a finished cave grows its flowers again, and stops at twenty of a colour near the top, is the game's program, read and not seen.
 - **Not supported:** playing on a RetroArch Dolphin core built before 2026-10-23, if this game goes as Pikmin does, which often

@@ -147,16 +147,16 @@
             "state": "no"
         },
         "map.nextMarked": {
-            "state": "yes",
-            "seen": "In the Awakening Wood, 2026-12-31: it rings the treasure he stood under in the game. 85 in 100 of the steps have one."
+            "state": "partial",
+            "note": "85 in 100 of the steps have a mark; in the Awakening Wood it ringed the treasure he stood under in the game."
         },
         "map.routes": {
             "state": "partial",
             "note": "A straight line to any mark, as in every game."
         },
         "items.carried": {
-            "state": "yes",
-            "seen": "Beside the game’s own Items screen, 2026-12-31: the same three of the twelve, in the same places."
+            "state": "partial",
+            "note": "The kit’s three pieces as on the game’s Items screen; the sprays were not held against the game’s own."
         },
         "items.equipment": {
             "state": "yes",

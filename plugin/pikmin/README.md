@@ -54,6 +54,9 @@ What each is read from, all of it found again in the disc's own `main.dol`, in t
 | the parts he has been told of | `playerState`'s flags, from 32 on | `DemoFlags::isFlag` and the check that speaks of a part |
 | bridges and boxes | `workObjectMgr` | each one's own check that it is finished |
 
+Of the two numbers over a load, `GaugeInfo::refresh` (`gauges.cpp`) draws how many are at it first, then a line above it, then
+how many it takes above that. A run's picture of 2026-12-31 shows the same: 20 over 22, and the part moves.
+
 ## Map
 
 Build makes a map for each of the five areas from the disc. Every shape, picture and position is the player's own disc's;
