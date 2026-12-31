@@ -103,6 +103,7 @@ Left for later: pictures of the parts from the disc, and creatures live with the
 - **Not shown:** creatures, and the pellets and flowers that give new Pikmin.
 - **Can be wrong:** no part, wall or bridge has been seen to tick in a running game; what was seen is under Verification.
 - **Can be wrong:** a big creature he has met but not beaten can leave Ref again once Mabel or the game is started anew: the game forgets it at the day's end unless it wrote of it that evening.
+- **Can be wrong:** a save state loaded straight from one game into another keeps the first game's creatures in Ref, for Mabel never saw the titles between them.
 - **Can be wrong:** Next counts a colour as wanted for a wall even once that wall is down, so with too few of that colour left it passes the part over.
 - **Can be wrong:** Next goes by the way to the ship as the crow flies, not by the path they carry along.
 - **Can be wrong:** a bridge counts as built once its last stretch shows, for the game builds them in order.
@@ -169,4 +170,16 @@ falls, the end of a day, and the second save in an area.
 before the title. What helped is its fast memory access switched off (`dolphin_fastmem = "disabled"`): with that the title
 came, and both starts of the second run reached an area in 40 seconds. Both then froze in play, after 20 seconds and after
 two and a half minutes. Keeping the graphics chip in step (`SyncGPU = True`) didn't stop it. No setting tried makes it reliable, so a
-player can meet this too. Mabel only reads, but the game wasn't tried here without it beside.
+player can meet this too.
+
+It happens without Mabel too. Seven more starts (2026-12-31, one save, the same settings and presses each time), by turns
+the plain emulator with nothing of Mabel's attached and the same under Mabel's launch wrapper, read as a player's is:
+
+| | Starts | Froze as it started | Froze in play | Played for five minutes |
+|---|---|---|---|---|
+| Without Mabel | 4 | 2 | 2, after 1 minute and after 3 | 0 |
+| With Mabel | 3 | 2 | 0 | 1 |
+
+Each time all the emulator's threads slept, its processor and picture threads both waiting. The four that froze as they
+started did so while the PC was busy with other work. So few starts can't show whether Mabel makes it a little more or less
+likely; they show that it isn't needed for it.

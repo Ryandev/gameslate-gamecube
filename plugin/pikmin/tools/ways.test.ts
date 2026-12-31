@@ -8,7 +8,7 @@ import { reference } from '../guide/manual.js';
 import { PART_NOTES, type PartNotes } from '../guide/part-notes.js';
 import { SURPRISES } from '../met.js';
 import { PARTS } from '../parts.js';
-import { AREAS, type Area, type Colour } from '../stages.js';
+import { AREAS, COLOURS, type Area, type Colour } from '../stages.js';
 import { placedIn } from './assets.js';
 import type { Generator, Placed } from './gen.js';
 import { readMod, SURFACE, type CollisionTriangle } from './mod.js';
@@ -29,6 +29,8 @@ const BRIDGE_WIDE = 60;
 const BESIDE_SHIP = 20;
 /* the jet of fire, among the game's creatures (TEKI_) */
 const FIRE = 23;
+/* the flower that turns Pikmin its own colour, among the big ones (GENBOSS_) */
+const CANDYPOP = 5;
 
 type Spot = readonly [x: number, z: number];
 const away = (a: Spot, b: Spot): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -138,6 +140,25 @@ describe.skipIf(!discPath)('the guide, against the disc itself', () => {
             expect(towards.length, part).toBeGreaterThan(0);
             expect(wants(note, 'blue'), part).toBe(true);
         }
+    });
+
+    it('PIKMIN-35: by the Chronos Reactor stand the two flowers its line tells of, the blue one on the dry bank below', { timeout: TIMEOUT_MS }, () => {
+        const area = AREAS.find(a => a.id === 'distant-spring');
+        if (!area) throw new Error('no such area');
+        const { things, isWet } = waysIn(disc(), area);
+        const part = things.find(g => g.thing.kind === 'pellet' && g.thing.pellet === 'uf04');
+        if (!part) throw new Error('no such part');
+        const flowers = things.filter(g => g.thing.kind === 'boss' && g.thing.boss === CANDYPOP && away(spotOf(g), spotOf(part)) < 700).sort((a, b) => away(spotOf(a), spotOf(part)) - away(spotOf(b), spotOf(part)));
+        expect(flowers.map(g => (g.thing.kind === 'boss' ? COLOURS[g.thing.colour] : undefined))).toEqual(['blue', 'yellow']);
+        const [bank] = flowers;
+        if (!bank) throw new Error('no flower');
+        /* dry all the way from below the rock to the flower, so that yellow ones can walk it */
+        const [to, from] = [spotOf(bank), spotOf(part)];
+        expect(Array.from({ length: 21 }, (_, i) => isWet([from[0] + ((to[0] - from[0]) * i) / 20, from[1] + ((to[1] - from[1]) * i) / 20]))).not.toContain(true);
+        expect(bank.at[1]).toBeLessThan(part.at[1]);
+        const told = PART_NOTES.find(p => p.id === 'uf04');
+        expect(told?.how).toContain('golden flower');
+        expect(told?.home).toContain('a blue flower there turns them blue again');
     });
 
     it('PIKMIN-32: the parts said to be held by a creature are the disc’s own', { timeout: TIMEOUT_MS }, () => {

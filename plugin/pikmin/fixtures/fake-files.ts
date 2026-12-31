@@ -25,7 +25,7 @@ export type FakeThing =
     | { readonly item: string; readonly colour?: number }
     | { readonly pellet: string }
     | { readonly creature: number; readonly holds: string }
-    | { readonly boss: number; readonly carries: number }
+    | { readonly boss: number; readonly carries: number; readonly colour?: number }
     | { readonly work: string; readonly shape: string; readonly to?: Vec; readonly pushers?: number }
     | { readonly unknown: string };
 
@@ -43,7 +43,7 @@ function thingOf(w: Writer, t: FakeThing): Writer {
     if ('item' in t) return settings(long(id(id(w, 'item'), 'v0.0'), t.item), { p00: t.colour ?? 0 });
     if ('pellet' in t) return settings(id(id(id(w, 'pelt'), 'v0.0'), t.pellet), {});
     if ('creature' in t) return settings(id(id(id(w, 'teki'), '\0\0\0\n').u8(t.creature).u8(0).u8(0), t.holds).raw(new Uint8Array(40)), {});
-    if ('boss' in t) return settings(id(id(w, 'boss'), '\0\0\0\x02').u32(((t.carries + 1) << 12) | t.boss), {});
+    if ('boss' in t) return settings(id(id(w, 'boss'), '\0\0\0\x02').u32(((t.carries + 1) << 12) | ((t.colour ?? 0) << 6) | t.boss), {});
     /* a kind the game doesn't know: its name, and nothing after it */
     if ('unknown' in t) return id(w, t.unknown);
     long(long(id(id(w, 'work'), 'v0.3'), t.work), t.shape);

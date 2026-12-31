@@ -13,7 +13,7 @@ describe('what an area places', () => {
                 { name: 'next', thing: { item: 'goal', colour: 2 }, at: [1, 2, 3], off: [10, 20, 30] },
                 { thing: { pellet: 'uf07' }, at: [4, 5, 6] },
                 { thing: { creature: 7, holds: 'un03' }, at: [0, 0, 0] },
-                { thing: { boss: 3, carries: 29 }, at: [0, 0, 0] },
+                { thing: { boss: 3, carries: 29, colour: 2 }, at: [0, 0, 0] },
                 { thing: { work: 'move stone', shape: 'x', to: [7, 8, 9], pushers: 15 }, at: [0, 0, 0] },
                 { thing: { work: 'bridge', shape: 'bridge 4' }, at: [0, 0, 0] },
             ]),
@@ -23,7 +23,7 @@ describe('what an area places', () => {
             { kind: 'item', item: 'goal', colour: 2 },
             { kind: 'pellet', pellet: 'uf07' },
             { kind: 'creature', type: 7, pellet: 'un03' },
-            { kind: 'boss', boss: 3, carries: 29 },
+            { kind: 'boss', boss: 3, colour: 2, carries: 29 },
             { kind: 'work', work: 'move stone', shape: 'x', to: [7, 8, 9], pushers: 15 },
             { kind: 'work', work: 'bridge', shape: 'bridge 4', to: undefined, pushers: 10 },
         ]);

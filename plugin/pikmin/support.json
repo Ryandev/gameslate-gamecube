@@ -116,7 +116,7 @@
         },
         "map.items": {
             "state": "yes",
-            "seen": "Every one of the 30 ship parts, built from the disc; one lying off its spot, in the running game."
+            "seen": "Every one of the 30 ship parts, built from the disc; one lying off its spot, read from a run's own memory."
         },
         "map.exits": {
             "state": "na"

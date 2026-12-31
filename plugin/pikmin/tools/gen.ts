@@ -12,7 +12,7 @@ export type Placed =
     | { readonly kind: 'pellet'; readonly pellet: string }
     | { readonly kind: 'creature'; readonly type: number; /** the ship part it holds */ readonly pellet: string }
     /** `carries`: the ship part it holds, by its place in the game's list of things to carry */
-    | { readonly kind: 'boss'; readonly boss: number; readonly carries: number | undefined }
+    | { readonly kind: 'boss'; readonly boss: number; readonly colour: number; readonly carries: number | undefined }
     | { readonly kind: 'work'; readonly work: string; readonly shape: string; readonly to: readonly [number, number, number] | undefined; /** how many Pikmin it takes to move */ readonly pushers: number }
     | { readonly kind: 'other'; readonly id: string };
 
@@ -70,7 +70,7 @@ function readBoss(f: FileReader, v: number): Placed {
     guard(v === 2, () => `a boss of version ${v}, older than any on the disc`);
     const packed = f.u32();
     const carries = (packed >>> 12) - 1;
-    return { kind: 'boss', boss: packed & 0xf, carries: carries < 0 ? undefined : carries };
+    return { kind: 'boss', boss: packed & 0xf, colour: (packed >>> 6) & 3, carries: carries < 0 ? undefined : carries };
 }
 
 /* what the game asks where a file doesn't say */
