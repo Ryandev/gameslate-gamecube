@@ -97,7 +97,7 @@ describe('the explorer’s kit', () => {
         expect(page('napsack', stateOf({ areas: everywhere }))?.where).toBe('White Flower Garden, sublevel 5. A creature has it: beat it first.');
     });
 
-    it('PIKTWO-64: the chat is offered no piece he hasn’t got', () => {
+    it('PIKTWO-64: the chat is offered no piece he hasn’t got nor revealed, below Everything', () => {
         /* as the core offers an entry of the guide: its item's reveal, else what is found */
         const offered = (s: GameState): string[] => {
             const ctx = createEvaluationContext(catalogue, s);

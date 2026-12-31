@@ -167,8 +167,8 @@
             "seen": "Pikmin outside and at home, treasures, Pokos and the debt, on two saves in the running game."
         },
         "items.vitals": {
-            "state": "partial",
-            "note": "Read as 50, 40 and 39 as a captain’s gauge emptied; the page itself was not looked at then."
+            "state": "yes",
+            "seen": "Beside the game’s gauge, the lead’s look, 2026-12-31: it settles at 78 in 100 where 39 of 50 is read; the page says 80 for 40."
         },
         "items.level": {
             "state": "na"
@@ -183,11 +183,11 @@
         },
         "items.whereToFind": {
             "state": "yes",
-            "seen": "All twelve, by cave and sublevel, held against the disc: on the page of a piece he has or has revealed."
+            "seen": "All twelve, by cave and sublevel, held against the disc: on the page of a piece he has, or has revealed once he has been to its area."
         },
         "items.showOnMap": {
             "state": "yes",
-            "seen": "All twelve open the cave or the spot they lie in, from the page of a piece he has or has revealed."
+            "seen": "All twelve open the cave or the spot they lie in, from the page of a piece he has, or has revealed once he has been to its area."
         },
         "missions.main": {
             "state": "partial",
@@ -229,8 +229,8 @@
             "seen": "The GameCube pad."
         },
         "ref.onScreen": {
-            "state": "partial",
-            "note": "All nine parts seen on the game’s screen, and one put right by it; a second pair of eyes is still to look."
+            "state": "yes",
+            "seen": "All nine parts were seen on the game’s screen; the lead’s look at the page, 2026-12-31."
         },
         "ref.howToPlay": {
             "state": "yes",

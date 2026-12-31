@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, wayfind, notes | items (partial)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
 
-**3.5 stars: 70%**
+**3.5 stars: 72%**
 
-Map 13 of 31, Items 6 of 8, Missions 2 of 8, Manual 13 of 14, Chat 2 of 3
+Map 13 of 31, Items 7 of 8, Missions 2 of 8, Manual 14 of 14, Chat 2 of 3
 
 Not in this game: Rivals and other players (The story has no rivals and no other players); Level and experience (There are no levels or experience)
 

@@ -134,7 +134,8 @@ and the four areas above ground; the caves, Missions and Ref come after.
 - **PIKTWO-64** A piece he hasn't got is a "?" with no name and no picture until he has it, wherever he has been: having been in
   the cave isn't having seen the piece. A piece he has, or chose to reveal, says what it does and where it lies, and opens
   that place on the Map. An area or a cave he hasn't been to is said without its name, and an area without its place on the
-  Map; so is the area a chart opens. The chat is offered no piece he hasn't got. Where each lies is the disc's.
+  Map; so is the area a chart opens. The chat is offered no piece he hasn't got, but for one he revealed and with spoilers at
+  Everything. Where each lies is the disc's.
   _(the lead, 2026-12-31)_
 - **PIKTWO-65** When what is left takes more of a colour that has no Onion, Next says so and names the cave and the sublevels
   whose flowers make it, finished or not. Doing what Next says always comes to something he can go for. The colour goes by

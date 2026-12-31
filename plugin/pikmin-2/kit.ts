@@ -84,7 +84,7 @@ export const kitItems: readonly CatalogueItem[] = KIT.map(p => ({ id: p.id, labe
 /**
  * What a tap on a piece says, one entry for each moment: a place, or an area a chart opens, has its name only once he has
  * been there. No entry has a reveal of its own: one he chose to reveal would then say nothing, and the chat is offered
- * none he hasn't got without it.
+ * none he hasn't got without it, unless he revealed it or has spoilers at Everything.
  */
 export const kitGuide: readonly ReferenceEntry[] = KIT.flatMap(p =>
     lying(p).flatMap(({ id, when, where, pins }) => {
