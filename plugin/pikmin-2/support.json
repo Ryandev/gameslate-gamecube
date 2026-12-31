@@ -14,7 +14,7 @@
         "geometry": "3d_mesh",
         "layers": "single",
         "actors": {
-            "enemies": "none",
+            "enemies": "dots",
             "npcs": "none",
             "rivalsOrPlayers": "none"
         }
@@ -47,7 +47,7 @@
         },
         "map.hybrid": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every area above ground."
+            "seen": "Built from the game's own disc: looked at in the Awakening Wood, the Perplexing Pool and the Valley of Repose."
         },
         "map.tilt3d": {
             "state": "yes"
@@ -57,16 +57,17 @@
             "seen": "Every map turns with two fingers, in every game."
         },
         "map.heightShading": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Built from the game's own disc: high ground is drawn lighter in the outline."
         },
         "map.floors": {
-            "state": "no"
+            "state": "na"
         },
         "map.floorNames": {
-            "state": "no"
+            "state": "na"
         },
         "map.floorsBelow": {
-            "state": "no"
+            "state": "na"
         },
         "map.wholeMap": {
             "state": "partial",
@@ -81,32 +82,38 @@
             "seen": "In the Perplexing Pool, by the ship and at a cave’s mouth."
         },
         "map.playerHeading": {
-            "state": "partial",
-            "note": "Turns as he walks; not yet held against the game’s own map."
+            "state": "yes",
+            "seen": "In the Perplexing Pool: the arrow turned as he walked, and went to the other captain and back."
         },
         "map.fogOfWar": {
             "state": "no"
         },
         "map.secretAreasHidden": {
-            "state": "no"
+            "state": "partial",
+            "note": "Names and marks wait until he has been there; the outline shows."
         },
         "map.enemies": {
-            "state": "no"
+            "state": "partial",
+            "note": "Above ground, each where the running game had it; none down a cave, which has no map."
         },
         "map.enemyPictures": {
             "state": "no"
         },
         "map.enemyHealthBars": {
-            "state": "no"
+            "state": "partial",
+            "note": "Above ground only; no creature was hurt in a run, so no bar was seen to fall."
         },
         "map.enemyTips": {
-            "state": "no"
+            "state": "partial",
+            "note": "Every creature’s card says how to beat it, above ground only."
         },
         "map.bosses": {
-            "state": "no"
+            "state": "partial",
+            "note": "Four of the 13: two marked for good, two on the days they come. The others wait down caves."
         },
         "map.bossTips": {
-            "state": "no"
+            "state": "partial",
+            "note": "On the cards of those four, once he has met them."
         },
         "map.people": {
             "state": "yes",
@@ -124,24 +131,24 @@
             "seen": "Every cave's mouth, built from the disc."
         },
         "map.stairLinks": {
-            "state": "no"
+            "state": "na"
         },
         "map.pointsOfInterest": {
             "state": "yes",
             "seen": "The ship, Onions, caves, gates and bridges, built from the disc."
         },
         "map.clearsFound": {
-            "state": "partial",
-            "note": "What a save has done is ticked; nothing was seen ticking in the running game."
+            "state": "no"
         },
         "map.nextMarked": {
             "state": "no"
         },
         "map.routes": {
-            "state": "no"
+            "state": "partial",
+            "note": "A straight line to any mark, as in every game."
         },
         "items.carried": {
-            "state": "no"
+            "state": "na"
         },
         "items.equipment": {
             "state": "na"
@@ -151,40 +158,42 @@
             "seen": "Pikmin outside and at home, treasures, Pokos and the debt, on two saves in the running game."
         },
         "items.vitals": {
-            "state": "partial",
-            "note": "The day’s time in the running game; both captains’ health read from that run’s memory."
+            "state": "yes",
+            "seen": "Both captains at full health, as their gauges showed, and the day’s time running down."
         },
         "items.level": {
             "state": "na"
         },
         "items.gamePictures": {
-            "state": "no"
+            "state": "na"
         },
         "items.details": {
-            "state": "no"
+            "state": "na"
         },
         "items.whereToFind": {
-            "state": "no"
+            "state": "na"
         },
         "items.showOnMap": {
-            "state": "no"
+            "state": "na"
         },
         "missions.main": {
-            "state": "partial",
-            "note": "Every treasure above ground, every cave and the debt; none was seen ticking in the running game."
+            "state": "yes",
+            "seen": "A row for every treasure above ground, every cave and the debt. On a shared save of day 5, six were done and the rest open."
         },
         "missions.walkthrough": {
             "state": "no"
         },
         "missions.side": {
-            "state": "no"
+            "state": "partial",
+            "note": "Only the big ones, which the story does not ask for; the game sets no other tasks."
         },
         "missions.optionalBosses": {
-            "state": "no"
+            "state": "yes",
+            "seen": "All 13, ticked by the game’s own log: between them, five shared saves have every one beaten."
         },
         "missions.requirements": {
-            "state": "partial",
-            "note": "How many Pikmin, of which colours, and what is in the way, held against the disc."
+            "state": "yes",
+            "seen": "How many Pikmin, of which colours, and what is in the way, held against the disc."
         },
         "missions.collectibles": {
             "state": "no"
@@ -259,6 +268,15 @@
     "notInGameReasons": {
         "map.rivals": "The story has no rivals and no other players",
         "items.level": "There are no levels or experience",
-        "items.equipment": "There is nothing to put on or swap"
+        "items.equipment": "There is nothing to put on or swap",
+        "map.floors": "No area has one floor over another",
+        "map.floorNames": "No area has one floor over another",
+        "map.floorsBelow": "No area has one floor over another",
+        "map.stairLinks": "No area has one floor over another",
+        "items.carried": "Nothing is carried in a bag",
+        "items.gamePictures": "Nothing is carried in a bag",
+        "items.details": "Nothing is carried in a bag",
+        "items.whereToFind": "Nothing is carried in a bag",
+        "items.showOnMap": "Nothing is carried in a bag"
     }
 }

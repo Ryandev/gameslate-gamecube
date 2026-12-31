@@ -1,6 +1,8 @@
 /*! Derived from projectPiki/pikmin2 (CC0-1.0): when an Onion stands where (ItemOnyon::Mgr::generatorBirth) and what each gate, bridge and weight is (GateColor, BRIDGETYPE, DFTYPE) */
 import { guard, guardNotNull, type MapLandmark } from '@mabelguide/sdk';
-import { caveCounter, caveFlag, COLOUR_NAMES, hasBeen, hasOnion, readable, workFlag } from '../flags.js';
+import { BIG_ONES, TOADY } from '../creatures.js';
+import { caveCounter, caveFlag, COLOUR_NAMES, hasBeen, hasOnion, readable, seenFlag, workFlag } from '../flags.js';
+import { bigTitle, bossPin } from '../guide/big-ones.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import { COLOURS, type Area } from '../stages.js';
 import { GROUND_TREASURES, hasTreasure, treasureId, unknownPin, UNKNOWN_TREASURE, type TreasureList } from '../treasures.js';
@@ -38,7 +40,7 @@ const STRONGER = ` No more than ${MOST_OUT} can be out at once, so it needs stro
 const BURIED = { no: '', partly: ' Part of it is in the ground: any Pikmin dig it out.', whole: ' It is wholly in the ground, where most Pikmin walk right over it.' } as const;
 
 /* two pins in one spot, one of them there at a time: the game names a treasure once the ship has it */
-function treasure({ list, index, held }: Extract<Thing, { kind: 'treasure' }>, loads: Loads, area: Area): Pin[] {
+function treasure({ list, index }: { readonly list: TreasureList; readonly index: number }, held: boolean, loads: Loads, area: Area): Pin[] {
     const id = treasureId(list, index);
     const known = GROUND_TREASURES.find(t => t.id === id);
     guardNotNull(known, () => `${area.name} has ${id} lying in it, which the pack does not name`);
@@ -50,6 +52,22 @@ function treasure({ list, index, held }: Extract<Thing, { kind: 'treasure' }>, l
     return [
         { id: unknownPin(id), label: UNKNOWN_TREASURE, ...shared, revealWhen: hasBeen(area.id), hiddenWhen: hasTreasure(id) },
         { id, label: known.name, ...shared, revealWhen: hasTreasure(id), hiddenWhen: { not: hasTreasure(id) } },
+    ];
+}
+
+/** One of the big ones: "?" until he has met it, but for the one its treasure tells of. Done once the ship has what this very one held; one that held nothing comes back, and is never done. */
+function boss({ foe, holds }: Extract<Thing, { kind: 'creature' }>, area: Area): Pin[] {
+    const is = BIG_ONES.find(b => b.kind === foe);
+    if (!is) return [];
+    const been = hasBeen(area.id);
+    return [
+        {
+            id: bossPin(is.id),
+            label: bigTitle(is.id),
+            category: PIN_CATEGORIES.bosses,
+            revealWhen: is === TOADY ? been : { all: [been, { flag: seenFlag(is.id) }] },
+            ...(holds ? { collectedBy: hasTreasure(treasureId(holds.list, holds.index)) } : {}),
+        },
     ];
 }
 
@@ -80,7 +98,9 @@ function pinsOf({ thing, at, kept }: Placed, area: Area, loads: Loads): Pin[] {
     const work = { category: PIN_CATEGORIES.works, ...(kept ? { collectedBy: { flag: workFlag(area.id, kept) } } : {}) };
     switch (thing.kind) {
         case 'treasure':
-            return treasure(thing, loads, area);
+            return treasure(thing, false, loads, area);
+        case 'creature':
+            return [...(thing.holds ? treasure(thing.holds, true, loads, area) : []), ...boss(thing, area)];
         case 'onion': {
             const pin = onion(thing.which, thing.landed);
             return pin ? [pin] : [];

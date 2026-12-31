@@ -51,6 +51,19 @@ describe('pins', () => {
         expect(words({ buried: 'whole' }, creature(0x032f))).toBe('A creature here has it: beat it first. It takes 5 Pikmin to carry it.');
     });
 
+    it('PIKTWO-47: the two big ones above ground have a mark, "?" until he has met it, and done only by what that very one held', () => {
+        const see = (pins: readonly MapLandmark[], flags: Record<string, boolean>) => pins.filter(p => p.category === 'bosses').map(p => [p.id, p.label, holds(p.revealWhen, state({ [`been-${area.id}`]: true, ...flags })), holds(p.collectedBy, state(flags))]);
+        const snagret = one(creature(0, '{0005}', 34));
+        expect(see(snagret, { 'seen-burrowing-snagret': false, 'beaten-burrowing-snagret': true })).toEqual([['boss-burrowing-snagret', 'Burrowing Snagret', false, false]]);
+        expect(see(snagret, { 'seen-burrowing-snagret': true })).toEqual([['boss-burrowing-snagret', 'Burrowing Snagret', true, false]]);
+        const toady = one(creature(0x032f, '{0005}', 101));
+        expect(toady.map(p => p.id)).toEqual(['treasure-47-unknown', 'treasure-47', 'boss-toady-bloyster']);
+        expect(see(toady, { 'got-treasure-47': false })).toEqual([['boss-toady-bloyster', 'Toady Bloyster', true, false]]);
+        expect(see(toady, { 'got-treasure-47': true })).toEqual([['boss-toady-bloyster', 'Toady Bloyster', true, true]]);
+        /* the ordinary ones are where the running game has them */
+        expect(one(creature(0, '{0005}', 2))).toEqual([]);
+    });
+
     it('PIKTWO-20: a treasure the pack has no name for stops the build', () => {
         expect(() => one(pellet(3, 1))).toThrow('treasure-1');
     });
@@ -165,7 +178,7 @@ describe('Build', () => {
 
     it('PIKTWO-26: a map for each area from the player’s disc, and a word where there is none', () => {
         const x = pikmin2Extractor();
-        expect(x.listAssets([disc]).assets.map(a => a.locations)).toEqual(AREAS.map(a => [a.id]));
+        expect(x.listAssets([disc]).assets.map(a => a.locations)).toEqual([...AREAS.map(a => [a.id]), undefined]);
         expect(x.listAssets([])).toMatchObject({ assets: [], notes: [expect.stringContaining('No Pikmin 2 disc')] });
         expect(() => x.buildAsset('map.moon', [disc])).toThrow('no part');
     });

@@ -1,9 +1,11 @@
 import type { GameState, NpcActor } from '@mabelguide/sdk';
 import type { GamePlugin } from '@mabelguide/sdk/plugin';
-import { SURPRISES } from './creatures.js';
+import { BIG_ONES, SURPRISES } from './creatures.js';
+import { enemiesOf } from './foes.js';
+import { isMarkedIn } from './guide/big-ones.js';
 import { keptOnce } from '../pikmin/areas-left.js';
 import { STATE } from './addresses.js';
-import { beenFlag, berryCounter, caveCounter, caveFlag, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, insideCounter, LEVEL_COUNTER, metFlag, onionFlag, openFlag, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, sprayCounter, seenFlag, sprayFlag, SPRAYS, TREASURES_COUNTER, workFlag } from './flags.js';
+import { beatenFlag, beenFlag, berryCounter, caveCounter, caveFlag, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, insideCounter, LEVEL_COUNTER, metFlag, onionFlag, openFlag, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, sprayCounter, seenFlag, sprayFlag, SPRAYS, TREASURES_COUNTER, workFlag } from './flags.js';
 import { readKept, type KeptWork } from './kept.js';
 import { PIKMIN2_GAME_ID, readPikmin2Raw, type Captain, type Pikmin2Raw, type Place, type Story } from './read.js';
 import type { AreaLeft } from './works.js';
@@ -48,6 +50,8 @@ function pikminState({ onions, met, inside }: Story, counters: Counters, flags: 
     });
 }
 
+const isMet = ({ foes }: Story, kind: number): boolean => foes[kind]?.beaten === true || foes[kind]?.cost === true;
+
 function storyState(story: Story, day: number): { counters: Counters; flags: Flags } {
     const counters: Counters = { [DAY_COUNTER]: day, [POKOS_COUNTER]: story.pokos, [TREASURES_COUNTER]: story.treasures.size };
     const flags: Flags = {};
@@ -55,7 +59,8 @@ function storyState(story: Story, day: number): { counters: Counters; flags: Fla
     for (const { id } of GROUND_TREASURES) flags[gotFlag(id)] = story.treasures.has(id);
     areasState(story, counters, flags);
     pikminState(story, counters, flags);
-    for (const { id, kind } of SURPRISES) flags[seenFlag(id)] = story.foes[kind] === true;
+    for (const { id, kind } of SURPRISES) flags[seenFlag(id)] = isMet(story, kind);
+    for (const { id, kind } of BIG_ONES) flags[beatenFlag(id)] = story.foes[kind]?.beaten === true;
     SPRAYS.forEach((spray, i) => {
         const his = story.sprays[i];
         flags[sprayFlag(spray)] = his?.made === true;
@@ -128,7 +133,7 @@ export function pikmin2State(raw: Pikmin2Raw, asOf: number, keep: Keeper = keepe
     if (place.cave) return { phase, ...nowhere, locationId: place.cave.cave.id, counters: all };
     if (!played) return { phase: 'loading', ...nowhere, locationId: place.area.id };
     const [x, y, z] = played.at;
-    return { phase, ...nowhere, locationId: place.area.id, position: { x, y, z, headingDeg: headingOf(played), roomId: ONLY_ROOM }, counters: all, npcs: partnerOf(place, story, played) };
+    return { phase, ...nowhere, locationId: place.area.id, position: { x, y, z, headingDeg: headingOf(played), roomId: ONLY_ROOM }, counters: all, npcs: partnerOf(place, story, played), enemies: enemiesOf(place.foes, { isMet: kind => isMet(story, kind), isMarked: kind => isMarkedIn(place.area, kind) }) };
 }
 
 export const pikmin2Source: GamePlugin = {

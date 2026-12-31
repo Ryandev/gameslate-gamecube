@@ -1,7 +1,7 @@
 import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { MEM1_END, MEM1_START } from '../../gamecube/mem1.js';
 import { fakePikminMemory } from '../../pikmin/fixtures/fake-pikmin.js';
-import { FOE_KINDS, COURSE, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, PLACES_ITEM, STATE, STORY_FUNCTIONS, STORY_MODE, WORK_KINDS } from '../addresses.js';
+import { BLOYSTERS, FOE_KINDS, COURSE, MARK, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, PLACES_ITEM, STATE, STORY_FUNCTIONS, STORY_MODE, WORK_KINDS } from '../addresses.js';
 import { fakeKept, type FakeThing } from './fake-kept.js';
 import { AREAS, PIKMIN2_US_BUILD } from '../stages.js';
 import { TREASURE_LISTS, type TreasureList } from '../treasures.js';
@@ -10,7 +10,7 @@ import { TREASURE_LISTS, type TreasureList } from '../treasures.js';
  * Hand-made Pikmin 2 memory for tests: a MEM1 with only what the pack reads written into it, at the
  * places addresses.ts names. Values are made up; none is copied from a save.
  */
-const PLACE = { system: 0x80600000, section: 0x80601000, state: 0x80602000, course: 0x80603000, time: 0x80604000, movies: 0x80605000, map: 0x80606000, play: 0x80607000, inside: 0x80608000, told: 0x80609000, found: 0x8060a000, pod: 0x8060b000, marks: 0x8060c000, courses: 0x8060d000, ground: 0x8060d100, caves: 0x8060d200, cave: 0x8060e000, captains: 0x80610000, free: 0x80611000, list: 0x80612000, settings: 0x80614000, pad: 0x80616000, titles: 0x80617000, kept: 0x80618000, heap: 0x80619000, courses2: 0x80624000, placers: 0x80625000, objects: 0x80626000, things: 0x80627000, managers: 0x8062a000, foes: 0x8062b000 } as const;
+const PLACE = { system: 0x80600000, section: 0x80601000, state: 0x80602000, course: 0x80603000, time: 0x80604000, movies: 0x80605000, map: 0x80606000, play: 0x80607000, inside: 0x80608000, told: 0x80609000, found: 0x8060a000, pod: 0x8060b000, marks: 0x8060c000, courses: 0x8060d000, ground: 0x8060d100, caves: 0x8060d200, cave: 0x8060e000, captains: 0x80610000, free: 0x80611000, list: 0x80612000, settings: 0x80614000, pad: 0x80616000, titles: 0x80617000, kept: 0x80618000, heap: 0x80619000, courses2: 0x80624000, placers: 0x80625000, objects: 0x80626000, things: 0x80627000, managers: 0x8062a000, foes: 0x8062b000, families: 0x80630000, gauges: 0x80638000, live: 0x80640000 } as const;
 const CAVE_BYTES = 0x100;
 const VISITS = 0x80;
 const LIST_BYTES = 0x200;
@@ -78,7 +78,22 @@ export interface FakePikmin2 {
     leftFrom?: number;
     /** what the area he is in places */
     here?: readonly FakeHere[];
+    /** the creatures about, and the managers of their kinds */
+    live?: readonly FakeFoe[];
+    /** false: neither the managers nor the gauges are made yet */
+    gauges?: false;
     sprays?: readonly { readonly made?: boolean; readonly count: number; readonly berries: number }[];
+}
+
+export interface FakeFoe {
+    readonly kind: number;
+    readonly at?: readonly [number, number, number];
+    readonly left?: number;
+    readonly full?: number;
+    /** its gauge is not to be seen: it hides, or its kind has none */
+    readonly noGauge?: boolean;
+    readonly unseen?: boolean;
+    readonly dead?: boolean;
 }
 
 export interface FakeHere {
@@ -242,6 +257,45 @@ function putFoes(put: Put, { foes = {}, foeKinds = FOE_KINDS }: FakePikmin2): vo
     }
 }
 
+const LIVE_BYTES = 0x400;
+const GAUGE_BYTES = 0x40;
+/* both bloysters are the one manager's, and each says which it is */
+const BLOYSTER_KINDS: readonly number[] = [71, 101];
+
+/* a chain of managers, and two of gauges: the captain's is the first of those that show */
+function putLive(put: Put, live: readonly FakeFoe[]): void {
+    put.u32(S.foes, PLACE.families);
+    put.u32(S.gauges, PLACE.gauges);
+    const familyOf = ({ kind }: FakeFoe): number => (BLOYSTER_KINDS.includes(kind) ? BLOYSTERS : kind);
+    const families = [...new Set(live.map(familyOf))];
+    const manager = (i: number): number => PLACE.families + 0x4000 + i * 0x20;
+    families.forEach((kind, i) => {
+        const link = PLACE.families + 0x100 + i * 0x40;
+        put.u32(i === 0 ? PLACE.families + O.q_first : link - 0x40 + O.l_next, link);
+        put.u32(link + O.q_kind, kind);
+        put.u32(link + O.q_kind + 4, manager(i));
+    });
+    const ends: Record<'shown' | 'hidden', number> = { shown: PLACE.gauges, hidden: PLACE.gauges + O.j_hidden };
+    const hang = (chain: keyof typeof ends, no: number, whose: number): void => {
+        const gauge = PLACE.gauges + 0x100 + no * GAUGE_BYTES;
+        put.u32(ends[chain] + O.j_next, gauge);
+        put.u32(gauge + O.j_whose, whose);
+        ends[chain] = gauge;
+    };
+    hang('shown', 0, PLACE.list);
+    live.forEach((foe, i) => {
+        const { at = [0, 0, 0], left = 100, full = 100, noGauge = false, unseen = false, dead = false } = foe;
+        const own = PLACE.live + i * LIVE_BYTES;
+        put.u32(own + O.b_manager, manager(families.indexOf(familyOf(foe))));
+        if (familyOf(foe) === BLOYSTERS) put.u32(own + O.b_bloyster, foe.kind);
+        put.u32(own + O.b_marks, (dead ? 0 : MARK.alive) + (noGauge ? 0 : MARK.gauge) + (unseen ? MARK.unseen : 0));
+        at.forEach((n, k) => put.f32(own + O.b_position + k * 4, n));
+        put.f32(own + O.b_left, left);
+        put.f32(own + O.b_full, full);
+        hang(noGauge ? 'hidden' : 'shown', i + 1, own);
+    });
+}
+
 export function fakePikmin2Mem1(f: FakePikmin2 = {}): Uint8Array {
     const mem = new Uint8Array(MEM1_END - MEM1_START);
     if (f.made === false) return mem;
@@ -267,6 +321,7 @@ export function fakePikmin2Mem1(f: FakePikmin2 = {}): Uint8Array {
     putPlace(put, f);
     if (f.store !== false) putStore(put, f);
     putFoes(put, f);
+    if (f.gauges !== false) putLive(put, f.live ?? []);
     return mem;
 }
 

@@ -1,5 +1,6 @@
 import { guard, themeFromSeeds, type Catalogue, type Condition, type GamePack, type GameState } from '@mabelguide/sdk';
 import { berryCounter, caveCounter, caveFlag, COLOUR_NAMES, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, hasBeen, hasMet, insideCounter, LEVEL_COUNTER, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, SHOWN_ORDER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER, type Spray } from './flags.js';
+import { CREATURE_NOTES } from './guide/creature-notes.js';
 import { manual, reference } from './guide/manual.js';
 import { missions, missionSections } from './guide/missions.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
@@ -67,6 +68,7 @@ export const catalogue: Catalogue = {
     missions: [...missions],
     missionSections,
     collectibles: [],
+    actorNotes: { file: `notes/${CREATURE_NOTES}.json` },
     reference,
     manual,
     chips: [],
@@ -76,6 +78,7 @@ export const catalogue: Catalogue = {
         { id: PIN_CATEGORIES.caves, label: 'Caves', shownByDefault: true, icon: 'exit' },
         { id: PIN_CATEGORIES.onions, label: 'Ship and Onions', shownByDefault: true, icon: 'start' },
         { id: PIN_CATEGORIES.works, label: 'Gates, bridges and weights', shownByDefault: true, icon: 'door' },
+        { id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' },
     ],
 };
 

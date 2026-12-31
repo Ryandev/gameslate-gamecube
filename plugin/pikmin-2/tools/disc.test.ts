@@ -34,6 +34,8 @@ describe.skipIf(!discPath)('the disc itself', () => {
             expect(area.caves.filter(c => !pins.some(p => p.id === c.id))).toEqual([]);
             expect(pins.some(p => p.id === 'ship'), area.id).toBe(true);
         }
+        /* PIKTWO-47: the two big ones above ground, each once */
+        expect(found.flatMap(f => f.pins.filter(p => p.category === 'bosses').map(p => [f.area.id, p.id]))).toEqual([['awakening-wood', 'boss-burrowing-snagret'], ['perplexing-pool', 'boss-toady-bloyster']]);
         /* each of the three waits somewhere until it is found */
         expect([...new Set(found.flatMap(f => f.pins.filter(p => p.id.endsWith('-onion-waiting')).map(p => p.id)))].sort()).toEqual(['blue-onion-waiting', 'red-onion-waiting', 'yellow-onion-waiting']);
     });

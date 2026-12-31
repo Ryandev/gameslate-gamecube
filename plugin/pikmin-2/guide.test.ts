@@ -4,7 +4,8 @@ import { SURPRISES } from './creatures.js';
 import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
 import { readable } from './flags.js';
 import { CAVE_NOTES } from './guide/cave-notes.js';
-import { FOES } from './guide/creature-notes.js';
+import { bigRows, BIG_SECTION, BIG_WAITS } from './guide/big-ones.js';
+import { FOES, SURPRISE_NOTES } from './guide/creature-notes.js';
 import { reference } from './guide/manual.js';
 import { caveBring, caveDetail, missions } from './guide/missions.js';
 import { TREASURE_NOTES } from './guide/treasure-notes.js';
@@ -21,6 +22,8 @@ const stateOf = (f: FakePikmin2): GameState => {
 };
 const holds = (c: Condition | undefined, s: GameState): boolean => c === undefined || evaluate(c, s) === 'met';
 const rows = (s: GameState): CatalogueMission[] => missions.filter(m => holds(m.when, s));
+/* the game's own list of its bosses, by number */
+const KINDS: Readonly<Record<number, string>> = { 30: 'Empress Bulblax', 34: 'Burrowing Snagret', 40: 'Giant Breadbug', 53: 'Emperor Bulblax', 56: 'Beady Long Legs', 66: 'Man-at-Legs', 69: 'Raging Long Legs', 70: 'Pileated Snagret', 71: 'Ranging Bloyster', 73: 'Titan Dweevil', 94: 'Segmented Crawbster', 99: 'Waterwraith', 101: 'Toady Bloyster' };
 const NOWHERE = [{}, {}, {}, {}];
 const everywhere = AREAS.map(a => ({ open: true, visited: true, caves: a.caves.map((): [number, number] => [2, 0]) }));
 const landed = AREAS.map(a => ({ open: true, visited: true, caves: a.caves.map((): [number, number] => [0, 0]) }));
@@ -35,8 +38,8 @@ describe('Missions', () => {
         expect(CAVE_NOTES.map(c => c.id)).toEqual(AREAS.flatMap(a => a.caves.map(c => c.id)));
         for (const a of AREAS) expect(TREASURE_NOTES.filter(t => t.area === a.id).length, a.id).toBe(a.ground);
         expect(rows(stateOf({ areas: NOWHERE })).map(m => m.id)).toEqual(['debt']);
-        expect(rows(stateOf({ areas: landed, met: ALL_MET })).length).toBe(1 + TREASURE_NOTES.length + CAVE_NOTES.length);
-        const first = rows(stateOf({ areas: [{ open: true, visited: true }, {}, {}, {}] }));
+        expect(rows(stateOf({ areas: landed, met: ALL_MET })).filter(m => m.section !== BIG_SECTION).length).toBe(1 + TREASURE_NOTES.length + CAVE_NOTES.length);
+        const first = rows(stateOf({ day: 1, areas: [{ open: true, visited: true }, {}, {}, {}] }));
         expect(new Set(first.map(m => m.section))).toEqual(new Set([undefined, 'Valley of Repose']));
     });
 
@@ -122,6 +125,41 @@ describe('Missions', () => {
         expect(pins.every(p => p !== undefined && p.endsWith('unknown'))).toBe(true);
     });
 
+    it('PIKTWO-48: each of the big ones is a row by its name once he has met it, done once the game’s log has one beaten', () => {
+        const big = (foes: FakePikmin2['foes']) => {
+            const s = stateOf({ areas: NOWHERE, foes });
+            return rows(s).filter(m => m.section === BIG_SECTION).map(m => [m.title, holds(m.revealWhen, s), holds(m.done, s)]);
+        };
+        expect(big({})).toEqual([]);
+        expect(big({ 53: [0, 4] })).toEqual([['Emperor Bulblax', true, false]]);
+        expect(big({ 53: [1, 4] })).toEqual([['Emperor Bulblax', true, true]]);
+        const all = stateOf({ areas: everywhere, foes: Object.fromEntries(Object.keys(KINDS).map(k => [k, [1, 0] as const])) });
+        const left = rows(all).filter(m => m.section === BIG_SECTION);
+        expect(left.map(m => m.title).sort()).toEqual(Object.values(KINDS).sort());
+        expect(left.every(m => holds(m.done, all))).toBe(true);
+    });
+
+    it('PIKTWO-49: before that a row says where something big waits, in places he has been to, and never what', () => {
+        const waits = (f: FakePikmin2) => rows(stateOf(f)).filter(m => m.section === BIG_SECTION && !Object.values(KINDS).includes(m.title));
+        const names = new RegExp(Object.values(SURPRISE_NOTES).flatMap(n => n.title.split(' ')).join('|'), 'i');
+        const every = waits({ areas: everywhere, day: 40 });
+        const caveNames = new RegExp(AREAS.flatMap(a => a.caves.map(c => c.name)).join('|'));
+        expect(every.filter(m => names.test(`${m.title} ${m.detail}`.replace(caveNames, ''))).map(m => m.id)).toEqual([]);
+        expect(new Set(every.map(m => m.title)).size).toBe(every.length);
+        expect(waits({ areas: [{}, { open: true, visited: true, caves: [[0, 0], [0, 0], [0, 0], [1, 0]] }, {}, {}] }).map(m => m.title)).toEqual(['Something big in Awakening Wood', 'Something big on sublevels 3 and 6 of Snagret Hole', 'Something big on sublevel 7 of Snagret Hole']);
+        /* two come only now and then, from a day on */
+        const valley = (day: number) => waits({ day, areas: [{ open: true, visited: true }, {}, { open: true, visited: true }, {}] }).map(m => m.title);
+        expect([5, 6, 31].map(valley)).toEqual([[], ['Something big in Valley of Repose'], ['Something big in Valley of Repose', 'Something big in Perplexing Pool']]);
+        /* two wait on one floor: the row stays until he has met both */
+        const four = (foes: FakePikmin2['foes']) => waits({ areas: everywhere, foes }).some(m => m.title === 'Something big on sublevel 4 of Hole of Heroes');
+        expect([four({}), four({ 34: [1, 0] }), four({ 70: [1, 0] }), four({ 34: [1, 0], 70: [0, 1] })]).toEqual([true, true, true, false]);
+        for (const [cave, levels] of Object.entries(BIG_WAITS).flatMap(([, w]) => Object.entries(w))) {
+            const notes = CAVE_NOTES.find(c => c.id === AREAS.flatMap(a => a.caves).find(c => c.code === cave)?.id);
+            if (notes) expect(notes.big, cave).toEqual(expect.arrayContaining([...levels]));
+        }
+        expect(bigRows.flatMap(m => m.pins ?? []).map(p => `${p.locationId} ${p.pinId}`)).toEqual(['awakening-wood boss-burrowing-snagret', 'awakening-wood boss-burrowing-snagret', 'perplexing-pool boss-toady-bloyster']);
+    });
+
     it('PIKTWO-39: no row tells of the ending', () => {
         expect(JSON.stringify(catalogue)).not.toMatch(/louie|ending|credits/i);
     });
@@ -137,9 +175,9 @@ describe('Ref', () => {
         expect(refTitles(stateOf({ areas: NOWHERE }), 'creatures')).toEqual([]);
         const valley = refTitles(stateOf({ areas: [{ open: true, visited: true }, {}, {}, {}] }), 'creatures');
         expect(valley).toContain('Fiery Bulblax');
-        expect(valley).not.toContain('Dwarf Bulborbs');
+        expect(valley).not.toContain('Candypop Buds');
         const down = refTitles(stateOf({ areas: [{ open: true, visited: true, caves: [[2, 0], [0, 0], [0, 0]] }, {}, {}, {}] }), 'creatures');
-        expect(down).toContain('Dwarf Bulborbs');
+        expect(down).toContain('Candypop Buds');
         const codes = new Set(AREAS.flatMap(a => [a.folder, ...a.caves.map(c => c.code)]));
         expect(FOES.flatMap(f => f.lives.split(' ').filter(l => !codes.has(l)))).toEqual([]);
     });

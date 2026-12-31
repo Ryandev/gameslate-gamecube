@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading) | exits, items, objectives, POIs, auto-hide, notes | counters; missions (main) | ref (3) |
+| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | exits, items, objectives, POIs, wayfind, notes | counters; missions (main+side) | ref (3), wayfind UI |
 
-**1.5 stars: 33%**
+**3 stars: 62%**
 
-Map 11 of 31, Items 1 of 7, Missions 0 of 8, Manual 4 of 14, Chat 0 of 3
+Map 13 of 27, Items 2 of 2, Missions 3 of 8, Manual 4 of 14, Chat 0 of 3
 
-Not in this game: Rivals and other players (The story has no rivals and no other players); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience)
+Not in this game: Switch floors (No area has one floor over another); Floor names as in the game (No area has one floor over another); Other floors shown faintly (No area has one floor over another); Rivals and other players (The story has no rivals and no other players); Tap a stair to change floor (No area has one floor over another); Items carried (Nothing is carried in a bag); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience); The game's own pictures (Nothing is carried in a bag); Tap an item for what it does (Nothing is carried in a bag); Where to find each item (Nothing is carried in a bag); Show an item on the map (Nothing is carried in a bag)
 
 <!-- mabel:game-support:end -->
 
@@ -20,7 +20,7 @@ The US version, `GPVE01`. Its image's pin: sha1 `63a68c656d654388e096d27a768e858
 image, 2026-12-31. Its program (`main.dol`, sha1 `90d328bf8f190c90472e8c19e7e53c6ad0fe0d1a`) is the one the decompilation
 builds as `GPVE01`.
 
-- **Build time:** each of the four maps took between 2 and 6 s on a quiet laptop (2026-12-31).
+- **Build time:** all four maps took 6 minutes in Mabel’s own build, on a busy laptop (2026-12-31).
 
 ## Where the reads come from
 
@@ -39,6 +39,7 @@ Decomp search (2026-12-31): one that builds this disc's own program byte for byt
 | Pikmin outside, and those in the ground | `GameStat` |
 | gates, bridges, paper bags and clogs where he is | `generatorCache`'s own list of placers, and the thing each made |
 | the same in the areas he has left | `generatorCache`'s store, which the save holds byte for byte |
+| the creatures of the area, where each is and its health | each kind's own manager, and the gauges of `lifeGaugeMgr` |
 | Pikmin in the Onions and the ship, treasures, Pokos, areas, caves, sprays, the log of creatures | `playData`, which the save is written from |
 
 At the titles the game keeps the last story in memory; what is gone there is `PelletOtakara::mgr`, so that is looked at first.
@@ -53,6 +54,10 @@ own disc's; only names are here.
   runs on over the cliffs is cut 600 units from the last way, treasure or cave.
 - **Pins:** the ship, the Onions, the 26 treasures, every cave's mouth, gates, bridges, paper bags, seesaws and clogs. All but the seesaws tick once done. A
   treasure a creature has is marked where the creature lives.
+- **Big ones:** the two the disc always places above ground have a mark: the one in the Awakening Wood is "?" until he has
+  met its kind.
+- **Creatures:** those of the area he is in are where the game has them now, with their health and how to beat them. One nobody expects is
+  "?" until he has met it. What hides is left out until it shows itself.
 - **Names:** a treasure goes by its name once the ship has it, a cave once he has been down it, as in the game.
 
 ## Vitals, Inventory, Missions & Reference
@@ -65,6 +70,7 @@ own disc's; only names are here.
 | How many Pikmin a treasure takes | its pin, and its row in Missions |
 | How to get at a treasure or into a cave, and whom to bring | Missions, by area: by its place until he has it or has been down, then by its name |
 | What waits on which sublevel of a cave, and where a geyser goes up | the cave's row in Missions |
+| Where something big waits, and how the ones he knows are beaten | Missions, "The big ones": by sublevel until he has met it, then by name; ticked by the game's own log |
 | What a button does, what a colour is good for, how a creature is beaten | Reference |
 | How deep he is down a cave, and what this trip has brought | Inventory |
 
@@ -75,9 +81,12 @@ Later: the caves' floors, if a map laid out while the game runs can be drawn.
 - **Not tracked:** seesaw blocks: they go up again, so their pins have no tick.
 - **Not tracked:** a treasure left halfway keeps its pin where it first lay.
 - **Not shown:** the caves' floors. The game puts each together anew from pieces as he goes down.
-- **Not shown:** creatures, mitites, and the flowers and pellets that give new Pikmin.
+- **Not shown:** creatures and big ones down a cave, for there is no map to put them on: 12 of the 13 big ones wait there. Missions says on which sublevel.
+- **Not shown:** mitites, harmless flies, and the flowers and pellets that give new Pikmin.
 - **Not shown:** water in Render: the game draws it apart. The outline has it blue.
-- **Not shown:** Next, and how to beat a boss before the game's log has it: he has beaten one, or lost Pikmin to it.
+- **Not shown:** Next.
+- **Not shown:** the name of a big one, and how to beat it, before the game's log has it: he has beaten one, or lost Pikmin to it.
+- **Can be wrong:** no creature was hurt or beaten above ground in the runs, so no bar has been seen to fall and no mark to go.
 - **Can be wrong:** no treasure, gate or bridge has been seen to tick in a running game, and none was seen to go to the pod; what was seen is under Verification.
 - **Can be wrong:** down a cave the count of treasures goes up as soon as the pod has one, and goes back if he gives up; the Pokos and the cave's own count wait until he is out. That is the game's program, read and not seen.
 - **Not supported:** playing on a RetroArch Dolphin core built before 2026-10-23, if this game goes as Pikmin does, which often
@@ -121,4 +130,8 @@ freeze, the system's log had no line from the graphics driver, and the cave's bl
 for no treasure reached the pod in the runs: the pod taking it marks it as found; the Pokos and the cave's count follow when
 he is out; giving up, or losing both captains or every Pikmin, unmarks it.
 
-**Still to be seen:** a treasure carried to the ship or the pod, a gate or bridge done, a cave left by its geyser, a day's end.
+**Creatures** (2026-12-31): the memory of two of those runs, by the ship in the Perplexing Pool, was read again and each creature
+put through the game's own camera. The yellow wollywog and the skitter leaf land on the game's own pictures of them, both times.
+`foes.test.ts` holds the same memory (`PIKMIN2_RUN`): 26 creatures, each of a kind the disc places there, none with more health than its kind has.
+
+**Still to be seen:** a creature hurt and one beaten, a "?" that turns to a name, the big ones that only come on some days, a treasure carried to the ship or the pod, a gate or bridge done, a cave left by its geyser, a day's end.

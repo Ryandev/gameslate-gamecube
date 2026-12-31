@@ -1,4 +1,4 @@
-/*! Derived from projectPiki/pikmin2 (CC0-1.0): the numbers of the kinds of creature (EnemyTypeID) */
+/*! Derived from projectPiki/pikmin2 (CC0-1.0): the numbers of the kinds of creature (EnemyTypeID), and which of them are bosses */
 
 /** The ones nobody expects, each by the game's own number: told of once he has met one. */
 export const SURPRISES = [
@@ -16,4 +16,63 @@ export const SURPRISES = [
     { id: 'segmented-crawbster', kind: 94 },
     { id: 'waterwraith', kind: 99 },
 ] as const;
+/** Not one nobody expects, for its treasure's pin tells of it, but one of the big ones all the same. */
+export const TOADY = { id: 'toady-bloyster', kind: 101 } as const;
+/** Those the game itself runs as bosses (IS_ENEMY_BOSS): all of the above but the one that minds its own, and the toady one. */
+export const BIG_ONES = [...SURPRISES.filter(s => s.id !== 'mamuta'), TOADY];
 export type Surprise = (typeof SURPRISES)[number]['id'];
+
+/** What the game calls each ordinary one, by its number: a page in Ref may tell of several. */
+export const FOE_NAMES: ReadonlyMap<number, string> = new Map([
+    [1, 'Dwarf Red Bulborb'],
+    [2, 'Red Bulborb'],
+    [9, 'Iridescent Flint Beetle'],
+    [10, 'Iridescent Glint Beetle'],
+    [11, 'Doodlebug'],
+    [12, 'Female Sheargrub'],
+    [13, 'Male Sheargrub'],
+    [14, 'Shearwig'],
+    [15, 'Cloaking Burrow-nit'],
+    [16, 'Honeywisp'],
+    [17, 'Yellow Wollywog'],
+    [18, 'Wollywog'],
+    [23, 'Swooping Snitchbug'],
+    [24, 'Fiery Blowhog'],
+    [25, 'Watery Blowhog'],
+    [26, 'Water Dumple'],
+    [27, 'Wogpole'],
+    [28, 'Anode Beetle'],
+    [29, 'Puffy Blowhog'],
+    [31, 'Bulborb Larva'],
+    [32, 'Bumbling Snitchbug'],
+    [33, 'Fiery Bulblax'],
+    [35, 'Spotty Bulbear'],
+    [38, 'Breadbug'],
+    [41, 'Antenna Beetle'],
+    [42, 'Orange Bulborb'],
+    [43, 'Hairy Bulborb'],
+    [44, 'Dwarf Orange Bulborb'],
+    [45, 'Snow Bulborb'],
+    [55, 'Withering Blowhog'],
+    [57, 'Lesser Spotted Jellyfloat'],
+    [58, 'Careening Dirigibug'],
+    [59, 'Fiery Dweevil'],
+    [60, 'Caustic Dweevil'],
+    [61, 'Munge Dweevil'],
+    [62, 'Anode Dweevil'],
+    [63, 'Hermit Crawmad'],
+    [65, 'Ravenous Whiskerpillar'],
+    [67, 'Bulbmin'],
+    [68, 'Mitite'],
+    [72, 'Greater Spotted Jellyfloat'],
+    [75, 'Armored Cannon Beetle Larva'],
+    [76, 'Dwarf Bulbear'],
+    [78, 'Gatling Groink'],
+    [79, 'Skitter Leaf'],
+    [84, 'Creeping Chrysanthemum'],
+    [93, 'Volatile Dweevil'],
+    [95, 'Decorated Cannon Beetle'],
+    [96, 'Armored Cannon Beetle Larva'],
+    [97, 'Gatling Groink'],
+    [101, 'Toady Bloyster'],
+]);

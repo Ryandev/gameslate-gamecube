@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc, type GcDisc } from '../gamecube/disc.js';
 import { getArchiveFile, readArchive } from '../gamecube/rarc.js';
-import { SURPRISES } from './creatures.js';
+import { BIG_ONES, SURPRISES } from './creatures.js';
 import { KIND_NAMES } from './fixtures/kind-names.js';
+import { BIG_WAITS, SOME_DAYS } from './guide/big-ones.js';
 import { CAVE_NOTES, type Danger } from './guide/cave-notes.js';
 import { FOES } from './guide/creature-notes.js';
 import { TREASURE_NOTES } from './guide/treasure-notes.js';
@@ -74,10 +75,12 @@ function floorsOf(disc: GcDisc, area: Area, index: number): Floor[] {
 
 const levels = (floors: readonly Floor[], has: (f: Floor) => boolean): number[] => floors.flatMap((f, i) => (has(f) ? [i + 1] : []));
 
+/** Everything an area places: at the first visit, always, and on some days. */
+const listsOf = (disc: GcDisc, area: Area): string[] => [...disc.files.keys()].filter(f => f.startsWith(`user/Abe/map/${area.folder}/`) && f.endsWith('.txt') && !f.endsWith('route.txt'));
+
 /** The kinds that live in an area, above ground. */
 function above(disc: GcDisc, area: Area): Set<string> {
-    const files = ['defaultgen.txt', 'initgen.txt', 'plantsgen.txt'].map(f => text(disc, `user/Abe/map/${area.folder}/${f}`));
-    return new Set(files.flatMap(t => [...t.matchAll(/\{teki\}\s+\{000\d\}\s+(\d+)/g)].flatMap(m => KIND_NAMES[Number(m[1])] ?? [])));
+    return new Set(listsOf(disc, area).map(f => text(disc, f)).flatMap(t => [...t.matchAll(/\{teki\}\s+\{000\d\}\s+(\d+)/g)].flatMap(m => KIND_NAMES[Number(m[1])] ?? [])));
 }
 
 describe.skipIf(!discPath)('the guide, beside the disc', () => {
@@ -154,6 +157,28 @@ describe.skipIf(!discPath)('the guide, beside the disc', () => {
         }
     });
 
+    it('PIKTWO-49: each of the big ones waits where the rows say, and nowhere else', { timeout: TIMEOUT_MS }, () => {
+        const disc = open();
+        for (const { id, kind } of BIG_ONES) {
+            const name = KIND_NAMES[kind] ?? '';
+            const found = AREAS.flatMap(a => [
+                ...(above(disc, a).has(name) ? [[a.folder, []] as const] : []),
+                ...a.caves.flatMap((c, i) => {
+                    const at = levels(floorsOf(disc, a, i), f => f.kinds.has(name));
+                    return at.length > 0 ? [[c.code, at] as const] : [];
+                }),
+            ]);
+            expect(BIG_WAITS[id], id).toEqual(Object.fromEntries(found));
+            /* a list for some days says from which to which in its name, from 0; the game's days are told from 1 */
+            const days = AREAS.flatMap(a => {
+                const own = listsOf(disc, a).filter(f => text(disc, f).split(/\{teki\}\s+\{000\d\}\s+/).slice(1).some(t => Number(/^\d+/.exec(t)?.[0]) === kind));
+                const from = own.map(f => /(\d+)-\d+\.txt$/.exec(f)?.[1]);
+                return own.length === 0 || from.includes(undefined) ? [] : [[a.folder, Math.min(...from.map(Number)) + 1] as const];
+            });
+            expect(SOME_DAYS[id] ?? {}, id).toEqual(Object.fromEntries(days));
+        }
+    });
+
     it('PIKTWO-42: a creature is told of where it lives, and every one that lives somewhere is told of', { timeout: TIMEOUT_MS }, () => {
         const disc = open();
         const places = AREAS.flatMap(a => [{ code: a.folder, kinds: above(disc, a) }, ...a.caves.map((c, i) => ({ code: c.code, kinds: new Set(floorsOf(disc, a, i).flatMap(f => [...f.kinds])) }))]);
@@ -164,7 +189,7 @@ describe.skipIf(!discPath)('the guide, beside the disc', () => {
         }
         const told = new Set([...FOES.flatMap(f => f.kinds), ...SURPRISES.map(s => s.kind)].map(nameOf));
         const left = [...new Set(places.flatMap(p => [...p.kinds]))].filter(k => !told.has(k)).sort();
-        /* plants, flies that do nothing, things that stand about, and the traps the caves' rows name */
-        expect(left).toEqual(['Bomb', 'Chiyogami', 'Clover', 'DaiodoGreen', 'DaiodoRed', 'Egg', 'ElecHiba', 'GasHiba', 'Hiba', 'HikariKinoko', 'KareOoinu_l', 'KareOoinu_s', 'Magaret', 'Nekojarashi', 'Ooinu_l', 'Ooinu_s', 'Rock', 'ShijimiChou', 'Tanpopo', 'Tukushi', 'Wakame_l', 'Wakame_s', 'Watage', 'Zenmai']);
+        /* plants and the pellets on them, flies that do nothing, things that stand about, and the traps the caves' rows name */
+        expect(left).toEqual(['Bomb', 'Chiyogami', 'Clover', 'DaiodoGreen', 'DaiodoRed', 'Egg', 'ElecHiba', 'GasHiba', 'Hiba', 'HikariKinoko', 'KareOoinu_l', 'KareOoinu_s', 'Magaret', 'Nekojarashi', 'Ooinu_l', 'Ooinu_s', 'Pelplant', 'Rock', 'ShijimiChou', 'Tanpopo', 'Tukushi', 'Wakame_l', 'Wakame_s', 'Watage', 'Zenmai']);
     });
 });

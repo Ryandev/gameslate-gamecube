@@ -3,6 +3,7 @@ import { seqlockSample, type GameMemory } from '@mabelguide/sdk/plugin';
 import { Mem1Reader, Unread } from '../gamecube/mem1.js';
 import { readFloat, readVec, type Vec } from '../pikmin/reads.js';
 import { COURSE, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, FOE_KINDS, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, STATE, STORY_FUNCTIONS, STORY_MODE } from './addresses.js';
+import { readFoes, type LiveFoe } from './foes.js';
 import { GROWTH, SPRAYS } from './flags.js';
 import type { KeptWork } from './kept.js';
 import { areaOfCourse, AREAS, BULBMIN, COLOURS, type Area, type Cave } from './stages.js';
@@ -20,6 +21,12 @@ export interface Captain {
     readonly health: number;
     /** the player has the pad on this one */
     readonly played: boolean;
+}
+
+/** What the game's own log has of a kind of creature: whether he has beaten one, and whether one has cost him Pikmin. */
+export interface Logged {
+    readonly beaten: boolean;
+    readonly cost: boolean;
 }
 
 /** What the story has so far: what a save would hold. */
@@ -41,7 +48,7 @@ export interface Story {
     /** in the Onions and the ship: colour by colour, each its leaves, buds and flowers */
     readonly inside: readonly (readonly number[])[];
     /** by the game's number of its kind: whether he has beaten one, or lost Pikmin to one */
-    readonly foes: readonly boolean[];
+    readonly foes: readonly Logged[];
     /** what the game keeps of the areas he has left */
     readonly left: readonly AreaLeft[];
     /** spicy, then bitter */
@@ -60,6 +67,8 @@ export interface Place {
     readonly full: number;
     /** the area's gates, bridges, paper bags and clogs; none down a cave, where the area is kept with the others */
     readonly works: readonly KeptWork[];
+    /** the creatures about him; none down a cave, which has no map to put them on */
+    readonly foes: readonly LiveFoe[];
 }
 
 export interface Pikmin2Raw {
@@ -112,11 +121,11 @@ function readAreas(r: Mem1Reader, play: number): Story['areas'] {
     });
 }
 
-function readFoes(r: Mem1Reader, play: number): boolean[] {
+function readLog(r: Mem1Reader, play: number): Logged[] {
     const kinds = r.u32(play + O.p_foeCount);
     if (kinds !== FOE_KINDS) throw new Unread(`pikmin-2: a log of ${kinds} kinds of creature`);
     const log = r.bytes(r.u32(play + O.p_foes), kinds * O.y_bytes);
-    return Array.from({ length: kinds }, (_, i) => log.readUInt32BE(i * O.y_bytes + O.y_beaten) > 0 || log.readUInt32BE(i * O.y_bytes + O.y_cost) > 0);
+    return Array.from({ length: kinds }, (_, i) => ({ beaten: log.readUInt32BE(i * O.y_bytes + O.y_beaten) > 0, cost: log.readUInt32BE(i * O.y_bytes + O.y_cost) > 0 }));
 }
 
 function readStory(r: Mem1Reader): Story {
@@ -130,7 +139,7 @@ function readStory(r: Mem1Reader): Story {
         areas: readAreas(r, play),
         onions: r.u8(play + O.p_onions),
         met: r.u8(play + O.p_met),
-        foes: readFoes(r, play),
+        foes: readLog(r, play),
         left: readAreasLeft(r),
         inside: COLOURS.map((_, c) => GROWTH.map((__, g) => r.u32(inside + (c * GROWTH.length + g) * WORD))),
         sprays: SPRAYS.map((_, i) => {
@@ -174,6 +183,7 @@ function readPlace(r: Mem1Reader, system: number, section: number): Place | null
         captains: readCaptains(r, captains),
         full: readFloat(r, r.u32(captains + O.n_settings) + O.n_full),
         works: cave ? [] : readWorks(r),
+        foes: cave ? [] : readFoes(r),
     };
 }
 

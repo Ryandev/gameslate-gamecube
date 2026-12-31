@@ -12,7 +12,9 @@ import type { TreasureList } from '../treasures.js';
 export type Vec = readonly [number, number, number];
 
 export type Thing =
-    | { readonly kind: 'treasure'; readonly list: TreasureList; readonly index: number; /** a creature has it */ readonly held: boolean }
+    | { readonly kind: 'treasure'; readonly list: TreasureList; readonly index: number }
+    /** by the game's number of its kind, and the treasure it has */
+    | { readonly kind: 'creature'; readonly foe: number; readonly holds?: { readonly list: TreasureList; readonly index: number } }
     /** 0 to 2 a colour's Onion, 4 the ship; `landed`: where it stands once it follows him */
     | { readonly kind: 'onion'; readonly which: number; readonly landed: boolean }
     | { readonly kind: 'cave'; readonly code: string }
@@ -77,6 +79,7 @@ const BODY_AT = KIND_AT + 2;
 const ITEM_AT = 5;
 /* a creature that carries a treasure has it told after these, by the version of its words */
 const CARRIES_AT: Readonly<Record<string, number>> = { '{0003}': 6, '{0004}': 6, '{0005}': 7 };
+const FOE_AT = 2;
 const PELLET_LISTS: Readonly<Record<number, TreasureList>> = { 3: 'treasure', 4: 'kit' };
 const DOWN_SEESAW = 1;
 
@@ -109,17 +112,17 @@ function thingOf(body: readonly Node[]): Thing | undefined {
     if (kind === '{pelt}') {
         const pellet = groupOf(body[2]);
         const list = PELLET_LISTS[num(pellet[0])];
-        return list && { kind: 'treasure', list, index: num(pellet[ITEM_AT]), held: false };
+        return list && { kind: 'treasure', list, index: num(pellet[ITEM_AT]) };
     }
     if (kind !== '{teki}') return undefined;
     const at = CARRIES_AT[word(body[1])];
     guardNotNull(at, () => `a creature is told in words of ${word(body[1])}, which are unknown`);
     const code = num(body[BODY_AT - KIND_AT + at]);
     const list = PELLET_LISTS[code >> 8];
-    return list && { kind: 'treasure', list, index: code & 0xff, held: true };
+    return { kind: 'creature', foe: num(body[FOE_AT]), ...(list ? { holds: { list, index: code & 0xff } } : {}) };
 }
 
-/** What a list places that a player goes to, each where it stands. */
+/** What a list places that a player goes to, and its creatures, each where it stands. */
 export function readPlaces(text: string): Placed[] {
     const nodes = nodesOf(text);
     const count = num(nodes[5]);

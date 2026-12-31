@@ -89,3 +89,22 @@ and the four areas above ground; the caves, Missions and Ref come after.
   others. _(the lead, 2026-12-31)_
 - **PIKTWO-46** A cave he has been down is a place he has reached, so its pin keeps its name at every spoiler level.
   _(the lead, 2026-12-31)_
+
+## Bosses and creatures
+
+- **PIKTWO-47** The two big ones the disc always places above ground, the snagret of the Awakening Wood and the toady
+  bloyster of the Perplexing Pool, have a mark there. The first is "?" until he has met one. A mark is done once the ship
+  has what that very one held; one that held nothing is never done. _(the lead, 2026-12-31)_
+- **PIKTWO-48** Each of the thirteen the game itself runs as bosses has a row in Missions, by its name once he has met it,
+  with how to beat it, done once the game's own log has one of its kind beaten. _(the lead, 2026-12-31)_
+- **PIKTWO-49** Until then a row says where something big waits, by sublevel, in places he has been to, and never what. Two
+  that come above ground only on some days are told of from the day on which they can. Where each waits is the
+  disc's. _(the lead, 2026-12-31)_
+- **PIKTWO-50** The creatures of the area he is in are on the Map where the game has them now, each by its own name, with the
+  health its gauge shows; one that never has a gauge is there without. One that is beaten, one that hides in the ground or as
+  a leaf, and what is no creature are left out. None are told of down a cave, which has no map. A read that fails drops the
+  whole sample. _(the lead, 2026-12-31)_
+- **PIKTWO-51** One nobody expects is "?" there until he has met it, and has no card. Every other's card says how to beat it.
+  _(the lead, 2026-12-31)_
+- **PIKTWO-52** A big one that hides where it only comes on some days is on the Map as a "?" while it is there, without
+  health; where a pin already marks it, the pin does until it shows itself. _(the lead, 2026-12-31)_

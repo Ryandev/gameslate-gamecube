@@ -26,10 +26,11 @@ describe('what an area places', () => {
 
     it('PIKTWO-17: a treasure lying there, and one a creature has, in either of the words the disc tells creatures in', () => {
         expect(kindsOf(pellet(3, 142), pellet(4, 11), pellet(0, 5), creature(0x0305), creature(0x0402, '{0004}'), creature(0), '{piki} {0000} 1')).toEqual([
-            { kind: 'treasure', list: 'treasure', index: 142, held: false },
-            { kind: 'treasure', list: 'kit', index: 11, held: false },
-            { kind: 'treasure', list: 'treasure', index: 5, held: true },
-            { kind: 'treasure', list: 'kit', index: 2, held: true },
+            { kind: 'treasure', list: 'treasure', index: 142 },
+            { kind: 'treasure', list: 'kit', index: 11 },
+            { kind: 'creature', foe: 7, holds: { list: 'treasure', index: 5 } },
+            { kind: 'creature', foe: 7, holds: { list: 'kit', index: 2 } },
+            { kind: 'creature', foe: 7 },
         ]);
         expect(() => kindsOf(creature(0x0305, '{0009}'))).toThrow('unknown');
     });

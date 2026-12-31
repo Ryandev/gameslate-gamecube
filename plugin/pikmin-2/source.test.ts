@@ -29,6 +29,7 @@ const FULL: FakePikmin2 = {
     sprays: [{ count: 3, berries: 7 }, { count: 2, berries: 9 }],
     left: [{ course: 2, things: [{ kind: 'gate', at: [1, 2], come: 3 }] }, { course: 3, things: [{ kind: 'clog', at: [3, 4], come: 1 }] }],
     here: [{ kind: 'gate', at: [5, 6] }, { kind: 'bridge', at: [7, 8] }, { kind: 'bag', at: [9, 10] }, { kind: 'clog', at: [11, 12] }],
+    live: [{ kind: 2, at: [1, 2, 3] }, { kind: 101, at: [4, 5, 6] }, { kind: 9, noGauge: true }],
 };
 
 const on = (state: GameState, prefix: string): string[] => Object.keys(state.flags).filter(k => k.startsWith(prefix) && state.flags[k]).sort();

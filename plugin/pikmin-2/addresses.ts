@@ -16,6 +16,9 @@ export const PIKMIN2_SYMBOLS = {
     treasures: 0x80515ba0,
     /** Game::generatorCache, what is kept of the areas he has left, and what places the things of the one he is in */
     kept: 0x80515b40,
+    /** Game::generalEnemyMgr, which has a manager for each kind of creature about, and lifeGaugeMgr, which has each creature's gauge */
+    foes: 0x80515860,
+    gauges: 0x80515888,
     /** Game::GameStat's alivePikis and mePikis: a pointer, then a count for each of seven colours */
     alive: 0x805125ec,
     seeds: 0x8051260c,
@@ -90,6 +93,21 @@ export const PIKMIN2_OFFSETS = {
     /* CNode, a link in a chain */
     l_next: 0x04,
     l_first: 0x10,
+    /* GeneralEnemyMgr: its chain of managers, each a link with its kind and where the manager is */
+    q_first: 0x20 + 0x10,
+    q_kind: 0x1c,
+    /* LifeGaugeMgr: two chains, of gauges that show and gauges that don't, and in each gauge whose it is */
+    j_hidden: 0x48,
+    j_next: 0x1c,
+    j_whose: 0x20,
+    /* EnemyBase */
+    b_manager: 0x180,
+    b_position: 0x18c,
+    b_marks: 0x1e0,
+    b_left: 0x200,
+    b_full: 0x204,
+    /* UmiMushi::Obj: which of the two bloysters it is */
+    b_bloyster: 0x39c,
     /* GeneratorCache: the areas he has left hang on it, and the placers of the one he is in on its own Generator */
     h_bytes: 0x7c,
     h_placers: 0x8c + 0x10,
@@ -138,5 +156,9 @@ export const PLACES_ITEM = 0x6974656d;
 export const WORK_KINDS = { gate: 0x804b6784, electricGate: 0x804b6564, bridge: 0x804bb39c, bag: 0x804bc578, clog: 0x804bccb4 } as const;
 /** GENERATOR_CACHE_HEAP_SIZE */
 export const KEPT_BYTES = 0xa000;
+/** EnemyBase's marks: it lives, its gauge shows, and it is not to be seen (EB_Alive, EB_LifegaugeVisible, EB_ModelHidden) */
+export const MARK = { alive: 0x10000000, gauge: 0x800, unseen: 0x40000000 } as const;
+/** The kind both bloysters' manager goes by (EnemyID_UmiMushiBase) */
+export const BLOYSTERS = 100;
 /** EnemyID_COUNT */
 export const FOE_KINDS = 102;

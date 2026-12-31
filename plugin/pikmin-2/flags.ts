@@ -19,6 +19,9 @@ export const caveFlag = (cave: string): string => `been-${cave}`;
 /** The flag that holds once he has met a creature the pack doesn't tell of before: he has beaten one, or lost Pikmin to it. */
 export const seenFlag = (creature: string): string => `seen-${creature}`;
 
+/** The flag that holds once he has beaten one of the big ones, wherever that was. */
+export const beatenFlag = (creature: string): string => `beaten-${creature}`;
+
 /** The flag that holds once a gate is down, a bridge built, a paper bag flat or a clog out, by the area and where it stands. */
 export const workFlag = (area: string, [x, z]: readonly [number, number]): string => `done-${area}_${x}_${z}`;
 

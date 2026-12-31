@@ -3,11 +3,12 @@ import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
 import { getArchiveFile, readArchive } from '../../gamecube/rarc.js';
 import { drawnTwice } from '../../wind-waker/tools/model-scenery.js';
+import { buildCreatureNotes, CREATURE_NOTES } from '../guide/creature-notes.js';
 import { AREAS, PIKMIN2_US_BUILD, type Area } from '../stages.js';
 import { readGrid, readWater } from './collision.js';
 import { buildArea, type AreaFiles } from './maps.js';
 import { areaPins, type Loads } from './pins.js';
-import { readLoads, readPlaces, readWays } from './places.js';
+import { readLoads, readPlaces, readWays, type Placed } from './places.js';
 
 /*
  * What Build makes from the player's own disc image: a map for each area above ground. Nothing
@@ -32,7 +33,8 @@ const loadsIn = (disc: GcDisc): Loads => ({
     kit: readLoads(textOf(disc.read(`${PELLETS}/item_config.txt`))),
 });
 
-export const pinsOf = (disc: GcDisc, area: Area): MapLandmark[] => areaPins(area, LISTS.flatMap(file => readPlaces(textOf(disc.read(`${PLACES}/${area.folder}/${file}`)))), loadsIn(disc));
+export const placedIn = (disc: GcDisc, area: Area): Placed[] => LISTS.flatMap(file => readPlaces(textOf(disc.read(`${PLACES}/${area.folder}/${file}`))));
+export const pinsOf = (disc: GcDisc, area: Area): MapLandmark[] => areaPins(area, placedIn(disc, area), loadsIn(disc));
 
 export function filesOf(disc: GcDisc, area: Area): AreaFiles {
     const level = readArchive(disc.read(`${LEVELS}/${area.folder}/arc.szs`));
@@ -51,11 +53,12 @@ export const pikmin2Extractor = () => ({
     listAssets(inputs: readonly InputFile[]): AssetList {
         const image = findImage(inputs);
         if (!image) return { assets: [], notes: ['No Pikmin 2 disc image here: a plain .iso or .gcm of the US version (GPVE01).'] };
-        return { assets: AREAS.map(a => ({ id: `${MAP}${a.id}`, label: `Map: ${a.name}`, locations: [a.id] })), notes: [] };
+        return { assets: [...AREAS.map(a => ({ id: `${MAP}${a.id}`, label: `Map: ${a.name}`, locations: [a.id] })), { id: CREATURE_NOTES, label: 'How to beat each creature' }], notes: [] };
     },
     buildAsset(id: string, inputs: readonly InputFile[]) {
         const image = findImage(inputs);
         guardNotNull(image, 'the Pikmin 2 disc image is gone');
+        if (id === CREATURE_NOTES) return [buildCreatureNotes()];
         const area = AREAS.find(a => id === `${MAP}${a.id}`);
         guard(area !== undefined, () => `Pikmin 2 has no part ${id}`);
         return buildArea(filesOf(openGcDisc(image), area));

@@ -3,6 +3,7 @@ import { caveCounter, caveFlag, COLOUR_NAMES, DEBT_COUNTER, hasBeen, hasMet, POK
 import { DEBT } from '../source.js';
 import { AREAS, type Cave } from '../stages.js';
 import { GROUND_TREASURES, hasTreasure, unknownPin } from '../treasures.js';
+import { bigRows } from './big-ones.js';
 import { CAVE_NOTES, DANGERS, type CaveNotes, type Danger } from './cave-notes.js';
 import { TREASURE_NOTES, type TreasureNotes } from './treasure-notes.js';
 
@@ -96,4 +97,5 @@ export const missions: readonly CatalogueMission[] = [
         ...TREASURE_NOTES.filter(t => t.area === id).flatMap(t => treasureRows(t, name)),
         ...caves.flatMap(c => caveRows(c, id, name)),
     ]),
+    ...bigRows,
 ];

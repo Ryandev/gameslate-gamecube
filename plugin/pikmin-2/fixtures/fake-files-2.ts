@@ -23,8 +23,8 @@ export interface FakePlaced {
 
 export const item = (kind: string, ...own: readonly (string | number)[]): string => `{item} {0002} { {${kind}} 0 0 0 {0000} ${own.join(' ')} }`;
 export const pellet = (list: number, index: number): string => `{pelt} {0000} { ${list} 0 0 0 {0001} ${index} }`;
-/** A creature told in words of a version, with what it carries as the game packs it: its list, then its place there. */
-export const creature = (carries: number, version = '{0005}'): string => `{teki} ${version} 7 1 0 90 0 0 ${version === '{0005}' ? '0 ' : ''}${carries} 0 0`;
+/** A creature told in words of a version, by the number of its kind, with what it carries as the game packs it: its list, then its place there. */
+export const creature = (carries: number, version = '{0005}', kind = 7): string => `{teki} ${version} ${kind} 1 0 90 0 0 ${version === '{0005}' ? '0 ' : ''}${carries} 0 0`;
 
 /** A list of things; `left` are more after those it counts. */
 export function placesText(things: readonly FakePlaced[], left: readonly FakePlaced[] = []): string {

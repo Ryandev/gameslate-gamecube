@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc } from '../gamecube/disc.js';
 import { FOE_KINDS, KEPT_BYTES } from './addresses.js';
-import { SURPRISES } from './creatures.js';
+import { BIG_ONES, SURPRISES } from './creatures.js';
 import { KIND_NAMES } from './fixtures/kind-names.js';
 import { workFlag } from './flags.js';
 import { FOES } from './guide/creature-notes.js';
@@ -91,7 +91,7 @@ describe.skipIf(!SAVES)('the areas he has left, on shared saves', () => {
         const logs = fs.readdirSync(SAVES ?? '').filter(f => f.endsWith('.gci')).flatMap(f => logsIn(fs.readFileSync(path.join(SAVES ?? '', f))));
         expect(logs.length).toBeGreaterThan(0);
         const beaten = new Set(logs.flatMap(log => log.flatMap((n, kind) => (n > 0 ? [kind] : []))));
-        expect(SURPRISES.filter(s => !beaten.has(s.kind)).map(s => s.id)).toEqual([]);
+        expect([...SURPRISES, ...BIG_ONES].filter(s => !beaten.has(s.kind)).map(s => s.id)).toEqual([]);
         expect([...beaten].filter(k => !told.has(k)).map(k => KIND_NAMES[k]).sort()).toEqual(['Pelplant', 'ShijimiChou', 'Tyre']);
     });
 
