@@ -108,7 +108,9 @@ Left for later: pictures of the parts from the disc, and creatures live with the
 - **Can be wrong:** Next goes by the way to the ship as the crow flies, not by the path they carry along.
 - **Can be wrong:** a bridge counts as built once its last stretch shows, for the game builds them in order.
 - **Can be wrong:** a part moved on one day and left again on another is drawn at its first spot if Mabel was started after that: the game no longer knows. In a game played on without a stop it is right.
-- **Can be wrong:** the emulator can stand still in this game, and then so does Mabel (Verification, at the end).
+- **Not supported:** playing on a RetroArch Dolphin core built before 2026-10-23. It freezes, as the game starts or in play: the picture
+  stops, and the game has to be started again. It isn't the app: it does so with nothing of the app running. The core's makers fixed
+  the cause on 2026-10-23, so update the core first. We haven't tried this game on a newer one yet (Verification, at the end).
 - **Not supported:** the first print of the US version, and the European and Japanese ones.
 - **Not supported:** the challenge mode has its place and its Pikmin, but nothing of its score.
 
@@ -169,8 +171,7 @@ falls, the end of a day, and the second save in an area.
 **The emulator stands still.** The Dolphin core froze in eleven of some thirteen starts of the first run, the first seven
 before the title. What helped is its fast memory access switched off (`dolphin_fastmem = "disabled"`): with that the title
 came, and both starts of the second run reached an area in 40 seconds. Both then froze in play, after 20 seconds and after
-two and a half minutes. Keeping the graphics chip in step (`SyncGPU = True`) didn't stop it. No setting tried makes it reliable, so a
-player can meet this too.
+two and a half minutes. Keeping the graphics chip in step (`SyncGPU = True`) didn't stop it. No setting tried makes it reliable.
 
 It happens without Mabel too. Seven more starts (2026-12-31, one save, the same settings and presses each time), by turns
 the plain emulator with nothing of Mabel's attached and the same under Mabel's launch wrapper, read as a player's is:
@@ -183,3 +184,9 @@ the plain emulator with nothing of Mabel's attached and the same under Mabel's l
 Each time all the emulator's threads slept, its processor and picture threads both waiting. The four that froze as they
 started did so while the PC was busy with other work. So few starts can't show whether Mabel makes it a little more or less
 likely; they show that it isn't needed for it.
+
+The cause fits one the core's makers have since fixed (libretro/dolphin, commit `d3ca3028d5`, 2026-10-23). At the end of each
+frame the processor thread pauses and asks the graphics loop to stop; when it asks before the loop has begun, the request is
+lost, and each waits for the other for good. The core tried is a build of commit `89a4df725d` (2024), whose source has that
+gap, and threads that all sleep are what it leaves. That is read from the source and from how the threads stood; this game
+hasn't been played on a core with the fix.

@@ -4,7 +4,7 @@
     "builds": [
         {
             "id": "GPIE01.01",
-            "label": "US, second print (GPIE01)",
+            "label": "US, second print (GPIE01; a Dolphin core built before 2026-10-23 can freeze by itself)",
             "verification": "shared_save"
         }
     ],
