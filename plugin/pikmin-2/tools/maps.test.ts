@@ -1,0 +1,160 @@
+import { evaluate, isValidAssetOutput, LandmarkSchema, type GameState, type MapLandmark } from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
+import type { TimgTexture } from '../../gamecube/j3d-texture.js';
+import { buildJ3d, type FakeModel } from '../../gamecube/fixtures/fake-j3d.js';
+import { square } from '../../super-mario-sunshine/fixtures/fake-stage.js';
+import { drawModel, drawnTwice } from '../../wind-waker/tools/model-scenery.js';
+import { buildCodes, buildGrid, creature, item, pellet, pikmin2Disc, placesText, type FakePlaced } from '../fixtures/fake-files-2.js';
+import { AREAS } from '../stages.js';
+import { TREASURE_LISTS } from '../treasures.js';
+import { pikmin2Extractor } from './assets.js';
+import { readGrid } from './collision.js';
+import { groundOf } from './maps.js';
+import { areaPins, type Loads } from './pins.js';
+import { readPlaces, type Load, type Vec } from './places.js';
+
+const [area] = AREAS;
+if (!area) throw new Error('no areas');
+const LOAD: Load = { least: 5, most: 10, buried: 'no' };
+const loads = (more: Partial<Load> = {}): Loads => ({ treasure: Array.from({ length: TREASURE_LISTS.treasure }, () => ({ ...LOAD, ...more })), kit: Array.from({ length: TREASURE_LISTS.kit }, () => LOAD) });
+const pinsFor = (things: readonly FakePlaced[], own = loads()): MapLandmark[] => {
+    const pins = areaPins(area, readPlaces(placesText(things)), own);
+    for (const p of pins) LandmarkSchema.parse(p);
+    return pins;
+};
+const one = (thing: string, own?: Loads): MapLandmark[] => pinsFor([{ thing, at: [1, 2, 3] }], own);
+const state = (flags: Record<string, boolean>, counters: Record<string, number> = {}): GameState => ({ phase: 'in_stage', provenance: { source: 'ram', asOf: 1 }, locationId: area.id, position: null, objectives: {}, counters, flags });
+const holds = (c: MapLandmark['hiddenWhen'], s: GameState): boolean => c !== undefined && evaluate(c, s) === 'met';
+const shown = (pins: readonly MapLandmark[], s: GameState): MapLandmark[] => pins.filter(p => !holds(p.hiddenWhen, s));
+
+describe('pins', () => {
+    it('PIKTWO-20: a treasure is "A treasure" until the ship has it, then ticked and by its name, one pin at a time', () => {
+        const pins = one(pellet(3, 47));
+        const [before, after] = [state({ [`been-${area.id}`]: true, 'got-treasure-47': false }), state({ [`been-${area.id}`]: true, 'got-treasure-47': true })];
+        const see = (s: GameState) => shown(pins, s).map(p => [p.label, holds(p.revealWhen, s), holds(p.collectedBy, s)]);
+        expect(see(before)).toEqual([['A treasure', true, false]]);
+        expect(see(after)).toEqual([['Fossilized Ursidae', true, true]]);
+        expect(JSON.stringify(shown(pins, before))).not.toContain('Ursidae');
+        expect(pins.map(p => p.world)).toEqual([[1, 2, 3], [1, 2, 3]]);
+    });
+
+    it('PIKTWO-18: it says how many carry it, and who can dig it out', () => {
+        const words = (more: Partial<Load>, thing = pellet(3, 47)) => one(thing, loads(more))[0]?.context;
+        expect(words({})).toBe('It takes 5 Pikmin to carry it; there is room for 10.');
+        expect(words({ buried: 'partly' })).toContain('any Pikmin dig it out');
+        expect(words({ buried: 'whole' })).toContain('only white Pikmin');
+        expect(words({ buried: 'whole' }, creature(0x032f))).toBe('A creature here has it: beat it first. It takes 5 Pikmin to carry it.');
+    });
+
+    it('PIKTWO-20: a treasure the pack has no name for stops the build', () => {
+        expect(() => one(pellet(3, 1))).toThrow('treasure-1');
+    });
+
+    it('PIKTWO-21: a cave has its name once he has been down it, and ticks when all its treasures are found', () => {
+        const pins = one(item('cave', 'a', 'b', '{t_01}'));
+        const see = (been: boolean, found: number) => {
+            const s = state({ [`been-${area.id}`]: true, 'been-emergence-cave': been }, { 'cave-emergence-cave': found });
+            return shown(pins, s).map(p => [p.label, holds(p.revealWhen, s), holds(p.collectedBy, s)]);
+        };
+        expect(see(false, 0)).toEqual([['A cave', true, false]]);
+        expect(see(true, 2)).toEqual([['Emergence Cave', true, false]]);
+        expect(see(true, 3)).toEqual([['Emergence Cave', true, true]]);
+        /* one the game kept from its making leads nowhere */
+        expect(one(item('cave', 'a', 'b', '{test}'))).toEqual([]);
+    });
+
+    it('PIKTWO-22: an Onion is marked where it waits until he has it, and where it lands from then on; the ship always', () => {
+        const pins = pinsFor([{ thing: item('onyn', 2, 0), at: [1, 0, 1] }, { thing: item('onyn', 2, 1), at: [2, 0, 2] }, { thing: item('onyn', 4, 1), at: [3, 0, 3] }]);
+        const see = (has: boolean) => shown(pins, state({ 'onion-yellow': has })).map(p => [p.id, p.label]);
+        expect(see(false)).toEqual([['yellow-onion-waiting', 'Yellow Onion'], ['ship', 'The ship']]);
+        expect(see(true)).toEqual([['yellow-onion', 'Yellow Onion'], ['ship', 'The ship']]);
+        /* each kind of pin in a colour of its own */
+        const tints = pinsFor([0, 1, 2, 4].map((which, i) => ({ thing: item('onyn', which, 1), at: [i, 0, 0] as const })).concat([{ thing: pellet(3, 47), at: [9, 0, 0] }, { thing: item('cave', 'a', 'b', '{t_01}'), at: [8, 0, 0] }])).map(p => p.tint);
+        expect(new Set(tints).size).toBe(6);
+    });
+
+    it('PIKTWO-23: gates, bridges, weights and clogs say what they take', () => {
+        const words = [item('gate', 1, 0), item('gate', 1, 1), item('dgat', 1), item('brdg', 1), item('dwfl', 30, 1, 0), item('dwfl', 1, 1, 1), item('barl')].map(t => one(t)[0]);
+        expect(words.map(p => p?.label)).toEqual(['White gate', 'Black gate', 'Electric gate', 'Ramp', 'Paper bag', 'Seesaw block', 'Clog']);
+        expect(words[2]?.context).toContain('Only yellow');
+        expect(words[4]?.context).toContain('30 Pikmin');
+        /* whether one is dealt with isn't read: it has no tick to be wrong */
+        expect(words.every(p => p?.collectedBy === undefined)).toBe(true);
+    });
+
+    it('PIKTWO-20: two pins of one name stop the build', () => {
+        expect(() => pinsFor([{ thing: pellet(3, 47), at: [0, 0, 0] }, { thing: pellet(3, 47), at: [9, 0, 0] }])).toThrow('two pins');
+    });
+});
+
+describe('the ground', () => {
+    it('PIKTWO-24: water is told from dry ground, steep sides and what he slides off are left out, and the very lowest ground is ground too', () => {
+        const flat = (x: number, y: number, more: { up?: number; slip?: number } = {}) => ({ from: [x, 0], to: [x + 10, 10], y, ...more }) as const;
+        const made = [flat(0, 0), flat(20, 0), flat(40, 8), flat(60, 30, { up: 0.2 }), flat(80, 30, { slip: 2 })];
+        const spots = made.map(({ from: [x], y }): Vec => [x + 2, y, 5]);
+        const ground = groundOf({ collision: readGrid(buildGrid(made), buildCodes(made)), waters: [{ min: { x: 15, y: -50, z: -5 }, max: { x: 55, y: 10, z: 20 } }], spots });
+        expect(ground.dry.map(t => t[0].x)).toEqual([0, 0, 40, 40]);
+        expect(ground.wet.map(t => t[0].x)).toEqual([20, 20]);
+        expect(ground.floor).toBeLessThan(0);
+    });
+
+    it('PIKTWO-24: flat ground nobody gets to, a cliff’s top, is none of it, though it lies over a way', () => {
+        const flat = (x: number, y: number) => ({ from: [x, 0], to: [x + 10, 10], y }) as const;
+        /* two that hang together, one apart, and one high over the first */
+        const made = [flat(0, 0), flat(10, 0), flat(40, 0), flat(0, 60)];
+        const ground = groundOf({ collision: readGrid(buildGrid(made), buildCodes(made)), waters: [], spots: [[2, 5, 5]] });
+        expect(ground.dry.map(t => [t[0].x, t[0].y])).toEqual([[0, 0], [0, 0], [10, 0], [10, 0]]);
+    });
+});
+
+/* ground of two textures: red in the first map; in the second blue and green side by side, showing where the corners are see-through */
+const texture = (left: number, right: number) => ({ format: 5, width: 4, height: 4, data: Array.from({ length: 16 }, (_, i) => (i % 4 < 2 ? left : right)).flatMap(v => [v >> 8, v & 0xff]) });
+const RED = 0xfc00;
+const twoGrounds = (alpha: number): FakeModel => ({
+    positions: square(0, 0, 100, 100, 0),
+    colours: Array.from({ length: 4 }, () => [255, 255, 255, alpha] as const),
+    uvs: [[0, 0], [0, 1], [1, 1], [1, 0]],
+    uvs2: [[0, 0], [0, 3], [3, 3], [3, 0]],
+    shapes: [{ material: 0, corners: [0, 2, 1, 0, 3, 2] }],
+    materials: [{ name: 'ground', cull: 0, maps: [0, 1], texGens: [4, 5], stages: [{ texMap: 0, texCoord: 0, colorIn: [15, 15, 15, 8], alphaIn: [7, 7, 7, 6] }, { texMap: 1, texCoord: 1, colorIn: [8, 0, 11, 15], alphaIn: [7, 7, 7, 0] }] }],
+    textures: [texture(RED, RED), texture(0x801f, 0x83e0)],
+});
+
+describe('ground of two textures', () => {
+    it.each([['the first', 255, 1, ['248,0,0']], ['the second', 0, 3, ['0,0,248', '0,248,0']]] as const)('PIKTWO-25: is drawn as the one that covers most lies: %s', (_, alpha, across, colours) => {
+        const to: Parameters<typeof drawModel>[0] = { triangles: [], textures: new Map<string, () => TimgTexture>() };
+        drawModel(to, 'ground', drawnTwice(buildJ3d(twoGrounds(alpha))));
+        expect(Math.max(...to.triangles.flatMap(t => t.v.map(c => c.u)))).toBe(across);
+        const [made] = [...to.textures.values()].map(t => t());
+        if (!made) throw new Error('no texture');
+        const seen = new Set(Array.from({ length: made.image.width * made.image.height }, (_p, i) => [...made.image.pixels.subarray(i * 4, i * 4 + 3)].map(n => n & 0xf8).join()));
+        expect([...seen].sort()).toEqual(colours);
+    });
+});
+
+describe('Build', () => {
+    const disc = inputFile('mine.iso', pikmin2Disc());
+
+    it('PIKTWO-26: a map for each area from the player’s disc, and a word where there is none', () => {
+        const x = pikmin2Extractor();
+        expect(x.listAssets([disc]).assets.map(a => a.locations)).toEqual(AREAS.map(a => [a.id]));
+        expect(x.listAssets([])).toMatchObject({ assets: [], notes: [expect.stringContaining('No Pikmin 2 disc')] });
+        expect(() => x.buildAsset('map.moon', [disc])).toThrow('no part');
+    });
+
+    it('PIKTWO-26: each map is a picture, a mesh and an outline in one frame, with the pins', () => {
+        const made = pikmin2Extractor().buildAsset('map.valley-of-repose', [disc]);
+        expect(made.every(isValidAssetOutput)).toBe(true);
+        expect(made.map(o => (o.kind === 'image' ? `${o.kind} ${o.purpose}` : o.kind))).toEqual(['location', 'image atlas', 'mesh', 'image map', 'floorplan']);
+        const [location] = made;
+        if (location?.kind !== 'location') throw new Error('no location');
+        expect(location.location.map?.layers[0]?.landmarks.filter(p => p.kind !== 'calibration').map(p => p.id)).toEqual(['ship', 'emergence-cave-unknown', 'emergence-cave', 'treasure-47-unknown', 'treasure-47']);
+        expect(location.location.reachedWhen).toEqual({ flag: 'been-valley-of-repose' });
+    });
+
+    it('PIKTWO-26: a disc without its levels fails loud', () => {
+        const broken = inputFile('mine.iso', pikmin2Disc({ without: 'user/Kando/map/tutorial/arc.szs' }));
+        expect(() => pikmin2Extractor().buildAsset('map.valley-of-repose', [broken])).toThrow();
+    });
+});

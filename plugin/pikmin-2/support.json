@@ -1,0 +1,253 @@
+{
+    "gameId": "pikmin-2",
+    "title": "Pikmin 2",
+    "builds": [
+        {
+            "id": "GPVE01.00",
+            "label": "US (GPVE01)",
+            "verification": "unit_only"
+        }
+    ],
+    "map": {
+        "status": "partial",
+        "assetSource": "local_rom",
+        "geometry": "3d_mesh",
+        "layers": "single",
+        "actors": {
+            "enemies": "none",
+            "npcs": "none",
+            "rivalsOrPlayers": "none"
+        }
+    },
+    "vitals": [
+        "health",
+        "healthMax"
+    ],
+    "icons": "none",
+    "reference": [],
+    "links": [],
+    "features": {
+        "map.follow": {
+            "state": "yes"
+        },
+        "map.notes": {
+            "state": "yes"
+        },
+        "map.render": {
+            "state": "yes",
+            "seen": "Built from the game's own disc, every area above ground."
+        },
+        "map.outline": {
+            "state": "yes",
+            "seen": "Built from the game's own disc, every area above ground."
+        },
+        "map.hybrid": {
+            "state": "yes",
+            "seen": "Built from the game's own disc, every area above ground."
+        },
+        "map.tilt3d": {
+            "state": "yes"
+        },
+        "map.rotate": {
+            "state": "yes",
+            "seen": "Every map turns with two fingers, in every game."
+        },
+        "map.heightShading": {
+            "state": "no"
+        },
+        "map.floors": {
+            "state": "no"
+        },
+        "map.floorNames": {
+            "state": "no"
+        },
+        "map.floorsBelow": {
+            "state": "no"
+        },
+        "map.wholeMap": {
+            "state": "partial",
+            "note": "The four areas above ground; a cave's floors are put together anew each time."
+        },
+        "map.everyArea": {
+            "state": "partial",
+            "note": "The four areas above ground; a cave's floors are put together anew each time."
+        },
+        "map.playerPosition": {
+            "state": "partial",
+            "note": "Read and tested; not yet seen beside the running game."
+        },
+        "map.playerHeading": {
+            "state": "partial",
+            "note": "Read and tested; not yet seen beside the running game."
+        },
+        "map.fogOfWar": {
+            "state": "no"
+        },
+        "map.secretAreasHidden": {
+            "state": "no"
+        },
+        "map.enemies": {
+            "state": "no"
+        },
+        "map.enemyPictures": {
+            "state": "no"
+        },
+        "map.enemyHealthBars": {
+            "state": "no"
+        },
+        "map.enemyTips": {
+            "state": "no"
+        },
+        "map.bosses": {
+            "state": "no"
+        },
+        "map.bossTips": {
+            "state": "no"
+        },
+        "map.people": {
+            "state": "partial",
+            "note": "The other captain; not yet seen beside the running game."
+        },
+        "map.rivals": {
+            "state": "na"
+        },
+        "map.items": {
+            "state": "partial",
+            "note": "The 26 treasures above ground; those of the caves are only counted."
+        },
+        "map.exits": {
+            "state": "yes",
+            "seen": "Every cave's mouth, built from the disc."
+        },
+        "map.stairLinks": {
+            "state": "no"
+        },
+        "map.pointsOfInterest": {
+            "state": "yes",
+            "seen": "The ship, Onions, caves, gates and bridges, built from the disc."
+        },
+        "map.clearsFound": {
+            "state": "partial",
+            "note": "Treasures and caves tick, not yet seen beside the running game; gates and bridges don't."
+        },
+        "map.nextMarked": {
+            "state": "no"
+        },
+        "map.routes": {
+            "state": "no"
+        },
+        "items.carried": {
+            "state": "partial",
+            "note": "The two sprays and their berries; not yet seen beside the running game."
+        },
+        "items.equipment": {
+            "state": "na"
+        },
+        "items.counts": {
+            "state": "partial",
+            "note": "Pikmin, treasures, Pokos and the debt; not yet seen beside the running game."
+        },
+        "items.vitals": {
+            "state": "partial",
+            "note": "Both captains' health and the day's time; not yet seen beside the running game."
+        },
+        "items.level": {
+            "state": "na"
+        },
+        "items.gamePictures": {
+            "state": "no"
+        },
+        "items.details": {
+            "state": "no"
+        },
+        "items.whereToFind": {
+            "state": "no"
+        },
+        "items.showOnMap": {
+            "state": "no"
+        },
+        "missions.main": {
+            "state": "no"
+        },
+        "missions.walkthrough": {
+            "state": "no"
+        },
+        "missions.side": {
+            "state": "no"
+        },
+        "missions.optionalBosses": {
+            "state": "no"
+        },
+        "missions.requirements": {
+            "state": "partial",
+            "note": "A treasure's pin says how many Pikmin it takes; the rest comes with Missions."
+        },
+        "missions.collectibles": {
+            "state": "no"
+        },
+        "missions.showOnMap": {
+            "state": "no"
+        },
+        "missions.timeline": {
+            "state": "no"
+        },
+        "ref.controls": {
+            "state": "no"
+        },
+        "ref.controllerPicture": {
+            "state": "no"
+        },
+        "ref.onScreen": {
+            "state": "no"
+        },
+        "ref.howToPlay": {
+            "state": "no"
+        },
+        "ref.moves": {
+            "state": "no"
+        },
+        "ref.moveButtons": {
+            "state": "no"
+        },
+        "ref.enemies": {
+            "state": "no"
+        },
+        "ref.enemyPictures": {
+            "state": "no"
+        },
+        "ref.enemyWeaknesses": {
+            "state": "no"
+        },
+        "ref.enemyFilters": {
+            "state": "no"
+        },
+        "ref.storySoFar": {
+            "state": "no"
+        },
+        "ref.backstory": {
+            "state": "no"
+        },
+        "ref.people": {
+            "state": "no"
+        },
+        "ref.fillsInAsYouPlay": {
+            "state": "no"
+        },
+        "chat.knowsYourGame": {
+            "state": "partial",
+            "note": "It is told the place, the day, the treasures and the Pikmin, but not the creatures."
+        },
+        "chat.suggestions": {
+            "state": "no"
+        },
+        "chat.hints": {
+            "state": "no"
+        }
+    },
+    "pictures": [],
+    "notInGameReasons": {
+        "map.rivals": "The story has no rivals and no other players",
+        "items.level": "There are no levels or experience",
+        "items.equipment": "There is nothing to put on or swap"
+    }
+}

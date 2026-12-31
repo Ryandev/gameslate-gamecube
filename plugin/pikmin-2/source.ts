@@ -1,0 +1,128 @@
+import type { GameState, NpcActor } from '@mabelguide/sdk';
+import type { GamePlugin } from '@mabelguide/sdk/plugin';
+import { STATE } from './addresses.js';
+import { beenFlag, berryCounter, caveCounter, caveFlag, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, insideCounter, LEVEL_COUNTER, metFlag, onionFlag, openFlag, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER } from './flags.js';
+import { PIKMIN2_GAME_ID, readPikmin2Raw, type Captain, type Pikmin2Raw, type Place, type Story } from './read.js';
+import { AREAS, BULBMIN, COLOURS, PIKMIN2_US_BUILD } from './stages.js';
+import { gotFlag, GROUND_TREASURES } from './treasures.js';
+
+export const PIKMIN2_MENUS_ID = 'menus';
+/** What the company owes when the story begins, in Pokos. */
+export const DEBT = 10_000;
+
+const ONLY_ROOM = 0;
+const FULL_TURN = 360;
+const SECOND_MS = 1000;
+
+type Counters = Record<string, number>;
+type Flags = Record<string, boolean>;
+
+function areasState({ areas }: Story, counters: Counters, flags: Flags): void {
+    AREAS.forEach((area, i) => {
+        const his = areas[i];
+        if (!his) return;
+        flags[openFlag(area.id)] = his.open;
+        flags[beenFlag(area.id)] = his.visited;
+        counters[groundCounter(area.id)] = his.ground;
+        area.caves.forEach(({ id }, k) => {
+            flags[caveFlag(id)] = his.caves[k]?.visited === true;
+            counters[caveCounter(id)] = his.caves[k]?.found ?? 0;
+        });
+    });
+}
+
+function pikminState({ onions, met, inside }: Story, counters: Counters, flags: Flags): void {
+    COLOURS.forEach((colour, c) => {
+        const known = (met & (1 << c)) !== 0;
+        flags[metFlag(colour)] = known;
+        flags[onionFlag(colour)] = (onions & (1 << c)) !== 0;
+        /* a colour he has never met isn't named */
+        if (!known) return;
+        const grown = inside[c] ?? [];
+        counters[insideCounter(colour)] = grown.reduce((sum, n) => sum + n, 0);
+        GROWTH.forEach((growth, g) => (counters[grownCounter(colour, growth)] = grown[g] ?? 0));
+    });
+}
+
+function storyState(story: Story, day: number): { counters: Counters; flags: Flags } {
+    const counters: Counters = { [DAY_COUNTER]: day, [POKOS_COUNTER]: story.pokos, [TREASURES_COUNTER]: story.treasures.size };
+    const flags: Flags = {};
+    if (!story.debtPaid) counters[DEBT_COUNTER] = Math.max(0, DEBT - story.pokos);
+    for (const { id } of GROUND_TREASURES) flags[gotFlag(id)] = story.treasures.has(id);
+    areasState(story, counters, flags);
+    pikminState(story, counters, flags);
+    SPRAYS.forEach((spray, i) => {
+        const his = story.sprays[i];
+        flags[sprayFlag(spray)] = his?.made === true;
+        /* the game shows neither the sprays nor their berries before it tells of them */
+        if (!his?.made) return;
+        counters[sprayCounter(spray)] = his.count;
+        counters[berryCounter(spray)] = his.berries;
+    });
+    return { counters, flags };
+}
+
+function headingOf({ facing }: Captain): number {
+    const turned = ((facing / (2 * Math.PI)) * FULL_TURN) % FULL_TURN;
+    return turned < 0 ? turned + FULL_TURN : turned;
+}
+
+const nameOf = (index: number, story: Story): string => (index === 0 ? 'Olimar' : story.debtPaid ? 'The president' : 'Louie');
+
+function hereCounters(place: Place, story: Story, played: Captain | undefined): Counters {
+    const counters: Counters = { healthMax: place.full };
+    if (played) counters.health = Math.max(0, played.health);
+    const other = place.captains.find(c => c !== played);
+    if (other) counters[PARTNER_COUNTER] = Math.max(0, other.health);
+    COLOURS.forEach((colour, c) => {
+        if ((story.met & (1 << c)) !== 0) counters[fieldCounter(colour)] = place.field[c] ?? 0;
+    });
+    const bulbmin = place.field[BULBMIN] ?? 0;
+    if (bulbmin > 0) counters[fieldCounter('bulbmin')] = bulbmin;
+    if (place.cave) {
+        counters[LEVEL_COUNTER] = place.cave.level;
+        counters[POD_COUNTER] = place.cave.pod;
+    } else counters.dayLeft = Math.round(place.secondsLeft) * SECOND_MS;
+    return counters;
+}
+
+/** The captain nobody has the pad on, as someone to find on the Map. */
+function partnerOf(place: Place, story: Story, played: Captain | undefined): NpcActor[] {
+    return place.captains.flatMap((c, i) => (c === played ? [] : [{ id: `captain-${i}`, label: nameOf(i, story), x: c.at[0], y: c.at[1], z: c.at[2], roomId: ONLY_ROOM }]));
+}
+
+const MENU_STATES: ReadonlySet<number> = new Set([STATE.select, STATE.areaResult, STATE.caveResult, STATE.log]);
+const FILM_STATES: ReadonlySet<number> = new Set([STATE.dayEnd, STATE.caveDayEnd, STATE.film, STATE.ending]);
+
+export function pikmin2State(raw: Pikmin2Raw, asOf: number): GameState {
+    const { state, story, place } = raw;
+    const { counters, flags } = story ? storyState(story, raw.day) : { counters: {}, flags: {} };
+    const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN2_MENUS_ID, position: null, objectives: {}, flags };
+    if (state === null || state === STATE.file) return { phase: 'title', ...nowhere };
+    if (MENU_STATES.has(state)) return { phase: 'menu', ...nowhere, counters };
+    if (FILM_STATES.has(state)) return { phase: 'cutscene', ...nowhere, counters };
+    if (!story || !place) return { phase: 'loading', ...nowhere };
+    const played = place.captains.find(c => c.played) ?? place.captains[0];
+    const phase = raw.film ? ('cutscene' as const) : ('in_stage' as const);
+    const all = { ...counters, ...hereCounters(place, story, played) };
+    /* a cave's floors are put together anew each time: he is in it, and nowhere on a map */
+    if (place.cave) return { phase, ...nowhere, locationId: place.cave.cave.id, counters: all };
+    if (!played) return { phase: 'loading', ...nowhere, locationId: place.area.id };
+    const [x, y, z] = played.at;
+    return { phase, ...nowhere, locationId: place.area.id, position: { x, y, z, headingDeg: headingOf(played), roomId: ONLY_ROOM }, counters: all, npcs: partnerOf(place, story, played) };
+}
+
+export const pikmin2Source: GamePlugin = {
+    gameId: PIKMIN2_GAME_ID,
+    stateSchemaVersion: 2,
+    capabilities: ['location', 'stats', 'map_2d'],
+    supportedBuildIds: new Map([[PIKMIN2_US_BUILD, { region: 'Pikmin 2 (US, GPVE01)' }]]),
+    executableHints: [],
+    createSession: memory => ({
+        poll: () => {
+            const raw = readPikmin2Raw(memory);
+            return raw ? pikmin2State(raw, Date.now()) : null;
+        },
+        close: () => undefined,
+    }),
+};

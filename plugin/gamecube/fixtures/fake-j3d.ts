@@ -72,6 +72,8 @@ export interface FakeModel {
     readonly positions: ReadonlyArray<readonly [number, number, number]>;
     readonly colours?: readonly Rgba[];
     readonly uvs?: ReadonlyArray<readonly [number, number]>;
+    /** a second set of places, for a second texture */
+    readonly uvs2?: ReadonlyArray<readonly [number, number]>;
     readonly shapes: ReadonlyArray<{ material: number; joint?: number; primitive?: number; corners: readonly number[] }>;
     readonly materials: readonly FakeMaterial[];
     readonly textures?: readonly FakeTexture[];
@@ -80,7 +82,7 @@ export interface FakeModel {
 export const PRIMITIVE_TRIANGLES = 0x90;
 export const PRIMITIVE_STRIP = 0x98;
 const NONE16 = 0xffff;
-const ATTR = { POS: 9, CLR0: 11, TEX0: 13 } as const;
+const ATTR = { POS: 9, CLR0: 11, TEX0: 13, TEX1: 14 } as const;
 const INDEX16 = 3;
 const F32 = 4;
 const RGBA8 = 5;
@@ -169,12 +171,12 @@ function drw1(m: FakeModel): Uint8Array {
 }
 
 function attrsOf(m: FakeModel): number[] {
-    return [ATTR.POS, ...(m.colours ? [ATTR.CLR0] : []), ...(m.uvs ? [ATTR.TEX0] : [])];
+    return [ATTR.POS, ...(m.colours ? [ATTR.CLR0] : []), ...(m.uvs ? [ATTR.TEX0] : []), ...(m.uvs2 ? [ATTR.TEX1] : [])];
 }
 
 type Slot = [number, (w: W) => void];
 const colourTable = (m: FakeModel): Slot[] => (m.colours ? [[0x18, t => { for (const c of m.colours ?? []) for (const v of c) t.u8(v); }]] : []);
-const uvTable = (m: FakeModel): Slot[] => (m.uvs ? [[0x20, t => { for (const uv of m.uvs ?? []) for (const v of uv) t.f32(v); }]] : []);
+const uvTable = (slot: number, uvs: FakeModel['uvs']): Slot[] => (uvs ? [[slot, t => { for (const uv of uvs) for (const v of uv) t.f32(v); }]] : []);
 
 function vtx1(m: FakeModel): Uint8Array {
     return block('VTX1', w => {
@@ -184,11 +186,13 @@ function vtx1(m: FakeModel): Uint8Array {
                 t.u32(ATTR.POS).u32(1).u32(F32).u8(0).pad(t.length + 3);
                 if (m.colours) t.u32(ATTR.CLR0).u32(1).u32(RGBA8).u8(0).pad(t.length + 3);
                 if (m.uvs) t.u32(ATTR.TEX0).u32(1).u32(F32).u8(0).pad(t.length + 3);
+                if (m.uvs2) t.u32(ATTR.TEX1).u32(1).u32(F32).u8(0).pad(t.length + 3);
                 t.u32(0xff).u32(0).u32(0).u32(0);
             }],
             [0x0c, t => { for (const p of m.positions) for (const v of p) t.f32(v); }],
             ...colourTable(m),
-            ...uvTable(m),
+            ...uvTable(0x20, m.uvs),
+            ...uvTable(0x24, m.uvs2),
         ]);
     });
 }

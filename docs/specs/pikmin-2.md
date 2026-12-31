@@ -1,0 +1,51 @@
+# Pikmin 2
+
+What a player of Pikmin 2 gets, on the US version. Asked for by the lead on 2026-12-31. The first round is the reader
+and the four areas above ground; the caves, Missions and Ref come after.
+
+## The reader
+
+- **PIKTWO-01** The Map follows the game from area to area; the titles, choosing a file or an area, loading, films and
+  the day's end are told apart from play. Only the build whose memory was looked up is read. _(the lead, 2026-12-31)_
+- **PIKTWO-02** Down a cave Mabel says which cave, which sublevel and how many treasures the pod holds, and puts him on no
+  map. _(the lead, 2026-12-31)_
+- **PIKTWO-03** The captain the pad is on is "you", turned the way he faces; the other one is on the Map by name.
+  _(the lead, 2026-12-31)_
+- **PIKTWO-04** Each captain's health is a share of what he has when well. _(the lead, 2026-12-31)_
+- **PIKTWO-05** Which day it is, and how long is left of it as it runs. _(the lead, 2026-12-31)_
+- **PIKTWO-06** The Pikmin outside by colour, those in the ground with them, and those in the Onions and the ship by leaf,
+  bud and flower. _(the lead, 2026-12-31)_
+- **PIKTWO-07** A colour he has not met is not named. _(the lead, 2026-12-31)_
+- **PIKTWO-08** A treasure counts once the ship has it, not when it has only been seen. _(the lead, 2026-12-31)_
+- **PIKTWO-09** The Pokos earned, and what is left of the debt until it is paid. _(the lead, 2026-12-31)_
+- **PIKTWO-10** Which areas are open and visited, and how many treasures were found above ground and down each cave.
+  _(the lead, 2026-12-31)_
+- **PIKTWO-11** A spray and its berries are told once the ship makes it. _(the lead, 2026-12-31)_
+- **PIKTWO-12** Day, treasures and Pikmin stay known while an area is chosen; a battle and the challenge tell nothing of
+  the story. _(the lead, 2026-12-31)_
+- **PIKTWO-13** One read that fails drops the whole sample. _(the lead, 2026-12-31)_
+- **PIKTWO-14** Inventory shows every number once, and none before he knows of the thing. _(the lead, 2026-12-31)_
+- **PIKTWO-15** The treasures above ground and those of the caves add up to all there are. _(the lead, 2026-12-31)_
+- **PIKTWO-16** The chat is told the place, the day, the treasures and the Pikmin. _(the lead, 2026-12-31)_
+
+## The Map
+
+- **PIKTWO-17** What an area places is read from the player's own disc, each thing where it stands, and only what the
+  game itself would read. _(the lead, 2026-12-31)_
+- **PIKTWO-18** A treasure's pin says how many Pikmin carry it, and who can dig it out. _(the lead, 2026-12-31)_
+- **PIKTWO-19** The ground, its water and the ways Pikmin carry along are the disc's own. _(the lead, 2026-12-31)_
+- **PIKTWO-20** A treasure is "A treasure" until the ship has it: then it goes by its name, and is ticked. _(the lead,
+  2026-12-31)_
+- **PIKTWO-21** A cave's mouth is "A cave" until he has been down it, and ticks once all its treasures are found.
+  _(the lead, 2026-12-31)_
+- **PIKTWO-22** An Onion is marked where it waits until it is found, and where it lands from then on; ship, caves,
+  treasures and each Onion have a colour of their own. _(the lead, 2026-12-31)_
+- **PIKTWO-23** Gates, bridges, paper bags, seesaws and clogs are marked and say what they take. _(the lead, 2026-12-31)_
+- **PIKTWO-24** The outline is the ground he can stand on, with water apart: no cliff's side, and nothing he slides off.
+  _(the lead, 2026-12-31)_
+- **PIKTWO-25** Ground of two textures is drawn as the one that covers most of it lies. _(the maintainer, 2026-12:
+  "render as the game has it")_
+- **PIKTWO-26** Each of the four areas is one map: a picture, a mesh to tilt and an outline in one frame, with its pins. A
+  disc with a level missing says so. _(the lead, 2026-12-31)_
+- **PIKTWO-27** On the disc itself every treasure above ground is marked once, in the area that counts it, every cave has
+  its mouth, and every area its ground and ways. _(the lead, 2026-12-31)_

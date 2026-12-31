@@ -1,0 +1,108 @@
+import { guard, themeFromSeeds, type Catalogue, type Condition, type GamePack, type GameState } from '@mabelguide/sdk';
+import { berryCounter, caveCounter, caveFlag, COLOUR_NAMES, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, hasBeen, hasMet, insideCounter, LEVEL_COUNTER, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, SHOWN_ORDER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER, type Spray } from './flags.js';
+import { PIN_CATEGORIES } from './pin-categories.js';
+import { PIKMIN2_GAME_ID } from './read.js';
+import { DEBT, PIKMIN2_MENUS_ID } from './source.js';
+import { AREAS, ONION_COLOURS, type Colour } from './stages.js';
+import { TREASURE_COUNT } from './treasures.js';
+
+type Counter = Catalogue['counters'][number];
+
+const GROWN = { leaf: 'leaves', bud: 'buds', flower: 'flowers' } as const;
+const SPRAY_NAMES: Readonly<Record<Spray, string>> = { spicy: 'Ultra-spicy spray', bitter: 'Ultra-bitter spray' };
+/* the ship makes a spray of so many berries */
+const BERRIES = 10;
+
+const counted = (id: string, label: string, revealWhen: Condition): Counter => ({ id, label, amount: true, revealWhen });
+/* purple and white Pikmin have no Onion: they live in the ship */
+const homeOf = (c: Colour): string => (ONION_COLOURS.includes(c) ? 'in the Onion' : 'in the ship');
+
+const pikminCounters: readonly Counter[] = SHOWN_ORDER.flatMap(c => [
+    counted(fieldCounter(c), `${COLOUR_NAMES[c]} outside`, hasMet(c)),
+    counted(insideCounter(c), `${COLOUR_NAMES[c]} ${homeOf(c)}`, hasMet(c)),
+    ...GROWTH.map(g => counted(grownCounter(c, g), `${COLOUR_NAMES[c]} ${GROWN[g]}`, hasMet(c))),
+]);
+
+const sprayCounters: readonly Counter[] = SPRAYS.flatMap(s => {
+    const made = { flag: sprayFlag(s) };
+    return [counted(sprayCounter(s), SPRAY_NAMES[s], made), { ...counted(berryCounter(s), `Berries for ${s === 'spicy' ? 'spicy' : 'bitter'} spray`, made), max: BERRIES }];
+});
+
+/* a cave has no name until he has been down it, as in the game */
+const areaCounters: readonly Counter[] = AREAS.flatMap(a => [
+    { ...counted(groundCounter(a.id), 'Above ground', hasBeen(a.id)), max: a.ground },
+    ...a.caves.map(c => ({ ...counted(caveCounter(c.id), c.name, { flag: caveFlag(c.id) }), max: c.treasures })),
+]);
+
+export const catalogue: Catalogue = {
+    items: [],
+    counters: [
+        { id: 'health', label: 'Health', role: 'health', max: 'healthMax', format: 'percent' },
+        { id: 'healthMax', label: 'Full health', amount: true },
+        { id: PARTNER_COUNTER, label: 'The other captain’s health', max: 'healthMax', format: 'percent' },
+        { id: DAY_COUNTER, label: 'Day', amount: true },
+        { id: 'dayLeft', label: 'Left of today', format: 'playtime', amount: true },
+        { id: LEVEL_COUNTER, label: 'Sublevel', amount: true },
+        { id: POD_COUNTER, label: 'Treasures from this trip', amount: true },
+        { id: POKOS_COUNTER, label: 'Pokos', amount: true },
+        { id: DEBT_COUNTER, label: 'Debt still to pay', max: DEBT, amount: true },
+        { id: TREASURES_COUNTER, label: 'Treasures', max: TREASURE_COUNT, amount: true },
+        ...pikminCounters,
+        counted(fieldCounter('bulbmin'), 'Bulbmin with you', { counter: fieldCounter('bulbmin'), gte: 1 }),
+        ...sprayCounters,
+        ...areaCounters,
+    ],
+    flagSets: [],
+    inventoryLayouts: [
+        { kind: 'counters', id: 'today', title: 'Today', counters: [DAY_COUNTER, 'dayLeft', LEVEL_COUNTER, POD_COUNTER, PARTNER_COUNTER], hideMissing: true },
+        { kind: 'counters', id: 'ship', title: 'The ship', counters: [POKOS_COUNTER, DEBT_COUNTER, TREASURES_COUNTER], hideMissing: true },
+        { kind: 'counters', id: 'field', title: 'Outside', counters: [...SHOWN_ORDER, 'bulbmin' as const].map(fieldCounter), hideMissing: true },
+        { kind: 'counters', id: 'inside', title: 'In the Onions and the ship', counters: SHOWN_ORDER.map(insideCounter), hideMissing: true },
+        ...SHOWN_ORDER.map(c => ({ kind: 'counters' as const, id: `${c}-grown`, title: `${COLOUR_NAMES[c]}, ${homeOf(c)}`, counters: GROWTH.map(g => grownCounter(c, g)), hideMissing: true })),
+        { kind: 'counters', id: 'sprays', title: 'Sprays', counters: SPRAYS.flatMap(s => [sprayCounter(s), berryCounter(s)]), hideMissing: true },
+        ...AREAS.map(a => ({ kind: 'counters' as const, id: `${a.id}-treasures`, title: `Treasures: ${a.name}`, counters: [groundCounter(a.id), ...a.caves.map(c => caveCounter(c.id))], hideMissing: true, revealWhen: hasBeen(a.id) })),
+    ],
+    missions: [],
+    collectibles: [],
+    reference: [],
+    chips: [],
+    pinRules: [],
+    pinCategories: [
+        { id: PIN_CATEGORIES.treasures, label: 'Treasures', shownByDefault: true, icon: 'item', doneWord: 'Collected' },
+        { id: PIN_CATEGORIES.caves, label: 'Caves', shownByDefault: true, icon: 'exit' },
+        { id: PIN_CATEGORIES.onions, label: 'Ship and Onions', shownByDefault: true, icon: 'start' },
+        { id: PIN_CATEGORIES.works, label: 'Gates, bridges and weights', shownByDefault: true, icon: 'door' },
+    ],
+};
+
+function placeName(id: string): string {
+    const name = AREAS.flatMap(a => [a, ...a.caves]).find(p => p.id === id)?.name;
+    guard(name !== undefined, () => `pikmin-2: no place ${id}`);
+    return name;
+}
+
+function describeState(state: GameState): string[] {
+    if (state.locationId === PIKMIN2_MENUS_ID) return ['In the menus'];
+    const place = placeName(state.locationId);
+    const c = state.counters;
+    if (!c) return [`Loading ${place}`];
+    const level = c[LEVEL_COUNTER];
+    return [
+        `In ${place}${level === undefined ? '' : `, sublevel ${level}`}`,
+        ...(c[DAY_COUNTER] === undefined ? [] : [`Day ${c[DAY_COUNTER]}; treasures: ${c[TREASURES_COUNTER]} of ${TREASURE_COUNT}, Pokos: ${c[POKOS_COUNTER]}`]),
+        ...SHOWN_ORDER.flatMap(colour => {
+            const [out, inside] = [c[fieldCounter(colour)], c[insideCounter(colour)]];
+            return out === undefined ? [] : [`${COLOUR_NAMES[colour]} Pikmin: ${out} outside, ${inside} ${homeOf(colour)}`];
+        }),
+    ];
+}
+
+export const pikmin2Pack: GamePack = {
+    id: PIKMIN2_GAME_ID,
+    title: 'Pikmin 2',
+    /* the captains are as tall as in the first game, so its measure holds: 14 units a metre of theirs */
+    world: { unitsPerMeter: 14 },
+    theme: themeFromSeeds({ base: '#16283a', accent: '#f0a03c', page: ['#dcecf5', '#7fae6a'] }),
+    catalogue,
+    describeState,
+};

@@ -1,0 +1,55 @@
+import { checkCatalogue, spoilerProblems, themeProblems } from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
+import { catalogue, pikmin2Pack } from './pack.js';
+import { PIN_CATEGORIES } from './pin-categories.js';
+import { readPikmin2Raw } from './read.js';
+import { pikmin2State } from './source.js';
+import { AREAS } from './stages.js';
+import { GROUND_TREASURES, TREASURE_COUNT } from './treasures.js';
+
+const stateOf = (f: FakePikmin2) => {
+    const raw = readPikmin2Raw(fakePikmin2Memory(fakePikmin2Mem1(f)));
+    if (!raw) throw new Error('no read');
+    return pikmin2State(raw, 1);
+};
+const told = (f: FakePikmin2): string[] => pikmin2Pack.describeState?.(stateOf(f)) ?? [];
+const EVERYTHING: FakePikmin2 = { met: 0b11111, captains: [{}, {}], alive: [0, 0, 0, 0, 0, 1], sprays: [{ count: 0, berries: 0 }, { count: 0, berries: 0 }] };
+
+describe('the pack', () => {
+    it('is one the core takes, in a theme that reads', () => {
+        expect(checkCatalogue(catalogue)).toEqual([]);
+        expect(spoilerProblems(catalogue)).toEqual([]);
+        expect(themeProblems(pikmin2Pack.theme ?? {})).toEqual([]);
+    });
+
+    it('PIKTWO-14: every number read has its counter, and Inventory shows each once', () => {
+        const read = [...new Set([...Object.keys(stateOf(EVERYTHING).counters ?? {}), ...Object.keys(stateOf({ ...EVERYTHING, course: 0, cave: ['t_01', 0] }).counters ?? {})])].sort();
+        expect(read).toEqual(catalogue.counters.map(c => c.id).sort());
+        const shown = catalogue.inventoryLayouts.flatMap(l => (l.kind === 'counters' ? l.counters : []));
+        expect([...shown, 'health', 'healthMax'].sort()).toEqual(read);
+    });
+
+    it('PIKTWO-14: a colour, a spray, an area and a cave show only once he knows of them', () => {
+        const hides = (id: string): unknown => catalogue.counters.find(c => c.id === id)?.revealWhen;
+        expect([hides('field-white'), hides('spray-bitter'), hides('ground-wistful-wild'), hides('cave-dream-den')]).toEqual([{ flag: 'met-white' }, { flag: 'makes-bitter' }, { flag: 'been-wistful-wild' }, { flag: 'been-dream-den' }]);
+    });
+
+    it('has a switch for every kind of pin the maps carry, and no other', () => {
+        expect(catalogue.pinCategories?.map(c => c.id).sort()).toEqual(Object.values(PIN_CATEGORIES).sort());
+    });
+
+    it('PIKTWO-15: the treasures above ground and down the caves are all there are', () => {
+        const down = AREAS.flatMap(a => a.caves).reduce((sum, c) => sum + c.treasures, 0);
+        const above = AREAS.reduce((sum, a) => sum + a.ground, 0);
+        expect([above, above + down]).toEqual([GROUND_TREASURES.length, TREASURE_COUNT]);
+        expect(new Set(GROUND_TREASURES.map(t => t.id)).size).toBe(GROUND_TREASURES.length);
+    });
+
+    it('PIKTWO-16: the chat is told where he is and what he has', () => {
+        expect(told({ titles: true })).toEqual(['In the menus']);
+        expect(told({ map: true, captains: [], course: 2 })).toEqual(['Loading Perplexing Pool']);
+        expect(told({ day: 3, pokos: 50, treasures: [['treasure', 1]], alive: [0, 12], inside: [[0, 0, 0], [1, 2, 3]] })).toEqual(['In Awakening Wood', 'Day 3; treasures: 1 of 201, Pokos: 50', 'Red Pikmin: 12 outside, 6 in the Onion']);
+        expect(told({ course: 0, cave: ['t_02', 4], met: 0b01000, alive: [0, 0, 0, 7], inside: [] })).toEqual(['In Subterranean Complex, sublevel 5', 'Day 8; treasures: 0 of 201, Pokos: 0', 'Purple Pikmin: 7 outside, 0 in the ship']);
+    });
+});

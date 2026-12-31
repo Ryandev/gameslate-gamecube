@@ -2,7 +2,7 @@
 import { Bytes } from '@mabelguide/sdk';
 import { readSmallestTimg, readTimg, TIMG_BYTES, type TimgTexture } from './j3d-texture.js';
 import { drawnTriangles, type VertexFormat } from './gx-display-list.js';
-import { readMaterials, type ModelMaterial } from './j3d-material.js';
+import { readMaterials, type ModelMaterial, type ShownMap } from './j3d-material.js';
 
 export type { Blend, ModelMaterial, Transparency } from './j3d-material.js';
 
@@ -295,8 +295,8 @@ function textureReader(b: Blocks): { count: number; texture: (i: number) => Timg
 const SHAPE_BYTES = 0x28;
 const SHAPE_MTX_MULTI = 3;
 
-/** A J3D model's triangles in world space, with its materials and textures. */
-export function readJ3d(data: Uint8Array): J3dModel {
+/** A J3D model's triangles in world space, with its materials and textures; `shown` picks the texture its corners' places are read for. */
+export function readJ3d(data: Uint8Array, shown?: ShownMap): J3dModel {
     const b = blocksOf(data);
     const locals = jointLocals(b);
     const { joints, shapeMaterial, shapeJoint } = sceneGraph(b, locals);
@@ -305,7 +305,7 @@ export function readJ3d(data: Uint8Array): J3dModel {
     const tex = textureReader(b);
     const matAt = b.at.get('MAT3');
     if (matAt === undefined) throw new Error(b.at.has('MAT2') ? 'the model has materials in an older layout (MAT2)' : 'the model has no MAT3 block');
-    const mats = readMaterials(b.bytes, matAt, namesAt(b, matAt + b.bytes.readUInt32BE(matAt + 0x14)), tex.count);
+    const mats = readMaterials(b.bytes, matAt, { names: namesAt(b, matAt + b.bytes.readUInt32BE(matAt + 0x14)), textureCount: tex.count, shown });
     const at = blockAt(b, 'SHP1');
     const table = (offset: number) => at + b.bytes.readUInt32BE(at + offset);
     const count = b.bytes.readUInt16BE(at + 8);

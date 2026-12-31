@@ -35,3 +35,4 @@ particular to these games is here.
 | `super-mario-sunshine.md` | SUNSHINE |
 | `paper-mario-ttyd.md` | TTYD |
 | `pikmin.md` | `PIKMIN-01` … `PIKMIN-39` |
+| `pikmin-2.md` | `PIKTWO-01` … `PIKTWO-27` |

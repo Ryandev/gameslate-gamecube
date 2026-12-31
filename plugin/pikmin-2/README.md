@@ -1,0 +1,76 @@
+# Pikmin 2
+
+<!-- mabel:game-support:start -->
+<!-- mabel:game-support:end -->
+
+**Not in the plugin's lists yet.** The reader and the maps are built and tested offline. The game is switched on (in
+`plugin/live.ts`, `plugin/assets.ts` and `plugin/manifest.json`) once a run on the gaming PC has shown it right.
+
+## Builds & Asset Extraction
+
+The US version, `GPVE01`. Its image's pin: sha1 `63a68c656d654388e096d27a768e85823dcf3327`, from `sha1sum` on the disc
+image, 2026-12-31. Its program (`main.dol`, sha1 `90d328bf8f190c90472e8c19e7e53c6ad0fe0d1a`) is the one the decompilation
+builds as `GPVE01`.
+
+- **Build time:** each of the four maps took between 2 and 6 s on a quiet laptop (2026-12-31).
+
+## Where the reads come from
+
+Decomp search (2026-12-31): one that builds this disc's own program byte for byte.
+
+| Source | Licence | What for |
+|---|---|---|
+| [projectPiki/pikmin2](https://github.com/projectPiki/pikmin2) at `33278d4` | CC0-1.0 | addresses, fields, ids, and the layouts of the disc's files |
+
+| What | From |
+|---|---|
+| the screen, loading, the day's end | `gameSystem`'s section and its state |
+| a film | `moviePlayer` |
+| the day and the hour | `gameSystem`'s `TimeMgr` |
+| place, turn, health and whose pad it is | the captains of `naviMgr` |
+| Pikmin outside, and those in the ground | `GameStat` |
+| Pikmin in the Onions and the ship, treasures, Pokos, areas, caves, sprays | `playData`, which the save is written from |
+
+At the titles the game keeps the last story in memory; what is gone there is `PelletOtakara::mgr`, so that is looked at first.
+
+## Map
+
+Build makes a map for each of the four areas above ground from the disc. Every shape, picture and position is the player's
+own disc's; only names are here.
+
+- **What is drawn:** the area's own model from straight above, its textures mixed as the game mixes them.
+- **The outline** is the ground a captain can stand on: the disc marks what he slides off, and that is left out.
+- **Pins:** the ship, the Onions, the 26 treasures, every cave's mouth, gates, bridges, paper bags, seesaws and clogs. A
+  treasure a creature has is marked where the creature lives.
+- **Names:** a treasure goes by its name once the ship has it, a cave once he has been down it, as in the game.
+
+## Vitals, Inventory, Missions & Reference
+
+| The moment | Now |
+|---|---|
+| How much of the day is left | Inventory |
+| How many Pikmin of each colour are out, and how many at home | Inventory, by colour, and by leaf, bud and flower |
+| Which treasures an area still has | the Map; Inventory counts them above ground and cave by cave |
+| How many Pikmin a treasure takes | its pin |
+| How deep he is down a cave, and what this trip has brought | Inventory |
+
+Later, in this order: a run beside the game; Missions (each area's treasures, each cave with what to bring); Ref (the
+five colours, the sprays, creatures, controls); the caves' floors, if a map laid out while the game runs can be drawn.
+
+## Limitations
+
+- **Not tracked:** which gates, bridges and paper bags are done: their pins have no tick.
+- **Not tracked:** a treasure left halfway keeps its pin where it first lay.
+- **Not shown:** the caves' floors. The game puts each together anew from pieces as he goes down.
+- **Not shown:** creatures, mitites, and the flowers and pellets that give new Pikmin.
+- **Not shown:** water in Render: the game draws it apart. The outline has it blue.
+- **Not shown:** Missions and Reference.
+- **Can be wrong:** nothing here has been seen beside a running game yet.
+- **Not supported:** the European and Japanese versions, and the Wii's.
+- **Not supported:** the battle and the challenge: Mabel says it is at the titles.
+
+## Verification
+
+The tests make their own memory and files. `tools/disc.test.ts` reads the player's own disc (`PIKMIN2_DISC`): each of the 26
+treasures above ground is marked once, in the area the game counts it in, every cave has its mouth, and all four levels
+read. The maps and pins were looked at as pictures. Nothing has been started on the gaming PC.

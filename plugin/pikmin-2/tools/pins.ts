@@ -1,0 +1,103 @@
+/*! Derived from projectPiki/pikmin2 (CC0-1.0): when an Onion stands where (ItemOnyon::Mgr::generatorBirth) and what each gate, bridge and weight is (GateColor, BRIDGETYPE, DFTYPE) */
+import { guard, guardNotNull, type MapLandmark } from '@mabelguide/sdk';
+import { caveCounter, caveFlag, COLOUR_NAMES, hasBeen, hasOnion } from '../flags.js';
+import { PIN_CATEGORIES } from '../pin-categories.js';
+import { COLOURS, type Area } from '../stages.js';
+import { GROUND_TREASURES, hasTreasure, treasureId, unknownPin, UNKNOWN_TREASURE, type TreasureList } from '../treasures.js';
+import type { Load, Placed, Thing } from './places.js';
+
+type Pin = Pick<MapLandmark, 'id' | 'label' | 'category'> & Partial<MapLandmark>;
+export type Loads = Readonly<Record<TreasureList, readonly Load[]>>;
+
+const TREASURE_TINT = 'orange' as const;
+const CAVE_TINT = 'purple' as const;
+const SHIP_TINT = 'green' as const;
+const TINTS = ['blue', 'red', 'yellow'] as const;
+const SHIP = 4;
+
+const BRIDGES: Readonly<Record<number, string>> = { 0: 'Short bridge', 1: 'Ramp', 2: 'Long bridge' };
+
+function onion(which: number, landed: boolean): Pin | undefined {
+    if (which === SHIP) return { id: 'ship', label: 'The ship', category: PIN_CATEGORIES.onions, tint: SHIP_TINT, context: 'Treasures are carried here.' };
+    const colour = COLOURS[which];
+    const tint = TINTS[which];
+    if (!colour || !tint) return undefined;
+    return {
+        id: landed ? `${colour}-onion` : `${colour}-onion-waiting`,
+        label: `${COLOUR_NAMES[colour]} Onion`,
+        category: PIN_CATEGORIES.onions,
+        tint,
+        hiddenWhen: landed ? { not: hasOnion(colour) } : hasOnion(colour),
+        ...(landed ? {} : { context: 'It stands here until a captain finds it.' }),
+    };
+}
+
+const BURIED = { no: '', partly: ' Part of it is in the ground: any Pikmin dig it out.', whole: ' It is wholly in the ground: only white Pikmin find it and dig it out.' } as const;
+
+/* two pins in one spot, one of them there at a time: the game names a treasure once the ship has it */
+function treasure({ list, index, held }: Extract<Thing, { kind: 'treasure' }>, loads: Loads, area: Area): Pin[] {
+    const id = treasureId(list, index);
+    const known = GROUND_TREASURES.find(t => t.id === id);
+    guardNotNull(known, () => `${area.name} has ${id} lying in it, which the pack does not name`);
+    const load = loads[list][index];
+    guardNotNull(load, () => `nothing says how many carry ${id}`);
+    const context = held
+        ? `A creature here has it: beat it first. It takes ${load.least} Pikmin to carry it.`
+        : `It takes ${load.least} Pikmin to carry it; there is room for ${load.most}.${BURIED[load.buried]}`;
+    const shared = { category: PIN_CATEGORIES.treasures, tint: TREASURE_TINT, collectedBy: hasTreasure(id), context };
+    return [
+        { id: unknownPin(id), label: UNKNOWN_TREASURE, ...shared, revealWhen: hasBeen(area.id), hiddenWhen: hasTreasure(id) },
+        { id, label: known.name, ...shared, revealWhen: hasTreasure(id), hiddenWhen: { not: hasTreasure(id) } },
+    ];
+}
+
+/* named once he has been down it, as in the game */
+function caveMouth(code: string, area: Area): Pin[] {
+    const cave = area.caves.find(c => c.code === code);
+    if (!cave) return [];
+    const been = { flag: caveFlag(cave.id) };
+    const shared = { category: PIN_CATEGORIES.caves, tint: CAVE_TINT, collectedBy: { counter: caveCounter(cave.id), gte: cave.treasures }, context: `${cave.treasures} treasures are down there. The day’s clock stands still meanwhile.` };
+    return [
+        { id: `${cave.id}-unknown`, label: 'A cave', ...shared, revealWhen: hasBeen(area.id), hiddenWhen: been },
+        { id: cave.id, label: cave.name, ...shared, revealWhen: been, hiddenWhen: { not: been } },
+    ];
+}
+
+function gate(electric: boolean, black: boolean): Pick<Pin, 'label' | 'context'> {
+    if (electric) return { label: 'Electric gate', context: 'Only yellow Pikmin can knock it down: it kills the others.' };
+    return black ? { label: 'Black gate', context: 'Any Pikmin can knock it down; it takes longer than a white one.' } : { label: 'White gate', context: 'Any Pikmin can knock it down.' };
+}
+
+function weight(pikmin: number, seesaw: boolean): Pick<Pin, 'label' | 'context'> {
+    return seesaw ? { label: 'Seesaw block', context: 'Pikmin thrown on it push it down, and its other end up.' } : { label: 'Paper bag', context: `The weight of ${pikmin} Pikmin on top flattens it; a purple one weighs as much as ten.` };
+}
+
+function pinsOf({ thing, at }: Placed, area: Area, loads: Loads): Pin[] {
+    const spot = `${Math.trunc(at[0])}_${Math.trunc(at[2])}`;
+    const works = PIN_CATEGORIES.works;
+    switch (thing.kind) {
+        case 'treasure':
+            return treasure(thing, loads, area);
+        case 'onion': {
+            const pin = onion(thing.which, thing.landed);
+            return pin ? [pin] : [];
+        }
+        case 'cave':
+            return caveMouth(thing.code, area);
+        case 'gate':
+            return [{ id: `gate_${spot}`, category: works, ...gate(thing.electric, thing.black) }];
+        case 'bridge':
+            return [{ id: `bridge_${spot}`, label: BRIDGES[thing.shape] ?? 'Bridge', category: works, context: 'Any Pikmin can build it.' }];
+        case 'weight':
+            return [{ id: `weight_${spot}`, category: works, ...weight(thing.pikmin, thing.seesaw) }];
+        case 'clog':
+            return [{ id: `clog_${spot}`, label: 'Clog', category: works, context: 'Knocked out, it lets the water run off.' }];
+    }
+}
+
+/** Every pin of an area. */
+export function areaPins(area: Area, placed: readonly Placed[], loads: Loads): MapLandmark[] {
+    const pins = placed.flatMap(p => pinsOf(p, area, loads).map((pin): MapLandmark => ({ kind: 'poi', world: [Math.round(p.at[0]), Math.round(p.at[1]), Math.round(p.at[2])], area: area.id, ...pin })));
+    guard(new Set(pins.map(p => p.id)).size === pins.length, () => `${area.name} has two pins of one name`);
+    return pins;
+}

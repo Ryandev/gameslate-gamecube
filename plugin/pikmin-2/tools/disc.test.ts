@@ -1,0 +1,55 @@
+import fs from 'node:fs';
+import type { InputFile } from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { findLocalEnv } from '../../../tools/local-env.mjs';
+import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
+import { AREAS, PIKMIN2_US_BUILD } from '../stages.js';
+import { GROUND_TREASURES } from '../treasures.js';
+import { filesOf, pinsOf } from './assets.js';
+import { groundOf } from './maps.js';
+
+/*
+ * The readers on the player's own disc image (PIKMIN2_DISC): skipped unless it's set, as the disc
+ * never leaves the PC it's on. It asserts shapes, never the disc's numbers.
+ */
+const discPath = findLocalEnv('PIKMIN2_DISC');
+const TIMEOUT_MS = 120_000;
+
+function discFile(path: string): InputFile {
+    const fd = fs.openSync(path, 'r');
+    return { name: 'mine.iso', size: fs.fstatSync(fd).size, read: (offset, length) => { const out = new Uint8Array(length); return out.subarray(0, fs.readSync(fd, out, 0, length, offset)); } };
+}
+
+describe.skipIf(!discPath)('the disc itself', () => {
+    const disc = (): GcDisc => openGcDisc(discFile(discPath ?? ''));
+
+    it('PIKTWO-27: marks each treasure above ground once, in the area that counts it, and every cave', { timeout: TIMEOUT_MS }, () => {
+        expect(findBuildId(discFile(discPath ?? ''))).toBe(PIKMIN2_US_BUILD);
+        const d = disc();
+        const known = new Set(GROUND_TREASURES.map(t => t.id));
+        const found = AREAS.map(area => ({ area, pins: pinsOf(d, area) }));
+        expect(found.flatMap(f => f.pins.filter(p => known.has(p.id)).map(p => p.id)).sort()).toEqual([...known].sort());
+        for (const { area, pins } of found) {
+            expect([area.id, pins.filter(p => known.has(p.id)).length]).toEqual([area.id, area.ground]);
+            expect(area.caves.filter(c => !pins.some(p => p.id === c.id))).toEqual([]);
+            expect(pins.some(p => p.id === 'ship'), area.id).toBe(true);
+        }
+        /* each of the three waits somewhere until it is found */
+        expect([...new Set(found.flatMap(f => f.pins.filter(p => p.id.endsWith('-onion-waiting')).map(p => p.id)))].sort()).toEqual(['blue-onion-waiting', 'red-onion-waiting', 'yellow-onion-waiting']);
+    });
+
+    it('PIKTWO-27: every level reads, with ground, water where there is some, and ways', { timeout: TIMEOUT_MS }, () => {
+        const d = disc();
+        for (const area of AREAS) {
+            const files = filesOf(d, area);
+            expect(files.model.model.triangles.length, area.id).toBeGreaterThan(1000);
+            expect(groundOf({ ...files, spots: files.ways }).dry.length, area.id).toBeGreaterThan(500);
+            expect(files.ways.length, area.id).toBeGreaterThan(10);
+            /* every pin stands on the ground or a little over it, so places and ground go by one measure */
+            const [xs, zs] = [files.collision.map(t => t.a.x), files.collision.map(t => t.a.z)];
+            const span = (all: readonly number[]): [number, number] => all.reduce<[number, number]>(([lo, hi], n) => [Math.min(lo, n), Math.max(hi, n)], [Infinity, -Infinity]);
+            const [[x0, x1], [z0, z1]] = [span(xs), span(zs)];
+            expect(files.pins.filter(p => p.world[0] < x0 || p.world[0] > x1 || p.world[2] < z0 || p.world[2] > z1), area.id).toEqual([]);
+        }
+    });
+});

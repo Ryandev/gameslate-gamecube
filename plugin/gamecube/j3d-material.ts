@@ -179,12 +179,13 @@ function tevOf({ bytes, table }: Tables, m: number): TevSetup {
  * The stage whose texture a map shows: the first whose colour takes the texel, else the first that
  * samples a texture at all (one whose texel only sets alpha). Its coordinates must come from the
  * vertex: a coordinate the GPU generates (from a normal, a position) has no fixed place on a map.
+ * `wanted`: the texture map to show instead, where a stage samples it.
  */
-function mainStage(tev: TevSetup, maps: ReadonlyArray<number | undefined>, texGen: (coord: number) => number | undefined, isLookup: (coord: number) => boolean): ModelMaterial['main'] {
+function mainStage(tev: TevSetup, maps: ReadonlyArray<number | undefined>, { texGen, isLookup, wanted }: { readonly texGen: (coord: number) => number | undefined; readonly isLookup: (coord: number) => boolean; readonly wanted: number | undefined }): ModelMaterial['main'] {
     /* an actor's toon ramp, looked up by its light, or a sheen, by its shape, is no surface's texture:
      * the stage after it is */
     const sampling = tev.stages.filter(s => s.texMap !== NONE8 && maps[s.texMap] !== undefined && !isLookup(s.texCoord));
-    const stage = sampling.find(s => s.colorIn.some(i => i === TEVC_TEXC || i === TEVC_TEXA)) ?? sampling[0];
+    const stage = sampling.find(s => s.texMap === wanted) ?? sampling.find(s => s.colorIn.some(i => i === TEVC_TEXC || i === TEVC_TEXA)) ?? sampling[0];
     if (!stage) return undefined;
     const texture = maps[stage.texMap];
     const texCoord = texGen(stage.texCoord);
@@ -197,8 +198,11 @@ function nameOf(names: readonly string[], i: number): string {
     return name;
 }
 
+/** Which of a material's texture maps a drawing shows; undefined for the usual one (`mainStage`). */
+export type ShownMap = (tev: TevSetup) => number | undefined;
+
 /** The model's materials, in the order shapes name them. */
-export function readMaterials(bytes: Bytes, at: number, names: readonly string[], textureCount: number): ModelMaterial[] {
+export function readMaterials(bytes: Bytes, at: number, { names, textureCount, shown }: { readonly names: readonly string[]; readonly textureCount: number; readonly shown: ShownMap | undefined }): ModelMaterial[] {
     const table = (offset: number) => at + bytes.readUInt32BE(at + offset);
     const t: Tables = { bytes, table };
     const count = bytes.readUInt16BE(at + 8);
@@ -239,7 +243,7 @@ export function readMaterials(bytes: Bytes, at: number, names: readonly string[]
             tev,
             maps,
             coords: Array.from({ length: MAPS }, (_, c) => texGen(c)),
-            main: mainStage(tev, maps, texGen, c => isToonCoord(c) || isSheenCoord(c)),
+            main: mainStage(tev, maps, { texGen, isLookup: c => isToonCoord(c) || isSheenCoord(c), wanted: shown?.(tev) }),
             toonMaps: new Set(tev.stages.filter(st => st.texMap !== NONE8 && isToonCoord(st.texCoord)).map(st => st.texMap)),
             sheenMaps: new Set(tev.stages.filter(st => st.texMap !== NONE8 && isSheenCoord(st.texCoord)).map(st => st.texMap)),
         };

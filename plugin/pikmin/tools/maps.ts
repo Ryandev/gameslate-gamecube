@@ -1,5 +1,5 @@
 /*! Derived from projectPiki/pikmin (CC0-1.0): what a surface is made of (MapCode) */
-import { encodeHeights, type AssetOutput, type FloorplanDrawingOutput, type FloorplanLayer, type MapLandmark } from '@mabelguide/sdk';
+import { encodeHeights, type AssetOutput, type Condition, type FloorplanDrawingOutput, type FloorplanLayer, type MapLandmark } from '@mabelguide/sdk';
 import { affineMatrix, filledShapes, linesPath, type Affine, type Extent } from '../../wind-waker/tools/drawing.js';
 import type { Vec3 } from '../../wind-waker/tools/dzb.js';
 import { groundEdges, groundLines, GROUND_OUTLINE, type GroundEdge } from '../../wind-waker/tools/heights.js';
@@ -76,7 +76,7 @@ export function pageOf(spots: readonly (readonly [number, number])[]): Extent {
     return { xMin: e.xMin - room, xMax: e.xMax + room, zMin: e.zMin - room, zMax: e.zMax + room };
 }
 
-interface Canvas {
+export interface Canvas {
     readonly page: Extent;
     readonly affine: Affine;
     readonly viewBox: readonly [number, number];
@@ -174,11 +174,19 @@ export interface AreaFiles {
     readonly pins: readonly MapLandmark[];
 }
 
-export function buildArea({ area: { id, name }, model, waypoints, pins }: AreaFiles): AssetOutput[] {
-    const canvas = canvasOf(pageOf([...waypoints, ...pins.map((p): [number, number] => [p.world[0], p.world[2]])]));
+/** What a map is made of, whichever of the two games it is from. */
+export interface AreaMap {
+    readonly id: string;
+    readonly name: string;
+    readonly reachedWhen: Condition;
+    readonly canvas: Canvas;
+    readonly ground: Ground;
+    readonly scenery: Scenery;
+    readonly pins: readonly MapLandmark[];
+}
+
+export function mapOf({ id, name, reachedWhen, canvas, ground, scenery, pins }: AreaMap): AssetOutput[] {
     const { affine, viewBox } = canvas;
-    const ground = groundOf(model.collision);
-    const scenery = fromAbove(modScenery(id, model), ground);
     const texture = textureCache(scenery);
     const frame = { affine: affineMatrix(affine), viewBox };
     const mesh = buildMesh(scenery, frame, texture);
@@ -189,7 +197,7 @@ export function buildArea({ area: { id, name }, model, waypoints, pins }: AreaFi
             id,
             location: {
                 name,
-                reachedWhen: hasBeen(id),
+                reachedWhen,
                 map: {
                     viewBox: [viewBox[0], viewBox[1]],
                     hysteresisMs: HYSTERESIS_MS,
@@ -201,4 +209,10 @@ export function buildArea({ area: { id, name }, model, waypoints, pins }: AreaFi
         ...(picture ? ([{ kind: 'image', id, purpose: 'map', encoding: RENDER, ...picture }] as const) : []),
         { kind: 'floorplan', id, drawing: outline(canvas, ground) },
     ];
+}
+
+export function buildArea({ area: { id, name }, model, waypoints, pins }: AreaFiles): AssetOutput[] {
+    const canvas = canvasOf(pageOf([...waypoints, ...pins.map((p): [number, number] => [p.world[0], p.world[2]])]));
+    const ground = groundOf(model.collision);
+    return mapOf({ id, name, reachedWhen: hasBeen(id), canvas, ground, scenery: fromAbove(modScenery(id, model), ground), pins });
 }
