@@ -70,8 +70,9 @@ only names are here.
 - **A part put down on the way** has a mark that follows it while he is in its area. Elsewhere its first spot says that
   it lay there.
 - **Pins:** the ship, the Onions, the 30 ship parts, walls, bridges, ramps, boxes to push, and bomb rocks. A part a
-  creature holds is marked where the creature lives. The eight creatures nobody expects have a mark of their own, "?" until he has met one or seen the ship part it holds; a snagret under the ground isn't drawn. An area has no ways out: areas are chosen on a screen of their own.
-- **Creatures:** those of the area he is in, where each stands now, with the life its gauge shows. A card says how to beat it.
+  creature holds is marked where the creature lives. The eight creatures nobody expects have a mark of their own, "?" until he has met one or seen the ship part it holds. An area has no ways out: areas are chosen on a screen of their own.
+- **Creatures:** those of the area he is in, where each stands now, with the life its gauge shows. A card says how to beat it. Of a
+  snagret, the live one isn't drawn while it is under the ground (from the game's program; not seen in a run); its mark stays.
 - **Days:** the disc lists which files count on which days. Only bomb rocks differ so far as pins go.
 
 ## Vitals, Inventory, Missions & Reference

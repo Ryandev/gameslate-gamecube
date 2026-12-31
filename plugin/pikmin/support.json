@@ -107,7 +107,7 @@
         },
         "map.enemyTips": {
             "state": "yes",
-            "seen": "A creature's card says how to beat it, in Ref's own words."
+            "seen": "One creature's card was looked at, a yellow wollywog's at the Distant Spring, at an iPad's size: its name, its health and how to beat it. The others' words are tested."
         },
         "map.bosses": {
             "state": "partial",

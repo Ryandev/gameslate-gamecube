@@ -2,7 +2,7 @@
   "id": "gamecube",
   "name": "GameCube",
   "author": "Ryandev",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "minSdk": "0.46.0",
   "sdkApi": 5,
   "credits": [
@@ -272,7 +272,7 @@
     },
     {
       "id": "pikmin",
-      "mapsSince": "0.11.0",
+      "mapsSince": "0.13.0",
       "title": "Pikmin",
       "aliases": [],
       "inputs": [
