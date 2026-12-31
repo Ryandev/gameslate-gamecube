@@ -82,6 +82,8 @@ export interface FakePikmin2 {
     live?: readonly FakeFoe[];
     /** false: neither the managers nor the gauges are made yet */
     gauges?: false;
+    /** false: the gauges are there, the managers are not */
+    managers?: false;
     sprays?: readonly { readonly made?: boolean; readonly count: number; readonly berries: number }[];
 }
 
@@ -93,6 +95,8 @@ export interface FakeFoe {
     /** its gauge is not to be seen: it hides, or its kind has none */
     readonly noGauge?: boolean;
     readonly unseen?: boolean;
+    /** no spray can touch it, as while it waits in the ground */
+    readonly untouched?: boolean;
     readonly dead?: boolean;
 }
 
@@ -263,8 +267,8 @@ const GAUGE_BYTES = 0x40;
 const BLOYSTER_KINDS: readonly number[] = [71, 101];
 
 /* a chain of managers, and two of gauges: the captain's is the first of those that show */
-function putLive(put: Put, live: readonly FakeFoe[]): void {
-    put.u32(S.foes, PLACE.families);
+function putLive(put: Put, live: readonly FakeFoe[], managers = true): void {
+    if (managers) put.u32(S.foes, PLACE.families);
     put.u32(S.gauges, PLACE.gauges);
     const familyOf = ({ kind }: FakeFoe): number => (BLOYSTER_KINDS.includes(kind) ? BLOYSTERS : kind);
     const families = [...new Set(live.map(familyOf))];
@@ -284,11 +288,11 @@ function putLive(put: Put, live: readonly FakeFoe[]): void {
     };
     hang('shown', 0, PLACE.list);
     live.forEach((foe, i) => {
-        const { at = [0, 0, 0], left = 100, full = 100, noGauge = false, unseen = false, dead = false } = foe;
+        const { at = [0, 0, 0], left = 100, full = 100, noGauge = false, unseen = false, untouched = false, dead = false } = foe;
         const own = PLACE.live + i * LIVE_BYTES;
         put.u32(own + O.b_manager, manager(families.indexOf(familyOf(foe))));
         if (familyOf(foe) === BLOYSTERS) put.u32(own + O.b_bloyster, foe.kind);
-        put.u32(own + O.b_marks, (dead ? 0 : MARK.alive) + (noGauge ? 0 : MARK.gauge) + (unseen ? MARK.unseen : 0));
+        put.u32(own + O.b_marks, (dead ? 0 : MARK.alive) + (noGauge ? 0 : MARK.gauge) + (unseen ? MARK.unseen : 0) + (untouched ? MARK.untouched : 0));
         at.forEach((n, k) => put.f32(own + O.b_position + k * 4, n));
         put.f32(own + O.b_left, left);
         put.f32(own + O.b_full, full);
@@ -321,7 +325,7 @@ export function fakePikmin2Mem1(f: FakePikmin2 = {}): Uint8Array {
     putPlace(put, f);
     if (f.store !== false) putStore(put, f);
     putFoes(put, f);
-    if (f.gauges !== false) putLive(put, f.live ?? []);
+    if (f.gauges !== false) putLive(put, f.live ?? [], f.managers);
     return mem;
 }
 

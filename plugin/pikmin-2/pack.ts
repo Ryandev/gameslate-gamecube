@@ -1,5 +1,6 @@
 import { guard, themeFromSeeds, type Catalogue, type Condition, type GamePack, type GameState } from '@mabelguide/sdk';
 import { berryCounter, caveCounter, caveFlag, COLOUR_NAMES, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, hasBeen, hasMet, insideCounter, LEVEL_COUNTER, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, SHOWN_ORDER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER, type Spray } from './flags.js';
+import { kitGuide, kitItems, kitLayout } from './kit.js';
 import { CREATURE_NOTES, CREATURES } from './guide/creature-notes.js';
 import { manual, reference } from './guide/manual.js';
 import { missions, missionSections } from './guide/missions.js';
@@ -54,7 +55,8 @@ const CHIPS: Catalogue['chips'] = [
 ];
 
 export const catalogue: Catalogue = {
-    items: [],
+    items: [...kitItems],
+    itemGuide: [...kitGuide],
     counters: [
         { id: 'health', label: 'Health', role: 'health', max: 'healthMax', format: 'percent' },
         { id: 'healthMax', label: 'Full health', amount: true },
@@ -79,6 +81,7 @@ export const catalogue: Catalogue = {
         { kind: 'counters', id: 'inside', title: 'In the Onions and the ship', counters: SHOWN_ORDER.map(insideCounter), hideMissing: true },
         ...SHOWN_ORDER.map(c => ({ kind: 'counters' as const, id: `${c}-grown`, title: `${COLOUR_NAMES[c]}, ${homeOf(c)}`, counters: GROWTH.map(g => grownCounter(c, g)), hideMissing: true })),
         { kind: 'counters', id: 'sprays', title: 'Sprays', counters: SPRAYS.flatMap(s => [sprayCounter(s), berryCounter(s)]), hideMissing: true },
+        kitLayout,
         ...AREAS.map(a => ({ kind: 'counters' as const, id: `${a.id}-treasures`, title: `Treasures: ${a.name}`, counters: [groundCounter(a.id), ...a.caves.map(c => caveCounter(c.id))], hideMissing: true, revealWhen: hasBeen(a.id) })),
     ],
     missions: [...missions],

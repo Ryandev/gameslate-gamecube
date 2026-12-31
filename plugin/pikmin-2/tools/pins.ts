@@ -1,6 +1,6 @@
 /*! Derived from projectPiki/pikmin2 (CC0-1.0): when an Onion stands where (ItemOnyon::Mgr::generatorBirth) and what each gate, bridge and weight is (GateColor, BRIDGETYPE, DFTYPE) */
 import { guard, guardNotNull, type MapLandmark } from '@mabelguide/sdk';
-import { BIG_ONES, TOADY } from '../creatures.js';
+import { BIG_ONES } from '../creatures.js';
 import { caveCounter, caveFlag, COLOUR_NAMES, hasBeen, hasOnion, readable, seenFlag, workFlag } from '../flags.js';
 import { bigTitle, bossPin } from '../guide/big-ones.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
@@ -55,17 +55,16 @@ function treasure({ list, index }: { readonly list: TreasureList; readonly index
     ];
 }
 
-/** One of the big ones: "?" until he has met it, but for the one its treasure tells of. Done once the ship has what this very one held; one that held nothing comes back, and is never done. */
+/** One of the big ones: "?" until he has met it. Done once the ship has what this very one held; one that held nothing comes back, and is never done. */
 function boss({ foe, holds }: Extract<Thing, { kind: 'creature' }>, area: Area): Pin[] {
     const is = BIG_ONES.find(b => b.kind === foe);
     if (!is) return [];
-    const been = hasBeen(area.id);
     return [
         {
             id: bossPin(is.id),
             label: bigTitle(is.id),
             category: PIN_CATEGORIES.bosses,
-            revealWhen: is === TOADY ? been : { all: [been, { flag: seenFlag(is.id) }] },
+            revealWhen: { all: [hasBeen(area.id), { flag: seenFlag(is.id) }] },
             ...(holds ? { collectedBy: hasTreasure(treasureId(holds.list, holds.index)) } : {}),
         },
     ];

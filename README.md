@@ -33,7 +33,7 @@ date; `yarn mabel-plugin support plugin --built dist/gamecube --write` rewrites 
 | [Super Mario Sunshine](plugin/super-mario-sunshine/README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side) | ref (3) |
 | [Paper Mario: The Thousand-Year Door](plugin/paper-mario-ttyd/README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (partial)+gear+game icons; missions (side+collectibles) | ref (3) |
 | [Pikmin](plugin/pikmin/README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (side+collectibles) | ref (5), wayfind UI |
-| [Pikmin 2](plugin/pikmin-2/README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | exits, items, objectives, POIs, wayfind, notes | counters; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
+| [Pikmin 2](plugin/pikmin-2/README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | exits, items, objectives, POIs, wayfind, notes | items (partial)+gear; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
 
 <!-- mabel:support-table:end -->
 

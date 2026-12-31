@@ -15,11 +15,10 @@ export const SURPRISES = [
     { id: 'titan-dweevil', kind: 73 },
     { id: 'segmented-crawbster', kind: 94 },
     { id: 'waterwraith', kind: 99 },
+    { id: 'toady-bloyster', kind: 101 },
 ] as const;
-/** Not one nobody expects, for its treasure's pin tells of it, but one of the big ones all the same. */
-export const TOADY = { id: 'toady-bloyster', kind: 101 } as const;
-/** Those the game itself runs as bosses (IS_ENEMY_BOSS): all of the above but the one that minds its own, and the toady one. */
-export const BIG_ONES = [...SURPRISES.filter(s => s.id !== 'mamuta'), TOADY];
+/** Those the game itself runs as bosses (IS_ENEMY_BOSS): all of the above but the one that minds its own. */
+export const BIG_ONES = SURPRISES.filter(s => s.id !== 'mamuta');
 export type Surprise = (typeof SURPRISES)[number]['id'];
 
 /** What the game calls each ordinary one, by its number: a page in Ref may tell of several. */
@@ -74,5 +73,4 @@ export const FOE_NAMES: ReadonlyMap<number, string> = new Map([
     [95, 'Decorated Cannon Beetle'],
     [96, 'Armored Cannon Beetle Larva'],
     [97, 'Gatling Groink'],
-    [101, 'Toady Bloyster'],
 ]);

@@ -156,8 +156,8 @@ export const PLACES_ITEM = 0x6974656d;
 export const WORK_KINDS = { gate: 0x804b6784, electricGate: 0x804b6564, bridge: 0x804bb39c, bag: 0x804bc578, clog: 0x804bccb4 } as const;
 /** GENERATOR_CACHE_HEAP_SIZE */
 export const KEPT_BYTES = 0xa000;
-/** EnemyBase's marks: it lives, its gauge shows, and it is not to be seen (EB_Alive, EB_LifegaugeVisible, EB_ModelHidden) */
-export const MARK = { alive: 0x10000000, gauge: 0x800, unseen: 0x40000000 } as const;
+/** EnemyBase's marks: it lives, its gauge shows, it is not to be seen, and no spray can touch it (EB_Alive, EB_LifegaugeVisible, EB_ModelHidden, EB_BitterImmune) */
+export const MARK = { alive: 0x10000000, gauge: 0x800, unseen: 0x40000000, untouched: 0x400000 } as const;
 /** The kind both bloysters' manager goes by (EnemyID_UmiMushiBase) */
 export const BLOYSTERS = 100;
 /** EnemyID_COUNT */

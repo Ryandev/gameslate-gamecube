@@ -27,6 +27,9 @@ export interface LiveFoe {
 const WORD = 4;
 /* these never have a gauge, or not until they are hit: beetles, honeywisp, mamuta, the dweevil with a bomb */
 const OFTEN_WITHOUT: ReadonlySet<number> = new Set([9, 10, 11, 16, 54, 93]);
+/* these two wait in the ground with their gauge on. The game lets no spray touch them for just as long: the crawmad until it comes up (jigumoState.cpp), the chrysanthemum until it wakes (Hana.cpp) */
+const CHRYSANTHEMUM = 84;
+const BURROWS: ReadonlySet<number> = new Set([63, CHRYSANTHEMUM]);
 const FROM = O.b_manager;
 const FOE_BYTES = O.b_full + WORD - FROM;
 
@@ -35,9 +38,16 @@ function readKinds(r: Mem1Reader, managers: number): Map<number, number> {
     return new Map(r.many(links.map(at => at + O.q_kind), 2 * WORD).map(b => [b.readUInt32BE(WORD), b.readUInt32BE(0)]));
 }
 
-export function readFoes(r: Mem1Reader): LiveFoe[] {
+/** What a creature's marks and health say of whether it is there to be seen. */
+function isHiding(kind: number, marks: number, unhurt: boolean): boolean {
+    if ((marks & MARK.unseen) !== 0 || ((marks & MARK.gauge) === 0 && !OFTEN_WITHOUT.has(kind))) return true;
+    return (BURROWS.has(kind) && (marks & MARK.untouched) !== 0) || (kind === CHRYSANTHEMUM && unhurt);
+}
+
+/** Every creature of the area; undefined before the game has made them, which is not the same as none. */
+export function readFoes(r: Mem1Reader): LiveFoe[] | undefined {
     const [managers, gauges] = [r.u32(S.foes), r.u32(S.gauges)];
-    if (managers === 0 || gauges === 0) return [];
+    if (managers === 0 || gauges === 0) return undefined;
     const kinds = readKinds(r, managers);
     const links = [gauges, gauges + O.j_hidden].flatMap(chain => linked(r, r.u32(chain + O.j_next), O.j_next));
     const whose = r.many(links.map(at => at + O.j_whose), WORD).map(b => b.readUInt32BE(0)).filter(at => at !== 0);
@@ -50,7 +60,8 @@ export function readFoes(r: Mem1Reader): LiveFoe[] {
         const marks = b.readUInt32BE(O.b_marks - FROM);
         const [left, full] = [b.readFloatBE(O.b_left - FROM), b.readFloatBE(O.b_full - FROM)];
         const gauge = (marks & MARK.gauge) !== 0;
-        const hides = (marks & MARK.unseen) !== 0 || (!gauge && !OFTEN_WITHOUT.has(kind));
+        /* no run has met a chrysanthemum: until one has, it is told of only once it is hurt, and then goes by its mark as the crawmad does */
+        const hides = isHiding(kind, marks, left >= full);
         if ((marks & MARK.alive) === 0 || left <= 0 || (hides && !isBig(kind))) return [];
         const p = O.b_position - FROM;
         return [{ id: `foe-${at.toString(16)}`, kind, at: [b.readFloatBE(p), b.readFloatBE(p + WORD), b.readFloatBE(p + 2 * WORD)], health: gauge && !hides && full > 0 ? { left, full } : null, hides }];

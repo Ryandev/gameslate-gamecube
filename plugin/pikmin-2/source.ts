@@ -2,6 +2,7 @@ import type { GameState, NpcActor } from '@mabelguide/sdk';
 import type { GamePlugin } from '@mabelguide/sdk/plugin';
 import { BIG_ONES, SURPRISES } from './creatures.js';
 import { enemiesOf } from './foes.js';
+import { kitHeld } from './kit.js';
 import { isMarkedIn } from './guide/big-ones.js';
 import { keptOnce } from '../pikmin/areas-left.js';
 import { STATE } from './addresses.js';
@@ -146,7 +147,7 @@ export function pikmin2State(raw: Pikmin2Raw, asOf: number, keep: Keeper = keepe
     const { state, story, place } = raw;
     const { counters, flags: told } = story ? storyState(story, raw.day) : { counters: {}, flags: {} };
     const flags = { ...told, ...worksState(raw, keep), ...(story ? nextFlags(raw, story) : {}) };
-    const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN2_MENUS_ID, position: null, objectives: {}, flags };
+    const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN2_MENUS_ID, position: null, objectives: {}, flags, ...(story ? { inventory: kitHeld(story.treasures) } : {}) };
     if (state === null || state === STATE.file) return { phase: 'title', ...nowhere };
     if (MENU_STATES.has(state)) return { phase: 'menu', ...nowhere, counters };
     if (FILM_STATES.has(state)) return { phase: 'cutscene', ...nowhere, counters };
@@ -158,13 +159,13 @@ export function pikmin2State(raw: Pikmin2Raw, asOf: number, keep: Keeper = keepe
     if (place.cave) return { phase, ...nowhere, locationId: place.cave.cave.id, counters: all };
     if (!played) return { phase: 'loading', ...nowhere, locationId: place.area.id };
     const [x, y, z] = played.at;
-    return { phase, ...nowhere, locationId: place.area.id, position: { x, y, z, headingDeg: headingOf(played), roomId: ONLY_ROOM }, counters: all, npcs: partnerOf(place, story, played), enemies: enemiesOf(place.foes, { isMet: kind => isMet(story, kind), isMarked: kind => isMarkedIn(place.area, kind) }) };
+    return { phase, ...nowhere, locationId: place.area.id, position: { x, y, z, headingDeg: headingOf(played), roomId: ONLY_ROOM }, counters: all, npcs: partnerOf(place, story, played), ...(place.foes ? { enemies: enemiesOf(place.foes, { isMet: kind => isMet(story, kind), isMarked: kind => isMarkedIn(place.area, kind) }) } : {}) };
 }
 
 export const pikmin2Source: GamePlugin = {
     gameId: PIKMIN2_GAME_ID,
     stateSchemaVersion: 2,
-    capabilities: ['location', 'stats', 'map_2d'],
+    capabilities: ['location', 'stats', 'inventory', 'map_2d'],
     supportedBuildIds: new Map([[PIKMIN2_US_BUILD, { region: 'Pikmin 2 (US, GPVE01)' }]]),
     executableHints: [],
     createSession: memory => {

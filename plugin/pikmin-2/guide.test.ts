@@ -149,9 +149,10 @@ describe('Missions', () => {
         expect(every.filter(m => names.test(`${m.title} ${m.detail}`.replace(caveNames, ''))).map(m => m.id)).toEqual([]);
         expect(new Set(every.map(m => m.title)).size).toBe(every.length);
         expect(waits({ areas: [{}, { open: true, visited: true, caves: [[0, 0], [0, 0], [0, 0], [1, 0]] }, {}, {}] }).map(m => m.title)).toEqual(['Something big in Awakening Wood', 'Something big on sublevels 3 and 6 of Snagret Hole', 'Something big on sublevel 7 of Snagret Hole']);
-        /* two come only now and then, from a day on */
+        /* two come only now and then, from a day on; the Pool has another that is always there */
+        const [pool, valleys] = ['Something big in Perplexing Pool', 'Something big in Valley of Repose on some days'];
         const valley = (day: number) => waits({ day, areas: [{ open: true, visited: true }, {}, { open: true, visited: true }, {}] }).map(m => m.title);
-        expect([5, 6, 31].map(valley)).toEqual([[], ['Something big in Valley of Repose'], ['Something big in Valley of Repose', 'Something big in Perplexing Pool']]);
+        expect([5, 6, 31].map(valley)).toEqual([[pool], [valleys, pool], [valleys, `${pool} on some days`, pool]]);
         /* two wait on one floor: the row stays until he has met both */
         const four = (foes: FakePikmin2['foes']) => waits({ areas: everywhere, foes }).some(m => m.title === 'Something big on sublevel 4 of Hole of Heroes');
         expect([four({}), four({ 34: [1, 0] }), four({ 70: [1, 0] }), four({ 34: [1, 0], 70: [0, 1] })]).toEqual([true, true, true, false]);
@@ -164,7 +165,7 @@ describe('Missions', () => {
         const pinned = bigRows.map(m => ({ title: m.title, pins: (m.pins ?? []).map(p => `${p.locationId} ${p.pinId}`) }));
         const inCaves = pinned.filter(r => / of /.test(r.title) && r.title.includes('sublevel'));
         expect(inCaves.filter(r => r.pins.length !== 1 || !r.pins.every(p => mouths.includes(p)))).toEqual([]);
-        expect(pinned.filter(r => !inCaves.includes(r)).flatMap(r => r.pins)).toEqual(['awakening-wood boss-burrowing-snagret', 'awakening-wood boss-burrowing-snagret', 'perplexing-pool boss-toady-bloyster']);
+        expect(pinned.filter(r => !inCaves.includes(r)).flatMap(r => r.pins)).toEqual(['awakening-wood boss-burrowing-snagret', 'perplexing-pool boss-toady-bloyster', 'awakening-wood boss-burrowing-snagret', 'perplexing-pool boss-toady-bloyster']);
     });
 
     it('PIKTWO-39: nothing tells of the ending, and what comes after the debt waits until he has landed in the last area', () => {

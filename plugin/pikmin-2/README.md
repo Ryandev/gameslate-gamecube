@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | exits, items, objectives, POIs, wayfind, notes | counters; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
+| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | exits, items, objectives, POIs, wayfind, notes | items (partial)+gear; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
 
-**3.5 stars: 76%**
+**3 stars: 64%**
 
-Map 13 of 27, Items 2 of 2, Missions 3 of 8, Manual 13 of 14, Chat 2 of 3
+Map 11 of 31, Items 4 of 8, Missions 2 of 8, Manual 13 of 14, Chat 2 of 3
 
-Not in this game: Switch floors (No area has one floor over another); Floor names as in the game (No area has one floor over another); Other floors shown faintly (No area has one floor over another); Rivals and other players (The story has no rivals and no other players); Tap a stair to change floor (No area has one floor over another); Items carried (Nothing is carried in a bag); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience); The game's own pictures (Nothing is carried in a bag); Tap an item for what it does (Nothing is carried in a bag); Where to find each item (Nothing is carried in a bag); Show an item on the map (Nothing is carried in a bag)
+Not in this game: Rivals and other players (The story has no rivals and no other players); Level and experience (There are no levels or experience)
 
 <!-- mabel:game-support:end -->
 
@@ -54,10 +54,9 @@ own disc's; only names are here.
   runs on over the cliffs is cut 600 units from the last way, treasure or cave.
 - **Pins:** the ship, the Onions, the 26 treasures, every cave's mouth, gates, bridges, paper bags, seesaws and clogs. All but the seesaws tick once done. A
   treasure a creature has is marked where the creature lives.
-- **Big ones:** the two the disc always places above ground have a mark: the one in the Awakening Wood is "?" until he has
-  met its kind.
+- **Big ones:** the two the disc always places above ground have a mark, "?" until he has met its kind.
 - **Creatures:** those of the area he is in are where the game has them now, with their health and how to beat them. One nobody expects is
-  "?" until he has met it. What hides is left out until it shows itself.
+  "?" until he has met it. What hides is left out until it shows itself, and a Creeping Chrysanthemum until it is hurt.
 - **Names:** a treasure goes by its name once the ship has it, a cave once he has been down it, as in the game.
 
 ## Vitals, Inventory, Missions & Reference
@@ -74,6 +73,7 @@ own disc's; only names are here.
 | A nudge when he is stuck | the chat's own hints, in three steps, without an AI |
 | Where something big waits, and how the ones he knows are beaten | Missions, "The big ones": by sublevel until he has met it, then by name; ticked by the game's own log |
 | What a button does, what the screen shows, what a colour is good for, how a creature is beaten, the story so far | Manual |
+| Which pieces of the explorer's kit he has, what each does, and where the rest lie | Inventory, in the order of the game's own Items screen; one he hasn't got is "?" until he has been where it lies |
 | How deep he is down a cave, and what this trip has brought | Inventory |
 
 Later: the caves' floors, if a map laid out while the game runs can be drawn.
@@ -84,6 +84,8 @@ Later: the caves' floors, if a map laid out while the game runs can be drawn.
 - **Not tracked:** a treasure left halfway keeps its pin where it first lay.
 - **Not shown:** the caves' floors. The game puts each together anew from pieces as he goes down.
 - **Not shown:** creatures and big ones down a cave, for there is no map to put them on: 12 of the 13 big ones wait there. Missions says on which sublevel.
+- **Not shown:** an unhurt Creeping Chrysanthemum. It waits in the ground looking like a flower, and no run has met one to see how the memory tells the two apart.
+- **Not shown:** the game's own pictures of the kit.
 - **Not shown:** mitites, harmless flies, and the flowers and pellets that give new Pikmin.
 - **Not shown:** water in Render: the game draws it apart. The outline has it blue.
 - **Not shown:** the name of a big one, and how to beat it, before the game's log has it: he has beaten one, or lost Pikmin to it.
@@ -132,8 +134,10 @@ freeze, the system's log had no line from the graphics driver, and the cave's bl
 for no treasure reached the pod in the runs: the pod taking it marks it as found; the Pokos and the cave's count follow when
 he is out; giving up, or losing both captains or every Pikmin, unmarks it.
 
-**Creatures** (2026-12-31): the memory of two of those runs, by the ship in the Perplexing Pool, was read again and each creature
-put through the game's own camera. The yellow wollywog and the skitter leaf land on the game's own pictures of them, both times.
-`foes.test.ts` holds the same memory (`PIKMIN2_RUN`): 26 creatures, each of a kind the disc places there, none with more health than its kind has.
+**Creatures** (2026-12-31): the memory of two of those runs, in the Perplexing Pool, was read again and each creature
+put through the game's own camera. At the cave's mouth, in both runs, the yellow wollywog and the skitter leaf land on the game's own
+pictures of them. In the memory kept earlier in each run, by the ship, the skitter leaf still sat as a leaf and is left out. `foes.test.ts` holds one run's
+memory (`PIKMIN2_RUN`): 24 creatures by the ship and 25 at the cave, each of a kind the disc places there, none with more health than its
+kind has; the two crawmads waiting in their holes are left out, and the big one he hadn't met is "?".
 
 **Still to be seen:** a creature hurt and one beaten, a "?" that turns to a name, the big ones that only come on some days, a treasure carried to the ship or the pod, a gate or bridge done, a cave left by its geyser, a day's end.

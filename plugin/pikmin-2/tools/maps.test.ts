@@ -1,4 +1,4 @@
-import { evaluate, isValidAssetOutput, LandmarkSchema, reachedAreas, type GameState, type MapLandmark } from '@mabelguide/sdk';
+import { decodeHeights, evaluate, guardNotNull, isValidAssetOutput, LandmarkSchema, reachedAreas, type GameState, type MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
 import type { TimgTexture } from '../../gamecube/j3d-texture.js';
@@ -13,6 +13,7 @@ import { AREAS } from '../stages.js';
 import { TREASURE_LISTS } from '../treasures.js';
 import { pikmin2Extractor } from './assets.js';
 import { readGrid } from './collision.js';
+import { canvasOf, outline, pageOf } from '../../pikmin/tools/maps.js';
 import { groundOf } from './maps.js';
 import { areaPins, type Loads } from './pins.js';
 import { readPlaces, type Load, type Vec } from './places.js';
@@ -58,8 +59,8 @@ describe('pins', () => {
         expect(see(snagret, { 'seen-burrowing-snagret': true })).toEqual([['boss-burrowing-snagret', 'Burrowing Snagret', true, false]]);
         const toady = one(creature(0x032f, '{0005}', 101));
         expect(toady.map(p => p.id)).toEqual(['treasure-47-unknown', 'treasure-47', 'boss-toady-bloyster']);
-        expect(see(toady, { 'got-treasure-47': false })).toEqual([['boss-toady-bloyster', 'Toady Bloyster', true, false]]);
-        expect(see(toady, { 'got-treasure-47': true })).toEqual([['boss-toady-bloyster', 'Toady Bloyster', true, true]]);
+        expect(see(toady, { 'seen-toady-bloyster': false, 'got-treasure-47': false })).toEqual([['boss-toady-bloyster', 'Toady Bloyster', false, false]]);
+        expect(see(toady, { 'seen-toady-bloyster': true, 'got-treasure-47': true })).toEqual([['boss-toady-bloyster', 'Toady Bloyster', true, true]]);
         /* the ordinary ones are where the running game has them */
         expect(one(creature(0, '{0005}', 2))).toEqual([]);
     });
@@ -128,6 +129,31 @@ describe('the ground', () => {
         const made = [flat(0, 0), flat(10, 0), flat(40, 0), flat(0, 60)];
         const ground = groundOf({ collision: readGrid(buildGrid(made), buildCodes(made)), waters: [], spots: [[2, 5, 5]] });
         expect(ground.dry.map(t => [t[0].x, t[0].y])).toEqual([[0, 0], [0, 0], [10, 0], [10, 0]]);
+    });
+});
+
+describe('the heights the outline is shaded by', () => {
+    it('PIKTWO-62: of two pieces of ground side by side, the higher reads back higher, each where it lies', () => {
+        const flat = (x: number, y: number) => ({ from: [x, 0], to: [x + 100, 100], y }) as const;
+        const made = [flat(0, 10), flat(300, 70)];
+        const spots: Vec[] = [[50, 10, 50], [350, 70, 50]];
+        const canvas = canvasOf(pageOf(spots.map(([x, , z]) => [x, z])));
+        const { heights } = outline(canvas, groundOf({ collision: readGrid(buildGrid(made), buildCodes(made)), waters: [], spots }));
+        guardNotNull(heights, 'the outline has heights');
+        const { triangles } = decodeHeights(heights.data);
+        const corners = Array.from({ length: triangles.length / 3 }, (_, i) => [...triangles.slice(i * 3, i * 3 + 3)]);
+        const heightsFrom = (from: number, to: number) => {
+            const [a, b] = [from, to].map(x => canvas.affine.scale * x + canvas.affine.tx);
+            return [...new Set(corners.filter(([x = 0]) => x >= (a ?? 0) - 1 && x <= (b ?? 0) + 1).map(([, , y]) => y))];
+        };
+        expect(heightsFrom(0, 100)).toEqual([10]);
+        expect(heightsFrom(300, 400)).toEqual([70]);
+    });
+
+    it('PIKTWO-62: every area’s outline has them', () => {
+        const made = AREAS.flatMap(a => pikmin2Extractor().buildAsset(`map.${a.id}`, [inputFile('mine.iso', pikmin2Disc())])).flatMap(o => (o.kind === 'floorplan' ? [o] : []));
+        expect(made).toHaveLength(AREAS.length);
+        expect(made.filter(o => !o.drawing.heights).map(o => o.id)).toEqual([]);
     });
 });
 

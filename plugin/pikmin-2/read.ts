@@ -68,7 +68,8 @@ export interface Place {
     /** the area's gates, bridges, paper bags and clogs; none down a cave, where the area is kept with the others */
     readonly works: readonly KeptWork[];
     /** the creatures about him; none down a cave, which has no map to put them on */
-    readonly foes: readonly LiveFoe[];
+    /** above ground, once the game has made them */
+    readonly foes: readonly LiveFoe[] | undefined;
 }
 
 export interface Pikmin2Raw {
@@ -183,7 +184,7 @@ function readPlace(r: Mem1Reader, system: number, section: number): Place | null
         captains: readCaptains(r, captains),
         full: readFloat(r, r.u32(captains + O.n_settings) + O.n_full),
         works: cave ? [] : readWorks(r),
-        foes: cave ? [] : readFoes(r),
+        foes: cave ? undefined : readFoes(r),
     };
 }
 

@@ -1,0 +1,81 @@
+import fs from 'node:fs';
+import { evaluate, type Condition, type GameState, type InputFile } from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { findLocalEnv } from '../../tools/local-env.mjs';
+import { openGcDisc } from '../gamecube/disc.js';
+import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
+import { KIT, kitGuide, kitItems, kitLayout } from './kit.js';
+import { catalogue } from './pack.js';
+import { readPikmin2Raw } from './read.js';
+import { pikmin2State } from './source.js';
+import { AREAS } from './stages.js';
+
+const stateOf = (f: FakePikmin2): GameState => {
+    const raw = readPikmin2Raw(fakePikmin2Memory(fakePikmin2Mem1(f)));
+    if (!raw) throw new Error('no read');
+    return pikmin2State(raw, 1);
+};
+const holds = (c: Condition | undefined, s: GameState): boolean => c !== undefined && evaluate(c, s) === 'met';
+
+describe('the explorer’s kit', () => {
+    it('PIKTWO-63: all twelve are listed, in the order of the game’s own Items screen', () => {
+        expect(kitLayout).toMatchObject({ kind: 'slotGrid', columns: 3 });
+        expect(kitItems.map(i => i.label)).toEqual(['Mega Tweeter', 'Pluckaphone', 'Solar System', 'Metal Suit Z', 'Scorch Guard', 'Anti-Electrifier', 'Rush Boots', 'Rocket Fist', 'Treasure Gauge', 'Sphere Chart', 'Survey Chart', 'Napsack']);
+        expect(catalogue.inventoryLayouts).toContain(kitLayout);
+        /* each of the ship's own twelve once; the thirteenth, a key, is no piece of it */
+        expect(KIT.map(p => p.index).sort((a, b) => a - b)).toEqual(Array.from({ length: 12 }, (_, i) => i));
+    });
+
+    it('PIKTWO-63: he has a piece once the ship has its treasure, and no other treasure gives one', () => {
+        expect(stateOf({ treasures: [['kit', 0], ['kit', 10], ['kit', 12], ['treasure', 3]] }).inventory).toEqual(['sphere-chart', 'rocket-fist'].sort((a, b) => KIT.findIndex(p => p.id === a) - KIT.findIndex(p => p.id === b)));
+        expect(stateOf({ treasures: [] }).inventory).toEqual([]);
+        /* at the titles nobody's kit is told of */
+        expect(stateOf({ titles: true }).inventory).toBeUndefined();
+    });
+
+    it('PIKTWO-64: each says what it does and where it lies, and opens that place on the Map', () => {
+        const places = new Set(AREAS.flatMap(a => [`${a.id} kit-11-unknown`, ...a.caves.map(c => `${a.id} ${c.id}`)]));
+        expect(kitGuide.map(e => e.id)).toEqual(kitItems.map(i => i.id));
+        expect(kitGuide.filter(e => !e.summary || !e.where || !places.has(`${e.locationId} ${e.pinId}`)).map(e => e.id)).toEqual([]);
+    });
+
+    it('PIKTWO-64: one he hasn’t got has no name until he has been where it lies', () => {
+        const named = (f: FakePikmin2): string[] => kitItems.filter(i => holds(i.revealWhen, stateOf(f))).map(i => i.id);
+        expect(named({ areas: [{}, {}, {}, {}] })).toEqual([]);
+        expect(named({ areas: [{ open: true, visited: true, caves: [[2, 0], [0, 0], [0, 0]] }, {}, {}, {}] })).toEqual(['sphere-chart']);
+        expect(named({ areas: [{}, { open: true, visited: true }, {}, {}] })).toEqual(['survey-chart']);
+        expect(kitGuide.map(e => e.revealWhen)).toEqual(kitItems.map(i => i.revealWhen));
+    });
+});
+
+const DISC = findLocalEnv('PIKMIN2_DISC');
+const TIMEOUT_MS = 120_000;
+
+function discFile(path: string): InputFile {
+    const fd = fs.openSync(path, 'r');
+    return { name: 'mine.iso', size: fs.fstatSync(fd).size, read: (offset, length) => {
+        const out = new Uint8Array(length);
+        return out.subarray(0, fs.readSync(fd, out, 0, length, offset));
+    } };
+}
+
+describe.skipIf(!DISC)('the kit, beside the disc', () => {
+    it('PIKTWO-64: each piece lies on the sublevels it says, with a creature where it says so', { timeout: TIMEOUT_MS }, () => {
+        const disc = openGcDisc(discFile(DISC ?? ''));
+        const text = (path: string): string => Buffer.from(disc.read(path)).toString('latin1').replace(/#.*$/gm, '');
+        /* the disc's own names of the ship's kit, in the order the save counts them */
+        const names = [...text('user/Abe/Pellet/us/item_config.txt').matchAll(/^\s*name\s+(\S+)/gm)].map(m => m[1] ?? '');
+        const lies = AREAS.flatMap(area => area.caves.flatMap((cave, i) =>
+            text(`user/Mukki/mapunits/caveinfo/${area.folder}_${i + 1}.txt`).split('{f000}').slice(1).flatMap((floor, level) =>
+                floor.split(/\s+/).flatMap(word => names.flatMap((name, index) => (word === name || word.endsWith(`_${name}`) ? [{ index, place: cave.id, level: level + 1, held: word !== name }] : []))),
+            ),
+        ));
+        expect(names).toHaveLength(13);
+        for (const { id, index, place, levels, held } of KIT.filter(p => p.levels.length > 0)) {
+            const found = lies.filter(l => l.index === index);
+            expect({ places: [...new Set(found.map(l => l.place))], levels: found.map(l => l.level), held: [...new Set(found.map(l => l.held))] }, id).toEqual({ places: [place], levels: [...levels], held: [held] });
+        }
+        /* the one above ground is in no cave */
+        expect(lies.filter(l => l.index === 11)).toEqual([]);
+    });
+});

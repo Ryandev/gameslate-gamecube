@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { ActorNotesFileSchema, GameStateSchema, guardNotNull, type InputFile } from '@mabelguide/sdk';
+import { ActorNotesFileSchema, GameStateSchema, guardNotNull, type GameState, type InputFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc, type GcDisc } from '../gamecube/disc.js';
 import { FOE_NAMES, SURPRISES } from './creatures.js';
 import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
+import type { LiveFoe } from './foes.js';
 import { buildCreatureNotes, FOES } from './guide/creature-notes.js';
-import { readPikmin2Raw, type Pikmin2Raw } from './read.js';
+import { readPikmin2Raw } from './read.js';
 import { pikmin2State } from './source.js';
 import type { Area } from './stages.js';
 import { readPlaces, type Placed } from './tools/places.js';
@@ -30,7 +31,7 @@ describe('the creatures of the area', () => {
     });
 
     it('PIKTWO-50: the two bloysters are the one manager’s, and each goes by its own name', () => {
-        expect(labels({ live: [{ kind: 101 }, { kind: 71 }], foes: { 71: [1, 0] } })).toEqual(['Toady Bloyster', 'Ranging Bloyster']);
+        expect(labels({ live: [{ kind: 101 }, { kind: 71 }], foes: { 71: [1, 0], 101: [1, 0] } })).toEqual(['Toady Bloyster', 'Ranging Bloyster']);
     });
 
     it('PIKTWO-50: one that hides, one not to be seen, one that is beaten and what is no creature are left out', () => {
@@ -44,6 +45,22 @@ describe('the creatures of the area', () => {
         expect(live({ live: [{ kind: 9, noGauge: true }, { kind: 16, noGauge: true, unseen: true }] })).toEqual([{ label: 'Iridescent Flint Beetle', notes: 'flint_and_glint_beetles_doodlebug', x: 0, y: 0, z: 0 }]);
         /* its gauge comes with the first hit */
         expect(live({ live: [{ kind: 54, left: 50 }], foes: { 54: [0, 1] } })).toMatchObject([{ label: 'Mamuta', health: { left: 50, full: 100 } }]);
+    });
+
+    it('PIKTWO-50: the two that wait in the ground with their gauge on are left out until they come up', () => {
+        const at = (more: object) => labels({ live: [{ kind: 63, ...more }, { kind: 84, left: 60, ...more }] });
+        expect(at({ untouched: true })).toEqual([]);
+        expect(at({})).toEqual(['Hermit Crawmad', 'Creeping Chrysanthemum']);
+        /* others stand there for all to see while no spray can touch them */
+        expect(labels({ live: [{ kind: 2, untouched: true }] })).toEqual(['Red Bulborb']);
+        /* no run has met the chrysanthemum: unhurt, it is not told of either way */
+        expect(labels({ live: [{ kind: 84 }] })).toEqual([]);
+    });
+
+    it('PIKTWO-51: the toady bloyster is as much a secret as the rest until he has met one', () => {
+        const at = { course: 2, live: [{ kind: 101, at: [1, 2, 3] as const }] };
+        expect(live(at)).toEqual([{ label: '?', x: 1, y: 2, z: 3, health: { left: 100, full: 100 }, boss: true }]);
+        expect(live({ ...at, foes: { 101: [0, 3] } })).toMatchObject([{ label: 'Toady Bloyster', notes: 'toady_bloyster', boss: true }]);
     });
 
     it('PIKTWO-51: one nobody expects is "?" and has no card until he has met it; the game’s bosses are told as bosses', () => {
@@ -63,7 +80,10 @@ describe('the creatures of the area', () => {
 
     it('PIKTWO-50: none down a cave, nor before the game has made them', () => {
         expect(live({ live: [{ kind: 2 }], course: 0, cave: ['t_01', 0] })).toBeUndefined();
-        expect(live({ gauges: false })).toEqual([]);
+        /* not made is not none: nothing is said of them */
+        expect(live({ gauges: false })).toBeUndefined();
+        expect(live({ managers: false })).toBeUndefined();
+        expect(live({ live: [] })).toEqual([]);
     });
 
     it('PIKTWO-51: each creature the Map can draw has a card that says how to beat it', () => {
@@ -73,7 +93,7 @@ describe('the creatures of the area', () => {
         const kinds = [...FOE_NAMES.keys(), ...SURPRISES.map(s => s.kind)];
         /* every kind Ref tells of but the flowers */
         expect([...FOE_NAMES.keys()].sort()).toEqual(FOES.filter(f => f.id !== 'candypop').flatMap(f => f.kinds).sort());
-        const enemies = live({ live: kinds.map(kind => ({ kind })), foes: Object.fromEntries(kinds.map(k => [k, [1, 0] as const])) }) ?? [];
+        const enemies = live({ live: kinds.map(kind => ({ kind, left: 50 })), foes: Object.fromEntries(kinds.map(k => [k, [1, 0] as const])) }) ?? [];
         expect(enemies).toHaveLength(kinds.length);
         expect(enemies.filter(e => !actors[e.notes ?? '']?.tip).map(e => e.label)).toEqual([]);
         /* a boss's pin finds its card by its name */
@@ -104,11 +124,11 @@ function discFile(file: string): InputFile {
 const everyDay = (disc: GcDisc, area: Area): Placed[] =>
     [...disc.files.keys()].filter(f => f.startsWith(`user/Abe/map/${area.folder}/`) && f.endsWith('.txt') && !f.endsWith('route.txt')).flatMap(f => readPlaces(Buffer.from(disc.read(f)).toString('latin1')));
 
-const above = (folder: string): { file: string; area: Area; foes: NonNullable<Pikmin2Raw['place']>['foes'] }[] =>
+const above = (folder: string): { file: string; area: Area; foes: readonly LiveFoe[]; state: GameState }[] =>
     fs.readdirSync(folder).filter(f => /^ram-.*\.bin$/.test(f)).sort().flatMap(file => {
         const raw = readPikmin2Raw(fakePikmin2Memory(new Uint8Array(fs.readFileSync(path.join(folder, file)))));
         guardNotNull(raw, () => `${file} does not read`);
-        return raw.place && !raw.place.cave ? [{ file, area: raw.place.area, foes: raw.place.foes }] : [];
+        return raw.place?.foes ? [{ file, area: raw.place.area, foes: raw.place.foes, state: pikmin2State(raw, 1) }] : [];
     });
 
 describe.skipIf(!RUN)('the creatures of a real run', () => {
@@ -118,6 +138,17 @@ describe.skipIf(!RUN)('the creatures of a real run', () => {
         for (const { file, foes } of seen) {
             expect(foes.length, file).toBeGreaterThan(5);
             expect(foes.filter(({ health }) => health && !(health.left > 0 && health.left <= health.full)).map(f => f.kind), file).toEqual([]);
+        }
+    });
+
+    /* the Pool on day 5: a toady bloyster he has not met, and two crawmads waiting in their holes */
+    it('PIKTWO-50: what waits in the ground there is not on the Map, and a big one he has not met has no name', { timeout: TIMEOUT_MS }, () => {
+        const pool = above(RUN ?? '').filter(a => a.area.id === 'perplexing-pool');
+        expect(pool.length).toBeGreaterThan(0);
+        for (const { file, foes, state } of pool) {
+            expect(foes.filter(f => f.kind === 101), file).toHaveLength(1);
+            expect(foes.filter(f => f.kind === 63), file).toEqual([]);
+            expect(state.enemies?.filter(e => e.boss).map(e => [e.label, e.notes]), file).toEqual([['?', undefined]]);
         }
     });
 

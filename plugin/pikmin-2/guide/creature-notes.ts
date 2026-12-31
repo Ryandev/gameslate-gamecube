@@ -1,5 +1,5 @@
 import { ActorNotesFileSchema, actorLabelToSlug, type ActorFacts, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
-import { BIG_ONES, SURPRISES, type Surprise } from '../creatures.js';
+import { SURPRISES, type Surprise } from '../creatures.js';
 import { caveFlag, hasBeen, seenFlag } from '../flags.js';
 import { AREAS } from '../stages.js';
 import { BIG_WAITS, isBig } from './big-waits.js';
@@ -50,7 +50,6 @@ export const FOES: readonly Foe[] = [
     foe('antenna-beetle', 'Antenna Beetle', [41], 'f_04 l_02 l_03', 'It whistles your Pikmin away from you. Whistle them back, and throw at it when it lands.'),
     foe('breadbug', 'Breadbugs', [38], 'y_02 l_03', 'It drags off what your Pikmin carry. Have more pull the other way: dragged to the pod, it is beaten. One thrown on its back also hurts it.'),
     foe('whiskerpillar', 'Ravenous Whiskerpillar', [65], 'forest yakushima last', 'It eats the berries your sprays are made of. One hit ends it.'),
-    foe('toady-bloyster', 'Toady Bloyster', [101], 'yakushima', 'Its back holds the soft part. Stay behind it, with blue Pikmin while there is water, and throw at what sticks up there.'),
     foe('skitter-leaf', 'Skitter Leaf', [79], 'yakushima y_01 l_02', 'It looks like a leaf until it runs. One hit ends it.'),
     foe('mitite', 'Mitites', [68], 'f_01 f_03 l_02', 'They come out of some eggs, and frighten Pikmin into running about. Whistle them back. Beaten, they leave nectar.'),
     foe('candypop', 'Candypop Buds', [3, 4, 5, 6, 7, 8], 't_01 t_02 t_03 f_01 f_02 f_03 f_04 y_01 y_02 y_03 y_04 l_01 l_02', 'No enemy: a Pikmin thrown in comes out as a seed of the flower’s own colour. Each takes only so many, then wilts.'),
@@ -75,6 +74,7 @@ export const SURPRISE_NOTES: Readonly<Record<Surprise, SurpriseNotes>> = {
     'titan-dweevil': { title: 'Titan Dweevil', how: 'It holds four weapons: fire, water, gas and current. Go for one at a time with the Pikmin it does nothing to, until it drops it. With nothing left in its hands, everyone strikes the body.' },
     'segmented-crawbster': { title: 'Segmented Crawbster', how: 'It rolls at you, and boulders fall as it hits the wall. Then it lies on its back for a moment: strike the soft belly.' },
     waterwraith: { title: 'Waterwraith', how: 'Its rollers flatten all it meets, and most Pikmin go right through it. Keep out of its way until you have the heaviest ones: thrown on it, they make it solid, and then everyone can strike.' },
+    'toady-bloyster': { title: 'Toady Bloyster', how: 'Its back holds the soft part. Stay behind it, with blue Pikmin while there is water, and throw at what sticks up there.' },
 };
 
 /* a flower is no enemy, and has no card */
@@ -102,9 +102,9 @@ const surpriseLives = (id: Surprise): readonly string[] => (isBig(id) ? Object.k
 
 export const creatureFacts = (): Record<string, ActorFacts> =>
     Object.fromEntries([
-        ...FOES.map(({ id, title, lives, how }) => {
+        ...FOES.map(({ title, lives, how }) => {
             const codes = lives.split(' ');
-            return page(title, how, codes, { any: PLACES.filter(p => codes.includes(p.code)).map(p => p.been) }, BIG_ONES.some(b => b.id === id));
+            return page(title, how, codes, { any: PLACES.filter(p => codes.includes(p.code)).map(p => p.been) }, false);
         }),
         ...SURPRISES.map(({ id }) => page(SURPRISE_NOTES[id].title, SURPRISE_NOTES[id].how, surpriseLives(id), { flag: seenFlag(id) }, isBig(id))),
     ]);

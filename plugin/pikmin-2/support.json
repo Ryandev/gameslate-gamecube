@@ -51,8 +51,7 @@
             "seen": "Built from the game's own disc, every area above ground."
         },
         "map.hybrid": {
-            "state": "yes",
-            "seen": "Built from the game's own disc: looked at in the Awakening Wood, the Perplexing Pool and the Valley of Repose."
+            "state": "no"
         },
         "map.tilt3d": {
             "state": "yes"
@@ -63,16 +62,16 @@
         },
         "map.heightShading": {
             "state": "yes",
-            "seen": "Built from the game's own disc: high ground is drawn lighter in the outline."
+            "seen": "A test reads two pieces of ground back from the drawing, the higher one higher; every area has them."
         },
         "map.floors": {
-            "state": "na"
+            "state": "no"
         },
         "map.floorNames": {
-            "state": "na"
+            "state": "no"
         },
         "map.floorsBelow": {
-            "state": "na"
+            "state": "no"
         },
         "map.wholeMap": {
             "state": "partial",
@@ -87,8 +86,8 @@
             "seen": "In the Perplexing Pool, by the ship and at a cave’s mouth."
         },
         "map.playerHeading": {
-            "state": "yes",
-            "seen": "In the Perplexing Pool: the arrow turned as he walked, and went to the other captain and back."
+            "state": "partial",
+            "note": "The arrow turned as he walked, by the numbers read; not held against the game's screen."
         },
         "map.fogOfWar": {
             "state": "no"
@@ -136,7 +135,7 @@
             "seen": "Every cave's mouth, built from the disc."
         },
         "map.stairLinks": {
-            "state": "na"
+            "state": "no"
         },
         "map.pointsOfInterest": {
             "state": "yes",
@@ -154,37 +153,42 @@
             "note": "A straight line to any mark, as in every game."
         },
         "items.carried": {
-            "state": "na"
+            "state": "partial",
+            "note": "The twelve pieces of the kit and both sprays; not looked at beside the game's own Items screen."
         },
         "items.equipment": {
-            "state": "na"
+            "state": "partial",
+            "note": "The kit works for both captains once the ship has it; not looked at beside the game's Items screen."
         },
         "items.counts": {
             "state": "yes",
             "seen": "Pikmin outside and at home, treasures, Pokos and the debt, on two saves in the running game."
         },
         "items.vitals": {
-            "state": "yes",
-            "seen": "Both captains at full health, as their gauges showed, and the day’s time running down."
+            "state": "partial",
+            "note": "Both captains at full health, as their gauges showed; no captain was seen hurt."
         },
         "items.level": {
             "state": "na"
         },
         "items.gamePictures": {
-            "state": "na"
+            "state": "no"
         },
         "items.details": {
-            "state": "na"
+            "state": "yes",
+            "seen": "A tap on any of the kit's twelve pieces says what it does, from the game's program."
         },
         "items.whereToFind": {
-            "state": "na"
+            "state": "yes",
+            "seen": "All twelve, by cave and sublevel, held against the disc."
         },
         "items.showOnMap": {
-            "state": "na"
+            "state": "yes",
+            "seen": "All twelve open the cave or the spot they lie in."
         },
         "missions.main": {
-            "state": "yes",
-            "seen": "A row for every treasure above ground, every cave and the debt. On a shared save of day 5, six were done and the rest open."
+            "state": "partial",
+            "note": "Every treasure above ground, every cave and the debt; four done on a day 5 save, none seen ticking in play."
         },
         "missions.walkthrough": {
             "state": "partial",
@@ -284,16 +288,6 @@
     "pictures": [],
     "notInGameReasons": {
         "map.rivals": "The story has no rivals and no other players",
-        "items.level": "There are no levels or experience",
-        "items.equipment": "There is nothing to put on or swap",
-        "map.floors": "No area has one floor over another",
-        "map.floorNames": "No area has one floor over another",
-        "map.floorsBelow": "No area has one floor over another",
-        "map.stairLinks": "No area has one floor over another",
-        "items.carried": "Nothing is carried in a bag",
-        "items.gamePictures": "Nothing is carried in a bag",
-        "items.details": "Nothing is carried in a bag",
-        "items.whereToFind": "Nothing is carried in a bag",
-        "items.showOnMap": "Nothing is carried in a bag"
+        "items.level": "There are no levels or experience"
     }
 }

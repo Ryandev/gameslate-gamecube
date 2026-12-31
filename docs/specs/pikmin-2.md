@@ -93,16 +93,17 @@ and the four areas above ground; the caves, Missions and Ref come after.
 ## Bosses and creatures
 
 - **PIKTWO-47** The two big ones the disc always places above ground, the snagret of the Awakening Wood and the toady
-  bloyster of the Perplexing Pool, have a mark there. The first is "?" until he has met one. A mark is done once the ship
+  bloyster of the Perplexing Pool, have a mark there, "?" until he has met one of its kind. A mark is done once the ship
   has what that very one held; one that held nothing is never done. _(the lead, 2026-12-31)_
 - **PIKTWO-48** Each of the thirteen the game itself runs as bosses has a row in Missions, by its name once he has met it,
   with how to beat it, done once the game's own log has one of its kind beaten. _(the lead, 2026-12-31)_
 - **PIKTWO-49** Until then a row says where something big waits, by sublevel, in places he has been to, and never what. Two
-  that come above ground only on some days are told of from the day on which they can. Where each waits is the
+  that come above ground only on some days are told of from the day on which they can, each in a row of its own. Where each waits is the
   disc's, and a row for a cave opens the cave's mouth on the Map. _(the lead, 2026-12-31)_
 - **PIKTWO-50** The creatures of the area he is in are on the Map where the game has them now, each by its own name, with the
   health its gauge shows; one that never has a gauge is there without. One that is beaten, one that hides in the ground or as
-  a leaf, and what is no creature are left out. None are told of down a cave, which has no map. A read that fails drops the
+  a leaf, and what is no creature are left out; so is a Creeping Chrysanthemum until it is hurt, for no run has met one.
+  None are told of down a cave, which has no map, nor before the game has made them. A read that fails drops the
   whole sample. _(the lead, 2026-12-31)_
 - **PIKTWO-51** One nobody expects is "?" there until he has met it, and has no card. Every other's card says how to beat it.
   _(the lead, 2026-12-31)_
@@ -126,3 +127,9 @@ and the four areas above ground; the caves, Missions and Ref come after.
   needs a purple Pikmin or a spray waits until he has it. _(the lead, 2026-12-31)_
 - **PIKTWO-61** Missions lists the treasures still lying above ground in the areas he has been to, by their place. The chat is
   told which creatures are about, by the names the Map gives them. _(the lead, 2026-12-31)_
+- **PIKTWO-62** The outline is shaded by the ground's own heights: of two pieces of ground the higher is told as higher, each
+  where it lies. _(the lead, 2026-12-31)_
+- **PIKTWO-63** The twelve pieces of the explorer's kit are listed in the order of the game's own Items screen. He has one once the
+  ship has the treasure it is made of. _(the lead, 2026-12-31)_
+- **PIKTWO-64** Each piece says what it does and where it lies, and opens that place on the Map. One he hasn't got has no name
+  until he has been where it lies. Where each lies is the disc's. _(the lead, 2026-12-31)_
