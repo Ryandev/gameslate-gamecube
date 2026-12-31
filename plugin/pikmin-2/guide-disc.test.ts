@@ -5,7 +5,7 @@ import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc, type GcDisc } from '../gamecube/disc.js';
 import { getArchiveFile, readArchive } from '../gamecube/rarc.js';
 import { BIG_ONES, SURPRISES } from './creatures.js';
-import { KIND_NAMES } from './fixtures/kind-names.js';
+import { KIND_NAMES } from './kind-names.js';
 import { SOME_DAYS } from './guide/big-ones.js';
 import { BIG_WAITS } from './guide/big-waits.js';
 import { CAVE_NOTES, type Danger } from './guide/cave-notes.js';

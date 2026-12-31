@@ -139,3 +139,7 @@ and the four areas above ground; the caves, Missions and Ref come after.
   its name once he has met it. The twenty it takes to go down are of the Onions' colours. _(the lead, 2026-12-31)_
 - **PIKTWO-66** Every cave above ground can be tapped on the Map: a clog that lies on a cave's mouth has no mark of its own,
   and the cave's card says it is there and what it takes. _(the lead, 2026-12-31)_
+- **PIKTWO-67** Each creature on the Map and in Ref, and each piece of the kit, has the game's own small picture, made from the
+  player's disc: the one under its own name there, at a whole multiple of its size. Two creatures that stay in one spot have
+  none, and wear the walking one's, whose model and colours the game gives them. One he has not met has "?" and no picture,
+  and a piece he may not name yet has none. _(the lead, 2026-12-31)_

@@ -62,7 +62,7 @@ function lying({ id, place, levels, held, index }: Piece): Lying[] {
     });
 }
 
-export const kitItems: readonly CatalogueItem[] = KIT.flatMap(p => lying(p).map(({ been }) => ({ id: p.id, label: p.name, revealWhen: been })));
+export const kitItems: readonly CatalogueItem[] = KIT.flatMap(p => lying(p).map(({ been }) => ({ id: p.id, label: p.name, icon: p.id, revealWhen: been })));
 
 /** What a tap on a piece says: two of one that opens an area, for that has its name only once he has been there. */
 export const kitGuide: readonly ReferenceEntry[] = KIT.flatMap(p =>

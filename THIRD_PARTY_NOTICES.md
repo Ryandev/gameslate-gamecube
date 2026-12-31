@@ -403,7 +403,7 @@ https://github.com/projectPiki/pikmin2 (CC0 1.0 Universal), the decompilation of
 offsets, ids and file layouts:
 
 - `plugin/pikmin-2/addresses.ts`: the globals from `config/GPVE01/symbols.txt` and the fields of its classes.
-- `plugin/pikmin-2/creatures.ts`, `plugin/pikmin-2/fixtures/kind-names.ts`: the numbers and names of the kinds of creature.
+- `plugin/pikmin-2/creatures.ts`, `plugin/pikmin-2/kind-names.ts`: the numbers and names of the kinds of creature.
 - `plugin/pikmin-2/foes.ts`: where each kind keeps the creatures that live (`EnemyMgrBase`) and the gauges over them (`LifeGaugeMgr`).
 - `plugin/pikmin-2/kept.ts`: how the game keeps an area between two visits (`GeneratorCache` and each thing's own).
 - `plugin/pikmin-2/kit.ts`: the order of the ship's kit (`OlimarData`, `EquipItemList`) and what each piece changes.
@@ -411,6 +411,7 @@ offsets, ids and file layouts:
 - `plugin/pikmin-2/stages.ts`: the areas' numbers and folders (`Stages`, `CourseInfo`), the caves' ids and the colours' order.
 - `plugin/pikmin-2/works.ts`: where the areas kept, and the placers of the one he is in, hang (`GeneratorCache`, `Generator`).
 - `plugin/pikmin-2/tools/collision.ts`: an area's ground (`GridDivider::read`) and its water (`SeaMgr::read`).
+- `plugin/pikmin-2/tools/pictures.ts`: which archives hold the small pictures (`EnemyTexMgr`, `ResultTexMgr`), and what the fixed larva and groink are drawn from (`FixKabutoMgr`, `MiniHoudaiMgr`).
 - `plugin/pikmin-2/tools/places.ts`: the lists of what an area places (`GeneratorMgr::read` and each item's own).
 - `plugin/pikmin-2/tools/pins.ts`: when an Onion stands where, and what each gate, bridge and weight is.
 

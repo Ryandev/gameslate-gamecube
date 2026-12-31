@@ -1,5 +1,5 @@
 import { ActorNotesFileSchema, actorLabelToSlug, type ActorFacts, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
-import { SURPRISES, type Surprise } from '../creatures.js';
+import { FOE_NAMES, SURPRISES, type Surprise } from '../creatures.js';
 import { caveFlag, hasBeen, seenFlag } from '../flags.js';
 import { AREAS } from '../stages.js';
 import { BIG_WAITS, isBig } from './big-waits.js';
@@ -77,6 +77,11 @@ export const SURPRISE_NOTES: Readonly<Record<Surprise, SurpriseNotes>> = {
     'toady-bloyster': { title: 'Toady Bloyster', how: 'Its back holds the soft part. Stay behind it, with blue Pikmin while there is water, and throw at what sticks up there.' },
 };
 
+/** What each kind is called, by the game's own number of it. */
+export const CREATURE_LABELS: ReadonlyMap<number, string> = new Map<number, string>([...FOE_NAMES, ...SURPRISES.map(({ id, kind }) => [kind, SURPRISE_NOTES[id].title] as const)]);
+
+const namesOf = (kinds: readonly number[]): string[] => kinds.flatMap(kind => CREATURE_LABELS.get(kind) ?? []);
+
 /* a flower is no enemy, and has no card */
 const PLACES = AREAS.flatMap(({ id, folder, caves }) => [{ code: folder, area: id, been: hasBeen(id) }, ...caves.map(c => ({ code: c.code, area: id, been: { flag: caveFlag(c.id) } }))]);
 
@@ -94,7 +99,7 @@ export const CREATURES: ActorNotesReference = {
 
 /* the areas it lives in, or down whose caves it does */
 const areasOf = (codes: readonly string[]): string[] => [...new Set(PLACES.filter(p => codes.includes(p.code)).map(p => p.area))];
-const page = (title: string, how: string, codes: readonly string[], seenWhen: Condition, isBoss: boolean): [string, ActorFacts] => [actorLabelToSlug(title), { name: title, seenWhen, tip: how, filters: { area: areasOf(codes), ...(isBoss ? { kind: ['boss'] } : {}) } }];
+const page = (title: string, own: string | undefined, how: string, codes: readonly string[], seenWhen: Condition, isBoss: boolean): [string, ActorFacts] => [actorLabelToSlug(title), { name: title, ...(own === undefined ? {} : { picture: actorLabelToSlug(own) }), seenWhen, tip: how, filters: { area: areasOf(codes), ...(isBoss ? { kind: ['boss'] } : {}) } }];
 
 /* Mamuta is no boss of the game's, so it has no row in Missions to say where it waits */
 const MAMUTA_LIVES = ['t_03', 'l_01', 'l_02'];
@@ -102,10 +107,12 @@ const surpriseLives = (id: Surprise): readonly string[] => (isBig(id) ? Object.k
 
 export const creatureFacts = (): Record<string, ActorFacts> =>
     Object.fromEntries([
-        ...FOES.map(({ title, lives, how }) => {
+        /* on the Map each kind has its own picture over its page's words. With no name it is no page of Ref's */
+        ...FOES.flatMap(({ kinds, how }) => namesOf(kinds).map((name): [string, ActorFacts] => [actorLabelToSlug(name), { tip: how, picture: actorLabelToSlug(name) }])),
+        ...FOES.map(({ title, kinds, lives, how }) => {
             const codes = lives.split(' ');
-            return page(title, how, codes, { any: PLACES.filter(p => codes.includes(p.code)).map(p => p.been) }, false);
+            return page(title, namesOf(kinds)[0], how, codes, { any: PLACES.filter(p => codes.includes(p.code)).map(p => p.been) }, false);
         }),
-        ...SURPRISES.map(({ id }) => page(SURPRISE_NOTES[id].title, SURPRISE_NOTES[id].how, surpriseLives(id), { flag: seenFlag(id) }, isBig(id))),
+        ...SURPRISES.map(({ id }) => page(SURPRISE_NOTES[id].title, SURPRISE_NOTES[id].title, SURPRISE_NOTES[id].how, surpriseLives(id), { flag: seenFlag(id) }, isBig(id))),
     ]);
 export const buildCreatureNotes = (): AssetOutput => ({ kind: 'notes', id: CREATURE_NOTES, json: JSON.stringify(ActorNotesFileSchema.parse({ actors: creatureFacts() })) });

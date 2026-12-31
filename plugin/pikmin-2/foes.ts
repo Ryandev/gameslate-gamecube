@@ -3,8 +3,8 @@ import { actorLabelToSlug, type EnemyActor } from '@mabelguide/sdk';
 import type { Mem1Reader } from '../gamecube/mem1.js';
 import { linked, type Vec } from '../pikmin/reads.js';
 import { BLOYSTERS, MARK, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S } from './addresses.js';
-import { BIG_ONES, FOE_NAMES, SURPRISES } from './creatures.js';
-import { FOES, SURPRISE_NOTES } from './guide/creature-notes.js';
+import { BIG_ONES, SURPRISES } from './creatures.js';
+import { CREATURE_LABELS } from './guide/creature-notes.js';
 
 /*
  * The creatures of the area he is in. The game hangs a life gauge on every one it makes, shown or
@@ -70,13 +70,10 @@ export function readFoes(r: Mem1Reader): LiveFoe[] | undefined {
 
 const isBig = (kind: number): boolean => BIG_ONES.some(b => b.kind === kind);
 
-/** Its page in Ref, whose words are its card's, and what it is called; undefined for what is no creature to fight. */
-function pageOf(kind: number): { readonly title: string; readonly name: string; readonly surprise: boolean } | undefined {
-    const surprise = SURPRISES.find(s => s.kind === kind);
-    if (surprise) return { title: SURPRISE_NOTES[surprise.id].title, name: SURPRISE_NOTES[surprise.id].title, surprise: true };
-    const name = FOE_NAMES.get(kind);
-    const title = FOES.find(f => f.kinds.includes(kind))?.title;
-    return name !== undefined && title !== undefined ? { title, name, surprise: false } : undefined;
+/** What it is called, which is what its card goes by; undefined for what is no creature to fight. */
+function pageOf(kind: number): { readonly name: string; readonly surprise: boolean } | undefined {
+    const name = CREATURE_LABELS.get(kind);
+    return name === undefined ? undefined : { name, surprise: SURPRISES.some(s => s.kind === kind) };
 }
 
 /** What the Map calls one he has not met. */
@@ -91,7 +88,7 @@ export function enemiesOf(foes: readonly LiveFoe[], { isMet, isMarked }: { reado
         return {
             id,
             label: known ? page.name : NOT_MET,
-            ...(known ? { notes: actorLabelToSlug(page.title) } : {}),
+            ...(known ? { notes: actorLabelToSlug(page.name) } : {}),
             x,
             y,
             z,

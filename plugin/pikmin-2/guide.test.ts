@@ -211,7 +211,7 @@ describe('Ref', () => {
     });
 
     it('PIKTWO-58: the creatures can be picked by area, where he is first, and the bosses by themselves', () => {
-        const facts = Object.values(creatureFacts());
+        const facts = Object.values(creatureFacts()).filter(c => c.name !== undefined);
         expect(actorFilterEntryProblems(CREATURES.filters, { actors: creatureFacts() })).toEqual([]);
         expect(facts.filter(c => (c.filters?.area ?? []).length === 0).map(c => c.name)).toEqual([]);
         expect(facts.filter(c => c.filters?.kind).map(c => c.name).sort()).toEqual(Object.values(KINDS).sort());

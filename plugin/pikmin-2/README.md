@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | exits, items, objectives, POIs, wayfind, notes | items (partial)+gear; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
+| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, wayfind, notes | items (partial)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
 
-**3 stars: 63%**
+**3 stars: 67%**
 
-Map 11 of 31, Items 4 of 8, Missions 2 of 8, Manual 12 of 14, Chat 2 of 3
+Map 12 of 31, Items 4 of 8, Missions 2 of 8, Manual 12 of 14, Chat 2 of 3
 
 Not in this game: Rivals and other players (The story has no rivals and no other players); Level and experience (There are no levels or experience)
 
@@ -52,11 +52,12 @@ own disc's; only names are here.
 - **What is drawn:** the area's own model from straight above, its textures mixed as the game mixes them.
 - **The outline** is the ground a captain can walk: the disc marks what is too steep, and that is left out. Ground that
   runs on over the cliffs is cut 600 units from the last way, treasure or cave.
-- **Pins:** the ship, the Onions, the 26 treasures, every cave's mouth, gates, bridges, paper bags, seesaws and clogs. All but the seesaws tick once done. A
+- **Pins:** the ship, the Onions, the 26 treasures, every cave's mouth, gates, bridges, paper bags, seesaws and clogs; the one clog on a cave's mouth is
+  told on the cave's card. All but the seesaws tick once done. A
   treasure a creature has is marked where the creature lives.
 - **Big ones:** the two the disc always places above ground have a mark, "?" until he has met its kind.
 - **Creatures:** those of the area he is in are where the game has them now, with their health and how to beat them. One nobody expects is
-  "?" until he has met it. What hides is left out until it shows itself, and a Creeping Chrysanthemum until it is hurt.
+  "?" until he has met it. Each has the game's own small picture, as Ref and the kit do. What hides is left out until it shows itself, and a Creeping Chrysanthemum until it is hurt.
 - **Names:** a treasure goes by its name once the ship has it, a cave once he has been down it, as in the game.
 
 ## Vitals, Inventory, Missions & Reference

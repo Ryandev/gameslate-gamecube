@@ -25,8 +25,8 @@ const labels = (f: FakePikmin2) => live(f)?.map(e => e.label);
 describe('the creatures of the area', () => {
     it('PIKTWO-50: each is where the game has it, by its own name, with what its gauge shows', () => {
         expect(live({ live: [{ kind: 42, at: [10, 20, -30], left: 61.4, full: 750 }, { kind: 17, at: [1, 2, 3] }] })).toEqual([
-            { label: 'Orange Bulborb', notes: 'full_grown_bulborbs', x: 10, y: 20, z: -30, health: { left: 61, full: 750 } },
-            { label: 'Yellow Wollywog', notes: 'wollywogs', x: 1, y: 2, z: 3, health: { left: 100, full: 100 } },
+            { label: 'Orange Bulborb', notes: 'orange_bulborb', x: 10, y: 20, z: -30, health: { left: 61, full: 750 } },
+            { label: 'Yellow Wollywog', notes: 'yellow_wollywog', x: 1, y: 2, z: 3, health: { left: 100, full: 100 } },
         ]);
     });
 
@@ -42,7 +42,7 @@ describe('the creatures of the area', () => {
     });
 
     it('PIKTWO-50: one that never has a gauge is there without health, but not while it is not to be seen', () => {
-        expect(live({ live: [{ kind: 9, noGauge: true }, { kind: 16, noGauge: true, unseen: true }] })).toEqual([{ label: 'Iridescent Flint Beetle', notes: 'flint_and_glint_beetles_doodlebug', x: 0, y: 0, z: 0 }]);
+        expect(live({ live: [{ kind: 9, noGauge: true }, { kind: 16, noGauge: true, unseen: true }] })).toEqual([{ label: 'Iridescent Flint Beetle', notes: 'iridescent_flint_beetle', x: 0, y: 0, z: 0 }]);
         /* its gauge comes with the first hit */
         expect(live({ live: [{ kind: 54, left: 50 }], foes: { 54: [0, 1] } })).toMatchObject([{ label: 'Mamuta', health: { left: 50, full: 100 } }]);
     });

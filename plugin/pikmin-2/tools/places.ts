@@ -161,13 +161,16 @@ const WRITTEN_FOR_MOST = 128;
 const MOST_OF_ALL = 1000;
 const strength = (written: number): number => (written === WRITTEN_FOR_MOST ? MOST_OF_ALL : written);
 
-/** A list of treasures: its count, then a pair of words for each fact of each, closed by the word `end`. */
+/* a list of treasures: its count, then a pair of words for each fact of each, closed by the word `end` */
+const entriesOf = (text: string): (readonly Node[])[] => nodesOf(text).filter(n => typeof n !== 'string');
+
+/** What the disc's own files go by for each thing of one of the game's lists, in its order. */
+export const readNames = (text: string): string[] => entriesOf(text).map(entry => word(entry[entry.indexOf('name') + 1]));
+
 export function readLoads(text: string): Load[] {
-    return nodesOf(text)
-        .filter(n => typeof n !== 'string')
-        .map(entry => {
-            const fact = (name: string): number => num(entry[entry.indexOf(name) + 1]);
-            const deep = fact('depth');
-            return { least: strength(fact('min')), most: fact('max'), buried: deep <= 0 ? 'no' : deep < fact('depth_max') ? 'partly' : 'whole' };
-        });
+    return entriesOf(text).map(entry => {
+        const fact = (name: string): number => num(entry[entry.indexOf(name) + 1]);
+        const deep = fact('depth');
+        return { least: strength(fact('min')), most: fact('max'), buried: deep <= 0 ? 'no' : deep < fact('depth_max') ? 'partly' : 'whole' };
+    });
 }

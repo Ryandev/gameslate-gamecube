@@ -1,12 +1,15 @@
 import fs from 'node:fs';
-import type { InputFile } from '@mabelguide/sdk';
+import { actorLabelToSlug, type InputFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
+import { CREATURE_LABELS } from '../guide/creature-notes.js';
+import { KIT } from '../kit.js';
 import { AREAS, PIKMIN2_US_BUILD } from '../stages.js';
 import { GROUND_TREASURES } from '../treasures.js';
 import { filesOf, pinsOf } from './assets.js';
 import { groundOf } from './maps.js';
+import { buildPictures } from './pictures.js';
 
 /*
  * The readers on the player's own disc image (PIKMIN2_DISC): skipped unless it's set, as the disc
@@ -38,6 +41,15 @@ describe.skipIf(!discPath)('the disc itself', () => {
         expect(found.flatMap(f => f.pins.filter(p => p.category === 'bosses').map(p => [f.area.id, p.id]))).toEqual([['awakening-wood', 'boss-burrowing-snagret'], ['perplexing-pool', 'boss-toady-bloyster']]);
         /* each of the three waits somewhere until it is found */
         expect([...new Set(found.flatMap(f => f.pins.filter(p => p.id.endsWith('-onion-waiting')).map(p => p.id)))].sort()).toEqual(['blue-onion-waiting', 'red-onion-waiting', 'yellow-onion-waiting']);
+    });
+
+    it('PIKTWO-67: has a picture for every creature with a name and every piece of the kit, no two the same', { timeout: TIMEOUT_MS }, () => {
+        const made = buildPictures(disc()).flatMap(o => (o.kind === 'image' ? [o] : []));
+        const names = [...new Set([...CREATURE_LABELS.values()].map(actorLabelToSlug)), ...KIT.map(p => p.id)];
+        expect(made.map(o => o.id)).toEqual(names);
+        expect(new Set(made.map(o => Buffer.from(o.pixels).toString('base64'))).size).toBe(names.length);
+        /* each shows something, on nothing */
+        expect(made.filter(o => { const alpha = o.pixels.filter((_, i) => i % 4 === 3); return !alpha.includes(0) || !alpha.includes(255); }).map(o => o.id)).toEqual([]);
     });
 
     it('PIKTWO-66: nothing else has its mark where a cave has, and the one cave under a clog says so', { timeout: TIMEOUT_MS }, () => {

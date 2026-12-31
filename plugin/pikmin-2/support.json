@@ -14,7 +14,7 @@
         "geometry": "3d_mesh",
         "layers": "single",
         "actors": {
-            "enemies": "dots",
+            "enemies": "tokens",
             "npcs": "none",
             "rivalsOrPlayers": "none"
         }
@@ -23,7 +23,7 @@
         "health",
         "healthMax"
     ],
-    "icons": "none",
+    "icons": "rom",
     "reference": [
         "how_to_play",
         "moves",
@@ -51,7 +51,8 @@
             "seen": "Built from the game's own disc, every area above ground."
         },
         "map.hybrid": {
-            "state": "no"
+            "state": "yes",
+            "seen": "On the built maps of the areas, 2026-12-31: the outline’s lines lie on the picture’s edges."
         },
         "map.tilt3d": {
             "state": "yes"
@@ -101,7 +102,8 @@
             "note": "Above ground, each where the running game had it; none down a cave, which has no map."
         },
         "map.enemyPictures": {
-            "state": "no"
+            "state": "partial",
+            "note": "Above ground, the game’s own picture for every kind the Map draws, once built; one not met yet is a ?."
         },
         "map.enemyHealthBars": {
             "state": "partial",
@@ -172,7 +174,8 @@
             "state": "na"
         },
         "items.gamePictures": {
-            "state": "no"
+            "state": "partial",
+            "note": "All twelve pieces of the kit, built from the disc; not looked at in the app yet."
         },
         "items.details": {
             "state": "yes",
@@ -246,7 +249,8 @@
             "seen": "Every kind the disc places has its words, but for harmless flies and pellet plants."
         },
         "ref.enemyPictures": {
-            "state": "no"
+            "state": "partial",
+            "note": "The game’s own picture of every creature, built from the disc; not looked at in the app yet."
         },
         "ref.enemyWeaknesses": {
             "state": "yes",

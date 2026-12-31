@@ -6,7 +6,7 @@ import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc } from '../gamecube/disc.js';
 import { FOE_KINDS, KEPT_BYTES } from './addresses.js';
 import { BIG_ONES, SURPRISES } from './creatures.js';
-import { KIND_NAMES } from './fixtures/kind-names.js';
+import { KIND_NAMES } from './kind-names.js';
 import { workFlag } from './flags.js';
 import { FOES } from './guide/creature-notes.js';
 import { readKept, type KeptWork } from './kept.js';
