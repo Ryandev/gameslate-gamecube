@@ -5,7 +5,7 @@
         {
             "id": "GPVE01.00",
             "label": "US (GPVE01)",
-            "verification": "unit_only"
+            "verification": "shared_save"
         }
     ],
     "map": {
@@ -77,12 +77,12 @@
             "note": "The four areas above ground; a cave's floors are put together anew each time."
         },
         "map.playerPosition": {
-            "state": "partial",
-            "note": "Read and tested; not yet seen beside the running game."
+            "state": "yes",
+            "seen": "In the Perplexing Pool, by the ship and at a cave’s mouth."
         },
         "map.playerHeading": {
             "state": "partial",
-            "note": "Read and tested; not yet seen beside the running game."
+            "note": "Turns as he walks; not yet held against the game’s own map."
         },
         "map.fogOfWar": {
             "state": "no"
@@ -109,8 +109,8 @@
             "state": "no"
         },
         "map.people": {
-            "state": "partial",
-            "note": "The other captain; not yet seen beside the running game."
+            "state": "yes",
+            "seen": "The other captain by the ship, while the first walked off."
         },
         "map.rivals": {
             "state": "na"
@@ -132,7 +132,7 @@
         },
         "map.clearsFound": {
             "state": "partial",
-            "note": "Treasures, caves, gates and bridges tick; not yet seen beside the running game."
+            "note": "What a save has done is ticked; nothing was seen ticking in the running game."
         },
         "map.nextMarked": {
             "state": "no"
@@ -147,12 +147,12 @@
             "state": "na"
         },
         "items.counts": {
-            "state": "partial",
-            "note": "Pikmin, treasures, Pokos, the debt, sprays and berries; not yet seen beside the running game."
+            "state": "yes",
+            "seen": "Pikmin outside and at home, treasures, Pokos and the debt, on two saves in the running game."
         },
         "items.vitals": {
             "state": "partial",
-            "note": "Both captains' health and the day's time; not yet seen beside the running game."
+            "note": "The day’s time in the running game; both captains’ health read from that run’s memory."
         },
         "items.level": {
             "state": "na"
@@ -171,7 +171,7 @@
         },
         "missions.main": {
             "state": "partial",
-            "note": "Every treasure above ground, every cave and the debt; not seen ticking in the running game."
+            "note": "Every treasure above ground, every cave and the debt; none was seen ticking in the running game."
         },
         "missions.walkthrough": {
             "state": "no"
@@ -242,7 +242,7 @@
         },
         "ref.fillsInAsYouPlay": {
             "state": "partial",
-            "note": "By where he has been and what he has met; not seen in the running game."
+            "note": "By where he has been and what he has met; not looked at beside the running game."
         },
         "chat.knowsYourGame": {
             "state": "partial",

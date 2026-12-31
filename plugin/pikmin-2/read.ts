@@ -89,7 +89,7 @@ function readTreasures(r: Mem1Reader, play: number): Set<string> {
     return new Set(LISTS.flatMap(list => kinds(r, found, list).flatMap((mark, i) => ((mark & EARNED) === 0 ? [] : [treasureId(list, i)]))));
 }
 
-/** The treasures the cave's pod holds: the ship's own once he is out. */
+/** What the cave's pod holds: marked as found when the pod takes it, unmarked again if he gives up, counted for the cave once he is out. */
 function readPod(r: Mem1Reader, play: number): number {
     const pod = r.u32(play + O.p_pod);
     return LISTS.flatMap(list => kinds(r, pod, list)).reduce((sum, n) => sum + n, 0);

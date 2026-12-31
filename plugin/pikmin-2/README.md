@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin 2](README.md) | `GPVE01.00` (unit) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading) | exits, items, objectives, POIs, auto-hide, notes | counters; missions (main) | ref (3) |
+| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading) | exits, items, objectives, POIs, auto-hide, notes | counters; missions (main) | ref (3) |
 
-**1.5 stars: 31%**
+**1.5 stars: 33%**
 
-Map 9 of 31, Items 0 of 7, Missions 0 of 8, Manual 4 of 14, Chat 0 of 3
+Map 11 of 31, Items 1 of 7, Missions 0 of 8, Manual 4 of 14, Chat 0 of 3
 
 Not in this game: Rivals and other players (The story has no rivals and no other players); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience)
 
@@ -68,7 +68,7 @@ own disc's; only names are here.
 | What a button does, what a colour is good for, how a creature is beaten | Reference |
 | How deep he is down a cave, and what this trip has brought | Inventory |
 
-Later, in this order: a run beside the game; the caves' floors, if a map laid out while the game runs can be drawn.
+Later: the caves' floors, if a map laid out while the game runs can be drawn.
 
 ## Limitations
 
@@ -78,7 +78,8 @@ Later, in this order: a run beside the game; the caves' floors, if a map laid ou
 - **Not shown:** creatures, mitites, and the flowers and pellets that give new Pikmin.
 - **Not shown:** water in Render: the game draws it apart. The outline has it blue.
 - **Not shown:** Next, and how to beat a boss before the game's log has it: he has beaten one, or lost Pikmin to it.
-- **Can be wrong:** nothing here has been seen beside a running game yet.
+- **Can be wrong:** no treasure, gate or bridge has been seen to tick in a running game, and none was seen to go to the pod; what was seen is under Verification.
+- **Can be wrong:** down a cave the count of treasures goes up as soon as the pod has one, and goes back if he gives up; the Pokos and the cave's own count wait until he is out. That is the game's program, read and not seen.
 - **Not supported:** playing on a RetroArch Dolphin core built before 2026-10-23, if this game goes as Pikmin does, which often
   freezes there without Mabel too ([its README](../pikmin/README.md) says how we found out). Update the core first.
 - **Not supported:** the European and Japanese versions, and the Wii's.
@@ -92,4 +93,28 @@ read. `saves.test.ts` reads five shared saves (`PIKMIN2_SAVES`; from the Interne
 each area kept ends at its own sizes, and its gates, bridges, bags and clogs are the very ones the Map ticks, in all four
 areas; and every kind of creature beaten in them has its words in Reference, but for the pellet plants, harmless flies
 and the wraith's rollers. `guide-disc.test.ts` holds the guide's numbers and places against the disc. What is read of the area he is in is held by the game's program (which functions each kind has) and by made-up
-memory only, until a run. The maps and pins were looked at as pictures. Nothing has been started on the gaming PC.
+memory. The maps and pins were looked at as pictures.
+
+**Beside the running game** (2026-12-31, headless and silent, RetroArch's Dolphin core of 2026-12-30, Vulkan), on two of those
+saves: day 5 (save 26831, sha1 `ce84fe48ee37a81b450ffe1404ae1d821c66b77c`) and day 80 (save 22320, sha1
+`d91839fa71b9bd8d882fb4a2102b624bf94f5c29`). Three runs in play, of 270, 190 and 190 seconds; none froze.
+
+| Seen on the game's screen | Mabel |
+|---|---|
+| Choosing a save and an area: day 5, 1452 Pokos, 8 treasures; Perplexing Pool: none above ground, 1 in the Citadel of Spiders | the same |
+| Landed there: nobody outside, 51 Pikmin in all | 25 red in the Onion, 14 purple and 12 white in the ship: 51 |
+| All 25 red called out; the red Onion empty | 25 red outside, none in the Onion |
+| The other captain taken, then the first again | the arrow goes to the one and back; the other is on the Map where he stands |
+| Walked to the cave's mouth | the arrow on that cave's pin; the day's time runs down |
+| Down the Citadel of Spiders, sublevel 1, 25 Pikmin | the cave by name, sublevel 1, nothing in the pod, 25 outside; no map, as said above |
+| All Pikmin lost down there: "Treasures Salvaged", no Pokos, 1452 so far | the menus; 1452 Pokos, 8 treasures |
+| Day 80, landed: 672 Pikmin in all, the debt paid | 153 red, 235 yellow, 194 blue, 68 purple, 22 white: 672; 201 of 201 treasures |
+
+It found one fault: full health was read from the wrong place, so Inventory showed an error for the other captain's health.
+It is read rightly now: on that run's own memory both captains are at 50 of 50, as their full gauges show.
+
+**When a treasure counts** is from the game's program (`firstCarryPellet`, `accountEarnings` and `losePellet` in the decompilation),
+for no treasure reached the pod in the runs: the pod taking it marks it as found; the Pokos and the cave's count follow when
+he is out; giving up, or losing both captains or every Pikmin, unmarks it.
+
+**Still to be seen:** a treasure carried to the ship or the pod, a gate or bridge done, a cave left by its geyser, a day's end.

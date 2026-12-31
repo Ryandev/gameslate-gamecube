@@ -26,7 +26,7 @@ export const DAY_COUNTER = 'day';
 export const POKOS_COUNTER = 'pokos';
 export const TREASURES_COUNTER = 'treasures';
 export const DEBT_COUNTER = 'debt';
-/** How deep he is in a cave, and the treasures its pod holds: they count once he is out again. */
+/** How deep he is in a cave, and what its pod holds: found already, but not in the cave's own count, nor its Pokos in the ship's, until he is out. */
 export const LEVEL_COUNTER = 'sublevel';
 export const POD_COUNTER = 'pod';
 export const PARTNER_COUNTER = 'partner';

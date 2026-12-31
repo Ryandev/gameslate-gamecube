@@ -14,6 +14,8 @@ const PLACE = { system: 0x80600000, section: 0x80601000, state: 0x80602000, cour
 const CAVE_BYTES = 0x100;
 const VISITS = 0x80;
 const LIST_BYTES = 0x200;
+/** Seen in the running game, 2026-12-31: full health lies here in the captains' settings. */
+const FULL_HEALTH_AT = 0x9d0;
 const MOST_CAPTAINS = 2;
 
 export interface FakeCaptain {
@@ -167,7 +169,8 @@ function putPlace(put: Put, f: FakePikmin2): void {
     put.u32(PLACE.captains + O.n_list, PLACE.list);
     put.u32(PLACE.captains + O.n_free, PLACE.free);
     put.u32(PLACE.captains + O.n_settings, PLACE.settings);
-    put.f32(PLACE.settings + O.n_full, 200);
+    /* where the running game has it, not where the reader looks: a wrong place there passed every test */
+    put.f32(PLACE.settings + FULL_HEALTH_AT, 200);
     const his = f.captains ?? [{}];
     for (let i = 0; i < MOST_CAPTAINS; i++) {
         const [captain, own] = [his[i], PLACE.list + i * O.a_bytes];

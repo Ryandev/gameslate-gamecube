@@ -80,7 +80,7 @@ export const PIKMIN2_OFFSETS = {
     n_list: 0x28,
     n_free: 0x2c,
     n_settings: 0xc8,
-    n_full: 0x27c + 0x9b8 + 0x18,
+    n_full: 0x9b8 + 0x18,
     /* Navi */
     a_bytes: 0x320,
     a_facing: 0x1fc,

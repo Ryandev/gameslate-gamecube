@@ -60,7 +60,8 @@ const HOW_TO_PLAY: ReferenceSection = {
             notes: [
                 'The day stands still while you are down there.',
                 'The game saves at each new sublevel, so a bad one can be tried again.',
-                'The treasures count once you are out again, by a geyser. Give up half way and what the pod holds is lost.',
+                'A treasure counts as found as soon as the pod has it. Its Pokos, and the count for the cave, come once you are out again, by a geyser.',
+                'Give up half way, or lose both captains or every Pikmin, and what the pod holds is lost.',
                 'Each sublevel is laid out anew every time; what is on it stays the same.',
                 'Before you go in, see in Missions what waits there and whom to bring.',
             ],
