@@ -406,3 +406,5 @@ confirmed on the game's screen shipped as not tracked.
   is still dropped when the game steps under it. _(the lead session, 2026-12-29, after Doom's: at a call an
   actor, a crowd took longer than a frame on a busy PC, so the poll was made three times over and often gave
   nothing)_
+- **TWW-86** A step whose spot is out at sea, where an island's picture has nothing, shows what is to be had there:
+  each shard, and the pirates' bombs. _(the lead, 2026-12-31: most of these pictures were empty)_

@@ -481,6 +481,8 @@ export interface NextMark {
 }
 
 const FRIGATE = 'space-pirate-frigate';
+/** the frigate's last room down, where its fight is */
+export const REACTOR_CORE = 25;
 const CRATER = 'impact-crater';
 const TEMPLE_ROOM = 16;
 const CRATER_GOALS = [
@@ -490,6 +492,8 @@ const CRATER_GOALS = [
 ];
 
 export const NEXT_MARKS: readonly NextMark[] = [
+    /* its own name is a surprise */
+    { pinId: 'next-explore-frigate', goal: { locationId: FRIGATE, pinId: 'next-explore-frigate' }, world: FRIGATE, room: REACTOR_CORE, label: 'The bottom of the ship' },
     { pinId: 'next-leave-frigate', goal: { locationId: FRIGATE, pinId: 'next-leave-frigate' }, world: FRIGATE, room: 0, label: 'Your ship' },
     ...CRATER_GOALS.flatMap((g): NextMark[] => {
         const goal = { locationId: CRATER, pinId: g.pinId } as const;

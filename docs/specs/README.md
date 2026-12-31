@@ -27,7 +27,7 @@ particular to these games is here.
 
 | File | Ids |
 |---|---|
-| `wind-waker.md` | `TWW-01` … `TWW-61` |
+| `wind-waker.md` | `TWW-01` … `TWW-86` |
 | `pads.md` | PAD |
 | `metroid-prime.md` | PRIME |
 | `metroid-prime-2.md` | ECHOES |

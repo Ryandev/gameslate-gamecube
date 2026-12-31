@@ -22,7 +22,7 @@ artifacts).
   game's own map shows its room, whose name says the same. _(the lead, 2026-12-29)_
 - **PRIME-09** A pickup, station, elevator or door in a room the game's own map doesn't show yet is
   not on the Map at all, not even as a "?", below "Everything"; the room keeps its shape in the
-  outline. A used Map Station shows them as it shows the room. _(the lead, 2026-12-29, in place of
+  outline. A used Map Station shows them as it shows the room. Next's own mark (PRIME-11) is the exception. _(the lead, 2026-12-29, in place of
   the "?" of the same day)_
 - **PRIME-10** A pin's picture stands out from the pack's dark ground: only the core's orange,
   yellow and grey pins and its plain ones do, so no pin is red, blue, green or purple. _(the lead,
@@ -32,8 +32,8 @@ artifacts).
   or boss the player hasn't met. With hints switched off in the game Next still names it: a player
   who opens Next wants to know, the spoiler level governs the rest, and no text promises a hint
   from the game. The mark is the room's, by the room's name as Missions says it, never by what lies
-  there. Every step names a pin but a look round, the frigate's first and the search for the
-  artifacts, which name no one place. _(the lead, 2026-12-29)_
+  there. Every step names a pin but a look round and the search for the artifacts, which name no one
+  place. The frigate's first is marked at the bottom of the ship, in those words and not the room's name. _(the lead, 2026-12-29)_
 - **PRIME-12** Next follows what the story needs, not the hints' numbers: a place skipped or done
   early never holds it up, and it never sends her back to one that is done with. Nor does it go on
   before a place is done: a boss beaten with its prize still there, or an elevator ridden early,
@@ -76,3 +76,7 @@ take the place of the shapes the game's own map screen has. When a room is on sh
   _(the lead, 2026-12-30)_
 - **PRIME-21** Each floor is built by itself, so a builder holds one picture at a time; a floor that fails is
   named and leaves the others built. _(the lead, 2026-12-30)_
+- **PRIME-22** The picture on Next, once Show how is tapped, is of the place the step is for: about its mark, with
+  the room it is in drawn, though the game's map doesn't show the room yet. No step's picture is the empty part of
+  a map, in this game or the plugin's others. _(the lead, 2026-12-31: on a new game it was all but black, the
+  middle of the frigate's map, where there is no room)_

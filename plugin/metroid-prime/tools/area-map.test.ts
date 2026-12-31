@@ -7,7 +7,7 @@ import type { Vec3 } from '../../metroid/cursor.js';
 import { mappedSet, stationFlag, visitedSet } from '../source.js';
 import { PRIME_PICKUPS } from '../pickups.js';
 import { PRIME_WORLDS, type PrimeWorldId } from '../worlds.js';
-import { pinCell } from '../../metroid/cells.js';
+import { pinCell, roomCell } from '../../metroid/cells.js';
 import { buildWorldMap, doorPins, roomShown, worldTold, type PlacedRoom } from './area-map.js';
 import type { DoorKind } from './mapa.js';
 
@@ -117,8 +117,10 @@ describe("a room the game's own map doesn't show yet", () => {
         for (const pin of level.landmarks) {
             const cell = pin.cell ?? '';
             const at = Number(cell.split('_').at(-1));
-            expect(cell, pin.id).toBe(pinCell('tallon-overworld', at));
-            expect(viewsOf(level, cell, visited('tallon-overworld', [])), pin.id).toEqual(['withheld', 'withheld', 'shown']);
+            /* a mark of Next's is where the room is drawn, dim until she is there */
+            const isMark = goals.includes(pin);
+            expect(cell, pin.id).toBe((isMark ? roomCell : pinCell)('tallon-overworld', at));
+            expect(viewsOf(level, cell, visited('tallon-overworld', [])), pin.id).toEqual(['withheld', isMark ? 'masked' : 'withheld', 'shown']);
             expect(viewsOf(level, cell, visited('tallon-overworld', [at])), pin.id).toEqual(['shown', 'shown', 'shown']);
             /* and nothing else holds it back as a "?" */
             expect(pin.revealWhen, pin.id).toBeUndefined();
@@ -161,10 +163,13 @@ describe("a room the game's own map doesn't show yet", () => {
     it('PRIME-11: Next marks the room it names, by the name of the room and not of what lies there', () => {
         for (const p of [...STORY, ...ERRANDS]) {
             const { pinId, kind } = storyPin(p);
-            const [pin, ...others] = markedIn(p.world, { locationId: p.world, pinId });
-            expect(others, p.id).toEqual([]);
-            expect(pin?.cell, p.id).toBe(pinCell(p.world, p.room));
-            if (kind === 'lift') continue;
+            const marked = markedIn(p.world, { locationId: p.world, pinId });
+            const pin = marked.find(m => m.id === pinId);
+            expect(pin?.cell, p.id).toBe(roomCell(p.world, p.room));
+            /* an elevator's own pin takes the mark over once its room is shown: never both, nor neither */
+            const [lift, ...others] = marked.filter(m => m !== pin);
+            expect([lift?.cell, others], p.id).toEqual([kind === 'lift' ? pinCell(p.world, p.room) : undefined, []]);
+            expect(pin?.hiddenWhen, p.id).toEqual(kind === 'lift' ? roomShown(worldOf(p.world), { index: p.room, shownByStation: false }) : undefined);
             /* a pin made for Next is drawn for nothing else */
             expect(pin?.goal, p.id).toEqual({ locationId: p.world, pinId });
             expect(pin?.label, p.id).toBe(`Room ${p.room}`);
@@ -175,19 +180,19 @@ describe("a room the game's own map doesn't show yet", () => {
         const steps = walkthrough.chapters.flatMap(c => c.steps.map(s => ({ id: s.id, pinId: s.pinId, locationId: s.locationId ?? c.locationId })));
         for (const step of steps.filter(s => s.pinId !== undefined)) {
             const world = PRIME_WORLDS.find(w => w.id === step.locationId);
-            expect(world && markedIn(world.id, step).length, step.id).toBe(1);
+            expect(world && markedIn(world.id, step).filter(p => p.id === step.pinId).length, step.id).toBe(1);
         }
     });
 
     it.each(['cross-crater', 'last-fight'])('PRIME-14: back in Tallon the temple is marked as the way to %s', id => {
         const chapter = walkthrough.chapters.find(c => c.id === 'crater');
         const step = { locationId: chapter?.locationId, pinId: chapter?.steps.find(s => s.id === id)?.pinId };
-        expect(markedIn('tallon-overworld', step).map(p => p.cell)).toEqual([pinCell('tallon-overworld', 16)]);
+        expect(markedIn('tallon-overworld', step).map(p => p.cell)).toEqual([roomCell('tallon-overworld', 16)]);
         /* the last room's own name is the last boss's */
         const inCrater = markedIn('impact-crater', step);
         for (const pin of [...markedIn('tallon-overworld', step), ...inCrater]) expect(pin.label).not.toMatch(/^Room/);
         /* the game's map shows no room of the crater she hasn't been in, so the first mark waits for none */
-        expect(inCrater.map(p => p.cell)).toEqual([id === 'cross-crater' ? undefined : pinCell('impact-crater', 11)]);
+        expect(inCrater.map(p => p.cell)).toEqual([id === 'cross-crater' ? undefined : roomCell('impact-crater', 11)]);
     });
 
     it('PRIME-10: no pin wears a colour that is dark on the pack\'s ground', () => {

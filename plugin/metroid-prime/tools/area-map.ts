@@ -223,22 +223,30 @@ function doorSidePins(world: PrimeWorld, side: DoorSide<DoorKind>, hidden: reado
 /* the elevators Next can send her to, by their room's cell: their own pin takes the mark */
 const GOAL_LIFTS: ReadonlyMap<string, string> = new Map(STORY.flatMap(p => (storyPin(p).kind === 'lift' ? [[roomCell(p.world, p.room), storyPin(p).pinId] as const] : [])));
 
-/** The marks of the places Next sends Samus to, in the middle of the room, each drawn only while Next is it. */
+/**
+ * The marks of the places Next sends Samus to, in the middle of the room, each drawn only while Next is it.
+ * A mark is in the room's own cell, not its pins': Next names the place before the game's map shows it, and the
+ * step's picture is centred on the mark only where the drawing has its cell. An elevator's own pin takes the
+ * mark over once its room is shown.
+ */
 function goalPins(world: PrimeWorld, room: PlacedRoom): MapLandmark[] {
     const here = (p: { readonly world: PrimeWorldId; readonly room: number }) => p.world === world.id && p.room === room.index;
-    const places = [...STORY, ...ERRANDS].filter(p => here(p) && storyPin(p).kind === 'room').map((p): NextMark => {
-        const { pinId } = storyPin(p);
-        return { pinId, goal: { locationId: p.world, pinId }, world: p.world, room: p.room, label: room.name };
+    const lift = room.objects.find(o => o.kind === 'lift');
+    const places = [...STORY, ...ERRANDS].filter(here).map((p): NextMark & { readonly isLift: boolean } => {
+        const { pinId, kind } = storyPin(p);
+        return { pinId, goal: { locationId: p.world, pinId }, world: p.world, room: p.room, label: room.name, isLift: kind === 'lift' };
     });
-    const marks = [...places, ...NEXT_MARKS.filter(here)];
+    const marks = [...places, ...NEXT_MARKS.filter(here).map(m => ({ ...m, isLift: false }))];
     if (marks.length === 0) return [];
     const { min, max } = boxOf(pointsOf([room]));
+    const middle: Vec3 = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
     return marks.map(m => ({
         id: m.pinId,
         label: m.label,
-        world: roundWorld([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2]),
+        world: roundWorld(m.isLift && lift ? lift.at : middle),
         kind: 'poi',
-        ...(m.ahead ? {} : { cell: pinCell(world.id, room.index) }),
+        ...(m.ahead ? {} : { cell: roomCell(world.id, room.index) }),
+        ...(m.isLift ? { hiddenWhen: roomShown(world, room) } : {}),
         goal: { ...m.goal },
         ...(m.context ? { context: m.context } : {}),
     }));

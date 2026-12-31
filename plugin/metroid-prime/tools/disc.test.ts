@@ -109,7 +109,10 @@ describe.runIf(DISC)("the player's disc", () => {
                 /* a pin's cell is a room of the world, so a hidden room hides it: all but the mark set ahead of her */
                 const ahead = new Set(NEXT_MARKS.filter(m => m.ahead).map(m => m.pinId));
                 const pinCells = new Set(rooms.map(r => pinCell(world.id, r.index)));
-                for (const pin of layer.landmarks) if (pin.kind !== 'calibration') expect(pin.cell !== undefined && pinCells.has(pin.cell), pin.id).toBe(!ahead.has(pin.id));
+                /* Next's own mark is in the room as it is drawn */
+                const isMark = (id: string) => id.startsWith('next-');
+                const markCells = new Set(rooms.map(r => roomCell(world.id, r.index)));
+                for (const pin of layer.landmarks) if (pin.kind !== 'calibration') expect(pin.cell !== undefined && (isMark(pin.id) ? markCells : pinCells).has(pin.cell), pin.id).toBe(!ahead.has(pin.id));
                 /* and stands on the drawing */
                 const [a, , c, , e, f] = layer.affine;
                 for (const pin of layer.landmarks) {

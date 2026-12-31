@@ -201,7 +201,6 @@ describe('the table of places', () => {
 
 /* the steps with nothing for the Map to mark, and why */
 const NO_PIN: Readonly<Record<string, string>> = {
-    'explore-frigate': 'the frigate has one way on, and where it leads is its surprise',
     'find-artifacts': 'twelve places, each with its own pin and its own row in the list',
 };
 

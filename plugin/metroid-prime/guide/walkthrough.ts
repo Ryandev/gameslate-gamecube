@@ -1,7 +1,7 @@
 import type { Condition, Walkthrough, WalkthroughChapter, WalkthroughStep } from '@mabelguide/sdk';
 import { ARTIFACTS_TOLD } from '../inventory.js';
 import { pickupsOf } from '../pickups.js';
-import { beenIn, beenTo, errandDue, placeBehind, placeNamed, placeWon, STORY, storyPin, type Errand, type StoryChapterId, type StoryPlace } from './story.js';
+import { beenIn, beenTo, errandDue, placeBehind, placeNamed, placeWon, REACTOR_CORE, STORY, storyPin, type Errand, type StoryChapterId, type StoryPlace } from './story.js';
 
 /*
  * The story as Next shows it. The Next card always shows its step's title, so a place is two steps:
@@ -12,7 +12,6 @@ import { beenIn, beenTo, errandDue, placeBehind, placeNamed, placeWon, STORY, st
  * way (`placeBehind`). What a place asks for that no place gives is an errand, a step before it (PRIME-17); Missions still lists its upgrade (missions.ts).
  */
 const FRIGATE = 'space-pirate-frigate';
-const REACTOR_CORE = 25;
 const CRATER = 'impact-crater';
 const LAST_ROOM = 11;
 const ARTIFACTS = pickupsOf('artifacts');
@@ -91,6 +90,7 @@ export const walkthrough: Walkthrough = {
                     id: 'explore-frigate',
                     title: 'Find out what happened on the frigate',
                     text: 'Work your way down through the decks. Scan panels to open doors and start the lifts, and save when you can.',
+                    pinId: 'next-explore-frigate',
                     done: { any: [beenIn(FRIGATE, REACTOR_CORE), beenTo('tallon-overworld')] },
                 },
                 {

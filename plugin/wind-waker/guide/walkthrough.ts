@@ -100,6 +100,8 @@ const shardStep = (s: ShardGuide): WalkthroughStep => ({
     title: `Raise ${s.name}`,
     text: `Sail to ${s.sunk}. The deciphered chart shows which of the marked spots is yours: stop over the light on the water and lower the Grappling Hook.`,
     needs: ['grappling-hook'],
+    /* the spot is out at sea, where an island's picture has nothing */
+    shows: [{ item: shardIcon(s.no) }],
     done: shardHeld(s.no),
 });
 
@@ -292,6 +294,7 @@ const story: Walkthrough = {
                     id: 'bombs',
                     title: 'Get the pirates’ bombs',
                     text: 'Their ship is moored at Windfall. Give the password at the door, then cross Niko’s rope room again against a clock. The chest holds bombs, and your boat can fire them as cannon shot.',
+                    shows: [{ item: 'bombs' }],
                     done: held('bombs'),
                 },
             ],
