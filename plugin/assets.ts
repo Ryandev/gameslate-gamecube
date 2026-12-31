@@ -5,6 +5,7 @@ import { re4Extractor } from './resident-evil-4/tools/assets.js';
 import { sunshineExtractor } from './super-mario-sunshine/tools/assets.js';
 import { ttydExtractor } from './paper-mario-ttyd/tools/assets.js';
 import { pikminExtractor } from './pikmin/tools/assets.js';
+import { pikmin2Extractor } from './pikmin-2/tools/assets.js';
 import { twwExtractor } from './wind-waker/tools/assets.js';
 
 /* What the cog's extraction jobs build from the player's own disc images: each game's maps. */
@@ -18,6 +19,7 @@ const plugin: PluginAssetsModule = {
         ['super-mario-sunshine', sunshineExtractor],
         ['paper-mario-ttyd', ttydExtractor],
         ['pikmin', pikminExtractor],
+        ['pikmin-2', pikmin2Extractor],
     ]),
 };
 export default plugin;

@@ -62,6 +62,11 @@
       "url": "https://github.com/projectPiki/pikmin"
     },
     {
+      "name": "projectPiki/pikmin2",
+      "for": "The Pikmin 2 decompilation (CC0-1.0): RAM addresses, struct layouts, ids and file formats, read at commit 33278d4",
+      "url": "https://github.com/projectPiki/pikmin2"
+    },
+    {
       "name": "RetroArch and its Dolphin core",
       "for": "The emulator the reads were confirmed in",
       "url": "https://github.com/libretro/dolphin"
@@ -292,6 +297,36 @@
           "name": "GPIE01 rev 1 (Pikmin US)",
           "kind": "image",
           "sha1": "ddad408847f76dcbdd542b54329fca0c02fc4fd8"
+        }
+      ]
+    },
+    {
+      "id": "pikmin-2",
+      "mapsSince": "0.11.0",
+      "title": "Pikmin 2",
+      "aliases": [],
+      "inputs": [
+        {
+          "label": "Pikmin 2 (US, GPVE01), as a plain disc image: .iso or .gcm",
+          "folders": [
+            "~/.local/share/chimera/content/ngc",
+            "~/Emulation/roms/gc",
+            "~/ROMs/gc",
+            "~/roms/gc",
+            "~/Games/GameCube"
+          ],
+          "extensions": [
+            ".iso",
+            ".gcm"
+          ]
+        }
+      ],
+      "builds": [
+        {
+          "id": "GPVE01.00",
+          "name": "GPVE01 rev 0 (Pikmin 2 US)",
+          "kind": "image",
+          "sha1": "63a68c656d654388e096d27a768e85823dcf3327"
         }
       ]
     }

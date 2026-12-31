@@ -11,12 +11,14 @@ import { ttydPack } from './paper-mario-ttyd/pack.js';
 import { ttydSource } from './paper-mario-ttyd/source.js';
 import { pikminPack } from './pikmin/pack.js';
 import { pikminSource } from './pikmin/source.js';
+import { pikmin2Pack } from './pikmin-2/pack.js';
+import { pikmin2Source } from './pikmin-2/source.js';
 import { twwPack } from './wind-waker/pack.js';
 import { twwSource } from './wind-waker/source.js';
 
 const plugin: PluginModule = {
     id: 'gamecube',
-    packs: [twwPack, primePack, prime2Pack, re4Pack, sunshinePack, ttydPack, pikminPack],
-    sources: [twwSource, primeSource, prime2Source, re4Source, sunshineSource, ttydSource, pikminSource],
+    packs: [twwPack, primePack, prime2Pack, re4Pack, sunshinePack, ttydPack, pikminPack, pikmin2Pack],
+    sources: [twwSource, primeSource, prime2Source, re4Source, sunshineSource, ttydSource, pikminSource, pikmin2Source],
 };
 export default plugin;

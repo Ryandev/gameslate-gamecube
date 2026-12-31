@@ -14,12 +14,9 @@ Not in this game: Rivals and other players (The story has no rivals and no other
 
 <!-- mabel:game-support:end -->
 
-**Not in the plugin's lists yet.** The reader and the maps are built and tested offline. The game is switched on (in
-`plugin/live.ts`, `plugin/assets.ts` and `plugin/manifest.json`) once a run on the gaming PC has shown it right.
-
 ## Builds & Asset Extraction
 
-The US version, `GPVE01`. Its image's pin: sha1 `63a68c656d654388e096d27a768e85823dcf3327`, from `sha1sum` on the disc
+The US version, `GPVE01`. Its image's pin: sha1 `63a68c656d654388e096d27a768e85823dcf3327`, from `mabel drive sha1` on the disc
 image, 2026-12-31. Its program (`main.dol`, sha1 `90d328bf8f190c90472e8c19e7e53c6ad0fe0d1a`) is the one the decompilation
 builds as `GPVE01`.
 
@@ -82,6 +79,8 @@ Later, in this order: a run beside the game; the caves' floors, if a map laid ou
 - **Not shown:** water in Render: the game draws it apart. The outline has it blue.
 - **Not shown:** Next, and how to beat a boss before the game's log has it: he has beaten one, or lost Pikmin to it.
 - **Can be wrong:** nothing here has been seen beside a running game yet.
+- **Not supported:** playing on a RetroArch Dolphin core built before 2026-10-23, if this game goes as Pikmin does, which often
+  freezes there without Mabel too ([its README](../pikmin/README.md) says how we found out). Update the core first.
 - **Not supported:** the European and Japanese versions, and the Wii's.
 - **Not supported:** the battle and the challenge: Mabel says it is at the titles.
 

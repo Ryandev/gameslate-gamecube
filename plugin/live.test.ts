@@ -23,10 +23,8 @@ import { AREAS as PIKMIN_AREAS } from './pikmin/stages.js';
 import { pinsOf as pikminPins } from './pikmin/tools/assets.js';
 import { item, pellet, pikmin2Disc } from './pikmin-2/fixtures/fake-files-2.js';
 import { fakePikmin2Mem1, fakePikmin2Memory } from './pikmin-2/fixtures/fake-pikmin-2.js';
-import { pikmin2Pack } from './pikmin-2/pack.js';
-import { pikmin2Source } from './pikmin-2/source.js';
 import { AREAS as PIKMIN2_AREAS } from './pikmin-2/stages.js';
-import { pinsOf as pikmin2Pins } from './pikmin-2/tools/assets.js';
+import { pinsOf as pinsOfPikmin2 } from './pikmin-2/tools/assets.js';
 import { openGcDisc, type GcDisc } from './gamecube/disc.js';
 import { SHOWN_BY_THEN } from './super-mario-sunshine/shown-by-then.js';
 import { fakeTwwMem1, fakeTwwMemory } from './wind-waker/fixtures/fake-tww.js';
@@ -64,6 +62,19 @@ function unread(packs: readonly GamePack[], id: string, state: GameState | null 
 }
 
 const discOf = (image: Uint8Array): GcDisc => openGcDisc({ name: 'made-up.iso', size: image.length, read: (at, bytes) => image.subarray(at, at + bytes) });
+
+/** The pins of a made-up Pikmin 2 disc with one of each kind of thing, by the asset that holds them. */
+function pikmin2PinsWith(gate: readonly [number, number]) {
+    const disc = discOf(pikmin2Disc({
+        placed: [
+            { thing: item('gate', 1, 0), at: [gate[0], 0, gate[1]], keeps: 3 },
+            { thing: item('cave', 0, 0, '{t_01}'), at: [100, 0, 100] },
+            ...[0, 1, 2].flatMap(which => [0, 1].map(landed => ({ thing: item('onyn', which, landed), at: [which * 50, 0, landed * 50] as const }))),
+            { thing: pellet(3, 47), at: [-100, 0, 50] },
+        ],
+    }));
+    return Object.fromEntries(PIKMIN2_AREAS.map(a => [`pins of ${a.id}`, { pins: pinsOfPikmin2(disc, a) }]));
+}
 
 /* The plugin as the core runs it: built, checked and loaded in the core's own sandbox. */
 it(
@@ -123,6 +134,12 @@ it(
         const pikminState = plugin.live.sources.find(s => s.gameId === 'pikmin')?.createSession(fakePikminMemory(fakePikminMem1({})))?.poll();
         const pikminMaps = discOf(pikminDisc());
         expect(unread(plugin.live.packs, 'pikmin', pikminState, Object.fromEntries(PIKMIN_AREAS.map(a => [`pins of ${a.id}`, { pins: pikminPins(pikminMaps, a) }])))).toEqual([]);
+        /* PIKTWO-32: and Pikmin 2, with a gate standing where he is */
+        const gate = [10.5, -20.25] as const;
+        const pikmin2State = plugin.live.sources.find(s => s.gameId === 'pikmin-2')?.createSession(fakePikmin2Memory(fakePikmin2Mem1({ course: 0, here: [{ kind: 'gate', at: gate }] })))?.poll();
+        const pikmin2Pins = pikmin2PinsWith(gate);
+        expect(JSON.stringify(pikmin2Pins)).toContain('"done-valley-of-repose_10_-20"');
+        expect(unread(plugin.live.packs, 'pikmin-2', pikmin2State, pikmin2Pins)).toEqual([]);
         /* the pack contract: every condition, slot and counter names something the catalogue has */
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);
         /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the core's
@@ -134,20 +151,3 @@ it(
     },
     BUILD_AND_SANDBOX_TIMEOUT_MS,
 );
-
-/* not in the plugin's lists yet, so not in the bundle: once it is, this goes in the test above */
-it('PIKTWO-32: Pikmin 2’s own conditions and its pins’ ask nothing its reader leaves out', () => {
-    const gate = [10.5, -20.25] as const;
-    const state = pikmin2Source.createSession(fakePikmin2Memory(fakePikmin2Mem1({ course: 0, here: [{ kind: 'gate', at: gate }] })))?.poll();
-    const disc = discOf(pikmin2Disc({
-        placed: [
-            { thing: item('gate', 1, 0), at: [gate[0], 0, gate[1]], keeps: 3 },
-            { thing: item('cave', 0, 0, '{t_01}'), at: [100, 0, 100] },
-            ...[0, 1, 2].flatMap(which => [0, 1].map(landed => ({ thing: item('onyn', which, landed), at: [which * 50, 0, landed * 50] as const }))),
-            { thing: pellet(3, 47), at: [-100, 0, 50] },
-        ],
-    }));
-    const pins = PIKMIN2_AREAS.map(a => [`pins of ${a.id}`, { pins: pikmin2Pins(disc, a) }] as const);
-    expect(JSON.stringify(pins)).toContain('"done-valley-of-repose_10_-20"');
-    expect(unread([pikmin2Pack], 'pikmin-2', state, Object.fromEntries(pins))).toEqual([]);
-});

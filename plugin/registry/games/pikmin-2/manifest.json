@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "gameId": "pikmin-2",
+  "requiresStateSchema": 2,
+  "title": "Pikmin 2",
+  "capabilities": [
+    "location",
+    "stats",
+    "inventory",
+    "map_2d"
+  ],
+  "items": {},
+  "locations": {
+    "menus": {
+      "name": "Menus"
+    },
+    "valley-of-repose": {
+      "name": "Valley of Repose"
+    },
+    "emergence-cave": {
+      "name": "Emergence Cave"
+    },
+    "subterranean-complex": {
+      "name": "Subterranean Complex"
+    },
+    "frontier-cavern": {
+      "name": "Frontier Cavern"
+    },
+    "awakening-wood": {
+      "name": "Awakening Wood"
+    },
+    "hole-of-beasts": {
+      "name": "Hole of Beasts"
+    },
+    "white-flower-garden": {
+      "name": "White Flower Garden"
+    },
+    "bulblax-kingdom": {
+      "name": "Bulblax Kingdom"
+    },
+    "snagret-hole": {
+      "name": "Snagret Hole"
+    },
+    "perplexing-pool": {
+      "name": "Perplexing Pool"
+    },
+    "citadel-of-spiders": {
+      "name": "Citadel of Spiders"
+    },
+    "gluttons-kitchen": {
+      "name": "Glutton\u2019s Kitchen"
+    },
+    "shower-room": {
+      "name": "Shower Room"
+    },
+    "submerged-castle": {
+      "name": "Submerged Castle"
+    },
+    "wistful-wild": {
+      "name": "Wistful Wild"
+    },
+    "cavern-of-chaos": {
+      "name": "Cavern of Chaos"
+    },
+    "hole-of-heroes": {
+      "name": "Hole of Heroes"
+    },
+    "dream-den": {
+      "name": "Dream Den"
+    }
+  }
+}
