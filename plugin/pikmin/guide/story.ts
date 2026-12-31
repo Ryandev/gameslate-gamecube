@@ -27,7 +27,7 @@ export const STORY: ReferenceSection = {
         told('yellow', 'The yellow ones', 'A second Onion stood in the wood. Its yellow Pikmin fly higher when thrown and are not afraid of bomb rocks, so walls of stone no longer stopped him.', hasOnion('yellow')),
         told('navel', 'Down into the dark', 'With a few more parts in place the ship could reach a cave under the wood, dark and damp, with fire to walk past and creatures that breathe it.', hasBeen('forest-navel')),
         told('blue', 'The blue ones', 'Down there he found the third Onion. The blue Pikmin have gills of a kind, and what lay under water came within reach.', hasOnion('blue')),
-        told('half', 'Half a ship', 'With fifteen parts back half of the Dolphin is itself again. It needs ten more to fly, or fewer, if some of those aboard are ones it could do without.', count(PARTS_COUNTER, 15)),
+        told('half', 'Half a ship', 'With fifteen parts back half of the Dolphin is itself again. At that point it was ten short of flying, or more, if some of those aboard were ones it could do without.', count(PARTS_COUNTER, 15)),
         told('spring', 'By the wide lake', 'Farther off lay a wide, sunny lake. No other place hides as many parts of the ship.', hasBeen('distant-spring')),
         told('ready', 'Fit to fly', 'All that the ship can’t do without was aboard. He could leave from now on, and what is still missing is for a captain who wants his whole ship back.', count(NEEDED_COUNTER, NEEDED)),
         told('trial', 'The last place', 'One last place, with one last part in it. Every colour has its share to do before the way there is open.', hasBeen('final-trial')),

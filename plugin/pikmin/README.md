@@ -86,7 +86,7 @@ What a player looks at a second screen for, and where it stands:
 | How many the ship needs, and how many are home | Inventory (25 it can't fly without, 30 in all) and Ref, "A day" |
 | Which part is where, and which the ship can do without | the Map, and Missions, by area |
 | What to bring for it, what is in the way, what guards it | the part's row in Missions |
-| What is left, and where | Missions, "Ship parts": by area, for areas he has been to |
+| What is left, and where | Inventory: tap "All ship parts" for the list, by area, for areas he has been to |
 | What comes at me, and how much is left of it | the Map, by name and with a bar |
 | What has happened so far | Ref, "The story so far" |
 | What stands in the way, and what breaks it | the wall's, bridge's or box's pin |
