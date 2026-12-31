@@ -95,15 +95,15 @@
             "note": "Names and marks wait until he has been there; the outline shows."
         },
         "map.enemies": {
-            "state": "partial",
-            "note": "Each creature of the area where it stands, read from the memory of real runs; not seen beside the running game."
+            "state": "yes",
+            "seen": "At the Distant Spring, in two places, each where the game shows it; a beaten one leaves the Map."
         },
         "map.enemyPictures": {
             "state": "no"
         },
         "map.enemyHealthBars": {
-            "state": "partial",
-            "note": "Read as the game's own life gauge is filled; none was seen hurt in a running game."
+            "state": "yes",
+            "seen": "One yellow wollywog, hit until it was beaten: the bar fell with the game's own gauge."
         },
         "map.enemyTips": {
             "state": "yes",
@@ -138,8 +138,8 @@
             "seen": "The ship, Onions, walls and bridges, built from the disc."
         },
         "map.clearsFound": {
-            "state": "partial",
-            "note": "Read and tested; none was seen ticking in the running game."
+            "state": "yes",
+            "seen": "A ship part brought home: its mark ticked and the count went from 15 to 16, as the game says."
         },
         "map.nextMarked": {
             "state": "partial",

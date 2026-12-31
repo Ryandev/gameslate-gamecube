@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (side+collectibles) | ref (5), wayfind UI |
 
-**3 stars: 66%**
+**3.5 stars: 69%**
 
-Map 16 of 25, Items 1 of 2, Missions 2 of 8, Manual 8 of 14, Chat 0 of 3
+Map 19 of 25, Items 1 of 2, Missions 2 of 8, Manual 8 of 14, Chat 0 of 3
 
 Not in this game: Switch floors (No area has one floor over another); Floor names as in the game (No area has one floor over another); Other floors shown faintly (No area has one floor over another); People (Nobody else is there to meet); Rivals and other players (There are no rivals and no other players); Exits (An area has no ways out: areas are chosen on a screen of their own); Tap a stair to change floor (No area has one floor over another); Items carried (Nothing is carried in a bag); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience); The game's own pictures (Nothing is carried in a bag); Tap an item for what it does (Nothing is carried in a bag); Where to find each item (Nothing is carried in a bag); Show an item on the map (Nothing is carried in a bag)
 
@@ -106,8 +106,8 @@ Left for later: pictures of the parts and creatures from the disc.
 - **Not tracked:** a wall of an area he has never been to has no tick, and needs none.
 - **Not tracked:** where a part put down lies is on the Map only while he is in its area; elsewhere its first spot says it was moved.
 - **Not shown:** the pellets and flowers that give new Pikmin, and a creature still in the ground.
-- **Can be wrong:** the creatures were read from the memory of real runs, not yet beside the running game, and none was hurt in them.
-- **Can be wrong:** no part, wall or bridge has been seen to tick in a running game; what was seen is under Verification.
+- **Can be wrong:** the creatures were seen beside the running game in one area, and only a yellow wollywog was hurt there. None of the eight that nobody expects was met.
+- **Can be wrong:** one ship part has been seen to tick in a running game; no wall, bridge or box has.
 - **Can be wrong:** a big creature he has met but not beaten can leave Ref again once Mabel or the game is started anew: the game forgets it at the day's end unless it wrote of it that evening.
 - **Can be wrong:** a save state loaded straight from one game into another keeps the first game's creatures in Ref, for Mabel never saw the titles between them.
 - **Can be wrong:** Next counts a colour as wanted for a wall even once that wall is down, so with too few of that colour left it passes the part over.
@@ -173,10 +173,26 @@ run's own memory since that fix.
 
 **The creatures**, on the memory of the second run (`creatures.test.ts`, `PIKMIN_RUN`): each is of a kind the disc places in that
 area and near where it does. Those that stand about are within 1 of the spot, the ones that swim or walk within about 260, and only
-the snitchbugs, which fly, are farther off. None was hurt, so no bar has been seen to go down.
+the snitchbugs, which fly, are farther off.
 
-**Still to be seen:** a part carried home (the game stood still before the Pikmin had lifted it), a part put down, a wall that
-falls, the end of a day, and the second save in an area.
+**Three more runs** (2026-12-31, headless and silent, RetroArch's Dolphin core of 2026-12-30, Mabel's pages open beside the game),
+at the Distant Spring on day 27 of the same save. The first two are the copy with 50 blue Pikmin; the third is another copy, with
+20 blue and no others in the Onions (sha1 `159f2b411ab6367e1f97b064fed391c401e55705`), for with more Next names the part a big beetle holds.
+
+| Seen on the game's screen | Mabel, at that moment |
+|---|---|
+| Wogpoles in the pond by the ship | on the Map, in the water ahead of him |
+| A yellow wollywog in the open water, hit until it was beaten; the gauge over it empties | its bar falls with the gauge, then it leaves the Map |
+| 20 blue Pikmin carry the Repair-type Bolt into the ship: 16 of 30 parts | its mark ticks, the list and the count say 16, about 3 s later |
+| The same in the third run, where Next named the Bolt | Next goes on to the part in one of the three stumps by the pool |
+| Choosing an area, the stars lit for each: 2 of 2, 7 of 8, 5 of 9, 1 of 10 | the list of ship parts counts the same in each |
+
+Two things were looked at in the app afterwards, on the memory those runs left: "Show on map" from Next and from a row in Missions
+opens the mark at the very place the game has that part; and Health says 36% and 6% where the game's own gauge is a third full
+and nearly empty.
+
+**Still to be seen:** a part put down, a wall that falls, a big creature nobody expects, the end of a day, and the second save in
+an area.
 
 **The emulator stands still.** The Dolphin core froze in eleven of some thirteen starts of the first run, the first seven
 before the title. What helped is its fast memory access switched off (`dolphin_fastmem = "disabled"`): with that the title

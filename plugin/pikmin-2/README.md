@@ -113,6 +113,10 @@ saves: day 5 (save 26831, sha1 `ce84fe48ee37a81b450ffe1404ae1d821c66b77c`) and d
 It found one fault: full health was read from the wrong place, so Inventory showed an error for the other captain's health.
 It is read rightly now: on that run's own memory both captains are at 50 of 50, as their full gauges show.
 
+**With a player's heavier settings** (the same day, the same core, day 5's save): three times the resolution, fast memory and
+widescreen all on. One run of 236 seconds, into the cave, where both captains were beaten, and on to the results. It didn't
+freeze, the system's log had no line from the graphics driver, and the cave's black walls look the same with the settings off.
+
 **When a treasure counts** is from the game's program (`firstCarryPellet`, `accountEarnings` and `losePellet` in the decompilation),
 for no treasure reached the pod in the runs: the pod taking it marks it as found; the Pokos and the cave's count follow when
 he is out; giving up, or losing both captains or every Pikmin, unmarks it.
