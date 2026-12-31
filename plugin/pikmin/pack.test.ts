@@ -4,7 +4,7 @@ import { PAGE, SCREEN } from './addresses.js';
 import { BIG_ONES, CREATURES } from './creatures.js';
 import { fakePikminMem1, fakePikminMemory, type FakePikmin } from './fixtures/fake-pikmin.js';
 import { buildCreatureNotes } from './guide/creature-notes.js';
-import { CREATURE_PAGES } from './guide/manual.js';
+import { CREATURE_PAGES, reference } from './guide/manual.js';
 import { bringLine, PART_NOTES } from './guide/part-notes.js';
 import { SURPRISES } from './met.js';
 import { catalogue, pikminPack } from './pack.js';
@@ -25,6 +25,12 @@ describe('the pack', () => {
         expect(checkCatalogue(catalogue)).toEqual([]);
         expect(spoilerProblems(catalogue)).toEqual([]);
         expect(themeProblems(pikminPack.theme ?? {})).toEqual([]);
+    });
+
+    it('PIKMIN-46: of the two numbers over a load, the upper is how many it takes', () => {
+        const told = reference.flatMap(r => r.entries).flatMap(e => [`${e.title}: ${e.summary}`, ...(e.notes ?? [])]).filter(line => /two numbers/i.test(line));
+        expect(told).toHaveLength(1);
+        expect(told[0]).toMatch(/upper one is how many it takes, the lower how many are at it/);
     });
 
     it('PIKMIN-26: every number read has its counter, and Inventory shows each once', () => {

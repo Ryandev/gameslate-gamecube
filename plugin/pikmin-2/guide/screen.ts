@@ -17,7 +17,7 @@ export const ON_SCREEN: ReferenceSection = {
         part('numbers', 'The numbers beside it', 'How many are with you, how many are outside, and how many you have in all. Down a cave the last one is left out, for the rest are far away.'),
         part('cursor', 'The ring and the arrow on the ground', 'The ring is where a throw lands. The arrow points the way you face.'),
         part('gauge', 'The dial with a needle', 'The nearer you are to a treasure, the farther it swings to the right. You don’t have it until a cave gives it up.'),
-        part('load', 'Two numbers over something carried', 'How many are at it, and how many it takes. It moves once the first is as high as the second.'),
+        part('load', 'Two numbers over something carried', 'The upper one is how many it takes, the lower how many are at it. It moves once the lower is as high as the upper.'),
         part('health', 'A circle over a creature', 'What it has left. It is only there while the creature is hurt or in a fight.'),
     ],
 };

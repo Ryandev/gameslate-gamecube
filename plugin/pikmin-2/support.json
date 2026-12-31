@@ -87,8 +87,8 @@
             "seen": "In the Perplexing Pool, by the ship and at a cave’s mouth."
         },
         "map.playerHeading": {
-            "state": "partial",
-            "note": "The arrow turned as he walked, by the numbers read; not held against the game's screen."
+            "state": "yes",
+            "seen": "At the START menu’s pause in the Perplexing Pool, 2026-12-31: his arrow points as it does on the game’s radar."
         },
         "map.fogOfWar": {
             "state": "no"
@@ -107,7 +107,7 @@
         },
         "map.enemyHealthBars": {
             "state": "partial",
-            "note": "Above ground only; no creature was hurt in a run, so no bar was seen to fall."
+            "note": "Above ground, where a bar fell as the game’s own gauge did; none down a cave, which has no map."
         },
         "map.enemyTips": {
             "state": "partial",
@@ -147,20 +147,20 @@
             "state": "no"
         },
         "map.nextMarked": {
-            "state": "partial",
-            "note": "85 in 100 of the steps have their mark on the built maps; not looked at beside the running game."
+            "state": "yes",
+            "seen": "In the Awakening Wood, 2026-12-31: it rings the treasure he stood under in the game. 85 in 100 of the steps have one."
         },
         "map.routes": {
             "state": "partial",
             "note": "A straight line to any mark, as in every game."
         },
         "items.carried": {
-            "state": "partial",
-            "note": "The twelve pieces of the kit and both sprays; not looked at beside the game's own Items screen."
+            "state": "yes",
+            "seen": "Beside the game’s own Items screen, 2026-12-31: the same three of the twelve, in the same places."
         },
         "items.equipment": {
-            "state": "partial",
-            "note": "The kit works for both captains once the ship has it; not looked at beside the game's Items screen."
+            "state": "yes",
+            "seen": "Beside the game’s own Items screen, 2026-12-31: what the ship has made, for both captains."
         },
         "items.counts": {
             "state": "yes",
@@ -168,7 +168,7 @@
         },
         "items.vitals": {
             "state": "partial",
-            "note": "Both captains at full health, as their gauges showed; no captain was seen hurt."
+            "note": "Read as 50, 40 and 39 as a captain’s gauge emptied; the page itself was not looked at then."
         },
         "items.level": {
             "state": "na"
@@ -215,7 +215,7 @@
         },
         "missions.showOnMap": {
             "state": "partial",
-            "note": "86 in 100 of the rows and steps open their place on the built maps; not looked at beside the running game."
+            "note": "86 in 100 of the rows and steps open their place on the built maps; he stood beside one in the game."
         },
         "missions.timeline": {
             "state": "no"
@@ -230,7 +230,7 @@
         },
         "ref.onScreen": {
             "state": "partial",
-            "note": "What each part of the game's screen means; nobody has held it beside the running game yet."
+            "note": "All nine parts seen on the game’s screen, and one put right by it; a second pair of eyes is still to look."
         },
         "ref.howToPlay": {
             "state": "yes",

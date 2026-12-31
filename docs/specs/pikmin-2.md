@@ -143,3 +143,5 @@ and the four areas above ground; the caves, Missions and Ref come after.
   player's disc: the one under its own name there, at a whole multiple of its size. Two creatures that stay in one spot have
   none, and wear the walking one's, whose model and colours the game gives them. One he has not met has "?" and no picture,
   and a piece he may not name yet has none. _(the lead, 2026-12-31)_
+- **PIKTWO-68** Of the two numbers the game shows over a load, the Manual says the upper is how many it takes and the lower how many
+  are at it, as the game draws them. _(from a run's picture, 2026-12-31)_

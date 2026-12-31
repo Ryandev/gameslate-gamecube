@@ -47,7 +47,7 @@ const HOW_TO_PLAY: ReferenceSection = {
             title: 'Carrying and growing',
             summary: 'Twice the hands, twice the speed, up to what there is room for.',
             notes: [
-                'The two numbers over a load are how many are at it and how many it takes. More than that make it faster.',
+                'Of the two numbers over a load, the upper one is how many it takes, the lower how many are at it. More than it takes make it faster.',
                 'Above ground treasures go to the ship, and pellets and beaten creatures to an Onion, for seeds. Down a cave all of it goes to the pod, for Pokos.',
                 'A Pikmin left in the ground grows from leaf to bud to flower, and nectar makes it a flower at once. The further grown, the faster it runs.',
                 'No more than 100 can be outside at a time.',

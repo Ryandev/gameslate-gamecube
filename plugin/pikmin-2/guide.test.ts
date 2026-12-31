@@ -237,4 +237,10 @@ describe('Ref', () => {
         expect(early.map(r => `${r.title} ${r.summary}`).join(' ')).not.toMatch(/purple|spray|Control Pad/i);
         expect(moves({ met: ALL_MET, sprays: [{ count: 1, berries: 0 }, { count: 1, berries: 0 }] })).toHaveLength(early.length + 3);
     });
+
+    it('PIKTWO-68: of the two numbers over a load, the upper is how many it takes, wherever they are told', () => {
+        const told = reference.flatMap(r => r.entries).flatMap(e => [`${e.title}: ${e.summary}`, ...(e.notes ?? [])]).filter(line => /two numbers/i.test(line));
+        expect(told).toHaveLength(2);
+        for (const line of told) expect(line).toMatch(/upper one is how many it takes, the lower how many are at it/);
+    });
 });

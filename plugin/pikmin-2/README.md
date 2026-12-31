@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, wayfind, notes | items (partial)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
+| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
 
-**3.5 stars: 69%**
+**3.5 stars: 72%**
 
-Map 12 of 31, Items 5 of 8, Missions 2 of 8, Manual 13 of 14, Chat 2 of 3
+Map 14 of 31, Items 7 of 8, Missions 2 of 8, Manual 13 of 14, Chat 2 of 3
 
 Not in this game: Rivals and other players (The story has no rivals and no other players); Level and experience (There are no levels or experience)
 
@@ -108,7 +108,6 @@ Later: the caves' floors, if a map laid out while the game runs can be drawn.
 - **Not shown:** mitites, harmless flies, and the flowers and pellets that give new Pikmin.
 - **Not shown:** water in Render: the game draws it apart. The outline has it blue.
 - **Not shown:** the name of a big one, and how to beat it, before the game's log has it: he has beaten one, or lost Pikmin to it.
-- **Can be wrong:** no creature was hurt or beaten above ground in the runs, so no bar has been seen to fall and no mark to go.
 - **Can be wrong:** no treasure, gate or bridge has been seen to tick in a running game, and none was seen to go to the pod; what was seen is under Verification.
 - **Can be wrong:** down a cave the count of treasures goes up as soon as the pod has one, and goes back if he gives up; the Pokos and the cave's own count wait until he is out. That is the game's program, read and not seen.
 - **Can be wrong:** Next goes by the Pikmin he has and what is left, not by how much of the day is left or how near a thing is.
@@ -161,4 +160,17 @@ pictures of them. In the memory kept earlier in each run, by the ship, the skitt
 memory (`PIKMIN2_RUN`): 24 creatures by the ship and 25 at the cave, each of a kind the disc places there, none with more health than its
 kind has; the two crawmads waiting in their holes are left out, and the big one he hadn't met is "?".
 
-**Still to be seen:** a creature hurt and one beaten, a "?" that turns to a name, the big ones that only come on some days, a treasure carried to the ship or the pod, a gate or bridge done, a cave left by its geyser, a day's end.
+**A fight, the kit and a load** (2026-12-31, the same way, day 5's save): two runs of about 300 seconds, one in the Perplexing Pool and one in
+the Awakening Wood. Mabel's side was drawn afterwards from the memory saved in them; its live page was open for the Wood's first two minutes only.
+
+| Seen on the game's screen | Mabel, from the memory of that moment or a little later |
+|---|---|
+| The START menu's radar, his arrow | the arrow on the Map, within 5 degrees; the cave's radar of the run before, within 3 |
+| Its Items screen: Treasure Gauge, Sphere Chart and Survey Chart, the rest "Incomplete" | the same three |
+| A yellow wollywog hurt, its gauge down to about half, then beaten | 515, then 275 of 800; then its mark is gone |
+| Two female sheargrubs hurt, then beaten | 20 and 5 of 50; then both marks are gone |
+| A captain hurt: his gauge down to about three quarters | 40, then 39 of 50 |
+| The strawberry on its ledge in the Wood, he below it | the arrow beside that treasure's mark, which is where Next points |
+| "5" over "1" above the strawberry, one Pikmin at it: it stays | the Manual said the upper number is how many are at it. It is how many it takes, and the Manual now says so |
+
+**Still to be seen:** a "?" that turns to a name, the big ones that only come on some days, a big one hurt, a treasure carried to the ship or the pod, a gate or bridge done, Next moving on, a cave left by its geyser, a day's end.

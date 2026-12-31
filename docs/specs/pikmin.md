@@ -107,4 +107,6 @@ reader and the Map, round 2 (2026-12-31) the water, the areas he has left, Missi
 ## The rest
 
 - **PIKMIN-26** Inventory shows each number once. _(the lead, 2026-12-30)_
+- **PIKMIN-46** Of the two numbers the game shows over a load, the Manual says the upper is how many it takes and the lower how many
+  are at it, as the game draws them. _(from a run's picture, 2026-12-31)_
 - **PIKMIN-27** The AI is told the area, the day, the parts and the Pikmin. _(the lead, 2026-12-30)_
