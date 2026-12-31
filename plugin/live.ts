@@ -5,8 +5,10 @@ import { re4Pack } from './resident-evil-4/pack.js';
 import { re4Source } from './resident-evil-4/source.js';
 import { sunshinePack } from './super-mario-sunshine/pack.js';
 import { sunshineSource } from './super-mario-sunshine/source.js';
+import { ttydPack } from './paper-mario-ttyd/pack.js';
+import { ttydSource } from './paper-mario-ttyd/source.js';
 import { twwPack } from './wind-waker/pack.js';
 import { twwSource } from './wind-waker/source.js';
 
-const plugin: PluginModule = { id: 'gamecube', packs: [twwPack, primePack, re4Pack, sunshinePack], sources: [twwSource, primeSource, re4Source, sunshineSource] };
+const plugin: PluginModule = { id: 'gamecube', packs: [twwPack, primePack, re4Pack, sunshinePack, ttydPack], sources: [twwSource, primeSource, re4Source, sunshineSource, ttydSource] };
 export default plugin;

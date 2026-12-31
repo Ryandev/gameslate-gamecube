@@ -12,7 +12,7 @@ import type { Vec3 } from './dzb.js';
  * wrapped into another column. */
 const OFFSET = 2 ** 25;
 const SPAN = 2 * OFFSET;
-const cellKey = (i: number, j: number): number => (i + OFFSET) * SPAN + (j + OFFSET);
+export const cellKey = (i: number, j: number): number => (i + OFFSET) * SPAN + (j + OFFSET);
 const cellOf = (key: number): [number, number] => [Math.floor(key / SPAN) - OFFSET, (key % SPAN) - OFFSET];
 const inGrid = (n: number): boolean => Number.isFinite(n) && Math.abs(n) < OFFSET - 1;
 

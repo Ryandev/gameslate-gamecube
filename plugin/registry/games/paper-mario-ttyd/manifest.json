@@ -1,0 +1,735 @@
+{
+  "schemaVersion": 1,
+  "gameId": "paper-mario-ttyd",
+  "requiresStateSchema": 2,
+  "title": "Paper Mario: The Thousand-Year Door",
+  "capabilities": [
+    "location",
+    "stats",
+    "inventory",
+    "map_2d"
+  ],
+  "items": {},
+  "locations": {
+    "menus": {
+      "name": "Menus"
+    },
+    "gor_00": {
+      "name": "Rogueport: harbor"
+    },
+    "gor_01": {
+      "name": "Rogueport: main square"
+    },
+    "gor_02": {
+      "name": "Rogueport: east side"
+    },
+    "gor_03": {
+      "name": "Rogueport: west side"
+    },
+    "gor_04": {
+      "name": "Rogueport: station"
+    },
+    "tik_00": {
+      "name": "Rogueport Sewers: underground town"
+    },
+    "tik_01": {
+      "name": "Rogueport Sewers: under the east side"
+    },
+    "tik_02": {
+      "name": "Rogueport Sewers: floating platforms"
+    },
+    "tik_03": {
+      "name": "Rogueport Sewers: hidden switch"
+    },
+    "tik_04": {
+      "name": "Rogueport Sewers: paper stairs"
+    },
+    "tik_05": {
+      "name": "Rogueport Sewers: the Thousand-Year Door"
+    },
+    "tik_06": {
+      "name": "Rogueport Sewers: pit entrance"
+    },
+    "tik_07": {
+      "name": "Rogueport Sewers: long pipe hall"
+    },
+    "tik_08": {
+      "name": "Rogueport Sewers: pipe behind the door"
+    },
+    "tik_11": {
+      "name": "Rogueport Sewers: purple tent"
+    },
+    "tik_12": {
+      "name": "Rogueport Sewers: charm shop"
+    },
+    "tik_13": {
+      "name": "Rogueport Sewers: storeroom"
+    },
+    "tik_15": {
+      "name": "Rogueport Sewers: main junction"
+    },
+    "tik_16": {
+      "name": "Rogueport Sewers: lower west pipes"
+    },
+    "tik_17": {
+      "name": "Rogueport Sewers: lower east pipes"
+    },
+    "tik_18": {
+      "name": "Rogueport Sewers: east canal"
+    },
+    "tik_19": {
+      "name": "Rogueport Sewers: black chest"
+    },
+    "tik_20": {
+      "name": "Rogueport Sewers: canal side room"
+    },
+    "tik_21": {
+      "name": "Rogueport Sewers: spike room"
+    },
+    "jon_00": {
+      "name": "Pit of 100 Trials: floors 1 to 49"
+    },
+    "jon_01": {
+      "name": "Pit of 100 Trials: floors 51 to 79"
+    },
+    "jon_02": {
+      "name": "Pit of 100 Trials: floors 81 to 99"
+    },
+    "jon_03": {
+      "name": "Pit of 100 Trials: rest floors 10 to 40"
+    },
+    "jon_04": {
+      "name": "Pit of 100 Trials: rest floors 50 to 70"
+    },
+    "jon_05": {
+      "name": "Pit of 100 Trials: rest floors 80 and 90"
+    },
+    "jon_06": {
+      "name": "Pit of 100 Trials: floor 100"
+    },
+    "hei_00": {
+      "name": "Petal Meadows: stone faces"
+    },
+    "hei_01": {
+      "name": "Petal Meadows: bridge"
+    },
+    "hei_02": {
+      "name": "Petal Meadows: east field"
+    },
+    "hei_04": {
+      "name": "Petal Meadows: field past the first fortress"
+    },
+    "hei_06": {
+      "name": "Petal Meadows: far field"
+    },
+    "hei_13": {
+      "name": "Petal Meadows: field with a long pipe"
+    },
+    "hei_03": {
+      "name": "Shhwonk Fortress: first gate"
+    },
+    "hei_05": {
+      "name": "Shhwonk Fortress: second gate"
+    },
+    "hei_07": {
+      "name": "Shhwonk Fortress: statue room"
+    },
+    "hei_08": {
+      "name": "Shhwonk Fortress: west end"
+    },
+    "hei_09": {
+      "name": "Shhwonk Fortress: west passage"
+    },
+    "hei_10": {
+      "name": "Shhwonk Fortress: center"
+    },
+    "hei_11": {
+      "name": "Shhwonk Fortress: east passage"
+    },
+    "hei_12": {
+      "name": "Shhwonk Fortress: east end"
+    },
+    "nok_00": {
+      "name": "Petalburg: west side"
+    },
+    "nok_01": {
+      "name": "Petalburg: east side"
+    },
+    "gon_00": {
+      "name": "Hooktail Castle: gatehouse"
+    },
+    "gon_01": {
+      "name": "Hooktail Castle: drawbridge"
+    },
+    "gon_02": {
+      "name": "Hooktail Castle: first hall"
+    },
+    "gon_03": {
+      "name": "Hooktail Castle: hall of bones"
+    },
+    "gon_04": {
+      "name": "Hooktail Castle: great hall"
+    },
+    "gon_05": {
+      "name": "Hooktail Castle: stairwell"
+    },
+    "gon_06": {
+      "name": "Hooktail Castle: prison hall"
+    },
+    "gon_07": {
+      "name": "Hooktail Castle: spike ceiling"
+    },
+    "gon_08": {
+      "name": "Hooktail Castle: tall room"
+    },
+    "gon_09": {
+      "name": "Hooktail Castle: upper hall"
+    },
+    "gon_10": {
+      "name": "Hooktail Castle: tower bridge"
+    },
+    "gon_11": {
+      "name": "Hooktail Castle: top of the tower"
+    },
+    "gon_12": {
+      "name": "Hooktail Castle: storeroom"
+    },
+    "gon_13": {
+      "name": "Hooktail Castle: hidden room"
+    },
+    "win_00": {
+      "name": "Boggly Woods: clearing"
+    },
+    "win_01": {
+      "name": "Boggly Woods: path to the tree"
+    },
+    "win_02": {
+      "name": "Boggly Woods: middle path"
+    },
+    "win_03": {
+      "name": "Boggly Woods: far path"
+    },
+    "win_04": {
+      "name": "Boggly Woods: house, main room"
+    },
+    "win_05": {
+      "name": "Boggly Woods: house, bedroom"
+    },
+    "win_06": {
+      "name": "Boggly Woods: edge of the woods"
+    },
+    "mri_00": {
+      "name": "The Great Tree: outside"
+    },
+    "mri_01": {
+      "name": "The Great Tree: entrance hall"
+    },
+    "mri_02": {
+      "name": "The Great Tree: pipe room"
+    },
+    "mri_03": {
+      "name": "The Great Tree: cells"
+    },
+    "mri_04": {
+      "name": "The Great Tree: upper planters"
+    },
+    "mri_05": {
+      "name": "The Great Tree: bubble room"
+    },
+    "mri_06": {
+      "name": "The Great Tree: long hall"
+    },
+    "mri_07": {
+      "name": "The Great Tree: shop"
+    },
+    "mri_08": {
+      "name": "The Great Tree: west hive"
+    },
+    "mri_09": {
+      "name": "The Great Tree: rolling walls"
+    },
+    "mri_10": {
+      "name": "The Great Tree: small room"
+    },
+    "mri_11": {
+      "name": "The Great Tree: east hive"
+    },
+    "mri_12": {
+      "name": "The Great Tree: junction"
+    },
+    "mri_13": {
+      "name": "The Great Tree: moving floor"
+    },
+    "mri_14": {
+      "name": "The Great Tree: deepest room"
+    },
+    "mri_15": {
+      "name": "The Great Tree: locked door"
+    },
+    "mri_16": {
+      "name": "The Great Tree: pool"
+    },
+    "mri_17": {
+      "name": "The Great Tree: cage room"
+    },
+    "mri_18": {
+      "name": "The Great Tree: lower pipes"
+    },
+    "mri_19": {
+      "name": "The Great Tree: windy pipes"
+    },
+    "mri_20": {
+      "name": "The Great Tree: guarded pipes"
+    },
+    "tou_01": {
+      "name": "Glitzville: plaza"
+    },
+    "tou_02": {
+      "name": "Glitzville: lobby"
+    },
+    "tou_03": {
+      "name": "Glitzville: arena"
+    },
+    "tou_04": {
+      "name": "Glitzville: back corridor"
+    },
+    "tou_05": {
+      "name": "Glitzville: office"
+    },
+    "tou_06": {
+      "name": "Glitzville: storage room"
+    },
+    "tou_07": {
+      "name": "Glitzville: champion’s room"
+    },
+    "tou_08": {
+      "name": "Glitzville: major-league locker room"
+    },
+    "tou_09": {
+      "name": "Glitzville: second major-league locker room"
+    },
+    "tou_10": {
+      "name": "Glitzville: minor-league locker room"
+    },
+    "tou_11": {
+      "name": "Glitzville: old locker room"
+    },
+    "tou_12": {
+      "name": "Glitzville: storage back room"
+    },
+    "tou_13": {
+      "name": "Glitzville: air duct"
+    },
+    "usu_00": {
+      "name": "Twilight Town: west side"
+    },
+    "usu_01": {
+      "name": "Twilight Town: east side"
+    },
+    "gra_00": {
+      "name": "Twilight Trail: gate"
+    },
+    "gra_01": {
+      "name": "Twilight Trail: path"
+    },
+    "gra_02": {
+      "name": "Twilight Trail: shed"
+    },
+    "gra_03": {
+      "name": "Twilight Trail: first woods"
+    },
+    "gra_04": {
+      "name": "Twilight Trail: deep woods"
+    },
+    "gra_05": {
+      "name": "Twilight Trail: woods with weak ground"
+    },
+    "gra_06": {
+      "name": "Twilight Trail: end of the trail"
+    },
+    "jin_00": {
+      "name": "Creepy Steeple: main hall"
+    },
+    "jin_01": {
+      "name": "Creepy Steeple: west cloister"
+    },
+    "jin_02": {
+      "name": "Creepy Steeple: east cloister"
+    },
+    "jin_03": {
+      "name": "Creepy Steeple: staircase"
+    },
+    "jin_04": {
+      "name": "Creepy Steeple: belfry"
+    },
+    "jin_05": {
+      "name": "Creepy Steeple: treasure room"
+    },
+    "jin_06": {
+      "name": "Creepy Steeple: cellar entrance"
+    },
+    "jin_07": {
+      "name": "Creepy Steeple: chest cellar"
+    },
+    "jin_08": {
+      "name": "Creepy Steeple: parrot’s room"
+    },
+    "jin_09": {
+      "name": "Creepy Steeple: well bottom"
+    },
+    "jin_10": {
+      "name": "Creepy Steeple: gate tunnel"
+    },
+    "jin_11": {
+      "name": "Creepy Steeple: weak floor"
+    },
+    "muj_00": {
+      "name": "Keelhaul Key: beach"
+    },
+    "muj_01": {
+      "name": "Keelhaul Key: camp"
+    },
+    "muj_02": {
+      "name": "Keelhaul Key: jungle pipe"
+    },
+    "muj_03": {
+      "name": "Keelhaul Key: jungle path"
+    },
+    "muj_04": {
+      "name": "Keelhaul Key: rope bridge"
+    },
+    "muj_05": {
+      "name": "Keelhaul Key: skull rock"
+    },
+    "dou_00": {
+      "name": "Pirate’s Grotto: entrance"
+    },
+    "dou_01": {
+      "name": "Pirate’s Grotto: shaft"
+    },
+    "dou_02": {
+      "name": "Pirate’s Grotto: spear trap"
+    },
+    "dou_03": {
+      "name": "Pirate’s Grotto: floodgate"
+    },
+    "dou_04": {
+      "name": "Pirate’s Grotto: lifts"
+    },
+    "dou_05": {
+      "name": "Pirate’s Grotto: waterfalls"
+    },
+    "dou_06": {
+      "name": "Pirate’s Grotto: turning floor"
+    },
+    "dou_07": {
+      "name": "Pirate’s Grotto: black chest"
+    },
+    "dou_08": {
+      "name": "Pirate’s Grotto: docks"
+    },
+    "dou_09": {
+      "name": "Pirate’s Grotto: bobbing barrels"
+    },
+    "dou_10": {
+      "name": "Pirate’s Grotto: waves"
+    },
+    "dou_11": {
+      "name": "Pirate’s Grotto: lagoon"
+    },
+    "dou_12": {
+      "name": "Pirate’s Grotto: west passage"
+    },
+    "dou_13": {
+      "name": "Pirate’s Grotto: east passage"
+    },
+    "muj_10": {
+      "name": "Pirate’s Grotto: hidden dock"
+    },
+    "muj_11": {
+      "name": "Pirate’s Grotto: ship’s hold"
+    },
+    "muj_12": {
+      "name": "Pirate’s Grotto: ship’s cabin"
+    },
+    "rsh_00": {
+      "name": "Excess Express: engine"
+    },
+    "rsh_01": {
+      "name": "Excess Express: cabins 1 and 2"
+    },
+    "rsh_02": {
+      "name": "Excess Express: cabins 3 to 5"
+    },
+    "rsh_03": {
+      "name": "Excess Express: dining car"
+    },
+    "rsh_04": {
+      "name": "Excess Express: cabins 6 to 8"
+    },
+    "rsh_05": {
+      "name": "Excess Express: baggage car"
+    },
+    "rsh_06": {
+      "name": "Excess Express: roof"
+    },
+    "rsh_07": {
+      "name": "Excess Express: rear engine"
+    },
+    "rsh_08": {
+      "name": "Excess Express: second baggage car"
+    },
+    "hom_00": {
+      "name": "Riverside Station: platform"
+    },
+    "eki_00": {
+      "name": "Riverside Station: entrance"
+    },
+    "eki_01": {
+      "name": "Riverside Station: bridge stairs"
+    },
+    "eki_02": {
+      "name": "Riverside Station: gear room"
+    },
+    "eki_03": {
+      "name": "Riverside Station: poster room"
+    },
+    "eki_04": {
+      "name": "Riverside Station: duct shaft"
+    },
+    "eki_05": {
+      "name": "Riverside Station: office"
+    },
+    "eki_06": {
+      "name": "Riverside Station: back stairs"
+    },
+    "pik_00": {
+      "name": "Poshley Heights: station"
+    },
+    "pik_01": {
+      "name": "Poshley Heights: fountain square"
+    },
+    "pik_02": {
+      "name": "Poshley Heights: sanctum"
+    },
+    "pik_03": {
+      "name": "Poshley Heights: inner sanctum"
+    },
+    "pik_04": {
+      "name": "Poshley Heights: main street"
+    },
+    "bom_00": {
+      "name": "Fahr Outpost: pipe field"
+    },
+    "bom_01": {
+      "name": "Fahr Outpost: village square"
+    },
+    "bom_02": {
+      "name": "Fahr Outpost: village houses"
+    },
+    "bom_03": {
+      "name": "Fahr Outpost: middle field"
+    },
+    "bom_04": {
+      "name": "Fahr Outpost: field by the village"
+    },
+    "moo_00": {
+      "name": "The Moon: landing site"
+    },
+    "moo_01": {
+      "name": "The Moon: boulder field"
+    },
+    "moo_02": {
+      "name": "The Moon: fortress field"
+    },
+    "moo_05": {
+      "name": "The Moon: crater field"
+    },
+    "moo_06": {
+      "name": "The Moon: far craters"
+    },
+    "moo_07": {
+      "name": "The Moon: near craters"
+    },
+    "aji_00": {
+      "name": "X-Naut Fortress: entrance corridor"
+    },
+    "aji_01": {
+      "name": "X-Naut Fortress: elevator hall"
+    },
+    "aji_02": {
+      "name": "X-Naut Fortress: electric floor, west"
+    },
+    "aji_03": {
+      "name": "X-Naut Fortress: crane room"
+    },
+    "aji_04": {
+      "name": "X-Naut Fortress: quiz room"
+    },
+    "aji_05": {
+      "name": "X-Naut Fortress: electric floor, east"
+    },
+    "aji_06": {
+      "name": "X-Naut Fortress: potion lab"
+    },
+    "aji_07": {
+      "name": "X-Naut Fortress: teleporter"
+    },
+    "aji_08": {
+      "name": "X-Naut Fortress: low ceiling"
+    },
+    "aji_09": {
+      "name": "X-Naut Fortress: changing room"
+    },
+    "aji_10": {
+      "name": "X-Naut Fortress: office"
+    },
+    "aji_11": {
+      "name": "X-Naut Fortress: storage room"
+    },
+    "aji_12": {
+      "name": "X-Naut Fortress: electric floor, long"
+    },
+    "aji_13": {
+      "name": "X-Naut Fortress: conveyor belts"
+    },
+    "aji_14": {
+      "name": "X-Naut Fortress: launch pad"
+    },
+    "aji_15": {
+      "name": "X-Naut Fortress: shower room"
+    },
+    "aji_16": {
+      "name": "X-Naut Fortress: bedroom"
+    },
+    "aji_17": {
+      "name": "X-Naut Fortress: computer room"
+    },
+    "aji_18": {
+      "name": "X-Naut Fortress: three locks"
+    },
+    "aji_19": {
+      "name": "X-Naut Fortress: airlock"
+    },
+    "las_00": {
+      "name": "Palace of Shadow: gate"
+    },
+    "las_01": {
+      "name": "Palace of Shadow: long stairs"
+    },
+    "las_02": {
+      "name": "Palace of Shadow: first hall"
+    },
+    "las_03": {
+      "name": "Palace of Shadow: spike hall"
+    },
+    "las_04": {
+      "name": "Palace of Shadow: fire bridge"
+    },
+    "las_05": {
+      "name": "Palace of Shadow: tall hall"
+    },
+    "las_06": {
+      "name": "Palace of Shadow: second hall"
+    },
+    "las_07": {
+      "name": "Palace of Shadow: round hall"
+    },
+    "las_08": {
+      "name": "Palace of Shadow: double hall"
+    },
+    "las_09": {
+      "name": "Palace of Shadow: riddle tower, outside"
+    },
+    "las_10": {
+      "name": "Palace of Shadow: riddle tower, inside"
+    },
+    "las_11": {
+      "name": "Palace of Shadow: riddle room 1"
+    },
+    "las_12": {
+      "name": "Palace of Shadow: riddle room 2"
+    },
+    "las_13": {
+      "name": "Palace of Shadow: riddle room 3"
+    },
+    "las_14": {
+      "name": "Palace of Shadow: riddle room 4"
+    },
+    "las_15": {
+      "name": "Palace of Shadow: riddle room 5"
+    },
+    "las_16": {
+      "name": "Palace of Shadow: riddle room 6"
+    },
+    "las_17": {
+      "name": "Palace of Shadow: riddle room 7"
+    },
+    "las_18": {
+      "name": "Palace of Shadow: riddle room 8"
+    },
+    "las_19": {
+      "name": "Palace of Shadow: way down"
+    },
+    "las_20": {
+      "name": "Palace of Shadow: star switches"
+    },
+    "las_21": {
+      "name": "Palace of Shadow: floating blocks"
+    },
+    "las_22": {
+      "name": "Palace of Shadow: turntable"
+    },
+    "las_23": {
+      "name": "Palace of Shadow: broken hall"
+    },
+    "las_24": {
+      "name": "Palace of Shadow: clouds"
+    },
+    "las_25": {
+      "name": "Palace of Shadow: wide gap"
+    },
+    "las_26": {
+      "name": "Palace of Shadow: dark dome"
+    },
+    "las_27": {
+      "name": "Palace of Shadow: antechamber"
+    },
+    "las_28": {
+      "name": "Palace of Shadow: main hall"
+    },
+    "las_29": {
+      "name": "Palace of Shadow: last chamber"
+    },
+    "las_30": {
+      "name": "Palace of Shadow: last stairs"
+    },
+    "kpa_02": {
+      "name": "Bowser: first stage"
+    },
+    "kpa_03": {
+      "name": "Bowser: second stage"
+    },
+    "kpa_04": {
+      "name": "Bowser: second stage, the end"
+    },
+    "kpa_05": {
+      "name": "Bowser: third stage"
+    },
+    "kpa_06": {
+      "name": "Bowser: third stage, the end"
+    },
+    "yuu_00": {
+      "name": "Pianta Parlor: plane game"
+    },
+    "yuu_01": {
+      "name": "Pianta Parlor: boat game"
+    },
+    "yuu_02": {
+      "name": "Pianta Parlor: tube game"
+    },
+    "yuu_03": {
+      "name": "Pianta Parlor: paper game"
+    }
+  }
+}

@@ -942,6 +942,53 @@ express Statement of Purpose.
  d. Affirmer understands and acknowledges that Creative Commons is not a
     party to this document and has no duty or obligation with respect to
     this CC0 or use of the Work.
+## LLCOOLT/ttyd
+
+https://github.com/LLCOOLT/ttyd (MIT), the decompilation of Paper Mario: The Thousand-Year Door. Followed
+for addresses, struct fields, and how the game reads its own files and scripts:
+
+- `plugin/paper-mario-ttyd/addresses.ts`: the retail US symbols (`config/G8ME01/symbols.txt`) and the
+  fields' places (`mario.h`, `mario_pouch.h`, `mariost.h`).
+- `plugin/paper-mario-ttyd/source.ts`: what each field means.
+- `plugin/paper-mario-ttyd/items.ts`: the partners' and badges' numbers (`party_member.h`, `mario_pouch.h`).
+- `plugin/paper-mario-ttyd/flags.ts`: how a script names a saved flag (`evt_cmd.h`) and where it is kept
+  (`swSet`, `evtmgr.c`).
+- `plugin/paper-mario-ttyd/tools/map-file.ts`: a map file's structs (`mapdrv.h`) and how the game walks them
+  (`mapdrv.c`, `hitdrv.c`).
+- `plugin/paper-mario-ttyd/tools/scripts.ts`: how a script's words are laid out (`evtmgr.h`, `evt_cmd.h`).
+- `plugin/paper-mario-ttyd/tools/names.ts`: the item table (`item_data.h`) and how a message is looked up
+  (`msgdrv.c`).
+- `plugin/paper-mario-ttyd/tools/pins.ts`: what each function a room's script calls takes (`evt_mobj.c`,
+  `evt_item.c`, `evt_shop.c`) and an exit's record (`evt_bero.h`).
+- `plugin/paper-mario-ttyd/tools/icons.ts`: the icon list's layout (`icondrv.h`) and the partners' pictures
+  (`icon_ids.h`).
+- `plugin/paper-mario-ttyd/tools/foe-notes.ts`: the Tattle Log's table (`battle_monosiri.h`).
+- `plugin/paper-mario-ttyd/guide/troubles.ts`: the troubles' numbers and flags (`evt_cmd.h`).
+- `plugin/paper-mario-ttyd/guide/story-steps.ts`: the story counter's steps (`evt_story.h`) and which script sets each.
+
+```
+MIT License
+
+Copyright (c) 2019-2025 NWPlayer123
+Copyright (c) 2026 LLCOOLT and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 ## madler/zlib: puff.c

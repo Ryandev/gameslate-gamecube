@@ -1,0 +1,49 @@
+# Paper Mario: The Thousand-Year Door
+
+What a player of The Thousand-Year Door gets. What a running game has shown, and what not, is in the pack's
+README, under Verification.
+
+- **TTYD-01** Every room is read from the player's own disc, with the room's own script beside it. _(the lead,
+  2026-12-30)_
+- **TTYD-02** The Map is the game's own room, seen from the front and a little above, as its camera has it:
+  from straight above a room is a strip of floor and a row of roofs. Never the game's map screen. _(the
+  maintainer, 2026-12: "the game, not the map from the game"; the view per room, the lead, 2026-12-30)_
+- **TTYD-03** The Map shows the room a player walks in: not the black lids that hide it until he is there, what
+  the room puts away as it is entered, nor what lies far off to catch a fall. _(the lead, 2026-12-30)_
+- **TTYD-04** Each room is one map, a picture and an outline in one frame. The list of what Build makes names no
+  room. _(the lead, 2026-12-30)_
+- **TTYD-05** The outline has every floor the picture shows, and what hides a floor hides it there too. _(the lead,
+  2026-12-30)_
+- **TTYD-06** Ways out, items, badges, Star Pieces, Shine Sprites, save blocks and shops are marked where the
+  room's script puts them, named by the player's own disc. What a person hands out, or lies on one floor of
+  many, isn't marked. What the script puts there only later, a job's reward or a later chapter's key, is marked from
+  then on. _(the lead, 2026-12-30; from then on, 2026-12-31)_
+- **TTYD-07** A pin ticks by the game's own saved flag for that one thing, and by no other. What has only one of the flags every
+  job of the Trouble Center clears and uses again isn't marked. _(the lead, 2026-12-30; the jobs' flags, 2026-12-31)_
+- **TTYD-10** The Map follows the game from room to room; the title, a change of room and the scenes nobody plays
+  in are told apart from play. _(the lead, 2026-12-30)_
+- **TTYD-11** The player stands on the picture where the game has him, turned the way he faces, or as a plane the
+  way he flies. _(the lead, 2026-12-30)_
+- **TTYD-12** Heart Points, Flower Points, coins, level, Star Points, partners, badges and what was found are what the
+  player holds; in a battle his points are the battle's own, which the game gives back only at its end. _(the lead,
+  2026-12-30)_
+- **TTYD-16** One read that fails drops the whole sample: nothing is shown from half of one. _(the lead, 2026-12-30)_
+- **TTYD-20** Missions tells the story as chapters of short steps, the Princess's and Bowser's parts among them. Each is
+  done by the story's own step, a flag of its own, or a thing he keeps for good, never one that is used up. Next is the first
+  one not done, and is always told; one done long before its turn doesn't jump the queue, and no step after Next is named. Its place is
+  one the game can be in by then, the Princess's and Bowser's walks too. _(the lead, 2026-12-30 and 31)_
+- **TTYD-21** The Trouble Center's jobs are side quests: each shown from when the board can have it, and done by the
+  game's own flag for it. _(the lead, 2026-12-30)_
+- **TTYD-22** On a save already under way, a place shows once the story can't have come so far without it; any other
+  waits until he is seen in it. _(the lead, 2026-12-30)_
+- **TTYD-23** Inventory has the partners with their rank, Badge Points, items, key items, boots, hammer, Crystal Stars, and
+  badges owned and worn with what each costs, each with the disc's own picture. _(the lead, 2026-12-30)_
+- **TTYD-24** The place read is that of whoever is played, and by every way of travelling: on foot, sideways, rolled up,
+  as a plane, as a boat, as the Princess and as Bowser. _(the lead, 2026-12-30)_
+- **TTYD-25** Nothing of a room is kept from a sample taken while the room is still loading. _(the lead, 2026-12-30)_
+- **TTYD-26** The picture leaves out what is no part of the room: plain sheets behind it, the black round it, beams that
+  go on past its walls, a sign its makers left for a picture still to come. Trees and sky stay. _(the lead, 2026-12-30)_
+- **TTYD-27** Three checklists, each opened from its count under Inventory, have all 100 Star Pieces and 42 Shine Sprites by where they are, those that people
+  give among them, and every dish with how it is made. A row waits for its place, a dish until it was cooked once. _(the lead, 2026-12-30)_
+- **TTYD-28** Ref has a card for each foe of the Tattle Log in the disc's own words, told once the log has it.
+  _(the lead, 2026-12-30)_

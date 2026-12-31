@@ -63,7 +63,7 @@ it(
             now: stillClock,
         });
         try {
-            expect(sandbox.games()).toEqual(['wind-waker', 'metroid-prime', 'resident-evil-4', 'super-mario-sunshine']);
+            expect(sandbox.games()).toEqual(['wind-waker', 'metroid-prime', 'resident-evil-4', 'super-mario-sunshine', 'paper-mario-ttyd']);
             expect(sandbox.list('wind-waker', 'folder').assets.map(a => a.id)).toEqual([
                 'map.the-great-sea',
                 'render.outset-island',

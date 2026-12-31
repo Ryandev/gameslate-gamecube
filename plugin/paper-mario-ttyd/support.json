@@ -1,0 +1,285 @@
+{
+    "gameId": "paper-mario-ttyd",
+    "title": "Paper Mario: The Thousand-Year Door",
+    "builds": [
+        {
+            "id": "G8ME01.00",
+            "label": "US disc, first revision (G8ME01)",
+            "verification": "shared_save"
+        }
+    ],
+    "map": {
+        "status": "partial",
+        "assetSource": "local_rom",
+        "geometry": "textured_2d",
+        "layers": "per_room",
+        "actors": {
+            "enemies": "none",
+            "npcs": "none",
+            "rivalsOrPlayers": "none"
+        }
+    },
+    "vitals": [
+        "hp",
+        "hpMax",
+        "fp",
+        "fpMax",
+        "bp",
+        "bpMax",
+        "coins",
+        "level",
+        "starPoints",
+        "starPieces",
+        "shineSprites",
+        "starPiecesFound",
+        "shinesFound",
+        "dishesCooked"
+    ],
+    "icons": "rom",
+    "reference": [
+        "how_to_play",
+        "badge-book",
+        "foes"
+    ],
+    "links": [],
+    "features": {
+        "map.follow": {
+            "state": "yes"
+        },
+        "map.notes": {
+            "state": "yes"
+        },
+        "map.render": {
+            "state": "yes",
+            "seen": "Built from the game's own disc, all 239 rooms, from the front as the game shows them."
+        },
+        "map.outline": {
+            "state": "yes",
+            "seen": "Built from the game's own disc, every room of it."
+        },
+        "map.hybrid": {
+            "state": "yes",
+            "seen": "Built from the game's own disc, every room of it."
+        },
+        "map.tilt3d": {
+            "state": "no"
+        },
+        "map.rotate": {
+            "state": "yes",
+            "seen": "Every map turns with two fingers, in every game."
+        },
+        "map.heightShading": {
+            "state": "no"
+        },
+        "map.floors": {
+            "state": "no"
+        },
+        "map.floorNames": {
+            "state": "no"
+        },
+        "map.floorsBelow": {
+            "state": "no"
+        },
+        "map.wholeMap": {
+            "state": "no"
+        },
+        "map.everyArea": {
+            "state": "partial",
+            "note": "Every room of the story and the side ways, 239 of them. Four places Bowser is only seen in have no map."
+        },
+        "map.playerPosition": {
+            "state": "yes",
+            "seen": "Seen in the running game on shared saves."
+        },
+        "map.playerHeading": {
+            "state": "yes",
+            "seen": "Seen in the running game on shared saves."
+        },
+        "map.fogOfWar": {
+            "state": "no"
+        },
+        "map.secretAreasHidden": {
+            "state": "partial",
+            "note": "A room's name and pins wait until you have been there, but its outline shows."
+        },
+        "map.enemies": {
+            "state": "no"
+        },
+        "map.enemyPictures": {
+            "state": "no"
+        },
+        "map.enemyHealthBars": {
+            "state": "no"
+        },
+        "map.enemyTips": {
+            "state": "no"
+        },
+        "map.bosses": {
+            "state": "no"
+        },
+        "map.bossTips": {
+            "state": "no"
+        },
+        "map.people": {
+            "state": "no"
+        },
+        "map.rivals": {
+            "state": "na"
+        },
+        "map.items": {
+            "state": "partial",
+            "note": "What lies in a room, a block or a chest. Not what people or furniture give, nor what a job alone puts there."
+        },
+        "map.exits": {
+            "state": "yes",
+            "seen": "Seen in the running game on shared saves."
+        },
+        "map.stairLinks": {
+            "state": "no"
+        },
+        "map.pointsOfInterest": {
+            "state": "yes",
+            "seen": "Save blocks, heart blocks and shops, built from the disc."
+        },
+        "map.clearsFound": {
+            "state": "partial",
+            "note": "Each pin follows the save's own flag for it. One Star Piece was seen ticking as it was picked up; the other kinds not."
+        },
+        "map.nextMarked": {
+            "state": "partial",
+            "note": "Seen for three steps in the running game; the rest are still to be checked in play."
+        },
+        "map.routes": {
+            "state": "no"
+        },
+        "items.carried": {
+            "state": "partial",
+            "note": "Right on the game's own page for one save. Key items were never compared."
+        },
+        "items.equipment": {
+            "state": "partial",
+            "note": "The first page of badges, worn and not, was right for one save. The rest were never compared."
+        },
+        "items.counts": {
+            "state": "partial",
+            "note": "All of them match the game's own page for two saves. Only a Star Piece was seen going up."
+        },
+        "items.vitals": {
+            "state": "yes",
+            "seen": "Seen falling in a fight in the running game."
+        },
+        "items.level": {
+            "state": "yes",
+            "seen": "Compared with the game's own page."
+        },
+        "items.gamePictures": {
+            "state": "yes",
+            "seen": "Built from the game's own disc."
+        },
+        "items.details": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "items.whereToFind": {
+            "state": "partial",
+            "note": "Badges, Star Pieces, Shine Sprites and dishes say where. Things to use do not."
+        },
+        "items.showOnMap": {
+            "state": "no"
+        },
+        "missions.main": {
+            "state": "no"
+        },
+        "missions.walkthrough": {
+            "state": "partial",
+            "note": "The whole story, in 218 steps. Three were seen in the running game; most are still to be."
+        },
+        "missions.side": {
+            "state": "yes",
+            "seen": "The Trouble Center's 30 jobs, each by its own flag, right on shared saves."
+        },
+        "missions.optionalBosses": {
+            "state": "no"
+        },
+        "missions.requirements": {
+            "state": "partial",
+            "note": "A step names the partner or trick it needs, but not every one."
+        },
+        "missions.collectibles": {
+            "state": "yes",
+            "seen": "Star Pieces, Shine Sprites and dishes, right on shared saves."
+        },
+        "missions.showOnMap": {
+            "state": "partial",
+            "note": "A step leads to its room; only some have a spot of their own there."
+        },
+        "missions.timeline": {
+            "state": "na"
+        },
+        "ref.controls": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.controllerPicture": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.onScreen": {
+            "state": "no"
+        },
+        "ref.howToPlay": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.moves": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.moveButtons": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.enemies": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.enemyPictures": {
+            "state": "no"
+        },
+        "ref.enemyWeaknesses": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "ref.enemyFilters": {
+            "state": "no"
+        },
+        "ref.storySoFar": {
+            "state": "no"
+        },
+        "ref.backstory": {
+            "state": "no"
+        },
+        "ref.people": {
+            "state": "no"
+        },
+        "ref.fillsInAsYouPlay": {
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
+        },
+        "chat.knowsYourGame": {
+            "state": "partial",
+            "note": "It is told the room, health, Flower Points, coins and the next step, but not every flag."
+        },
+        "chat.suggestions": {
+            "state": "no"
+        },
+        "chat.hints": {
+            "state": "no"
+        }
+    },
+    "pictures": [],
+    "notInGameReasons": {
+        "map.rivals": "There are no rivals and no other players",
+        "missions.timeline": "The game has no timetable of events"
+    }
+}

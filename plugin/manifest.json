@@ -47,6 +47,11 @@
       "url": "https://github.com/doldecomp/sms"
     },
     {
+      "name": "LLCOOLT/ttyd",
+      "for": "The Thousand-Year Door decompilation (MIT): RAM addresses, struct layouts, the story's steps, flags and file formats, read at commit 555085a",
+      "url": "https://github.com/LLCOOLT/ttyd"
+    },
+    {
       "name": "RetroArch and its Dolphin core",
       "for": "The emulator the reads were confirmed in",
       "url": "https://github.com/libretro/dolphin"
@@ -184,6 +189,38 @@
           "name": "GMSE01 rev 0 (Super Mario Sunshine US)",
           "kind": "image",
           "sha1": "8d094f2c5c112aba9660f0478b16c7f2caf63cbf"
+        }
+      ]
+    },
+    {
+      "id": "paper-mario-ttyd",
+      "mapsSince": "0.9.1",
+      "title": "Paper Mario: The Thousand-Year Door",
+      "aliases": [
+        "ttyd"
+      ],
+      "inputs": [
+        {
+          "label": "Paper Mario: The Thousand-Year Door (US, G8ME01), as a plain disc image: .iso or .gcm",
+          "folders": [
+            "~/.local/share/chimera/content/ngc",
+            "~/Emulation/roms/gc",
+            "~/ROMs/gc",
+            "~/roms/gc",
+            "~/Games/GameCube"
+          ],
+          "extensions": [
+            ".iso",
+            ".gcm"
+          ]
+        }
+      ],
+      "builds": [
+        {
+          "id": "G8ME01.00",
+          "name": "G8ME01 rev 0 (Paper Mario: The Thousand-Year Door US)",
+          "kind": "image",
+          "sha1": "53fbbb64f1965389f76072f46afdfd4dcd5b0bc2"
         }
       ]
     }

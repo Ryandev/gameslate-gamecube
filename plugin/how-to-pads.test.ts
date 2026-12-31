@@ -75,6 +75,9 @@ const GAMES: Readonly<Record<string, PadNotes>> = {
     'super-mario-sunshine': {
         sets: ['shared'],
     },
+    'paper-mario-ttyd': {
+        sets: ['shared'],
+    },
 };
 
 /* no How to Play written yet: the first section one gets brings its row above */
