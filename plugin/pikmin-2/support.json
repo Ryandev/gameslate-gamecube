@@ -128,7 +128,7 @@
         },
         "map.clearsFound": {
             "state": "partial",
-            "note": "Treasures and caves tick, not yet seen beside the running game; gates and bridges don't."
+            "note": "Treasures, caves, gates and bridges tick; not yet seen beside the running game."
         },
         "map.nextMarked": {
             "state": "no"

@@ -1,9 +1,12 @@
 import type { GameState, NpcActor } from '@mabelguide/sdk';
 import type { GamePlugin } from '@mabelguide/sdk/plugin';
+import { keptOnce } from '../pikmin/areas-left.js';
 import { STATE } from './addresses.js';
-import { beenFlag, berryCounter, caveCounter, caveFlag, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, insideCounter, LEVEL_COUNTER, metFlag, onionFlag, openFlag, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER } from './flags.js';
+import { beenFlag, berryCounter, caveCounter, caveFlag, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, insideCounter, LEVEL_COUNTER, metFlag, onionFlag, openFlag, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER, workFlag } from './flags.js';
+import { readKept, type KeptWork } from './kept.js';
 import { PIKMIN2_GAME_ID, readPikmin2Raw, type Captain, type Pikmin2Raw, type Place, type Story } from './read.js';
-import { AREAS, BULBMIN, COLOURS, PIKMIN2_US_BUILD } from './stages.js';
+import type { AreaLeft } from './works.js';
+import { areaOfCourse, AREAS, BULBMIN, COLOURS, PIKMIN2_US_BUILD } from './stages.js';
 import { gotFlag, GROUND_TREASURES } from './treasures.js';
 
 export const PIKMIN2_MENUS_ID = 'menus';
@@ -77,8 +80,8 @@ function hereCounters(place: Place, story: Story, played: Captain | undefined): 
     COLOURS.forEach((colour, c) => {
         if ((story.met & (1 << c)) !== 0) counters[fieldCounter(colour)] = place.field[c] ?? 0;
     });
-    const bulbmin = place.field[BULBMIN] ?? 0;
-    if (bulbmin > 0) counters[fieldCounter('bulbmin')] = bulbmin;
+    /* none is told as none: the row that names them asks for one */
+    counters[fieldCounter('bulbmin')] = place.field[BULBMIN] ?? 0;
     if (place.cave) {
         counters[LEVEL_COUNTER] = place.cave.level;
         counters[POD_COUNTER] = place.cave.pod;
@@ -91,12 +94,26 @@ function partnerOf(place: Place, story: Story, played: Captain | undefined): Npc
     return place.captains.flatMap((c, i) => (c === played ? [] : [{ id: `captain-${i}`, label: nameOf(i, story), x: c.at[0], y: c.at[1], z: c.at[2], roomId: ONLY_ROOM }]));
 }
 
+export type Keeper = (area: AreaLeft) => readonly KeptWork[];
+export const keeper = (): Keeper => keptOnce(({ data, sizes }) => readKept(data, sizes));
+
+/** Which gates, bridges, paper bags and clogs are dealt with, in the areas he has been to. */
+function worksState({ story, place }: Pikmin2Raw, keep: Keeper): Flags {
+    const left = (story?.left ?? []).map(area => ({ area: areaOfCourse(area.stage), works: keep(area) }));
+    const flags: Flags = {};
+    for (const { area, works } of [...left, ...(place ? [{ area: place.area, works: place.works }] : [])]) {
+        if (area) for (const { spot, done } of works) flags[workFlag(area.id, spot)] = done;
+    }
+    return flags;
+}
+
 const MENU_STATES: ReadonlySet<number> = new Set([STATE.select, STATE.areaResult, STATE.caveResult, STATE.log]);
 const FILM_STATES: ReadonlySet<number> = new Set([STATE.dayEnd, STATE.caveDayEnd, STATE.film, STATE.ending]);
 
-export function pikmin2State(raw: Pikmin2Raw, asOf: number): GameState {
+export function pikmin2State(raw: Pikmin2Raw, asOf: number, keep: Keeper = keeper()): GameState {
     const { state, story, place } = raw;
-    const { counters, flags } = story ? storyState(story, raw.day) : { counters: {}, flags: {} };
+    const { counters, flags: told } = story ? storyState(story, raw.day) : { counters: {}, flags: {} };
+    const flags = { ...told, ...worksState(raw, keep) };
     const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN2_MENUS_ID, position: null, objectives: {}, flags };
     if (state === null || state === STATE.file) return { phase: 'title', ...nowhere };
     if (MENU_STATES.has(state)) return { phase: 'menu', ...nowhere, counters };
@@ -118,11 +135,14 @@ export const pikmin2Source: GamePlugin = {
     capabilities: ['location', 'stats', 'map_2d'],
     supportedBuildIds: new Map([[PIKMIN2_US_BUILD, { region: 'Pikmin 2 (US, GPVE01)' }]]),
     executableHints: [],
-    createSession: memory => ({
-        poll: () => {
-            const raw = readPikmin2Raw(memory);
-            return raw ? pikmin2State(raw, Date.now()) : null;
-        },
-        close: () => undefined,
-    }),
+    createSession: memory => {
+        const keep = keeper();
+        return {
+            poll: () => {
+                const raw = readPikmin2Raw(memory);
+                return raw ? pikmin2State(raw, Date.now(), keep) : null;
+            },
+            close: () => undefined,
+        };
+    },
 };

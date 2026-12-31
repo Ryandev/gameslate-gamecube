@@ -25,7 +25,7 @@ const WALL = 23;
 const STAGES = 3;
 const NONE = 0xffffffff;
 
-class Packed {
+export class Packed {
     readonly bytes: number[] = [];
     u8 = (...n: number[]): this => (this.bytes.push(...n), this); /* spread-ok: a few numbers */
     u16 = (n: number): this => this.u8((n >> 8) & 0xff, n & 0xff);

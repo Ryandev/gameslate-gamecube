@@ -79,6 +79,8 @@ reader and the Map, round 2 (2026-12-31) the water, the areas he has left, Missi
   a part he was told of")_
 - **PIKMIN-39** He reads that the ship needs 25 of its 30 parts by the end of day 30, how many of those he has, and at each of
   the other five that the ship can fly without it. _(the lead, 2026-12-31)_
+- **PIKMIN-40** Whatever a row, a pin or a step asks, the reader answers yes or no while he plays; nothing is left out.
+  _(the lead, 2026-12-31)_
 
 ## The rest
 

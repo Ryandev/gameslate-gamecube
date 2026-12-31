@@ -40,11 +40,22 @@ describe.skipIf(!discPath)('the disc itself', () => {
 
     it('PIKTWO-27: every level reads, with ground, water where there is some, and ways', { timeout: TIMEOUT_MS }, () => {
         const d = disc();
+        const known = new Set(GROUND_TREASURES.map(t => t.id));
         for (const area of AREAS) {
             const files = filesOf(d, area);
             expect(files.model.model.triangles.length, area.id).toBeGreaterThan(1000);
             expect(groundOf({ ...files, spots: files.ways }).dry.length, area.id).toBeGreaterThan(500);
             expect(files.ways.length, area.id).toBeGreaterThan(10);
+            /* PIKTWO-31: whatever is cut away of the ground, each way, treasure and cave still has some under it */
+            const { dry, wet } = groundOf({ ...files, spots: [...files.ways, ...files.pins.map(p => p.world)] });
+            const under = ([x, , z]: readonly [number, number, number]): boolean => [...dry, ...wet].some(([a, b, c]) => {
+                const sides = [[a, b], [b, c], [c, a]].map(([p = a, q = b]) => (q.x - p.x) * (z - p.z) - (q.z - p.z) * (x - p.x));
+                return sides.every(s => s >= 0) || sides.every(s => s <= 0);
+            });
+            const goals = files.pins.filter(p => known.has(p.id) || area.caves.some(c => c.id === p.id));
+            expect(goals.length, area.id).toBe(area.ground + area.caves.length);
+            expect(goals.filter(p => !under(p.world)).map(p => p.id), area.id).toEqual([]);
+            expect(files.ways.filter(w => !under(w)).length, area.id).toBeLessThan(files.ways.length / 50);
             /* every pin stands on the ground or a little over it, so places and ground go by one measure */
             const [xs, zs] = [files.collision.map(t => t.a.x), files.collision.map(t => t.a.z)];
             const span = (all: readonly number[]): [number, number] => all.reduce<[number, number]>(([lo, hi], n) => [Math.min(lo, n), Math.max(hi, n)], [Infinity, -Infinity]);

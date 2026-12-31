@@ -17,6 +17,8 @@ export interface FakePlaced {
     readonly thing: string;
     readonly at: Vec;
     readonly off?: Vec;
+    /** what the game keeps of it from visit to visit */
+    readonly keeps?: number;
 }
 
 export const item = (kind: string, ...own: readonly (string | number)[]): string => `{item} {0002} { {${kind}} 0 0 0 {0000} ${own.join(' ')} }`;
@@ -26,7 +28,7 @@ export const creature = (carries: number, version = '{0005}'): string => `{teki}
 
 /** A list of things; `left` are more after those it counts. */
 export function placesText(things: readonly FakePlaced[], left: readonly FakePlaced[] = []): string {
-    const entry = ({ thing, at, off = [0, 0, 0] }: FakePlaced): string => `{\n {v0.3} # version\n 0 # spare\n 0 # days\n ${Array(32).fill('99').join(' ')} # {name}\n ${at.join(' ')}\n ${off.join(' ')}\n ${thing}\n}\n`;
+    const entry = ({ thing, at, off = [0, 0, 0], keeps = 0 }: FakePlaced): string => `{\n {v0.3} # version\n ${keeps} # kept\n 0 # days\n ${Array(32).fill('99').join(' ')} # {name}\n ${at.join(' ')}\n ${off.join(' ')}\n ${thing}\n}\n`;
     return `{v0.1} # version\n0 0 0 # start\n0\n${things.length} # how many\n${[...things, ...left].map(entry).join('')}`;
 }
 

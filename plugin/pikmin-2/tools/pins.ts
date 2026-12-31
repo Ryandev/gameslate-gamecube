@@ -1,6 +1,6 @@
 /*! Derived from projectPiki/pikmin2 (CC0-1.0): when an Onion stands where (ItemOnyon::Mgr::generatorBirth) and what each gate, bridge and weight is (GateColor, BRIDGETYPE, DFTYPE) */
 import { guard, guardNotNull, type MapLandmark } from '@mabelguide/sdk';
-import { caveCounter, caveFlag, COLOUR_NAMES, hasBeen, hasOnion } from '../flags.js';
+import { caveCounter, caveFlag, COLOUR_NAMES, hasBeen, hasOnion, workFlag } from '../flags.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import { COLOURS, type Area } from '../stages.js';
 import { GROUND_TREASURES, hasTreasure, treasureId, unknownPin, UNKNOWN_TREASURE, type TreasureList } from '../treasures.js';
@@ -72,9 +72,10 @@ function weight(pikmin: number, seesaw: boolean): Pick<Pin, 'label' | 'context'>
     return seesaw ? { label: 'Seesaw block', context: 'Pikmin thrown on it push it down, and its other end up.' } : { label: 'Paper bag', context: `The weight of ${pikmin} Pikmin on top flattens it; a purple one weighs as much as ten.` };
 }
 
-function pinsOf({ thing, at }: Placed, area: Area, loads: Loads): Pin[] {
+function pinsOf({ thing, at, kept }: Placed, area: Area, loads: Loads): Pin[] {
     const spot = `${Math.trunc(at[0])}_${Math.trunc(at[2])}`;
-    const works = PIN_CATEGORIES.works;
+    /* a seesaw goes up and down again: nothing of it is kept */
+    const work = { category: PIN_CATEGORIES.works, ...(kept ? { collectedBy: { flag: workFlag(area.id, kept) } } : {}) };
     switch (thing.kind) {
         case 'treasure':
             return treasure(thing, loads, area);
@@ -85,13 +86,13 @@ function pinsOf({ thing, at }: Placed, area: Area, loads: Loads): Pin[] {
         case 'cave':
             return caveMouth(thing.code, area);
         case 'gate':
-            return [{ id: `gate_${spot}`, category: works, ...gate(thing.electric, thing.black) }];
+            return [{ id: `gate_${spot}`, ...work, ...gate(thing.electric, thing.black) }];
         case 'bridge':
-            return [{ id: `bridge_${spot}`, label: BRIDGES[thing.shape] ?? 'Bridge', category: works, context: 'Any Pikmin can build it.' }];
+            return [{ id: `bridge_${spot}`, label: BRIDGES[thing.shape] ?? 'Bridge', ...work, context: 'Any Pikmin can build it.' }];
         case 'weight':
-            return [{ id: `weight_${spot}`, category: works, ...weight(thing.pikmin, thing.seesaw) }];
+            return [{ id: `weight_${spot}`, ...work, ...weight(thing.pikmin, thing.seesaw) }];
         case 'clog':
-            return [{ id: `clog_${spot}`, label: 'Clog', category: works, context: 'Knocked out, it lets the water run off.' }];
+            return [{ id: `clog_${spot}`, label: 'Clog', ...work, context: 'Knocked out, it lets the water run off.' }];
     }
 }
 

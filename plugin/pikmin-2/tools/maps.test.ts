@@ -79,8 +79,13 @@ describe('pins', () => {
         expect(words.map(p => p?.label)).toEqual(['White gate', 'Black gate', 'Electric gate', 'Ramp', 'Paper bag', 'Seesaw block', 'Clog']);
         expect(words[2]?.context).toContain('Only yellow');
         expect(words[4]?.context).toContain('30 Pikmin');
-        /* whether one is dealt with isn't read: it has no tick to be wrong */
+        /* the game keeps nothing of these: they have no tick to be wrong */
         expect(words.every(p => p?.collectedBy === undefined)).toBe(true);
+    });
+
+    it('PIKTWO-30: one the game keeps ticks by its area and where the game says it stands', () => {
+        const [gate] = pinsFor([{ thing: item('gate', 1, 0), at: [10.7, 0, -5.5], off: [0.6, 0, 1.25], keeps: 3 }]);
+        expect(gate?.collectedBy).toEqual({ flag: `done-${area.id}_10_-3` });
     });
 
     it('PIKTWO-20: two pins of one name stop the build', () => {
@@ -105,6 +110,23 @@ describe('the ground', () => {
         const made = [flat(0, 0), flat(10, 0), flat(40, 0), flat(0, 60)];
         const ground = groundOf({ collision: readGrid(buildGrid(made), buildCodes(made)), waters: [], spots: [[2, 5, 5]] });
         expect(ground.dry.map(t => [t[0].x, t[0].y])).toEqual([[0, 0], [0, 0], [10, 0], [10, 0]]);
+    });
+});
+
+describe('ground without an end', () => {
+    it('PIKTWO-31: of a piece that runs on over the cliffs, only what lies about the ways is ground; open ground between two ways stays whole', () => {
+        const flat = (from: number, to: number) => [{ from: [from, 0], to: [to, 200], y: 0 }] as const;
+        const reach = (made: ReturnType<typeof flat>, spots: readonly Vec[]) => {
+            const all = groundOf({ collision: readGrid(buildGrid(made), buildCodes(made)), waters: [], spots }).dry;
+            const [xs, size] = [all.flatMap(t => t.map(p => p.x)), all.reduce((sum, [a, b, c]) => sum + Math.abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)) / 2, 0)];
+            return { from: Math.min(...xs), to: Math.max(...xs), size, pieces: all.length };
+        };
+        const cut = reach(flat(0, 4000), [[0, 0, 100]]);
+        expect(cut.to).toBeGreaterThan(500);
+        expect(cut.to).toBeLessThan(600);
+        expect(cut.size).toBeGreaterThan(500 * 200);
+        expect(reach(flat(0, 1000), [[0, 0, 100], [1000, 0, 100]])).toMatchObject({ from: 0, to: 1000, size: expect.closeTo(1000 * 200, 0) });
+        expect(reach(flat(0, 400), [[0, 0, 100]]).pieces).toBe(2);
     });
 });
 

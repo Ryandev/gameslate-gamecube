@@ -17,6 +17,17 @@ import { fakePrimeMem1, fakePrimeMemory } from './metroid-prime/fixtures/fake-pr
 import { fakePrime2Mem1, fakePrime2Memory } from './metroid-prime-2/fixtures/fake-prime2.js';
 import { PRIME_WORLDS } from './metroid-prime/worlds.js';
 import { PRIME2_WORLDS } from './metroid-prime-2/worlds.js';
+import { fakePikminMem1, fakePikminMemory } from './pikmin/fixtures/fake-pikmin.js';
+import { pikminDisc } from './pikmin/fixtures/fake-files.js';
+import { AREAS as PIKMIN_AREAS } from './pikmin/stages.js';
+import { pinsOf as pikminPins } from './pikmin/tools/assets.js';
+import { item, pellet, pikmin2Disc } from './pikmin-2/fixtures/fake-files-2.js';
+import { fakePikmin2Mem1, fakePikmin2Memory } from './pikmin-2/fixtures/fake-pikmin-2.js';
+import { pikmin2Pack } from './pikmin-2/pack.js';
+import { pikmin2Source } from './pikmin-2/source.js';
+import { AREAS as PIKMIN2_AREAS } from './pikmin-2/stages.js';
+import { pinsOf as pikmin2Pins } from './pikmin-2/tools/assets.js';
+import { openGcDisc, type GcDisc } from './gamecube/disc.js';
 import { SHOWN_BY_THEN } from './super-mario-sunshine/shown-by-then.js';
 import { fakeTwwMem1, fakeTwwMemory } from './wind-waker/fixtures/fake-tww.js';
 
@@ -39,9 +50,9 @@ const BUILD_AND_SANDBOX_TIMEOUT_MS = 120_000;
  * What a game's conditions ask, its places' too, that this state doesn't say (sdk 0.60.0). Such a
  * condition is `unknown`, not "no": a row reads "not tracked" for good, a pin meant to go stays,
  * and nothing else reports it. What only another moment sends goes in `sentElsewhere`, each with
- * its test there.
+ * its test there. `built`: the pins of the maps the game's Build makes, which no file here has.
  */
-function unread(packs: readonly GamePack[], id: string, state: GameState | null | undefined) {
+function unread(packs: readonly GamePack[], id: string, state: GameState | null | undefined, built: Readonly<Record<string, object>> = {}) {
     const pack = packs.find(p => p.id === id);
     if (!pack || state?.phase !== 'in_stage') throw new Error(`no pack, or no state in play: ${id}`);
     const file = path.join(__dirname, 'registry/games', id, 'manifest.json');
@@ -49,8 +60,10 @@ function unread(packs: readonly GamePack[], id: string, state: GameState | null 
     const { locations: places, sharedLayers = [] } = fs.existsSync(file)
         ? GameManifestSchema.parse(JSON.parse(fs.readFileSync(file, 'utf8')))
         : { locations: {} };
-    return unreadConditions(pack.catalogue, state, { places, sharedLayers });
+    return unreadConditions(pack.catalogue, state, { places: { ...places, ...built }, sharedLayers });
 }
+
+const discOf = (image: Uint8Array): GcDisc => openGcDisc({ name: 'made-up.iso', size: image.length, read: (at, bytes) => image.subarray(at, at + bytes) });
 
 /* The plugin as the core runs it: built, checked and loaded in the core's own sandbox. */
 it(
@@ -106,6 +119,10 @@ it(
         expect(unread(plugin.live.packs, 'wind-waker', state)).toEqual([]);
         expect(unread(plugin.live.packs, 'metroid-prime', primeState)).toEqual([]);
         expect(unread(plugin.live.packs, 'metroid-prime-2', prime2State)).toEqual([]);
+        /* PIKMIN-40: and Pikmin, from a new game's first days: what he has not is told as not, never left out */
+        const pikminState = plugin.live.sources.find(s => s.gameId === 'pikmin')?.createSession(fakePikminMemory(fakePikminMem1({})))?.poll();
+        const pikminMaps = discOf(pikminDisc());
+        expect(unread(plugin.live.packs, 'pikmin', pikminState, Object.fromEntries(PIKMIN_AREAS.map(a => [`pins of ${a.id}`, { pins: pikminPins(pikminMaps, a) }])))).toEqual([]);
         /* the pack contract: every condition, slot and counter names something the catalogue has */
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);
         /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the core's
@@ -117,3 +134,20 @@ it(
     },
     BUILD_AND_SANDBOX_TIMEOUT_MS,
 );
+
+/* not in the plugin's lists yet, so not in the bundle: once it is, this goes in the test above */
+it('PIKTWO-32: Pikmin 2’s own conditions and its pins’ ask nothing its reader leaves out', () => {
+    const gate = [10.5, -20.25] as const;
+    const state = pikmin2Source.createSession(fakePikmin2Memory(fakePikmin2Mem1({ course: 0, here: [{ kind: 'gate', at: gate }] })))?.poll();
+    const disc = discOf(pikmin2Disc({
+        placed: [
+            { thing: item('gate', 1, 0), at: [gate[0], 0, gate[1]], keeps: 3 },
+            { thing: item('cave', 0, 0, '{t_01}'), at: [100, 0, 100] },
+            ...[0, 1, 2].flatMap(which => [0, 1].map(landed => ({ thing: item('onyn', which, landed), at: [which * 50, 0, landed * 50] as const }))),
+            { thing: pellet(3, 47), at: [-100, 0, 50] },
+        ],
+    }));
+    const pins = PIKMIN2_AREAS.map(a => [`pins of ${a.id}`, { pins: pikmin2Pins(disc, a) }] as const);
+    expect(JSON.stringify(pins)).toContain('"done-valley-of-repose_10_-20"');
+    expect(unread([pikmin2Pack], 'pikmin-2', state, Object.fromEntries(pins))).toEqual([]);
+});

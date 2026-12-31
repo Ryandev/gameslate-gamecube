@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PIKMIN2_SYMBOLS as S, STATE } from './addresses.js';
 import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
 import { readPikmin2Raw } from './read.js';
-import { pikmin2Source, pikmin2State } from './source.js';
+import { keeper, pikmin2Source, pikmin2State } from './source.js';
 import { AREAS, PIKMIN2_US_BUILD } from './stages.js';
 import { GROUND_TREASURES } from './treasures.js';
 
@@ -27,6 +27,8 @@ const FULL: FakePikmin2 = {
     alive: [1, 2, 3, 4, 5, 6],
     seeds: [10, 20, 30, 40, 50, 0],
     sprays: [{ count: 3, berries: 7 }, { count: 2, berries: 9 }],
+    left: [{ course: 2, things: [{ kind: 'gate', at: [1, 2], come: 3 }] }, { course: 3, things: [{ kind: 'clog', at: [3, 4], come: 1 }] }],
+    here: [{ kind: 'gate', at: [5, 6] }, { kind: 'bridge', at: [7, 8] }, { kind: 'bag', at: [9, 10] }, { kind: 'clog', at: [11, 12] }],
 };
 
 const on = (state: GameState, prefix: string): string[] => Object.keys(state.flags).filter(k => k.startsWith(prefix) && state.flags[k]).sort();
@@ -111,7 +113,7 @@ describe('the story', () => {
         const { counters } = decode(FULL);
         expect(counters).toMatchObject({ 'field-blue': 11, 'field-red': 22, 'field-yellow': 33, 'field-purple': 44, 'field-white': 55, 'field-bulbmin': 6 });
         expect(counters).toMatchObject({ 'inside-red': 15, 'inside-red-leaf': 4, 'inside-red-bud': 5, 'inside-red-flower': 6, 'inside-white': 42 });
-        expect(decode({}).counters).not.toHaveProperty('field-bulbmin');
+        expect(decode({}).counters).toMatchObject({ 'field-bulbmin': 0 });
     });
 
     it('PIKTWO-07: a colour he has not met is not named', () => {
@@ -152,6 +154,54 @@ describe('the story', () => {
     it('PIKTWO-12: day, treasures and Pikmin stay known while an area is chosen; a battle and the challenge tell nothing of the story', () => {
         expect(decode({ ...FULL, state: STATE.select }).counters).toMatchObject({ day: 8, treasures: 2, 'inside-red': 15 });
         for (const f of [{ other: true }, { mode: 1 }]) expect(decode({ ...FULL, ...f })).toMatchObject({ flags: {} });
+    });
+});
+
+describe('gates, bridges, paper bags and clogs', () => {
+    const works = (state: GameState) => Object.fromEntries(Object.entries(state.flags).filter(([k]) => k.startsWith('done-')));
+    const doneIn = (area: string, x: number, z: number): string => `done-${area}_${x}_${z}`;
+
+    it.each([
+        ['a gate', { kind: 'gate', come: 4 }, { kind: 'gate', come: 5 }],
+        ['an electric gate', { kind: 'electricGate', come: 4 }, { kind: 'electricGate', come: 5 }],
+        ['a bridge', { kind: 'bridge', come: 4 }, { kind: 'bridge', come: 5 }],
+        ['a paper bag', { kind: 'bag' }, { kind: 'bag', come: 1 }],
+        ['a clog', { kind: 'clog' }, { kind: 'clog', without: 'dead' }],
+        ['one the area has yet to make', { kind: 'clog', without: 'unmade' }, { kind: 'gate', without: 'dead' }],
+    ] as const)('PIKTWO-29: %s where he is, before and after', (_, before, after) => {
+        const at = [-12.75, 30.5] as const;
+        expect(works(decode({ here: [{ ...before, at }] }))).toEqual({ [doneIn('awakening-wood', -12, 30)]: false });
+        expect(works(decode({ here: [{ ...after, at }] }))).toEqual({ [doneIn('awakening-wood', -12, 30)]: true });
+    });
+
+    it('PIKTWO-29: what goes up and down again, what is no work and what the game keeps nothing of say nothing', () => {
+        const at = [1, 2] as const;
+        expect(works(decode({ here: [{ kind: 'bag', seesaw: true, come: 1, at }, { kind: 'rock', at }, { kind: 'creature', at }, { kind: 'gate', come: 5, unkept: true, at }] }))).toEqual({});
+        expect(works(decode({ store: false }))).toEqual({});
+    });
+
+    it('PIKTWO-29: each area he has left is told of too, each by its own name, down a cave and while an area is chosen', () => {
+        const [left, here] = [{ [doneIn('perplexing-pool', 1, 2)]: true, [doneIn('wistful-wild', 3, 4)]: false }, [[5, 6], [7, 8], [9, 10], [11, 12]].map(([x = 0, z = 0]) => doneIn('awakening-wood', x, z))];
+        expect(works(decode(FULL))).toEqual({ ...left, ...Object.fromEntries(here.map(k => [k, false])) });
+        expect(works(decode({ ...FULL, state: STATE.select }))).toEqual(left);
+        expect(works(decode({ ...FULL, course: 0, cave: ['t_01', 0] }))).toEqual(left);
+    });
+
+    it('PIKTWO-29: the reader Mabel runs tells them too, and an area half written drops the sample', () => {
+        const left = [{ course: 2, things: [{ kind: 'gate' as const, at: [1, 2] as const, come: 3 }] }];
+        const poll = (leftFrom: number) => pikmin2Source.createSession(fakePikmin2Memory(fakePikmin2Mem1({ left, leftFrom })))?.poll();
+        expect(poll(0x9f00)?.flags).toMatchObject({ [doneIn('perplexing-pool', 1, 2)]: true });
+        expect(poll(0x9ff0)).toBeNull();
+    });
+
+    it('PIKTWO-29: a day that changes what is kept is read, by the same reader', () => {
+        const keep = keeper();
+        const after = (come: number) => {
+            const raw = readPikmin2Raw(fakePikmin2Memory(fakePikmin2Mem1({ left: [{ course: 2, things: [{ kind: 'gate', at: [1, 2], come }] }] })));
+            if (!raw) throw new Error('no read');
+            return works(pikmin2State(raw, 1, keep));
+        };
+        expect([after(0), after(0), after(3)].map(w => Object.values(w))).toEqual([[false], [false], [true]]);
     });
 });
 

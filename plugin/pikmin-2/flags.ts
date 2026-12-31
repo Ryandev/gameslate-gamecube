@@ -16,6 +16,9 @@ export const isOpen = (area: string): Condition => ({ flag: openFlag(area) });
 /** The flag that holds once he has been down a cave: the game names it there. */
 export const caveFlag = (cave: string): string => `been-${cave}`;
 
+/** The flag that holds once a gate is down, a bridge built, a paper bag flat or a clog out, by the area and where it stands. */
+export const workFlag = (area: string, [x, z]: readonly [number, number]): string => `done-${area}_${x}_${z}`;
+
 export const DAY_COUNTER = 'day';
 export const POKOS_COUNTER = 'pokos';
 export const TREASURES_COUNTER = 'treasures';

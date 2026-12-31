@@ -1,7 +1,8 @@
 import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { MEM1_END, MEM1_START } from '../../gamecube/mem1.js';
 import { fakePikminMemory } from '../../pikmin/fixtures/fake-pikmin.js';
-import { COURSE, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, STATE, STORY_FUNCTIONS, STORY_MODE } from '../addresses.js';
+import { COURSE, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, PLACES_ITEM, STATE, STORY_FUNCTIONS, STORY_MODE, WORK_KINDS } from '../addresses.js';
+import { fakeKept, type FakeThing } from './fake-kept.js';
 import { AREAS, PIKMIN2_US_BUILD } from '../stages.js';
 import { TREASURE_LISTS, type TreasureList } from '../treasures.js';
 
@@ -9,7 +10,7 @@ import { TREASURE_LISTS, type TreasureList } from '../treasures.js';
  * Hand-made Pikmin 2 memory for tests: a MEM1 with only what the pack reads written into it, at the
  * places addresses.ts names. Values are made up; none is copied from a save.
  */
-const PLACE = { system: 0x80600000, section: 0x80601000, state: 0x80602000, course: 0x80603000, time: 0x80604000, movies: 0x80605000, map: 0x80606000, play: 0x80607000, inside: 0x80608000, told: 0x80609000, found: 0x8060a000, pod: 0x8060b000, marks: 0x8060c000, courses: 0x8060d000, ground: 0x8060d100, caves: 0x8060d200, cave: 0x8060e000, captains: 0x80610000, free: 0x80611000, list: 0x80612000, settings: 0x80614000, pad: 0x80616000, titles: 0x80617000 } as const;
+const PLACE = { system: 0x80600000, section: 0x80601000, state: 0x80602000, course: 0x80603000, time: 0x80604000, movies: 0x80605000, map: 0x80606000, play: 0x80607000, inside: 0x80608000, told: 0x80609000, found: 0x8060a000, pod: 0x8060b000, marks: 0x8060c000, courses: 0x8060d000, ground: 0x8060d100, caves: 0x8060d200, cave: 0x8060e000, captains: 0x80610000, free: 0x80611000, list: 0x80612000, settings: 0x80614000, pad: 0x80616000, titles: 0x80617000, kept: 0x80618000, heap: 0x80619000, courses2: 0x80624000, placers: 0x80625000, objects: 0x80626000, things: 0x80627000, managers: 0x8062a000 } as const;
 const CAVE_BYTES = 0x100;
 const VISITS = 0x80;
 const LIST_BYTES = 0x200;
@@ -63,7 +64,28 @@ export interface FakePikmin2 {
     inside?: readonly (readonly [number, number, number])[];
     alive?: readonly number[];
     seeds?: readonly number[];
+    /** false: the store is not made yet */
+    store?: boolean;
+    /** what is kept of the areas he has left, by the game's number of each */
+    left?: readonly { readonly course: number; readonly things: readonly FakeThing[] }[];
+    /** how far into the store the first of them stands */
+    leftFrom?: number;
+    /** what the area he is in places */
+    here?: readonly FakeHere[];
     sprays?: readonly { readonly made?: boolean; readonly count: number; readonly berries: number }[];
+}
+
+export interface FakeHere {
+    readonly kind: keyof typeof WORK_KINDS | 'rock' | 'creature';
+    readonly at: readonly [number, number];
+    readonly off?: readonly [number, number];
+    /** how many of its parts are down or built, or whether a bag is flat */
+    readonly come?: number;
+    readonly seesaw?: boolean;
+    /** the game keeps nothing of it */
+    readonly unkept?: boolean;
+    /** nothing of it is there: knocked out, or not made yet */
+    readonly without?: 'dead' | 'unmade';
 }
 
 type Put = ReturnType<typeof putter>;
@@ -153,6 +175,57 @@ function putPlace(put: Put, f: FakePikmin2): void {
     }
 }
 
+const PARTS = 5;
+const HERE_BYTES = 0x400;
+
+function putHere(put: Put, here: readonly FakeHere[]): void {
+    here.forEach(({ kind, at, off = [0, 0], come = 0, seesaw = false, unkept = false, without }, i) => {
+        const [placer, object, thing, manager] = [PLACE.placers + i * O.e_bytes, PLACE.objects + i * 0x40, PLACE.things + i * HERE_BYTES, PLACE.managers + i * 4];
+        put.u32(i === 0 ? PLACE.kept + O.h_placers : placer - O.e_bytes + O.l_next, placer);
+        put.u32(placer + O.e_object, object);
+        put.u32(placer + O.e_id, kind === 'creature' ? 0x74656b69 : PLACES_ITEM);
+        put.u16(placer + O.e_keeps, unkept ? 0 : 3);
+        put.u32(placer + O.e_thing, without ? 0 : thing);
+        put.u32(placer + O.e_deaths, without === 'dead' ? 1 : 0);
+        [at[0], 0, at[1]].forEach((n, k) => put.f32(placer + O.e_position + k * 4, n));
+        [off[0], 0, off[1]].forEach((n, k) => put.f32(placer + O.e_offset + k * 4, n));
+        if (kind === 'creature') return;
+        put.u32(object + O.i_kind, manager);
+        put.u32(manager, kind === 'rock' ? 0x804b0000 : WORK_KINDS[kind]);
+        if (kind === 'gate' || kind === 'electricGate') {
+            put.u32(thing + O.w_gateDown, come);
+            put.u32(thing + O.w_gateParts, PARTS);
+        } else if (kind === 'bridge') {
+            put.u32(thing + O.w_bridgeBuilt, come);
+            put.u32(thing + O.w_bridgeParts, PARTS);
+        } else if (kind === 'bag') {
+            put.u8(thing + O.w_bagType, seesaw ? 1 : 0);
+            put.u8(thing + O.w_bagPressed, come);
+        }
+    });
+}
+
+function putStore(put: Put, { left = [], leftFrom = 0, here = [] }: FakePikmin2): void {
+    put.u32(S.kept, PLACE.kept);
+    put.u32(PLACE.kept + O.h_bytes, PLACE.heap);
+    let from = leftFrom;
+    left.forEach(({ course, things }, i) => {
+        const { data, sizes } = fakeKept(things);
+        const own = PLACE.courses2 + i * 0x40;
+        put.u32(i === 0 ? PLACE.kept + O.l_first : own - 0x40 + O.l_next, own);
+        put.u32(own + O.h_course, course);
+        put.u32(own + O.h_at, from);
+        put.u32(own + O.h_total, data.length);
+        put.u32(own + O.h_placerCount, sizes.placers);
+        put.u32(own + O.h_thingCount, sizes.things);
+        put.u32(own + O.h_placerBytes, sizes.bytes[0]);
+        put.u32(own + O.h_thingBytes, sizes.bytes[1]);
+        data.forEach((byte, k) => put.u8(PLACE.heap + from + k, byte));
+        from += data.length;
+    });
+    putHere(put, here);
+}
+
 export function fakePikmin2Mem1(f: FakePikmin2 = {}): Uint8Array {
     const mem = new Uint8Array(MEM1_END - MEM1_START);
     if (f.made === false) return mem;
@@ -176,6 +249,7 @@ export function fakePikmin2Mem1(f: FakePikmin2 = {}): Uint8Array {
     put.u32(PLACE.time + O.t_day, (f.day ?? 8) - 1);
     putStory(put, f);
     putPlace(put, f);
+    if (f.store !== false) putStore(put, f);
     return mem;
 }
 

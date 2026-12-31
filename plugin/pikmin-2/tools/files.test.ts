@@ -58,7 +58,7 @@ describe('the ground', () => {
     it('PIKTWO-19: its triangles, with how much each looks up, and whether whoever steps on it slides off', () => {
         const made = [{ from: [0, 0], to: [10, 20], y: 5 }, { from: [0, 0], to: [1, 1], y: 0, up: 0.25, slip: 1 }, { from: [0, 0], to: [1, 1], y: 0, slip: 2 }] as const;
         const ground = readGrid(buildGrid(made), buildCodes(made));
-        expect(ground.map(t => t.slips)).toEqual([false, false, true, true, true, true]);
+        expect(ground.map(t => t.slips)).toEqual([false, false, false, false, true, true]);
         expect(() => readGrid(buildGrid(made), buildCodes(made.slice(1)))).toThrow('has a code');
         expect(ground.map(t => t.up)).toEqual([1, 1, 0.25, 0.25, 1, 1]);
         expect(ground[0]).toMatchObject({ a: { x: 0, y: 5, z: 0 }, b: { x: 0, y: 5, z: 20 }, c: { x: 10, y: 5, z: 20 } });

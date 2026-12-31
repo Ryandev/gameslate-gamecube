@@ -4,7 +4,9 @@ import { Mem1Reader, Unread } from '../gamecube/mem1.js';
 import { readFloat, readVec, type Vec } from '../pikmin/reads.js';
 import { COURSE, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, STATE, STORY_FUNCTIONS, STORY_MODE } from './addresses.js';
 import { GROWTH, SPRAYS } from './flags.js';
+import type { KeptWork } from './kept.js';
 import { areaOfCourse, AREAS, BULBMIN, COLOURS, type Area, type Cave } from './stages.js';
+import { readAreasLeft, readWorks, type AreaLeft } from './works.js';
 import { TREASURE_LISTS, treasureId, type TreasureList } from './treasures.js';
 
 export const PIKMIN2_GAME_ID = 'pikmin-2';
@@ -38,6 +40,8 @@ export interface Story {
     readonly met: number;
     /** in the Onions and the ship: colour by colour, each its leaves, buds and flowers */
     readonly inside: readonly (readonly number[])[];
+    /** what the game keeps of the areas he has left */
+    readonly left: readonly AreaLeft[];
     /** spicy, then bitter */
     readonly sprays: readonly { readonly made: boolean; readonly count: number; readonly berries: number }[];
 }
@@ -52,6 +56,8 @@ export interface Place {
     readonly field: readonly number[];
     readonly captains: readonly Captain[];
     readonly full: number;
+    /** the area's gates, bridges, paper bags and clogs; none down a cave, where the area is kept with the others */
+    readonly works: readonly KeptWork[];
 }
 
 export interface Pikmin2Raw {
@@ -115,6 +121,7 @@ function readStory(r: Mem1Reader): Story {
         areas: readAreas(r, play),
         onions: r.u8(play + O.p_onions),
         met: r.u8(play + O.p_met),
+        left: readAreasLeft(r),
         inside: COLOURS.map((_, c) => GROWTH.map((__, g) => r.u32(inside + (c * GROWTH.length + g) * WORD))),
         sprays: SPRAYS.map((_, i) => {
             const bit = FIRST_SPRAY_TOLD + i;
@@ -156,6 +163,7 @@ function readPlace(r: Mem1Reader, system: number, section: number): Place | null
         field: readField(r),
         captains: readCaptains(r, captains),
         full: readFloat(r, r.u32(captains + O.n_settings) + O.n_full),
+        works: cave ? [] : readWorks(r),
     };
 }
 

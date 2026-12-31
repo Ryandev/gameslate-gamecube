@@ -41,7 +41,8 @@ and the four areas above ground; the caves, Missions and Ref come after.
 - **PIKTWO-22** An Onion is marked where it waits until it is found, and where it lands from then on; ship, caves,
   treasures and each Onion have a colour of their own. _(the lead, 2026-12-31)_
 - **PIKTWO-23** Gates, bridges, paper bags, seesaws and clogs are marked and say what they take. _(the lead, 2026-12-31)_
-- **PIKTWO-24** The outline is the ground he can stand on, with water apart: no cliff's side, and nothing he slides off.
+- **PIKTWO-24** The outline is the ground he can stand on, with water apart: no cliff's side, and nothing
+  too steep to walk up. A slope that only carries him down when he stands still is ground.
   _(the lead, 2026-12-31)_
 - **PIKTWO-25** Ground of two textures is drawn as the one that covers most of it lies. _(the maintainer, 2026-12:
   "render as the game has it")_
@@ -49,3 +50,12 @@ and the four areas above ground; the caves, Missions and Ref come after.
   disc with a level missing says so. _(the lead, 2026-12-31)_
 - **PIKTWO-27** On the disc itself every treasure above ground is marked once, in the area that counts it, every cave has
   its mouth, and every area its ground and ways. _(the lead, 2026-12-31)_
+- **PIKTWO-28** What the game keeps of an area he has left is walked to its very end, or not believed. _(the lead,
+  2026-12-31)_
+- **PIKTWO-29** Each gate, bridge, paper bag and clog is told as done or not, in the area he is in and in every one he has
+  left. Seesaws, which go up again, tell nothing. _(the lead, 2026-12-31)_
+- **PIKTWO-30** Its pin ticks once it is done, by where the game itself says it stands. _(the lead, 2026-12-31)_
+- **PIKTWO-31** Ground that runs on over the cliffs is drawn only where something of the area lies near; every treasure and
+  cave keeps ground under it. _(the lead, 2026-12-31)_
+- **PIKTWO-32** Whatever a row or a pin asks, the reader answers yes or no while he plays; nothing is left out. _(the lead,
+  2026-12-31)_

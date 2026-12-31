@@ -1,5 +1,6 @@
 /*! Derived from projectPiki/pikmin2 (CC0-1.0): how a list of things to place is kept (GeneratorMgr::read, Generator::read, GenItem, GenPellet, GenObjectEnemy and each item's generatorRead), and what a creature carries (OtakaraItemCode) */
 import { guard, guardNotNull } from '@mabelguide/sdk';
+import { KEEPS, keptSpot } from '../kept.js';
 import type { TreasureList } from '../treasures.js';
 
 /*
@@ -24,6 +25,8 @@ export type Thing =
 export interface Placed {
     readonly thing: Thing;
     readonly at: Vec;
+    /** where the game says it stands once it keeps how far it has come; undefined where it keeps nothing of it */
+    readonly kept?: readonly [number, number];
 }
 
 type Node = string | readonly Node[];
@@ -63,9 +66,10 @@ function groupOf(node: Node | undefined): readonly Node[] {
     return node;
 }
 
-/* a version, a spare, the days it takes to come back, then 32 letters of a name */
+/* a version, what the game keeps of it, the days it takes to come back, then 32 letters of a name */
 const NAME_AT = 3;
 const NAME_LETTERS = 32;
+const KEEPS_AT = 1;
 const SPOT_AT = NAME_AT + NAME_LETTERS;
 const KIND_AT = SPOT_AT + 6;
 const BODY_AT = KIND_AT + 2;
@@ -124,7 +128,9 @@ export function readPlaces(text: string): Placed[] {
     return groups.flatMap(g => {
         const spot = (i: number): number => num(g[SPOT_AT + i]) + num(g[SPOT_AT + 3 + i]);
         const thing = thingOf(g.slice(KIND_AT));
-        return thing ? [{ thing, at: [spot(0), spot(1), spot(2)] }] : [];
+        const kept = (i: number): number => keptSpot(num(g[SPOT_AT + i]), num(g[SPOT_AT + 3 + i]));
+        const keeps = (num(g[KEEPS_AT]) & KEEPS.thing) !== 0;
+        return thing ? [{ thing, at: [spot(0), spot(1), spot(2)], ...(keeps ? { kept: [kept(0), kept(2)] } : {}) }] : [];
     });
 }
 

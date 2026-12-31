@@ -14,6 +14,8 @@ export const PIKMIN2_SYMBOLS = {
     movies: 0x805161d4,
     /** Game::PelletOtakara::mgr: there from the choice of files on, and gone at the titles */
     treasures: 0x80515ba0,
+    /** Game::generatorCache, what is kept of the areas he has left, and what places the things of the one he is in */
+    kept: 0x80515b40,
     /** Game::GameStat's alivePikis and mePikis: a pointer, then a count for each of seven colours */
     alive: 0x805125ec,
     seeds: 0x8051260c,
@@ -78,6 +80,37 @@ export const PIKMIN2_OFFSETS = {
     a_position: 0x20c,
     a_pad: 0x278,
     a_health: 0x2a0,
+    /* CNode, a link in a chain */
+    l_next: 0x04,
+    l_first: 0x10,
+    /* GeneratorCache: the areas he has left hang on it, and the placers of the one he is in on its own Generator */
+    h_bytes: 0x7c,
+    h_placers: 0x8c + 0x10,
+    /* CourseCache, an area he has left */
+    h_course: 0x18,
+    h_at: 0x1c,
+    h_total: 0x20,
+    h_placerCount: 0x24,
+    h_placerBytes: 0x28,
+    h_thingCount: 0x2c,
+    h_thingBytes: 0x30,
+    /* Generator, which places one thing */
+    e_object: 0x18,
+    e_id: 0x1c,
+    e_keeps: 0x5c,
+    e_thing: 0x6c,
+    e_deaths: 0x74,
+    e_position: 0x94,
+    e_offset: 0xa0,
+    e_bytes: 0xb4,
+    /* GenItem, then ItemGate, ItemBridge, ItemDownFloor and Creature */
+    i_kind: 0x34,
+    w_gateDown: 0x20c,
+    w_gateParts: 0x210,
+    w_bridgeBuilt: 0x218,
+    w_bridgeParts: 0x21c,
+    w_bagPressed: 0x1fc,
+    w_bagType: 0x228,
 } as const;
 
 /** GameSystemMode */
@@ -92,3 +125,9 @@ export const COURSE = { open: 1, visited: 4 } as const;
 export const EARNED = 2;
 /** The first of the two marks that say the ship makes a spray (DEMO_SPICY_ENABLED) */
 export const FIRST_SPRAY_TOLD = 55;
+/** A Generator's own kind of thing: an item of the area, and not a creature or a treasure */
+export const PLACES_ITEM = 0x6974656d;
+/** The functions each kind of item's manager points at first */
+export const WORK_KINDS = { gate: 0x804b6784, electricGate: 0x804b6564, bridge: 0x804bb39c, bag: 0x804bc578, clog: 0x804bccb4 } as const;
+/** GENERATOR_CACHE_HEAP_SIZE */
+export const KEPT_BYTES = 0xa000;

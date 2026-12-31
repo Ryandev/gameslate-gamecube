@@ -9,7 +9,7 @@ export interface CollisionTriangle {
     readonly c: Vec3;
     /** how much its face looks up, 1 for flat ground */
     readonly up: number;
-    /** whoever steps on it slides off: a cliff's side, or its top */
+    /** nobody walks up it: a cliff's side, or its top */
     readonly slips: boolean;
 }
 
@@ -17,7 +17,9 @@ const POINT_BYTES = 12;
 /* three corners, its own plane, and a plane for each edge */
 const TRIANGLE_BYTES = 12 + 16 * 4;
 
-const SLIP = 0b11_0000;
+/* SlipCode_Steep, which nobody walks up; the gradual one only carries down whoever stands still */
+const STEEP = 2;
+const slipOf = (code: number): number => (code >> 4) & 3;
 
 /** An area's ground from its grid.bin, and its mapcode.bin with a byte for each triangle. The squares it is sorted in, after the triangles, are the game's to search by. */
 export function readGrid(file: Uint8Array, codes: Uint8Array): CollisionTriangle[] {
@@ -36,7 +38,7 @@ export function readGrid(file: Uint8Array, codes: Uint8Array): CollisionTriangle
         r.skip(4);
         const up = r.f32();
         r.skip(TRIANGLE_BYTES - POINT_BYTES - 8);
-        return { a, b, c, up, slips: (own.u8() & SLIP) !== 0 };
+        return { a, b, c, up, slips: slipOf(own.u8()) >= STEEP };
     });
 }
 

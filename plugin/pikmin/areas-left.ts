@@ -28,13 +28,15 @@ export function readAreasLeft(r: Mem1Reader): AreaLeft[] {
 const same = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((byte, i) => byte === b[i]);
 
 /** Reads what is kept, and an area anew only once its bytes change: at the end of a day there. */
-export function keptReader(): (area: AreaLeft) => KeptArea {
-    const last = new Map<number, { readonly data: Uint8Array; readonly kept: KeptArea }>();
+export function keptOnce<A extends { readonly stage: number; readonly data: Uint8Array }, K>(read: (area: A) => K): (area: A) => K {
+    const last = new Map<number, { readonly data: Uint8Array; readonly kept: K }>();
     return area => {
         const was = last.get(area.stage);
         if (was && same(was.data, area.data)) return was.kept;
-        const kept = readKept(area.data, area.sizes);
+        const kept = read(area);
         last.set(area.stage, { data: area.data, kept });
         return kept;
     };
 }
+
+export const keptReader = (): ((area: AreaLeft) => KeptArea) => keptOnce(({ data, sizes }) => readKept(data, sizes));

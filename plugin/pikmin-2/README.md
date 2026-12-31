@@ -29,6 +29,8 @@ Decomp search (2026-12-31): one that builds this disc's own program byte for byt
 | the day and the hour | `gameSystem`'s `TimeMgr` |
 | place, turn, health and whose pad it is | the captains of `naviMgr` |
 | Pikmin outside, and those in the ground | `GameStat` |
+| gates, bridges, paper bags and clogs where he is | `generatorCache`'s own list of placers, and the thing each made |
+| the same in the areas he has left | `generatorCache`'s store, which the save holds byte for byte |
 | Pikmin in the Onions and the ship, treasures, Pokos, areas, caves, sprays | `playData`, which the save is written from |
 
 At the titles the game keeps the last story in memory; what is gone there is `PelletOtakara::mgr`, so that is looked at first.
@@ -39,8 +41,9 @@ Build makes a map for each of the four areas above ground from the disc. Every s
 own disc's; only names are here.
 
 - **What is drawn:** the area's own model from straight above, its textures mixed as the game mixes them.
-- **The outline** is the ground a captain can stand on: the disc marks what he slides off, and that is left out.
-- **Pins:** the ship, the Onions, the 26 treasures, every cave's mouth, gates, bridges, paper bags, seesaws and clogs. A
+- **The outline** is the ground a captain can walk: the disc marks what is too steep, and that is left out. Ground that
+  runs on over the cliffs is cut 600 units from the last way, treasure or cave.
+- **Pins:** the ship, the Onions, the 26 treasures, every cave's mouth, gates, bridges, paper bags, seesaws and clogs. All but the seesaws tick once done. A
   treasure a creature has is marked where the creature lives.
 - **Names:** a treasure goes by its name once the ship has it, a cave once he has been down it, as in the game.
 
@@ -59,7 +62,7 @@ five colours, the sprays, creatures, controls); the caves' floors, if a map laid
 
 ## Limitations
 
-- **Not tracked:** which gates, bridges and paper bags are done: their pins have no tick.
+- **Not tracked:** seesaw blocks: they go up again, so their pins have no tick.
 - **Not tracked:** a treasure left halfway keeps its pin where it first lay.
 - **Not shown:** the caves' floors. The game puts each together anew from pieces as he goes down.
 - **Not shown:** creatures, mitites, and the flowers and pellets that give new Pikmin.
@@ -73,4 +76,7 @@ five colours, the sprays, creatures, controls); the caves' floors, if a map laid
 
 The tests make their own memory and files. `tools/disc.test.ts` reads the player's own disc (`PIKMIN2_DISC`): each of the 26
 treasures above ground is marked once, in the area the game counts it in, every cave has its mouth, and all four levels
-read. The maps and pins were looked at as pictures. Nothing has been started on the gaming PC.
+read. `saves.test.ts` reads five shared saves (`PIKMIN2_SAVES`; from the Internet Archive's copy of GameFAQs' saves):
+each area kept ends at its own sizes, and its gates, bridges, bags and clogs are the very ones the Map ticks, in all four
+areas. What is read of the area he is in is held by the game's program (which functions each kind has) and by made-up
+memory only, until a run. The maps and pins were looked at as pictures. Nothing has been started on the gaming PC.
