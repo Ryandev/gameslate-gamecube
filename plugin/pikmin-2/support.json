@@ -103,7 +103,7 @@
         },
         "map.enemyPictures": {
             "state": "partial",
-            "note": "Above ground, the game’s own picture for every kind the Map draws, once built; one not met yet is a ?."
+            "note": "Above ground, the game’s own picture for every kind the Map draws; none down a cave, which has no map."
         },
         "map.enemyHealthBars": {
             "state": "partial",
@@ -174,8 +174,8 @@
             "state": "na"
         },
         "items.gamePictures": {
-            "state": "partial",
-            "note": "All twelve pieces of the kit, built from the disc; not looked at in the app yet."
+            "state": "yes",
+            "seen": "All twelve pieces of the kit, built from the disc: the lead’s look at every one beside its name, and at the pages, 2026-12-31."
         },
         "items.details": {
             "state": "yes",
@@ -249,8 +249,8 @@
             "seen": "Every kind the disc places has its words, but for harmless flies and pellet plants."
         },
         "ref.enemyPictures": {
-            "state": "partial",
-            "note": "The game’s own picture of every creature, built from the disc; not looked at in the app yet."
+            "state": "yes",
+            "seen": "Every creature’s, built from the disc: the lead’s look at every one beside its name, and at the pages, 2026-12-31."
         },
         "ref.enemyWeaknesses": {
             "state": "yes",

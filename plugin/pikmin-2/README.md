@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, wayfind, notes | items (partial)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
 
-**3 stars: 67%**
+**3.5 stars: 69%**
 
-Map 12 of 31, Items 4 of 8, Missions 2 of 8, Manual 12 of 14, Chat 2 of 3
+Map 12 of 31, Items 5 of 8, Missions 2 of 8, Manual 13 of 14, Chat 2 of 3
 
 Not in this game: Rivals and other players (The story has no rivals and no other players); Level and experience (There are no levels or experience)
 
@@ -43,6 +43,25 @@ Decomp search (2026-12-31): one that builds this disc's own program byte for byt
 | Pikmin in the Onions and the ship, treasures, Pokos, areas, caves, sprays, the log of creatures | `playData`, which the save is written from |
 
 At the titles the game keeps the last story in memory; what is gone there is `PelletOtakara::mgr`, so that is looked at first.
+
+### A cave's floor, for a map laid out live
+
+Nothing reads this yet: it waits for a map the core can lay out while the game runs. Read on 2026-12-31 from the memory of one
+run (build `GPVE01.00`), on sublevel 1 of the Citadel of Spiders, with the names from the decompilation above.
+
+- **The two lists.** `randMapMgr` (`0x80515d08`) points to the manager; its `+0x18` is the generator. The generator's `+0x2c` heads the
+  pieces he has entered, its `+0x28` those he hasn't. The first piece is at the head's `+0x10`, the next one at each piece's `+0x4`.
+  A piece moves to the first list when he walks into its squares, and a dead end when he enters the piece it is joined to. The game's radar draws
+  the first list alone, so a map may show no more than that.
+- **The grid.** A piece's `+0x2c` and `+0x30` are its column and row, signed. A square is 170 units: x is the column times 170, z the row times 170.
+- **The turn.** A piece's `+0x18` is its form: `+0xc` the turn, 0 to 3, in quarters clockwise seen from above with z down the page;
+  `+0x10` and `+0x14` its width and depth in squares, as turned. The program swaps them for turns 1 and 3; the rooms seen were square, so that is read, not seen.
+- **Which piece.** The form's `+0x8` is what all four turns share: `+0x10` points to its name, `+0x18` is its sort (0 a dead end, 1 a room, 2 a corridor).
+  The name is the folder's in the disc's `user/Mukki/mapunits/arc/`. That folder's `arc.szs` holds `texture.bti`, the radar's drawing, 8 dots
+  to a square and not turned, and `view.bmd`, the model; its `texts.szs` holds the ground and the ways.
+- **Held against the screen.** At the pause, 7 pieces were entered and 5 not. The 7, placed and turned so, follow the outline of the game's own radar in the
+  picture of that moment, and the captain lands on his arrow. An earlier save on that floor has 2 entered and 10 not. Not seen: another floor or cave,
+  what the lists hold while he goes down, and a model placed this way.
 
 ## Map
 
@@ -86,7 +105,6 @@ Later: the caves' floors, if a map laid out while the game runs can be drawn.
 - **Not shown:** the caves' floors. The game puts each together anew from pieces as he goes down.
 - **Not shown:** creatures and big ones down a cave, for there is no map to put them on: 12 of the 13 big ones wait there. Missions says on which sublevel.
 - **Not shown:** an unhurt Creeping Chrysanthemum. It waits in the ground looking like a flower, and no run has met one to see how the memory tells the two apart.
-- **Not shown:** the game's own pictures of the kit.
 - **Not shown:** mitites, harmless flies, and the flowers and pellets that give new Pikmin.
 - **Not shown:** water in Render: the game draws it apart. The outline has it blue.
 - **Not shown:** the name of a big one, and how to beat it, before the game's log has it: he has beaten one, or lost Pikmin to it.
