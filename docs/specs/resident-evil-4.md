@@ -54,7 +54,8 @@ What a player of Resident Evil 4 gets, on the US version's two discs.
 - **REFOUR-23** Guns, ammunition, keys and treasures have the disc's own pictures: the game's menu's, or its model
   drawn flat on. A gun's picture is wider, and a near-black model is made lighter, black staying black. _(the lead, 2026-12-30: "with the disc's own pictures")_
 - **REFOUR-24** What can be left undone is listed once its place has been seen, and gone once the way back is shut:
-  the medallions, the dial, the other path, the locked house, and the treasures and medallions left on a checklist. _(the lead, 2026-12-30)_
+  the medallions, the dial, the other path, the locked house, and the treasures and medallions left on a checklist. A medallion's row says shot or not from the first moment, never
+  "not tracked", and one never shot goes with the village. _(the lead, 2026-12-30; the rows, 2026-12-31)_
 - **REFOUR-25** Ref names an enemy once it is met, a gun once it is held or for sale, and what fits a treasure once it
   or a stone of it is found. How to Play is there from the start. _(the lead, 2026-12-30: "weapons and upgrades,
   enemies and how to beat them, medallions, How to Play")_

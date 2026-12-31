@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { Bytes, evaluate, selectMapLayer, type GameState, type InputFile, type LocationMapConfig, type MapLandmark, type MapLayer } from '@mabelguide/sdk';
+import { Bytes, collectibleRowStatus, evaluate, selectMapLayer, type GameState, type InputFile, type LocationMapConfig, type MapLandmark, type MapLayer } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { RE4_OFFSETS as O, RE4_SIZES } from './addresses.js';
 import { fakeRe4Mem1, fakeRe4Memory, type FakeRoom } from './fixtures/fake-re4.js';
 import { STORY } from './guide/story.js';
+import { collectibles } from './guide/treasures.js';
 import { withRoomModule } from '../testing/wasm.js';
 import { enteredFlag, RE4_US_BUILD, roomId, ROOMS, WITHOUT_MAP } from './rooms.js';
 import { re4State, readRe4Raw } from './source.js';
@@ -136,6 +137,17 @@ describe.skipIf(SAVES === undefined)('shared saves, without the discs', () => {
         expect(saves.map(s => stateOf(s).counters?.['chaptersDone'])).toEqual(saves.map(() => 18));
         expect(saves.flatMap(s => missing(stateOf(s)))).toEqual([]);
         for (const save of saves) expect(missing(stateOf(save, 1)).length).toBeGreaterThan(0);
+    });
+});
+
+describe.skipIf(SAVES === undefined)('the medallions’ list on shared saves', () => {
+    it('REFOUR-24: every row is a plain yes or no, however far the save is', () => {
+        const saves = saveBlocks(SAVES ?? '');
+        expect(saves.length).toBeGreaterThan(0);
+        const entries = collectibles.find(c => c.id === 'medallions')?.entries ?? [];
+        expect(entries).toHaveLength(15);
+        const unknown = saves.map(save => entries.filter(e => collectibleRowStatus(e, stateOf(save)) === 'untracked').length);
+        expect(unknown).toEqual(saves.map(() => 0));
     });
 });
 

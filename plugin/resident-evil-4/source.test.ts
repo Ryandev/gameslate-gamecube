@@ -1,7 +1,8 @@
-import { evaluate, GameStateSchema, type Condition } from '@mabelguide/sdk';
+import { collectibleRowStatus, evaluate, GameStateSchema, type Condition } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
-import { RE4_STEP } from './addresses.js';
+import { RE4_OFFSETS as O, RE4_STEP, RE4_SYMBOLS } from './addresses.js';
 import { fakeRe4Mem1, fakeRe4Memory, type FakeRe4 } from './fixtures/fake-re4.js';
+import { collectibles } from './guide/treasures.js';
 import { doneIn, doorOpened, STORY_SET, told } from './marks.js';
 import { enteredFlag, furnitureSet, SEVERAL_MAPS, shotBit } from './rooms.js';
 import { re4Source, re4State, readRe4Raw } from './source.js';
@@ -135,6 +136,51 @@ describe('what the save says of the rooms', () => {
         const shot = (no: number): Condition => ({ bit: { set: furnitureSet(0x101), ...shotBit(no) } });
         expect(met(shot(1), { rooms })).toBe('met');
         expect(met(shot(0), { rooms })).not.toBe('met');
+    });
+});
+
+describe('REFOUR-24: the medallions’ list', () => {
+    const FARM = [0x103, 0x113] as const;
+    const CHURCH = [0x108, 0x118] as const;
+    const CASTLE = 0x200;
+    const shotAt = (piece: number): number[] => Array.from({ length: shotBit(piece).index + 1 }, (_, i) => (i === shotBit(piece).index ? shotBit(piece).mask : 0));
+    /* as the game has them from its first moment: a record for every room, nothing marked */
+    const roomsWith = (entered: readonly number[], furniture: Readonly<Record<number, number[]>> = {}) =>
+        [0x101, ...FARM, ...CHURCH, CASTLE].map(room => ({ room, entered: entered.includes(room) ? 0x80 : 0, furniture: furniture[room] ?? [] }));
+    /* a letter a row, the farm's seven then the church's eight: shot, left, gone from the list, not known */
+    const LETTER = { collected: 'S', missing: 'l', untracked: '?' } as const;
+    const rows = (f: FakeRe4): string => {
+        const state = decode(f);
+        const list = collectibles.find(c => c.id === 'medallions')?.entries;
+        if (!list) throw new Error('no list of medallions');
+        return list
+            .map(e => collectibleRowStatus(e, state))
+            .map(s => (s ? LETTER[s] : '-'))
+            .join('');
+    };
+    const NIGHT = [0x101, ...FARM, ...CHURCH];
+
+    it.each([
+        ['a new game', roomsWith([0x101]), 'lllllllllllllll'],
+        ['on the farm by day', roomsWith([0x101, 0x103]), 'lllllllllllllll'],
+        ['by night, none shot', roomsWith(NIGHT), 'lllllllllllllll'],
+        ['one shot by day, the night’s rooms untouched', roomsWith([0x101, 0x103], { 0x103: shotAt(16) }), 'lSlllllllllllll'],
+        ['one shot by night, the day’s rooms untouched', roomsWith(NIGHT, { 0x118: shotAt(4) }), 'lllllllSlllllll'],
+        ['the village left, none shot: all fifteen go', roomsWith([...NIGHT, CASTLE]), '---------------'],
+        ['the village left with two shot: they stay, the thirteen never shot go', roomsWith([...NIGHT, CASTLE], { 0x103: shotAt(15), 0x118: shotAt(4) }), 'S------S-------'],
+    ])('says of each that it is shot, left or gone: %s', (_, rooms, expected) => {
+        expect(rows({ rooms })).toBe(expected);
+    });
+
+    it('says nothing of a room the game has no record of: that isn’t “none shot”', () => {
+        expect(rows({ rooms: roomsWith([0x101]).filter(r => r.room !== 0x113) })).toBe('???????llllllll');
+    });
+
+    it('rooms that can’t be read are no sample, never “none shot”', () => {
+        const mem = fakeRe4Mem1({ rooms: roomsWith([0x101]) });
+        const records = new DataView(mem.buffer).getUint32(RE4_SYMBOLS.rooms - 0x80000000 + O.rm_records);
+        expect(readRe4Raw(fakeRe4Memory(mem))).not.toBeNull();
+        expect(readRe4Raw(fakeRe4Memory(mem, address => address === records))).toBeNull();
     });
 });
 

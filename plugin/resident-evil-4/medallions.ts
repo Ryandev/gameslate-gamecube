@@ -18,6 +18,9 @@ const medallionsAt = (place: Medallion['place'], rooms: Medallion['rooms'], firs
 
 export const MEDALLIONS: readonly Medallion[] = [...medallionsAt('farm', [0x103, 0x113], 15, 7), ...medallionsAt('church', [0x108, 0x118], 4, 8)];
 
+/** The rooms one hangs in, by day and by night. */
+export const MEDALLION_ROOMS: ReadonlySet<number> = new Set(MEDALLIONS.flatMap(m => m.rooms));
+
 /** As its pin's id on both rooms' maps. */
 export const medallionPin = ({ piece }: Medallion): string => `medallion_${piece}`;
 

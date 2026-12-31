@@ -6,7 +6,7 @@ import { TREASURE_LISTS } from './guide/treasures.js';
 import { RE4_OFFSETS as O, RE4_SIZES, RE4_STEP, RE4_SYMBOLS } from './addresses.js';
 import { RE4_KEYS, RE4_SUPPLIES, RE4_TREASURES, RE4_WEAPONS, treasureCounter } from './items.js';
 import { DOORS_SET, STORY_SET } from './marks.js';
-import { medallionsShot } from './medallions.js';
+import { MEDALLION_ROOMS, medallionsShot } from './medallions.js';
 import { enteredFlag, findRoom, flagBit, furnitureSet, RE4_US_BUILD, RE4_US_DISC_2, roomFlagsSet, roomId, ROOMS, roomTakenSet, SEVERAL_MAPS, TAKEN_SET } from './rooms.js';
 import { spotId, toMap } from './units.js';
 
@@ -158,8 +158,9 @@ function countersOf(raw: Re4Raw, held: readonly HeldRaw[]): Record<string, numbe
     };
 }
 
-/* a room's lists only where something in them is set: most of the hundred stand empty */
-const anySet = (bytes: readonly number[]): boolean => bytes.some(b => b !== 0);
+/* Most of the hundred rooms' furniture stands whole and nothing asks after it, so it is left out. Where a
+ * medallion hangs it is always sent: a set left out is one not read, and "none shot yet" is known. */
+const isFurnitureSent = ({ room, furniture }: RoomRaw): boolean => MEDALLION_ROOMS.has(room) || furniture.some(b => b !== 0);
 
 const CARRIED = [...RE4_WEAPONS, ...RE4_KEYS, ...RE4_TREASURES];
 
@@ -187,7 +188,7 @@ export function re4State(raw: Re4Raw | 'no-game', asOf: number): GameState {
             [STORY_SET]: [...raw.story],
             [DOORS_SET]: [...raw.doors],
             ...Object.fromEntries(known.flatMap(r => [[roomTakenSet(r.room), [...r.taken]], [roomFlagsSet(r.room), [...r.flags]]])),
-            ...Object.fromEntries(known.filter(r => anySet(r.furniture)).map(r => [furnitureSet(r.room), [...r.furniture]])),
+            ...Object.fromEntries(known.filter(isFurnitureSent).map(r => [furnitureSet(r.room), [...r.furniture]])),
         },
         flags: Object.fromEntries(known.map(r => [enteredFlag(r.room), r.entered])),
     };
