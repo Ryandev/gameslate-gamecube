@@ -1,7 +1,7 @@
-import { nextArea, nextFlag, nextLanding, nextOnion, NEXT_GROW, NEXT_GROW_CHOOSING } from './flags.js';
+import { nextArea, nextFlag, nextGrow, nextLanding, nextOnion, NEXT_GROW, NEXT_GROW_CHOOSING } from './flags.js';
 import { PART_NOTES, type PartNotes } from './guide/part-notes.js';
 import { PARTS } from './parts.js';
-import { AREAS, COLOURS, type Area, type Colour } from './stages.js';
+import { AREAS, COLOURS, FIRST_COLOUR, type Area, type Colour } from './stages.js';
 
 /** How many of each colour he has, outside and in the Onions together. */
 export type Pikmin = Readonly<Record<Colour, number>>;
@@ -26,6 +26,30 @@ export interface Now {
 
 const isNeeded = (id: string): boolean => PARTS.some(p => p.id === id && !p.optional);
 
+/**
+ * The game counts the first Onion as found from the start, so it is told by his having no Pikmin and
+ * nothing on the ship: on the first day, until he walks up to it. Later, with every Pikmin lost, he knows where it is.
+ */
+const firstOnion = ({ onion }: Area, { has, onShip }: Now): Colour | undefined => (onion === FIRST_COLOUR && COLOURS.every(c => has[c] === 0) && !PARTS.some(p => onShip(p.id)) ? onion : undefined);
+
+/** How many more of which colour a part asks for; without a colour, any will do. */
+function lacking({ least, carriers, helpers = {} }: PartNotes, has: Pikmin): { readonly many: number; readonly colour: Colour | undefined } {
+    const short = COLOURS.map(colour => ({ colour, many: Math.max(0, (helpers[colour] ?? 0) - has[colour], carriers === colour ? least - has[colour] : 0) })).filter(s => s.many > 0);
+    const inAll = carriers ? 0 : least - COLOURS.reduce((sum, c) => sum + has[c], 0);
+    return { many: Math.max(inAll, short.reduce((sum, s) => sum + s.many, 0)), colour: short[0]?.colour };
+}
+
+/**
+ * The colour to grow: the one that brings him nearest to fetching a part that is left here, or, where any will do,
+ * the one he has most of. Undefined where he hasn't found its Onion, so no one place would help.
+ */
+function shortOf(now: Now, left: readonly PartNotes[]): Colour | undefined {
+    const [most] = COLOURS.filter(c => now.onions.has(c)).sort((a, b) => now.has[b] - now.has[a]);
+    const asked = left.filter(p => p.area === now.area).map(p => lacking(p, now.has)).sort((a, b) => a.many - b.many);
+    if (asked.length === 0) return most;
+    return asked.map(a => a.colour ?? most).find(c => c !== undefined && now.onions.has(c));
+}
+
 /** The one flag of NEXT_FLAGS that holds; undefined with every part on the ship. It is no plan for the days. */
 export function pickNext(now: Now): string | undefined {
     const left = PART_NOTES.filter(p => !now.onShip(p.id));
@@ -35,7 +59,7 @@ export function pickNext(now: Now): string | undefined {
     const here = AREAS.find(a => a.id === now.area);
     if (here) {
         /* a new colour opens more than any one part, and it is found by walking there */
-        const colour = newOnion(here);
+        const colour = newOnion(here) ?? firstOnion(here, now);
         if (colour) return nextOnion(colour);
         const lies = can.filter(p => p.area === here.id);
         const first = lies.find(p => isNeeded(p.id)) ?? lies[0];
@@ -46,7 +70,9 @@ export function pickNext(now: Now): string | undefined {
     const most = (counts: (part: PartNotes) => boolean): Area | undefined => others.filter(a => worth(a, counts) > 0).sort((a, b) => worth(b, counts) - worth(a, counts))[0];
     const area = others.find(newOnion) ?? most(p => isNeeded(p.id)) ?? most(() => true);
     if (area) return here ? nextArea(area.id) : nextLanding(area.id);
-    return here ? NEXT_GROW : NEXT_GROW_CHOOSING;
+    if (!here) return NEXT_GROW_CHOOSING;
+    const colour = shortOf(now, left);
+    return colour === undefined ? NEXT_GROW : nextGrow(colour);
 }
 
-export const NEXT_FLAGS: readonly string[] = [...PART_NOTES.map(p => nextFlag(p.id)), ...COLOURS.map(nextOnion), ...AREAS.flatMap(a => [nextArea(a.id), nextLanding(a.id)]), NEXT_GROW, NEXT_GROW_CHOOSING];
+export const NEXT_FLAGS: readonly string[] = [...PART_NOTES.map(p => nextFlag(p.id)), ...COLOURS.map(nextOnion), ...AREAS.flatMap(a => [nextArea(a.id), nextLanding(a.id)]), NEXT_GROW, ...COLOURS.map(nextGrow), NEXT_GROW_CHOOSING];

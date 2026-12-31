@@ -82,6 +82,16 @@ reader and the Map, round 2 (2026-12-31) the water, the areas he has left, Missi
 - **PIKMIN-40** Whatever a row, a pin or a step asks, the reader answers yes or no while he plays; nothing is left out.
   _(the lead, 2026-12-31)_
 
+- **PIKMIN-41** A step of Next that has one place opens it on the Map, and that place is on the map built from the disc.
+  "Grow more Pikmin" names the colour he is short of and marks its Onion, only when he has found that Onion; else it says
+  what to do and marks nothing. The first Onion, which the game counts as found before he has seen it, is marked too. A
+  part fetched out of turn, a day lost and every Pikmin lost each leave a step he can do. _(the lead, 2026-12-31: "never
+  a mark for the sake of the mark")_
+- **PIKMIN-42** A list says which ship parts are left, by area, for areas he has been to: how many, and a name only for a
+  part he has seen. An area he hasn't reached isn't counted. _(the lead, 2026-12-31)_
+- **PIKMIN-43** Ref tells the story so far in our own words, each piece once he has played it, and what came before the
+  crash. _(the lead, 2026-12-31)_
+
 ## The rest
 
 - **PIKMIN-26** Inventory shows each number once. _(the lead, 2026-12-30)_

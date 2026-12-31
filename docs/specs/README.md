@@ -34,5 +34,5 @@ particular to these games is here.
 | `resident-evil-4.md` | `REFOUR-01` … `REFOUR-25` |
 | `super-mario-sunshine.md` | SUNSHINE |
 | `paper-mario-ttyd.md` | TTYD |
-| `pikmin.md` | `PIKMIN-01` … `PIKMIN-40` |
+| `pikmin.md` | `PIKMIN-01` … `PIKMIN-43` |
 | `pikmin-2.md` | `PIKTWO-01` … `PIKTWO-46` |

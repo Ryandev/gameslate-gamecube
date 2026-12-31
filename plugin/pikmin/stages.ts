@@ -29,3 +29,5 @@ export const areaOfStage = (stage: number): Area | undefined => AREAS.find(a => 
 /** The game's own order of the three colours. */
 export const COLOURS = ['blue', 'red', 'yellow'] as const;
 export type Colour = (typeof COLOURS)[number];
+/** The colour he starts with: the game counts its Onion as found before he has seen it (PlayerState's constructor). */
+export const FIRST_COLOUR: Colour = 'red';

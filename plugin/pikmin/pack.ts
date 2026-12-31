@@ -2,6 +2,7 @@ import { guard, themeFromSeeds, type Catalogue, type GamePack, type GameState } 
 import { COLOUR_NAMES, DAY_COUNTER, GROWTH, NEEDED_COUNTER, PARTS_COUNTER, grownCounter, hasOnion, inFieldCounter, inOnionCounter, SHOWN_ORDER } from './flags.js';
 import { PART_COUNT } from './addresses.js';
 import { manual, reference } from './guide/manual.js';
+import { partsList } from './guide/parts-list.js';
 import { missions, missionSections } from './guide/missions.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { PARTS } from './parts.js';
@@ -40,7 +41,7 @@ export const catalogue: Catalogue = {
     missions: [...missions],
     missionSections,
     walkthrough,
-    collectibles: [],
+    collectibles: [partsList],
     reference,
     manual,
     chips: [],

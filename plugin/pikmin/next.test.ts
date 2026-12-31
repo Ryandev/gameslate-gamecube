@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NEXT_GROW, NEXT_GROW_CHOOSING, nextArea, nextFlag, nextLanding, nextOnion } from './flags.js';
+import { NEXT_GROW, NEXT_GROW_CHOOSING, nextArea, nextFlag, nextGrow, nextLanding, nextOnion } from './flags.js';
 import { PART_NOTES } from './guide/part-notes.js';
 import { canFetch, NEXT_FLAGS, pickNext, type Now, type Pikmin } from './next.js';
 import { PARTS } from './parts.js';
@@ -40,6 +40,13 @@ describe('what to do next, case by case', () => {
         expect(pick('impact-site', { red: 25 }, only)).toBe(nextArea('forest-of-hope'));
     });
 
+    it('PIKMIN-36: before his first Pikmin, the first Onion, which the game counts as found', () => {
+        expect(pick('impact-site', none, { onions: ['red'] })).toBe(nextOnion('red'));
+        expect(pick('impact-site', { red: 1 }, { onions: ['red'] })).toBe(nextGrow('red'));
+        /* every one lost on a later day: he knows that Onion, and it gives him another */
+        expect(pick('impact-site', none, { ship: ['ust5'], onions: ['red'] })).not.toBe(nextOnion('red'));
+    });
+
     it('PIKMIN-36: where a new colour waits, its Onion comes first', () => {
         expect(pick('forest-of-hope', { red: 60 }, { ship: ['ust5'], onions: ['red'] })).toBe(nextOnion('yellow'));
         expect(pick('forest-navel', { red: 60, yellow: 60 }, { ship: partsOf('forest-of-hope'), onions: ['red', 'yellow'] })).toBe(nextOnion('blue'));
@@ -74,11 +81,35 @@ describe('what to do next, case by case', () => {
     });
 
     it('PIKMIN-36: more Pikmin only when nothing anywhere can be done with those he has', () => {
-        expect(pick('impact-site', { red: 5 }, { onions: ['red'] })).toBe(NEXT_GROW);
+        expect(pick('impact-site', { red: 5 }, { onions: ['red'] })).toBe(nextGrow('red'));
         const ship = [...partsOf('forest-of-hope'), 'ust5'];
-        expect(pick('distant-spring', { red: 9 }, { ship })).toBe(NEXT_GROW);
+        /* the lamp on the ledges: ten yellow ones */
+        expect(pick('distant-spring', { red: 9 }, { ship })).toBe(nextGrow('yellow'));
         expect(pick(undefined, { red: 9 }, { ship })).toBe(NEXT_GROW_CHOOSING);
         expect(pick('final-trial', none, { ship: PARTS.map(p => p.id) })).toBeUndefined();
+    });
+
+    it('PIKMIN-41: it says which colour to grow only where he has that Onion', () => {
+        /* 15 blue ones fetch the first part that is left here */
+        const ship = PARTS.map(p => p.id).filter(id => id !== 'uf10');
+        expect(pick('forest-navel', { red: 80, blue: 3 }, { ship })).toBe(nextGrow('blue'));
+        /* helpers of a colour he is out of */
+        expect(pick('forest-of-hope', { red: 80 }, { ship: PARTS.map(p => p.id).filter(id => id !== 'uf01') })).toBe(nextGrow('yellow'));
+        /* any will do: the colour he has most of */
+        expect(pick('impact-site', { red: 3, yellow: 9 }, { onions: ['red', 'yellow'] })).toBe(nextGrow('yellow'));
+        /* the blue ones are asked for and their Onion waits elsewhere, in an area that isn't open: no one place helps */
+        const now: Now = { area: 'distant-spring', open: new Set(['distant-spring']), onions: new Set(['red']), has: { ...none, red: 80 }, onShip: id => id !== 'un08', fromShip: () => 0 };
+        expect(pickNext(now)).toBe(NEXT_GROW);
+    });
+
+    it('PIKMIN-41: a part fetched out of its turn, a day lost and every Pikmin lost each leave a step he can do', () => {
+        /* the farther one first: the nearer is still next, and never the one he has */
+        expect(pick('forest-of-hope', { red: 60, yellow: 20 }, { ship: ['ust5'] })).toBe(nextFlag('ust4'));
+        expect(pick('forest-of-hope', { red: 60, yellow: 20 }, { ship: ['ust5', 'un07'] })).toBe(nextFlag('ust4'));
+        /* most of them left out at sunset: back from a part to growing, and on again once there are enough */
+        expect([60, 6, 40].map(n => pick('forest-of-hope', { red: n }, { ship: ['ust5'], onions: ['red'] }))).toEqual([nextOnion('yellow'), nextOnion('yellow'), nextOnion('yellow')]);
+        expect([60, 6, 40].map(n => pick('forest-of-hope', { red: n, yellow: 1 }, { ship: ['ust5'], onions: ['red', 'yellow'] }))).toEqual([nextFlag('ust4'), nextGrow('red'), nextFlag('ust4')]);
+        for (const { id } of AREAS) expect(pick(id, none, { ship: ['ust5'] })).toMatch(/^next-grow-/);
     });
 });
 
@@ -106,7 +137,7 @@ function play({ grows, aDay }: { readonly grows: number; readonly aDay: number }
             const next = pickNext(now(area));
             if (next === undefined) throw new Error(`day ${day}: nothing to do with ${ship.length} parts`);
             expect(NEXT_FLAGS).toContain(next);
-            if (next === NEXT_GROW || next === NEXT_GROW_CHOOSING) expect(idle(), `day ${day}: told to grow`).toBe(true);
+            if (next?.startsWith(NEXT_GROW)) expect(idle(), `day ${day}: told to grow`).toBe(true);
             steps.push(next);
             return next;
         };

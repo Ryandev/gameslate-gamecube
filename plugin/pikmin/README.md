@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading) | items, objectives, POIs, auto-hide, notes | counters; missions (side) | ref (3) |
+| [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (side+collectibles) | ref (5), wayfind UI |
 
-**2 stars: 42%**
+**3 stars: 59%**
 
-Map 13 of 25, Items 1 of 7, Missions 0 of 8, Manual 6 of 14, Chat 0 of 3
+Map 14 of 25, Items 1 of 2, Missions 2 of 8, Manual 8 of 14, Chat 0 of 3
 
-Not in this game: Switch floors (No area has one floor over another); Floor names as in the game (No area has one floor over another); Other floors shown faintly (No area has one floor over another); People (Nobody else is there to meet); Rivals and other players (There are no rivals and no other players); Exits (An area has no ways out: areas are chosen on a screen of their own); Tap a stair to change floor (No area has one floor over another); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience)
+Not in this game: Switch floors (No area has one floor over another); Floor names as in the game (No area has one floor over another); Other floors shown faintly (No area has one floor over another); People (Nobody else is there to meet); Rivals and other players (There are no rivals and no other players); Exits (An area has no ways out: areas are chosen on a screen of their own); Tap a stair to change floor (No area has one floor over another); Items carried (Nothing is carried in a bag); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience); The game's own pictures (Nothing is carried in a bag); Tap an item for what it does (Nothing is carried in a bag); Where to find each item (Nothing is carried in a bag); Show an item on the map (Nothing is carried in a bag)
 
 <!-- mabel:game-support:end -->
 
@@ -80,10 +80,12 @@ What a player looks at a second screen for, and where it stands:
 |---|---|
 | How much of the day is left, and which day of 30 it is | Inventory, as time left in minutes and seconds |
 | How many Pikmin of each colour are out, and how many in the Onion | Inventory, by colour; the Onions by leaf, bud and flower too |
-| What can I do now, with what I have | Next: an Onion of a new colour, then the parts he has the Pikmin for, those the ship needs first and the nearest to the ship first, then another area that is open, then more Pikmin |
+| What can I do now, with what I have | Next: an Onion of a new colour, then the parts he has the Pikmin for, those the ship needs first and the nearest to the ship first, then another area that is open, then more Pikmin, of the colour he is short of |
 | How many the ship needs, and how many are home | Inventory (25 it can't fly without, 30 in all) and Ref, "A day" |
 | Which part is where, and which the ship can do without | the Map, and Missions, by area |
 | What to bring for it, what is in the way, what guards it | the part's row in Missions |
+| What is left, and where | Missions, "Ship parts": by area, for areas he has been to |
+| What has happened so far | Ref, "The story so far" |
 | What stands in the way, and what breaks it | the wall's, bridge's or box's pin |
 | How is this creature beaten | Ref: an ordinary one once he has been where it lives, one that is a surprise once he has met it |
 
@@ -94,7 +96,7 @@ no day to do a thing on: the plan is the player's.
 **Which colours a part takes** is held against the disc (`tools/ways.test.ts`): along the game's own paths from each part
 to the ship, no way round a stone wall asks for yellow, none round deep water for blue, and none round fire for red.
 
-Left for later: pictures of the parts from the disc, and creatures live with the days they come.
+Left for later: pictures of the parts and creatures from the disc.
 
 ## Limitations
 

@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import type { InputFile } from '@mabelguide/sdk';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { findBuildId, openGcDisc } from '../../gamecube/disc.js';
+import { missions } from '../guide/missions.js';
 import { PART_NOTES } from '../guide/part-notes.js';
+import { partsList } from '../guide/parts-list.js';
+import { walkthrough } from '../guide/walkthrough.js';
 import { PARTS } from '../parts.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import { AREAS, PIKMIN_US_BUILD } from '../stages.js';
@@ -52,6 +55,20 @@ describe.skipIf(!discPath)('the disc itself', () => {
         const least = new Map(readLoads(disc.read('dataDir/parms/pelMgr.bin')).map(l => [l.id, l.least]));
         const areaOf = new Map(AREAS.flatMap(a => pinsOf(disc, a).map(p => [p.id, a.id] as const)));
         expect(PART_NOTES.map(p => [p.id, p.least, p.area])).toEqual(PART_NOTES.map(p => [p.id, least.get(p.id), areaOf.get(p.id)]));
+    });
+
+    it('PIKMIN-41: every place a step, a row or a list names is on the map it names', { timeout: TIMEOUT_MS }, () => {
+        const disc = openGcDisc(discFile(discPath ?? ''));
+        const pins = new Map(AREAS.map(a => [a.id, new Set(pinsOf(disc, a).map(p => p.id))]));
+        const steps = walkthrough.chapters.flatMap(c => c.steps);
+        const named = [
+            ...steps.flatMap(s => (s.pinId ? [{ from: s.id, areas: s.locationId ? [s.locationId] : AREAS.map(a => a.id), pin: s.pinId }] : [])),
+            ...missions.flatMap(m => (m.pins ?? []).map(p => ({ from: m.id, areas: [p.locationId], pin: p.pinId }))),
+            ...(partsList.entries ?? []).map(e => ({ from: e.id, areas: [e.locationId ?? ''], pin: e.pinId ?? '' })),
+        ];
+        /* a colour is grown where its Onion stands, and that is in every area he may be in but the last ones' */
+        expect(named.flatMap(({ from, areas, pin }) => areas.filter(a => !pins.get(a)?.has(pin)).map(a => `${from}: ${pin} isn't in ${a}`))).toEqual([]);
+        expect(steps.filter(s => s.pinId).length / steps.length).toBeGreaterThan(0.6);
     });
 
     it('PIKMIN-28: every level reads, with ground and paths', { timeout: TIMEOUT_MS }, () => {

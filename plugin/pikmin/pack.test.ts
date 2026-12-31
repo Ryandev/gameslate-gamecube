@@ -133,11 +133,42 @@ describe('the pack', () => {
         const red40 = [[0, 0, 0, 0], [40, 0, 0, 0], [0, 0, 0, 0]] as const;
         expect(nextOf({ stage: 0, outside: red40 })).toMatchObject({ title: 'Ship part in the hollow behind the box', locationId: 'impact-site', pinId: 'ust5_unseen' });
         expect(nextOf({ stage: 0, outside: red40, seen: ['ust5'] })).toMatchObject({ title: 'Main Engine', pinId: 'ust5' });
-        expect(nextOf({ stage: 0, open: 1 })).toMatchObject({ title: 'Grow more Pikmin' });
-        expect(nextOf({ stage: 0, parts: ['ust5', 'un12'] })).toMatchObject({ title: 'The Forest of Hope next' });
+        expect(nextOf({ stage: 0, open: 1 })).toMatchObject({ title: 'Find the Red Onion', pinId: 'red-onion' });
+        expect(nextOf({ stage: 0, open: 1, outside: [[0, 0, 0, 0], [3, 0, 0, 0], [0, 0, 0, 0]] })).toMatchObject({ title: 'Grow more red Pikmin', pinId: 'red-onion' });
+        expect(nextOf({ stage: 0, outside: red40, parts: ['ust5', 'un12'] })).toMatchObject({ title: 'The Forest of Hope next' });
         expect(nextOf({ stage: 0, parts: ['ust5'], onions: 0b010, open: 0b11, outside: red40, screen: SCREEN.areas })).toMatchObject({ title: 'Land in the Forest of Hope' });
         expect(nextOf({ stage: 1, onions: 0b010, outside: red40 })).toMatchObject({ title: 'Find the Yellow Onion', locationId: 'forest-of-hope', pinId: 'yellow-onion-waiting' });
         expect(nextOf({ onions: 0b111, screen: SCREEN.areas })).toMatchObject({ title: 'A day for growing Pikmin' });
+    });
+
+    /* the rows of "Ship parts": what is counted, and by name */
+    const listed = (f: FakePikmin) => {
+        const state = stateOf(f);
+        const holds = (c: Condition | undefined) => c === undefined || evaluate(c, state, {}) === 'met';
+        return (catalogue.collectibles[0]?.entries ?? []).filter(e => holds(e.when)).map(e => ({ id: e.id, area: e.locationName, name: holds(e.revealWhen) ? e.name : undefined, done: holds(e.collectedBy) }));
+    };
+
+    it('PIKMIN-42: the list says how many parts are left in each area he has been to, and names only those he has seen', () => {
+        const first = listed({ stage: 1, left: [{ stage: 0 }], parts: ['ust5'], seen: ['ust5', 'uf01'] });
+        expect(first.filter(e => e.area === 'The Impact Site')).toHaveLength(2);
+        expect(first.filter(e => e.area === 'The Forest of Hope')).toHaveLength(8);
+        expect(first).toHaveLength(10);
+        expect(first.filter(e => e.done).map(e => e.id)).toEqual(['left-ust5']);
+        expect(first.flatMap(e => e.name ?? [])).toEqual(['Main Engine', 'Whimsical Radar']);
+        expect(listed({ stage: 4, left: [0, 1, 2, 3].map(stage => ({ stage })) }).map(e => e.id).sort()).toEqual(PARTS.map(p => `left-${p.id}`).sort());
+    });
+
+    it('PIKMIN-43: the story so far tells only what he has done', () => {
+        const story = (f: FakePikmin) => open(f).filter(id => id.startsWith('story-')).map(id => id.slice('story-'.length));
+        expect(story({ stage: 0, onions: 0b010 })).toEqual(['before']);
+        expect(story({ stage: 1, onions: 0b010, parts: ['ust5'] })).toEqual(['before', 'first-day', 'forest']);
+        expect(story({ stage: 2, onions: 0b110, parts: ['ust5'], left: [{ stage: 1 }] })).toEqual(['before', 'first-day', 'forest', 'yellow', 'navel']);
+        const needed = PARTS.filter(p => !p.optional).map(p => p.id);
+        const late = { stage: 3, onions: 0b111, left: [{ stage: 1 }, { stage: 2 }] };
+        expect(story({ ...late, parts: needed })).toEqual(['before', 'first-day', 'forest', 'yellow', 'navel', 'blue', 'half', 'spring', 'ready']);
+        /* 25 aboard, and not the ones it needs */
+        expect(story({ ...late, parts: PARTS.map(p => p.id).slice(5) })).not.toContain('ready');
+        expect(story({ ...late, stage: 4, left: [...late.left, { stage: 3 }], parts: PARTS.map(p => p.id) }).at(-1)).toBe('whole');
     });
 
     /* what Ref shows: each entry he may see, with the lines of it he may see */

@@ -1,5 +1,5 @@
 import type { Condition } from '@mabelguide/sdk';
-import { COLOURS, type Colour } from './stages.js';
+import { COLOURS, FIRST_COLOUR, type Colour } from './stages.js';
 
 /** The flag that holds once a colour's onion follows the captain. */
 export const onionFlag = (colour: Colour): string => `onion-${colour}`;
@@ -26,6 +26,8 @@ export const isOpen = (area: string): Condition => ({ flag: openFlag(area) });
  * for the choice of areas, where he can't fetch or grow anything.
  */
 export const NEXT_GROW = 'next-grow';
+/** the colour he is short of, whose Onion stands where he is */
+export const nextGrow = (colour: Colour): string => `next-grow-${colour}`;
 export const NEXT_GROW_CHOOSING = 'next-grow-choosing';
 /** fetch this part */
 export const nextFlag = (part: string): string => `next-${part}`;
@@ -55,5 +57,9 @@ export const COLOUR_NAMES: Readonly<Record<Colour, string>> = { blue: 'Blue', re
 export const SHOWN_ORDER: readonly Colour[] = ['red', 'yellow', 'blue'];
 export const colourAt = (i: number): Colour | undefined => COLOURS[i];
 
-/** The pin of an Onion where it waits to be found: the Map makes it from the disc, and Next leads there. */
+/** The pin of an Onion that has been found, in each area it lands in. */
+export const onionPin = (colour: Colour): string => `${colour}-onion`;
+/** The pin of an Onion where it waits to be found: the Map makes it from the disc. The first one has none, for the game counts it as found. */
 export const waitingOnionPin = (colour: Colour): string => `${colour}-onion-waiting`;
+/** Where Next leads him to find a colour. */
+export const findOnionPin = (colour: Colour): string => (colour === FIRST_COLOUR ? onionPin(colour) : waitingOnionPin(colour));

@@ -1,7 +1,8 @@
-import type { Catalogue, Condition, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
+import { guardNotNull, type Catalogue, type Condition, type ReferenceEntry, type ReferenceSection } from '@mabelguide/sdk';
 import { hasBeen, hasMet } from '../flags.js';
 import { partSeen } from '../parts.js';
 import { AREAS } from '../stages.js';
+import { BACKSTORY, STORY } from './story.js';
 
 /*
  * Ref, in our own words: the pad, how a day goes, the three colours, and the creatures by how each
@@ -74,8 +75,10 @@ type AreaId = 'impact-site' | 'forest-of-hope' | 'forest-navel' | 'distant-sprin
 /** The areas one lives in, each with a word on when or where in it, if there is one. */
 type Lives = Readonly<Partial<Record<AreaId, string>>>;
 
+type Page<Id extends string> = ReferenceEntry & { readonly id: Id; readonly summary: string };
+
 /** One he meets sooner or later: told of from the first area it lives in on, with a line for each area once he has been there. */
-const foe = (id: string, title: string, lives: Lives, summary: string): ReferenceEntry => {
+const foe = <Id extends string>(id: Id, title: string, lives: Lives, summary: string): Page<Id> => {
     const areas = AREAS.flatMap(({ id: area, name }) => {
         const detail = Object.entries(lives).find(([lived]) => lived === area)?.[1];
         return detail === undefined ? [] : [{ label: name, detail, revealWhen: hasBeen(area) }];
@@ -83,12 +86,12 @@ const foe = (id: string, title: string, lives: Lives, summary: string): Referenc
     return { id, title, summary, rows: areas, revealWhen: { any: areas.map(a => a.revealWhen) } };
 };
 /** One nobody expects: told of once he has met it, or found the ship part it held. */
-const surprise = (id: string, title: string, where: string, summary: string, held?: string): ReferenceEntry => {
+const surprise = <Id extends string>(id: Id, title: string, where: string, summary: string, held?: string): Page<Id> => {
     const met: Condition = held === undefined ? hasMet(id) : { any: [hasMet(id), partSeen(held)] };
     return { id, title, summary, where, revealWhen: met };
 };
 
-const CREATURES: ReferenceSection = {
+const CREATURES = {
     id: 'creatures',
     title: 'Creatures',
     intro: 'How each is beaten. More appear as you get to where they live, or meet them.',
@@ -119,14 +122,23 @@ const CREATURES: ReferenceSection = {
         foe('candypop', 'Candypop Bud', { 'forest-navel': 'Two of them.', 'distant-spring': 'Four of them, some on high rocks.', 'final-trial': 'Three, by the ship.' }, 'No enemy: a Pikmin thrown in comes out as a seed of the flower’s own colour. It takes a limited number, then wilts.'),
         surprise('emperor', 'Emperor Bulblax', 'The Final Trial', 'Buried but for its face. When the tongue comes out, let it lick up a bomb rock: it lies stunned, and that is when everyone strikes the face. When it jumps, be well away.', 'un11'),
     ],
-};
+} satisfies ReferenceSection;
 
-export const reference: ReferenceSection[] = [HOW_TO_PLAY, COLOURS, CREATURES];
+export type CreatureId = (typeof CREATURES)['entries'][number]['id'];
+export const CREATURE_PAGES = CREATURES.entries;
+export function creatureTitle(id: CreatureId): string {
+    const page = CREATURE_PAGES.find(e => e.id === id);
+    guardNotNull(page, () => `pikmin: no page for ${id}`);
+    return page.title;
+}
+
+export const reference: ReferenceSection[] = [HOW_TO_PLAY, COLOURS, CREATURES, BACKSTORY, STORY];
 
 export const manual: NonNullable<Catalogue['manual']> = {
     sections: [
         { id: 'controls', title: 'Controls', kind: 'controls', ref: HOW_TO_PLAY.id },
         { id: 'colours', title: 'The three colours', kind: 'items', ref: COLOURS.id },
         { id: 'creatures', title: 'Creatures', kind: 'people', ref: CREATURES.id },
+        { id: 'story', title: 'Story', kind: 'story', ref: BACKSTORY.id, soFar: STORY.id },
     ],
 };

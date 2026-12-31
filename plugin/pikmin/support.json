@@ -27,7 +27,9 @@
     "reference": [
         "how_to_play",
         "colours",
-        "creatures"
+        "creatures",
+        "before",
+        "story"
     ],
     "links": [],
     "features": {
@@ -57,7 +59,8 @@
             "seen": "Every map turns with two fingers, in every game."
         },
         "map.heightShading": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Built from the game's own disc: the outline is shaded by the ground's height."
         },
         "map.floors": {
             "state": "na"
@@ -88,7 +91,8 @@
             "state": "no"
         },
         "map.secretAreasHidden": {
-            "state": "no"
+            "state": "partial",
+            "note": "Names and marks wait until he has been there; the outline shows."
         },
         "map.enemies": {
             "state": "no"
@@ -134,13 +138,14 @@
         },
         "map.nextMarked": {
             "state": "partial",
-            "note": "The part or Onion Next names is marked; not seen in the running game."
+            "note": "A step with one place is marked, and that place is on the map built from the disc; not seen in the running game."
         },
         "map.routes": {
-            "state": "no"
+            "state": "partial",
+            "note": "A straight line to any mark, as in every game."
         },
         "items.carried": {
-            "state": "no"
+            "state": "na"
         },
         "items.equipment": {
             "state": "na"
@@ -157,16 +162,16 @@
             "state": "na"
         },
         "items.gamePictures": {
-            "state": "no"
+            "state": "na"
         },
         "items.details": {
-            "state": "no"
+            "state": "na"
         },
         "items.whereToFind": {
-            "state": "no"
+            "state": "na"
         },
         "items.showOnMap": {
-            "state": "no"
+            "state": "na"
         },
         "missions.main": {
             "state": "no"
@@ -183,15 +188,16 @@
             "state": "no"
         },
         "missions.requirements": {
-            "state": "partial",
-            "note": "How many Pikmin, of which colours, and what is in the way, held against the disc."
+            "state": "yes",
+            "seen": "How many Pikmin, of which colours, and what is in the way, held against the disc."
         },
         "missions.collectibles": {
-            "state": "no"
+            "state": "yes",
+            "seen": "What is left in each area he has been to, held against the disc's 30 parts."
         },
         "missions.showOnMap": {
             "state": "partial",
-            "note": "Each part opens its place on the Map; not seen in the running game."
+            "note": "Each part's row opens its place on the Map, those it can do without too; not seen in the running game."
         },
         "missions.timeline": {
             "state": "no"
@@ -232,10 +238,12 @@
             "state": "no"
         },
         "ref.storySoFar": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Ten parts, each told once he has played it."
         },
         "ref.backstory": {
-            "state": "no"
+            "state": "yes",
+            "seen": "How the ship came down."
         },
         "ref.people": {
             "state": "no"
@@ -265,6 +273,11 @@
         "map.floorsBelow": "No area has one floor over another",
         "map.stairLinks": "No area has one floor over another",
         "items.equipment": "There is nothing to put on or swap",
-        "map.people": "Nobody else is there to meet"
+        "map.people": "Nobody else is there to meet",
+        "items.carried": "Nothing is carried in a bag",
+        "items.gamePictures": "Nothing is carried in a bag",
+        "items.details": "Nothing is carried in a bag",
+        "items.whereToFind": "Nothing is carried in a bag",
+        "items.showOnMap": "Nothing is carried in a bag"
     }
 }

@@ -284,7 +284,8 @@ describe('what to do next', () => {
     });
 
     it('PIKMIN-36: with too few for any that is left, more Pikmin, in words of its own on the choice of areas', () => {
-        expect(next({ lying, outside: red(5) })).toEqual(['next-grow']);
+        /* 15 more, a blue one among them, bring one home: no part here takes fewer */
+        expect(next({ lying, outside: red(5) })).toEqual(['next-grow-blue']);
         expect(next({ outside: red(5), screen: SCREEN.areas })).toEqual(['next-grow-choosing']);
         expect(next({ outside: red(5), parts: PARTS.map(p => p.id) })).toEqual([]);
     });
@@ -293,6 +294,7 @@ describe('what to do next', () => {
         const day2 = { stage: 0, parts: ['ust5'], onions: 0b010, outside: red(25) };
         expect(next({ ...day2, open: 0b00011 })).toEqual(['next-area-forest-of-hope']);
         expect(next({ ...day2, open: 0b00011, screen: SCREEN.areas })).toEqual(['next-landing-forest-of-hope']);
+        /* what is left here takes colours he hasn't found: no Onion of his would help */
         expect(next({ ...day2, open: 0b00001 })).toEqual(['next-grow']);
         expect(next({ ...day2, open: 0b00101 })).toEqual(['next-area-forest-navel']);
         expect(next({ ...day2, stage: 1, open: 0b00011 })).toEqual(['next-onion-yellow']);
