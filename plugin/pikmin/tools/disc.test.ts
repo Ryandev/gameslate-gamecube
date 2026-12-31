@@ -1,0 +1,58 @@
+import fs from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import type { InputFile } from '@mabelguide/sdk';
+import { findLocalEnv } from '../../../tools/local-env.mjs';
+import { findBuildId, openGcDisc } from '../../gamecube/disc.js';
+import { PARTS } from '../parts.js';
+import { PIN_CATEGORIES } from '../pin-categories.js';
+import { AREAS, PIKMIN_US_BUILD } from '../stages.js';
+import { pinsOf } from './assets.js';
+import { groundOf } from './maps.js';
+import { readMod } from './mod.js';
+import { readWaypoints } from './tables.js';
+
+/*
+ * The readers on the player's own disc image (PIKMIN_DISC): skipped unless it's set, as the disc
+ * never leaves the PC it's on. It asserts shapes, never the disc's numbers.
+ */
+const discPath = findLocalEnv('PIKMIN_DISC');
+const TIMEOUT_MS = 120_000;
+
+function discFile(path: string): InputFile {
+    const fd = fs.openSync(path, 'r');
+    return {
+        name: 'mine.iso',
+        size: fs.fstatSync(fd).size,
+        read: (offset, length) => {
+            const out = new Uint8Array(length);
+            return out.subarray(0, fs.readSync(fd, out, 0, length, offset));
+        },
+    };
+}
+
+describe.skipIf(!discPath)('the disc itself', () => {
+    it('PIKMIN-28: marks each of the ship’s 30 parts once, and the Onions still to be found', { timeout: TIMEOUT_MS }, () => {
+        const file = discFile(discPath ?? '');
+        expect(findBuildId(file)).toBe(PIKMIN_US_BUILD);
+        const disc = openGcDisc(file);
+        const pins = AREAS.flatMap(a => pinsOf(disc, a));
+        expect(pins.filter(p => p.category === PIN_CATEGORIES.parts).map(p => p.id).sort()).toEqual(PARTS.map(p => p.id).sort());
+        /* he has the red one from the start, so it never waits */
+        expect([...new Set(pins.filter(p => p.id.endsWith('-onion-waiting')).map(p => p.id))].sort()).toEqual(['blue-onion-waiting', 'yellow-onion-waiting']);
+        for (const area of AREAS) {
+            const own = pins.filter(p => p.area === area.id);
+            expect(own.some(p => p.id === 'ship'), area.id).toBe(true);
+            expect(new Set(own.map(p => p.id)).size, area.id).toBe(own.length);
+        }
+    });
+
+    it('PIKMIN-28: every level reads, with ground and paths', { timeout: TIMEOUT_MS }, () => {
+        const disc = openGcDisc(discFile(discPath ?? ''));
+        for (const area of AREAS) {
+            const model = readMod(disc.read(`dataDir/courses/${area.model}`));
+            expect(model.triangles.length, area.id).toBeGreaterThan(1000);
+            expect(groundOf(model.collision).dry.length, area.id).toBeGreaterThan(1000);
+            expect(readWaypoints(model.trailer).length, area.id).toBeGreaterThan(10);
+        }
+    });
+});

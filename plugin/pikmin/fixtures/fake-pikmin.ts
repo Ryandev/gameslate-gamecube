@@ -1,0 +1,165 @@
+import { Bytes } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
+import { BOX_FUNCTIONS, BOX_IN_PLACE, BRIDGE_FUNCTIONS, KIND, PIKMIN_OFFSETS as O, PIKMIN_SYMBOLS as S, SCREEN, SECTION } from '../addresses.js';
+import { MEM1_END, MEM1_START } from '../../gamecube/mem1.js';
+import { PARTS } from '../parts.js';
+import { PIKMIN_US_BUILD } from '../stages.js';
+
+/*
+ * Hand-made Pikmin memory for tests: a MEM1 with only what the pack reads written into it, at the
+ * places addresses.ts names. Values are made up; none is copied from a save.
+ */
+const PLACE = { settings: 0x80500000, movies: 0x80501000, area: 0x80502000, system: 0x80503000, player: 0x80504000, parts: 0x80505000, items: 0x80510000, fixed: 0x80511000, works: 0x80512000, captains: 0x80513000, list: 0x80513100, captain: 0x80514000, props: 0x80516000, map: 0x80518000, things: 0x80600000 } as const;
+const THING_BYTES = 0x1000;
+const PART_BYTES = 0xe0;
+
+export type FakeWork =
+    | { readonly kind: 'wall'; readonly at: readonly [number, number]; readonly stage: number }
+    | { readonly kind: 'bridge'; readonly at: readonly [number, number]; readonly built: number }
+    | { readonly kind: 'box'; readonly at: readonly [number, number]; readonly to: readonly [number, number]; readonly inPlace: boolean }
+    /** a thing on the same list that is none of them: an onion */
+    | { readonly kind: 'onion' };
+
+export interface FakePikmin {
+    section?: number;
+    screen?: number;
+    loading?: boolean;
+    /** false: no level is made */
+    map?: boolean;
+    film?: boolean;
+    dayEnd?: boolean;
+    challenge?: boolean;
+    firstDay?: boolean;
+    stage?: number;
+    day?: number;
+    hour?: number;
+    /** the ids of the parts on the ship */
+    parts?: readonly string[];
+    /** how many parts the ship is said to have */
+    partCount?: number;
+    /** bit by bit: blue, red, yellow; above them, which has been opened */
+    onions?: number;
+    /** colour by colour, its leaves, buds and flowers */
+    inside?: readonly (readonly [number, number, number])[];
+    /** colour by colour, with him, idle, at work, in the ground */
+    outside?: readonly (readonly [number, number, number, number])[];
+    works?: readonly FakeWork[];
+    at?: readonly [number, number, number] | null;
+    facing?: number;
+    health?: number;
+}
+
+const STAGES = 3;
+
+export function fakePikminMem1(f: FakePikmin = {}): Uint8Array {
+    const mem = new Uint8Array(MEM1_END - MEM1_START);
+    const v = new DataView(mem.buffer);
+    const u32 = (at: number, value: number) => v.setUint32(at - MEM1_START, value);
+    const u8 = (at: number, value: number) => v.setUint8(at - MEM1_START, value);
+    const u16 = (at: number, value: number) => v.setUint16(at - MEM1_START, value);
+    const f32 = (at: number, value: number) => v.setFloat32(at - MEM1_START, value);
+
+    const flow = S.gameflow;
+    u32(flow + O.f_ticks, 777);
+    u32(flow + O.f_section, f.section ?? SECTION.story);
+    u32(flow + O.f_screen, f.screen ?? SCREEN.area);
+    u32(flow + O.f_settings, PLACE.settings);
+    f32(PLACE.settings + O.s_startHour, 7);
+    f32(PLACE.settings + O.s_endHour, 19);
+    u32(flow + O.f_movies, PLACE.movies);
+    u8(PLACE.movies + O.m_active, f.film ? 1 : 0);
+    u16(flow + O.f_dayEnd, f.dayEnd ? 1 : 0);
+    u32(flow + O.f_challenge, f.challenge ? 1 : 0);
+    f32(flow + O.f_hour, f.hour ?? 13);
+    f32(flow + O.f_hourSeconds, 60);
+    u32(flow + O.f_day, f.day ?? 8);
+    u32(S.system, PLACE.system);
+    u32(PLACE.system + O.y_loading, f.loading ? 1 : 0);
+    u32(S.flowCont + O.c_area, PLACE.area);
+    u16(PLACE.area + O.a_stage, f.stage ?? 1);
+    u32(S.map, f.map === false ? 0 : PLACE.map);
+
+    u32(S.player, PLACE.player);
+    u32(PLACE.player + O.p_count, f.partCount ?? PARTS.length);
+    u32(PLACE.player + O.p_parts, PLACE.parts);
+    u8(PLACE.player + O.p_onions, f.onions ?? 0b010);
+    u8(PLACE.player + O.p_firstDay, f.firstDay ? 1 : 0);
+    /* back to front: a part goes by its id, never by its place in the list */
+    [...PARTS].reverse().forEach(({ id }, i) => {
+        [...id].forEach((c, k) => u8(PLACE.parts + i * PART_BYTES + O.u_id + k, c.charCodeAt(0)));
+        u8(PLACE.parts + i * PART_BYTES + O.u_got, f.parts?.includes(id) ? 1 + (i % 2) : 0);
+    });
+    (f.inside ?? []).forEach((grown, c) => grown.forEach((n, g) => u32(S.onions + (c * 3 + g) * 4, n)));
+    (f.outside ?? []).forEach((where, c) => [O.n_formation, O.n_free, O.n_work, O.n_me].forEach((list, i) => u32(S.stats + list + c * 4, where[i] ?? 0)));
+
+    u32(S.items, PLACE.items);
+    u32(PLACE.items + O.i_fixed, PLACE.fixed);
+    u32(S.works, PLACE.works);
+    const ends = { fixed: PLACE.fixed + O.o_first, works: PLACE.works + O.o_first };
+    (f.works ?? []).forEach((w, i) => {
+        const thing = PLACE.things + i * THING_BYTES;
+        const link = thing + THING_BYTES - 0x20;
+        const list = w.kind === 'wall' || w.kind === 'onion' ? 'fixed' : 'works';
+        u32(ends[list], link);
+        u32(link + O.o_thing, thing);
+        ends[list] = link + O.o_next;
+        if (w.kind === 'onion') return u32(thing + O.t_kind, 16);
+        f32(thing + O.t_position, w.at[0]);
+        f32(thing + O.t_position + 8, w.at[1]);
+        if (w.kind === 'wall') {
+            u32(thing + O.t_kind, KIND.firstWall + (i % 4));
+            u32(thing + O.w_stages, STAGES);
+            u32(thing + O.w_stage, w.stage);
+        } else if (w.kind === 'box') {
+            u32(thing, BOX_FUNCTIONS);
+            f32(thing + O.x_to, w.to[0]);
+            f32(thing + O.x_to + 8, w.to[1]);
+            u8(thing + O.x_state, w.inPlace ? BOX_IN_PLACE : 1);
+        } else {
+            const [joints, shape, shown] = [thing + 0x500, thing + 0x700, thing + 0x800];
+            u32(thing, BRIDGE_FUNCTIONS);
+            u32(thing + O.b_count, STAGES);
+            u32(thing + O.b_joints, joints);
+            u32(thing + O.b_shape, shape);
+            u32(shape + O.d_shown, shown);
+            for (let j = 0; j < STAGES * 2; j++) {
+                const joint = thing + 0x900 + j * 0x40;
+                /* the shape numbers its joints the other way round */
+                const index = STAGES * 2 - j;
+                u32(joints + j * 4, joint);
+                u32(joint + O.j_index, index);
+                /* a stretch has a joint for its place and one that shows once it is built */
+                if (j % 2 === 1 && j < w.built * 2) u8(shown + index, 1);
+            }
+        }
+    });
+    if (f.at === null) return mem;
+    u32(S.captains, PLACE.captains);
+    u32(PLACE.captains + O.v_list, PLACE.list);
+    u32(PLACE.captains + O.v_count, 1);
+    u32(PLACE.list, PLACE.captain);
+    u32(PLACE.captain + O.t_kind, KIND.captain);
+    (f.at ?? [100, 20, -30]).forEach((n, i) => f32(PLACE.captain + O.t_position + i * 4, n));
+    f32(PLACE.captain + O.t_facing, f.facing ?? 0);
+    f32(PLACE.captain + O.t_health, f.health ?? 100);
+    u32(PLACE.captain + O.t_settings, PLACE.props);
+    f32(PLACE.props + O.h_full, 100);
+    return mem;
+}
+
+/** The memory a source reads; `fails` says which addresses can't be read now. */
+export function fakePikminMemory(mem: Uint8Array, fails: (address: number) => boolean = () => false): GameMemory {
+    const read = (address: bigint, length: number): Bytes | null => {
+        const at = Number(address) - MEM1_START;
+        return fails(Number(address)) || at < 0 || at + length > mem.length ? null : new Bytes(mem.slice(at, at + length));
+    };
+    return {
+        buildId: PIKMIN_US_BUILD,
+        commandLine: [],
+        moduleBase: 0n,
+        read,
+        isValidRange: (address, length) => read(address, length) !== null,
+        resolveSymbol: () => null,
+        refreshMappings: () => undefined,
+    };
+}

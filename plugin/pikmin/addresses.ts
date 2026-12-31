@@ -1,0 +1,104 @@
+/*! Derived from projectPiki/pikmin (CC0-1.0): the US second print's symbols (config/GPIE01_01/symbols.txt) and the classes' fields (include/gameflow.h, FlowController.h, PlayerState.h, GameStat.h, Creature.h, Navi.h, ObjectMgr.h, BuildingItem.h, WorkObject.h, system.h) */
+
+/*
+ * Where the game keeps what the pack reads. The decompilation builds this disc's own program byte
+ * for byte, and every field was found again in the functions of that program which load it:
+ * README.md, "Verification", says which.
+ */
+
+export const PIKMIN_SYMBOLS = {
+    /** the game's flow itself, not a pointer */
+    gameflow: 0x8039d7b8,
+    /** the flow between areas itself */
+    flowCont: 0x8039db20,
+    /** the Pikmin in the onions: for each colour its leaves, buds and flowers */
+    onions: 0x803d1df0,
+    /** the Pikmin outside today: a count for each colour, list after list */
+    stats: 0x803d1e58,
+    system: 0x803e7b0c,
+    map: 0x803e7c20,
+    player: 0x803e7c8c,
+    works: 0x803e7d40,
+    items: 0x803e7dcc,
+    captains: 0x803e7e40,
+} as const;
+
+export const PIKMIN_OFFSETS = {
+    /* the game's flow */
+    f_settings: 0x20,
+    f_movies: 0x1dc,
+    f_dayEnd: 0x1e4,
+    f_section: 0x1ec,
+    f_screen: 0x1f4,
+    f_challenge: 0x2b4,
+    f_ticks: 0x2bc,
+    f_hourSeconds: 0x2d8,
+    f_hour: 0x2f0,
+    f_day: 0x2fc,
+    /* its settings: the hours a day starts and ends */
+    s_startHour: 0x10,
+    s_endHour: 0x20,
+    /* the film player */
+    m_active: 0x124,
+    /* the flow between areas */
+    c_area: 0xa8,
+    /* an area */
+    a_stage: 0x26,
+    /* the counts of the day, from the first */
+    n_formation: 0x18,
+    n_free: 0x24,
+    n_work: 0x30,
+    n_me: 0x3c,
+    /* the system */
+    y_loading: 0x260,
+    /* the player's progress */
+    p_count: 0x174,
+    p_parts: 0x178,
+    p_onions: 0x184,
+    p_firstDay: 0x185,
+    /* a ship part */
+    u_id: 0x8,
+    u_got: 0xdc,
+    /* the walls, onions and the ship, in a list of their own under the items */
+    i_fixed: 0x68,
+    /* the captains */
+    v_list: 0x28,
+    v_count: 0x30,
+    /* anything that stands in an area */
+    t_health: 0x58,
+    t_position: 0x94,
+    t_facing: 0xa0,
+    t_kind: 0x6c,
+    t_settings: 0x224,
+    /* the captain's settings: his health when well */
+    h_full: 0x3c8,
+    /* a wall */
+    w_stages: 0x440,
+    w_stage: 0x444,
+    /* a list the game keeps as a chain of links: the first link, and in each the next and its thing */
+    o_first: 0x38,
+    o_next: 0xc,
+    o_thing: 0x14,
+    /* a bridge: two joints a stretch, and the shape that shows a joint once its stretch is built */
+    b_joints: 0x3d4,
+    b_count: 0x404,
+    b_shape: 0x408,
+    j_index: 0x14,
+    d_shown: 0x38,
+    /* a box */
+    x_to: 0x40c,
+    x_state: 0x43c,
+} as const;
+
+/** What tells a box from a bridge: the address of the functions each answers with. */
+export const BOX_FUNCTIONS = 0x802b1438;
+export const BRIDGE_FUNCTIONS = 0x802b123c;
+
+/** The numbers the game gives what it runs (gameflow's section) and the screen of a story (its one-player section). */
+export const SECTION = { titles: 1, story: 4 } as const;
+export const SCREEN = { files: 1, opening: 5, areas: 6, area: 7 } as const;
+/** What a thing is (EObjType). */
+export const KIND = { firstWall: 22, lastWall: 25, captain: 54 } as const;
+/** A box's state once it is where it is pushed to. */
+export const BOX_IN_PLACE = 2;
+export const PART_COUNT = 30;
