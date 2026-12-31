@@ -110,7 +110,7 @@ Left for later: pictures of the parts from the disc, and creatures live with the
 - **Can be wrong:** a part moved on one day and left again on another is drawn at its first spot if Mabel was started after that: the game no longer knows. In a game played on without a stop it is right.
 - **Not supported:** playing on a RetroArch Dolphin core built before 2026-10-23. It freezes, as the game starts or in play: the picture
   stops, and the game has to be started again. It isn't the app: it does so with nothing of the app running. The core's makers fixed
-  the cause on 2026-10-23, so update the core first. We haven't tried this game on a newer one yet (Verification, at the end).
+  the cause on 2026-10-23, so update the core first. On the core of 2026-12-30 five starts of about two to three minutes ran without a freeze (Verification, at the end).
 - **Not supported:** the first print of the US version, and the European and Japanese ones.
 - **Not supported:** the challenge mode has its place and its Pikmin, but nothing of its score.
 
@@ -188,5 +188,14 @@ likely; they show that it isn't needed for it.
 The cause fits one the core's makers have since fixed (libretro/dolphin, commit `d3ca3028d5`, 2026-10-23). At the end of each
 frame the processor thread pauses and asks the graphics loop to stop; when it asks before the loop has begun, the request is
 lost, and each waits for the other for good. The core tried is a build of commit `89a4df725d` (2024), whose source has that
-gap, and threads that all sleep are what it leaves. That is read from the source and from how the threads stood; this game
-hasn't been played on a core with the fix.
+gap, and threads that all sleep are what it leaves. That is read from the source and from how the threads stood.
+
+**On a newer core it ran.** Five starts on the core of 2026-12-30, which has the fix (2026-12-31, Vulkan, the same save):
+
+| | Starts | Froze | Played for |
+|---|---|---|---|
+| Without Mabel | 2 | 0 | 191 and 199 seconds |
+| With Mabel | 3 | 0 | 200, 200 and 109 seconds |
+
+With Mabel on, the day and the Pikmin outside and in all were the game's own on the screen, and the arrow moved as he walked.
+None of the five was as long as five minutes, and none reached the end of a day.
