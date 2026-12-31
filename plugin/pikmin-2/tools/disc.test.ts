@@ -40,6 +40,20 @@ describe.skipIf(!discPath)('the disc itself', () => {
         expect([...new Set(found.flatMap(f => f.pins.filter(p => p.id.endsWith('-onion-waiting')).map(p => p.id)))].sort()).toEqual(['blue-onion-waiting', 'red-onion-waiting', 'yellow-onion-waiting']);
     });
 
+    it('PIKTWO-66: nothing else has its mark where a cave has, and the one cave under a clog says so', { timeout: TIMEOUT_MS }, () => {
+        const d = disc();
+        const mouths = AREAS.flatMap(area => {
+            const pins = pinsOf(d, area);
+            return area.caves.map(cave => {
+                const mouth = pins.find(p => p.id === cave.id);
+                const near = pins.filter(p => p.id.replace('-unknown', '') !== cave.id && p.world && mouth?.world && Math.hypot(p.world[0] - mouth.world[0], p.world[2] - mouth.world[2]) < 20);
+                return { cave: cave.id, near: near.map(p => p.id), isUnder: mouth?.context?.includes('clog') };
+            });
+        });
+        expect(mouths.filter(m => m.near.length > 0)).toEqual([]);
+        expect(mouths.filter(m => m.isUnder).map(m => m.cave)).toEqual(['shower-room']);
+    });
+
     it('PIKTWO-27: every level reads, with ground, water where there is some, and ways', { timeout: TIMEOUT_MS }, () => {
         const d = disc();
         const known = new Set(GROUND_TREASURES.map(t => t.id));

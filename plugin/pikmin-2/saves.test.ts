@@ -95,13 +95,15 @@ describe.skipIf(!SAVES)('the areas he has left, on shared saves', () => {
         expect([...beaten].filter(k => !told.has(k)).map(k => KIND_NAMES[k]).sort()).toEqual(['Pelplant', 'ShijimiChou', 'Tyre']);
     });
 
-    it.skipIf(!DISC)('PIKTWO-30: each work kept has its pin on the Map, and each pin with a tick its work', { timeout: TIMEOUT_MS }, () => {
+    it.skipIf(!DISC)('PIKTWO-30: each work kept has its pin on the Map, and each pin with a tick its work; but for a clog on a cave’s mouth, which the cave’s own pin tells of', { timeout: TIMEOUT_MS }, () => {
         const disc = openGcDisc(image(DISC ?? ''));
         const ticked = new Map(AREAS.map(a => [a.id, new Set(pinsOf(disc, a).flatMap(p => (p.collectedBy && 'flag' in p.collectedBy && p.collectedBy.flag.startsWith('done-') ? [p.collectedBy.flag] : [])))]));
+        const told = new Map(AREAS.map(a => [a.id, pinsOf(disc, a).filter(p => p.context?.includes('clog under water lies on its mouth')).map(p => p.world)]));
         for (const { file, course, works } of savesIn(SAVES ?? '')) {
             const area = areaOfCourse(course);
             guard(area !== undefined, 'an area of the story');
-            expect([...new Set(works.map(w => workFlag(area.id, w.spot)))].sort(), `${file} ${area.name}`).toEqual([...(ticked.get(area.id) ?? [])].sort());
+            const isTold = ([x, z]: readonly [number, number]): boolean => (told.get(area.id) ?? []).some(at => at && Math.hypot(at[0] - x, at[2] - z) < 20);
+            expect([...new Set(works.filter(w => !isTold(w.spot)).map(w => workFlag(area.id, w.spot)))].sort(), `${file} ${area.name}`).toEqual([...(ticked.get(area.id) ?? [])].sort());
         }
     });
 });

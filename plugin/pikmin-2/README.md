@@ -92,9 +92,7 @@ Later: the caves' floors, if a map laid out while the game runs can be drawn.
 - **Can be wrong:** no creature was hurt or beaten above ground in the runs, so no bar has been seen to fall and no mark to go.
 - **Can be wrong:** no treasure, gate or bridge has been seen to tick in a running game, and none was seen to go to the pod; what was seen is under Verification.
 - **Can be wrong:** down a cave the count of treasures goes up as soon as the pod has one, and goes back if he gives up; the Pokos and the cave's own count wait until he is out. That is the game's program, read and not seen.
-- **Can be wrong:** a clog in the Perplexing Pool sits on the very mouth of a cave, so on the Map its mark covers the cave's and takes the tap, at any zoom. The cave has its row in Missions.
 - **Can be wrong:** Next goes by the Pikmin he has and what is left, not by how much of the day is left or how near a thing is.
-- **Can be wrong:** with twenty Pikmin or more but hardly any that aren't purple, Next may still send him to throw others into flowers. Grow some first.
 - **Can be wrong:** that a finished cave grows its flowers again, and stops at twenty of a colour near the top, is the game's program, read and not seen.
 - **Not supported:** playing on a RetroArch Dolphin core built before 2026-10-23, if this game goes as Pikmin does, which often
   freezes there without Mabel too ([its README](../pikmin/README.md) says how we found out). Update the core first.

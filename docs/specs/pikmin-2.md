@@ -136,4 +136,6 @@ and the four areas above ground; the caves, Missions and Ref come after.
   disc's. _(the lead, 2026-12-31)_
 - **PIKTWO-65** When what is left takes more of a colour that has no Onion, Next says so and names the cave and the sublevels
   whose flowers make it, finished or not. Doing what Next says always comes to something he can go for. The colour goes by
-  its name once he has met it. _(the lead, 2026-12-31)_
+  its name once he has met it. The twenty it takes to go down are of the Onions' colours. _(the lead, 2026-12-31)_
+- **PIKTWO-66** Every cave above ground can be tapped on the Map: a clog that lies on a cave's mouth has no mark of its own,
+  and the cave's card says it is there and what it takes. _(the lead, 2026-12-31)_

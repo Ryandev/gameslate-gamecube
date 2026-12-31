@@ -75,6 +75,9 @@ describe('Next', () => {
         /* the same on the choice of areas; and with too few to go down anywhere, some to grow first */
         expect(next({ ...left(76), state: STATE.select, alive: [], inside: [[150, 0, 0], [150, 0, 0], [150, 0, 0], [40, 0, 0]] })).toEqual(['next-flower-purple']);
         expect(next({ ...left(76), alive: [5, 5, 5] })).toEqual(['next-grow-blue']);
+        /* the ones no Onion grows are none to throw in: 30 purple and no others grow some first */
+        expect(next({ ...left(76), alive: [0, 0, 0, 30, 0] })).toEqual(['next-grow-blue']);
+        expect(next({ ...left(76), alive: [0, 20, 0, 30, 0] })).toEqual(['next-flower-purple']);
         /* the colour to grow is one that helps, though he has fewer of another */
         expect(next({ ...left(77), alive: [0, 50, 9, 0, 0] })).toEqual(['next-grow-yellow']);
     });

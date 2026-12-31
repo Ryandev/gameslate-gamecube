@@ -70,12 +70,15 @@ function boss({ foe, holds }: Extract<Thing, { kind: 'creature' }>, area: Area):
     ];
 }
 
+/* a clog that lies on a cave's mouth has no mark of its own: a finger could never tell the two apart */
+const UNDER_CLOG = ' A clog under water lies on its mouth: once blue Pikmin have knocked it out, the water runs off and the way down is open.';
+
 /* named once he has been down it, as in the game */
-function caveMouth(code: string, area: Area): Pin[] {
+function caveMouth(code: string, area: Area, clogged: boolean): Pin[] {
     const cave = area.caves.find(c => c.code === code);
     if (!cave) return [];
     const been = { flag: caveFlag(cave.id) };
-    const shared = { category: PIN_CATEGORIES.caves, tint: CAVE_TINT, collectedBy: { counter: caveCounter(cave.id), gte: cave.treasures }, context: `${cave.treasures} treasures are down there. The day’s clock stands still meanwhile.` };
+    const shared = { category: PIN_CATEGORIES.caves, tint: CAVE_TINT, collectedBy: { counter: caveCounter(cave.id), gte: cave.treasures }, context: `${cave.treasures} treasures are down there. The day’s clock stands still meanwhile.${clogged ? UNDER_CLOG : ''}` };
     return [
         { id: `${cave.id}-unknown`, label: 'A cave', ...shared, revealWhen: hasBeen(area.id), hiddenWhen: been },
         { id: cave.id, label: cave.name, ...shared, revealWhen: been, hiddenWhen: { not: been } },
@@ -91,7 +94,14 @@ function weight(pikmin: number, seesaw: boolean): Pick<Pin, 'label' | 'context'>
     return seesaw ? { label: 'Seesaw block', context: 'Pikmin thrown on it push it down, and its other end up.' } : { label: 'Paper bag', context: `The weight of ${pikmin} Pikmin on top flattens it.${pikmin > MOST_OUT ? STRONGER : ''}` };
 }
 
-function pinsOf({ thing, at, kept }: Placed, area: Area, loads: Loads): Pin[] {
+/* closer than a captain is wide */
+const ONE_SPOT = 20;
+const isOnOneSpot = (a: Placed, b: Placed): boolean => Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) < ONE_SPOT;
+const leadsDown = ({ thing }: Placed, area: Area): boolean => thing.kind === 'cave' && area.caves.some(c => c.code === thing.code);
+
+function pinsOf(placed: Placed, area: Area, loads: Loads, all: readonly Placed[]): Pin[] {
+    const { thing, at, kept } = placed;
+    const here = all.filter(p => p !== placed && isOnOneSpot(p, placed));
     const spot = `${Math.trunc(at[0])}_${Math.trunc(at[2])}`;
     /* a seesaw goes up and down again: nothing of it is kept */
     const work = { category: PIN_CATEGORIES.works, ...(kept ? { collectedBy: { flag: workFlag(area.id, kept) } } : {}) };
@@ -105,7 +115,7 @@ function pinsOf({ thing, at, kept }: Placed, area: Area, loads: Loads): Pin[] {
             return pin ? [pin] : [];
         }
         case 'cave':
-            return caveMouth(thing.code, area);
+            return caveMouth(thing.code, area, here.some(p => p.thing.kind === 'clog'));
         case 'gate':
             return [{ id: `gate_${spot}`, ...work, ...gate(thing.electric, thing.black) }];
         case 'bridge':
@@ -113,13 +123,14 @@ function pinsOf({ thing, at, kept }: Placed, area: Area, loads: Loads): Pin[] {
         case 'weight':
             return [{ id: `weight_${spot}`, ...work, ...weight(thing.pikmin, thing.seesaw) }];
         case 'clog':
+            if (here.some(p => leadsDown(p, area))) return [];
             return [{ id: `clog_${spot}`, label: 'Clog', ...work, context: 'Knocked out, it lets the water run off.' }];
     }
 }
 
 /** Every pin of an area. */
 export function areaPins(area: Area, placed: readonly Placed[], loads: Loads): MapLandmark[] {
-    const pins = placed.flatMap(p => pinsOf(p, area, loads).map((pin): MapLandmark => ({ kind: 'poi', world: [Math.round(p.at[0]), Math.round(p.at[1]), Math.round(p.at[2])], area: area.id, ...pin })));
+    const pins = placed.flatMap(p => pinsOf(p, area, loads, placed).map((pin): MapLandmark => ({ kind: 'poi', world: [Math.round(p.at[0]), Math.round(p.at[1]), Math.round(p.at[2])], area: area.id, ...pin })));
     guard(new Set(pins.map(p => p.id)).size === pins.length, () => `${area.name} has two pins of one name`);
     return pins;
 }

@@ -94,7 +94,9 @@ const canPick = ({ found }: Now, colour: ShipColour): boolean => colour === 'pur
 function short(now: Now): string {
     const { onions, has, area } = now;
     const own = ONION_COLOURS.filter(c => onions.has(c)).sort((a, b) => has[a] - has[b]);
-    if (!helps(now, own) && inAll(has) >= A_GROUP) {
+    /* those he can spare for the flowers: never the ones no Onion grows */
+    const spare = ONION_COLOURS.reduce((sum, c) => sum + has[c], 0);
+    if (!helps(now, own) && spare >= A_GROUP) {
         const flowers = (['white', 'purple'] as const).filter(c => canPick(now, c));
         const colour = flowers.find(c => helps(now, [...own, c])) ?? (helps(now, [...own, ...flowers]) ? flowers[0] : undefined);
         if (colour) return nextFlower(colour);

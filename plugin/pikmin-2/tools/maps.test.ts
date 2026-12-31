@@ -102,6 +102,15 @@ describe('pins', () => {
         expect(words.every(p => p?.collectedBy === undefined)).toBe(true);
     });
 
+    it('PIKTWO-66: a clog on a cave’s mouth has no mark of its own, and the cave’s says so; one beside it has', () => {
+        const cave = item('cave', 'a', 'b', '{t_01}');
+        const see = (x: number, mouth = cave) => pinsFor([{ thing: mouth, at: [100, 0, 100] }, { thing: item('barl'), at: [x, 0, 100] }]).map(p => [p.id, p.context?.includes('A clog under water lies on its mouth') ?? false]);
+        expect(see(100)).toEqual([['emergence-cave-unknown', true], ['emergence-cave', true]]);
+        expect(see(400)).toEqual([['emergence-cave-unknown', false], ['emergence-cave', false], ['clog_400_100', false]]);
+        /* over a mouth that leads nowhere, which has no mark, the clog keeps its own */
+        expect(see(100, item('cave', 'a', 'b', '{test}'))).toEqual([['clog_100_100', false]]);
+    });
+
     it('PIKTWO-30: one the game keeps ticks by its area and where the game says it stands', () => {
         const [gate] = pinsFor([{ thing: item('gate', 1, 0), at: [10.7, 0, -5.5], off: [0.6, 0, 1.25], keeps: 3 }]);
         expect(gate?.collectedBy).toEqual({ flag: `done-${area.id}_10_-3` });

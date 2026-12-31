@@ -15,7 +15,7 @@ import { TREASURE_NOTES } from './guide/treasure-notes.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { AREAS, type Area } from './stages.js';
 import { isUnder, wayUp } from './fixtures/rise.js';
-import { filesOf, pinsOf } from './tools/assets.js';
+import { filesOf, pinsOf, placedIn } from './tools/assets.js';
 import { readWater } from './tools/collision.js';
 
 /* What Missions and Ref say in numbers and places, beside the player's own disc (PIKMIN2_DISC). */
@@ -132,7 +132,7 @@ describe.skipIf(!discPath)('the guide, beside the disc', () => {
         const disc = open();
         const wet = AREAS.flatMap(area => {
             const { pins, waters } = filesOf(disc, area);
-            const clogs = pins.filter(p => p.label === 'Clog').map(p => p.world);
+            const clogs = placedIn(disc, area).filter(p => p.thing.kind === 'clog').map(p => p.at);
             const stays = waters.filter(w => !clogs.some(([x, , z]) => x > w.min.x && x < w.max.x && z > w.min.z && z < w.max.z));
             return area.caves.filter(c => pins.some(p => p.id === c.id && isUnder(p.world, stays))).map(c => c.id);
         });
