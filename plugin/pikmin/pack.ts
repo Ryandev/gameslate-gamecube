@@ -2,6 +2,7 @@ import { guard, themeFromSeeds, type Catalogue, type GamePack, type GameState } 
 import { COLOUR_NAMES, DAY_COUNTER, GROWTH, NEEDED_COUNTER, PARTS_COUNTER, grownCounter, hasOnion, inFieldCounter, inOnionCounter, SHOWN_ORDER } from './flags.js';
 import { PART_COUNT } from './addresses.js';
 import { manual, reference } from './guide/manual.js';
+import { CREATURE_NOTES } from './guide/creature-notes.js';
 import { partsList } from './guide/parts-list.js';
 import { missions, missionSections } from './guide/missions.js';
 import { walkthrough } from './guide/walkthrough.js';
@@ -42,6 +43,8 @@ export const catalogue: Catalogue = {
     missionSections,
     walkthrough,
     collectibles: [partsList],
+    /* how to beat each, on its card on the Map */
+    actorNotes: { file: `notes/${CREATURE_NOTES}.json` },
     reference,
     manual,
     chips: [],
@@ -50,6 +53,7 @@ export const catalogue: Catalogue = {
         { id: PIN_CATEGORIES.parts, label: 'Ship parts', shownByDefault: true, icon: 'item', doneWord: 'Collected' },
         { id: PIN_CATEGORIES.onions, label: 'Ship and Onions', shownByDefault: true, icon: 'start' },
         { id: PIN_CATEGORIES.works, label: 'Walls, boxes and bridges', shownByDefault: true, icon: 'door' },
+        { id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' },
         { id: PIN_CATEGORIES.bombs, label: 'Bomb rocks', shownByDefault: true, icon: 'ammo' },
     ],
 };

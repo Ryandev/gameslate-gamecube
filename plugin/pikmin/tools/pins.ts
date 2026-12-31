@@ -1,7 +1,10 @@
 /*! Derived from projectPiki/pikmin (CC0-1.0): which of its files a day loads (GameCoreSection's generators), when an onion stands where (GenObjectItem::birth), and what each wall and bridge is (its ObjTypes, WorkObjectMgr's names) */
 import type { Condition, MapLandmark } from '@mabelguide/sdk';
-import { COLOUR_NAMES, colourAt, DAY_COUNTER, hasBeen, hasOnion, onionPin, waitingOnionPin, workFlag } from '../flags.js';
+import { COLOUR_NAMES, colourAt, DAY_COUNTER, hasBeen, hasMet, hasOnion, onionPin, waitingOnionPin, workFlag } from '../flags.js';
 import { hasPart, movedPin, PARTS, partMoved, partSeen, UNSEEN_PART, unseenPin } from '../parts.js';
+import { CREATURES } from '../creatures.js';
+import { creatureTitle, type CreatureId } from '../guide/manual.js';
+import { SURPRISES } from '../met.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import type { Area } from '../stages.js';
 import type { Generator } from './gen.js';
@@ -79,15 +82,48 @@ function part(id: string, loads: readonly Load[], held: boolean, area: Area): Pi
     ];
 }
 
+/** The big ones, by the numbers an area's file gives them: not all are those the game keeps them by (GenBossID). */
+const PLACED_BIG: ReadonlyMap<number, CreatureId> = new Map([
+    [0, 'long-legs'],
+    [1, 'snagret'],
+    [2, 'goolix'],
+    [3, 'emperor'],
+    [7, 'snagret'],
+]);
+/** The great egg: what comes out of it is the smoky one. */
+const EGG = 21;
+
+export function placedAs(thing: Generator['thing']): CreatureId | undefined {
+    if (thing.kind === 'boss') return PLACED_BIG.get(thing.boss);
+    if (thing.kind !== 'creature') return undefined;
+    return thing.type === EGG ? 'smoky-progg' : CREATURES.get(thing.type);
+}
+
+/** One worth a mark of its own, for nobody expects it: "?" until he has met it. Done once the part it held is on the ship. */
+function boss({ thing, at }: Generator, area: Area): Pin[] {
+    const is = placedAs(thing);
+    const known = SURPRISES.find(s => s.id === is);
+    if (is === undefined || !known) return [];
+    return [
+        {
+            id: `boss_${is}_${Math.trunc(at[0])}_${Math.trunc(at[2])}`,
+            label: creatureTitle(is),
+            category: PIN_CATEGORIES.bosses,
+            revealWhen: { all: [hasBeen(area.id), hasMet(is)] },
+            ...(known.holds === undefined ? {} : { collectedBy: hasPart(known.holds) }),
+        },
+    ];
+}
+
 function pinsOf(placed: Generator, area: Area, loads: readonly Load[]): Pin[] {
     const { thing } = placed;
     switch (thing.kind) {
         case 'pellet':
             return part(thing.pellet, loads, false, area);
         case 'creature':
-            return part(thing.pellet, loads, true, area);
+            return [...part(thing.pellet, loads, true, area), ...boss(placed, area)];
         case 'boss':
-            return thing.carries === undefined ? [] : part(loads[thing.carries]?.id ?? '', loads, true, area);
+            return [...(thing.carries === undefined ? [] : part(loads[thing.carries]?.id ?? '', loads, true, area)), ...boss(placed, area)];
         case 'item':
         case 'work':
         case 'other': {

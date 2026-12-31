@@ -29,6 +29,8 @@ const FULL: FakePikmin = {
     seen: ['uf08'],
     lying: [{ id: 'uf08', at: [500, 0, 0], from: [300, 0, 0] }, { id: 'un04', at: [9, 9, 9], in: 'creature' }, { id: 'uf06', at: [8, 8, 8], in: 'big' }],
     left: [{ stage: 0, things: [{ kind: 'wall', at: [-7, 8], stage: 3 }] }],
+    creatures: [{ kind: 4, at: [10, 0, 10] }, { kind: 9, at: [20, 0, 20] }],
+    big: [{ list: 1, at: [30, 0, 30] }],
 };
 
 const guardFail = (what: string): never => {
@@ -337,6 +339,57 @@ describe('the creatures nobody expects', () => {
         session?.poll();
         mem = fakePikminMem1({ at: [0, 0, 0] });
         expect(session?.poll()?.flags['met-long-legs']).toBe(true);
+    });
+});
+
+describe('the creatures of the area', () => {
+    const live = (f: FakePikmin) => (decode(f).enemies ?? []).map(({ label, x, y, z, health, notes, boss }) => ({ label, at: [x, y, z], health, notes, boss }));
+
+    it('PIKMIN-44: each stands where the game has it, with what is left of it and what it has when well', () => {
+        expect(live({ creatures: [{ kind: 4, at: [10, 20, -30], left: 61.4 }, { kind: 15, at: [1, 2, 3] }] })).toEqual([
+            { label: 'Spotty Bulborb', at: [10, 20, -30], health: { left: 61, full: 104 }, notes: 'spotty_bulborb' },
+            { label: 'Fiery Blowhog', at: [1, 2, 3], health: { left: 115, full: 115 }, notes: 'fiery_blowhog' },
+        ]);
+    });
+
+    it('PIKMIN-44: two that share a page go by their own names', () => {
+        expect(live({ creatures: [0, 33, 18, 19].map(kind => ({ kind, at: [0, 0, 0] })) }).map(e => [e.label, e.notes])).toEqual([
+            ['Yellow Wollywog', 'wollywogs'], ['Wollywog', 'wollywogs'], ['Female Sheargrub', 'sheargrubs'], ['Male Sheargrub', 'sheargrubs'],
+        ]);
+    });
+
+    it('PIKMIN-44: one that is gone, one still in the ground and what is no creature are left out', () => {
+        const at = [0, 0, 0] as const;
+        /* a pellet flower, a jet of fire, a clamclamp's pearl, the great egg */
+        const others = [7, 23, 13, 21].map(kind => ({ kind, at }));
+        expect(live({ creatures: [...others, { kind: 4, at, gone: true }, { kind: 20, at, buried: true }] })).toEqual([]);
+        expect(live({ big: [{ list: 5, at }, { list: 11, at }, { list: 4, at, hidden: true }, { list: 1, at, dead: true }] })).toEqual([]);
+    });
+
+    it('PIKMIN-44: one with no life gauge in the game has no health here', () => {
+        expect(live({ creatures: [{ kind: 10, at: [0, 0, 0], noGauge: true }], big: [{ list: 4, at: [0, 0, 0], left: 50000, full: 50000 }] }).map(e => [e.label, e.health])).toEqual([['Pearly Clamclamp', undefined], ['Iridescent Flint Beetle', undefined]]);
+    });
+
+    it('PIKMIN-45: a surprise is "?" until he has met it, and a boss from then on', () => {
+        const big: FakePikmin = { creatures: [{ kind: 9, at: [900, 0, 900] }], big: [{ list: 1, at: [5, 6, 7], left: 120, full: 480 }] };
+        expect(live(big).map(e => [e.label, e.notes, e.boss])).toEqual([['?', undefined, true], ['?', undefined, true]]);
+        expect(live({ ...big, pages: { 38: 1 } })).toEqual([
+            { label: '?', at: [900, 0, 900], health: { left: 109, full: 109 }, boss: true },
+            { label: 'Burrowing Snagret', at: [5, 6, 7], health: { left: 120, full: 480 }, notes: 'burrowing_snagret', boss: true },
+        ]);
+    });
+
+    it('PIKMIN-44: read in a few large reads where the core can, for the game moves on while he reads', () => {
+        const mem = fakePikminMem1({ creatures: Array.from({ length: 40 }, (_, i) => ({ kind: i % 5 === 0 ? 4 : 3, at: [i, 0, 0] })) });
+        const single = fakePikminMemory(mem);
+        const count = (many: boolean) => {
+            let reads = 0;
+            const read = (at: bigint, n: number) => (reads++, single.read(at, n));
+            const raw = readPikminRaw({ ...single, read, ...(many ? { readMany: (ats: readonly bigint[], n: number) => (reads++, ats.map(at => single.read(at, n))) } : {}) });
+            expect(raw?.area?.creatures).toHaveLength(40);
+            return reads;
+        };
+        expect(count(false) - count(true)).toBeGreaterThan(35);
     });
 });
 

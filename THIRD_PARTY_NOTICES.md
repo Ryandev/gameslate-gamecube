@@ -261,6 +261,7 @@ offsets, ids and file layouts:
 - `plugin/pikmin/areas-left.ts`: where those areas are kept (`GeneratorCache`).
 - `plugin/pikmin/lying-parts.ts`: the parts the radar shows and who holds one (`RadarInfo`, `BTeki`, `BossMgr`).
 - `plugin/pikmin/met.ts`: which creatures his log has a page for (`ResultFlags`).
+- `plugin/pikmin/creatures.ts`: the numbers of the kinds, the lists they are in, and what fills a life gauge (`BTeki`, `BossMgr`).
 - `plugin/pikmin/tools/ways.test.ts`: the paths Pikmin carry along (`RouteMgr`) and the creatures' numbers.
 - `plugin/pikmin/stages.ts`: the areas' numbers (`StageID`) and the files each loads.
 - `plugin/pikmin/parts.ts`: the ship parts' ids (`UfoPartIndex`) and which the ship does without (`getUfoParts`).

@@ -14,7 +14,7 @@
         "geometry": "3d_mesh",
         "layers": "single",
         "actors": {
-            "enemies": "none",
+            "enemies": "dots",
             "npcs": "none",
             "rivalsOrPlayers": "none"
         }
@@ -95,22 +95,27 @@
             "note": "Names and marks wait until he has been there; the outline shows."
         },
         "map.enemies": {
-            "state": "no"
+            "state": "partial",
+            "note": "Each creature of the area where it stands, read from the memory of real runs; not seen beside the running game."
         },
         "map.enemyPictures": {
             "state": "no"
         },
         "map.enemyHealthBars": {
-            "state": "no"
+            "state": "partial",
+            "note": "Read as the game's own life gauge is filled; none was seen hurt in a running game."
         },
         "map.enemyTips": {
-            "state": "no"
+            "state": "yes",
+            "seen": "A creature's card says how to beat it, in Ref's own words."
         },
         "map.bosses": {
-            "state": "no"
+            "state": "partial",
+            "note": "The eight nobody expects, where the disc has them, \"?\" until met; not seen beside the running game."
         },
         "map.bossTips": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The card of each of them says how to beat it, once he has met it."
         },
         "map.people": {
             "state": "na"

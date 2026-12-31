@@ -25,6 +25,10 @@ export const PIKMIN_SYMBOLS = {
     kept: 0x803e7db8,
     items: 0x803e7dcc,
     captains: 0x803e7e40,
+    /** the creatures of the area */
+    creatures: 0x803e7e80,
+    /** those the game runs as bosses, a list for each */
+    bigOnes: 0x803e7e88,
 } as const;
 
 export const PIKMIN_OFFSETS = {
@@ -78,6 +82,8 @@ export const PIKMIN_OFFSETS = {
     t_health: 0x58,
     t_position: 0x94,
     t_facing: 0xa0,
+    /** its size: 0 while it isn't out */
+    t_size: 0x7c,
     t_kind: 0x6c,
     t_settings: 0x224,
     /* the captain's settings: his health when well */
@@ -85,8 +91,29 @@ export const PIKMIN_OFFSETS = {
     /* a creature: who it is, and in that the part it holds */
     e_who: 0x2c8,
     e_holds: 0x28,
+    /* which kind it is, and what is so of it now */
+    e_kind: 0x320,
+    e_marks: 0x410,
+    MARK_SHADOW: 0x2,
+    MARK_GAUGE: 0x4,
+    MARK_ALIVE: 0x10,
+    /* the list of creatures: the things, how many there is room for, a state for each; the settings of each kind, and in them its numbers, the first of which is its full health */
+    q_things: 0x28,
+    q_most: 0x2c,
+    q_states: 0x34,
+    q_settings: 0x4c,
+    q_numbers: 0x84,
+    q_floats: 0x4,
+    /* the lists of the big ones: how long one is, and its first link */
+    q_big: 0x38,
+    q_bigBytes: 0x18,
+    q_bigFirst: 0x10,
     /* a big one: the part it holds */
     g_holds: 0x31c,
+    g_alive: 0x2b8,
+    g_visible: 0x2ba,
+    g_left: 0x2c4,
+    g_full: 0x2c8,
     /* a thing to carry: where it lay at first, and what it is */
     l_from: 0x444,
     l_what: 0x55c,

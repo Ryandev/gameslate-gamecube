@@ -7,6 +7,7 @@ import { missions } from '../guide/missions.js';
 import { PART_NOTES } from '../guide/part-notes.js';
 import { partsList } from '../guide/parts-list.js';
 import { walkthrough } from '../guide/walkthrough.js';
+import { SURPRISES } from '../met.js';
 import { PARTS } from '../parts.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import { AREAS, PIKMIN_US_BUILD } from '../stages.js';
@@ -69,6 +70,13 @@ describe.skipIf(!discPath)('the disc itself', () => {
         /* a colour is grown where its Onion stands, and that is in every area he may be in but the last ones' */
         expect(named.flatMap(({ from, areas, pin }) => areas.filter(a => !pins.get(a)?.has(pin)).map(a => `${from}: ${pin} isn't in ${a}`))).toEqual([]);
         expect(steps.filter(s => s.pinId).length / steps.length).toBeGreaterThan(0.6);
+    });
+
+    it('PIKMIN-45: each of the eight nobody expects has its mark, where the disc has it', { timeout: TIMEOUT_MS }, () => {
+        const disc = openGcDisc(discFile(discPath ?? ''));
+        const bosses = AREAS.flatMap(a => pinsOf(disc, a)).filter(p => p.category === PIN_CATEGORIES.bosses);
+        const known = SURPRISES.map(s => s.id).filter(id => bosses.some(b => b.id.startsWith(`boss_${id}_`)));
+        expect(known).toEqual(SURPRISES.map(s => s.id));
     });
 
     it('PIKMIN-28: every level reads, with ground and paths', { timeout: TIMEOUT_MS }, () => {

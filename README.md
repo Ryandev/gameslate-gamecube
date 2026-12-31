@@ -32,7 +32,7 @@ date; `yarn mabel-plugin support plugin --built dist/gamecube --write` rewrites 
 | [Resident Evil 4](plugin/resident-evil-4/README.md) | `G4BE08.00` (unit), `G4BE08.00.d2` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (4), chips |
 | [Super Mario Sunshine](plugin/super-mario-sunshine/README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side) | ref (3) |
 | [Paper Mario: The Thousand-Year Door](plugin/paper-mario-ttyd/README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (partial)+gear+game icons; missions (side+collectibles) | ref (3) |
-| [Pikmin](plugin/pikmin/README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (side+collectibles) | ref (5), wayfind UI |
+| [Pikmin](plugin/pikmin/README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (side+collectibles) | ref (5), wayfind UI |
 | [Pikmin 2](plugin/pikmin-2/README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading) | exits, items, objectives, POIs, auto-hide, notes | counters; missions (main) | ref (3) |
 
 <!-- mabel:support-table:end -->

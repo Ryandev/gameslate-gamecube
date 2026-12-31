@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (side+collectibles) | ref (5), wayfind UI |
+| [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (side+collectibles) | ref (5), wayfind UI |
 
-**3 stars: 59%**
+**3 stars: 66%**
 
-Map 14 of 25, Items 1 of 2, Missions 2 of 8, Manual 8 of 14, Chat 0 of 3
+Map 16 of 25, Items 1 of 2, Missions 2 of 8, Manual 8 of 14, Chat 0 of 3
 
 Not in this game: Switch floors (No area has one floor over another); Floor names as in the game (No area has one floor over another); Other floors shown faintly (No area has one floor over another); People (Nobody else is there to meet); Rivals and other players (There are no rivals and no other players); Exits (An area has no ways out: areas are chosen on a screen of their own); Tap a stair to change floor (No area has one floor over another); Items carried (Nothing is carried in a bag); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience); The game's own pictures (Nothing is carried in a bag); Tap an item for what it does (Nothing is carried in a bag); Where to find each item (Nothing is carried in a bag); Show an item on the map (Nothing is carried in a bag)
 
@@ -49,6 +49,7 @@ What each is read from, all of it found again in the disc's own `main.dol`, in t
 | the areas he has left: walls, bridges, boxes, parts put down | `generatorCache` | `GeneratorCache`'s `load` and `preload` |
 | the parts still lying in the area, and where each lay at first | `radarInfo` | the radar's own `getPartsPos`, `Pellet::startAI`, `BTeki::startAI` |
 | the creatures he has met | the log's pages, `playerState` + 0x78, and who holds a part near him | `ResultFlags::setFlag`, and its list of pages in the program |
+| the creatures, where each is and what is left of it | the lists `tekiMgr` and `bossMgr` keep | `BTeki::refresh2d` and `Boss::updateBoss`, which fill its gauge |
 | the areas open to him | `gameflow` + 0x1c8 | the choice of areas' own check, `openStage` |
 | the parts he has been told of | `playerState`'s flags, from 32 on | `DemoFlags::isFlag` and the check that speaks of a part |
 | bridges and boxes | `workObjectMgr` | each one's own check that it is finished |
@@ -69,7 +70,8 @@ only names are here.
 - **A part put down on the way** has a mark that follows it while he is in its area. Elsewhere its first spot says that
   it lay there.
 - **Pins:** the ship, the Onions, the 30 ship parts, walls, bridges, ramps, boxes to push, and bomb rocks. A part a
-  creature holds is marked where the creature lives. An area has no ways out: areas are chosen on a screen of their own.
+  creature holds is marked where the creature lives. The eight creatures nobody expects have a mark of their own, "?" until he has met one. An area has no ways out: areas are chosen on a screen of their own.
+- **Creatures:** those of the area he is in, where each stands now, with the life its gauge shows. A card says how to beat it.
 - **Days:** the disc lists which files count on which days. Only bomb rocks differ so far as pins go.
 
 ## Vitals, Inventory, Missions & Reference
@@ -85,6 +87,7 @@ What a player looks at a second screen for, and where it stands:
 | Which part is where, and which the ship can do without | the Map, and Missions, by area |
 | What to bring for it, what is in the way, what guards it | the part's row in Missions |
 | What is left, and where | Missions, "Ship parts": by area, for areas he has been to |
+| What comes at me, and how much is left of it | the Map, by name and with a bar |
 | What has happened so far | Ref, "The story so far" |
 | What stands in the way, and what breaks it | the wall's, bridge's or box's pin |
 | How is this creature beaten | Ref: an ordinary one once he has been where it lives, one that is a surprise once he has met it |
@@ -102,7 +105,8 @@ Left for later: pictures of the parts and creatures from the disc.
 
 - **Not tracked:** a wall of an area he has never been to has no tick, and needs none.
 - **Not tracked:** where a part put down lies is on the Map only while he is in its area; elsewhere its first spot says it was moved.
-- **Not shown:** creatures, and the pellets and flowers that give new Pikmin.
+- **Not shown:** the pellets and flowers that give new Pikmin, and a creature still in the ground.
+- **Can be wrong:** the creatures were read from the memory of real runs, not yet beside the running game, and none was hurt in them.
 - **Can be wrong:** no part, wall or bridge has been seen to tick in a running game; what was seen is under Verification.
 - **Can be wrong:** a big creature he has met but not beaten can leave Ref again once Mabel or the game is started anew: the game forgets it at the day's end unless it wrote of it that evening.
 - **Can be wrong:** a save state loaded straight from one game into another keeps the first game's creatures in Ref, for Mabel never saw the titles between them.
@@ -166,6 +170,10 @@ Pikmin in the Onion in place of 15, so that a part could be lifted (our own copy
 It found one fault, on that bolt: once an area is loaded the game takes a part's place for its first spot, so Mabel drew the
 bolt on its ledge. The first spot is now remembered from the choice of areas on. The last row is what the reader makes of the
 run's own memory since that fix.
+
+**The creatures**, on the memory of the second run (`creatures.test.ts`, `PIKMIN_RUN`): each is of a kind the disc places in that
+area and near where it does. Those that stand about are within 1 of the spot, the ones that swim or walk within about 260, and only
+the snitchbugs, which fly, are farther off. None was hurt, so no bar has been seen to go down.
 
 **Still to be seen:** a part carried home (the game stood still before the Pikmin had lifted it), a part put down, a wall that
 falls, the end of a day, and the second save in an area.

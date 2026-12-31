@@ -10,7 +10,7 @@ import { PIKMIN_US_BUILD } from '../stages.js';
  * Hand-made Pikmin memory for tests: a MEM1 with only what the pack reads written into it, at the
  * places addresses.ts names. Values are made up; none is copied from a save.
  */
-const PLACE = { settings: 0x80500000, movies: 0x80501000, area: 0x80502000, system: 0x80503000, player: 0x80504000, parts: 0x80505000, items: 0x80510000, fixed: 0x80511000, works: 0x80512000, captains: 0x80513000, list: 0x80513100, captain: 0x80514000, props: 0x80516000, map: 0x80518000, told: 0x80519000, pages: 0x80519800, radar: 0x8051a000, kept: 0x8051b000, keptAreas: 0x8051c000, keptBytes: 0x80520000, lying: 0x80700000, things: 0x80600000 } as const;
+const PLACE = { settings: 0x80500000, movies: 0x80501000, area: 0x80502000, system: 0x80503000, player: 0x80504000, parts: 0x80505000, items: 0x80510000, fixed: 0x80511000, works: 0x80512000, captains: 0x80513000, list: 0x80513100, captain: 0x80514000, props: 0x80516000, map: 0x80518000, told: 0x80519000, pages: 0x80519800, radar: 0x8051a000, kept: 0x8051b000, keptAreas: 0x8051c000, keptBytes: 0x80520000, lying: 0x80700000, things: 0x80600000, creatures: 0x80540000, bigOnes: 0x80800000 } as const;
 const THING_BYTES = 0x1000;
 const PART_BYTES = 0xe0;
 
@@ -32,7 +32,34 @@ export interface FakeLying {
     readonly in?: 'creature' | 'big';
 }
 
+/** A creature of the area, by the game's number for its kind. */
+export interface FakeCreature {
+    readonly kind: number;
+    readonly at: readonly [number, number, number];
+    readonly left?: number;
+    /** still in the ground */
+    readonly buried?: boolean;
+    /** its place in the list is free: what stood there is gone */
+    readonly gone?: boolean;
+    /** it has no life gauge */
+    readonly noGauge?: boolean;
+}
+/** One the game runs as a boss, by the number of its list. */
+export interface FakeBig {
+    readonly list: number;
+    readonly at: readonly [number, number, number];
+    readonly left?: number;
+    readonly full?: number;
+    readonly dead?: boolean;
+    /** not out yet: it has no size */
+    readonly hidden?: boolean;
+}
+/** What every kind has when well, in this made-up game. */
+export const fullOf = (kind: number): number => 100 + kind;
+
 export interface FakePikmin {
+    creatures?: readonly FakeCreature[];
+    big?: readonly FakeBig[];
     section?: number;
     screen?: number;
     loading?: boolean;
@@ -74,6 +101,63 @@ export interface FakePikmin {
 }
 
 const STAGES = 3;
+
+interface Write {
+    readonly u32: (at: number, value: number) => void;
+    readonly u8: (at: number, value: number) => void;
+    readonly f32: (at: number, value: number) => void;
+    readonly vec: (at: number, v: readonly [number, number, number]) => void;
+}
+
+const KINDS = 35;
+const LISTS = 12;
+
+function writeCreatures(f: FakePikmin, { u32, u8, f32, vec }: Write): void {
+    const list = PLACE.creatures;
+    const [things, states, settings, each] = [list + 0x1000, list + 0x2000, list + 0x3000, list + 0x10000];
+    const creatures = f.creatures ?? [];
+    u32(S.creatures, list);
+    u32(list + O.q_most, creatures.length + 1);
+    u32(list + O.q_things, things);
+    u32(list + O.q_states, states);
+    for (let kind = 0; kind < KINDS; kind++) {
+        const set = settings + kind * 0x200;
+        const [numbers, floats, first] = [set + 0x100, set + 0x110, set + 0x120];
+        u32(list + O.q_settings + kind * 4, set);
+        u32(set + O.q_numbers, numbers);
+        u32(numbers + O.q_floats, floats);
+        u32(floats, first);
+        f32(first, fullOf(kind));
+    }
+    /* the last place was never used */
+    u32(states + creatures.length * 4, 0xffffffff);
+    creatures.forEach((c, i) => {
+        const at = each + i * THING_BYTES;
+        u32(things + i * 4, at);
+        u32(states + i * 4, c.gone ? 0xffffffff : 0);
+        u32(at + O.e_kind, c.kind);
+        u32(at + O.e_marks, c.buried ? O.MARK_ALIVE : O.MARK_ALIVE | O.MARK_SHADOW | (c.noGauge ? 0 : O.MARK_GAUGE));
+        f32(at + O.t_health, c.left ?? fullOf(c.kind));
+        vec(at + O.t_position, c.at);
+    });
+    u32(S.bigOnes, PLACE.bigOnes);
+    const lists = PLACE.bigOnes + 0x100;
+    u32(PLACE.bigOnes + O.q_big, lists);
+    const ends = Array.from({ length: LISTS }, (_, no) => lists + no * O.q_bigBytes + O.q_bigFirst);
+    (f.big ?? []).forEach((b, i) => {
+        const at = PLACE.bigOnes + (i + 1) * THING_BYTES;
+        const link = at + 0x800;
+        u32(ends[b.list] ?? 0, link);
+        ends[b.list] = link + O.o_next;
+        u32(link + O.o_thing, at);
+        u8(at + O.g_alive, b.dead ? 0 : 1);
+        u8(at + O.g_visible, 1);
+        f32(at + O.t_size, b.hidden ? 0 : 1);
+        f32(at + O.g_left, b.left ?? 500);
+        f32(at + O.g_full, b.full ?? 500);
+        vec(at + O.t_position, b.at);
+    });
+}
 
 export function fakePikminMem1(f: FakePikmin = {}): Uint8Array {
     const mem = new Uint8Array(MEM1_END - MEM1_START);
@@ -201,6 +285,7 @@ export function fakePikminMem1(f: FakePikmin = {}): Uint8Array {
         }
     });
 
+    writeCreatures(f, { u32, u8, f32, vec });
     u32(S.kept, PLACE.kept);
     u32(PLACE.kept + O.k_bytes, PLACE.keptBytes);
     let last = PLACE.kept + O.k_first;

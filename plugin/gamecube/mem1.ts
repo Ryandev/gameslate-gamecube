@@ -22,6 +22,13 @@ export class Mem1Reader {
         return read;
     }
 
+    /** One read for each address, all in one go where the core can: many small reads take longer than a frame. */
+    many(ats: readonly number[], length: number): Bytes[] {
+        const inside = ats.every(at => at >= MEM1_START && at + length <= MEM1_END);
+        const read = inside && ats.length > 0 ? this.memory.readMany?.(ats.map(BigInt), length) : undefined;
+        return ats.map((at, i) => read?.[i] ?? this.bytes(at, length));
+    }
+
     u32 = (at: number): number => this.bytes(at, 4).readUInt32BE(0);
     u16 = (at: number): number => this.bytes(at, 2).readUInt16BE(0);
     u8 = (at: number): number => this.bytes(at, 1).readUInt8(0);

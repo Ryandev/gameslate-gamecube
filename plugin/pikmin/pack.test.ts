@@ -1,8 +1,12 @@
-import { checkCatalogue, evaluate, findNextStep, spoilerProblems, themeProblems, type Condition } from '@mabelguide/sdk';
+import { ActorNotesFileSchema, actorLabelToSlug, checkCatalogue, evaluate, findNextStep, spoilerProblems, themeProblems, type Condition } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { PAGE, SCREEN } from './addresses.js';
+import { BIG_ONES, CREATURES } from './creatures.js';
 import { fakePikminMem1, fakePikminMemory, type FakePikmin } from './fixtures/fake-pikmin.js';
+import { buildCreatureNotes } from './guide/creature-notes.js';
+import { CREATURE_PAGES } from './guide/manual.js';
 import { bringLine, PART_NOTES } from './guide/part-notes.js';
+import { SURPRISES } from './met.js';
 import { catalogue, pikminPack } from './pack.js';
 import { PARTS } from './parts.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
@@ -169,6 +173,17 @@ describe('the pack', () => {
         /* 25 aboard, and not the ones it needs */
         expect(story({ ...late, parts: PARTS.map(p => p.id).slice(5) })).not.toContain('ready');
         expect(story({ ...late, stage: 4, left: [...late.left, { stage: 3 }], parts: PARTS.map(p => p.id) }).at(-1)).toBe('whole');
+    });
+
+    it('PIKMIN-45: each creature the Map draws has a card that says how to beat it', () => {
+        const [made] = [buildCreatureNotes()].map(o => (o.kind === 'notes' ? ActorNotesFileSchema.parse(JSON.parse(o.json)) : undefined));
+        const creatures = [...CREATURES.keys()].map(kind => ({ kind, at: [0, 0, 0] as const }));
+        const big = [...BIG_ONES.keys()].map(list => ({ list, at: [0, 0, 0] as const }));
+        const enemies = stateOf({ creatures, big, pages: Object.fromEntries(Object.values(PAGE).map(p => [p, 1 as const])) }).enemies ?? [];
+        expect(enemies).toHaveLength(creatures.length + big.length);
+        for (const e of enemies) expect([e.label, made?.actors[e.notes ?? '']?.tip?.length]).toEqual([e.label, expect.any(Number)]);
+        /* a boss's pin finds its card by its name */
+        for (const { id } of SURPRISES) expect(Object.keys(made?.actors ?? {})).toContain(actorLabelToSlug(CREATURE_PAGES.find(p => p.id === id)?.title ?? ''));
     });
 
     /* what Ref shows: each entry he may see, with the lines of it he may see */

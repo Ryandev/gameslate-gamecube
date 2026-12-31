@@ -1,6 +1,7 @@
 import { guard, guardNotNull, isCoreInput, type AssetList, type InputFile } from '@mabelguide/sdk';
 import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
+import { buildCreatureNotes, CREATURE_NOTES } from '../guide/creature-notes.js';
 import { AREAS, PIKMIN_US_BUILD, type Area } from '../stages.js';
 import { readGen } from './gen.js';
 import { buildArea } from './maps.js';
@@ -44,9 +45,10 @@ export const pikminExtractor = () => ({
     listAssets(inputs: readonly InputFile[]): AssetList {
         const image = findImage(inputs);
         if (!image) return { assets: [], notes: ['No Pikmin disc image here: a plain .iso or .gcm of the US version (GPIE01, revision 1).'] };
-        return { assets: AREAS.map(a => ({ id: `${MAP}${a.id}`, label: `Map: ${a.name}`, locations: [a.id] })), notes: [] };
+        return { assets: [...AREAS.map(a => ({ id: `${MAP}${a.id}`, label: `Map: ${a.name}`, locations: [a.id] })), { id: CREATURE_NOTES, label: 'How to beat each creature' }], notes: [] };
     },
     buildAsset(id: string, inputs: readonly InputFile[]) {
+        if (id === CREATURE_NOTES) return [buildCreatureNotes()];
         const image = findImage(inputs);
         guardNotNull(image, 'the Pikmin disc image is gone');
         const area = AREAS.find(a => id === `${MAP}${a.id}`);

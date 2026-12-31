@@ -2,6 +2,7 @@
 import type { GameState, NpcActor } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import { Mem1Reader, Unread } from '../gamecube/mem1.js';
+import { enemiesOf, readCreatures, type Creature } from './creatures.js';
 import { readAreasLeft, type AreaLeft } from './areas-left.js';
 import { BOX_FUNCTIONS, BOX_IN_PLACE, BRIDGE_FUNCTIONS, KIND, PART_COUNT, PIKMIN_OFFSETS as O, PIKMIN_SYMBOLS as S, SCREEN, SECTION } from './addresses.js';
 import { beenFlag, DAY_COUNTER, GROWTH, grownCounter, inFieldCounter, inOnionCounter, metFlag, NEEDED_COUNTER, onionFlag, openFlag, PARTS_COUNTER, workFlag } from './flags.js';
@@ -58,6 +59,7 @@ export interface PikminRaw {
         readonly works: readonly { readonly spot: readonly [number, number]; readonly done: boolean }[];
         /** the ship's parts still lying in it, or held there */
         readonly parts: readonly LyingPart[];
+        readonly creatures: readonly Creature[];
         readonly ship: Vec | null;
         /** null until he is there */
         readonly captain: {
@@ -144,6 +146,7 @@ function readArea(r: Mem1Reader): PikminRaw['area'] {
         field: readField(r),
         works: readWorks(r, fixed),
         parts: readLyingParts(r),
+        creatures: readCreatures(r),
         ship: ship === undefined ? null : readVec(r, ship + O.t_position),
         captain: readCaptain(r),
     };
@@ -256,12 +259,12 @@ function nextFlags({ area, inside }: PikminRaw, story: Story): Flags {
 }
 
 /** What the story has so far; empty in the challenge, which has no days, parts or onions to find. */
-function storyState(raw: PikminRaw, keep: Keeper): { counters: Record<string, number>; flags: Flags } {
+function storyState(raw: PikminRaw, keep: Keeper): { counters: Record<string, number>; flags: Flags; met: ReadonlySet<string> } {
     const counters: Record<string, number> = {};
     const { story, inside } = raw;
     if (!raw.playing) keep.forget();
     const met = keep.met(raw);
-    if (!story) return { counters, flags: {} };
+    if (!story) return { counters, flags: {}, met };
     const flags = areaFlags(raw, story, keep);
     Object.assign(flags, nextFlags(raw, story));
     for (const { id } of SURPRISES) flags[metFlag(id)] = met.has(id);
@@ -281,7 +284,7 @@ function storyState(raw: PikminRaw, keep: Keeper): { counters: Record<string, nu
         counters[inOnionCounter(colour)] = grown.reduce((sum, n) => sum + n, 0);
         GROWTH.forEach((growth, g) => (counters[grownCounter(colour, growth)] = grown[g] ?? 0));
     });
-    return { counters, flags };
+    return { counters, flags, met };
 }
 
 /** A part that isn't where it first lay, as someone to follow: a pin stands still. By its name once he knows it. */
@@ -290,7 +293,7 @@ function movedParts(area: Area, flags: Flags, keep: Keeper): NpcActor[] {
 }
 
 export function pikminState(raw: PikminRaw, asOf: number, keep = keeper()): GameState {
-    const { counters, flags } = storyState(raw, keep);
+    const { counters, flags, met } = storyState(raw, keep);
     const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN_MENUS_ID, position: null, objectives: {}, flags };
     if (raw.section !== SECTION.story || raw.screen <= SCREEN.files) return { phase: 'title', ...nowhere };
     if (raw.loading) return { phase: 'loading', ...nowhere };
@@ -318,6 +321,7 @@ export function pikminState(raw: PikminRaw, asOf: number, keep = keeper()): Game
         counters: { ...counters, health: Math.max(0, captain.health), healthMax: captain.full },
         flags,
         npcs: movedParts(area, flags, keep),
+        enemies: enemiesOf(area.creatures, met),
     };
 }
 

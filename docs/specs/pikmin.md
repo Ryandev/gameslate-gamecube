@@ -92,6 +92,16 @@ reader and the Map, round 2 (2026-12-31) the water, the areas he has left, Missi
 - **PIKMIN-43** Ref tells the story so far in our own words, each piece once he has played it, and what came before the
   crash. _(the lead, 2026-12-31)_
 
+## The creatures
+
+- **PIKMIN-44** The creatures of the area he is in are on the Map where the game has them now, each by its name, with the
+  life the game's own gauge shows; one without a gauge has none. One that is beaten, one still in the ground, and what is no
+  creature (flowers, jets of fire, pearls, eggs) are left out. A read that fails drops the whole sample. _(the lead,
+  2026-12-31)_
+- **PIKMIN-45** Each of the eight that nobody expects has a mark where the disc has it, done once the part it held is home.
+  It is "?" there, and where it walks, until he has met it (PIKMIN-38). The card of a creature or a boss says how to beat
+  it. _(the lead, 2026-12-31)_
+
 ## The rest
 
 - **PIKMIN-26** Inventory shows each number once. _(the lead, 2026-12-30)_

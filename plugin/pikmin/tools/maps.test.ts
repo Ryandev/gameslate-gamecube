@@ -41,6 +41,25 @@ describe('pins', () => {
         ]);
     });
 
+    it('PIKMIN-45: one nobody expects has a mark of its own, named once he has met it and done once its part is home', () => {
+        const pins = pinsFor([
+            { thing: { boss: 0, carries: 1 }, at: [2, 0, 2] },
+            { thing: { creature: 9, holds: 'uf09' }, at: [3, 0, 3] },
+            /* the great egg, an ordinary one, a flower, a spring */
+            { thing: { creature: 21, holds: 'none' }, at: [4, 0, 4] },
+            { thing: { creature: 4, holds: 'none' }, at: [5, 0, 5] },
+            { thing: { boss: 5, carries: -1 }, at: [6, 0, 6] },
+            { thing: { boss: 9, carries: -1 }, at: [7, 0, 7] },
+        ]).filter(p => p.category === 'bosses');
+        expect(pins.map(p => [p.id, p.label])).toEqual([['boss_long-legs_2_2', 'Beady Long Legs'], ['boss_puffstool_3_3', 'Puffstool'], ['boss_smoky-progg_4_4', 'Smoky Progg']]);
+        const [legs] = pins;
+        const been = { [`been-${area.id}`]: true };
+        expect(holds(legs?.revealWhen, state({}, { ...been, 'met-long-legs': false }))).toBe(false);
+        expect(holds(legs?.revealWhen, state({}, { ...been, 'met-long-legs': true }))).toBe(true);
+        expect(holds(legs?.collectedBy, state({}, { 'part-uf03': true }))).toBe(true);
+        expect(pins[2]?.collectedBy).toBeUndefined();
+    });
+
     it('PIKMIN-33: a part is a ship part to someone who has only set foot there, and goes by its name once seen', () => {
         const pins = pinsFor([{ thing: { pellet: 'uf03' }, at: [1, 2, 3] }]);
         const shown = (flags: Record<string, boolean>) => pins.filter(p => !holds(p.hiddenWhen, state({}, flags)));
@@ -214,7 +233,7 @@ describe('Build', () => {
     it('PIKMIN-25: a map for each area from the player’s disc, and a word where there is none', () => {
         const x = pikminExtractor();
         const list = x.listAssets([disc]);
-        expect(list.assets.map(a => a.locations)).toEqual(AREAS.map(a => [a.id]));
+        expect(list.assets.map(a => a.locations)).toEqual([...AREAS.map(a => [a.id]), undefined]);
         expect(x.listAssets([])).toMatchObject({ assets: [], notes: [expect.stringContaining('No Pikmin disc')] });
     });
 
