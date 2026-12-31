@@ -99,7 +99,9 @@ describe.skipIf(!discPath)('the guide, beside the disc', () => {
         const own = text(disc, 'user/Abe/piki/naviParms.txt');
         const parm = (name: string): number => Number(new RegExp(`\\{${name}\\}\\s+\\d+\\s+([\\d.]+)`).exec(own)?.[1]);
         const thrown = { far: parm('p010'), any: parm('p024'), yellow: parm('p054') };
-        expect(Object.values(thrown).every(n => n > 0)).toBe(true);
+        /* those that fly lower have a height of their own */
+        const low = { purple: parm('q000'), white: parm('q001') };
+        expect([...Object.values(thrown), ...Object.values(low)].every(n => n > 0)).toBe(true);
         expect(thrown.yellow).toBeGreaterThan(thrown.any);
         /* what a captain can do beside his Pikmin is never less than what the ground says he must */
         const allowed = { walk: [undefined], any: ['throw', 'seesaw'], yellow: ['yellow', 'seesaw'], none: ['seesaw'] };
@@ -108,10 +110,11 @@ describe.skipIf(!discPath)('the guide, beside the disc', () => {
             const treasures = pins.filter(p => /^(treasure|kit)-\d+$/.test(p.id));
             const seesaws = pins.filter(p => p.label === 'Seesaw block');
             const walked = pins.filter(p => !/^(treasure|kit)-/.test(p.id) && !seesaws.includes(p)).map(p => p.world);
-            const up = wayUp({ collision, walked, thrown });
+            const up = (any: number) => wayUp({ collision, walked, thrown: { ...thrown, any } });
+            const [each, purple, white] = [up(thrown.any), up(low.purple), up(low.white)];
             return treasures.flatMap(({ id, world: [x, y, z] }) => {
-                const says = TREASURE_NOTES.find(t => t.id === id)?.up;
-                const is = up([x, y, z]);
+                const { up: says, only } = TREASURE_NOTES.find(t => t.id === id) ?? {};
+                const is = (only === 'purple' ? purple : only === 'white' ? white : each)([x, y, z]);
                 const near = says !== 'seesaw' || seesaws.some(s => Math.hypot(s.world[0] - x, s.world[2] - z) < 500);
                 return allowed[is].some(a => a === says) && near ? [] : [{ id, is, says }];
             });

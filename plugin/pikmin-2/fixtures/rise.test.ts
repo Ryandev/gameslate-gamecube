@@ -16,11 +16,11 @@ function upTo(height: number, gap = 20, between: readonly ReturnType<typeof flat
 
 describe('how a treasure on a height is got at', () => {
     it('PIKTWO-44: on foot, by any Pikmin, by yellow ones, or not by a throw', () => {
-        expect([upTo(0, 0), upTo(40), upTo(80), upTo(95)]).toEqual(['walk', 'any', 'yellow', 'none']);
+        expect([upTo(0, 0), upTo(55), upTo(65), upTo(105)]).toEqual(['walk', 'any', 'yellow', 'none']);
     });
 
     it('PIKTWO-44: a throw comes down nearer the higher it has to land, and never beyond its length', () => {
-        expect([upTo(0, 90), upTo(48, 80), upTo(0, 120)]).toEqual(['any', 'yellow', 'none']);
+        expect([upTo(0, 90), upTo(58, 80), upTo(0, 120)]).toEqual(['any', 'yellow', 'none']);
     });
 
     it('PIKTWO-44: a slope nobody climbs is no ground, but what comes down on it slides to the ledge', () => {

@@ -74,7 +74,10 @@ function squaresOf(spots: Iterable<Spot>, wide: number): Map<string, Spot[]> {
     return squares;
 }
 
-/** The game's own throw: how far it goes over level ground, and how high it rises for each. */
+/* a throw leaves this far above the captain's feet (Navi::throwPiki) */
+const HAND = 10;
+
+/** The game's own throw: how far it goes, and how high it rises for each. */
 export interface Throw {
     readonly far: number;
     readonly any: number;
@@ -96,7 +99,7 @@ export function wayUp({ collision, walked, thrown }: { readonly collision: reado
     const lifts = (to: Spot, height: number): boolean => {
         const [a, b] = [Math.floor(to.i / wide), Math.floor(to.j / wide)];
         const near = [-1, 0, 1].flatMap(di => [-1, 0, 1].flatMap(dj => squares.get(`${a + di},${b + dj}`) ?? []));
-        return near.some(s => Math.hypot(s.i - to.i, s.j - to.j) * GRID <= lengthAt(to.h - s.h, height, thrown.far));
+        return near.some(s => Math.hypot(s.i - to.i, s.j - to.j) * GRID <= lengthAt(to.h - s.h - HAND, height, thrown.far));
     };
     return thing => {
         const own = under(ground, thing);
