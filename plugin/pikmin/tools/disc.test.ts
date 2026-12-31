@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import type { InputFile } from '@mabelguide/sdk';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { findBuildId, openGcDisc } from '../../gamecube/disc.js';
+import { PART_NOTES } from '../guide/part-notes.js';
 import { PARTS } from '../parts.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import { AREAS, PIKMIN_US_BUILD } from '../stages.js';
 import { pinsOf } from './assets.js';
 import { groundOf } from './maps.js';
 import { readMod } from './mod.js';
-import { readWaypoints } from './tables.js';
+import { readLoads, readWaypoints } from './tables.js';
 
 /*
  * The readers on the player's own disc image (PIKMIN_DISC): skipped unless it's set, as the disc
@@ -36,7 +37,7 @@ describe.skipIf(!discPath)('the disc itself', () => {
         expect(findBuildId(file)).toBe(PIKMIN_US_BUILD);
         const disc = openGcDisc(file);
         const pins = AREAS.flatMap(a => pinsOf(disc, a));
-        expect(pins.filter(p => p.category === PIN_CATEGORIES.parts).map(p => p.id).sort()).toEqual(PARTS.map(p => p.id).sort());
+        expect(pins.filter(p => p.category === PIN_CATEGORIES.parts && !p.id.includes('_')).map(p => p.id).sort()).toEqual(PARTS.map(p => p.id).sort());
         /* he has the red one from the start, so it never waits */
         expect([...new Set(pins.filter(p => p.id.endsWith('-onion-waiting')).map(p => p.id))].sort()).toEqual(['blue-onion-waiting', 'yellow-onion-waiting']);
         for (const area of AREAS) {
@@ -44,6 +45,13 @@ describe.skipIf(!discPath)('the disc itself', () => {
             expect(own.some(p => p.id === 'ship'), area.id).toBe(true);
             expect(new Set(own.map(p => p.id)).size, area.id).toBe(own.length);
         }
+    });
+
+    it('PIKMIN-35: Missions has each part in the area it lies in, and asks for as many as the disc does', { timeout: TIMEOUT_MS }, () => {
+        const disc = openGcDisc(discFile(discPath ?? ''));
+        const least = new Map(readLoads(disc.read('dataDir/parms/pelMgr.bin')).map(l => [l.id, l.least]));
+        const areaOf = new Map(AREAS.flatMap(a => pinsOf(disc, a).map(p => [p.id, a.id] as const)));
+        expect(PART_NOTES.map(p => [p.id, p.least, p.area])).toEqual(PART_NOTES.map(p => [p.id, least.get(p.id), areaOf.get(p.id)]));
     });
 
     it('PIKMIN-28: every level reads, with ground and paths', { timeout: TIMEOUT_MS }, () => {

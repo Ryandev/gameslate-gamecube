@@ -1,6 +1,9 @@
 import { guard, themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
 import { COLOUR_NAMES, DAY_COUNTER, GROWTH, grownCounter, hasOnion, inFieldCounter, inOnionCounter, SHOWN_ORDER } from './flags.js';
 import { PART_COUNT } from './addresses.js';
+import { manual, reference } from './guide/manual.js';
+import { missions, missionSections } from './guide/missions.js';
+import { walkthrough } from './guide/walkthrough.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { PIKMIN_GAME_ID, PIKMIN_MENUS_ID } from './source.js';
 import { AREAS, type Colour } from './stages.js';
@@ -31,9 +34,12 @@ export const catalogue: Catalogue = {
         { kind: 'counters', id: 'onions', title: 'In the Onions', counters: SHOWN_ORDER.map(inOnionCounter), hideMissing: true },
         ...SHOWN_ORDER.map(c => ({ kind: 'counters' as const, id: `${c}-onion`, title: `${COLOUR_NAMES[c]} Onion`, counters: GROWTH.map(g => grownCounter(c, g)), hideMissing: true })),
     ],
-    missions: [],
+    missions: [...missions],
+    missionSections,
+    walkthrough,
     collectibles: [],
-    reference: [],
+    reference,
+    manual,
     chips: [],
     pinRules: [],
     pinCategories: [

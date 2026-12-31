@@ -1,11 +1,16 @@
 import { GameStateSchema, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
+import { keptReader } from './areas-left.js';
 import { PIKMIN_SYMBOLS as S, SCREEN, SECTION } from './addresses.js';
 import { fakePikminMem1, fakePikminMemory, type FakePikmin } from './fixtures/fake-pikmin.js';
+import { fakeStore } from './fixtures/fake-store.js';
 import { workFlag } from './flags.js';
+import { notesOf } from './guide/part-notes.js';
+import { canFetch } from './next.js';
 import { PARTS } from './parts.js';
 import { pikminSource, pikminState, readPikminRaw } from './source.js';
 import { PIKMIN_US_BUILD } from './stages.js';
+import { readKept } from './store.js';
 
 function decode(f: FakePikmin = {}): GameState {
     const raw = readPikminRaw(fakePikminMemory(fakePikminMem1(f)));
@@ -20,7 +25,14 @@ const FULL: FakePikmin = {
     onions: 0b111,
     inside: [[1, 2, 3], [4, 5, 6], [7, 8, 9]],
     outside: [[1, 0, 0, 0], [10, 20, 30, 40], [0, 0, 5, 0]],
-    works: [{ kind: 'onion' }, { kind: 'wall', at: [-10.75, 20.5], stage: 3 }, { kind: 'bridge', at: [30.5, -40.25], built: 3 }, { kind: 'box', at: [1, 2], to: [-50.5, 60.5], inPlace: true }],
+    works: [{ kind: 'onion' }, { kind: 'wall', at: [-10.75, 20.5], stage: 3 }, { kind: 'bridge', at: [30.5, -40.25], built: 3 }, { kind: 'box', at: [1, 2], to: [-50.5, 60.5], inPlace: true }, { kind: 'ship', at: [0, 0] }],
+    seen: ['uf08'],
+    lying: [{ id: 'uf08', at: [500, 0, 0], from: [300, 0, 0] }, { id: 'un04', at: [9, 9, 9], in: 'creature' }, { id: 'uf06', at: [8, 8, 8], in: 'big' }],
+    left: [{ stage: 0, things: [{ kind: 'wall', at: [-7, 8], stage: 3 }] }],
+};
+
+const guardFail = (what: string): never => {
+    throw new Error(`no ${what}`);
 };
 
 const on = (state: GameState, prefix: string): string[] => Object.keys(state.flags).filter(k => k.startsWith(prefix) && state.flags[k]).sort();
@@ -118,7 +130,7 @@ describe('the ship and the level', () => {
     });
 
     it('PIKMIN-09: walls, bridges and boxes that are dealt with, by where they stand', () => {
-        expect(on(decode(FULL), 'done-')).toEqual([workFlag(1, -10.75, 20.5), workFlag(1, 30.5, -40.25), workFlag(1, -50.5, 60.5)].sort());
+        expect(on(decode(FULL), 'done-1')).toEqual([workFlag(1, -10.75, 20.5), workFlag(1, 30.5, -40.25), workFlag(1, -50.5, 60.5)].sort());
     });
 
     it('PIKMIN-09: one half done is not', () => {
@@ -127,10 +139,15 @@ describe('the ship and the level', () => {
     });
 
     it('PIKMIN-10: the story goes on being told while an area is chosen', () => {
-        const state = decode({ ...FULL, screen: SCREEN.areas });
-        expect(state.counters).toMatchObject({ day: 8, parts: 1, 'inside-red': 15 });
+        /* the parts have no names in memory there: which is which is their order */
+        const state = decode({ ...FULL, screen: SCREEN.areas, parts: ['ust5', 'uf01', 'un11'] });
+        expect(state.counters).toMatchObject({ day: 8, parts: 3, 'inside-red': 15 });
         expect(state.counters).not.toHaveProperty('field-red');
-        expect(state.flags).toMatchObject({ 'part-ust5': true });
+        expect(state.flags).toMatchObject({ 'part-ust5': true, 'part-uf01': true, 'part-un11': true, 'part-un12': false });
+    });
+
+    it('PIKMIN-10: parts in another order than ours are not read as ours', () => {
+        expect(readPikminRaw(fakePikminMemory(fakePikminMem1({ ...FULL, partNames: ['ust2', 'ust1'] })))).toBeNull();
     });
 
     it('PIKMIN-11: the challenge has no days, parts or Onions to find', () => {
@@ -139,6 +156,110 @@ describe('the ship and the level', () => {
         expect(counters).toMatchObject({ 'field-red': 100 });
         expect(Object.keys(counters ?? {}).filter(k => /^(day|parts|inside.*)$/.test(k))).toEqual([]);
         expect(Object.keys(flags).filter(k => /^(part|onion)-/.test(k))).toEqual([]);
+    });
+});
+
+describe('the areas he has left', () => {
+    const LEFT: FakePikmin = {
+        stage: 1,
+        left: [
+            {
+                stage: 2,
+                things: [
+                    { kind: 'creature' }, { kind: 'wall', at: [-10, 20], stage: 3 }, { kind: 'wall', at: [-11, 21], stage: 2 }, { kind: 'grass' },
+                    { kind: 'bridge', at: [30, -40], shape: 0, work: [4, 4, 4, 4, 4, 4] }, { kind: 'bridge', at: [31, -41], shape: 4, work: [...Array<number>(14).fill(4), 3.5] }, { kind: 'pebbles' }, { kind: 'big' },
+                    { kind: 'box', at: [1, 1], to: [-50.5, 60.5], state: 2 }, { kind: 'box', at: [2, 2], to: [51, 61], state: 1 }, { kind: 'pellet' },
+                ],
+                parts: [{ id: 'uf08', at: [100, 5, 0], from: [500, 5, 0] }, { id: 'un13', at: [100, 0, 0], from: [139, 0, 0] }],
+            },
+            { stage: 0, things: [{ kind: 'wall', at: [5, 6], stage: 3 }] },
+        ],
+    };
+
+    it('PIKMIN-31: their walls, bridges and boxes are told as he left them', () => {
+        const { flags } = decode(LEFT);
+        expect(Object.fromEntries(Object.entries(flags).filter(([k]) => k.startsWith('done-')))).toEqual({
+            [workFlag(2, -10, 20)]: true, [workFlag(2, -11, 21)]: false,
+            [workFlag(2, 30, -40)]: true, [workFlag(2, 31, -41)]: false,
+            [workFlag(2, -50.5, 60.5)]: true, [workFlag(2, 51, 61)]: false,
+            [workFlag(0, 5, 6)]: true,
+        });
+        expect(on(decode({ ...LEFT, screen: SCREEN.areas }), 'done-')).toHaveLength(4);
+    });
+
+    it('PIKMIN-31: an area is one he has been to while he is in it, and once he has left it', () => {
+        expect(on(decode(LEFT), 'been-')).toEqual(['been-forest-navel', 'been-forest-of-hope', 'been-impact-site']);
+        expect(decode(LEFT).flags).toMatchObject({ 'been-final-trial': false });
+    });
+
+    it('PIKMIN-31: a day that changes what is kept is read, by the same reader', () => {
+        const kept = keptReader();
+        const flagOf = (stage: number) => {
+            const raw = readPikminRaw(fakePikminMemory(fakePikminMem1({ left: [{ stage: 0, things: [{ kind: 'wall', at: [5, 6], stage }] }] })));
+            if (!raw) throw new Error('no read');
+            return pikminState(raw, 1, kept).flags[workFlag(0, 5, 6)];
+        };
+        expect([flagOf(2), flagOf(2), flagOf(3)]).toEqual([false, false, true]);
+    });
+
+    it('PIKMIN-31: one that does not end where the game says fails loud, and one out of bounds is no sample', () => {
+        const { data, sizes } = fakeStore({ stage: 0, things: [{ kind: 'wall', at: [1, 1], stage: 0 }] });
+        expect(() => readKept(data, { ...sizes, bytes: [sizes.bytes[0], sizes.bytes[1] - 4, 4] })).toThrow(/things .* end at/);
+        const mem = fakePikminMem1({ left: [{ stage: 0 }] });
+        new DataView(mem.buffer).setUint32(0x51c000 + 0x1c, 0x6c01);
+        expect(readPikminRaw(fakePikminMemory(mem))).toBeNull();
+    });
+
+    it('PIKMIN-32: a part put down on the way is told, near its first spot or on the ship it is not', () => {
+        expect(on(decode(LEFT), 'moved-')).toEqual(['moved-uf08']);
+        expect(on(decode({ ...LEFT, parts: ['uf08'] }), 'moved-')).toEqual([]);
+    });
+
+    it('PIKMIN-32: in the area itself it is shown where it lies, by its name once seen', () => {
+        const lying = [{ id: 'uf08', at: [500, 7, 0], from: [300, 7, 0] }, { id: 'un13', at: [0, 0, 20], from: [0, 0, 0] }, { id: 'uf03', at: [900, 0, 0], in: 'big' }] as const;
+        const npcs = (seen: readonly string[]) => decode({ lying, seen }).npcs;
+        expect(npcs([])).toMatchObject([{ id: 'uf08', label: 'Ship part', x: 500, y: 7, z: 0 }]);
+        expect(npcs([])).toHaveLength(1);
+        expect(npcs(['uf08'])).toMatchObject([{ label: 'Libra' }]);
+        expect(on(decode({ lying }), 'moved-')).toEqual(['moved-uf08']);
+    });
+
+    it('PIKMIN-33: a part is seen once the game has told him of it, or it is on the ship', () => {
+        for (const { id } of PARTS) expect(on(decode({ seen: [id], parts: ['ust5'] }), 'seen-')).toEqual([...new Set([`seen-${id}`, 'seen-ust5'])].sort());
+    });
+});
+
+describe('what to do next', () => {
+    /* in the Forest of Hope, with red ones only unless said */
+    const next = (f: FakePikmin): string[] => on(decode({ stage: 1, onions: 0b111, works: [{ kind: 'ship', at: [0, 0] }], ...f }), 'next-');
+    const red = (n: number) => [[0, 0, 0, 0], [n, 0, 0, 0], [0, 0, 0, 0]] as const;
+    const lying = [{ id: 'ust4', at: [900, 0, 0] }, { id: 'un01', at: [0, 0, 700] }, { id: 'uf01', at: [10, 0, 0] }] as const;
+
+    it('PIKMIN-36: the part nearest to the ship that he has the Pikmin for, and one thing at a time', () => {
+        expect(next({ lying, outside: red(40) })).toEqual(['next-un01']);
+        expect(next({ lying, outside: red(40), parts: ['un01'] })).toEqual(['next-ust4']);
+        /* the nearest wants yellow ones on the way, whom one in the Onion is enough for */
+        expect(next({ lying, outside: red(40), inside: [[0, 0, 0], [0, 0, 0], [1, 0, 0]] })).toEqual(['next-uf01']);
+    });
+
+    it.each(['creature', 'big'] as const)('PIKMIN-36: a part a %s one holds is as near as the one that holds it', holder => {
+        expect(next({ lying: [{ id: 'un01', at: [0, 0, 700] }, { id: 'ust4', at: [100, 0, 0], in: holder }], outside: red(40) })).toEqual(['next-ust4']);
+    });
+
+    it('PIKMIN-36: with too few for any he knows of, more Pikmin; with one elsewhere, another area', () => {
+        expect(next({ lying, outside: red(5) })).toEqual(['next-grow']);
+        expect(next({ outside: red(25), left: [{ stage: 2 }] })).toEqual(['next-area']);
+        /* all he knows of is on the ship: a new area is what is left */
+        expect(next({ stage: 0, outside: red(5), parts: ['ust5', 'un12'] })).toEqual(['next-area']);
+        expect(next({ outside: red(5), parts: PARTS.map(p => p.id) })).toEqual([]);
+    });
+
+    it('PIKMIN-36: carriers of one colour are counted alone', () => {
+        const has = (blue: number, red: number, yellow: number) => ({ blue, red, yellow });
+        const part = (id: string) => notesOf(id) ?? guardFail(id);
+        expect([canFetch(part('ust3'), has(39, 100, 100)), canFetch(part('ust3'), has(40, 0, 0))]).toEqual([false, true]);
+        expect([canFetch(part('uf09'), has(100, 29, 0)), canFetch(part('uf09'), has(0, 30, 0))]).toEqual([false, true]);
+        expect([canFetch(part('un11'), has(39, 1, 0)), canFetch(part('un11'), has(38, 1, 1))]).toEqual([false, true]);
     });
 });
 

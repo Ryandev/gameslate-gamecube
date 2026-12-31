@@ -1,11 +1,16 @@
 /*! Derived from projectPiki/pikmin (CC0-1.0): what each field means; the places are addresses.ts' */
-import type { GameState } from '@mabelguide/sdk';
+import type { GameState, NpcActor } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import { Mem1Reader, Unread } from '../gamecube/mem1.js';
+import { keptReader, readAreasLeft, type AreaLeft } from './areas-left.js';
 import { BOX_FUNCTIONS, BOX_IN_PLACE, BRIDGE_FUNCTIONS, KIND, PART_COUNT, PIKMIN_OFFSETS as O, PIKMIN_SYMBOLS as S, SCREEN, SECTION } from './addresses.js';
-import { DAY_COUNTER, GROWTH, grownCounter, inFieldCounter, inOnionCounter, onionFlag, workFlag } from './flags.js';
-import { partFlag } from './parts.js';
-import { areaOfStage, COLOURS, PIKMIN_US_BUILD } from './stages.js';
+import { beenFlag, DAY_COUNTER, GROWTH, grownCounter, inFieldCounter, inOnionCounter, onionFlag, workFlag } from './flags.js';
+import { isMoved, readLyingParts, type LyingPart } from './lying-parts.js';
+import { NEXT_FLAGS, pickNext } from './next.js';
+import { movedFlag, partFlag, PARTS, seenFlag, UNSEEN_PART } from './parts.js';
+import { linked, readFloat, readVec, type Vec } from './reads.js';
+import { areaOfStage, AREAS, COLOURS, PIKMIN_US_BUILD } from './stages.js';
+import type { KeptArea } from './store.js';
 
 export const PIKMIN_GAME_ID = 'pikmin';
 export const PIKMIN_MENUS_ID = 'menus';
@@ -13,9 +18,9 @@ export const PIKMIN_MENUS_ID = 'menus';
 const ONLY_ROOM = 0;
 const FULL_TURN = 360;
 const WORD = 4;
-/* more than any area has: a chain that goes on longer is being changed */
-const MOST_LINKS = 400;
 const PART_BYTES = 0xe0;
+/* what he has been told of the parts begins here, in the game's own order of them, which is ours */
+const FIRST_TOLD_PART = 32;
 
 export interface PikminRaw {
     readonly section: number;
@@ -28,6 +33,10 @@ export interface PikminRaw {
         readonly day: number;
         /** every part by its id, and whether it is on the ship */
         readonly parts: ReadonlyMap<string, boolean>;
+        /** the parts he has come near, or been told of */
+        readonly seen: ReadonlySet<string>;
+        /** the areas he has left, each as it was */
+        readonly left: readonly AreaLeft[];
         /** bit by bit, the colours whose onion he has */
         readonly onions: number;
     } | null;
@@ -40,9 +49,12 @@ export interface PikminRaw {
         readonly field: readonly number[];
         /** the spots of the walls, boxes and bridges, and whether each is dealt with */
         readonly works: readonly { readonly spot: readonly [number, number]; readonly done: boolean }[];
+        /** the ship's parts still lying in it, or held there */
+        readonly parts: readonly LyingPart[];
+        readonly ship: Vec | null;
         /** null until he is there */
         readonly captain: {
-            readonly at: readonly [number, number, number];
+            readonly at: Vec;
             /** radians: 0 looks along +z, and it grows towards +x */
             readonly facing: number;
             readonly health: number;
@@ -53,21 +65,8 @@ export interface PikminRaw {
     readonly inside: readonly (readonly number[])[];
 }
 
-const vec = (r: Mem1Reader, at: number): [number, number, number] => {
-    const read = r.bytes(at, 3 * WORD);
-    return [read.readFloatBE(0), read.readFloatBE(WORD), read.readFloatBE(2 * WORD)];
-};
-const f32 = (r: Mem1Reader, at: number): number => r.bytes(at, WORD).readFloatBE(0);
-
-/** Every thing on a chain of links. */
-function chained(r: Mem1Reader, list: number): number[] {
-    const things: number[] = [];
-    for (let link = r.u32(list + O.o_first); link !== 0; link = r.u32(link + O.o_next)) {
-        if (things.length === MOST_LINKS) throw new Unread('pikmin: a list without an end');
-        things.push(r.u32(link + O.o_thing));
-    }
-    return things;
-}
+/** Every thing on one of the game's own lists. */
+const listed = (r: Mem1Reader, list: number): number[] => linked(r, r.u32(list + O.o_first), O.o_next).map(link => r.u32(link + O.o_thing));
 
 /** A bridge is built from this side to that, so it is done once its last stretch shows. */
 function isBuilt(r: Mem1Reader, bridge: number): boolean {
@@ -77,23 +76,20 @@ function isBuilt(r: Mem1Reader, bridge: number): boolean {
     return r.u8(r.u32(r.u32(bridge + O.b_shape) + O.d_shown) + r.u32(last + O.j_index)) !== 0;
 }
 
-type Works = NonNullable<PikminRaw['area']>['works'];
+type Area = NonNullable<PikminRaw['area']>;
 
-function readWorks(r: Mem1Reader): Works {
-    const found: Works[number][] = [];
+function readWorks(r: Mem1Reader, fixed: readonly number[]): Area['works'] {
+    const found: Area['works'][number][] = [];
     const add = (at: number, done: boolean): void => {
-        const [x, , z] = vec(r, at);
+        const [x, , z] = readVec(r, at);
         found.push({ spot: [x, z], done });
     };
-    const items = r.u32(S.items);
-    const fixed = items === 0 ? 0 : r.u32(items + O.i_fixed);
-    for (const thing of fixed === 0 ? [] : chained(r, fixed)) {
+    for (const thing of fixed) {
         const kind = r.u32(thing + O.t_kind);
-        if (kind < KIND.firstWall || kind > KIND.lastWall) continue;
-        add(thing + O.t_position, r.u32(thing + O.w_stage) >= r.u32(thing + O.w_stages));
+        if (kind >= KIND.firstWall && kind <= KIND.lastWall) add(thing + O.t_position, r.u32(thing + O.w_stage) >= r.u32(thing + O.w_stages));
     }
     const works = r.u32(S.works);
-    for (const thing of works === 0 ? [] : chained(r, works)) {
+    for (const thing of works === 0 ? [] : listed(r, works)) {
         const is = r.u32(thing);
         if (is === BOX_FUNCTIONS) add(thing + O.x_to, r.u8(thing + O.x_state) === BOX_IN_PLACE);
         if (is === BRIDGE_FUNCTIONS) add(thing + O.t_position, isBuilt(r, thing));
@@ -101,16 +97,23 @@ function readWorks(r: Mem1Reader): Works {
     return found;
 }
 
-function readCaptain(r: Mem1Reader): NonNullable<PikminRaw['area']>['captain'] {
+/** The walls, the Onions and the ship. */
+function readFixed(r: Mem1Reader): number[] {
+    const items = r.u32(S.items);
+    const fixed = items === 0 ? 0 : r.u32(items + O.i_fixed);
+    return fixed === 0 ? [] : listed(r, fixed);
+}
+
+function readCaptain(r: Mem1Reader): Area['captain'] {
     const list = r.u32(S.captains);
     if (list === 0 || r.u32(list + O.v_count) === 0) return null;
     const captain = r.u32(r.u32(list + O.v_list));
     if (captain === 0 || r.u32(captain + O.t_kind) !== KIND.captain) return null;
     return {
-        at: vec(r, captain + O.t_position),
-        facing: f32(r, captain + O.t_facing),
-        health: f32(r, captain + O.t_health),
-        full: f32(r, r.u32(captain + O.t_settings) + O.h_full),
+        at: readVec(r, captain + O.t_position),
+        facing: readFloat(r, captain + O.t_facing),
+        health: readFloat(r, captain + O.t_health),
+        full: readFloat(r, r.u32(captain + O.t_settings) + O.h_full),
     };
 }
 
@@ -124,9 +127,24 @@ function readArea(r: Mem1Reader): PikminRaw['area'] {
     const stage = r.u16(area + O.a_stage);
     const player = r.u32(S.player);
     const still = player !== 0 && stage === 0 && r.u32(S.gameflow + O.f_challenge) === 0 && r.u8(player + O.p_firstDay) !== 0;
-    const ends = f32(r, r.u32(S.gameflow + O.f_settings) + O.s_endHour);
-    const left = (ends - f32(r, S.gameflow + O.f_hour)) * f32(r, S.gameflow + O.f_hourSeconds);
-    return { stage, secondsLeft: still ? null : Math.max(0, left), field: readField(r), works: readWorks(r), captain: readCaptain(r) };
+    const ends = readFloat(r, r.u32(S.gameflow + O.f_settings) + O.s_endHour);
+    const left = (ends - readFloat(r, S.gameflow + O.f_hour)) * readFloat(r, S.gameflow + O.f_hourSeconds);
+    const fixed = readFixed(r);
+    const ship = fixed.find(thing => r.u32(thing + O.t_kind) === KIND.ship);
+    return {
+        stage,
+        secondsLeft: still ? null : Math.max(0, left),
+        field: readField(r),
+        works: readWorks(r, fixed),
+        parts: readLyingParts(r),
+        ship: ship === undefined ? null : readVec(r, ship + O.t_position),
+        captain: readCaptain(r),
+    };
+}
+
+function readSeen(r: Mem1Reader, player: number): Set<string> {
+    const told = r.bytes(r.u32(player + O.p_told) + FIRST_TOLD_PART / 8, Math.ceil(PART_COUNT / 8));
+    return new Set(PARTS.filter((_, i) => (told.readUInt8(i >> 3) & (1 << (i & 7))) !== 0).map(p => p.id));
 }
 
 function readStory(r: Mem1Reader): PikminRaw['story'] {
@@ -138,7 +156,14 @@ function readStory(r: Mem1Reader): PikminRaw['story'] {
     const list = r.bytes(parts, count * PART_BYTES);
     return {
         day: r.u32(S.gameflow + O.f_day),
-        parts: new Map(Array.from({ length: count }, (_, i) => i * PART_BYTES).map(at => [list.toString('latin1', at + O.u_id, at + O.u_id + WORD), list.readUInt8(at + O.u_got) !== 0])),
+        parts: new Map(PARTS.map(({ id }, i) => {
+            const at = i * PART_BYTES;
+            /* the game writes the names in once an area is loaded: on the choice of areas they are still empty */
+            if (list.readUInt32BE(at + O.u_id) !== 0 && list.toString('latin1', at + O.u_id, at + O.u_id + WORD) !== id) throw new Unread(`pikmin: part ${i} isn't ${id}`);
+            return [id, list.readUInt8(at + O.u_got) !== 0];
+        })),
+        seen: readSeen(r, player),
+        left: readAreasLeft(r),
         onions: r.u8(player + O.p_onions),
     };
 }
@@ -178,14 +203,55 @@ export function readPikminRaw(memory: GameMemory): PikminRaw | null {
 
 const SECOND_MS = 1000;
 
+type Flags = Record<string, boolean>;
+type Story = NonNullable<PikminRaw['story']>;
+
+/** What the areas he has left hold, and which he has been to: said of every one, for a flag left out is one nobody knows. */
+function areaFlags(raw: PikminRaw, story: Story, kept: (area: AreaLeft) => KeptArea): Flags {
+    const flags: Flags = {};
+    const moved = new Set((raw.area?.parts ?? []).filter(isMoved).map(p => p.id));
+    const been = new Set(raw.area ? [raw.area.stage] : []);
+    for (const left of story.left) {
+        const { works, parts } = kept(left);
+        been.add(left.stage);
+        for (const { spot, done } of works) flags[workFlag(left.stage, spot[0], spot[1])] = done;
+        for (const part of parts.filter(isMoved)) moved.add(part.id);
+    }
+    for (const { id, stage } of AREAS) flags[beenFlag(id)] = been.has(stage);
+    for (const { id } of PARTS) flags[movedFlag(id)] = moved.has(id) && story.parts.get(id) !== true;
+    return flags;
+}
+
+/** What to do next, as one flag of many. */
+function nextFlags({ area, inside }: PikminRaw, story: Story, known: Flags): Flags {
+    const total = (colour: number): number => (area?.field[colour] ?? 0) + (inside[colour] ?? []).reduce((sum, n) => sum + n, 0);
+    const fromShip = (id: string): number => {
+        const at = area?.parts.find(p => p.id === id)?.at;
+        return at && area.ship ? Math.hypot(at[0] - area.ship[0], at[2] - area.ship[2]) : Infinity;
+    };
+    const next = pickNext({
+        area: area ? areaOfStage(area.stage)?.id : undefined,
+        been: new Set(AREAS.map(a => a.id).filter(id => known[beenFlag(id)])),
+        has: { blue: total(0), red: total(1), yellow: total(2) },
+        onShip: id => story.parts.get(id) === true,
+        fromShip,
+    });
+    return Object.fromEntries(NEXT_FLAGS.map(flag => [flag, flag === next]));
+}
+
 /** What the story has so far; empty in the challenge, which has no days, parts or onions to find. */
-function storyState({ story, inside }: PikminRaw): { counters: Record<string, number>; flags: Record<string, boolean> } {
+function storyState(raw: PikminRaw, kept: (area: AreaLeft) => KeptArea): { counters: Record<string, number>; flags: Flags } {
     const counters: Record<string, number> = {};
-    const flags: Record<string, boolean> = {};
-    if (!story) return { counters, flags };
+    const { story, inside } = raw;
+    if (!story) return { counters, flags: {} };
+    const flags = areaFlags(raw, story, kept);
+    Object.assign(flags, nextFlags(raw, story, flags));
     counters[DAY_COUNTER] = story.day;
     counters['parts'] = [...story.parts.values()].filter(got => got).length;
-    for (const [id, got] of story.parts) flags[partFlag(id)] = got;
+    for (const [id, got] of story.parts) {
+        flags[partFlag(id)] = got;
+        flags[seenFlag(id)] = got || story.seen.has(id);
+    }
     COLOURS.forEach((colour, c) => {
         const his = (story.onions & (1 << c)) !== 0;
         flags[onionFlag(colour)] = his;
@@ -197,8 +263,13 @@ function storyState({ story, inside }: PikminRaw): { counters: Record<string, nu
     return { counters, flags };
 }
 
-export function pikminState(raw: PikminRaw, asOf: number): GameState {
-    const { counters, flags } = storyState(raw);
+/** A part that isn't where it first lay, as someone to follow: a pin stands still. By its name once he knows it. */
+function movedParts(area: Area, flags: Flags): NpcActor[] {
+    return area.parts.filter(isMoved).map(({ id, at: [x, y, z] }) => ({ id, label: (flags[seenFlag(id)] ? PARTS.find(p => p.id === id)?.name : undefined) ?? UNSEEN_PART, x, y, z, roomId: ONLY_ROOM }));
+}
+
+export function pikminState(raw: PikminRaw, asOf: number, kept = keptReader()): GameState {
+    const { counters, flags } = storyState(raw, kept);
     const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN_MENUS_ID, position: null, objectives: {}, flags };
     if (raw.section !== SECTION.story || raw.screen <= SCREEN.files) return { phase: 'title', ...nowhere };
     if (raw.loading) return { phase: 'loading', ...nowhere };
@@ -225,6 +296,7 @@ export function pikminState(raw: PikminRaw, asOf: number): GameState {
         position: { x, y, z, headingDeg: turned < 0 ? turned + FULL_TURN : turned, roomId: ONLY_ROOM },
         counters: { ...counters, health: Math.max(0, captain.health), healthMax: captain.full },
         flags,
+        npcs: movedParts(area, flags),
     };
 }
 
@@ -234,11 +306,14 @@ export const pikminSource: GamePlugin = {
     capabilities: ['location', 'stats', 'map_2d'],
     supportedBuildIds: new Map([[PIKMIN_US_BUILD, { region: 'Pikmin (US, GPIE01, revision 1)' }]]),
     executableHints: [],
-    createSession: memory => ({
-        poll: () => {
-            const raw = readPikminRaw(memory);
-            return raw ? pikminState(raw, Date.now()) : null;
-        },
-        close: () => undefined,
-    }),
+    createSession: memory => {
+        const kept = keptReader();
+        return {
+            poll: () => {
+                const raw = readPikminRaw(memory);
+                return raw ? pikminState(raw, Date.now(), kept) : null;
+            },
+            close: () => undefined,
+        };
+    },
 };

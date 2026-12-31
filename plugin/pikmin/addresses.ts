@@ -1,4 +1,4 @@
-/*! Derived from projectPiki/pikmin (CC0-1.0): the US second print's symbols (config/GPIE01_01/symbols.txt) and the classes' fields (include/gameflow.h, FlowController.h, PlayerState.h, GameStat.h, Creature.h, Navi.h, ObjectMgr.h, BuildingItem.h, WorkObject.h, system.h) */
+/*! Derived from projectPiki/pikmin (CC0-1.0): the US second print's symbols (config/GPIE01_01/symbols.txt) and the classes' fields (include/gameflow.h, FlowController.h, PlayerState.h, GameStat.h, Creature.h, Navi.h, Generator.h, RadarInfo.h, Pellet.h, Boss.h, teki.h, ObjectMgr.h, BuildingItem.h, WorkObject.h, system.h) */
 
 /*
  * Where the game keeps what the pack reads. The decompilation builds this disc's own program byte
@@ -17,8 +17,12 @@ export const PIKMIN_SYMBOLS = {
     stats: 0x803d1e58,
     system: 0x803e7b0c,
     map: 0x803e7c20,
+    /** where the ship's parts are that still lie in the area, as its radar shows them */
+    radar: 0x803e7c48,
     player: 0x803e7c8c,
     works: 0x803e7d40,
+    /** what is kept of the areas he has left */
+    kept: 0x803e7db8,
     items: 0x803e7dcc,
     captains: 0x803e7e40,
 } as const;
@@ -52,6 +56,8 @@ export const PIKMIN_OFFSETS = {
     /* the system */
     y_loading: 0x260,
     /* the player's progress */
+    /* a bit for each thing he has been told: the parts he has come near from 32 on */
+    p_told: 0x5c,
     p_count: 0x174,
     p_parts: 0x178,
     p_onions: 0x184,
@@ -72,6 +78,15 @@ export const PIKMIN_OFFSETS = {
     t_settings: 0x224,
     /* the captain's settings: his health when well */
     h_full: 0x3c8,
+    /* a creature: who it is, and in that the part it holds */
+    e_who: 0x2c8,
+    e_holds: 0x28,
+    /* a big one: the part it holds */
+    g_holds: 0x31c,
+    /* a thing to carry: where it lay at first, and what it is */
+    l_from: 0x444,
+    l_what: 0x55c,
+    l_id: 0x2c,
     /* a wall */
     w_stages: 0x440,
     w_stage: 0x444,
@@ -79,6 +94,19 @@ export const PIKMIN_OFFSETS = {
     o_first: 0x38,
     o_next: 0xc,
     o_thing: 0x14,
+    /* the parts still lying about: the first link, and in each the next and its thing */
+    r_first: 0x10,
+    r_next: 0xc,
+    r_thing: 0x14,
+    /* the areas he has left: the first, where their bytes are, and in each the next, which area, where in the bytes it begins and how long each part of it is */
+    k_first: 0x10,
+    k_bytes: 0x70,
+    k_next: 0xc,
+    k_stage: 0x14,
+    k_at: 0x18,
+    k_total: 0x1c,
+    k_sizes: 0x20,
+    k_counts: 0x2c,
     /* a bridge: two joints a stretch, and the shape that shows a joint once its stretch is built */
     b_joints: 0x3d4,
     b_count: 0x404,
@@ -98,7 +126,9 @@ export const BRIDGE_FUNCTIONS = 0x802b123c;
 export const SECTION = { titles: 1, story: 4 } as const;
 export const SCREEN = { files: 1, opening: 5, areas: 6, area: 7 } as const;
 /** What a thing is (EObjType). */
-export const KIND = { firstWall: 22, lastWall: 25, captain: 54 } as const;
+export const KIND = { firstWall: 22, lastWall: 25, ship: 30, firstBig: 39, lastBig: 50, thing: 52, captain: 54, creature: 55 } as const;
 /** A box's state once it is where it is pushed to. */
 export const BOX_IN_PLACE = 2;
+/** How many bytes the game has for all the areas he has left. */
+export const KEPT_BYTES = 0x6c00;
 export const PART_COUNT = 30;

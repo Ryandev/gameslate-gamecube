@@ -7,6 +7,7 @@ import { buildMesh } from '../../wind-waker/tools/mesh.js';
 import { cellLoops, gridSize, trianglesToCells, type Triangle } from '../../wind-waker/tools/raster.js';
 import { renderLayer, textureCache } from '../../wind-waker/tools/render.js';
 import type { Scenery, SceneTriangle } from '../../wind-waker/tools/scenery.js';
+import { hasBeen } from '../flags.js';
 import type { Area } from '../stages.js';
 import { SURFACE, type CollisionTriangle, type ModModel } from './mod.js';
 import { modScenery } from './scenery.js';
@@ -188,6 +189,7 @@ export function buildArea({ area: { id, name }, model, waypoints, pins }: AreaFi
             id,
             location: {
                 name,
+                reachedWhen: hasBeen(id),
                 map: {
                     viewBox: [viewBox[0], viewBox[1]],
                     hysteresisMs: HYSTERESIS_MS,

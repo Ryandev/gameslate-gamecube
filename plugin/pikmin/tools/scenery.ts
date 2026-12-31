@@ -4,21 +4,23 @@ import type { ModelVertex } from '../../gamecube/j3d.js';
 import type { TimgTexture } from '../../gamecube/j3d-texture.js';
 import { bakeTev, evaluateTev, type Rgba, type TevSetup } from '../../gamecube/tev.js';
 import { shrink } from '../../wind-waker/tools/mesh.js';
+import { wrapIndex } from '../../wind-waker/tools/render.js';
 import { cornerColour, meanTexel, type SceneTriangle, type Scenery } from '../../wind-waker/tools/scenery.js';
-import { movedCoords, type ModMaterial } from './mod-material.js';
+import { movedCoords, type CoordMatrix, type ModMaterial } from './mod-material.js';
 import { shownStage, type ModModel } from './mod.js';
 
 /*
  * What an area looks like by day: its model as triangles in the world, each with its material's
  * texture baked. The clouds' shadows drift over the ground as two more textures, laid by
  * coordinates of their own, so they have no place against the ground's: they give their mean all
- * over.
+ * over. The light on water moves too: it stands still here, as it is when the area opens.
  */
 
 /* on a page of a whole area a texture is a few dozen points across, so it is mixed smaller: mixing is most of a map's time */
 const MIXED_SIDE = 128;
 /* a stage that reads no map: it sees white */
 const NO_MAP = 0xff;
+const GX_REPEAT = 1;
 
 type Curve = readonly [from: Rgba, to: Rgba];
 const BLACK: Rgba = [0, 0, 0, 0];
@@ -51,6 +53,101 @@ function recoloured({ width, height, pixels }: RgbaImage, curve: Curve): RgbaIma
         out[i + 3] = a[pixels[i + 3] ?? 0] ?? 0;
     }
     return { width, height, pixels: out };
+}
+
+const GLITTER_SIDE = 1024;
+/*
+ * A whole area's page shows the water far smaller than the screen the game is played on, and its
+ * lines of light would be thinner than a point: they are laid this many times larger.
+ */
+const GLITTER_LARGER = 2;
+const SHADES = 256;
+
+/** Along one side of the tile, for each point: the texel before it, the one after, and how far between. */
+function readAlong(size: number, wrap: number, times: number, move: number): { readonly from: Uint16Array; readonly to: Uint16Array; readonly part: Float32Array } {
+    const [from, to, part] = [new Uint16Array(GLITTER_SIDE), new Uint16Array(GLITTER_SIDE), new Float32Array(GLITTER_SIDE)];
+    for (let i = 0; i < GLITTER_SIDE; i++) {
+        const at = (((i + 0.5) / GLITTER_SIDE) * times + move) * size - 0.5;
+        const before = Math.floor(at);
+        from[i] = wrapIndex((before + 0.5) / size, size, wrap);
+        to[i] = wrapIndex((before + 1.5) / size, size, wrap);
+        part[i] = at - before;
+    }
+    return { from, to, part };
+}
+
+/** A grey texture's shades over the tile, laid `across` by `down` times in it. */
+function shadesOver({ image: { width, height, pixels }, wrapS, wrapT }: TimgTexture, [across, down]: readonly [number, number], [moveX, moveY]: readonly [number, number]): Uint8Array {
+    const [x, y] = [readAlong(width, wrapS, across, moveX), readAlong(height, wrapT, down, moveY)];
+    const grey = new Uint8Array(width * height);
+    for (let i = 0; i < grey.length; i++) grey[i] = pixels[i * 4] ?? 0;
+    const out = new Uint8Array(GLITTER_SIDE * GLITTER_SIDE);
+    for (let v = 0; v < GLITTER_SIDE; v++) {
+        const [top, bottom, ky] = [(y.from[v] ?? 0) * width, (y.to[v] ?? 0) * width, y.part[v] ?? 0];
+        for (let u = 0; u < GLITTER_SIDE; u++) {
+            const left = x.from[u] ?? 0;
+            const right = x.to[u] ?? 0;
+            const kx = x.part[u] ?? 0;
+            const above = (grey[top + left] ?? 0) * (1 - kx) + (grey[top + right] ?? 0) * kx;
+            const below = (grey[bottom + left] ?? 0) * (1 - kx) + (grey[bottom + right] ?? 0) * kx;
+            out[v * GLITTER_SIDE + u] = above * (1 - ky) + below * ky;
+        }
+    }
+    return out;
+}
+
+/**
+ * One still frame of the light on water: two sizes of one grey texture, one taken from the other,
+ * each moving its own way in the game. The tile is once the larger, and the smaller a whole number
+ * of times, so that tiles join. It is white all over and its alpha says how much
+ * is added, so a drawer that only lays one thing over another shows it too. The chip leaves out
+ * what comes to a middling strength once a corner's own fading (`fade`, the mean) is counted.
+ */
+function glitter(model: ModModel, mat: ModMaterial, coarse: CoordMatrix, fade: number): TimgTexture {
+    const { tev, light } = mat;
+    guard(tev !== undefined && light !== undefined, 'only a light on water is drawn as one');
+    const [first, second, ...more] = mat.maps.map((attribute, map) => {
+        const [sx = 1, , moveX = 0, , sy = 1, moveY = 0] = mat.coords.get(tev.stages.find(s => s.texMap === map)?.texCoord ?? NO_MAP)?.matrix ?? [];
+        const times = (scale: number, tile: number): number => Math.max(1, Math.round(scale / tile));
+        return shadesOver(model.texture(attribute), [times(sx, coarse[0]), times(sy, coarse[4])], [moveX, moveY]);
+    });
+    guard(first !== undefined && second !== undefined && more.length === 0, 'a light on water is two textures');
+    const added = (one: number, two: number): number => {
+        const [r, , , a] = evaluateTev(tev, i => (tev.stages[i]?.texMap === 0 ? [one, one, one, one] : [two, two, two, two]), FULL);
+        return light.shows((a * fade) / 255) ? (a * r) / 255 : 0;
+    };
+    /* each pair of shades is mixed once */
+    const known = new Uint8Array(SHADES * SHADES);
+    const mixes = new Uint8Array(SHADES * SHADES);
+    const pixels = new Uint8Array(GLITTER_SIDE * GLITTER_SIDE * 4).fill(255);
+    for (let i = 0; i < first.length; i++) {
+        const one = first[i] ?? 0;
+        const two = second[i] ?? 0;
+        const pair = one * SHADES + two;
+        if (known[pair] === 0) mixes[pair] = added(one, two);
+        known[pair] = 1;
+        pixels[i * 4 + 3] = mixes[pair] ?? 0;
+    }
+    return { image: { width: GLITTER_SIDE, height: GLITTER_SIDE, pixels }, wrapS: GX_REPEAT, wrapT: GX_REPEAT };
+}
+
+/** How far a material's corners let it through, on the mean of the ground they cover. */
+function fadeOf(model: ModModel, material: number): number {
+    let [sum, covered] = [0, 0];
+    for (const { v: [a, b, c], material: own } of model.triangles) {
+        if (own !== material) continue;
+        const area = Math.abs((b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z));
+        sum += (area * (a.a + b.a + c.a)) / 3;
+        covered += area;
+    }
+    return covered === 0 ? 255 : sum / covered;
+}
+
+/** The larger of the two sizes a light on water is laid in: the tile's. */
+function coarsest(mat: ModMaterial): CoordMatrix {
+    const [first, ...rest] = [...mat.coords.values()].flatMap(c => (c.matrix ? [c.matrix] : []));
+    guardNotNull(first, 'a light on water moves over it');
+    return rest.reduce<CoordMatrix>((a, b) => [Math.min(a[0], b[0]), 0, 0, 0, Math.min(a[4], b[4]), 0], [first[0], 0, 0, 0, first[4], 0]);
 }
 
 /** Mixes a material's textures as the game does, laid by the first one's coordinates. */
@@ -109,21 +206,23 @@ export function modScenery(source: string, model: ModModel, at?: Placing): Scene
         const main = shownStage(mat);
         if (!main) return { mat, key: undefined, matrix: undefined };
         const key = `${source}/${i}`;
+        const tile = mat.light && coarsest(mat);
+        const laid: CoordMatrix | undefined = tile && [tile[0] / GLITTER_LARGER, 0, 0, 0, tile[4] / GLITTER_LARGER, 0];
         let made: TimgTexture | undefined;
-        textures.set(key, () => (made ??= mix(mat, main)));
-        return { mat, key, matrix: mat.coords.get(main.coord)?.matrix };
+        textures.set(key, () => (made ??= tile ? glitter(model, mat, tile, fadeOf(model, i)) : mix(mat, main)));
+        return { mat, key, matrix: laid ?? mat.coords.get(main.coord)?.matrix };
     });
     const triangles: SceneTriangle[] = [];
     for (const { v, material, cull } of model.triangles) {
         const look = looks[material];
         guardNotNull(look, () => `${source} draws with material ${material}, which it hasn't`);
         const { mat, key, matrix } = look;
-        if (mat.glow) continue;
+        if (mat.shadow) continue;
         const corner = (p: ModelVertex): ModelVertex => {
             const placed = lit(movedCoords(stood(p, at), matrix), mat);
-            return mat.tev ? cornerColour(placed, mat.tev, key !== undefined) : placed;
+            return mat.tev && !mat.light ? cornerColour(placed, mat.tev, key !== undefined) : placed;
         };
-        triangles.push({ v: [corner(v[0]), corner(v[1]), corner(v[2])], texture: key, transparency: mat.transparency, cull });
+        triangles.push({ v: [corner(v[0]), corner(v[1]), corner(v[2])], texture: key, transparency: mat.transparency, cull, blend: mat.light?.blend });
     }
     return { triangles, textures };
 }

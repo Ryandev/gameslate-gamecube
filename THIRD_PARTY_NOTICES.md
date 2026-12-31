@@ -257,6 +257,9 @@ offsets, ids and file layouts:
 
 - `plugin/pikmin/addresses.ts`: the globals from `config/GPIE01_01/symbols.txt` and the fields of its classes.
 - `plugin/pikmin/source.ts`: what each field means.
+- `plugin/pikmin/store.ts`: how an area he has left is kept (`Generator::write`, `ramSaveParameters`, each `doSave`).
+- `plugin/pikmin/areas-left.ts`: where those areas are kept (`GeneratorCache`).
+- `plugin/pikmin/lying-parts.ts`: the parts the radar shows and who holds one (`RadarInfo`, `BTeki`, `BossMgr`).
 - `plugin/pikmin/stages.ts`: the areas' numbers (`StageID`) and the files each loads.
 - `plugin/pikmin/parts.ts`: the ship parts' ids (`UfoPartIndex`) and which the ship does without (`getUfoParts`).
 - `plugin/pikmin/tools/mod.ts`: the model file (`BaseShape::read` and what it calls) and the ground's codes (`MapCode`).

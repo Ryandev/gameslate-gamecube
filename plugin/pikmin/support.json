@@ -24,7 +24,11 @@
         "healthMax"
     ],
     "icons": "none",
-    "reference": [],
+    "reference": [
+        "how_to_play",
+        "colours",
+        "creatures"
+    ],
     "links": [],
     "features": {
         "map.follow": {
@@ -73,12 +77,12 @@
             "seen": "Built from the game's own disc, every area of it."
         },
         "map.playerPosition": {
-            "state": "partial",
-            "note": "Read and tested; not yet seen beside the running game."
+            "state": "yes",
+            "seen": "At the Impact Site, at the spot the game's own map has him, and after a walk."
         },
         "map.playerHeading": {
-            "state": "partial",
-            "note": "Read and tested; not yet seen beside the running game."
+            "state": "yes",
+            "seen": "At the Impact Site, turned as on the game's own map, and after a walk."
         },
         "map.fogOfWar": {
             "state": "no"
@@ -126,10 +130,11 @@
         },
         "map.clearsFound": {
             "state": "partial",
-            "note": "Read and tested; not yet seen beside the running game. Walls and bridges tick only in the area you are in."
+            "note": "Read and tested; not yet seen beside the running game."
         },
         "map.nextMarked": {
-            "state": "no"
+            "state": "partial",
+            "note": "The part Next names is marked; not yet seen beside the running game."
         },
         "map.routes": {
             "state": "no"
@@ -141,12 +146,12 @@
             "state": "na"
         },
         "items.counts": {
-            "state": "partial",
-            "note": "Pikmin outside and in the Onions; not yet seen beside the running game."
+            "state": "yes",
+            "seen": "The Onions on two shared saves, and Pikmin called out of one, as the game counts them."
         },
         "items.vitals": {
             "state": "partial",
-            "note": "Health and the time left of the day; not yet seen beside the running game."
+            "note": "Health was full both times, and the day's clock ran on and stood still in the pause; no number of the game's to put beside them."
         },
         "items.level": {
             "state": "na"
@@ -164,41 +169,49 @@
             "state": "no"
         },
         "missions.main": {
-            "state": "no"
+            "state": "partial",
+            "note": "The 25 parts the ship needs, by area; not yet seen beside the running game."
         },
         "missions.walkthrough": {
-            "state": "no"
+            "state": "partial",
+            "note": "One step at a time: the nearest part he has the Pikmin for; not yet seen beside the running game."
         },
         "missions.side": {
-            "state": "no"
+            "state": "partial",
+            "note": "The five parts the ship can do without; not yet seen beside the running game."
         },
         "missions.optionalBosses": {
             "state": "no"
         },
         "missions.requirements": {
             "state": "partial",
-            "note": "A part's pin says how many Pikmin it takes; the rest comes with Missions."
+            "note": "How many Pikmin, of which colour, and what is in the way; not yet seen beside the running game."
         },
         "missions.collectibles": {
-            "state": "no"
+            "state": "partial",
+            "note": "15 and 29 parts, as the game counts them on two shared saves; none has been seen to tick."
         },
         "missions.showOnMap": {
-            "state": "no"
+            "state": "partial",
+            "note": "Each part's row opens its place on the Map; not yet seen beside the running game."
         },
         "missions.timeline": {
             "state": "no"
         },
         "ref.controls": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The game's own buttons, from its settings file."
         },
         "ref.controllerPicture": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The GameCube pad."
         },
         "ref.onScreen": {
             "state": "no"
         },
         "ref.howToPlay": {
-            "state": "no"
+            "state": "yes",
+            "seen": "A day, carrying and growing, the three colours."
         },
         "ref.moves": {
             "state": "no"
@@ -207,13 +220,15 @@
             "state": "no"
         },
         "ref.enemies": {
-            "state": "no"
+            "state": "yes",
+            "seen": "25 creatures, each with how to beat it."
         },
         "ref.enemyPictures": {
             "state": "no"
         },
         "ref.enemyWeaknesses": {
-            "state": "no"
+            "state": "yes",
+            "seen": "In each creature's own line."
         },
         "ref.enemyFilters": {
             "state": "no"
@@ -228,7 +243,8 @@
             "state": "no"
         },
         "ref.fillsInAsYouPlay": {
-            "state": "no"
+            "state": "yes",
+            "seen": "A creature appears once he has been where it lives."
         },
         "chat.knowsYourGame": {
             "state": "partial",

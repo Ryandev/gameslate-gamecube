@@ -12,6 +12,18 @@ export const hasOnion = (colour: Colour): Condition => ({ flag: onionFlag(colour
  */
 export const workFlag = (stage: number, x: number, z: number): string => `done-${stage}_${Math.trunc(x)}_${Math.trunc(z)}`;
 
+/** The flag that holds once he has set foot in an area. */
+export const beenFlag = (area: string): string => `been-${area}`;
+export const hasBeen = (area: string): Condition => ({ flag: beenFlag(area) });
+
+/**
+ * What to do next, one of them at a time: fetch this part, go to another area, or grow more Pikmin.
+ * The reader picks it (next.ts), for it hangs on how many of each colour he has and on what is near.
+ */
+export const NEXT_AREA = 'next-area';
+export const NEXT_GROW = 'next-grow';
+export const nextFlag = (part: string): string => `next-${part}`;
+
 export const DAY_COUNTER = 'day';
 /** How a Pikmin is grown, in the game's own order. */
 export const GROWTH = ['leaf', 'bud', 'flower'] as const;

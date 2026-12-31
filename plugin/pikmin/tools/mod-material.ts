@@ -1,15 +1,18 @@
 /*! Derived from projectPiki/pikmin (CC0-1.0): a material's file form (Material::read and the PVW structs of PVW.h) and what its flags draw (DGXGraphics::setMaterial, setMatMatrices, PVWTextureData::animate) */
-import type { ModelVertex, Transparency } from '../../gamecube/j3d.js';
+import { guard } from '@mabelguide/sdk';
+import type { Blend, ModelVertex, Transparency } from '../../gamecube/j3d.js';
 import type { Rgba, TevSetup, TevStage } from '../../gamecube/tev.js';
 import type { FileReader } from './reader.js';
 
 /** How a texture's place on a surface is reckoned: u and v from the vertex's own. */
-type CoordMatrix = readonly [number, number, number, number, number, number];
+export type CoordMatrix = readonly [number, number, number, number, number, number];
 
 export interface ModMaterial {
     readonly transparency: Transparency;
-    /** it adds its light to what is behind it, or takes from it: a glow, a shadow */
-    readonly glow: boolean;
+    /** it takes light from what is behind it: a shadow */
+    readonly shadow: boolean;
+    /** it adds its light to what is behind it: the glitter on water */
+    readonly light: { readonly blend: Blend; readonly shows: (alpha: number) => boolean } | undefined;
     readonly hidden: boolean;
     readonly tev: TevSetup | undefined;
     /** the texture attribute each texture map holds */
@@ -31,7 +34,23 @@ const TEXGEN_MATRIX = 1;
 const NO_MATRIX = 0xff;
 const BLEND_MODE_BLEND = 1;
 const GX_ONE = 1;
+/* GXCompare, by number; and GXAlphaOp */
+const COMPARE: readonly ((a: number, ref: number) => boolean)[] = [() => false, (a, r) => a < r, (a, r) => a === r, (a, r) => a <= r, (a, r) => a > r, (a, r) => a !== r, (a, r) => a >= r, () => true];
 const GX_ALWAYS = 7;
+const GX_AND = 0;
+const GX_OR = 1;
+
+const KEY_3 = 4 + 3 * 12;
+/** The first of an animation's keys, where it has any: a value for each of its three channels. */
+function firstKey(f: FileReader): readonly number[] | undefined {
+    const keys = f.u32();
+    if (keys === 0) return undefined;
+    f.skip(4);
+    /* per channel its value, then two slopes */
+    const [x = 0, , , y = 0, , , z = 0] = f.floats(9);
+    f.skip((keys - 1) * KEY_3);
+    return [x, y, z];
+}
 
 /* a key: when, then per channel its own time, value and slope */
 const skipKeys = (f: FileReader, bytes: number): void => f.skip(f.u32() * bytes);
@@ -96,7 +115,7 @@ export function readMaterial(f: FileReader, tevs: readonly TevSetup[]): ModMater
     f.skip(4);
     const colour = f.rgba();
     const kind: Transparency = flags & FLAG.CUTOUT ? 'cutout' : flags & FLAG.BLEND ? 'translucent' : 'opaque';
-    const plain = { transparency: kind, glow: (flags & FLAG.SHADOW) !== 0, hidden: (flags & FLAG.SKIP) !== 0 };
+    const plain = { transparency: kind, shadow: (flags & FLAG.SHADOW) !== 0, light: undefined, hidden: (flags & FLAG.SKIP) !== 0 };
     if (!(flags & FLAG.PVW)) return { ...plain, tev: undefined, maps: [], colour, colourFromVertex: false, alphaFromVertex: false, coords: new Map(), usesNbt: false };
 
     const tev = tevs[f.u32()];
@@ -115,8 +134,10 @@ export function readMaterial(f: FileReader, tevs: readonly TevSetup[]): ModMater
         f.skip(8);
         const mover = f.u32() & 0xff;
         f.skip(8);
-        const still = f.floats(7);
-        for (let keys = 0; keys < 3; keys++) skipKeys(f, 4 + 3 * 12);
+        const [scaleX, scaleY, turn, moveX, moveY, ...pivot] = f.floats(7);
+        /* one that moves is drawn where it starts */
+        const [scale, turned, moved] = [firstKey(f), firstKey(f), firstKey(f)];
+        const still = [scale?.[0] ?? scaleX ?? 1, scale?.[1] ?? scaleY ?? 1, turned?.[2] ?? turn ?? 0, moved?.[0] ?? moveX ?? 0, moved?.[1] ?? moveY ?? 0, ...pivot];
         return { attribute, matrix: mover === NO_MATRIX ? undefined : matrixOf(still) };
     });
 
@@ -141,10 +162,17 @@ export function readMaterial(f: FileReader, tevs: readonly TevSetup[]): ModMater
     };
 }
 
-function pixelMode(compare: number, blend: number): Pick<ModMaterial, 'transparency' | 'glow'> {
-    if ((blend & 0xf) === BLEND_MODE_BLEND) return { transparency: 'translucent', glow: ((blend >> 8) & 0xf) === GX_ONE };
-    const tests = (compare & 0xf) !== GX_ALWAYS || ((compare >> 20) & 0xf) !== GX_ALWAYS;
-    return { transparency: tests ? 'cutout' : 'opaque', glow: false };
+function pixelMode(compare: number, blend: number): Pick<ModMaterial, 'transparency' | 'light'> {
+    const first = { how: compare & 0xf, ref: (compare >> 4) & 0xff };
+    const second = { how: (compare >> 20) & 0xf, ref: (compare >> 24) & 0xff };
+    if ((blend & 0xf) !== BLEND_MODE_BLEND) return { transparency: first.how !== GX_ALWAYS || second.how !== GX_ALWAYS ? 'cutout' : 'opaque', light: undefined };
+    const factors: Blend = { mode: BLEND_MODE_BLEND, src: (blend >> 4) & 0xf, dst: (blend >> 8) & 0xf };
+    if (factors.dst !== GX_ONE) return { transparency: 'translucent', light: undefined };
+    const join = (compare >> 16) & 0xf;
+    const passes = ({ how, ref }: typeof first, alpha: number): boolean => COMPARE[how]?.(alpha, ref) ?? true;
+    guard(join === GX_AND || join === GX_OR, () => `a material joins its two tests by ${join}, which no level's does`);
+    const shows = (alpha: number): boolean => (join === GX_AND ? passes(first, alpha) && passes(second, alpha) : passes(first, alpha) || passes(second, alpha));
+    return { transparency: 'translucent', light: { blend: factors, shows } };
 }
 
 /** A corner's place on the texture, moved as its material moves it. */

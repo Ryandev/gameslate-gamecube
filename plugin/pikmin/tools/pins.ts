@@ -1,7 +1,7 @@
 /*! Derived from projectPiki/pikmin (CC0-1.0): which of its files a day loads (GameCoreSection's generators), when an onion stands where (GenObjectItem::birth), and what each wall and bridge is (its ObjTypes, WorkObjectMgr's names) */
 import type { Condition, MapLandmark } from '@mabelguide/sdk';
-import { COLOUR_NAMES, colourAt, DAY_COUNTER, hasOnion, workFlag } from '../flags.js';
-import { hasPart, PARTS } from '../parts.js';
+import { COLOUR_NAMES, colourAt, DAY_COUNTER, hasBeen, hasOnion, workFlag } from '../flags.js';
+import { hasPart, movedPin, PARTS, partMoved, partSeen, UNSEEN_PART, unseenPin } from '../parts.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import type { Area } from '../stages.js';
 import type { Generator } from './gen.js';
@@ -22,6 +22,7 @@ type Pin = Pick<MapLandmark, 'id' | 'label' | 'category'> & Partial<MapLandmark>
 
 /* a colour each, for the Map draws most kinds of pin in one: an Onion has its own, so blue is only the blue one's */
 const PART_TINT = 'orange';
+const LEFT_TINT = 'grey';
 const SHIP_TINT = 'green';
 const BOMB_TINT = 'purple';
 const TINTS = { blue: 'blue', red: 'red', yellow: 'yellow' } as const;
@@ -51,19 +52,52 @@ function onion(colour: number, name: string): Pin | undefined {
     };
 }
 
-function part(id: string, loads: readonly Load[], held: boolean): Pin | undefined {
+/* three pins in one spot, one of them there at a time: a part goes by its name once he has seen it, as in the game */
+function part(id: string, loads: readonly Load[], held: boolean, area: Area): Pin[] {
     const known = PARTS.find(p => p.id === id);
-    if (!known) return undefined;
+    if (!known) return [];
     const load = loads.find(l => l.id === id);
-    const lines = [
+    const context = [
         held ? 'A creature here holds it: beat it first.' : undefined,
         load && `It takes ${load.least} Pikmin to carry it; there is room for ${load.most}.`,
         known.optional ? 'The ship can fly home without it.' : undefined,
-    ].filter(l => l !== undefined);
-    return { id, label: known.name, category: PIN_CATEGORIES.parts, tint: PART_TINT, collectedBy: hasPart(id), ...(lines.length ? { context: lines.join(' ') } : {}) };
+    ]
+        .filter(l => l !== undefined)
+        .join(' ');
+    const lies: Pick<Pin, 'category' | 'tint' | 'collectedBy' | 'context'> = { category: PIN_CATEGORIES.parts, tint: PART_TINT, collectedBy: hasPart(id), ...(context ? { context } : {}) };
+    return [
+        { id: unseenPin(id), label: UNSEEN_PART, ...lies, revealWhen: hasBeen(area.id), hiddenWhen: { any: [partSeen(id), partMoved(id)] } },
+        { id, label: known.name, ...lies, revealWhen: partSeen(id), hiddenWhen: { any: [{ not: partSeen(id) }, partMoved(id)] } },
+        {
+            id: movedPin(id),
+            label: 'A ship part lay here',
+            category: PIN_CATEGORIES.parts,
+            tint: LEFT_TINT,
+            hiddenWhen: { not: partMoved(id) },
+            context: 'It has been carried some of the way, and lies where it was put down. While you are in this area the Map shows that spot too.',
+        },
+    ];
 }
 
-function pinOf({ thing, name, at }: Generator, area: Area, loads: readonly Load[]): Pin | undefined {
+function pinsOf(placed: Generator, area: Area, loads: readonly Load[]): Pin[] {
+    const { thing } = placed;
+    switch (thing.kind) {
+        case 'pellet':
+            return part(thing.pellet, loads, false, area);
+        case 'creature':
+            return part(thing.pellet, loads, true, area);
+        case 'boss':
+            return thing.carries === undefined ? [] : part(loads[thing.carries]?.id ?? '', loads, true, area);
+        case 'item':
+        case 'work':
+        case 'other': {
+            const pin = fixedPin(placed, area);
+            return pin ? [pin] : [];
+        }
+    }
+}
+
+function fixedPin({ thing, name, at }: Generator, area: Area): Pin | undefined {
     const spot = `${Math.trunc(at[0])}_${Math.trunc(at[2])}`;
     const done = (x: number, z: number): Condition => ({ flag: workFlag(area.stage, x, z) });
     switch (thing.kind) {
@@ -81,11 +115,8 @@ function pinOf({ thing, name, at }: Generator, area: Area, loads: readonly Load[
             return bridge === undefined ? undefined : { id: `bridge_${spot}`, label: bridge, category: PIN_CATEGORIES.works, collectedBy: done(at[0], at[2]), context: BUILD };
         }
         case 'pellet':
-            return part(thing.pellet, loads, false);
         case 'creature':
-            return part(thing.pellet, loads, true);
         case 'boss':
-            return thing.carries === undefined ? undefined : part(loads[thing.carries]?.id ?? '', loads, true);
         case 'other':
             return undefined;
     }
@@ -100,9 +131,7 @@ export function areaPins(area: Area, placed: readonly PlacedOn[], loads: readonl
     const pins: MapLandmark[] = [];
     const ids = new Map<string, number>();
     for (const { things, days } of placed)
-        for (const g of things) {
-            const pin = pinOf(g, area, loads);
-            if (!pin) continue;
+        for (const [g, pin] of things.flatMap(g => pinsOf(g, area, loads).map(pin => [g, pin] as const))) {
             const hiddenWhen = both(pin.hiddenWhen, days && awayOutside(days));
             /* a spot with bomb rocks on several days has a pin for each */
             const no = ids.get(pin.id) ?? 0;

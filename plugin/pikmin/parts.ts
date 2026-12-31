@@ -45,3 +45,15 @@ export const PARTS: readonly Part[] = [
 /** The flag that holds once a part is on the ship. */
 export const partFlag = (id: string): string => `part-${id}`;
 export const hasPart = (id: string): Condition => ({ flag: partFlag(id) });
+
+/** The flag that holds once he has come near it, or has it: the game tells him its name then. */
+export const seenFlag = (id: string): string => `seen-${id}`;
+export const partSeen = (id: string): Condition => ({ flag: seenFlag(id) });
+/** The flag that holds while it lies some way from where it lay at first, and not on the ship. */
+export const movedFlag = (id: string): string => `moved-${id}`;
+export const partMoved = (id: string): Condition => ({ flag: movedFlag(id) });
+/** What a part is called until he has seen it: the game's radar shows where they are, and names none. */
+export const UNSEEN_PART = 'Ship part';
+/** Its pins: by its name once he has seen it, one that names nothing before, and one where it lay once it has been moved. */
+export const unseenPin = (id: string): string => `${id}_unseen`;
+export const movedPin = (id: string): string => `${id}_moved`;

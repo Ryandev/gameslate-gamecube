@@ -81,12 +81,20 @@ export interface FakeMod {
     readonly mixes?: 'texture' | 'register';
     readonly register?: Vec;
     readonly flags?: number;
+    /** makes it the light on water: the texture twice over itself, `times` as fine the second time, all of it added, or with `over` mixed with what is under it as any see-through thing is */
+    readonly light?: { readonly times: number; readonly compare?: number; readonly over?: boolean };
+    /** the texture's sixteen points, in place of one shade */
+    readonly texels?: readonly number[];
     /** moves what hangs on the one part */
     readonly moved?: Vec;
     readonly paths?: readonly (readonly [number, number])[];
 }
 
 const PVW = 1;
+/* a test that lets everything through, twice; and a source by its alpha, added to what is there */
+const ALWAYS_BOTH = 0x00710007;
+const ADDED = 0x3141;
+const MIXED_OVER = 0x3541;
 const COORDS = 8;
 const BOTH_SIDES = 2;
 const [TEXC, C0, ZERO_C, TEXA, ZERO_A] = [8, 2, 15, 4, 7];
@@ -114,23 +122,35 @@ export function buildMod(f: FakeMod = {}): Uint8Array {
     });
     chunk(0x20, b => {
         line(b.u32(1)).u16(4).u16(4).u32(0).raw(new Uint8Array(20)).u32(32);
-        for (let i = 0; i < 16; i++) b.u16(f.texel ?? 0xf800);
+        for (let i = 0; i < 16; i++) b.u16(f.texels?.[i] ?? f.texel ?? 0xf800);
     });
     chunk(0x22, b => line(b.u32(1)).u16(0).u16(0).u16(0).raw(new Uint8Array(6)));
     chunk(0x30, b => {
         line(b.u32(1).u32(1));
         const [r, g, blue] = f.register ?? [0, 0, 0];
         for (let i = 0; i < 3; i++) b.u16(r).u16(g).u16(blue).u16(255).raw(new Uint8Array(8)).u32(0).u32(0);
-        b.raw(new Uint8Array(16)).u32(1);
+        b.raw(new Uint8Array(16)).u32(f.light ? 2 : 1);
+        if (f.light) b.u8(0).u8(1).u8(1).u8(4).u8(0).u8(0).u16(0).raw([15, 15, 15, 8, 0, 0, 0, 0, 0, 0, 0, 0]).raw([7, 7, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0]);
         b.u8(0).u8(0).u8(0).u8(4).u8(0).u8(0).u16(0);
-        const mixer = (d: number, zero: number) => b.u8(zero).u8(zero).u8(zero).u8(d).u8(0).u8(0).u8(0).u8(0).u8(0).raw([0, 0, 0]);
+        /* on the light, the second reading lets through only what the first had */
+        const mixer = (d: number, zero: number) => (f.light ? b.u8(zero).u8(0).u8(d).u8(zero) : b.u8(zero).u8(zero).u8(zero).u8(d)).u8(0).u8(0).u8(0).u8(0).u8(0).raw([0, 0, 0]);
         mixer(f.mixes === 'register' ? C0 : TEXC, ZERO_C);
         mixer(TEXA, ZERO_A);
         b.u32(f.flags ?? (PVW | 0x100)).u32(0).raw([255, 255, 255, 255]);
         b.u32(0).raw([255, 255, 255, 255]).raw(new Uint8Array(8)).u32(0).u32(0).u32(0).u32(0);
-        b.u32(0).u32(0).u32(0).u32(0).u32(0).raw(new Uint8Array(12));
-        b.u32(1).u8(0).u8(1).u8(4).u8(0);
-        b.u32(1).u32(0).raw(new Uint8Array(8)).u32(0xff).raw(new Uint8Array(8 + 28)).u32(0).u32(0).u32(0);
+        if (f.light) b.u32(1).u32(f.light.compare ?? ALWAYS_BOTH).u32(0).u32(f.light.over ? MIXED_OVER : ADDED).u32(0).raw(new Uint8Array(12));
+        else b.u32(0).u32(0).u32(0).u32(0).u32(0).raw(new Uint8Array(12));
+        const scales = f.light ? [1, f.light.times] : [undefined];
+        b.u32(scales.length);
+        scales.forEach((_, slot) => b.u8(slot).u8(1).u8(4).u8(0));
+        b.u32(scales.length);
+        for (const scale of scales) {
+            b.u32(0).raw(new Uint8Array(8)).u32(scale === undefined ? 0xff : 0).raw(new Uint8Array(8 + 28));
+            /* one key of its size, and none of its turn or place */
+            if (scale === undefined) b.u32(0);
+            else b.u32(1).u32(0).f32(scale).f32(0).f32(0).f32(scale).f32(0).f32(0).f32(1).f32(0).f32(0);
+            b.u32(0).u32(0);
+        }
     });
     chunk(0x40, b => line(b.u32(1)).u16(0));
     chunk(0x50, b => {

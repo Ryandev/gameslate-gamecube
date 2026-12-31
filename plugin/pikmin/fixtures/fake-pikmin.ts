@@ -3,13 +3,14 @@ import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { BOX_FUNCTIONS, BOX_IN_PLACE, BRIDGE_FUNCTIONS, KIND, PIKMIN_OFFSETS as O, PIKMIN_SYMBOLS as S, SCREEN, SECTION } from '../addresses.js';
 import { MEM1_END, MEM1_START } from '../../gamecube/mem1.js';
 import { PARTS } from '../parts.js';
+import { fakeStore, type FakeAreaLeft } from './fake-store.js';
 import { PIKMIN_US_BUILD } from '../stages.js';
 
 /*
  * Hand-made Pikmin memory for tests: a MEM1 with only what the pack reads written into it, at the
  * places addresses.ts names. Values are made up; none is copied from a save.
  */
-const PLACE = { settings: 0x80500000, movies: 0x80501000, area: 0x80502000, system: 0x80503000, player: 0x80504000, parts: 0x80505000, items: 0x80510000, fixed: 0x80511000, works: 0x80512000, captains: 0x80513000, list: 0x80513100, captain: 0x80514000, props: 0x80516000, map: 0x80518000, things: 0x80600000 } as const;
+const PLACE = { settings: 0x80500000, movies: 0x80501000, area: 0x80502000, system: 0x80503000, player: 0x80504000, parts: 0x80505000, items: 0x80510000, fixed: 0x80511000, works: 0x80512000, captains: 0x80513000, list: 0x80513100, captain: 0x80514000, props: 0x80516000, map: 0x80518000, told: 0x80519000, radar: 0x8051a000, kept: 0x8051b000, keptAreas: 0x8051c000, keptBytes: 0x80520000, lying: 0x80700000, things: 0x80600000 } as const;
 const THING_BYTES = 0x1000;
 const PART_BYTES = 0xe0;
 
@@ -17,8 +18,19 @@ export type FakeWork =
     | { readonly kind: 'wall'; readonly at: readonly [number, number]; readonly stage: number }
     | { readonly kind: 'bridge'; readonly at: readonly [number, number]; readonly built: number }
     | { readonly kind: 'box'; readonly at: readonly [number, number]; readonly to: readonly [number, number]; readonly inPlace: boolean }
+    /** the ship, on the walls' list */
+    | { readonly kind: 'ship'; readonly at: readonly [number, number] }
     /** a thing on the same list that is none of them: an onion */
     | { readonly kind: 'onion' };
+
+export interface FakeLying {
+    readonly id: string;
+    readonly at: readonly [number, number, number];
+    /** where it lay at first; absent: where it is */
+    readonly from?: readonly [number, number, number];
+    /** who has it */
+    readonly in?: 'creature' | 'big';
+}
 
 export interface FakePikmin {
     section?: number;
@@ -35,6 +47,8 @@ export interface FakePikmin {
     hour?: number;
     /** the ids of the parts on the ship */
     parts?: readonly string[];
+    /** the names the ship's parts go by, from the first, where they aren't ours */
+    partNames?: readonly string[];
     /** how many parts the ship is said to have */
     partCount?: number;
     /** bit by bit: blue, red, yellow; above them, which has been opened */
@@ -44,6 +58,12 @@ export interface FakePikmin {
     /** colour by colour, with him, idle, at work, in the ground */
     outside?: readonly (readonly [number, number, number, number])[];
     works?: readonly FakeWork[];
+    /** the parts the radar shows */
+    lying?: readonly FakeLying[];
+    /** the ids of the parts he has come near */
+    seen?: readonly string[];
+    /** the areas he has left */
+    left?: readonly FakeAreaLeft[];
     at?: readonly [number, number, number] | null;
     facing?: number;
     health?: number;
@@ -85,8 +105,9 @@ export function fakePikminMem1(f: FakePikmin = {}): Uint8Array {
     u8(PLACE.player + O.p_onions, f.onions ?? 0b010);
     u8(PLACE.player + O.p_firstDay, f.firstDay ? 1 : 0);
     /* back to front: a part goes by its id, never by its place in the list */
-    [...PARTS].reverse().forEach(({ id }, i) => {
-        [...id].forEach((c, k) => u8(PLACE.parts + i * PART_BYTES + O.u_id + k, c.charCodeAt(0)));
+    PARTS.forEach(({ id }, i) => {
+        /* on the choice of areas the game hasn't written their names yet (seen on the gaming PC, 2026-12-31) */
+        if (f.screen !== SCREEN.areas) [...(f.partNames?.[i] ?? id)].forEach((c, k) => u8(PLACE.parts + i * PART_BYTES + O.u_id + k, c.charCodeAt(0)));
         u8(PLACE.parts + i * PART_BYTES + O.u_got, f.parts?.includes(id) ? 1 + (i % 2) : 0);
     });
     (f.inside ?? []).forEach((grown, c) => grown.forEach((n, g) => u32(S.onions + (c * 3 + g) * 4, n)));
@@ -99,14 +120,16 @@ export function fakePikminMem1(f: FakePikmin = {}): Uint8Array {
     (f.works ?? []).forEach((w, i) => {
         const thing = PLACE.things + i * THING_BYTES;
         const link = thing + THING_BYTES - 0x20;
-        const list = w.kind === 'wall' || w.kind === 'onion' ? 'fixed' : 'works';
+        const list = w.kind === 'wall' || w.kind === 'onion' || w.kind === 'ship' ? 'fixed' : 'works';
         u32(ends[list], link);
         u32(link + O.o_thing, thing);
         ends[list] = link + O.o_next;
         if (w.kind === 'onion') return u32(thing + O.t_kind, 16);
         f32(thing + O.t_position, w.at[0]);
         f32(thing + O.t_position + 8, w.at[1]);
-        if (w.kind === 'wall') {
+        if (w.kind === 'ship') {
+            u32(thing + O.t_kind, KIND.ship);
+        } else if (w.kind === 'wall') {
             u32(thing + O.t_kind, KIND.firstWall + (i % 4));
             u32(thing + O.w_stages, STAGES);
             u32(thing + O.w_stage, w.stage);
@@ -132,6 +155,55 @@ export function fakePikminMem1(f: FakePikmin = {}): Uint8Array {
                 if (j % 2 === 1 && j < w.built * 2) u8(shown + index, 1);
             }
         }
+    });
+    const text = (at: number, letters: string) => [...letters].forEach((c, k) => u8(at + k, c.charCodeAt(0)));
+    const vec = (at: number, v: readonly [number, number, number]) => v.forEach((n, i) => f32(at + i * 4, n));
+
+    u32(PLACE.player + O.p_told, PLACE.told);
+    /* the four bytes of the parts lie behind others, which say nothing of them */
+    u32(PLACE.told, 0xffffffff);
+    PARTS.forEach(({ id }, i) => f.seen?.includes(id) && u8(PLACE.told + 4 + (i >> 3), (mem[PLACE.told + 4 + (i >> 3) - MEM1_START] ?? 0) | (1 << (i & 7))));
+
+    u32(S.radar, PLACE.radar);
+    let shown = PLACE.radar + O.r_first;
+    (f.lying ?? []).forEach((part, i) => {
+        const thing = PLACE.lying + i * THING_BYTES;
+        const [link, who] = [thing + 0x800, thing + 0x900];
+        u32(shown, link);
+        u32(link + O.r_thing, thing);
+        shown = link + O.r_next;
+        vec(thing + O.t_position, part.at);
+        if (part.in === 'creature') {
+            u32(thing + O.t_kind, KIND.creature);
+            u32(thing + O.e_who, who);
+            text(who + O.e_holds, part.id);
+        } else if (part.in === 'big') {
+            u32(thing + O.t_kind, KIND.firstBig + 3);
+            text(thing + O.g_holds, part.id);
+        } else {
+            u32(thing + O.t_kind, KIND.thing);
+            u32(thing + O.l_what, who);
+            text(who + O.l_id, part.id);
+            vec(thing + O.l_from, part.from ?? part.at);
+        }
+    });
+
+    u32(S.kept, PLACE.kept);
+    u32(PLACE.kept + O.k_bytes, PLACE.keptBytes);
+    let last = PLACE.kept + O.k_first;
+    let from = 0;
+    (f.left ?? []).forEach((area, i) => {
+        const at = PLACE.keptAreas + i * 0x40;
+        const { data, sizes } = fakeStore(area);
+        u32(last, at);
+        last = at + O.k_next;
+        u32(at + O.k_stage, area.stage);
+        u32(at + O.k_at, from);
+        u32(at + O.k_total, data.length);
+        sizes.bytes.forEach((n, k) => u32(at + O.k_sizes + k * 4, n));
+        [sizes.placers, sizes.things, sizes.parts].forEach((n, k) => u32(at + O.k_counts + k * 4, n));
+        mem.set(data, PLACE.keptBytes + from - MEM1_START);
+        from += data.length;
     });
     if (f.at === null) return mem;
     u32(S.captains, PLACE.captains);
