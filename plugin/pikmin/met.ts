@@ -4,7 +4,8 @@ import type { Mem1Reader } from '../gamecube/mem1.js';
 import type { PikminRaw } from './source.js';
 
 /*
- * The creatures nobody expects, which Ref keeps to itself until he has been near one. The game
+ * The creatures nobody expects, which Ref and the Map keep to themselves until he has been near one, or has
+ * seen the part it holds. The game
  * notes most of them for his log, and forgets all but the beaten at the end of the day; so what
  * is seen here is kept for as long as he plays on.
  */
@@ -49,12 +50,15 @@ function near(area: PikminRaw['area']): string[] {
 
 export type MetKeeper = (raw: PikminRaw) => ReadonlySet<string>;
 
+/** Those whose part he has seen, or has. */
+const knownByPart = (story: PikminRaw['story']): string[] => SURPRISES.filter(({ holds }) => holds !== undefined && (story?.seen.has(holds) === true || story?.parts.get(holds) === true)).map(s => s.id);
+
 /** Whom he has met so far, from one read to the next, until he leaves for the titles. */
 export function metKeeper(): MetKeeper {
     const met = new Set<string>();
     return raw => {
         if (!raw.playing) met.clear();
-        for (const id of [...(raw.story?.met ?? []), ...near(raw.area)]) met.add(id);
+        for (const id of [...(raw.story?.met ?? []), ...near(raw.area), ...knownByPart(raw.story)]) met.add(id);
         return met;
     };
 }

@@ -99,18 +99,17 @@ export function placedAs(thing: Generator['thing']): CreatureId | undefined {
     return thing.type === EGG ? 'smoky-progg' : CREATURES.get(thing.type);
 }
 
-/** One worth a mark of its own, for nobody expects it: "?" until he has met it. Done once the part it held is on the ship. */
-function boss({ thing, at }: Generator, area: Area): Pin[] {
+/** One worth a mark of its own, for nobody expects it: "?" until he has met it. Done once the part this very one held is on the ship: others of its kind may hold none. */
+function boss({ thing, at }: Generator, area: Area, holds?: string): Pin[] {
     const is = placedAs(thing);
-    const known = SURPRISES.find(s => s.id === is);
-    if (is === undefined || !known) return [];
+    if (is === undefined || !SURPRISES.some(s => s.id === is)) return [];
     return [
         {
             id: `boss_${is}_${Math.trunc(at[0])}_${Math.trunc(at[2])}`,
             label: creatureTitle(is),
             category: PIN_CATEGORIES.bosses,
             revealWhen: { all: [hasBeen(area.id), hasMet(is)] },
-            ...(known.holds === undefined ? {} : { collectedBy: hasPart(known.holds) }),
+            ...(PARTS.some(p => p.id === holds) && holds !== undefined ? { collectedBy: hasPart(holds) } : {}),
         },
     ];
 }
@@ -121,9 +120,11 @@ function pinsOf(placed: Generator, area: Area, loads: readonly Load[]): Pin[] {
         case 'pellet':
             return part(thing.pellet, loads, false, area);
         case 'creature':
-            return [...part(thing.pellet, loads, true, area), ...boss(placed, area)];
-        case 'boss':
-            return [...(thing.carries === undefined ? [] : part(loads[thing.carries]?.id ?? '', loads, true, area)), ...boss(placed, area)];
+            return [...part(thing.pellet, loads, true, area), ...boss(placed, area, thing.pellet)];
+        case 'boss': {
+            const held = thing.carries === undefined ? undefined : loads[thing.carries]?.id;
+            return [...(held === undefined ? [] : part(held, loads, true, area)), ...boss(placed, area, held)];
+        }
         case 'item':
         case 'work':
         case 'other': {

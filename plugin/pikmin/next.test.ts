@@ -102,6 +102,17 @@ describe('what to do next, case by case', () => {
         expect(pickNext(now)).toBe(NEXT_GROW);
     });
 
+    it('PIKMIN-41: with no part left where he is, the colour a part elsewhere asks for, not the one he has most of', () => {
+        const but = (id: string) => ({ ship: PARTS.map(p => p.id).filter(p => p !== id) });
+        expect(pick('impact-site', { red: 80, blue: 3 }, but('uf10'))).toBe(nextGrow('blue'));
+        /* the last one takes some of each: he has no blue ones */
+        expect(pick('distant-spring', { red: 80, yellow: 50 }, but('un11'))).toBe(nextGrow('blue'));
+        /* a part that waits for an Onion he hasn't found is passed over for one he can grow for */
+        const now: Now = { area: 'distant-spring', open: new Set(['distant-spring', 'impact-site']), onions: new Set(['red', 'yellow']), has: { ...none, red: 80 }, onShip: id => id !== 'un08' && id !== 'un14', fromShip: () => 0 };
+        expect(pickNext(now)).toBe(nextGrow('yellow'));
+        expect(pickNext({ ...now, onShip: id => id !== 'un08' })).toBe(NEXT_GROW);
+    });
+
     it('PIKMIN-41: a part fetched out of its turn, a day lost and every Pikmin lost each leave a step he can do', () => {
         /* the farther one first: the nearer is still next, and never the one he has */
         expect(pick('forest-of-hope', { red: 60, yellow: 20 }, { ship: ['ust5'] })).toBe(nextFlag('ust4'));
@@ -121,9 +132,9 @@ interface Played {
 /**
  * A whole game, day after day, by a player who does what Next says and nothing else. An Onion
  * found gives its first Pikmin, a day grows `grows` of every colour he has, and `aDay` parts at
- * most come home before the sun sets.
+ * most come home before the sun sets. With `onlyTold` nothing grows but the colour Next names, on the day it does.
  */
-function play({ grows, aDay }: { readonly grows: number; readonly aDay: number }): { days: Played[]; ship: string[] } {
+function play({ grows, aDay, onlyTold = false }: { readonly grows: number; readonly aDay: number; readonly onlyTold?: boolean }): { days: Played[]; ship: string[] } {
     const ship: string[] = [];
     const onions = new Set<Colour>(['red']);
     const has: Record<Colour, number> = { ...none };
@@ -131,6 +142,14 @@ function play({ grows, aDay }: { readonly grows: number; readonly aDay: number }
     const now = (area: string | undefined): Now => ({ area, open: openAt(ship.length), onions, has, onShip: id => ship.includes(id), fromShip: id => PART_NOTES.findIndex(p => p.id === id) });
     /* nothing he could do is ever passed over for growing */
     const idle = (): boolean => PART_NOTES.every(p => ship.includes(p.id) || !openAt(ship.length).has(p.area) || !canFetch(p, has)) && AREAS.every(a => !a.onion || onions.has(a.onion) || !openAt(ship.length).has(a.id));
+    /* some part he may go for asks for more of this colour, and for none he can't grow */
+    const helps = (colour: Colour): boolean =>
+        PART_NOTES.some(p => {
+            if (ship.includes(p.id) || !openAt(ship.length).has(p.area)) return false;
+            const wants = (c: Colour): number => Math.max(p.helpers?.[c] ?? 0, p.carriers === c ? p.least : 0);
+            const tooFew = !p.carriers && COLOURS.reduce((sum, c) => sum + has[c], 0) < p.least;
+            return COLOURS.every(c => onions.has(c) || has[c] >= wants(c)) && (has[colour] < wants(colour) || tooFew);
+        });
     for (let day = 1; day <= 90 && ship.length < PARTS.length; day++) {
         const steps: string[] = [];
         const step = (area: string | undefined): string => {
@@ -138,6 +157,8 @@ function play({ grows, aDay }: { readonly grows: number; readonly aDay: number }
             if (next === undefined) throw new Error(`day ${day}: nothing to do with ${ship.length} parts`);
             expect(NEXT_FLAGS).toContain(next);
             if (next?.startsWith(NEXT_GROW)) expect(idle(), `day ${day}: told to grow`).toBe(true);
+            const grown = COLOURS.find(c => nextGrow(c) === next);
+            if (grown) expect(helps(grown), `day ${day}: ${next} brings no part nearer`).toBe(true);
             steps.push(next);
             return next;
         };
@@ -160,9 +181,12 @@ function play({ grows, aDay }: { readonly grows: number; readonly aDay: number }
                 if (OPTIONAL.includes(part.id)) expect(PART_NOTES.filter(p => p.area === area && !OPTIONAL.includes(p.id) && !ship.includes(p.id) && canFetch(p, has))).toEqual([]);
                 ship.push(part.id);
                 home++;
-            } else break;
+            } else {
+                if (onlyTold) COLOURS.forEach(c => nextGrow(c) === next && (has[c] += grows));
+                break;
+            }
         }
-        COLOURS.forEach(c => onions.has(c) && (has[c] += grows));
+        if (!onlyTold) COLOURS.forEach(c => onions.has(c) && (has[c] += grows));
         days.push({ day, steps });
     }
     return { days, ship };
@@ -173,6 +197,10 @@ describe('what to do next, over whole games', () => {
         const { ship } = play({ grows, aDay });
         expect([...ship].sort()).toEqual(PARTS.map(p => p.id).sort());
         expect(ship.at(-1)).toBe('un11');
+    });
+
+    it.each([5, 25])('PIKMIN-41: a player who grows only the colour it names, $0 at a time, brings home every part too', grows => {
+        expect([...play({ grows, aDay: 3, onlyTold: true }).ship].sort()).toEqual(PARTS.map(p => p.id).sort());
     });
 
     it('PIKMIN-36: at an ordinary pace the 25 the ship needs are home well before day 30', () => {

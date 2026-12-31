@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (side+collectibles) | ref (5), wayfind UI |
 
-**3.5 stars: 75%**
+**3.5 stars: 74%**
 
-Map 20 of 25, Items 2 of 2, Missions 4 of 8, Manual 8 of 14, Chat 0 of 3
+Map 19 of 25, Items 2 of 2, Missions 4 of 8, Manual 8 of 14, Chat 0 of 3
 
 Not in this game: Switch floors (No area has one floor over another); Floor names as in the game (No area has one floor over another); Other floors shown faintly (No area has one floor over another); People (Nobody else is there to meet); Rivals and other players (There are no rivals and no other players); Exits (An area has no ways out: areas are chosen on a screen of their own); Tap a stair to change floor (No area has one floor over another); Items carried (Nothing is carried in a bag); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience); The game's own pictures (Nothing is carried in a bag); Tap an item for what it does (Nothing is carried in a bag); Where to find each item (Nothing is carried in a bag); Show an item on the map (Nothing is carried in a bag)
 
@@ -70,7 +70,7 @@ only names are here.
 - **A part put down on the way** has a mark that follows it while he is in its area. Elsewhere its first spot says that
   it lay there.
 - **Pins:** the ship, the Onions, the 30 ship parts, walls, bridges, ramps, boxes to push, and bomb rocks. A part a
-  creature holds is marked where the creature lives. The eight creatures nobody expects have a mark of their own, "?" until he has met one. An area has no ways out: areas are chosen on a screen of their own.
+  creature holds is marked where the creature lives. The eight creatures nobody expects have a mark of their own, "?" until he has met one or seen the ship part it holds; a snagret under the ground isn't drawn. An area has no ways out: areas are chosen on a screen of their own.
 - **Creatures:** those of the area he is in, where each stands now, with the life its gauge shows. A card says how to beat it.
 - **Days:** the disc lists which files count on which days. Only bomb rocks differ so far as pins go.
 

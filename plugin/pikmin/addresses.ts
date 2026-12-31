@@ -112,6 +112,8 @@ export const PIKMIN_OFFSETS = {
     g_holds: 0x31c,
     g_alive: 0x2b8,
     g_visible: 0x2ba,
+    /* it casts a shadow */
+    g_shadow: 0x2be,
     g_left: 0x2c4,
     g_full: 0x2c8,
     /* a thing to carry: where it lay at first, and what it is */

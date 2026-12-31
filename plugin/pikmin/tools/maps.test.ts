@@ -45,19 +45,22 @@ describe('pins', () => {
         const pins = pinsFor([
             { thing: { boss: 0, carries: 1 }, at: [2, 0, 2] },
             { thing: { creature: 9, holds: 'uf09' }, at: [3, 0, 3] },
+            /* another of the first kind, that holds nothing */
+            { thing: { boss: 0, carries: -1 }, at: [8, 0, 8] },
             /* the great egg, an ordinary one, a flower, a spring */
             { thing: { creature: 21, holds: 'none' }, at: [4, 0, 4] },
             { thing: { creature: 4, holds: 'none' }, at: [5, 0, 5] },
             { thing: { boss: 5, carries: -1 }, at: [6, 0, 6] },
             { thing: { boss: 9, carries: -1 }, at: [7, 0, 7] },
         ]).filter(p => p.category === 'bosses');
-        expect(pins.map(p => [p.id, p.label])).toEqual([['boss_long-legs_2_2', 'Beady Long Legs'], ['boss_puffstool_3_3', 'Puffstool'], ['boss_smoky-progg_4_4', 'Smoky Progg']]);
+        expect(pins.map(p => [p.id, p.label])).toEqual([['boss_long-legs_2_2', 'Beady Long Legs'], ['boss_puffstool_3_3', 'Puffstool'], ['boss_long-legs_8_8', 'Beady Long Legs'], ['boss_smoky-progg_4_4', 'Smoky Progg']]);
         const [legs] = pins;
         const been = { [`been-${area.id}`]: true };
         expect(holds(legs?.revealWhen, state({}, { ...been, 'met-long-legs': false }))).toBe(false);
         expect(holds(legs?.revealWhen, state({}, { ...been, 'met-long-legs': true }))).toBe(true);
         expect(holds(legs?.collectedBy, state({}, { 'part-uf03': true }))).toBe(true);
-        expect(pins[2]?.collectedBy).toBeUndefined();
+        /* those that hold no part never tick: the great egg, and the second of a kind whose first held one */
+        expect(pins.map(p => p.collectedBy !== undefined)).toEqual([true, true, false, false]);
     });
 
     it('PIKMIN-33: a part is a ship part to someone who has only set foot there, and goes by its name once seen', () => {

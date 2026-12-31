@@ -83,8 +83,8 @@ reader and the Map, round 2 (2026-12-31) the water, the areas he has left, Missi
   _(the lead, 2026-12-31)_
 
 - **PIKMIN-41** A step of Next that has one place opens it on the Map, and that place is on the map built from the disc.
-  "Grow more Pikmin" names the colour he is short of and marks its Onion, only when he has found that Onion; else it says
-  what to do and marks nothing. The first Onion, which the game counts as found before he has seen it, is marked too. A
+  "Grow more Pikmin" names the colour he is short of, for a part where he is or else in another open area, and marks
+  its Onion, only when he has found that Onion; else it says what to do and marks nothing. The first Onion, which the game counts as found before he has seen it, is marked too. A
   part fetched out of turn, a day lost and every Pikmin lost each leave a step he can do. _(the lead, 2026-12-31: "never
   a mark for the sake of the mark")_
 - **PIKMIN-42** A list says which ship parts are left, by area, for areas he has been to: how many, and a name only for a
@@ -96,9 +96,11 @@ reader and the Map, round 2 (2026-12-31) the water, the areas he has left, Missi
 
 - **PIKMIN-44** The creatures of the area he is in are on the Map where the game has them now, each by its name, with the
   life the game's own gauge shows; one without a gauge has none. One that is beaten, one still in the ground, and what is no
-  creature (flowers, jets of fire, pearls, eggs) are left out. A read that fails drops the whole sample. _(the lead,
+  creature (flowers, jets of fire, pearls, eggs) are left out. So is a snagret while it is under the ground. A read that
+  fails drops the whole sample. _(the lead,
   2026-12-31)_
-- **PIKMIN-45** Each of the eight that nobody expects has a mark where the disc has it, done once the part it held is home.
+- **PIKMIN-45** Each of the eight that nobody expects has a mark where the disc has it, done once the part that very one held is home;
+  one that holds none, as two of the three snagrets, is never done.
   It is "?" there, and where it walks, until he has met it (PIKMIN-38). The card of a creature or a boss says how to beat
   it. _(the lead, 2026-12-31)_
 

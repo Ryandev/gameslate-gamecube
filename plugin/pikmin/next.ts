@@ -32,22 +32,23 @@ const isNeeded = (id: string): boolean => PARTS.some(p => p.id === id && !p.opti
  */
 const firstOnion = ({ onion }: Area, { has, onShip }: Now): Colour | undefined => (onion === FIRST_COLOUR && COLOURS.every(c => has[c] === 0) && !PARTS.some(p => onShip(p.id)) ? onion : undefined);
 
-/** How many more of which colour a part asks for; without a colour, any will do. */
-function lacking({ least, carriers, helpers = {} }: PartNotes, has: Pikmin): { readonly many: number; readonly colour: Colour | undefined } {
+/** How many more a part asks for, and of which colours; without one, any will do. */
+function lacking({ least, carriers, helpers = {} }: PartNotes, has: Pikmin): { readonly many: number; readonly colours: readonly Colour[] } {
     const short = COLOURS.map(colour => ({ colour, many: Math.max(0, (helpers[colour] ?? 0) - has[colour], carriers === colour ? least - has[colour] : 0) })).filter(s => s.many > 0);
     const inAll = carriers ? 0 : least - COLOURS.reduce((sum, c) => sum + has[c], 0);
-    return { many: Math.max(inAll, short.reduce((sum, s) => sum + s.many, 0)), colour: short[0]?.colour };
+    return { many: Math.max(inAll, short.reduce((sum, s) => sum + s.many, 0)), colours: short.map(s => s.colour) };
 }
 
 /**
- * The colour to grow: the one that brings him nearest to fetching a part that is left here, or, where any will do,
- * the one he has most of. Undefined where he hasn't found its Onion, so no one place would help.
+ * The colour to grow: the one that brings him nearest to fetching a part that is left here, else one in another
+ * area that is open; where any will do, the one he has most of. A part that asks for a colour whose Onion he hasn't
+ * found is no use yet; undefined with none but those, for no one place would help.
  */
 function shortOf(now: Now, left: readonly PartNotes[]): Colour | undefined {
     const [most] = COLOURS.filter(c => now.onions.has(c)).sort((a, b) => now.has[b] - now.has[a]);
-    const asked = left.filter(p => p.area === now.area).map(p => lacking(p, now.has)).sort((a, b) => a.many - b.many);
-    if (asked.length === 0) return most;
-    return asked.map(a => a.colour ?? most).find(c => c !== undefined && now.onions.has(c));
+    const nearest = (parts: readonly PartNotes[]) => parts.map(p => lacking(p, now.has)).filter(l => l.colours.every(c => now.onions.has(c))).sort((a, b) => a.many - b.many)[0];
+    const asks = nearest(left.filter(p => p.area === now.area)) ?? nearest(left.filter(p => now.open.has(p.area)));
+    return asks && (asks.colours[0] ?? most);
 }
 
 /** The one flag of NEXT_FLAGS that holds; undefined with every part on the ship. It is no plan for the days. */

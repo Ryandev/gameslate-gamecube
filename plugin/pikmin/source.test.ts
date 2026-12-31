@@ -333,6 +333,14 @@ describe('the creatures nobody expects', () => {
         expect([after(by(10)), after(by(900)), after({ loading: true }), after({ screen: SCREEN.areas }), after({ screen: SCREEN.files }), after(by(900))]).toEqual([['met-puffstool'], ['met-puffstool'], [], ['met-puffstool'], [], []]);
     });
 
+    it('PIKMIN-38: or once he has seen the part it holds, or has it: Ref, the mark and the one that walks all go by this', () => {
+        const at = [0, 0, 0] as const;
+        for (const more of [{ parts: ['uf06'] }, { seen: ['uf06'] }] satisfies FakePikmin[]) {
+            expect(met(more)).toEqual(['met-snagret']);
+            expect(decode({ ...more, big: [{ list: 1, at }] }).enemies?.map(e => e.label)).toEqual(['Burrowing Snagret']);
+        }
+    });
+
     it('PIKMIN-38: the reader the daemon runs keeps them too', () => {
         let mem = fakePikminMem1({ at: [0, 0, 0], lying: [{ id: 'uf03', at: [9, 0, 0], in: 'big' }] });
         const session = pikminSource.createSession({ ...fakePikminMemory(mem), read: (at, bytes) => fakePikminMemory(mem).read(at, bytes) });
@@ -364,6 +372,17 @@ describe('the creatures of the area', () => {
         const others = [7, 23, 13, 21].map(kind => ({ kind, at }));
         expect(live({ creatures: [...others, { kind: 4, at, gone: true }, { kind: 20, at, buried: true }] })).toEqual([]);
         expect(live({ big: [{ list: 5, at }, { list: 11, at }, { list: 4, at, hidden: true }, { list: 1, at, dead: true }] })).toEqual([]);
+    });
+
+    it('PIKMIN-44: a snagret is left out while it is under the ground, for the game says it is alive and there all the same', () => {
+        const at = [0, 0, 0] as const;
+        expect(live({ big: [{ list: 1, at, under: true }, { list: 9, at, under: true }] })).toEqual([]);
+        expect(live({ big: [{ list: 1, at }, { list: 9, at }, { list: 2, at }, { list: 3, at }] })).toHaveLength(4);
+    });
+
+    it('PIKMIN-44: a list with more room than the game makes is a bad read, not an area without creatures', () => {
+        expect(readPikminRaw(fakePikminMemory(fakePikminMem1({ room: 81 })))).toBeNull();
+        expect(readPikminRaw(fakePikminMemory(fakePikminMem1({ room: 80 })))).not.toBeNull();
     });
 
     it('PIKMIN-44: one with no life gauge in the game has no health here', () => {

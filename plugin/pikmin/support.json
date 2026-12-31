@@ -114,8 +114,8 @@
             "note": "The eight nobody expects, where the disc has them, \"?\" until met; not seen beside the running game."
         },
         "map.bossTips": {
-            "state": "yes",
-            "seen": "The card of each of them says how to beat it, once he has met it."
+            "state": "partial",
+            "note": "Written for all eight and tested; none was met beside the running game."
         },
         "map.people": {
             "state": "na"
@@ -259,7 +259,7 @@
         },
         "chat.knowsYourGame": {
             "state": "partial",
-            "note": "It is told the area, the day, the parts and the Pikmin, but not the creatures."
+            "note": "It is told the area, the day, the parts, the Pikmin and the names of the creatures there; no answer was looked at."
         },
         "chat.suggestions": {
             "state": "no"

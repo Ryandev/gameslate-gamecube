@@ -1,6 +1,5 @@
-import { guardNotNull, type Catalogue, type Condition, type ReferenceEntry, type ReferenceSection } from '@mabelguide/sdk';
+import { guardNotNull, type Catalogue, type ReferenceEntry, type ReferenceSection } from '@mabelguide/sdk';
 import { hasBeen, hasMet } from '../flags.js';
-import { partSeen } from '../parts.js';
 import { AREAS } from '../stages.js';
 import { BACKSTORY, STORY } from './story.js';
 
@@ -85,11 +84,8 @@ const foe = <Id extends string>(id: Id, title: string, lives: Lives, summary: st
     });
     return { id, title, summary, rows: areas, revealWhen: { any: areas.map(a => a.revealWhen) } };
 };
-/** One nobody expects: told of once he has met it, or found the ship part it held. */
-const surprise = <Id extends string>(id: Id, title: string, where: string, summary: string, held?: string): Page<Id> => {
-    const met: Condition = held === undefined ? hasMet(id) : { any: [hasMet(id), partSeen(held)] };
-    return { id, title, summary, where, revealWhen: met };
-};
+/** One nobody expects: told of once he has met it (met.ts). */
+const surprise = <Id extends string>(id: Id, title: string, where: string, summary: string): Page<Id> => ({ id, title, summary, where, revealWhen: hasMet(id) });
 
 const CREATURES = {
     id: 'creatures',
@@ -104,15 +100,15 @@ const CREATURES = {
         foe('spotty-bulborb', 'Spotty Bulborb', { 'forest-of-hope': 'Asleep on the open ground.' }, 'It sleeps until you wake it. Come from behind and throw as many as you can on its back; when it shakes them off or turns, call everyone away from its mouth.'),
         foe('sheargrub', 'Sheargrubs', { 'forest-of-hope': 'By the stone walls.', 'forest-navel': 'Behind the thick stone wall.' }, 'They come out of the ground in packs. Only the ones with jaws bite. Swarm them with the C-Stick.'),
         foe('cannon-beetle', 'Armored Cannon Beetle', { 'forest-of-hope': 'Behind the wall under water.', 'distant-spring': 'In the great stump nearest the ship.' }, 'It draws in air, then spits a boulder straight ahead. Keep to its side and throw a Pikmin at the hole it breathes by: it chokes, lifts its shell, and its back is soft. Its boulders hurt others of its kind too.'),
-        surprise('snagret', 'Burrowing Snagret', 'The Forest of Hope', 'A bird’s head on a snake, out of the ground by your feet. Throw at the head while it is stuck or pecks, and call everyone off before it goes down again.', 'uf06'),
+        surprise('snagret', 'Burrowing Snagret', 'The Forest of Hope', 'A bird’s head on a snake, out of the ground by your feet. Throw at the head while it is stuck or pecks, and call everyone off before it goes down again.'),
         foe('wogpole', 'Wogpole', { 'forest-of-hope': 'In the water.', 'distant-spring': 'In the water, from day 16.' }, 'Harmless. It flops on dry land, or blue Pikmin catch it in the water.'),
         foe('honeywisp', 'Honeywisp', { 'forest-of-hope': 'In the air, from day 3.', 'forest-navel': 'In the air.' }, 'Throw a Pikmin at it and it drops its nectar. Harmless.'),
         foe('fiery-blowhog', 'Fiery Blowhog', { 'forest-navel': 'On the beach.' }, 'It breathes fire in front of it. Red Pikmin don’t mind: throw them on its back. Whistle at one that burns to put it out.'),
         foe('wollywog', 'Wollywogs', { 'forest-navel': 'In the lake.', 'distant-spring': 'Yellow ones, by the water.' }, 'They jump and come down on the group. Watch the shadow, and run. When it has landed, throw a few and get clear again.'),
-        surprise('breadbug', 'Breadbug', 'The Forest Navel', 'It steals what your Pikmin carry. Have more pull the other way: dragged to the ship or an Onion, it is hurt. Throwing at its back does little.', 'un09'),
+        surprise('breadbug', 'Breadbug', 'The Forest Navel', 'It steals what your Pikmin carry. Have more pull the other way: dragged to the ship or an Onion, it is hurt. Throwing at its back does little.'),
         foe('shearwig', 'Shearwig', { 'forest-navel': 'In the ground, by the walls.', 'distant-spring': 'In the ground, by the bridges and the stumps.' }, 'A sheargrub that takes wing when it is hurt. Swarm it, and wait for it to land.'),
-        surprise('puffstool', 'Puffstool', 'The Forest Navel', 'Strike its foot until it falls, then throw everyone on. Up again, it lets out dust that turns Pikmin against you: be gone by then. Hit or whistle at one that is turned.', 'uf09'),
-        surprise('long-legs', 'Beady Long Legs', 'The Forest Navel', 'Only the round body can be hurt, and it is high: throw yellow Pikmin. Stay near the middle, and move when a foot lifts. It shakes them off now and then.', 'uf03'),
+        surprise('puffstool', 'Puffstool', 'The Forest Navel', 'Strike its foot until it falls, then throw everyone on. Up again, it lets out dust that turns Pikmin against you: be gone by then. Hit or whistle at one that is turned.'),
+        surprise('long-legs', 'Beady Long Legs', 'The Forest Navel', 'Only the round body can be hurt, and it is high: throw yellow Pikmin. Stay near the middle, and move when a foot lifts. It shakes them off now and then.'),
         foe('spotty-bulbear', 'Spotty Bulbear', { 'distant-spring': 'Asleep on the open ground and the beach.' }, 'As a bulborb, but tougher and quicker. From behind, asleep, with many flowers; or a bomb rock at its mouth.'),
         foe('dwarf-bulbear', 'Dwarf Bulbear', { 'distant-spring': 'From day 16, around the big ones.' }, 'A few hits rather than one, and it cries out to the big ones. Take them one by one.'),
         foe('water-dumple', 'Water Dumple', { 'distant-spring': 'In the water.' }, 'Slow and nearly blind, with a big mouth. Blue Pikmin on its back, from behind.'),
@@ -120,7 +116,7 @@ const CREATURES = {
         foe('puffy-blowhog', 'Puffy Blowhog', { 'distant-spring': 'In the air.' }, 'It floats, and blows Pikmin away and their flowers off. Throw from its side: with enough of them on it, it comes down.'),
         surprise('smoky-progg', 'Smoky Progg', 'The Distant Spring, up to day 15', 'It comes out of the great egg to the south, once that is broken. It makes for the ship, and its smoke kills at a touch: throw at the head, with nobody behind it.'),
         foe('candypop', 'Candypop Bud', { 'forest-navel': 'Two of them.', 'distant-spring': 'Four of them, some on high rocks.', 'final-trial': 'Three, by the ship.' }, 'No enemy: a Pikmin thrown in comes out as a seed of the flower’s own colour. It takes a limited number, then wilts.'),
-        surprise('emperor', 'Emperor Bulblax', 'The Final Trial', 'Buried but for its face. When the tongue comes out, let it lick up a bomb rock: it lies stunned, and that is when everyone strikes the face. When it jumps, be well away.', 'un11'),
+        surprise('emperor', 'Emperor Bulblax', 'The Final Trial', 'Buried but for its face. When the tongue comes out, let it lick up a bomb rock: it lies stunned, and that is when everyone strikes the face. When it jumps, be well away.'),
     ],
 } satisfies ReferenceSection;
 

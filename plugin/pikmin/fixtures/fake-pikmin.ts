@@ -51,6 +51,8 @@ export interface FakeBig {
     readonly left?: number;
     readonly full?: number;
     readonly dead?: boolean;
+    /** a snagret that has dug itself in */
+    readonly under?: boolean;
     /** not out yet: it has no size */
     readonly hidden?: boolean;
 }
@@ -59,6 +61,8 @@ export const fullOf = (kind: number): number => 100 + kind;
 
 export interface FakePikmin {
     creatures?: readonly FakeCreature[];
+    /** how many the list says there is room for, when not one more than there are */
+    room?: number;
     big?: readonly FakeBig[];
     section?: number;
     screen?: number;
@@ -117,7 +121,8 @@ function writeCreatures(f: FakePikmin, { u32, u8, f32, vec }: Write): void {
     const [things, states, settings, each] = [list + 0x1000, list + 0x2000, list + 0x3000, list + 0x10000];
     const creatures = f.creatures ?? [];
     u32(S.creatures, list);
-    u32(list + O.q_most, creatures.length + 1);
+    const room = f.room ?? creatures.length + 1;
+    u32(list + O.q_most, room);
     u32(list + O.q_things, things);
     u32(list + O.q_states, states);
     for (let kind = 0; kind < KINDS; kind++) {
@@ -129,8 +134,8 @@ function writeCreatures(f: FakePikmin, { u32, u8, f32, vec }: Write): void {
         u32(floats, first);
         f32(first, fullOf(kind));
     }
-    /* the last place was never used */
-    u32(states + creatures.length * 4, 0xffffffff);
+    /* the places after them were never used */
+    for (let i = creatures.length; i < room; i++) u32(states + i * 4, 0xffffffff);
     creatures.forEach((c, i) => {
         const at = each + i * THING_BYTES;
         u32(things + i * 4, at);
@@ -152,6 +157,8 @@ function writeCreatures(f: FakePikmin, { u32, u8, f32, vec }: Write): void {
         u32(link + O.o_thing, at);
         u8(at + O.g_alive, b.dead ? 0 : 1);
         u8(at + O.g_visible, 1);
+        /* only a snagret is told by it; the others have what the game starts them with */
+        u8(at + O.g_shadow, [1, 9].includes(b.list) && !b.under ? 1 : 0);
         f32(at + O.t_size, b.hidden ? 0 : 1);
         f32(at + O.g_left, b.left ?? 500);
         f32(at + O.g_full, b.full ?? 500);

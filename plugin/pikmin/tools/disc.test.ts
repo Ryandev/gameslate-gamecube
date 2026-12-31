@@ -77,6 +77,10 @@ describe.skipIf(!discPath)('the disc itself', () => {
         const bosses = AREAS.flatMap(a => pinsOf(disc, a)).filter(p => p.category === PIN_CATEGORIES.bosses);
         const known = SURPRISES.map(s => s.id).filter(id => bosses.some(b => b.id.startsWith(`boss_${id}_`)));
         expect(known).toEqual(SURPRISES.map(s => s.id));
+        /* of three snagrets one holds the part, and only its mark ticks */
+        const ticks = bosses.filter(b => b.collectedBy !== undefined).map(b => SURPRISES.find(s => b.id.startsWith(`boss_${s.id}_`))?.id);
+        expect(ticks.sort()).toEqual(SURPRISES.filter(s => s.holds !== undefined).map(s => s.id).sort());
+        expect(bosses.filter(b => b.id.startsWith('boss_snagret_'))).toHaveLength(3);
     });
 
     it('PIKMIN-28: every level reads, with ground and paths', { timeout: TIMEOUT_MS }, () => {

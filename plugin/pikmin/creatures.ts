@@ -1,6 +1,6 @@
-/*! Derived from projectPiki/pikmin (CC0-1.0): the numbers of the kinds of creature and boss (TekiTypes, BossID), the lists they are kept in (MonoObjectMgr, BossMgr) and what their life gauge is filled from (BTeki::refresh2d, Boss::updateBoss) */
+/*! Derived from projectPiki/pikmin (CC0-1.0): the numbers of the kinds of creature and boss (TekiTypes, BossID), the lists they are kept in (MonoObjectMgr, BossMgr), how many creatures there is room for (TekiMgr), when a snagret is under the ground (SnakeAi) and what their life gauge is filled from (BTeki::refresh2d, Boss::updateBoss) */
 import { actorLabelToSlug, type Bytes, type EnemyActor } from '@mabelguide/sdk';
-import type { Mem1Reader } from '../gamecube/mem1.js';
+import { Unread, type Mem1Reader } from '../gamecube/mem1.js';
 import { PIKMIN_OFFSETS as O, PIKMIN_SYMBOLS as S } from './addresses.js';
 import { creatureTitle, type CreatureId } from './guide/manual.js';
 import { linked, type Vec } from './reads.js';
@@ -66,10 +66,12 @@ const NAMES: ReadonlyMap<number, string> = new Map([
 
 /* it only gets knocked about: its health is a number nobody is meant to see */
 const NO_GAUGE: CreatureId = 'flint-beetle';
+/* the lists of those that wait under the ground, alive and shown as far as the game's own marks go: only the shadow tells */
+const DIGS: ReadonlySet<number> = new Set([1, 9]);
 const IN_USE = 0;
 const WORD = 4;
-/* more than the game has room for in any area */
-const MOST = 200;
+/* the game makes the list with this many places, in every area */
+const ROOM = 80;
 /* the last field read of each, and the word it takes */
 const CREATURE_BYTES = O.e_marks + WORD;
 const BIG_BYTES = O.g_full + WORD;
@@ -91,7 +93,8 @@ function readSmall(r: Mem1Reader): Creature[] {
     const list = r.u32(S.creatures);
     if (list === 0) return [];
     const most = r.u32(list + O.q_most);
-    if (most === 0 || most > MOST) return [];
+    if (most > ROOM) throw new Unread(`pikmin: room for ${most} creatures, not ${ROOM}`);
+    if (most === 0) return [];
     const [things, states] = [r.bytes(r.u32(list + O.q_things), most * WORD), r.bytes(r.u32(list + O.q_states), most * WORD)];
     const used = Array.from({ length: most }, (_, i) => i).filter(i => states.readInt32BE(i * WORD) === IN_USE);
     const found = r
@@ -114,7 +117,8 @@ function readBig(r: Mem1Reader): Creature[] {
         const things = linked(r, r.u32(lists + no * O.q_bigBytes + O.q_bigFirst), O.o_next).map(link => r.u32(link + O.o_thing));
         return r.many(things.map(at => at + FROM), BIG_BYTES - FROM).flatMap((b, i) => {
             const isThere = b.readUInt8(O.g_alive - FROM) !== 0 && b.readUInt8(O.g_visible - FROM) !== 0 && b.readFloatBE(O.t_size - FROM) > 0;
-            return isThere ? [{ id: `big-${no}-${i}`, is, at: vecIn(b, O.t_position), health: is === NO_GAUGE ? null : healthOf(b.readFloatBE(O.g_left - FROM), b.readFloatBE(O.g_full - FROM)) }] : [];
+            const isUnder = DIGS.has(no) && b.readUInt8(O.g_shadow - FROM) === 0;
+            return isThere && !isUnder ? [{ id: `big-${no}-${i}`, is, at: vecIn(b, O.t_position), health: is === NO_GAUGE ? null : healthOf(b.readFloatBE(O.g_left - FROM), b.readFloatBE(O.g_full - FROM)) }] : [];
         });
     });
 }
