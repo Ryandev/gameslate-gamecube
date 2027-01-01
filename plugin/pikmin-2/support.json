@@ -144,7 +144,8 @@
             "seen": "The ship, Onions, caves, gates and bridges, built from the disc."
         },
         "map.clearsFound": {
-            "state": "no"
+            "state": "partial",
+            "note": "Above ground: a treasure carried to the ship, 2027-01-01, and its mark ticked. A cave’s have no map to tick on."
         },
         "map.nextMarked": {
             "state": "partial",
@@ -164,7 +165,7 @@
         },
         "items.counts": {
             "state": "yes",
-            "seen": "Pikmin outside and at home, treasures, Pokos and the debt, on two saves in the running game."
+            "seen": "Pikmin outside and at home, treasures, Pokos and the debt, on two saves in the running game, and after a treasure came in."
         },
         "items.vitals": {
             "state": "yes",
@@ -191,11 +192,11 @@
         },
         "missions.main": {
             "state": "partial",
-            "note": "Every treasure above ground, every cave and the debt; four done on a day 5 save, none seen ticking in play."
+            "note": "Every treasure above ground, every cave and the debt; four done on a day 5 save, no row seen ticking in play."
         },
         "missions.walkthrough": {
-            "state": "partial",
-            "note": "Every Onion, treasure above ground and cave, and one thing to do now; not seen moving on in the running game."
+            "state": "yes",
+            "seen": "In the Awakening Wood, 2027-01-01: a treasure came home in the running game, and Next went on to another by itself."
         },
         "missions.side": {
             "state": "partial",
@@ -211,15 +212,15 @@
         },
         "missions.collectibles": {
             "state": "partial",
-            "note": "The treasures still above ground, by place; those down the caves are only counted."
+            "note": "The treasures above ground, each area’s list on its count in Inventory; those down the caves are only counted."
         },
         "missions.showOnMap": {
             "state": "partial",
             "note": "86 in 100 of the rows and steps open their place on the built maps; he stood beside one in the game."
         },
         "missions.timeline": {
-            "state": "partial",
-            "note": "The High Scores list, as three shared saves hold it; not yet held against the game’s own screen."
+            "state": "yes",
+            "seen": "Beside the game’s own High Scores screen, 2027-01-01: all sixteen results the same, in both lists."
         },
         "ref.controls": {
             "state": "yes",

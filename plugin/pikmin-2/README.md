@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), timeline, chips, hints, wayfind UI |
+| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), timeline, chips, hints, wayfind UI |
 
-**3.5 stars: 74%**
+**3.5 stars: 76%**
 
-Map 13 of 31, Items 8 of 8, Missions 2 of 8, Manual 14 of 14, Chat 2 of 3
+Map 13 of 31, Items 8 of 8, Missions 4 of 8, Manual 14 of 14, Chat 2 of 3
 
 Not in this game: Rivals and other players (The story has no rivals and no other players); Level and experience (There are no levels or experience)
 
@@ -94,6 +94,7 @@ own disc's; only names are here.
 | A nudge when he is stuck | the chat's own hints, in three steps, without an AI |
 | Where something big waits, and how the ones he knows are beaten | Missions, "The big ones": by sublevel until he has met it, then by name; ticked by the game's own log |
 | The best results of the game’s High Scores screen, once a debt has been paid | Missions, "Best results", last under Main Quests |
+| The treasures of an area | Inventory: tap "Above ground" for the list |
 | What a button does, what the screen shows, what a colour is good for, how a creature is beaten, the story so far | Manual |
 | Which pieces of the explorer's kit he has, what each does, and where the rest lie | Inventory, in the order of the game's own Items screen; one he hasn't got is "?" until he has it, or taps it and presses Reveal |
 | How deep he is down a cave, and what this trip has brought | Inventory |
@@ -110,7 +111,7 @@ Later: the caves' floors, if a map laid out while the game runs can be drawn.
 - **Not shown:** mitites, harmless flies, and the flowers and pellets that give new Pikmin.
 - **Not shown:** water in Render: the game draws it apart. The outline has it blue.
 - **Not shown:** the name of a big one, and how to beat it, before the game's log has it: he has beaten one, or lost Pikmin to it.
-- **Can be wrong:** no treasure, gate or bridge has been seen to tick in a running game, and none was seen to go to the pod; what was seen is under Verification.
+- **Can be wrong:** one treasure has been seen to tick in a running game, above ground. No gate or bridge has, and no treasure was seen to go to the pod.
 - **Can be wrong:** down a cave the count of treasures goes up as soon as the pod has one, and goes back if he gives up; the Pokos and the cave's own count wait until he is out. That is the game's program, read and not seen.
 - **Can be wrong:** between knocking out the clog on the Shower Room's mouth and first going down, the cave's card still tells of the clog. The game keeps
   whether it is out, but the card would need a second pin that Missions and Next follow too.
@@ -157,7 +158,7 @@ It is read rightly now: on that run's own memory both captains are at 50 of 50, 
 widescreen all on. One run of 236 seconds, into the cave, where both captains were beaten, and on to the results. It didn't
 freeze, the system's log had no line from the graphics driver, and the cave's black walls look the same with the settings off.
 
-**When a treasure counts** is from the game's program (`firstCarryPellet`, `accountEarnings` and `losePellet` in the decompilation),
+**When a treasure counts down a cave** is from the game's program (`firstCarryPellet`, `accountEarnings` and `losePellet` in the decompilation),
 for no treasure reached the pod in the runs: the pod taking it marks it as found; the Pokos and the cave's count follow when
 he is out; giving up, or losing both captains or every Pikmin, unmarks it.
 
@@ -180,4 +181,12 @@ the Awakening Wood. Mabel's side was drawn afterwards from the memory saved in t
 | The strawberry on its ledge in the Wood, he below it | the arrow beside that treasure's mark, which is where Next points |
 | "5" over "1" above the strawberry, one Pikmin at it: it stays | the Manual said the upper number is how many are at it. It is how many it takes, and the Manual now says so |
 
-**Still to be seen:** the best results beside the game’s High Scores screen (its memory was only seen with no result in it), a "?" that turns to a name, the big ones that only come on some days, a big one hurt, a treasure carried to the ship or the pod, a gate or bridge done, Next moving on, a cave left by its geyser, a day's end.
+**A treasure brought home, and the High Scores** (2027-01-01, headless and silent, Mabel's pages open beside the game), on the same two
+saves. An earlier run that day brought no treasure home: our own presses had called the Pikmin off it.
+
+| Seen on the game's screen | Mabel |
+|---|---|
+| Day 5, the Awakening Wood: 25 red Pikmin outside, the Sunseed Berry carried off its ledge into the ship; "Value 170, Total 1622" | its mark on the Map ticks; Next goes on from the treasure on the grass in the south to the one on a ledge at the east edge; treasures 8, then 9; Pokos 1452, then 1622; the debt 8548, then 8378 |
+| The card of day 80: all sixteen pages of High Scores, two results to pay the debt and one to find every treasure | "Best results": the same sixteen in both lists. Eleven were seen on its page; the last five are from the state it sent |
+
+**Still to be seen:** a "?" that turns to a name, the big ones that only come on some days, a big one hurt, a treasure carried to the pod, the row of a treasure ticking in Missions, a gate or bridge done, a cave left by its geyser, a day's end, and best results with a third place filled.

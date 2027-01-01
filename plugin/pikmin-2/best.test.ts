@@ -16,9 +16,10 @@ const listsOf = (f: FakePikmin2) => {
 const read = (text: string) => text.replaceAll('\u00a0', ' ');
 const rowsOf = (f: FakePikmin2) => listsOf(f).flatMap(list => list.entries.map(e => [e.title, read(e.when)]));
 
-/* each result has numbers of its own, so one shown in another's place is seen */
 /* every colour met */
 const MET = 0b11111;
+
+/* each result has numbers of its own, so one shown in another's place is seen */
 const EACH = Object.fromEntries(Array.from({ length: 16 }, (_, kind) => [kind, [100 + kind]]));
 
 describe('the best results', () => {
@@ -54,6 +55,12 @@ describe('the best results', () => {
         ['minutes under ten', { paid: { 15: [600, 725] } }, 'To pay the debt: 10:00, 12:05'],
     ])('PIKTWO-69: %s', (_, best, when) => {
         expect(rowsOf({ best }).map(([, said]) => said)).toEqual([when]);
+    });
+
+    it('PIKTWO-69: a result is a value only: no row says that anything is done', () => {
+        const rows = listsOf({ met: MET, best: { paid: EACH, all: EACH } }).flatMap(list => list.entries);
+        expect(rows).toHaveLength(16);
+        expect(rows.filter(row => row.status !== undefined)).toEqual([]);
     });
 
     it.each([

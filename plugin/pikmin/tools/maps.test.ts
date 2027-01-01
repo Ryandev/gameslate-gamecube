@@ -1,4 +1,4 @@
-import { evaluate, isValidAssetOutput, LandmarkSchema, type GameState, type MapLandmark } from '@mabelguide/sdk';
+import { decodeHeights, evaluate, guardNotNull, isValidAssetOutput, LandmarkSchema, type GameState, type MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { inputFile } from '../../gamecube/fixtures/fake-disc.js';
 import type { Rgba, TevSetup } from '../../gamecube/tev.js';
@@ -8,7 +8,7 @@ import { workFlag } from '../flags.js';
 import { AREAS } from '../stages.js';
 import { pikminExtractor } from './assets.js';
 import { readGen } from './gen.js';
-import { canvasOf, fromAbove, groundOf, onPageOnly, pageOf } from './maps.js';
+import { canvasOf, fromAbove, groundOf, onPageOnly, outline, pageOf } from './maps.js';
 import { readMod, SURFACE } from './mod.js';
 import { areaPins, type PlacedOn } from './pins.js';
 import { modScenery, straightMix } from './scenery.js';
@@ -155,6 +155,29 @@ describe('the ground', () => {
         expect(Math.min(...corners.map(c => c.x))).toBe(0);
         expect(corners.filter(c => c.x === 0).every(c => c.y === 10)).toBe(true);
         expect(onPageOnly([{ x: -3, y: 0, z: 0 }, { x: -2, y: 0, z: 0 }, { x: -2, y: 0, z: 5 }], page)).toEqual([]);
+    });
+});
+
+describe('the heights of the ground', () => {
+    it('PIKMIN-48: of two pieces of ground side by side, the higher reads back higher, each where it lies', () => {
+        const model = readMod(buildMod({ squares: [{ from: [0, 0], to: [100, 100], y: 10 }, { from: [300, 0], to: [400, 100], y: 70 }] }));
+        const canvas = canvasOf(pageOf([[0, 0], [400, 100]]));
+        const { heights } = outline(canvas, groundOf(model.collision));
+        guardNotNull(heights, 'the outline has heights');
+        const { triangles } = decodeHeights(heights.data);
+        const corners = Array.from({ length: triangles.length / 3 }, (_, i) => [...triangles.slice(i * 3, i * 3 + 3)]);
+        const heightsFrom = (from: number, to: number) => {
+            const [a = 0, b = 0] = [from, to].map(x => canvas.affine.scale * x + canvas.affine.tx);
+            return [...new Set(corners.filter(([x = 0]) => x >= a - 1 && x <= b + 1).map(([, , y]) => y))];
+        };
+        expect(heightsFrom(0, 100)).toEqual([10]);
+        expect(heightsFrom(300, 400)).toEqual([70]);
+    });
+
+    it('PIKMIN-48: every area’s outline has them', () => {
+        const made = AREAS.flatMap(a => pikminExtractor().buildAsset(`map.${a.id}`, [inputFile('mine.iso', pikminDisc())])).flatMap(o => (o.kind === 'floorplan' ? [o] : []));
+        expect(made).toHaveLength(AREAS.length);
+        expect(made.filter(o => !o.drawing.heights).map(o => o.id)).toEqual([]);
     });
 });
 

@@ -88,7 +88,7 @@ export const catalogue: Catalogue = {
     missions: [...missions],
     missionSections,
     walkthrough,
-    collectibles: [treasuresLeft],
+    collectibles: treasuresLeft.slice(),
     actorNotes: { file: `notes/${CREATURE_NOTES}.json`, reference: CREATURES },
     reference,
     manual,

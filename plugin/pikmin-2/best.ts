@@ -79,7 +79,7 @@ export function bestResults({ flags, flagSets }: GameState): PackViews['timeline
             const ranks = ranksOf(bytes, kind, list);
             return ranks.length === 0 ? [] : [unbroken(`${name}: ${ranks.join(', ')}`)];
         });
-        return when.length === 0 ? [] : [{ id: `best-${kind}`, title, when: when.join(' · '), status: 'done' as const }];
+        return when.length === 0 ? [] : [{ id: `best-${kind}`, title, when: when.join(' · ') }];
     });
     return entries.length === 0 ? [] : [{ id: BEST_SET, title: 'Best results', subtitle: 'Every save on this memory card, the fewest first', group: 'main', entries }];
 }

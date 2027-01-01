@@ -1,4 +1,4 @@
-import { ActorNotesFileSchema, actorLabelToSlug, type AssetOutput } from '@mabelguide/sdk';
+import { actorLabelToSlug, type ActorNotesFile, type AssetOutput } from '@mabelguide/sdk';
 import { CREATURE_PAGES } from './manual.js';
 
 /*
@@ -11,5 +11,5 @@ export const CREATURE_NOTES = 'creatures';
 export const buildCreatureNotes = (): AssetOutput => ({
     kind: 'notes',
     id: CREATURE_NOTES,
-    json: JSON.stringify(ActorNotesFileSchema.parse({ actors: Object.fromEntries(CREATURE_PAGES.map(({ title, summary }) => [actorLabelToSlug(title), { tip: summary }])) })),
+    json: JSON.stringify({ actors: Object.fromEntries(CREATURE_PAGES.map(({ title, summary }) => [actorLabelToSlug(title), { tip: summary }])) } satisfies ActorNotesFile),
 });

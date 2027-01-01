@@ -125,7 +125,8 @@ and the four areas above ground; the caves, Missions and Ref come after.
   waits until he has landed in the last area, and how it ends is never told. _(the lead, 2026-12-31)_
 - **PIKTWO-60** The Manual says what each part of the game's own screen means and what a captain can do, with the buttons. A move that
   needs a purple Pikmin or a spray waits until he has it. _(the lead, 2026-12-31)_
-- **PIKTWO-61** Missions lists the treasures still lying above ground in the areas he has been to, by their place. The chat is
+- **PIKTWO-61** An area's "Above ground" in Inventory opens the list of its treasures, each by its place until the ship has it,
+  once he has been there: a list with no counter of its own is drawn nowhere. The chat is
   told which creatures are about, by the names the Map gives them. _(the lead, 2026-12-31)_
 - **PIKTWO-62** The outline is shaded by the ground's own heights: of two pieces of ground the higher is told as higher, each
   where it lies. _(the lead, 2026-12-31)_
@@ -152,8 +153,9 @@ and the four areas above ground; the caves, Missions and Ref come after.
 - **PIKTWO-69** Missions lists the memory card's best results under Main Quests, as one list, in the order of the game's own High
   Scores screen: days, the Pikmin lost and to what, the Pikmin born of each colour, and the time played. Each says its up to
   three ranks, the fewest first, to pay the debt and to find every treasure. The list says that it is of every save on the
-  card, and a narrow page keeps each list on a line with its numbers. What another save has done names no purple or white Pikmin to one that has not met them (PIKTWO-07): their rows wait
-  for each, and the sum of all born for both, as the colours shown would fall short of it. _(the lead, 2026-12-31, 2027-01-01)_
+  card, and a narrow page keeps each list on a line with its numbers. A row is a value only: none is marked done, and hiding
+  what is completed leaves them. What another save has done names no purple or white Pikmin to one that has not met them
+  (PIKTWO-07): their rows wait for each, and the sum of all born for both, as the colours shown would fall short of it. _(the lead, 2026-12-31, 2027-01-01)_
 - **PIKTWO-70** The list isn't there until the debt has been paid in one of the card's saves, as the game's own screen is empty
   until then; a rank without a result, and a result without ranks, is not told. _(the lead, 2026-12-31)_
 - **PIKTWO-71** The best results are read once, and again each time an area is chosen, which comes after each of the story's ends.

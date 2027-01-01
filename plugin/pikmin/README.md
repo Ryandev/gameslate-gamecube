@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|---|
 | [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (side+collectibles) | ref (5), wayfind UI |
 
-**3.5 stars: 74%**
+**3.5 stars: 69%**
 
 Map 19 of 25, Items 2 of 2, Missions 4 of 8, Manual 8 of 14, Chat 0 of 3
 
@@ -127,7 +127,8 @@ Left for later: pictures of the parts and creatures from the disc.
 ## Verification
 
 The tests make their own memory and files. `tools/disc.test.ts` reads the player's own disc (`PIKMIN_DISC`): each of the
-30 parts is marked once, in the area Missions has it in and with the number it asks for, and all five levels read.
+30 parts is marked once, in the area Missions has it in and with the number it asks for, and all five levels read. What the
+Manual says of each button is what the game's own key settings and its own page of the controls say; START is from its program.
 `tools/ways.test.ts` holds the guide to the same disc: each part's colours, which parts a creature holds, and the areas each
 creature of Ref lives in. `next.test.ts` plays whole games by doing only what Next says, at five paces, to the last part. The maps were looked at in the app with made-up states.
 

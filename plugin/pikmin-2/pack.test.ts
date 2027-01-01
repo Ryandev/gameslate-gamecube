@@ -1,4 +1,4 @@
-import { checkCatalogue, evaluate, spoilerProblems, themeProblems } from '@mabelguide/sdk';
+import { checkCatalogue, evaluate, spoilerProblems, themeProblems, type Condition } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
 import { catalogue, pikmin2Pack } from './pack.js';
@@ -53,15 +53,45 @@ describe('the pack', () => {
         expect(told({ course: 0, cave: ['t_02', 4], met: 0b01000, alive: [0, 0, 0, 7], inside: [] })).toEqual(['In Subterranean Complex, sublevel 5', 'Day 8; treasures: 0 of 201, Pokos: 0', 'Purple Pikmin: 7 outside, 0 in the ship']);
     });
 
-    it('PIKTWO-61: the treasures left are those above ground, by place, in the areas he has been to', () => {
-        const [left] = catalogue.collectibles;
-        const s = stateOf({ course: 0, areas: [{ open: true, visited: true }, { open: true }, {}, {}], treasures: [['treasure', 47]] });
-        const listed = (left?.entries ?? []).filter(e => !e.when || evaluate(e.when, s) === 'met');
-        expect(left?.entries).toHaveLength(GROUND_TREASURES.length);
+    it('PIKTWO-61: the treasures left are those above ground, by place, an area a list, in the areas he has been to', () => {
+        const s = stateOf({ course: 0, areas: [{ open: true, visited: true, ground: 1 }, { open: true }, {}, {}], treasures: [['treasure', 47]] });
+        const lists = catalogue.collectibles.filter(c => c.id.startsWith('treasures-'));
+        const entries = lists.flatMap(l => l.entries ?? []);
+        const holds = (c: Condition | undefined): boolean => c !== undefined && evaluate(c, s) === 'met';
+        const listed = entries.filter(e => holds(e.when));
+        expect(lists.map(l => l.entries?.filter(e => e.where).length)).toEqual(AREAS.map(a => a.ground));
         expect(new Set(listed.map(e => e.locationId))).toEqual(new Set(['valley-of-repose']));
-        expect(listed.filter(e => e.collectedBy && evaluate(e.collectedBy, s) === 'met').map(e => e.id)).toEqual(['left-treasure-47']);
-        expect(listed.filter(e => e.revealWhen && evaluate(e.revealWhen, s) === 'met').map(e => e.id)).toEqual(['left-treasure-47']);
-        expect(listed.filter(e => !e.where)).toEqual([]);
+        /* one row each: by its name once the ship has it, by its place before */
+        expect(listed).toHaveLength(AREAS[0]?.ground ?? 0);
+        expect(listed.filter(e => holds(e.collectedBy)).map(e => [e.name, e.pinId])).toEqual([['Fossilized Ursidae', 'treasure-47']]);
+        const names = GROUND_TREASURES.map(t => t.name);
+        for (const e of listed.filter(e => !holds(e.collectedBy))) {
+            expect(e.name).toMatch(/^A treasure [a-z]/);
+            /* without it the app says only "Not seen yet" */
+            expect(holds(e.revealWhen)).toBe(true);
+            expect(names.filter(n => e.name.includes(n))).toEqual([]);
+            expect(e.pinId).toMatch(/-unknown$/);
+            expect(e.needs?.flat()).toHaveLength(1);
+        }
+    });
+
+    it('PIKTWO-07, PIKTWO-61: of every treasure left there is one row, which names no purple or white Pikmin to him who has met neither', () => {
+        const areas = AREAS.map(() => ({ open: true, visited: true }));
+        const saidTo = (met: number): string[] => catalogue.collectibles.filter(c => c.id.startsWith('treasures-')).flatMap(l => l.entries ?? []).filter(e => e.when && evaluate(e.when, stateOf({ areas, met })) === 'met').map(e => `${e.name}: ${e.needs?.flat().join()}`);
+        for (const met of [0b00111, 0b01111, 0b10111, 0b11111]) expect(saidTo(met)).toHaveLength(GROUND_TREASURES.length);
+        expect(saidTo(0b00111).filter(row => /purple|white/i.test(row))).toEqual([]);
+        expect(saidTo(0b00111).filter(row => row.includes('haven’t met yet')).length).toBeGreaterThan(0);
+        expect(saidTo(0b01111).filter(row => /white/i.test(row))).toEqual([]);
+        expect(saidTo(0b10111).filter(row => /purple/i.test(row))).toEqual([]);
+        expect(saidTo(0b11111).filter(row => row.includes('haven’t met yet'))).toEqual([]);
+    });
+
+    it('PIKTWO-61: each list opens from a counter of its own in Inventory: the app draws no other', () => {
+        const shown = catalogue.inventoryLayouts.flatMap(l => (l.kind === 'counters' ? l.counters : []));
+        const opens = catalogue.collectibles.map(c => c.counter);
+        expect(opens).toHaveLength(AREAS.length);
+        expect(new Set(opens).size).toBe(opens.length);
+        for (const id of opens) expect(shown).toContain(id);
     });
 
     it('PIKTWO-61: the chat has questions of its own above ground, another down a cave, and none in the menus', () => {

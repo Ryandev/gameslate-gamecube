@@ -14,7 +14,7 @@ import { TREASURE_NOTES, type TreasureNotes } from './treasure-notes.js';
  */
 
 const MOST_OUT = 100;
-const NOT_YET = 'Pikmin of a colour you haven’t met yet';
+export const NOT_YET = 'Pikmin of a colour you haven’t met yet';
 
 /** What to bring, in a line. */
 export function bringLine({ least, only, wet, up }: TreasureNotes): string {
@@ -24,7 +24,7 @@ export function bringLine({ least, only, wet, up }: TreasureNotes): string {
     return wet ? `${least} blue Pikmin` : `${least} Pikmin`;
 }
 
-const lower = (text: string): string => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+export const lower = (text: string): string => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
 const HOME_WET = ' The way home goes through water that stays.';
 
 function treasureRows(notes: TreasureNotes, section: string): CatalogueMission[] {

@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|---|
 | [Metroid Prime](README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side+collectibles) | — |
 
-**2 stars: 41%**
+**2 stars: 40%**
 
 Map 14 of 31, Items 4 of 8, Missions 0 of 7, Manual 0 of 14, Chat 0 of 3
 

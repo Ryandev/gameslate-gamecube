@@ -1,4 +1,4 @@
-import { ActorNotesFileSchema, actorLabelToSlug, type ActorFacts, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
+import { actorLabelToSlug, type ActorFacts, type ActorNotesFile, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
 import { FOE_NAMES, SURPRISES, type Surprise } from '../creatures.js';
 import { caveFlag, hasBeen, seenFlag } from '../flags.js';
 import { AREAS } from '../stages.js';
@@ -115,4 +115,4 @@ export const creatureFacts = (): Record<string, ActorFacts> =>
         }),
         ...SURPRISES.map(({ id }) => page(SURPRISE_NOTES[id].title, SURPRISE_NOTES[id].title, SURPRISE_NOTES[id].how, surpriseLives(id), { flag: seenFlag(id) }, isBig(id))),
     ]);
-export const buildCreatureNotes = (): AssetOutput => ({ kind: 'notes', id: CREATURE_NOTES, json: JSON.stringify(ActorNotesFileSchema.parse({ actors: creatureFacts() })) });
+export const buildCreatureNotes = (): AssetOutput => ({ kind: 'notes', id: CREATURE_NOTES, json: JSON.stringify({ actors: creatureFacts() } satisfies ActorNotesFile) });

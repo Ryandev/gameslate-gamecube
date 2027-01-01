@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { InputFile } from '@mabelguide/sdk';
+import { guardNotNull, type InputFile } from '@mabelguide/sdk';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { findBuildId, openGcDisc } from '../../gamecube/disc.js';
+import { reference } from '../guide/manual.js';
 import { missions } from '../guide/missions.js';
 import { PART_NOTES } from '../guide/part-notes.js';
 import { partsList } from '../guide/parts-list.js';
@@ -81,6 +82,40 @@ describe.skipIf(!discPath)('the disc itself', () => {
         const ticks = bosses.filter(b => b.collectedBy !== undefined).map(b => SURPRISES.find(s => b.id.startsWith(`boss_${s.id}_`))?.id);
         expect(ticks.sort()).toEqual(SURPRISES.filter(s => s.holds !== undefined).map(s => s.id).sort());
         expect(bosses.filter(b => b.id.startsWith('boss_snagret_'))).toHaveLength(3);
+    });
+
+    it('PIKMIN-47: each button does what the game’s own settings and its own page of the controls say', { timeout: TIMEOUT_MS }, () => {
+        const disc = openGcDisc(discFile(discPath ?? ''));
+        const rows = reference.find(s => s.id === 'how_to_play')?.entries.find(e => e.id === 'controls')?.rows ?? [];
+        const ours = (button: string): string => rows.find(r => r.buttons?.some(b => b === button))?.detail ?? '';
+        /* which button he throws, gathers, plucks, strikes, lets go and opens the menu with, in that order (KeyConfig::read) */
+        const keys = disc.read('dataDir/parms/key.bin');
+        const BITS = new Map([[0x1000, 'A'], [0x2000, 'B'], [0x4000, 'X'], [0x8000, 'Y']]);
+        const says = [/Throws/, /Whistles/, /plucks/, /punches/, /Lets everyone go/, /own screen/];
+        const set = says.map((_, i) => BITS.get(new DataView(keys.buffer, keys.byteOffset).getUint32(i * 4)) ?? '');
+        expect(says.filter((words, i) => !words.test(ours(set[i] ?? '')))).toEqual([]);
+
+        /* its page lays a few words beside the picture of each button, on the same half of the screen and as high: that tells whose they are */
+        const page = disc.read('dataDir/screen/eng_blo/cont_00.blo');
+        const text = String.fromCharCode(...page);
+        const spot = (name: string): readonly [number, number] => {
+            const at = text.indexOf(name.padStart(4, '\0'));
+            guardNotNull(at === -1 ? undefined : at, () => `the page has no ${name}`);
+            const view = new DataView(page.buffer, page.byteOffset + at + 4);
+            return [view.getInt16(0) < 320 ? 0 : 1, view.getInt16(2) + view.getInt16(6) / 2];
+        };
+        const PICTURES = { a_m: 'A', b_m: 'B', x_m: 'X', y_m: 'Y', z_m: 'Z', l_m: 'L', r_m: 'R', '3d_m': 'stick', c_m: 'cstick' } as const;
+        const WORDS: readonly (readonly [theirs: RegExp, ours: RegExp])[] = [[/throw/i, /Throws/], [/call/i, /Whistles/], [/dismiss/i, /Lets everyone go/], [/menu/i, /own screen/], [/elevation/i, /high above/], [/rotate/i, /camera behind/], [/zoom/i, /nearer or farther/], [/move/i, /Walks, and moves the cursor/], [/group/i, /whole group/]];
+        const beside = Object.keys(PICTURES).map(picture => {
+            const words = picture.replace('_m', '_p');
+            const [half, high] = spot(words);
+            const [nearest] = Object.entries(PICTURES).filter(([p]) => spot(p)[0] === half).map(([p, button]) => ({ button, far: Math.abs(spot(p)[1] - high) })).sort((a, b) => a.far - b.far);
+            const from = text.indexOf(words.padStart(4, '\0')) + 4;
+            return { button: nearest?.button ?? '', said: text.slice(from, text.indexOf('\0\0', from + 50)) };
+        });
+        expect(new Set(beside.map(b => b.button)).size).toBe(Object.keys(PICTURES).length);
+        const wrong = beside.filter(({ button, said }) => !WORDS.some(([theirs, own]) => theirs.test(said) && own.test(ours(button))));
+        expect(wrong.map(w => w.button)).toEqual([]);
     });
 
     it('PIKMIN-28: every level reads, with ground and paths', { timeout: TIMEOUT_MS }, () => {

@@ -60,7 +60,7 @@
         },
         "map.heightShading": {
             "state": "yes",
-            "seen": "Built from the game's own disc: the outline is shaded by the ground's height."
+            "seen": "A test reads two pieces of ground back from the drawing, the higher one higher; every area has them."
         },
         "map.floors": {
             "state": "na"
@@ -209,7 +209,7 @@
         },
         "ref.controls": {
             "state": "yes",
-            "seen": "The game's own buttons, from its settings file."
+            "seen": "What each button does, held against the game's own key settings and its own page of the controls on the disc; START by its program."
         },
         "ref.controllerPicture": {
             "state": "yes",
