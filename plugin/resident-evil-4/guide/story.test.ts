@@ -2,12 +2,15 @@ import { createEvaluationContext, findNextStep, type Condition, type GameState }
 import { playAsNext } from '@mabelguide/sdk/testing';
 import { describe, expect, it } from 'vitest';
 import { fakeRe4Mem1, fakeRe4Memory } from '../fixtures/fake-re4.js';
+import { USED } from '../fixtures/used-marks.js';
 import { RE4_KEYS, RE4_TREASURES, RE4_WEAPONS } from '../items.js';
 import { DOORS_SET, doneIn, doorOpened, holds, STORY_SET, told, took } from '../marks.js';
 import { nextFlag } from '../next-flag.js';
 import { catalogue } from '../pack.js';
-import { findRoom, roomFlagsSet, ROOMS, roomId, TAKEN_SET } from '../rooms.js';
+import { findRoom, roomFlagsSet, ROOMS, roomId, TAKEN_SET, WITHOUT_MAP } from '../rooms.js';
 import { re4State, readRe4Raw } from '../source.js';
+import { pictureId } from './enemies.js';
+import { ABOUT } from './step-pictures.js';
 import { STORY, type StoryStep } from './story.js';
 import { walkthrough } from './walkthrough.js';
 
@@ -188,6 +191,13 @@ describe('REFOUR-21: what can be done in another order', () => {
         const past = at(RIGHT);
         past.make(doorOpened(15));
         expect(past.next).toBe('cable-car');
+        /* at the lever again with both behind him, he goes back for the one he has the key to */
+        for (const won of [holds('camp-key'), doorOpened(11)]) {
+            const back = at(LEFT, RIGHT);
+            back.make(won);
+            expect(back.nextIn(LEVER)?.id).not.toBe('path-end-right');
+            expect(back.nextIn(RIGHT)?.id).not.toBe('path-end-left');
+        }
         const needs = (id: string) => walkthrough.chapters.flatMap(c => c.steps).find(s => s.id === id)?.needs;
         expect([needs('path-end-left'), needs('path-end-right')]).toEqual([['camp-key'], ['old-key']]);
     });
@@ -205,6 +215,17 @@ describe('REFOUR-21: what can be done in another order', () => {
         play.held.delete('goat-ornament');
         play.make(doneIn(0x201, 7));
         expect(play.next).toBe('maze-door');
+    });
+
+    it('the infrared scope taken first: the card is still to be written anew', () => {
+        const play = new Play();
+        play.chapter = STORY.findIndex(c => c.steps.some(s => s.id === 'freezer'));
+        const steps = STORY[play.chapter]?.steps ?? [];
+        steps.slice(0, steps.findIndex(s => s.id === 'freezer')).forEach(s => play.make(s.mark));
+        play.make(took(26));
+        expect(play.next).toBe('freezer');
+        play.make(holds('waste-disposal-card-key'));
+        expect(play.next).toBe('waste-door');
     });
 
     it('the ride out has a Next until it is over', () => {
@@ -253,27 +274,6 @@ describe('the steps', () => {
         });
     });
 
-    /* the mark the game makes in the moment the thing is used and gone, by its own scripts: a door's or a room's */
-    const USED: Readonly<Record<string, Condition>> = {
-        'valley-gate': doorOpened(9),
-        'village-door': doorOpened(2),
-        'church-open': doorOpened(3),
-        'path-end-left': doorOpened(11),
-        'path-end-right': doorOpened(12),
-        'eye-gate': doorOpened(8),
-        dungeon: doorOpened(16),
-        'gallery-upstairs': doneIn(0x209, 2),
-        'tile-picture': told(124),
-        'back-to-leon': doneIn(0x20d, 3),
-        'mine-door': told(134),
-        'lion-door': doneIn(0x225, 1),
-        freezer: holds('waste-disposal-card-key'),
-        'waste-door': doorOpened(23),
-        'open-cell': doorOpened(19),
-        'emergency-lock': doorOpened(41),
-        'sea-cave': doneIn(0x333, 0),
-    };
-
     it.each(STEPS.filter(s => s.needs).map(s => [s.id, s] as const))('REFOUR-33: %s: what it used up is not asked for again', (id, step) => {
         const play = new Play();
         play.chapter = STORY.findIndex(c => c.steps.some(s => s.id === id));
@@ -296,6 +296,22 @@ describe('the steps', () => {
         const shows = (id: string) => walkthrough.chapters.flatMap(c => c.steps).find(s => s.id === id)?.shows;
         expect(shows('barn')).toEqual([{ item: 'false-eye' }]);
         expect(shows('forest-road')).toBeUndefined();
+    });
+
+    it('REFOUR-34: each has a picture of its own: the thing it is about, or the built map of its place', () => {
+        const steps = walkthrough.chapters.flatMap(c => c.steps);
+        expect(steps.filter(s => !s.shows && ROOMS.some(r => roomId(r.no) === s.locationId && WITHOUT_MAP.has(r.no))).map(s => s.id)).toEqual([]);
+        /* a slip in a step's name in the list of pictures would leave it with none */
+        expect(Object.keys(ABOUT).filter(id => !steps.some(s => s.id === id))).toEqual([]);
+        const pictured = new Set(catalogue.items.filter(i => i.icon).map(i => i.id));
+        const items = steps.flatMap(s => (s.shows ?? []).flatMap(p => ('item' in p && p.item ? [p.item] : [])));
+        expect(items.length).toBeGreaterThan(30);
+        expect(items.filter(id => !pictured.has(id))).toEqual([]);
+    });
+
+    it('REFOUR-34: shows nobody, but the soldiers he has fought since he landed', () => {
+        const people = walkthrough.chapters.flatMap(c => c.steps).flatMap(s => (s.shows ?? []).flatMap(p => ('actor' in p && p.actor ? [[s.id, p.actor]] : [])));
+        expect(people).toEqual([['lorry', pictureId('Soldier Ganado')]]);
     });
 
     it('needs nothing that is set in place one at a time: a set one would read as missing', () => {

@@ -31,7 +31,7 @@ export interface FakeFoe {
     /** what the game marks it with; drawn and alive unless told */
     marks?: number;
     state?: number;
-    step?: readonly [number, number];
+    step?: readonly [routine: number, part: number, begun?: number];
     health?: readonly [number, number];
     at?: readonly [number, number, number];
     turn?: number;
@@ -133,9 +133,10 @@ export function fakeRe4Mem1(f: FakeRe4 = {}): Uint8Array {
         u32(at + O.e_marks, foe.marks ?? (RE4_ENEMY.exists | RE4_ENEMY.drawn));
         (foe.at ?? [0, 0, 0]).forEach((n, k) => f32(at + O.e_position + k * 4, n));
         f32(at + O.e_turnY, foe.turn ?? 0);
-        const [routine, part] = foe.step ?? [1, 0];
+        const [routine, part, begun = 0] = foe.step ?? [1, 0];
         u8(at + O.e_routine, routine);
         u8(at + O.e_routinePart, part);
+        u8(at + O.e_routineBegun, begun);
         u8(at + O.e_kind, foe.kind);
         u8(at + O.e_type, foe.type ?? 0);
         const [left, full] = foe.health ?? [1000, 1000];

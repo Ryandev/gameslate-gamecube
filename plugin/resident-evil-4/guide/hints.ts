@@ -120,7 +120,7 @@ export const STEP_HINTS: Readonly<Record<string, Hint>> = {
     'last-tunnels': ['There is one more place to go before the end.', 'Through the tunnels behind the laboratory, with Ashley.'],
     'last-shop': ['This is the last chance to sell.', 'The merchant is on the shore. The lift beyond goes only one way.'],
     'building-site': ['Look at his legs.', 'They have eyes. Shoot them, then climb on. Barrels and beams help.'],
-    'jet-ski-key': ['Don’t stay to look.', 'You are thrown what you need. Take the money where he fell, and go back to the lift.'],
+    'jet-ski-key': ['Don’t stay to look.', 'The key is thrown to you. Take the money where he fell, and go back to the lift.'],
     'sea-cave': ['There is a faster way off than a boat.', 'It waits down in the cave, and the key you were thrown starts it.'],
     'ride-out': ['Hold forward, and don’t let go.', 'The way bends a lot: steer early.'],
 };

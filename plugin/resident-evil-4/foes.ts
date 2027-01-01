@@ -32,7 +32,7 @@ export const FOES = [
     { id: 'castle-ganado', name: 'Castle Ganado', stages: ['castle'], sort: 'common', met: beenIn(0x202), weak: 'Head and knees', tip: 'Shields stop bullets: use a grenade, or the shotgun to break them. Shoot the archers first.' },
     { id: 'leader-zealot', name: 'Leader Zealot', stages: ['castle'], sort: 'dangerous', met: beenIn(0x207), weak: 'Head', tip: 'The one in red often holds what you need. He would sooner run than fight, so chase him with the rifle.' },
     { id: 'garrador', name: 'Garrador', stages: ['castle'], sort: 'dangerous', met: anyOf({ flag: beatenFlag('first-garrador') }, beenIn(0x208)), weak: 'The growth on his back', tip: 'He’s blind. Walk, don’t run. Shoot a bell, wait till he strikes at it, and shoot his back.' },
-    { id: 'novistador', name: 'Novistador', stages: ['castle'], sort: 'common', met: anyOf(beenIn(0x209), beenIn(0x20a)), weak: 'Anywhere, close up', tip: 'Look for the shimmer, the bright eyes and the breath. The shotgun knocks fliers out of the air. The eyes they leave fit a lamp.' },
+    { id: 'novistador', name: 'Novistador', stages: ['castle'], sort: 'common', met: anyOf({ flag: beatenFlag('first-novistador') }, { flag: beatenFlag('second-novistador') }, beenIn(0x209), beenIn(0x20a)), weak: 'Anywhere, close up', tip: 'Look for the shimmer, the bright eyes and the breath. The shotgun knocks fliers out of the air. The eyes they leave fit a lamp.' },
     { id: 'armadura', name: 'Armadura', stages: ['castle'], sort: 'dangerous', met: anyOf(told(38), chaptersBehind(10)), weak: 'What comes out of the helmet', tip: 'Shoot the helmet off, then stun what crawls out with a flash grenade: it dies at once.' },
     { id: 'verdugo', name: 'Verdugo', stages: ['castle'], sort: 'boss', met: anyOf(doneIn(0x221, 3), chaptersBehind(11)), weak: 'Anywhere, while frozen', tip: 'Freeze it with a tank of nitrogen, then use the hardest shots you have. Or only run until the lift comes. A rocket ends it.' },
     { id: 'ramon-salazar', name: 'Ramon Salazar', stages: ['castle'], sort: 'boss', met: told(131), weak: 'The big eye, then himself', tip: 'Shoot the eye and the shell opens. Then aim at him. Stay upstairs, and run from the jaws.' },
@@ -58,8 +58,8 @@ export interface FoeStands {
     readonly foe: FoeId;
     readonly kind: number;
     readonly awake: boolean;
-    /** the routine it is in, and which part of it */
-    readonly step: readonly [number, number];
+    /** the routine it is in, which part of it, and the last of the four bytes that say so: how that part was begun */
+    readonly step: readonly [routine: number, part: number, begun: number];
 }
 
 /* the game's numbers of its people: these modules are one enemy in the clothes of each place, and the
@@ -135,19 +135,29 @@ const SLEEPERS: ReadonlySet<number> = new Set([0x2f, HEALERS, 0x3c]);
 const MOVES = 1;
 const IS_HIT = 2;
 /* A kind's own steps in which it is no enemy of its own yet, by routine: Verdugo while it lurks over the
- * ceiling or waits out of sight, and a growth while it sits on the neck of one who has a mark already. */
+ * ceiling or waits out of sight, a growth while it sits on the neck of one who has a mark already, and an insect
+ * that hangs under the ceiling until somebody comes below it. */
 const NOT_YET: ReadonlyMap<number, ReadonlyMap<number, ReadonlySet<number>>> = new Map([
     [0x2c, new Map([[MOVES, new Set([0x21, 0x23])]])],
     [0x25, new Map([[MOVES, new Set([8, 9, 0xa, 0xb])], [IS_HIT, new Set([0])]])],
+    [0x2d, new Map([[MOVES, new Set([0x27])]])],
 ]);
 
-/* one of the people who keeps a post, and leaves it only once he is called or comes upon him. The village has a
- * chainsaw man at one from the first step into it, 44 metres off, long before anybody sees or hears him */
+/* people who wait for a room's scene: out of sight until it lets them go (2 to 4), the one in red who points from
+ * the castle's wall (0x4d), and the one in chains under the castle hall (0x5e) */
+const WAITS_FOR_ITS_SCENE: ReadonlySet<number> = new Set([2, 3, 4, 0x4d, 0x5e]);
+/* One of the people who keeps a post leaves it only once he is called or comes upon him. The village has a
+ * chainsaw man at one from the first step into it, 44 metres off, long before anybody sees or hears him. */
 const KEEPS_A_POST = 1;
-const isSawAtItsPost = (foe: FoeId, [routine, part]: FoeStands['step']): boolean => foe === 'dr-salvador' && routine === MOVES && part === KEEPS_A_POST;
+const FAR_OFF_AT_A_POST: ReadonlySet<FoeId> = new Set<FoeId>(['dr-salvador', 'hammer-ganado']);
+const isPersonWaiting = (foe: FoeId, part: number): boolean => WAITS_FOR_ITS_SCENE.has(part) || (part === KEEPS_A_POST && FAR_OFF_AT_A_POST.has(foe));
+/* an insect put down on the floor stands there unseen until it finds him; back there in a fight the byte is 0 */
+const INSECT = 0x2d;
+const isUnseenInsect = (kind: number, part: number, begun: number): boolean => kind === INSECT && part === 1 && begun === 1;
 
 /** Drawn, but only waiting, or a part of somebody: nothing to mark yet. */
-export const isWaiting = ({ foe, kind, awake, step: [routine, part] }: FoeStands): boolean => isSawAtItsPost(foe, [routine, part]) || (SLEEPERS.has(kind) && !awake) || NOT_YET.get(kind)?.get(routine)?.has(part) === true;
+export const isWaiting = ({ foe, kind, awake, step: [routine, part, begun] }: FoeStands): boolean =>
+    (routine === MOVES && ((isPerson(kind) && isPersonWaiting(foe, part)) || isUnseenInsect(kind, part, begun))) || (SLEEPERS.has(kind) && !awake) || NOT_YET.get(kind)?.get(routine)?.has(part) === true;
 
 const CASTLE = 0x200;
 /** Two in robes come into the village church at the end of its scene: their name would tell of the castle to come. */

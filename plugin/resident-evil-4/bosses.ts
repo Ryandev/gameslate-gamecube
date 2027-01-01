@@ -40,6 +40,8 @@ export const FIRST_OF_A_KIND = [
     { id: 'first-saw', foe: 'dr-salvador', room: 0x101, list: 0, entries: [28] },
     { id: 'second-saw', foe: 'dr-salvador', room: 0x101, list: 0, entries: [60] },
     { id: 'first-garrador', foe: 'garrador', room: 0x201, list: 2, entries: [86] },
+    { id: 'first-novistador', foe: 'novistador', room: 0x205, list: 3, entries: [0x6c] },
+    { id: 'second-novistador', foe: 'novistador', room: 0x205, list: 3, entries: [0x6d] },
 ] as const satisfies readonly Boss[];
 
 export const beatenFlag = (id: string): string => `beaten.${id}`;

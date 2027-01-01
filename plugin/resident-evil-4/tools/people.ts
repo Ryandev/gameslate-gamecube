@@ -21,6 +21,9 @@ export interface Person {
     readonly kind: number;
     readonly type: number;
     readonly carries: number;
+    /** the game's number for what it is doing as it is put there, and for how it behaves */
+    readonly begins: number;
+    readonly manner: number;
     readonly room: number;
     readonly at: Point3;
 }
@@ -36,7 +39,9 @@ export function readPeople(data: Uint8Array): Person[] {
             isSet: b.readUInt8(at) !== 0,
             kind: b.readUInt8(at + 1),
             type: b.readUInt8(at + 2),
+            begins: b.readUInt8(at + 3),
             carries: b.readUInt32BE(at + 4),
+            manner: b.readUInt8(at + 0xb),
             room: b.readUInt16BE(at + 0x18),
             at: [b.readInt16BE(at + 0xc) * PER_UNIT, b.readInt16BE(at + 0xe) * PER_UNIT, b.readInt16BE(at + 0x10) * PER_UNIT],
         }));

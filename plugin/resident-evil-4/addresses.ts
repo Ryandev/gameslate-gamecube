@@ -96,6 +96,7 @@ export const RE4_OFFSETS = {
     e_turnY: 0xa4,
     e_routine: 0xfc,
     e_routinePart: 0xfd,
+    e_routineBegun: 0xff,
     e_kind: 0x100,
     e_type: 0x101,
     e_health: 0x320,

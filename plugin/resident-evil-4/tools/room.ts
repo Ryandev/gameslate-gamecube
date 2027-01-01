@@ -8,7 +8,7 @@ import { readCollision } from './collision.js';
 import { groundOf } from './ground.js';
 import { drawnGround, withoutBackdrop, withoutBlack } from './look.js';
 import { bossPlaces, merchantsOf } from './people.js';
-import { roomPins } from './pins.js';
+import { roomPins, waysOutOfReach } from './pins.js';
 import type { RoomView } from './room-map.js';
 import { readLooks, readScene } from './scene.js';
 
@@ -61,18 +61,20 @@ export function readRoom(discs: readonly GcDisc[], room: Room, itemNames: readon
     const parts = openDas(disc.read(fileOf(no)));
     const areas = areasOf(parts);
     const scenery = sceneryOf(disc, no, parts);
+    const arrivals = arrivalsOf(discs, no, areas).map(d => d.arrives);
     const stood = [
-        ...arrivalsOf(discs, no, areas).map(d => d.arrives),
+        ...arrivals,
         ...doorsOf(areas).filter(d => d.to === no).map(d => d.arrives),
         /* a door's own area lies across its sill, often on the wrong side of the wall */
         ...areas.filter(a => a.kind === 'ladder' || a.kind === 'typewriter').map(a => a.at),
     ];
     const items = areas.filter(a => a.kind === 'item').map(a => a.stands);
     const walked = groundOf(readCollision(partOf(parts, 'SAT')), drawnGround(scenery), { stood, items });
+    const notWalked = waysOutOfReach(doorsOf(areas), walked.columns.map(c => [c.x, c.z]), arrivals);
     return {
         room,
         scenery: withoutBackdrop(scenery, walked),
         walked,
-        pins: roomPins(no, { areas, furniture: parts.filter(p => p.tag === 'ETS').flatMap(p => readFurniture(p.data)), merchants: merchantsOf(disc, no), bosses: bossPlaces(disc, no), itemNames }),
+        pins: roomPins(no, { areas, furniture: parts.filter(p => p.tag === 'ETS').flatMap(p => readFurniture(p.data)), merchants: merchantsOf(disc, no), bosses: bossPlaces(disc, no), itemNames }).filter(p => !notWalked.has(p.id)),
     };
 }

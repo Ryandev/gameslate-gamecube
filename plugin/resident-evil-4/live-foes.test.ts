@@ -4,7 +4,7 @@ import { RE4_ENEMY, RE4_OFFSETS as O, RE4_SIZES, RE4_SYMBOLS } from './addresses
 import { BOSSES, isBeaten } from './bosses.js';
 import { fakeRe4Mem1, fakeRe4Memory, type FakeFoe, type FakeRe4 } from './fixtures/fake-re4.js';
 import { CARRIES_SAW, foeOf, FOES, type FoeId } from './foes.js';
-import { buildEnemyNotes, toldWhen } from './guide/enemies.js';
+import { buildEnemyNotes, pictureId, PICTURES_ON_THE_MAP, toldWhen } from './guide/enemies.js';
 import { STORY } from './guide/story.js';
 import { catalogue, re4Pack } from './pack.js';
 import { re4State, readRe4Raw } from './source.js';
@@ -157,11 +157,16 @@ describe('REFOUR-27: an enemy’s card', () => {
     it('is there for everyone the Map can name, with a picture, a weak spot and a tip', () => {
         for (const { name } of FOES) {
             const card = notes[actorLabelToSlug(name)];
-            expect(card).toMatchObject({ name, picture: actorLabelToSlug(name) });
+            expect(card).toMatchObject({ name, picture: pictureId(name) });
             expect(card?.weakTo).toHaveLength(1);
             expect(card?.tip).toMatch(/\.$/);
         }
         expect(Object.keys(notes)).toHaveLength(FOES.length);
+    });
+
+    it('REFOUR-35: keeps its picture off the Map, which looks for one by the name of the entry', () => {
+        expect(PICTURES_ON_THE_MAP).toBe(false);
+        for (const { picture } of Object.values(notes)) expect(notes[picture ?? '']).toBeUndefined();
     });
 
     it('is told from the moment the game has it before him, not before', () => {
@@ -224,10 +229,14 @@ describe('REFOUR-28: the bosses', () => {
 
     it('who he met once stays told, after the fight too', () => {
         const told = (foe: FoeId, f: FakeRe4) => is(toldWhen(foe), f);
-        expect(told('garrador', { room: 0x201 })).toBe(false);
+        /* in chains under the hall from the first step into it, and set free by the room's scene */
+        expect(told('garrador', { room: 0x201, foes: [{ kind: 0x1b, type: 10, step: [1, 0x5e] }] })).toBe(false);
         expect(told('garrador', { room: 0x201, foes: [{ kind: 0x1b, type: 10 }] })).toBe(true);
         expect(told('garrador', { room: 0x201, beaten: beaten(2, 86) })).toBe(true);
-        expect(told('dr-salvador', { room: 0x101 })).toBe(false);
+        expect(told('dr-salvador', { room: 0x101, foes: [{ kind: 0x15, type: 0, carries: 0x10000000, step: [1, 1] }] })).toBe(false);
+        /* the sewer's first two insects, from a room where there are none */
+        expect(told('novistador', { room: 0x206 })).toBe(false);
+        for (const entry of [0x6c, 0x6d]) expect(told('novistador', { room: 0x206, beaten: beaten(3, entry) })).toBe(true);
         for (const entry of [28, 60]) expect(told('dr-salvador', { room: 0x101, beaten: beaten(0, entry) })).toBe(true);
         expect(told('bella-sisters', { room: 0x11d, rooms: [{ room: 0x11d, entered: 0x80 }] })).toBe(false);
     });

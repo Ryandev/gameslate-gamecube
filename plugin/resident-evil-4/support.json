@@ -112,7 +112,7 @@
         },
         "map.enemyPictures": {
             "state": "no",
-            "note": "Built and tested, but not yet seen beside the running game."
+            "note": "Plain marks; each enemy's picture is on its card and in Ref."
         },
         "map.enemyHealthBars": {
             "state": "no",

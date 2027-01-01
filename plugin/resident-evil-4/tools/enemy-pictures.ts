@@ -1,8 +1,9 @@
 /*! Derived from adonis-singh/re4 (CC0-1.0): tools/arc_names.py and config/, which of an enemy archive's files are its models and their textures */
-import { actorLabelToSlug, guardNotNull, type AssetOutput } from '@mabelguide/sdk';
+import { guardNotNull, type AssetOutput } from '@mabelguide/sdk';
 import type { RgbaImage } from '../../gamecube/bti.js';
 import type { GcDisc } from '../../gamecube/disc.js';
 import { FOES, type FoeId } from '../foes.js';
+import { pictureId } from '../guide/enemies.js';
 import { openDas, type ArchivePart } from './archive.js';
 import { lightened } from './item-pictures.js';
 import { readModel, type ModelCorner, type ModelPart } from './model.js';
@@ -31,6 +32,8 @@ interface Drawn {
     readonly models: readonly ModelNo[];
     /** units down from the top, for a person; without it the whole of it is shown */
     readonly bust?: number;
+    /** a long beast would be a thin line: the picture is this share of its longest side, and has its head in it */
+    readonly head?: number;
     /** turned this far to the side, and seen from this far above, in degrees */
     readonly turn?: number;
     readonly above?: number;
@@ -39,10 +42,10 @@ interface Drawn {
 const DRAWN: Readonly<Record<FoeId, Drawn>> = {
     'village-ganado': { archive: 'em10', models: [[0x1bc, 0x1bd], [0x1be, 0x1bd]], bust: BUST },
     'dr-salvador': { archive: 'em15', models: [[0x1e0, 0x1e1], [0x1e2, 0x1e1], [0x1e4, 0x1e5]], bust: BUST },
-    'del-lago': { archive: 'em2f', models: [[4, 5], [6, 5]], turn: 55, above: 25 },
-    'las-plagas': { archive: 'em25', models: [[4, 5]], turn: 30, above: 20 },
+    'del-lago': { archive: 'em2f', models: [[4, 5], [6, 5]], turn: 40, above: 30, head: 0.5 },
+    'las-plagas': { archive: 'em25', models: [[4, 5]], turn: 25, above: 35, head: 0.75 },
     'el-gigante': { archive: 'em2b', models: [[5, 7]], bust: 3200 },
-    colmillos: { archive: 'em22', models: [[4, 5]], turn: 60, above: 10 },
+    colmillos: { archive: 'em22', models: [[4, 5]], turn: 40, above: 12 },
     'bella-sisters': { archive: 'em16', models: [[0x1cd, 0x1ce], [0x1cf, 0x1ce], [0x1d1, 0x1d2]], bust: BUST },
     'bitores-mendez': { archive: 'em34', models: [[4, 8], [5, 8], [6, 8]], bust: 900 },
     'castle-ganado': { archive: 'em11', models: [[0x1fc, 0x1fd], [0x1fe, 0x201]], bust: BUST },
@@ -83,19 +86,21 @@ interface Seen {
 }
 
 /** The square of the model that is drawn: all of it, or a person's head and shoulders. */
-function frameOf(points: readonly Point[], bust: number | undefined): Seen {
-    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
-    for (const [x, y] of points) {
+function frameOf(points: readonly Point[], { bust, head = 1 }: Drawn): Seen {
+    let [x0, x1, y0, y1, xHead, yHead, zHead] = [Infinity, -Infinity, Infinity, -Infinity, 0, 0, -Infinity];
+    for (const [x, y, z] of points) {
+        if (z > zHead) [xHead, yHead, zHead] = [x, y, z];
         x0 = Math.min(x0, x);
         x1 = Math.max(x1, x);
         y0 = Math.min(y0, y);
         y1 = Math.max(y1, y);
     }
-    const size = (bust ?? Math.max(x1 - x0, y1 - y0)) * (1 + 2 * MARGIN);
+    const size = (bust ?? Math.max(x1 - x0, y1 - y0) * head) * (1 + 2 * MARGIN);
     /* a person stands on the model's own middle line, whatever the arms hold */
-    const middle = bust === undefined ? (x0 + x1) / 2 : 0;
-    const top = bust === undefined ? (y0 + y1 + size) / 2 : y1 + size * MARGIN;
-    return { left: middle - size / 2, top, size };
+    if (bust !== undefined) return { left: -size / 2, top: y1 + size * MARGIN, size };
+    /* a beast's head is what comes nearest to the eye: the frame slides towards it, but never past the beast's own edge */
+    const slide = (low: number, high: number, to: number): number => (high - low <= size ? (low + high) / 2 : Math.max(low + size / 2, Math.min(high - size / 2, to)));
+    return { left: slide(x0, x1, xHead) - size / 2, top: slide(y0, y1, yHead) + size / 2, size };
 }
 
 interface Skin {
@@ -177,7 +182,8 @@ function smaller({ width, pixels }: RgbaImage, n: number): RgbaImage {
     return { width: size, height: size, pixels: out };
 }
 
-function drawFoe(archive: readonly ArchivePart[], { models, bust, turn = 0, above = 0 }: Drawn): RgbaImage {
+function drawFoe(archive: readonly ArchivePart[], drawn: Drawn): RgbaImage {
+    const { models, turn = 0, above = 0 } = drawn;
     const file = (no: number): Uint8Array => {
         const part = archive[no - HEADER_WORDS];
         guardNotNull(part, () => `an enemy's archive has no file ${no}`);
@@ -188,7 +194,7 @@ function drawFoe(archive: readonly ArchivePart[], { models, bust, turn = 0, abov
         return readModel(file(model)).map(part => ({ part, textures }));
     });
     const place = turned(turn, above);
-    const seen = frameOf(skins.flatMap(s => s.part.triangles.flatMap(t => t.map(place))), bust);
+    const seen = frameOf(skins.flatMap(s => s.part.triangles.flatMap(t => t.map(place))), drawn);
     const px = ENEMY_PX * FINER;
     const canvas: Canvas = { px, seen, pixels: new Uint8Array(px * px * 4), depth: new Float32Array(px * px).fill(-Infinity) };
     for (const skin of skins) {
@@ -208,6 +214,6 @@ export function buildEnemyPictures(disc: GcDisc): AssetOutput[] {
     };
     return FOES.map(f => {
         const { width, height, pixels } = drawFoe(open(DRAWN[f.id].archive), DRAWN[f.id]);
-        return { kind: 'image', id: actorLabelToSlug(f.name), width, height, pixels, purpose: 'actor', encoding: { format: 'webp', lossless: true } };
+        return { kind: 'image', id: pictureId(f.name), width, height, pixels, purpose: 'actor', encoding: { format: 'webp', lossless: true } };
     });
 }

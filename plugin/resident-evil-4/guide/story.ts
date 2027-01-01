@@ -33,8 +33,10 @@ export interface StoryChapter {
 }
 
 const ON_LEFT_PATH: Condition = { at: roomId(0x11d) };
-/** Where he is, and off both paths the right-hand one once he has been on it: he can come back for the other. */
-const RIGHT_PATH_TAKEN = anyOf({ at: roomId(0x11e) }, allOf(beenIn(0x11e), { not: ON_LEFT_PATH }));
+/* he has been to its end: the key from there is in his case, or its door is open */
+const LEFT_PATH_WON = allOf(beenIn(0x11d), anyOf(holds('camp-key'), doorOpened(11)));
+/** Where he is. Off both paths, the right-hand one once he has been on it, unless he won the left-hand one: he can come back for the other. */
+const RIGHT_PATH_TAKEN = anyOf({ at: roomId(0x11e) }, allOf(beenIn(0x11e), { not: ON_LEFT_PATH }, { not: LEFT_PATH_WON }));
 const PATH_LEFT_BEHIND = anyOf(doorOpened(12), doorOpened(15), beenIn(0x10f));
 
 const VILLAGE: readonly StoryChapter[] = [
@@ -217,7 +219,7 @@ const ISLAND: readonly StoryChapter[] = [
             { id: 'to-laboratory', room: 0x305, title: 'Find the laboratory', text: 'Go through the kitchen, past the wall of screens, to the hall with the shutter. When it drops, step back and shoot the men with dynamite through it.', mark: beenIn(0x306), pin: 'way_1' },
             { id: 'colour-lock', room: 0x307, title: 'Match the colours in the laboratory', text: 'Follow the signs to the operating room. On its panel, press blue once, green twice and red three times, and the inner door opens.', mark: anyOf(doorOpened(30), doorOpened(18)) },
             { id: 'freezer-card', room: 0x307, title: 'Take the freezer’s card', text: 'It lies by the body in the operating room. What gets up then grows back whatever you shoot off: run past it.', mark: anyOf(holds('freezer-card-key'), doorOpened(18)), pin: 'item_0' },
-            { id: 'freezer', room: 0x308, title: 'Have the card written anew', text: 'In the freezer, the machine writes the card anew for the next door.', mark: anyOf(holds('waste-disposal-card-key'), doorOpened(23)), needs: ['freezer-card-key'] },
+            { id: 'freezer', room: 0x308, title: 'Have the card written anew', text: 'In the freezer, the machine writes the card anew for the next door.', mark: anyOf(holds('waste-disposal-card-key'), doorOpened(23)), stands: true, needs: ['freezer-card-key'] },
             { id: 'infrared-scope', room: 0x308, title: 'Take the infrared scope', text: 'Turn off the cold in the freezer and take the infrared scope: on the rifle, it shows the growths to shoot in the ones that heal.', mark: anyOf(took(26), doorOpened(23)), pin: 'item_0' },
             { id: 'waste-door', room: 0x306, title: 'Open waste disposal', text: 'The new card opens the door at the back of the laboratory corridors.', mark: anyOf(doorOpened(23), beenIn(0x30b)), needs: ['waste-disposal-card-key'] },
             { id: 'waste-disposal', room: 0x30b, title: 'Go through waste disposal', text: 'The crane in waste disposal can pick men up and drop them. The cells are past it.', mark: anyOf(told(76), beenIn(0x30e)) },
@@ -269,7 +271,7 @@ const ISLAND: readonly StoryChapter[] = [
         steps: [
             { id: 'last-shop', room: 0x331, title: 'Get ready at the shore', text: 'On the shore under the tower stands the last merchant. Sell every treasure, fill every gun and save: past the lift there is no shop.', mark: beenIn(0x332), pin: 'way_1' },
             { id: 'building-site', room: 0x332, title: 'Win on the building site', text: 'On the building site, shoot the eyes on its legs until it falls, then climb on and use the knife on the big one, or a magnum. Barrels and swinging beams help. When a special rocket is thrown to you, fire it.', mark: told(54) },
-            { id: 'jet-ski-key', room: 0x332, title: 'Pick up the key and get off the site', text: 'On the building site, take the key and the money, then run for the lift before the clock runs out.', mark: anyOf(told(85), beenIn(0x333)) },
+            { id: 'jet-ski-key', room: 0x332, title: 'Get off the building site', text: 'On the building site, the key to the way out is thrown to you. Take the money, then run for the lift before the clock runs out.', mark: anyOf(told(85), beenIn(0x333)) },
             { id: 'sea-cave', room: 0x333, title: 'Get down to the sea cave', text: 'From the lift, go on down to the cave under the island and start the jet-ski with its key.', mark: anyOf(doneIn(0x333, 0), doneIn(0x333, 1)), needs: ['jet-ski-key'] },
             { id: 'ride-out', room: 0x333, title: 'Ride out to sea', text: 'On the jet-ski, hold forward the whole way out of the cave, press what the screen asks, and steer early for the ramps.', mark: doneIn(0x333, 1) },
         ],

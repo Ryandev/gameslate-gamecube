@@ -6,6 +6,7 @@ import { findLocalEnv } from '../../tools/local-env.mjs';
 import { RE4_OFFSETS as O, RE4_SIZES } from './addresses.js';
 import { BOSSES, isBeaten } from './bosses.js';
 import { fakeRe4Mem1, fakeRe4Memory, type FakeRoom } from './fixtures/fake-re4.js';
+import { USED } from './fixtures/used-marks.js';
 import { STORY } from './guide/story.js';
 import { collectibles } from './guide/treasures.js';
 import { withRoomModule } from '../testing/wasm.js';
@@ -139,6 +140,17 @@ describe.skipIf(SAVES === undefined)('shared saves, without the discs', () => {
         expect(saves.map(s => stateOf(s).counters?.['chaptersDone'])).toEqual(saves.map(() => 18));
         expect(saves.flatMap(s => missing(stateOf(s)))).toEqual([]);
         for (const save of saves) expect(missing(stateOf(save, 1)).length).toBeGreaterThan(0);
+    });
+});
+
+describe.skipIf(SAVES === undefined)('what was used up, on shared saves', () => {
+    it('REFOUR-33: each mark is set, read alone: a step’s other marks would hide a wrong number', () => {
+        const states = saveBlocks(SAVES ?? '').map(s => stateOf(s));
+        expect(states.length).toBeGreaterThan(0);
+        /* what is in the case isn't in a save, and one desk is before the ride out */
+        const inSave = Object.entries(USED).filter(([, mark]) => !('has' in mark));
+        const unset = inSave.filter(([, mark]) => !states.some(s => evaluate(mark, s) === 'met')).map(([id]) => id);
+        expect(unset).toEqual([]);
     });
 });
 

@@ -76,6 +76,12 @@ How each address was checked before a game was run ("Verification" has the runs)
 - **Who an enemy is:** every place the game writes a kind was listed: the maker, three routines that copy a list's entry, each
   kind's own routine, which swaps a body it has no model for, and three rooms' scripts. `foes.ts` names all in the
   story's lists or leaves them out on purpose (`tools/disc.test.ts`).
+- **Who waits as a room loads:** `tools/starts.test.ts` goes through everybody the lists put in a room as it loads, with how each
+  begins, and asks that each waits or has a name that being there tells anyway. How a start is numbered is from the decompilation; for
+  the one in chains and the insects it was read in the retail files too, and the chainsaw man was seen at his in the running game's memory. In 32 rooms the lists only have
+  people who are put in later; the test names those and doesn't look at them.
+- **Where a used-up thing's mark is made** (`fixtures/used-marks.ts`) was read on 1 January 2027 in each room's own script in the
+  decompilation. In the shared saves each is set, which rules out a number that is never set, not one that is next to it.
 - **The game's own list of taken items:** 222 of its 272 set marks are an item's on the discs; the others are handed
   out by scripts. The bit order rests on three key items the decompilation names, found under those numbers.
 
@@ -92,6 +98,8 @@ player's own disc's; only the rooms' names and numbers are here.
 - **Far backdrops are left out:** the hills and the sea a few points of a picture stand for (a point over 40 cm of
   the room), unless the player walks on that picture somewhere in the room.
 
+- **Ways out nobody walks to are left out:** eight doors stand over 10 m off all the ground he walks, with nobody coming in
+  beside them: the game goes through them in a scene (the lake's stands left of everything). Things parked within 1 m of a pile are left out with it.
 - **One map at a time:** the Map follows him from room to room, and from one part or storey of a room to another.
 
 ## Vitals, Inventory, Missions & Reference
@@ -118,7 +126,9 @@ player's own disc's; only the rooms' names and numbers are here.
   prices, and the shooting range's prizes.
 - **Not shown:** water, crates, doors, the lorry tunnel, which has no ground of its own, and a map of the whole village or
   castle. A break in a room where he jumps, falls or rides is a gap: the ground there is a piece that moves.
-- **Not shown:** an enemy that only waits (a suit of armour, a body on a table, what lurks over a ceiling), a growth while it
+- **Not shown:** a stretch of ground by a way out in r10d, r212, r213 and r219, where the game moves a boat or a platform there: the
+  way out is marked 5 to 16 m off the ground.
+- **Not shown:** an enemy that only waits (a suit of armour, a body on a table, what lurks over a ceiling, one in chains), a growth while it
   sits on somebody's neck, and the machines in the ruins that hide in the ground.
 - **Not shown:** the open lake, only its shores: what is out on the water has no mark there. Its boss's pin is at the boat.
 - **Can be wrong:** a map of the lower floor keeps rooms at another height that lie over nothing (the maze keeps two of the

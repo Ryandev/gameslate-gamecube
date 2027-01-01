@@ -11,6 +11,14 @@ import { roomId, ROOMS, stageOf } from '../rooms.js';
 
 export const ENEMY_NOTES = 'enemies';
 
+/**
+ * Whether the Map marks an enemy with its picture, in place of a plain red mark. The Map looks for a picture
+ * named as the enemy's own entry is, and a card for the one the entry names: with two names it finds none.
+ * Turning it takes new pictures: build the maps again.
+ */
+export const PICTURES_ON_THE_MAP = false;
+export const pictureId = (name: string): string => (PICTURES_ON_THE_MAP ? actorLabelToSlug(name) : `card_${actorLabelToSlug(name)}`);
+
 const STAGES: readonly { readonly id: Stage; readonly label: string; readonly no: number; readonly first: number }[] = [
     { id: 'village', label: 'The village', no: 1, first: 0x100 },
     { id: 'castle', label: 'The castle', no: 2, first: 0x200 },
@@ -53,7 +61,7 @@ export const enemyFacts = (): Record<string, ActorFacts> =>
     Object.fromEntries(
         FOES.map(f => {
             const slug = actorLabelToSlug(f.name);
-            return [slug, { name: f.name, picture: slug, seenWhen: toldWhen(f.id), weakTo: [f.weak], tip: f.tip, filters: { place: [...f.stages], kind: [f.sort] } }];
+            return [slug, { name: f.name, picture: pictureId(f.name), seenWhen: toldWhen(f.id), weakTo: [f.weak], tip: f.tip, filters: { place: [...f.stages], kind: [f.sort] } }];
         }),
     );
 

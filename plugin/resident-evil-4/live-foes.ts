@@ -49,7 +49,7 @@ function foeIn({ body, life, growth }: FoeBytes, place: number): LiveFoe[] {
     const foe = grown ? 'las-plagas' : foeOf({ kind, type: body.readUInt8(b(O.e_type)), carries: life.readUInt32BE(l(O.e_carries)) });
     const left = life.readInt16BE(l(O.e_health));
     const awake = (life.readUInt32BE(l(O.e_state)) & IS.awake) !== 0;
-    if (foe === undefined || left <= 0 || isWaiting({ foe, kind, awake, step: [body.readUInt8(b(O.e_routine)), body.readUInt8(b(O.e_routinePart))] })) return [];
+    if (foe === undefined || left <= 0 || isWaiting({ foe, kind, awake, step: [body.readUInt8(b(O.e_routine)), body.readUInt8(b(O.e_routinePart)), body.readUInt8(b(O.e_routineBegun))] })) return [];
     const p = b(O.e_position);
     return [
         {

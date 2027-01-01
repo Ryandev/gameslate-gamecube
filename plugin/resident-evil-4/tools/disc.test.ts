@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import { actorLabelToSlug, isValidAssetOutput, meshProblem, type AssetOutput, type Condition, type InputFile, type MapLandmark } from '@mabelguide/sdk';
+import { isValidAssetOutput, meshProblem, type AssetOutput, type Condition, type InputFile, type MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { withRoomModule } from '../../testing/wasm.js';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
+import { pictureId } from '../guide/enemies.js';
 import { STORY } from '../guide/story.js';
 import { catalogue } from '../pack.js';
 import { enteredFlag, RE4_US_BUILD, roomId, ROOMS, SEVERAL_MAPS, WITHOUT_MAP } from '../rooms.js';
@@ -23,6 +24,9 @@ import { readRoom } from './room.js';
 const FILES = [findLocalEnv('RE4_DISC1'), findLocalEnv('RE4_DISC2')].filter(f => f !== undefined);
 /* a room takes seconds; the room is for a loaded machine, and all of them come in one test */
 const PICTURES_TIMEOUT_MS = 5 * 60_000;
+/* how much of its picture an enemy takes: across and up, and in all. The thinnest is the growth, all arms */
+const FILLS_ACROSS = 0.7;
+const FILLS = 0.12;
 const ALL_ROOMS_TIMEOUT_MS = 30 * 60_000;
 
 /* the lists of the story; the two after them are the side games' */
@@ -106,11 +110,19 @@ describe.skipIf(inputs.length < 2)('the player’s own discs', () => {
 
     it('REFOUR-27: hold a picture of every enemy, the same on either disc', () => {
         const [first, second] = openRe4Discs(inputs).map(buildEnemyPictures);
-        expect(first?.map(o => (o.kind === 'image' ? [o.id, o.purpose] : []))).toEqual(FOES.map(f => [actorLabelToSlug(f.name), 'actor']));
+        expect(first?.map(o => (o.kind === 'image' ? [o.id, o.purpose] : []))).toEqual(FOES.map(f => [pictureId(f.name), 'actor']));
         expect(first?.every(isValidAssetOutput)).toBe(true);
         const pixels = (outputs?: readonly AssetOutput[]) => outputs?.map(o => (o.kind === 'image' ? createHash('sha1').update(o.pixels).digest('hex') : o.kind));
         expect(new Set(pixels(first)).size).toBe(FOES.length);
         expect(pixels(second)).toEqual(pixels(first));
+        /* none a speck or a thin line: it takes most of the frame both ways, and enough of what is in it */
+        const small = (first ?? []).flatMap(o => {
+            if (o.kind !== 'image') return [];
+            const solid = Array.from({ length: o.width * o.height }, (_, i) => i).filter(i => (o.pixels[i * 4 + 3] ?? 0) > 0);
+            const [xs, ys] = [new Set(solid.map(i => i % o.width)), new Set(solid.map(i => Math.floor(i / o.width)))];
+            return xs.size < o.width * FILLS_ACROSS || ys.size < o.height * FILLS_ACROSS || solid.length < o.width * o.height * FILLS ? [o.id] : [];
+        });
+        expect(small).toEqual([]);
     }, PICTURES_TIMEOUT_MS);
 
     it('REFOUR-26, REFOUR-28: name everybody in the story’s lists of who is about, or leave them out on purpose', () => {

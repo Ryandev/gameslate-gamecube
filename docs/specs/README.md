@@ -31,7 +31,7 @@ particular to these games is here.
 | `pads.md` | PAD |
 | `metroid-prime.md` | PRIME |
 | `metroid-prime-2.md` | ECHOES |
-| `resident-evil-4.md` | `REFOUR-01` … `REFOUR-33` |
+| `resident-evil-4.md` | `REFOUR-01` … `REFOUR-35` |
 | `super-mario-sunshine.md` | SUNSHINE |
 | `paper-mario-ttyd.md` | TTYD |
 | `pikmin.md` | `PIKMIN-01` … `PIKMIN-55` |

@@ -8,6 +8,7 @@ import { withRoomModule } from '../../testing/wasm.js';
 import { enteredFlag, RE4_US_BUILD, roomId, ROOMS, WITHOUT_MAP } from '../rooms.js';
 import { spotId } from '../units.js';
 import { re4Extractor } from './assets.js';
+import { roomPins, waysOutOfReach } from './pins.js';
 
 withRoomModule();
 
@@ -78,6 +79,24 @@ describe('the list of parts', () => {
         for (const inputs of [[], [inputFile('other.iso', buildDisc('GZLE01.00', new Map()))]]) {
             expect(re4Extractor().listAssets(inputs, 'folder')).toMatchObject({ assets: [], notes: [expect.stringContaining('G4BE08')] });
         }
+    });
+});
+
+describe('what a room’s pins leave out', () => {
+    it('REFOUR-05: a way out nobody walks to, unless somebody comes in beside it', () => {
+        const [near, far]: [[number, number, number], [number, number, number]] = [[1000, 0, 0], [30_000, 0, 0]];
+        const out = (at: [number, number, number], arrivals: [number, number, number][]) => [...waysOutOfReach([{ at: near }, { at }], [[0, 0]], arrivals)];
+        expect(out(far, [])).toEqual(['way_1']);
+        expect(out(far, [[32_000, 0, 0]])).toEqual([]);
+        expect(out(far, [[0, 0, 0]])).toEqual(['way_1']);
+        expect(out(near, [])).toEqual([]);
+    });
+
+    it('REFOUR-06: what was parked beside a pile of parked things, and not one of two that lie near each other', () => {
+        const item = (no: number, x: number) => ({ kind: 'item' as const, no, at: [x, 0, 0] as const, stands: [x, 0, 0] as const, item: no, count: 1, takenFlag: 0, roomFlag: 0, shotDown: false });
+        const ids = (...areas: ReturnType<typeof item>[]) => roomPins(0x101, { areas, furniture: [], merchants: [], bosses: [], itemNames: ['', 'A', 'B', 'C', 'D', 'E'] }).map(p => p.id);
+        expect(ids(item(1, 5000), item(2, 5000), item(3, 5000), item(4, 5600), item(5, 7000))).toEqual(['item_5']);
+        expect(ids(item(1, 5000), item(2, 5000), item(4, 5600))).toEqual(['item_1', 'item_2', 'item_4']);
     });
 });
 
