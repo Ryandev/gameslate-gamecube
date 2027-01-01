@@ -2,7 +2,7 @@
 import { actorLabelToSlug, type Bytes, type EnemyActor } from '@mabelguide/sdk';
 import { Unread, type Mem1Reader } from '../gamecube/mem1.js';
 import { PIKMIN_OFFSETS as O, PIKMIN_SYMBOLS as S } from './addresses.js';
-import { creatureTitle, type CreatureId } from './guide/manual.js';
+import { creatureTitle, type CreatureId } from './guide/creature-notes.js';
 import { linked, type Vec } from './reads.js';
 import { SURPRISES } from './met.js';
 
@@ -140,7 +140,7 @@ export function enemiesOf(creatures: readonly Creature[], met: ReadonlySet<strin
         return {
             id,
             label: known ? (name ?? title) : NOT_MET,
-            ...(known ? { notes: actorLabelToSlug(title) } : {}),
+            ...(known ? { notes: actorLabelToSlug(name ?? title) } : {}),
             x,
             y,
             z,

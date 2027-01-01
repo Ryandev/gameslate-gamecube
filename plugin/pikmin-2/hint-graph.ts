@@ -1,6 +1,7 @@
 import { guardNotNull, type HintGraph } from '@mabelguide/sdk';
+import { hintFor, stepText, type Hint } from '../pikmin/guide/both-games.js';
 import { nextArea, nextCave, nextDown, nextFlag, nextFlower, nextGrow, nextOnion, NEXT_GROW } from './next-flags.js';
-import { CAVE_HINTS, DOWN_HINT, ELSEWHERE_HINT, FLOWER_HINT, GROW_HINT, ONION_HINTS, TREASURE_HINTS, type Hint } from './guide/hints.js';
+import { CAVE_HINTS, DOWN_HINT, ELSEWHERE_HINT, FLOWER_HINT, GROW_HINT, ONION_HINTS, TREASURE_HINTS } from './guide/hints.js';
 import { TREASURE_NOTES } from './guide/treasure-notes.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { ONION_WAITS } from './next.js';
@@ -12,15 +13,7 @@ import { AREAS, ONION_COLOURS } from './stages.js';
  * answers only while Next is its step, which the state says by one flag, and where that step is done.
  */
 
-const NEXT_STEPS = walkthrough.chapters.find(c => c.id === 'next')?.steps ?? [];
-/** What Next says of it: the third hint. */
-function textOf(flag: string): string {
-    const step = NEXT_STEPS.find(s => JSON.stringify(s.when).includes(`"${flag}"`));
-    guardNotNull(step, () => `Next has no step for ${flag}`);
-    return step.text;
-}
-
-const hint = (flag: string, locationIds: string[], [nudge, more]: Hint) => ({ id: `hint_${flag}`, locationIds, requires: { flags: [flag] }, excludes: {}, reveals: [], isPlotSpoiler: false, tiers: { '1': nudge, '2': more, '3': textOf(flag) } });
+const hint = (flag: string, locationIds: string[], steps: Hint) => hintFor([flag], locationIds, steps, stepText(walkthrough, flag));
 const written = (hints: Readonly<Record<string, Hint>>, id: string): Hint => {
     const found = hints[id];
     guardNotNull(found, () => `no hint for ${id}`);
@@ -42,6 +35,3 @@ export function pikmin2HintGraph(): HintGraph {
         ],
     };
 }
-
-/** One line for each hint. */
-export const hintFile = ({ hints, ...head }: HintGraph): string => `${JSON.stringify(head).slice(0, -1)},"hints":[\n${hints.map(h => JSON.stringify(h)).join(',\n')}\n]}\n`;

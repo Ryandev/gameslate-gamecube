@@ -286,7 +286,7 @@ map wait for the player to have been there (each pin's `area`). Each gate's thre
 - **Triforce Shards** (the Inventory tab's Triforce grid, `guide/triforce.ts`): tapping a shard
   says where its chart is, who deciphers it, where the shard is sunk, and the items the way takes,
   each shown held or not; the Triforce checklist names each shard for where it lies and says the
-  same (TWW-38).
+  same (TWW-38). It opens from a chart's row in Charts to decipher and in Charts deciphered, for a count of its own would repeat the grid (TWW-23).
 - **Charts** (the Inventory tab's Charts card, `charts.ts`, `guide/charts.ts`): three counts,
   each opening its checklist: the 49 charts held (41 Treasure Charts and 8 Triforce Charts, by
   the game's own numbers), the Triforce Charts deciphered, and the Treasure Charts' chests

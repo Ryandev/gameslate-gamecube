@@ -34,6 +34,8 @@ export const PIKMIN_SYMBOLS = {
 export const PIKMIN_OFFSETS = {
     /* the game's flow */
     f_settings: 0x20,
+    /* the results of the card's best games: five of the parts and days, then five of the Pikmin alive at the end, then five of those lost */
+    f_best: 0xbc,
     /* a bit for each area that is open to him */
     f_open: 0x1c8,
     f_movies: 0x1dc,
@@ -64,7 +66,7 @@ export const PIKMIN_OFFSETS = {
     /* the player's progress */
     /* a bit for each thing he has been told: the parts he has come near from 32 on */
     p_told: 0x5c,
-    /* two bits for each page his log may get: what he met that day, or has beaten */
+    /* two bits for each page his log may get: 1 is met that day, 2 told of in the log or, for a few kinds, beaten */
     p_pages: 0x78,
     p_count: 0x174,
     p_parts: 0x178,

@@ -4,8 +4,10 @@ import { Bytes, guard, type InputFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc } from '../gamecube/disc.js';
-import { BEST, CARD_DEBT_PAID, FOE_KINDS, KEPT_BYTES } from './addresses.js';
+import { BEST, CARD_DEBT_PAID, FOE_KINDS, KEPT_BYTES, LEVEL } from './addresses.js';
 import { BEST_SET, bestResults } from './best.js';
+import { CAVE_TREASURES } from './cave-treasures.js';
+import { LEVELS } from './challenge.js';
 import { BIG_ONES, SURPRISES } from './creatures.js';
 import { KIND_NAMES } from './kind-names.js';
 import { workFlag } from './flags.js';
@@ -13,6 +15,7 @@ import { FOES } from './guide/creature-notes.js';
 import { readKept, type KeptWork } from './kept.js';
 import { areaOfCourse, AREAS } from './stages.js';
 import { pinsOf } from './tools/assets.js';
+import { TREASURE_LISTS, treasureId } from './treasures.js';
 
 /*
  * What the game keeps of the areas he has left, as shared saves hold it (PIKMIN2_SAVES, a folder of
@@ -92,6 +95,48 @@ function bestIn(data: Buffer): number[][] {
     return found;
 }
 
+/* PlayChallengeGameData::write, right after the results: the mode's own marks, then each level's with three scores for one player and three for two */
+const LEVEL_SAVED_BYTES = 2 + 6 * 4;
+const LEVEL_MARKS_MOST = 0x3f;
+
+/** What each card says of Challenge Mode, beside its best results: its own marks, then each level's. */
+function levelsIn(data: Buffer): { readonly mode: number; readonly levels: readonly number[]; readonly after: number }[] {
+    const found: { mode: number; levels: number[]; after: number }[] = [];
+    for (const best of bestIn(data)) {
+        const at = data.indexOf(Buffer.from(best)) + RANKS_BYTES;
+        found.push({ mode: data.readUInt8(at), levels: LEVELS.map((_, i) => data.readUInt16BE(at + 1 + i * LEVEL_SAVED_BYTES)), after: at + 1 + LEVELS.length * LEVEL_SAVED_BYTES });
+    }
+    return found;
+}
+
+/* PlayData::write: three lists, each of the treasures, the kit and the creatures: what he has found, what he took that day, and what the pod holds */
+const FOUND = 2;
+const TREASURES_AT = 2;
+const KIT_AT = TREASURES_AT + TREASURE_LISTS.treasure + 2;
+const LISTS_BYTES = 258;
+const AFTER_LISTS = 3 * LISTS_BYTES + 16;
+
+/** Every story in a save that has found something: the ids it has, those of them in the pod, and the game's own count of each cave, in the order of AREAS. */
+function treasuresIn(data: Buffer): { readonly found: readonly string[]; readonly pod: readonly string[]; readonly caves: readonly number[] }[] {
+    const isLists = (at: number): boolean => at + LISTS_BYTES <= data.length && data.readUInt16BE(at) === TREASURE_LISTS.treasure && data.readUInt16BE(at + KIT_AT - 2) === TREASURE_LISTS.kit;
+    const marked = (at: number, mark: number): string[] => [[TREASURES_AT, 'treasure'] as const, [KIT_AT, 'kit'] as const].flatMap(([from, list]) => Array.from({ length: TREASURE_LISTS[list] }, (_, i) => i).filter(i => (data.readUInt8(at + from + i) & mark) !== 0).map(i => treasureId(list, i)));
+    const stories: { found: string[]; pod: string[]; caves: number[] }[] = [];
+    for (let at = 0; at + AFTER_LISTS < data.length; at++) {
+        if (![0, 1, 2].every(k => isLists(at + k * LISTS_BYTES))) continue;
+        const courses = data.readUInt32BE(at + AFTER_LISTS);
+        let own = at + AFTER_LISTS + 4 + 2 * courses;
+        /* an area's count of caves, then two bytes a cave: how many are found, and whether he has been */
+        const caves = AREAS.flatMap(area => {
+            const from = own + 1;
+            own = from + 2 * data.readUInt8(own);
+            return area.caves.map((_, i) => data.readUInt8(from + 2 * i));
+        });
+        const found = marked(at, FOUND);
+        if (found.length > 0) stories.push({ found, pod: marked(at + 2 * LISTS_BYTES, 0xff), caves });
+    }
+    return stories;
+}
+
 const savesOf = (folder: string): Buffer[] => fs.readdirSync(folder).filter(f => f.endsWith('.gci')).map(f => fs.readFileSync(path.join(folder, f)));
 
 const savesIn = (folder: string): Kept[] => fs.readdirSync(folder).filter(f => f.endsWith('.gci')).flatMap(f => keptIn(path.join(folder, f)));
@@ -106,6 +151,18 @@ describe.skipIf(!SAVES)('the areas he has left, on shared saves', () => {
         const all = savesIn(SAVES ?? '');
         expect(new Set(all.map(k => areaOfCourse(k.course)?.id))).toEqual(new Set(AREAS.map(a => a.id)));
         for (const done of [true, false]) expect(all.some(k => k.works.some(w => w.done === done))).toBe(true);
+    });
+
+    it('PIKTWO-74: each cave’s own count in every story is the treasures the list has there, but for what the pod still holds', () => {
+        const stories = savesOf(SAVES ?? '').flatMap(treasuresIn);
+        for (const { found, pod, caves } of stories) {
+            const out = found.filter(id => !pod.includes(id));
+            expect(AREAS.flatMap(a => a.caves).map(c => CAVE_TREASURES.filter(t => t.cave === c.id && out.includes(t.id)).length)).toEqual(caves);
+        }
+        /* one saved on the Dream Den's third sublevel, its pod not empty: what it holds is from the two above */
+        const below = stories.filter(s => s.pod.length > 0).map(s => s.pod.map(id => CAVE_TREASURES.find(t => t.id === id)).map(t => [t?.cave, t?.sublevels]));
+        expect(below).toEqual([[['dream-den', [2]], ['dream-den', [2]], ['dream-den', [1]]]]);
+        expect(new Set(stories.map(s => s.found.length)).size).toBeGreaterThan(3);
     });
 
     it('PIKTWO-43: the log of creatures has as many kinds as are read, and those beaten in the saves are told of', () => {
@@ -134,6 +191,19 @@ describe.skipIf(!SAVES)('the areas he has left, on shared saves', () => {
             }
         }
         expect(runs).toBeGreaterThan(0);
+    });
+
+    it('PIKTWO-72: on the shared cards every level of Challenge Mode is open, closed or cleared as the game allows: five open from the first, one more for each cleared, and a pink flower only on one that is cleared', () => {
+        const all = savesOf(SAVES ?? '').flatMap(levelsIn);
+        expect(all.length).toBeGreaterThan(0);
+        for (const { mode, levels } of all) {
+            expect(mode & LEVEL.playable).toBe(LEVEL.playable);
+            expect(levels.filter(n => n > LEVEL_MARKS_MOST)).toEqual([]);
+            const count = (mark: number): number => levels.filter(n => (n & mark) !== 0).length;
+            expect(count(LEVEL.open)).toBe(Math.min(LEVELS.length, 5 + count(LEVEL.cleared)));
+            expect(levels.filter(n => (n & LEVEL.pink) !== 0 && (n & LEVEL.cleared) === 0)).toEqual([]);
+        }
+        expect(all.some(({ levels }) => levels.some(n => (n & LEVEL.cleared) !== 0))).toBe(true);
     });
 
     it.skipIf(!DISC)('PIKTWO-30: each work kept has its pin on the Map, and each pin with a tick its work; but for a clog on a cave’s mouth, which the cave’s own pin tells of', { timeout: TIMEOUT_MS }, () => {

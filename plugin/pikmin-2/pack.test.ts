@@ -1,6 +1,7 @@
-import { checkCatalogue, evaluate, spoilerProblems, themeProblems, type Condition } from '@mabelguide/sdk';
+import { checkCatalogue, evaluate, findNextStep, getCounterView, spoilerProblems, themeProblems, type Condition, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
+import { kitHeld } from './kit.js';
 import { catalogue, pikmin2Pack } from './pack.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { readPikmin2Raw } from './read.js';
@@ -14,7 +15,7 @@ const stateOf = (f: FakePikmin2) => {
     return pikmin2State(raw, 1);
 };
 const told = (f: FakePikmin2): string[] => pikmin2Pack.describeState?.(stateOf(f)) ?? [];
-const EVERYTHING: FakePikmin2 = { met: 0b11111, captains: [{}, {}], alive: [0, 0, 0, 0, 0, 1], sprays: [{ count: 0, berries: 0 }, { count: 0, berries: 0 }] };
+const EVERYTHING: FakePikmin2 = { met: 0b11111, levels: [1], captains: [{}, {}], alive: [0, 0, 0, 0, 0, 1], sprays: [{ count: 0, berries: 0 }, { count: 0, berries: 0 }] };
 
 describe('the pack', () => {
     it('is one the core takes, in a theme that reads', () => {
@@ -86,10 +87,10 @@ describe('the pack', () => {
         expect(saidTo(0b11111).filter(row => row.includes('haven’t met yet'))).toEqual([]);
     });
 
-    it('PIKTWO-61: each list opens from a counter of its own in Inventory: the app draws no other', () => {
+    it('PIKTWO-61, PIKTWO-72: each list opens from a counter of its own in Inventory: the app draws no other', () => {
         const shown = catalogue.inventoryLayouts.flatMap(l => (l.kind === 'counters' ? l.counters : []));
         const opens = catalogue.collectibles.map(c => c.counter);
-        expect(opens).toHaveLength(AREAS.length);
+        expect(opens).toHaveLength(AREAS.length + AREAS.flatMap(a => a.caves).length + 1);
         expect(new Set(opens).size).toBe(opens.length);
         for (const id of opens) expect(shown).toContain(id);
     });
@@ -99,6 +100,17 @@ describe('the pack', () => {
         expect(offered({ course: 0 })).toEqual(['what-now', 'whom-to-bring', 'beat-it', 'grow']);
         expect(offered({ course: 0, cave: ['t_02', 4] })).toEqual(['this-floor']);
         expect(offered({ titles: true })).toEqual([]);
+    });
+
+    it('PIKTWO-73: with a question go where he is, his health, all he has on him and at home, and the step that is next', () => {
+        const numbers = (s: GameState) => Object.fromEntries(catalogue.counters.flatMap(c => { const view = getCounterView(c, s); return view ? [[c.label, view.text]] : []; }));
+        const s = stateOf({ course: 1, day: 9, met: 0b01010, onions: 0b010, captains: [{ health: 25 }, {}], alive: [0, 31, 0, 4], inside: [[0, 0, 0], [5, 6, 7], [0, 0, 0], [0, 0, 2]], sprays: [{ count: 3, berries: 4 }, { made: false, count: 0, berries: 0 }], treasures: [['treasure', 47], ['kit', 11]], areas: [{ open: true, visited: true }, { open: true, visited: true }, {}, {}] });
+        expect(s).toMatchObject({ locationId: 'awakening-wood', inventory: kitHeld(new Set(['treasure-47', 'kit-11'])) });
+        expect(s.inventory).toHaveLength(1);
+        expect(pikmin2Pack.describeState?.(s)).toEqual(['In Awakening Wood', 'Day 9; treasures: 2 of 201, Pokos: 0', 'Red Pikmin: 31 outside, 18 in the Onion', 'Purple Pikmin: 4 outside, 2 in the ship']);
+        expect(numbers(s)).toMatchObject({ Health: '13%', 'Ultra-spicy spray': '3', 'Berries for spicy spray': '4/10', 'Red flowers': '7', 'Purple flowers': '2' });
+        expect(Object.keys(numbers(s)).filter(label => /^(Blue|White) (outside|in|leaves|buds|flowers)|bitter/.test(label))).toEqual([]);
+        expect(catalogue.walkthrough && findNextStep(catalogue.walkthrough, s, {})?.step.title).toBeTruthy();
     });
 
     it('PIKTWO-61: it is told which creatures are about, by the names the Map gives them', () => {

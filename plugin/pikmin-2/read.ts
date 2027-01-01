@@ -4,6 +4,7 @@ import { Mem1Reader, Unread } from '../gamecube/mem1.js';
 import { readFloat, readVec, type Vec } from '../pikmin/reads.js';
 import { COURSE, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, FOE_KINDS, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, STATE, STORY_FUNCTIONS, STORY_MODE } from './addresses.js';
 import { readBest } from './best.js';
+import { readLevels } from './challenge.js';
 import { readFoes, type LiveFoe } from './foes.js';
 import { GROWTH, SPRAYS } from './flags.js';
 import type { KeptWork } from './kept.js';
@@ -82,6 +83,8 @@ export interface Pikmin2Raw {
     readonly place: Place | null;
     /** the memory card's best results, as best.ts has them; not there when they weren't read this time */
     readonly best?: readonly number[];
+    /** what the card says of each level of Challenge Mode, read when the best results are */
+    readonly levels?: readonly number[];
 }
 
 const NOWHERE: Pikmin2Raw = { state: null, film: false, day: 0, story: null, place: null };
@@ -208,8 +211,8 @@ function readSample(r: Mem1Reader, system: number, withBest: boolean): Pikmin2Ra
         day: told ? r.u32(r.u32(system + O.s_time) + O.t_day) + 1 : 0,
         story: told && state !== STATE.load ? readStory(r) : null,
         place: playing ? readPlace(r, system, section) : null,
-        /* they change at the story's ends only, and an area is chosen after each */
-        ...(told && state !== STATE.load && (withBest || state === STATE.select) ? { best: readBest(r) } : {}),
+        /* in the story they change at its ends only, and an area is chosen after each */
+        ...(told && state !== STATE.load && (withBest || state === STATE.select) ? { best: readBest(r), levels: readLevels(r) } : {}),
     };
 }
 

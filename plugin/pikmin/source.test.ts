@@ -362,7 +362,7 @@ describe('the creatures of the area', () => {
 
     it('PIKMIN-44: two that share a page go by their own names', () => {
         expect(live({ creatures: [0, 33, 18, 19].map(kind => ({ kind, at: [0, 0, 0] })) }).map(e => [e.label, e.notes])).toEqual([
-            ['Yellow Wollywog', 'wollywogs'], ['Wollywog', 'wollywogs'], ['Female Sheargrub', 'sheargrubs'], ['Male Sheargrub', 'sheargrubs'],
+            ['Yellow Wollywog', 'yellow_wollywog'], ['Wollywog', 'wollywog'], ['Female Sheargrub', 'female_sheargrub'], ['Male Sheargrub', 'male_sheargrub'],
         ]);
     });
 

@@ -1,4 +1,5 @@
 import { actorLabelToSlug, type ActorFacts, type ActorNotesFile, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
+import { BOSSES_ONLY, creaturePage, HOW_TO_BEAT } from '../../pikmin/guide/both-games.js';
 import { FOE_NAMES, SURPRISES, type Surprise } from '../creatures.js';
 import { caveFlag, hasBeen, seenFlag } from '../flags.js';
 import { AREAS } from '../stages.js';
@@ -62,11 +63,11 @@ export interface SurpriseNotes {
 
 export const SURPRISE_NOTES: Readonly<Record<Surprise, SurpriseNotes>> = {
     empress: { title: 'Empress Bulblax', how: 'She lies still and rolls when she is hurt, and what falls from above then hits too. Throw at the face, call everyone off as she shakes, and stand in a hollow at the wall while she rolls. Larvae come from the back in some caves: see to them first.' },
-    'burrowing-snagret': { title: 'Burrowing Snagret', how: 'A bird’s head on a snake, out of the ground by your feet. Throw at the head while it is stuck or pecks, and call everyone off before it goes down again.' },
+    'burrowing-snagret': { title: 'Burrowing Snagret', how: HOW_TO_BEAT.snagret },
     'giant-breadbug': { title: 'Giant Breadbug', how: 'It drags off all that is carried. Have more pull the other way: dragged to the pod, it is badly hurt. Heavy ones thrown on its back stun it.' },
-    emperor: { title: 'Emperor Bulblax', how: 'Buried but for its face. When the tongue comes out, let it lick up a bomb rock: it lies stunned, and that is when everyone strikes the face.' },
-    mamuta: { title: 'Mamuta', how: 'It minds its own until it is hit. It beats Pikmin into the ground, where they come up again as flowers: pluck them and go on.' },
-    'beady-long-legs': { title: 'Beady Long Legs', how: 'Only the round body can be hurt, and it is high: throw yellow Pikmin. Stay near the middle, and move when a foot lifts.' },
+    emperor: { title: 'Emperor Bulblax', how: HOW_TO_BEAT.emperor },
+    mamuta: { title: 'Mamuta', how: HOW_TO_BEAT.mamuta },
+    'beady-long-legs': { title: 'Beady Long Legs', how: HOW_TO_BEAT.longLegs },
     'man-at-legs': { title: 'Man-at-Legs', how: 'It walks, then stops and shoots at where its red light points. Stand behind something while it fires; once it stops, throw at the body.' },
     'raging-long-legs': { title: 'Raging Long Legs', how: 'As the beady one, but far heavier and slower. Throw at the body from between the feet, and get everyone out as it starts to stamp.' },
     'pileated-snagret': { title: 'Pileated Snagret', how: 'As the burrowing one, but it also comes right out and hops after you on one foot. Keep away while it hops, and strike the head when it pecks.' },
@@ -93,13 +94,13 @@ export const CREATURES: ActorNotesReference = {
     intro: 'How each is beaten. More get their names as you reach where they live, or meet them.',
     filters: [
         { id: 'area', label: 'Area', startsOnHere: true, choices: AREAS.map(a => ({ id: a.id, label: a.name, locationIds: [a.id, ...a.caves.map(c => c.id)], revealWhen: hasBeen(a.id) })) },
-        { id: 'kind', label: 'Kind', choices: [{ id: 'boss', label: 'Bosses' }] },
+        BOSSES_ONLY,
     ],
 };
 
 /* the areas it lives in, or down whose caves it does */
 const areasOf = (codes: readonly string[]): string[] => [...new Set(PLACES.filter(p => codes.includes(p.code)).map(p => p.area))];
-const page = (title: string, own: string | undefined, how: string, codes: readonly string[], seenWhen: Condition, isBoss: boolean): [string, ActorFacts] => [actorLabelToSlug(title), { name: title, ...(own === undefined ? {} : { picture: actorLabelToSlug(own) }), seenWhen, tip: how, filters: { area: areasOf(codes), ...(isBoss ? { kind: ['boss'] } : {}) } }];
+const page = (title: string, own: string | undefined, how: string, codes: readonly string[], seenWhen: Condition, isBoss: boolean) => creaturePage({ title, picture: own === undefined ? undefined : actorLabelToSlug(own), how, areas: areasOf(codes), seenWhen, isBoss });
 
 /* Mamuta is no boss of the game's, so it has no row in Missions to say where it waits */
 const MAMUTA_LIVES = ['t_03', 'l_01', 'l_02'];

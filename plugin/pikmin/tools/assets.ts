@@ -6,6 +6,7 @@ import { AREAS, PIKMIN_US_BUILD, type Area } from '../stages.js';
 import { readGen } from './gen.js';
 import { buildArea } from './maps.js';
 import { readMod } from './mod.js';
+import { buildPictures } from './pictures.js';
 import { areaPins, type PlacedOn } from './pins.js';
 import { readDays, readLoads, readWaypoints } from './tables.js';
 
@@ -15,6 +16,7 @@ import { readDays, readLoads, readWaypoints } from './tables.js';
  */
 
 const MAP = 'map.';
+const PICTURES = 'pictures';
 const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
 const DATA = 'dataDir';
 /* the files for one day only are 0 to 29, and the game starts again at 0 after the last */
@@ -45,12 +47,13 @@ export const pikminExtractor = () => ({
     listAssets(inputs: readonly InputFile[]): AssetList {
         const image = findImage(inputs);
         if (!image) return { assets: [], notes: ['No Pikmin disc image here: a plain .iso or .gcm of the US version (GPIE01, revision 1).'] };
-        return { assets: [...AREAS.map(a => ({ id: `${MAP}${a.id}`, label: `Map: ${a.name}`, locations: [a.id] })), { id: CREATURE_NOTES, label: 'How to beat each creature' }], notes: [] };
+        return { assets: [...AREAS.map(a => ({ id: `${MAP}${a.id}`, label: `Map: ${a.name}`, locations: [a.id] })), { id: PICTURES, label: 'Pictures of the creatures' }, { id: CREATURE_NOTES, label: 'How to beat each creature' }], notes: [] };
     },
     buildAsset(id: string, inputs: readonly InputFile[]) {
         if (id === CREATURE_NOTES) return [buildCreatureNotes()];
         const image = findImage(inputs);
         guardNotNull(image, 'the Pikmin disc image is gone');
+        if (id === PICTURES) return buildPictures(openGcDisc(image));
         const area = AREAS.find(a => id === `${MAP}${a.id}`);
         guard(area !== undefined, () => `Pikmin has no part ${id}`);
         const disc = openGcDisc(image);

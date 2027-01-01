@@ -3,7 +3,7 @@ import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import { COLOUR_NAMES, colourAt, DAY_COUNTER, hasBeen, hasMet, hasOnion, onionPin, waitingOnionPin, workFlag } from '../flags.js';
 import { hasPart, movedPin, PARTS, partMoved, partSeen, UNSEEN_PART, unseenPin } from '../parts.js';
 import { CREATURES } from '../creatures.js';
-import { creatureTitle, type CreatureId } from '../guide/manual.js';
+import { creatureTitle, type CreatureId } from '../guide/creature-notes.js';
 import { SURPRISES } from '../met.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import type { Area } from '../stages.js';

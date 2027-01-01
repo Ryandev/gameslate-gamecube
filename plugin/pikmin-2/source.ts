@@ -1,13 +1,15 @@
 import type { GameState, NpcActor } from '@mabelguide/sdk';
 import type { GamePlugin } from '@mabelguide/sdk/plugin';
 import { BEST_SET } from './best.js';
+import { CAVE_SET, caveMarks } from './cave-treasures.js';
+import { countPink, LEVEL_SET } from './challenge.js';
 import { BIG_ONES, SURPRISES } from './creatures.js';
 import { enemiesOf } from './foes.js';
 import { kitHeld } from './kit.js';
 import { isMarkedIn } from './guide/big-ones.js';
 import { keptOnce } from '../pikmin/areas-left.js';
 import { STATE } from './addresses.js';
-import { beatenFlag, beenFlag, berryCounter, caveCounter, caveFlag, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, insideCounter, LEVEL_COUNTER, metFlag, onionFlag, openFlag, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, sprayCounter, seenFlag, sprayFlag, SPRAYS, TREASURES_COUNTER, workFlag } from './flags.js';
+import { beatenFlag, beenFlag, berryCounter, caveCounter, caveFlag, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, insideCounter, LEVEL_COUNTER, metFlag, onionFlag, openFlag, PARTNER_COUNTER, PINK_COUNTER, POD_COUNTER, POKOS_COUNTER, sprayCounter, seenFlag, sprayFlag, SPRAYS, TREASURES_COUNTER, workFlag } from './flags.js';
 import { readKept, type KeptWork } from './kept.js';
 import { NEXT_FLAGS, pickNext, type Pikmin } from './next.js';
 import { PIKMIN2_GAME_ID, readPikmin2Raw, type Captain, type Pikmin2Raw, type Place, type Story } from './read.js';
@@ -95,6 +97,8 @@ function hereCounters(place: Place, story: Story, played: Captain | undefined): 
     if (place.cave) {
         counters[LEVEL_COUNTER] = place.cave.level;
         counters[POD_COUNTER] = place.cave.pod;
+        /* the game adds the pod's to the cave's own count when he is out; its list ticks them now, and the two agree */
+        counters[caveCounter(place.cave.cave.id)] = (caveCounts(story).get(place.cave.cave.id) ?? 0) + place.cave.pod;
     } else counters.dayLeft = Math.round(place.secondsLeft) * SECOND_MS;
     return counters;
 }
@@ -144,11 +148,15 @@ function worksState({ story, place }: Pikmin2Raw, keep: Keeper): Flags {
 const MENU_STATES: ReadonlySet<number> = new Set([STATE.select, STATE.areaResult, STATE.caveResult, STATE.log]);
 const FILM_STATES: ReadonlySet<number> = new Set([STATE.dayEnd, STATE.caveDayEnd, STATE.film, STATE.ending]);
 
-export function pikmin2State(raw: Pikmin2Raw, asOf: number, keep: Keeper = keeper(), best = raw.best ?? []): GameState {
+/** What goes with the memory card: kept from one read to the next, as it isn't read each time. */
+type OnCard = Pick<Pikmin2Raw, 'best' | 'levels'>;
+
+export function pikmin2State(raw: Pikmin2Raw, asOf: number, keep: Keeper = keeper(), { best = [], levels = [] }: OnCard = raw): GameState {
     const { state, story, place } = raw;
     const { counters, flags: told } = story ? storyState(story, raw.day) : { counters: {}, flags: {} };
+    if (levels.some(n => n !== 0)) counters[PINK_COUNTER] = countPink(levels);
     const flags = { ...told, ...worksState(raw, keep), ...(story ? nextFlags(raw, story) : {}) };
-    const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN2_MENUS_ID, position: null, objectives: {}, flags, ...(story ? { inventory: kitHeld(story.treasures), flagSets: { [BEST_SET]: [...best] } } : {}) };
+    const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN2_MENUS_ID, position: null, objectives: {}, flags, ...(story ? { inventory: kitHeld(story.treasures), flagSets: { [BEST_SET]: [...best], [LEVEL_SET]: [...levels], [CAVE_SET]: caveMarks(story.treasures) } } : {}) };
     if (state === null || state === STATE.file) return { phase: 'title', ...nowhere };
     if (MENU_STATES.has(state)) return { phase: 'menu', ...nowhere, counters };
     if (FILM_STATES.has(state)) return { phase: 'cutscene', ...nowhere, counters };
@@ -171,12 +179,15 @@ export const pikmin2Source: GamePlugin = {
     executableHints: [],
     createSession: memory => {
         const keep = keeper();
-        let best: Pikmin2Raw['best'];
+        let card: OnCard | undefined;
+        /* Challenge Mode may have been played, or another card be in, since the card was read */
+        let away = true;
         return {
             poll: () => {
-                const raw = readPikmin2Raw(memory, best === undefined);
-                best = raw?.best ?? best;
-                return raw ? pikmin2State(raw, Date.now(), keep, best) : null;
+                const raw = readPikmin2Raw(memory, away);
+                if (raw?.best) [card, away] = [raw, false];
+                else if (raw && (raw.state === null || raw.state === STATE.file)) away = true;
+                return raw ? pikmin2State(raw, Date.now(), keep, card) : null;
             },
             close: () => undefined,
         };

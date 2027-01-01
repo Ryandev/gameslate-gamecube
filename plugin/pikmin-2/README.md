@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), timeline, chips, hints, wayfind UI |
 
-**3.5 stars: 76%**
+**4 stars: 79%**
 
-Map 13 of 31, Items 8 of 8, Missions 4 of 8, Manual 14 of 14, Chat 2 of 3
+Map 13 of 31, Items 8 of 8, Missions 6 of 8, Manual 14 of 14, Chat 3 of 3
 
 Not in this game: Rivals and other players (The story has no rivals and no other players); Level and experience (There are no levels or experience)
 
@@ -41,7 +41,7 @@ Decomp search (2026-12-31): one that builds this disc's own program byte for byt
 | the same in the areas he has left | `generatorCache`'s store, which the save holds byte for byte |
 | the creatures of the area, where each is and its health | each kind's own manager, and the gauges of `lifeGaugeMgr` |
 | Pikmin in the Onions and the ship, treasures, Pokos, areas, caves, sprays, the log of creatures | `playData`, which the save is written from |
-| The best results, for the debt paid and for every treasure | `sys->mPlayData`, which the memory card keeps beside its three saves; read once, and again when an area is chosen |
+| The best results, for the debt paid and for every treasure, and Challenge Mode's levels | `sys->mPlayData`, which the memory card keeps beside its three saves; read once, again when an area is chosen, and again after the titles or Challenge Mode |
 
 At the titles the game keeps the last story in memory; what is gone there is `PelletOtakara::mgr`, so that is looked at first.
 
@@ -94,7 +94,8 @@ own disc's; only names are here.
 | A nudge when he is stuck | the chat's own hints, in three steps, without an AI |
 | Where something big waits, and how the ones he knows are beaten | Missions, "The big ones": by sublevel until he has met it, then by name; ticked by the game's own log |
 | The best results of the game’s High Scores screen, once a debt has been paid | Missions, "Best results", last under Main Quests |
-| The treasures of an area | Inventory: tap "Above ground" for the list |
+| Which levels of Challenge Mode are open and cleared, once the card has it | Missions, "Challenge Mode", under Side Quests |
+| The treasures of an area or a cave, and the pink flowers of Challenge Mode | Inventory: tap "Above ground", a cave or "Pink flowers" for the list; down a cave, by sublevel |
 | What a button does, what the screen shows, what a colour is good for, how a creature is beaten, the story so far | Manual |
 | Which pieces of the explorer's kit he has, what each does, and where the rest lie | Inventory, in the order of the game's own Items screen; one he hasn't got is "?" until he has it, or taps it and presses Reveal |
 | How deep he is down a cave, and what this trip has brought | Inventory |
@@ -111,10 +112,11 @@ Later: the caves' floors, if a map laid out while the game runs can be drawn.
 - **Not shown:** mitites, harmless flies, and the flowers and pellets that give new Pikmin.
 - **Not shown:** water in Render: the game draws it apart. The outline has it blue.
 - **Not shown:** the name of a big one, and how to beat it, before the game's log has it: he has beaten one, or lost Pikmin to it.
-- **Can be wrong:** one treasure has been seen to tick in a running game, above ground. No gate or bridge has, and no treasure was seen to go to the pod.
-- **Can be wrong:** down a cave the count of treasures goes up as soon as the pod has one, and goes back if he gives up; the Pokos and the cave's own count wait until he is out. That is the game's program, read and not seen.
+- **Can be wrong:** one treasure has been seen to tick in a running game, above ground. No gate or bridge has, and no treasure was seen to go to the pod: one shared card was saved with three in it.
+- **Can be wrong:** down a cave the count of treasures goes up as soon as the pod has one, and goes back if he gives up; the Pokos wait until he is out. The game's own count of the cave waits too; here it goes up at once, like its list. That is the game's program, read and not seen.
 - **Can be wrong:** between knocking out the clog on the Shower Room's mouth and first going down, the cave's card still tells of the clog. The game keeps
   whether it is out, but the card would need a second pin that Missions and Next follow too.
+- **Can be wrong:** no level of Challenge Mode was seen to be ticked in play, and no memory card read had only some of them cleared.
 - **Can be wrong:** Next goes by the Pikmin he has and what is left, not by how much of the day is left or how near a thing is.
 - **Can be wrong:** that a finished cave grows its flowers again, and stops at twenty of a colour near the top, is the game's program, read and not seen.
 - **Not supported:** playing on a RetroArch Dolphin core built before 2026-10-23, if this game goes as Pikmin does, which often
@@ -131,6 +133,8 @@ each area kept ends at its own sizes, and its gates, bridges, bags and clogs are
 areas; and every kind of creature beaten in them has its words in the Manual, but for the pellet plants, harmless flies
 and the wraith's rollers. `guide-disc.test.ts` holds the guide's numbers and places against the disc. The best results of the three
 cards that have any are read from the bytes the game wrote: with one finished run told of, the Pikmin born of the five colours come to the game’s own sum.
+Challenge Mode's levels are read from the same cards: three have all thirty cleared with their pink flowers, one has only the first five open.
+No card with some cleared has been read.
 What is read of the area he is in is held by the game's program (which functions each kind has) and by made-up
 memory. On 2026-12-31 the maps and pins were looked at as pictures by the agent that made them, and four of those pictures by the
 lead.
@@ -157,6 +161,11 @@ It is read rightly now: on that run's own memory both captains are at 50 of 50, 
 **With a player's heavier settings** (the same day, the same core, day 5's save): three times the resolution, fast memory and
 widescreen all on. One run of 236 seconds, into the cave, where both captains were beaten, and on to the results. It didn't
 freeze, the system's log had no line from the graphics driver, and the cave's black walls look the same with the settings off.
+
+**Where the treasures down the caves are** is the disc's own lists, all 175 compared with the pack's: 170 in the caves' lists of things and creatures, and the five of
+the last creature, which its program names. In eight stories on the shared cards, from 1 treasure to all 201, each cave's own count is
+what the list makes it. One of them was saved on the Dream Den's third sublevel with three in the pod, all from the two above it. In the runs, the one treasure
+lying on the Citadel of Spiders' first sublevel was the one the list has there.
 
 **When a treasure counts down a cave** is from the game's program (`firstCarryPellet`, `accountEarnings` and `losePellet` in the decompilation),
 for no treasure reached the pod in the runs: the pod taking it marks it as found; the Pokos and the cave's count follow when

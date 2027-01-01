@@ -95,6 +95,8 @@ export interface FakePikmin {
     seen?: readonly string[];
     /** the pages of his log, by the game's place for each: 1 met today, 2 beaten */
     pages?: Readonly<Record<number, 1 | 2>>;
+    /** the card's best games, ranks left out as the game leaves them: parts and days, Pikmin alive at the end, Pikmin lost */
+    best?: { readonly games?: readonly (readonly [parts: number, days: number])[]; readonly alive?: readonly number[]; readonly lost?: readonly number[] };
     /** bit by bit, the areas open to him */
     open?: number;
     /** the areas he has left */
@@ -189,6 +191,13 @@ export function fakePikminMem1(f: FakePikmin = {}): Uint8Array {
     f32(flow + O.f_hourSeconds, 60);
     u32(flow + O.f_day, f.day ?? 8);
     u32(flow + O.f_open, f.open ?? 0b1111);
+    for (let rank = 0; rank < 5; rank++) {
+        const [parts, days] = f.best?.games?.[rank] ?? [0, 30];
+        u32(flow + O.f_best + rank * 8, parts);
+        u32(flow + O.f_best + rank * 8 + 4, days);
+        u32(flow + O.f_best + 40 + rank * 4, f.best?.alive?.[rank] ?? 0);
+        u32(flow + O.f_best + 60 + rank * 4, f.best?.lost?.[rank] ?? 9999);
+    }
     u32(S.system, PLACE.system);
     u32(PLACE.system + O.y_loading, f.loading ? 1 : 0);
     u32(S.flowCont + O.c_area, PLACE.area);

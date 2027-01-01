@@ -261,6 +261,7 @@ offsets, ids and file layouts:
 - `plugin/pikmin/areas-left.ts`: where those areas are kept (`GeneratorCache`).
 - `plugin/pikmin/lying-parts.ts`: the parts the radar shows and who holds one (`RadarInfo`, `BTeki`, `BossMgr`).
 - `plugin/pikmin/met.ts`: which creatures his log has a page for (`ResultFlags`).
+- `plugin/pikmin/best.ts`: the records the memory card keeps and what an empty one holds (`GameHiscores`), in the order the game's own screen shows them (`DrawHiScore`).
 - `plugin/pikmin/creatures.ts`: the numbers of the kinds, the lists they are in, and what fills a life gauge (`BTeki`, `BossMgr`).
 - `plugin/pikmin/tools/ways.test.ts`: the paths Pikmin carry along (`RouteMgr`) and the creatures' numbers.
 - `plugin/pikmin/stages.ts`: the areas' numbers (`StageID`) and the files each loads.
@@ -270,6 +271,7 @@ offsets, ids and file layouts:
 - `plugin/pikmin/tools/gen.ts`: the files of what an area places (`Generator::read` and each `GenObject`'s).
 - `plugin/pikmin/tools/tables.ts`: what can be carried (`PelletConfig::read`), each file's days (`StageInfo`) and the
   paths (`RouteMgr`).
+- `plugin/pikmin/tools/pictures.ts`: which model each creature is drawn from (`TekiTypes`, the bosses' shape objects) and that a surface's second light is its shine (`DGXGraphics::setMaterial`).
 - `plugin/pikmin/tools/pins.ts`: which files a day loads, and when an Onion stands where (`GenObjectItem::birth`).
 - `plugin/pikmin/tools/maps.ts`: what a surface is made of (`MapCode`).
 
@@ -404,6 +406,8 @@ offsets, ids and file layouts:
 
 - `plugin/pikmin-2/addresses.ts`: the globals from `config/GPVE01/symbols.txt` and the fields of its classes.
 - `plugin/pikmin-2/best.ts`: where the best results hang (`PlayCommonData`, `Highscore`), what each counts and the order the High Scores screen lists them in (`THiScore`).
+- `plugin/pikmin-2/cave-treasures.ts`: what the last creature carries (`BigTreasure::Mgr`), and how a list says what a creature holds (`TekiInfo::read`).
+- `plugin/pikmin-2/challenge.ts`: where the levels of Challenge Mode hang and what each one's marks mean (`PlayChallengeGameData`).
 - `plugin/pikmin-2/creatures.ts`, `plugin/pikmin-2/kind-names.ts`: the numbers and names of the kinds of creature.
 - `plugin/pikmin-2/foes.ts`: where each kind keeps the creatures that live (`EnemyMgrBase`) and the gauges over them (`LifeGaugeMgr`).
 - `plugin/pikmin-2/kept.ts`: how the game keeps an area between two visits (`GeneratorCache` and each thing's own).

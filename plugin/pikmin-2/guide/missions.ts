@@ -1,9 +1,11 @@
 import { guardNotNull, type CatalogueMission, type Condition } from '@mabelguide/sdk';
+import { levelIs } from '../challenge.js';
 import { caveCounter, caveFlag, COLOUR_NAMES, DEBT_COUNTER, hasBeen, hasMet, POKOS_COUNTER, readable } from '../flags.js';
 import { DEBT } from '../source.js';
 import { AREAS, type Cave } from '../stages.js';
 import { GROUND_TREASURES, hasTreasure, unknownPin } from '../treasures.js';
 import { bigRows } from './big-ones.js';
+import { CHALLENGE_SECTION, challengeRows } from './challenge-rows.js';
 import { CAVE_NOTES, DANGERS, type CaveNotes, type Danger } from './cave-notes.js';
 import { TREASURE_NOTES, type TreasureNotes } from './treasure-notes.js';
 
@@ -89,7 +91,7 @@ const DEBT_ROW: CatalogueMission = {
     detail: 'Every treasure the ship takes in is worth some, and so is a beaten creature that is carried to the pod down a cave. There is no last day: take the time you need.',
 };
 
-export const missionSections = AREAS.map(a => ({ section: a.name, revealWhen: hasBeen(a.id) }));
+export const missionSections = [...AREAS.map(a => ({ section: a.name, revealWhen: hasBeen(a.id) })), { section: CHALLENGE_SECTION, revealWhen: levelIs(0, 'open') }];
 
 export const missions: readonly CatalogueMission[] = [
     DEBT_ROW,
@@ -98,4 +100,5 @@ export const missions: readonly CatalogueMission[] = [
         ...caves.flatMap(c => caveRows(c, id, name)),
     ]),
     ...bigRows,
+    ...challengeRows,
 ];

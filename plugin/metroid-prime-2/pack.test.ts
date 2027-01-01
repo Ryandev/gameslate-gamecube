@@ -1,4 +1,4 @@
-import { checkCatalogue, spoilerProblems, type LocationMeta } from '@mabelguide/sdk';
+import { checkCatalogue, evaluate, layoutCounterIds, spoilerProblems, spoilerView, type LocationMeta } from '@mabelguide/sdk';
 import { playAsNext } from '@mabelguide/sdk/testing';
 import { describe, expect, it } from 'vitest';
 import { fakePrime2Mem1, fakePrime2Memory, type FakePrime2 } from './fixtures/fake-prime2.js';
@@ -6,7 +6,8 @@ import { everywhere, Play } from './fixtures/play.js';
 import { drawnText } from './fixtures/drawn.js';
 import { FOES, sweep, toldEarly } from './fixtures/told-early.js';
 import { catalogue, prime2Pack } from './pack.js';
-import { pickupsIn } from './pickups.js';
+import { DARK_TEMPLES } from './inventory.js';
+import { namePickup, pickupsIn } from './pickups.js';
 import { prime2State, readPrime2Raw } from './source.js';
 import { buildWorldMap, type PlacedObject, type PlacedRoom } from './tools/area-map.js';
 import { PRIME2_WORLDS } from './worlds.js';
@@ -91,6 +92,37 @@ describe('ECHOES-11: everything drawn', () => {
     it('never names who waits there, at any level', () => {
         const words = JSON.stringify(catalogue);
         for (const foe of FOES) expect(words, foe).not.toContain(foe);
+    });
+});
+
+describe('ECHOES-22: the keys of the three dark temples', () => {
+    /* what Items draws of the keys' one count at the middle level: none, not even a "?" for the row */
+    const cards = (play: Play): Array<number | string | undefined> => {
+        const state = play.state();
+        return catalogue.inventoryLayouts.flatMap((l): Array<number | string | undefined> => {
+            if (l.kind !== 'counters' || !l.counters.includes('templeKeys')) return [];
+            const found = l.counters.some(id => (state.counters?.[id] ?? 0) > 0) ? 'met' : 'none';
+            const row = spoilerView('left', { found, safe: l.revealWhen && evaluate(l.revealWhen, state), kind: 'title' });
+            return row === 'shown' ? layoutCounterIds(l, state).filter(id => id === 'templeKeys').map(id => state.counters?.[id]) : ['?'];
+        });
+    };
+    const keysOf = (temple: string) => PRIME2_WORLDS.flatMap(w => pickupsIn(w.id).filter(p => namePickup(p).name.startsWith(`${temple} Key`)).map(p => [w.id, p.object] as const));
+
+    it('are counted together only once all three temples are told of, a key held or not', () => {
+        const play = new Play();
+        expect(cards(play)).toEqual([]);
+        /* what raises the first temple's hint */
+        play.take('agon-wastes', 0x430061);
+        expect(evaluate(DARK_TEMPLES[0].told, play.state())).toBe('met');
+        expect(cards(play)).toEqual([]);
+        for (const [world, key] of keysOf('Dark Agon')) play.take(world, key);
+        expect(cards(play)).toEqual([]);
+        for (const [world, key] of keysOf('Dark Torvus')) play.take(world, key);
+        expect(cards(play)).toEqual([]);
+        const [first] = keysOf('Ing Hive');
+        if (!first) throw new Error('no key');
+        play.take(...first);
+        expect(cards(play)).toEqual([7]);
     });
 });
 

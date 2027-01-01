@@ -26,10 +26,13 @@
     "icons": "none",
     "reference": [
         "how_to_play",
+        "moves",
+        "on_screen",
         "colours",
-        "creatures",
         "before",
-        "story"
+        "story",
+        "people",
+        "creatures"
     ],
     "links": [],
     "features": {
@@ -99,7 +102,8 @@
             "seen": "At the Distant Spring, in two places, each where the game shows it; a beaten one leaves the Map."
         },
         "map.enemyPictures": {
-            "state": "no"
+            "state": "partial",
+            "note": "On the card of every kind but Goolix, built from the disc's own models; the marks on the Map are plain."
         },
         "map.enemyHealthBars": {
             "state": "yes",
@@ -179,7 +183,8 @@
             "state": "na"
         },
         "missions.main": {
-            "state": "no"
+            "state": "partial",
+            "note": "The walkthrough has a chapter for each area with the parts the ship needs; no missions of their own beside it."
         },
         "missions.walkthrough": {
             "state": "yes",
@@ -190,7 +195,8 @@
             "note": "The five parts the ship can do without; none was seen ticking in the running game."
         },
         "missions.optionalBosses": {
-            "state": "no"
+            "state": "partial",
+            "note": "Two tick with the part they hold; of Goolix, Mamuta and Smoky Progg the game doesn't keep that they are beaten."
         },
         "missions.requirements": {
             "state": "yes",
@@ -205,7 +211,8 @@
             "seen": "\"Show on map\" on a part's row opened its mark, at the very spot the running game had it."
         },
         "missions.timeline": {
-            "state": "no"
+            "state": "partial",
+            "note": "The best results of the card's finished games, held against a real card; Challenge Mode's are left out."
         },
         "ref.controls": {
             "state": "yes",
@@ -216,31 +223,36 @@
             "seen": "The GameCube pad."
         },
         "ref.onScreen": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Nine parts of the game's screen, written from pictures of the running game and tested."
         },
         "ref.howToPlay": {
             "state": "yes",
             "seen": "A day, carrying and growing, the three colours."
         },
         "ref.moves": {
-            "state": "no"
+            "state": "yes",
+            "seen": "11 moves, with what each does."
         },
         "ref.moveButtons": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The button is in each move's own line; a test holds it."
         },
         "ref.enemies": {
             "state": "yes",
             "seen": "25 creatures, each with how to beat it."
         },
         "ref.enemyPictures": {
-            "state": "no"
+            "state": "partial",
+            "note": "24 of 25, built from the disc's own models; Goolix has none, and nobody else has looked at them yet."
         },
         "ref.enemyWeaknesses": {
             "state": "yes",
             "seen": "In each creature's own line."
         },
         "ref.enemyFilters": {
-            "state": "no"
+            "state": "yes",
+            "seen": "By area, starting where he is, and those nobody expects by themselves; tested."
         },
         "ref.storySoFar": {
             "state": "yes",
@@ -251,21 +263,24 @@
             "seen": "How the ship came down."
         },
         "ref.people": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Olimar, the Pikmin, the Onions, the ship and his family."
         },
         "ref.fillsInAsYouPlay": {
             "state": "yes",
             "seen": "A creature appears once he has been where it lives, or has met it."
         },
         "chat.knowsYourGame": {
-            "state": "partial",
-            "note": "It is told the area, the day, the parts, the Pikmin and the names of the creatures there; no answer was looked at."
+            "state": "yes",
+            "seen": "The place, his health, the day, the Pikmin and Next go with a question; tested."
         },
         "chat.suggestions": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Five of the game's own, only in an area; tested."
         },
         "chat.hints": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Three steps for everything Next can say in an area; tested."
         }
     },
     "pictures": [],

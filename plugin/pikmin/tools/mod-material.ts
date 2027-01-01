@@ -7,6 +7,14 @@ import type { FileReader } from './reader.js';
 /** How a texture's place on a surface is reckoned: u and v from the vertex's own. */
 export type CoordMatrix = readonly [number, number, number, number, number, number];
 
+/** A stage that knows which of the chip's two lights it reads: the plain one, or the shine on a wet skin. */
+export interface ModStage extends TevStage {
+    readonly channel: number;
+}
+export interface ModTev extends TevSetup {
+    readonly stages: readonly ModStage[];
+}
+
 export interface ModMaterial {
     readonly transparency: Transparency;
     /** it takes light from what is behind it: a shadow */
@@ -14,7 +22,7 @@ export interface ModMaterial {
     /** it adds its light to what is behind it: the glitter on water */
     readonly light: { readonly blend: Blend; readonly shows: (alpha: number) => boolean } | undefined;
     readonly hidden: boolean;
-    readonly tev: TevSetup | undefined;
+    readonly tev: ModTev | undefined;
     /** the texture attribute each texture map holds */
     readonly maps: readonly number[];
     /** its own colour, where the vertex's isn't used */
@@ -55,10 +63,9 @@ function firstKey(f: FileReader): readonly number[] | undefined {
 /* a key: when, then per channel its own time, value and slope */
 const skipKeys = (f: FileReader, bytes: number): void => f.skip(f.u32() * bytes);
 
-function readStage(f: FileReader): TevStage {
+function readStage(f: FileReader): ModStage {
     f.skip(1);
-    const [texCoord, texMap] = [f.u8(), f.u8()];
-    f.skip(1);
+    const [texCoord, texMap, channel] = [f.u8(), f.u8(), f.u8()];
     const [kColorSel, kAlphaSel] = [f.u8(), f.u8()];
     f.skip(2);
     const mixer = () => {
@@ -70,6 +77,7 @@ function readStage(f: FileReader): TevStage {
     };
     const [colour, alpha] = [mixer(), mixer()];
     return {
+        channel,
         texMap,
         texCoord,
         colorIn: colour.inputs,
@@ -90,7 +98,7 @@ function readStage(f: FileReader): TevStage {
 /* the chip mixes with a register's lowest eight bits: a pond's 345 lets the ground through as 89 does */
 const mixed = (register: number): number => (register < 0 ? 0 : register & 0xff);
 
-export function readTev(f: FileReader): TevSetup {
+export function readTev(f: FileReader): ModTev {
     const registers = [0, 1, 2].map((): Rgba => {
         const colour: Rgba = [mixed(f.s16()), mixed(f.s16()), mixed(f.s16()), mixed(f.s16())];
         f.skip(8);
@@ -110,7 +118,7 @@ function matrixOf([scaleX, scaleY, turn, moveX, moveY, pivotX, pivotY]: readonly
     return [sx * cos, -sx * sin, -sx * cos * px + sx * sin * py + px + (moveX ?? 0), sy * sin, sy * cos, -sy * sin * px - sy * cos * py + py + (moveY ?? 0)];
 }
 
-export function readMaterial(f: FileReader, tevs: readonly TevSetup[]): ModMaterial {
+export function readMaterial(f: FileReader, tevs: readonly ModTev[]): ModMaterial {
     const flags = f.u32();
     f.skip(4);
     const colour = f.rgba();

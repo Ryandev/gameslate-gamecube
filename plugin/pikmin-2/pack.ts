@@ -1,10 +1,15 @@
 import { guard, themeFromSeeds, type Catalogue, type Condition, type GamePack, type GameState } from '@mabelguide/sdk';
+import { creaturesNear, dayQuestions } from '../pikmin/guide/both-games.js';
 import { BEST_SET, bestResults } from './best.js';
-import { berryCounter, caveCounter, caveFlag, COLOUR_NAMES, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, hasBeen, hasMet, insideCounter, LEVEL_COUNTER, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, SHOWN_ORDER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER, type Spray } from './flags.js';
+import { berryCounter, caveCounter, caveFlag, COLOUR_NAMES, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, hasBeen, hasMet, insideCounter, LEVEL_COUNTER, PARTNER_COUNTER, PINK_COUNTER, POD_COUNTER, POKOS_COUNTER, SHOWN_ORDER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER, type Spray } from './flags.js';
+import { CAVE_SET } from './cave-treasures.js';
+import { LEVEL_SET, levelIs, LEVELS } from './challenge.js';
 import { kitGuide, kitItems, kitLayout } from './kit.js';
+import { CHALLENGE_SECTION, pinkFlowers } from './guide/challenge-rows.js';
 import { CREATURE_NOTES, CREATURES } from './guide/creature-notes.js';
 import { manual, reference } from './guide/manual.js';
 import { missions, missionSections } from './guide/missions.js';
+import { caveTreasuresLeft } from './guide/cave-treasures-left.js';
 import { treasuresLeft } from './guide/treasures-left.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { NOT_MET } from './foes.js';
@@ -47,12 +52,13 @@ const areaCounters: readonly Counter[] = AREAS.flatMap(a => [
 ]);
 
 /** Questions of the game's own for the chat; none in the menus. */
+const ASK = dayQuestions('Pikmin 2', OUTSIDE);
 const CHIPS: Catalogue['chips'] = [
-    { id: 'what-now', label: 'What can I do with the Pikmin I have?', prompt: 'In Pikmin 2 I am in {location}. With the Pikmin I have now, what is worth doing here, and what should wait?', when: OUTSIDE },
-    { id: 'whom-to-bring', label: 'Whom do I bring?', prompt: 'In Pikmin 2 I am in {location}. How many Pikmin, and of which colours, do I bring for what is left here?', when: OUTSIDE },
+    ASK.whatNow,
+    ASK.whomToBring,
     { id: 'this-floor', label: 'How do I get through this sublevel?', prompt: 'In Pikmin 2 I am down {location}, on sublevel {counter:sublevel}. How do I get through it without losing Pikmin? Please don’t tell me what waits further down.', when: DOWN_A_CAVE },
-    { id: 'beat-it', label: 'How do I beat what is near me?', prompt: 'In Pikmin 2 I am in {location}. How do I beat the creatures near me with the Pikmin I have?', when: OUTSIDE },
-    { id: 'grow', label: 'How do I grow Pikmin faster?', prompt: 'In Pikmin 2 I am in {location}. What is the quickest way to grow more Pikmin with what I have now?', when: OUTSIDE },
+    ASK.beatIt,
+    ASK.grow,
 ];
 
 export const catalogue: Catalogue = {
@@ -73,8 +79,9 @@ export const catalogue: Catalogue = {
         counted(fieldCounter('bulbmin'), 'Bulbmin with you', { counter: fieldCounter('bulbmin'), gte: 1 }),
         ...sprayCounters,
         ...areaCounters,
+        { ...counted(PINK_COUNTER, 'Pink flowers', levelIs(0, 'open')), max: LEVELS.length },
     ],
-    flagSets: [BEST_SET],
+    flagSets: [BEST_SET, LEVEL_SET, CAVE_SET],
     inventoryLayouts: [
         { kind: 'counters', id: 'today', title: 'Today', counters: [DAY_COUNTER, 'dayLeft', LEVEL_COUNTER, POD_COUNTER, PARTNER_COUNTER], hideMissing: true },
         { kind: 'counters', id: 'ship', title: 'The ship', counters: [POKOS_COUNTER, DEBT_COUNTER, TREASURES_COUNTER], hideMissing: true },
@@ -84,11 +91,12 @@ export const catalogue: Catalogue = {
         { kind: 'counters', id: 'sprays', title: 'Sprays', counters: SPRAYS.flatMap(s => [sprayCounter(s), berryCounter(s)]), hideMissing: true },
         kitLayout,
         ...AREAS.map(a => ({ kind: 'counters' as const, id: `${a.id}-treasures`, title: `Treasures: ${a.name}`, counters: [groundCounter(a.id), ...a.caves.map(c => caveCounter(c.id))], hideMissing: true, revealWhen: hasBeen(a.id) })),
+        { kind: 'counters', id: 'challenge', title: CHALLENGE_SECTION, counters: [PINK_COUNTER], hideMissing: true, revealWhen: levelIs(0, 'open') },
     ],
     missions: [...missions],
     missionSections,
     walkthrough,
-    collectibles: treasuresLeft.slice(),
+    collectibles: [...treasuresLeft, ...caveTreasuresLeft, pinkFlowers],
     actorNotes: { file: `notes/${CREATURE_NOTES}.json`, reference: CREATURES },
     reference,
     manual,
@@ -109,13 +117,6 @@ function placeName(id: string): string {
     return name;
 }
 
-/** The creatures the Map shows, each kind once; one he hasn't met is left out, for the Map has no name for it either. */
-function creaturesNear({ enemies = [] }: GameState): string[] {
-    const many = new Map<string, number>();
-    for (const { label } of enemies) if (label !== NOT_MET) many.set(label, (many.get(label) ?? 0) + 1);
-    return many.size === 0 ? [] : [`Creatures in this area: ${[...many].map(([name, n]) => (n === 1 ? name : `${name} (${n})`)).join(', ')}`];
-}
-
 function describeState(state: GameState): string[] {
     if (state.locationId === PIKMIN2_MENUS_ID) return ['In the menus'];
     const place = placeName(state.locationId);
@@ -129,7 +130,7 @@ function describeState(state: GameState): string[] {
             const [out, inside] = [c[fieldCounter(colour)], c[insideCounter(colour)]];
             return out === undefined ? [] : [`${COLOUR_NAMES[colour]} Pikmin: ${out} outside, ${inside} ${homeOf(colour)}`];
         }),
-        ...creaturesNear(state),
+        ...creaturesNear(state, NOT_MET),
     ];
 }
 

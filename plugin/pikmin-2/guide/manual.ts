@@ -1,4 +1,5 @@
 import type { Catalogue, ReferenceSection } from '@mabelguide/sdk';
+import { levelIs } from '../challenge.js';
 import { hasMet, sprayFlag } from '../flags.js';
 import { CREATURES } from './creature-notes.js';
 import { MOVES, ON_SCREEN } from './screen.js';
@@ -65,6 +66,17 @@ const HOW_TO_PLAY: ReferenceSection = {
                 'Each sublevel is laid out anew every time; what is on it stays the same.',
                 'Before you go in, see in Missions what waits there and whom to bring.',
             ],
+        },
+        {
+            id: 'challenge',
+            title: 'Challenge Mode',
+            summary: 'Thirty levels against the clock, from the title screen, with the Pikmin the game gives you.',
+            notes: [
+                'On each sublevel, carry the key to the pod to open the way on, before the time is up.',
+                'The first time you clear a level, the next closed one opens.',
+                'Clear a level without losing a Pikmin for its pink flower.',
+            ],
+            revealWhen: levelIs(0, 'open'),
         },
     ],
 };

@@ -34,5 +34,6 @@ particular to these games is here.
 | `resident-evil-4.md` | `REFOUR-01` … `REFOUR-25` |
 | `super-mario-sunshine.md` | SUNSHINE |
 | `paper-mario-ttyd.md` | TTYD |
-| `pikmin.md` | `PIKMIN-01` … `PIKMIN-45` |
-| `pikmin-2.md` | `PIKTWO-01` … `PIKTWO-46` |
+| `pikmin.md` | `PIKMIN-01` … `PIKMIN-55` |
+| `pikmin-2.md` | `PIKTWO-01` … `PIKTWO-74` |
+| `lists.md` | `LISTS-01`: a player can open every list of things to find |

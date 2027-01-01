@@ -280,6 +280,21 @@ describe('TWW-49: Items holds back the counts of a hunt not yet set', () => {
     it.each(['triforce', 'triforce-charts-held', 'deciphered-charts'])('the %s checklist waits for the hunt with its counter', id =>
         expect(cat.collectibles.find(c => c.id === id)?.revealWhen).toEqual(getLayoutGate()));
 
+    /* a row can be tapped once it is found; the list it opens is drawn where its own counter is (ITEMS-89 in the core) */
+    const waysToShards = (s: GameState): Array<[string, number]> =>
+        cat.collectibles.flatMap(set => {
+            const rows = (set.entries ?? []).filter(e => e.opens?.checklist === 'triforce' && spoilerView('left', { found: getCollectibleStatus(e, s) === 'collected' ? 'met' : 'unmet', kind: 'find' }) === 'shown');
+            return rows.length > 0 && set.counter !== undefined && counterViews(set.counter, s)[1] === 'shown' && counterViews('triforceShards', s)[1] === 'shown' ? [[set.id, rows.length]] : [];
+        });
+    it('TWW-38: at "Where to go next" the shards’ list opens from any chart held or deciphered, once the hunt has begun', () => {
+        const all = [1, 2, 3, 4, 5, 6, 7, 8];
+        const hunt: FakeTww = { collect: [SWORD_WOKEN, MIRROR_SHIELD, 0x01, 0, 0], chartsHeld: all };
+        expect(waysToShards(save({ chartsHeld: all }))).toEqual([]);
+        /* all eight held and none read by Tingle yet, which is when he needs it */
+        expect(waysToShards(save(hunt))).toEqual([['triforce-charts-held', 8]]);
+        expect(waysToShards(save({ ...hunt, chartsDeciphered: 0b1 }))).toEqual([['triforce-charts-held', 8], ['deciphered-charts', 1]]);
+    });
+
     /* the Charts card's counts each level draws, with the total each gives, and the same of the
      * checklists the card opens: a Treasure Chart held, before the shards' hunt */
     const chartsCard = getLayout('charts');

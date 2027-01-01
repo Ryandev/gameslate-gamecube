@@ -32,6 +32,9 @@ itself (its panels, missions and hints) comes after, with criteria of its own.
   one quest with a count, which doesn't fall as they are given back. _(the maintainer, 2026-12-30)_
 - **ECHOES-11** Nothing drawn below Everything names an item, a boss, a dark world or a later place before
   she has met it: played in story order, and with every room visited and nothing held. _(the maintainer, 2026-12-30)_
+- **ECHOES-22** The dark temples' nine keys are counted together only once the game has told of all three temples:
+  a count of nine at the first would tell of the other two. Each temple's own slots go on as they do.
+  _(the lead, 2027-01-01)_
 - **ECHOES-12** Which half of a world the Map shows is said by its name, and Dark Aether's is offered once she
   has been in it or is sent there. _(the maintainer, 2026-12-30)_
 - **ECHOES-13** A translator gate is among the ways she can't open until she holds the translator it takes. _(the maintainer, 2026-12-30)_

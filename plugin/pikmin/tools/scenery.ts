@@ -198,10 +198,23 @@ function stood(v: ModelVertex, at: Placing | undefined): ModelVertex {
     return { ...v, x: c * v.x + s * v.z + at.x, y: v.y + at.y, z: -s * v.x + c * v.z + at.z };
 }
 
-/** A model's scenery; `source` names it in its textures' keys. */
-export function modScenery(source: string, model: ModModel, at?: Placing): Scenery {
+/** What a surface with no place on its texture gives of it: the mean all over, for it only mirrors it. */
+function mirrored(model: ModModel): (mat: ModMaterial) => (map: number) => Rgba {
+    const means = new Map<number, Rgba>();
+    return mat => map => {
+        const attribute = mat.maps[map];
+        if (attribute === undefined) return FULL;
+        const mean = means.get(attribute) ?? colourOf(meanTexel(model.texture(attribute).image));
+        means.set(attribute, mean);
+        return mean;
+    };
+}
+
+/** A model's scenery; `source` names it in its textures' keys. `mirrors`: what has no place on its texture has its mean, not white. */
+export function modScenery(source: string, model: ModModel, at?: Placing, mirrors = false): Scenery {
     const textures = new Map<string, () => TimgTexture>();
     const mix = mixer(model);
+    const mirror = mirrors ? mirrored(model) : undefined;
     const looks = model.materials.map((mat, i) => {
         const main = shownStage(mat);
         if (!main) return { mat, key: undefined, matrix: undefined };
@@ -220,7 +233,7 @@ export function modScenery(source: string, model: ModModel, at?: Placing): Scene
         if (mat.shadow) continue;
         const corner = (p: ModelVertex): ModelVertex => {
             const placed = lit(movedCoords(stood(p, at), matrix), mat);
-            return mat.tev && !mat.light ? cornerColour(placed, mat.tev, key !== undefined) : placed;
+            return mat.tev && !mat.light ? cornerColour(placed, mat.tev, key !== undefined, mirror?.(mat)) : placed;
         };
         triangles.push({ v: [corner(v[0]), corner(v[1]), corner(v[2])], texture: key, transparency: mat.transparency, cull, blend: mat.light?.blend });
     }

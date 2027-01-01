@@ -1,11 +1,12 @@
 /*! Derived from PrimeDecomp/echoes (CC0-1.0): field meanings from its CStateManager, CGameState, CWorldState, CMapWorldInfo, CScriptMailbox and CPlayerState headers */
-import { guard, type Bytes, type GameState } from '@mabelguide/sdk';
+import { evaluate, guard, type Bytes, type GameState } from '@mabelguide/sdk';
 import type { GameMemory, GamePlugin } from '@mabelguide/sdk/plugin';
 import { countBits, withoutLayer, wordBytes } from '../metroid/area-bits.js';
 import { positionOf, TRANSFORM_BYTES } from '../metroid/axes.js';
 import { HINTS_SET, readHints } from '../metroid/hints.js';
 import { Reader, RSTL, sampleWhole } from '../metroid/reader.js';
 import { PRIME2_CONSTANTS, PRIME2_OFFSETS as O, PRIME2_SIZES, PRIME2_SYMBOLS } from './addresses.js';
+import { TEMPLE_KEYS_TOLD } from './inventory.js';
 import { PRIME2_DARK_AMMO, PRIME2_ENERGY_TANKS, PRIME2_KEYS, PRIME2_LIGHT_AMMO, PRIME2_MISSILES, PRIME2_POWER_BOMBS, PRIME2_UPGRADES, type Prime2Item } from './items.js';
 import { namePickup, pickupBytes, pickupSet, pickupsIn, type PickupKind } from './pickups.js';
 import { findPrime2World, type Prime2WorldId } from './worlds.js';
@@ -150,7 +151,6 @@ function prime2Counters(player: Bytes, worlds: readonly KnownWorld[]): Record<st
         missileExpansions: count('missiles'),
         powerBombExpansions: count('power-bombs'),
         beamAmmoExpansions: count('beam-ammo'),
-        templeKeys: count('temple-keys'),
         skyTempleKeys: count('sky-temple-keys'),
         rooms: countRooms(worlds),
     };
@@ -185,7 +185,7 @@ export function prime2State(raw: Prime2Raw | 'no-game', asOf: number): GameState
         const known = findPrime2World(save.mlvl);
         return known ? [{ id: known.id, rooms: known.rooms, scenes: known.scenes, save }] : [];
     });
-    return {
+    const state: GameState = {
         phase: 'in_stage',
         ...nowhere,
         locationId: world.id,
@@ -202,6 +202,8 @@ export function prime2State(raw: Prime2Raw | 'no-game', asOf: number): GameState
         ]),
         flags: Object.fromEntries(worlds.map(({ id, save }) => [stationFlag(id), save.stationUsed])),
     };
+    if (evaluate(TEMPLE_KEYS_TOLD, state) !== 'met') return state;
+    return { ...state, counters: { ...state.counters, templeKeys: takenPickups(worlds).filter(t => t.kind === 'temple-keys').length } };
 }
 
 export const prime2Source: GamePlugin = {

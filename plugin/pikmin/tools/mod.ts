@@ -4,9 +4,8 @@ import { decodeBti, GX_TF, imageBytes } from '../../gamecube/bti.js';
 import { drawnTriangles, GX_ATTR, GX_ATTR_TYPE, type VertexFormat } from '../../gamecube/gx-display-list.js';
 import { jointMatrix, multiply, type ModelVertex } from '../../gamecube/j3d.js';
 import { GX_WRAP, type TimgTexture } from '../../gamecube/j3d-texture.js';
-import type { TevSetup } from '../../gamecube/tev.js';
 import type { Vec3 } from '../../wind-waker/tools/dzb.js';
-import { readMaterial, readTev, type ModMaterial } from './mod-material.js';
+import { readMaterial, readTev, type ModMaterial, type ModTev } from './mod-material.js';
 import { FileReader } from './reader.js';
 
 /*
@@ -217,7 +216,7 @@ function readParts(data: Uint8Array): Parts {
             case CHUNK.MATERIAL: {
                 const [materials, tevCount] = [f.u32(), f.u32()];
                 f.pad();
-                const tevs: TevSetup[] = Array.from({ length: tevCount }, () => readTev(f));
+                const tevs: ModTev[] = Array.from({ length: tevCount }, () => readTev(f));
                 parts.materials = Array.from({ length: materials }, () => readMaterial(f, tevs));
                 break;
             }

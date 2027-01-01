@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (side+collectibles) | ref (5), wayfind UI |
+| [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (main+side+collectibles) | ref (8), timeline, chips, hints, wayfind UI |
 
-**3.5 stars: 69%**
+**4 stars: 87%**
 
-Map 19 of 25, Items 2 of 2, Missions 4 of 8, Manual 8 of 14, Chat 0 of 3
+Map 19 of 25, Items 2 of 2, Missions 4 of 8, Manual 13 of 14, Chat 3 of 3
 
 Not in this game: Switch floors (No area has one floor over another); Floor names as in the game (No area has one floor over another); Other floors shown faintly (No area has one floor over another); People (Nobody else is there to meet); Rivals and other players (There are no rivals and no other players); Exits (An area has no ways out: areas are chosen on a screen of their own); Tap a stair to change floor (No area has one floor over another); Items carried (Nothing is carried in a bag); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience); The game's own pictures (Nothing is carried in a bag); Tap an item for what it does (Nothing is carried in a bag); Where to find each item (Nothing is carried in a bag); Show an item on the map (Nothing is carried in a bag)
 
@@ -50,6 +50,7 @@ What each is read from, all of it found again in the disc's own `main.dol`, in t
 | the parts still lying in the area, and where each lay at first | `radarInfo` | the radar's own `getPartsPos`, `Pellet::startAI`, `BTeki::startAI` |
 | the creatures he has met | the log's pages, `playerState` + 0x78, and who holds a part near him | `ResultFlags::setFlag`, and its list of pages in the program |
 | the creatures, where each is and what is left of it | the lists `tekiMgr` and `bossMgr` keep | `BTeki::refresh2d` and `Boss::updateBoss`, which fill its gauge |
+| the best results of the card | `gameflow` + 0xbc, as `GameHiscores` lays them out | a real card's own file, below |
 | the areas open to him | `gameflow` + 0x1c8 | the choice of areas' own check, `openStage` |
 | the parts he has been told of | `playerState`'s flags, from 32 on | `DemoFlags::isFlag` and the check that speaks of a part |
 | bridges and boxes | `workObjectMgr` | each one's own check that it is finished |
@@ -88,6 +89,7 @@ What a player looks at a second screen for, and where it stands:
 | How many Pikmin of each colour are out, and how many in the Onion | Inventory, by colour; the Onions by leaf, bud and flower too |
 | What can I do now, with what I have | Next: an Onion of a new colour, then the parts he has the Pikmin for, those the ship needs first and the nearest to the ship first, then another area that is open, then more Pikmin, of the colour he is short of |
 | How many the ship needs, and how many are home | Inventory (25 it can't fly without, 30 in all) and Ref, "A day" |
+| How did my finished games go | Missions, "Best results" |
 | Which part is where, and which the ship can do without | the Map, and Missions, by area |
 | What to bring for it, what is in the way, what guards it | the part's row in Missions |
 | What is left, and where | Inventory: tap "All ship parts" for the list, by area, for areas he has been to |
@@ -97,18 +99,27 @@ What a player looks at a second screen for, and where it stands:
 | How is this creature beaten | Ref: an ordinary one once he has been where it lives, one that is a surprise once he has met it |
 
 **The words are ours**, from the game's own files (how many a part takes, where it lies, what lives near) and from facts
-read by hand on Pikipedia's pages of the five areas, of ten parts and its list of the parts (2026-12-31). No sentence is copied. Missions names
+read by hand on Pikipedia's pages of the five areas, of ten parts and its list of the parts (2026-12-31). No sentence is copied.
+The story and who is who were held against the captain's own log on the disc (2027-01-01). Missions names
 no day to do a thing on: the plan is the player's.
 
 **Which colours a part takes** is held against the disc (`tools/ways.test.ts`): along the game's own paths from each part
 to the ship, no way round a stone wall asks for yellow, none round deep water for blue, and none round fire for red.
 
-Left for later: pictures of the parts and creatures from the disc.
+**The creatures' pictures** are each creature's own model as it stands at rest, drawn from the side by Build: in Ref and on the card of its
+mark. The shine the game's light puts on them is left out. Goolix has none: it is clear as water, and its two balls are put in place by the
+game's program. The marks on the Map stay plain; `ON_THE_MAP` in `guide/creature-notes.ts` puts the pictures there.
+
+**What Pikmin 2 has too** (nine moves, three parts of the screen, four of the chat's questions, how a hint and a creature's page are made) is
+written once, in `guide/both-games.ts`.
+
+Left for later: pictures of the parts from the disc.
 
 ## Limitations
 
 - **Not tracked:** a wall of an area he has never been to has no tick, and needs none.
 - **Not tracked:** where a part put down lies is on the Map only while he is in its area; elsewhere its first spot says it was moved.
+- **Not tracked:** which of the big creatures he has beaten, but for the five that hold a ship part, which tick with it: the game's log has the same mark for one it told him of.
 - **Not shown:** the pellets and flowers that give new Pikmin, and a creature still in the ground.
 - **Can be wrong:** the creatures were seen beside the running game in one area, and only a yellow wollywog was hurt there. None of the eight that nobody expects was met.
 - **Can be wrong:** one ship part has been seen to tick in a running game; no wall, bridge or box has.
@@ -145,6 +156,9 @@ the walls, bridges and boxes kept are the ones the disc places, no more and no f
 | `pikmin.2314.gci` | `62255bed84e901aa87ecfa4e1d482cc83a058a82` | days 19 to 27, 15 to 23 parts: the run |
 | `pikmin.2336.gci` | `71257d1d07185101ccb6241af17c144a280f7840` | days 22 to 27, up to 29 parts: the Final Trial open |
 | `pikmin.11211.gci` | `2602f8afa18d6836ec6e0a87730ddcf48e59b0d2` | another player's: 29 parts, the Final Trial left and kept |
+
+**The best results**, on `pikmin.11211.gci` (`best.test.ts`, `PIKMIN_CARD_RUN`): the memory of a game that had read that card holds the results
+written in the card's own file, one finished game of all 30 parts. Ranks below the first were empty there; a card with several wasn't run.
 
 **Beside the running game** (2026-12-31, headless and silent, two shared saves; the reader ran on the memory as it was at
 each picture):

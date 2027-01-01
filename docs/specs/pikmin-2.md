@@ -158,5 +158,15 @@ and the four areas above ground; the caves, Missions and Ref come after.
   (PIKTWO-07): their rows wait for each, and the sum of all born for both, as the colours shown would fall short of it. _(the lead, 2026-12-31, 2027-01-01)_
 - **PIKTWO-70** The list isn't there until the debt has been paid in one of the card's saves, as the game's own screen is empty
   until then; a rank without a result, and a result without ranks, is not told. _(the lead, 2026-12-31)_
-- **PIKTWO-71** The best results are read once, and again each time an area is chosen, which comes after each of the story's ends.
+- **PIKTWO-71** The best results are read once, again each time an area is chosen, which comes after each of the story's ends, and
+  again when he comes back from the titles, the choice of files or Challenge Mode.
   In play they cost no reads. _(the lead, 2026-12-31)_
+- **PIKTWO-72** Missions lists the thirty levels of Challenge Mode under Side Quests, in the game's order and by its names, each
+  once the game has opened it and ticked once it is cleared. Inventory counts the pink flowers, one for each level cleared
+  without losing a Pikmin, and the count opens the list of them. They go with the memory card, and there is none of it before the card has the mode. _(the lead, 2027-01-01)_
+- **PIKTWO-73** With a question go where he is, his health, the day, the Pikmin with him and at home by how they are grown, the
+  sprays and their berries, the pieces of the kit he has, and the step that is next. A colour or a spray he hasn't met isn't
+  named. _(the lead, 2027-01-01)_
+- **PIKTWO-74** A cave's count in Inventory opens the list of its treasures, once he has been down it: each by its sublevel until
+  he has it, and then by its name. One a creature has says so. What the pod holds is ticked, and counted for the cave, at once.
+  The list has no worth, no weight and no place. _(the lead, 2027-01-01)_

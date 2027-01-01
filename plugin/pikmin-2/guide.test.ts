@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SURPRISES } from './creatures.js';
 import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
 import { readable } from './flags.js';
+import { CHALLENGE_SECTION } from './guide/challenge-rows.js';
 import { CAVE_NOTES } from './guide/cave-notes.js';
 import { bigRows, BIG_SECTION } from './guide/big-ones.js';
 import { BIG_WAITS } from './guide/big-waits.js';
@@ -40,7 +41,7 @@ describe('Missions', () => {
         expect(CAVE_NOTES.map(c => c.id)).toEqual(AREAS.flatMap(a => a.caves.map(c => c.id)));
         for (const a of AREAS) expect(TREASURE_NOTES.filter(t => t.area === a.id).length, a.id).toBe(a.ground);
         expect(rows(stateOf({ areas: NOWHERE })).map(m => m.id)).toEqual(['debt']);
-        expect(rows(stateOf({ areas: landed, met: ALL_MET })).filter(m => m.section !== BIG_SECTION).length).toBe(1 + TREASURE_NOTES.length + CAVE_NOTES.length);
+        expect(rows(stateOf({ areas: landed, met: ALL_MET })).filter(m => m.section !== BIG_SECTION && m.section !== CHALLENGE_SECTION).length).toBe(1 + TREASURE_NOTES.length + CAVE_NOTES.length);
         const first = rows(stateOf({ day: 1, areas: [{ open: true, visited: true }, {}, {}, {}] }));
         expect(new Set(first.map(m => m.section))).toEqual(new Set([undefined, 'Valley of Repose']));
     });

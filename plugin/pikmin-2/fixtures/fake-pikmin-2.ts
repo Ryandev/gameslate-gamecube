@@ -1,8 +1,9 @@
 import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { MEM1_END, MEM1_START } from '../../gamecube/mem1.js';
 import { fakePikminMemory } from '../../pikmin/fixtures/fake-pikmin.js';
-import { BEST, CARD_DEBT_PAID, BLOYSTERS, FOE_KINDS, COURSE, MARK, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, PLACES_ITEM, STATE, STORY_FUNCTIONS, STORY_MODE, WORK_KINDS } from '../addresses.js';
+import { BEST, CARD_DEBT_PAID, BLOYSTERS, FOE_KINDS, COURSE, MARK, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, LEVEL, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, PLACES_ITEM, STATE, STORY_FUNCTIONS, STORY_MODE, WORK_KINDS } from '../addresses.js';
 import { fakeKept, type FakeThing } from './fake-kept.js';
+import { LEVELS } from '../challenge.js';
 import { AREAS, PIKMIN2_US_BUILD } from '../stages.js';
 import { TREASURE_LISTS, type TreasureList } from '../treasures.js';
 
@@ -10,7 +11,7 @@ import { TREASURE_LISTS, type TreasureList } from '../treasures.js';
  * Hand-made Pikmin 2 memory for tests: a MEM1 with only what the pack reads written into it, at the
  * places addresses.ts names. Values are made up; none is copied from a save.
  */
-const PLACE = { system: 0x80600000, section: 0x80601000, state: 0x80602000, course: 0x80603000, time: 0x80604000, movies: 0x80605000, map: 0x80606000, play: 0x80607000, inside: 0x80608000, told: 0x80609000, found: 0x8060a000, pod: 0x8060b000, marks: 0x8060c000, courses: 0x8060d000, ground: 0x8060d100, caves: 0x8060d200, cave: 0x8060e000, captains: 0x80610000, free: 0x80611000, list: 0x80612000, settings: 0x80614000, pad: 0x80616000, titles: 0x80617000, kept: 0x80618000, heap: 0x80619000, courses2: 0x80624000, placers: 0x80625000, objects: 0x80626000, things: 0x80627000, managers: 0x8062a000, foes: 0x8062b000, families: 0x80630000, gauges: 0x80638000, live: 0x80640000, sys: 0x80700000, card: 0x80701000, best: 0x80702000 } as const;
+const PLACE = { system: 0x80600000, section: 0x80601000, state: 0x80602000, course: 0x80603000, time: 0x80604000, movies: 0x80605000, map: 0x80606000, play: 0x80607000, inside: 0x80608000, told: 0x80609000, found: 0x8060a000, pod: 0x8060b000, marks: 0x8060c000, courses: 0x8060d000, ground: 0x8060d100, caves: 0x8060d200, cave: 0x8060e000, captains: 0x80610000, free: 0x80611000, list: 0x80612000, settings: 0x80614000, pad: 0x80616000, titles: 0x80617000, kept: 0x80618000, heap: 0x80619000, courses2: 0x80624000, placers: 0x80625000, objects: 0x80626000, things: 0x80627000, managers: 0x8062a000, foes: 0x8062b000, families: 0x80630000, gauges: 0x80638000, live: 0x80640000, sys: 0x80700000, card: 0x80701000, best: 0x80702000, levels: 0x80706000 } as const;
 const CAVE_BYTES = 0x100;
 const VISITS = 0x80;
 const LIST_BYTES = 0x200;
@@ -86,6 +87,10 @@ export interface FakePikmin2 {
     managers?: false;
     /** the card's best results once a debt is paid: by the game's number of each, its ranks */
     best?: { readonly paid?: FakeRanks; readonly all?: FakeRanks; readonly unpaid?: boolean };
+    /** Challenge Mode's levels: each its marks; one not given is closed. Without it the mode can't be played, and its first five are open all the same */
+    levels?: readonly number[];
+    /** how many levels the game says it has */
+    levelCount?: number;
     /** how many ranks the game says each has */
     ranks?: number;
     sprays?: readonly { readonly made?: boolean; readonly count: number; readonly berries: number }[];
@@ -327,6 +332,23 @@ function putBest(put: Put, { best, ranks = BEST.ranks }: FakePikmin2): void {
     });
 }
 
+const FIRST_OPEN = [1, 1, 1, 1, 1];
+
+/*
+ * Each level's marks, then the scores it keeps, which aren't marks. The places are written out, not taken
+ * from addresses.ts: in the memory of the running game, 2027-01-01, thirty levels lie here, five of them open.
+ */
+const LEVEL_BYTES = 28;
+function putLevels(put: Put, { levels, levelCount = LEVELS.length }: FakePikmin2): void {
+    put.u32(PLACE.card + 12, levelCount);
+    put.u32(PLACE.card + 16, PLACE.levels);
+    put.u8(PLACE.card + 20, levels ? 0xff : 0xff & ~LEVEL.playable);
+    LEVELS.forEach((_, i) => {
+        for (let at = 4; at < LEVEL_BYTES; at += 4) put.u32(PLACE.levels + i * LEVEL_BYTES + at, NO_RESULT);
+        put.u16(PLACE.levels + i * LEVEL_BYTES, (levels ?? FIRST_OPEN)[i] ?? 0);
+    });
+}
+
 export function fakePikmin2Mem1(f: FakePikmin2 = {}): Uint8Array {
     const mem = new Uint8Array(MEM1_END - MEM1_START);
     if (f.made === false) return mem;
@@ -353,6 +375,7 @@ export function fakePikmin2Mem1(f: FakePikmin2 = {}): Uint8Array {
     if (f.store !== false) putStore(put, f);
     putFoes(put, f);
     putBest(put, f);
+    putLevels(put, f);
     if (f.gauges !== false) putLive(put, f.live ?? [], f.managers);
     return mem;
 }

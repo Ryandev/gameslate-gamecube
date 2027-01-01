@@ -2,6 +2,7 @@
 import type { GameState, NpcActor } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import { Mem1Reader, Unread } from '../gamecube/mem1.js';
+import { BEST_SET, readBest } from './best.js';
 import { enemiesOf, readCreatures, type Creature } from './creatures.js';
 import { readAreasLeft, type AreaLeft } from './areas-left.js';
 import { BOX_FUNCTIONS, BOX_IN_PLACE, BRIDGE_FUNCTIONS, KIND, PART_COUNT, PIKMIN_OFFSETS as O, PIKMIN_SYMBOLS as S, SCREEN, SECTION } from './addresses.js';
@@ -70,6 +71,8 @@ export interface PikminRaw {
             readonly full: number;
         } | null;
     } | null;
+    /** the card's best results as the game keeps them (best.ts); null while no story is under way */
+    readonly best: readonly number[] | null;
     /** in the onions, colour by colour, each its leaves, buds and flowers */
     readonly inside: readonly (readonly number[])[];
 }
@@ -194,13 +197,15 @@ export function readPikminRaw(memory: GameMemory): PikminRaw | null {
                 /* while the next one loads, what the last screen left behind points at freed memory */
                 const area = told && screen === SCREEN.area && !loading ? readArea(r) : null;
                 const film = area !== null && (r.u16(S.gameflow + O.f_dayEnd) !== 0 || r.u8(r.u32(S.gameflow + O.f_movies) + O.m_active) !== 0);
+                const story = told && !loading ? readStory(r) : null;
                 return {
                     section,
                     screen,
                     loading,
                     playing: told,
                     film,
-                    story: told && !loading ? readStory(r) : null,
+                    story,
+                    best: story ? readBest(r) : null,
                     area,
                     inside: COLOURS.map((_, c) => GROWTH.map((__, g) => r.u32(S.onions + (c * GROWTH.length + g) * WORD))),
                 };
@@ -294,7 +299,7 @@ function movedParts(area: Area, flags: Flags, keep: Keeper): NpcActor[] {
 
 export function pikminState(raw: PikminRaw, asOf: number, keep = keeper()): GameState {
     const { counters, flags, met } = storyState(raw, keep);
-    const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN_MENUS_ID, position: null, objectives: {}, flags };
+    const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN_MENUS_ID, position: null, objectives: {}, flags, ...(raw.best ? { flagSets: { [BEST_SET]: [...raw.best] } } : {}) };
     if (raw.section !== SECTION.story || raw.screen <= SCREEN.files) return { phase: 'title', ...nowhere };
     if (raw.loading) return { phase: 'loading', ...nowhere };
     if (raw.screen === SCREEN.opening) return { phase: 'cutscene', ...nowhere };

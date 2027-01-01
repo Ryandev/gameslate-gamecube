@@ -38,7 +38,8 @@ const temple = (word: string, title: string, hint: number) => {
     return { keys, title, id: word.toLowerCase().replaceAll(' ', '-'), told: { any: [hintRaised(hint), ...hasAny(keys)] } satisfies Condition };
 };
 export const DARK_TEMPLES = [temple('Dark Agon', 'Dark Agon Temple keys', 11), temple('Dark Torvus', 'Dark Torvus Temple keys', 24), temple('Ing Hive', 'Hive Temple keys', 36)] as const;
-export const TEMPLE_KEYS_TOLD: Condition = { any: DARK_TEMPLES.map(t => t.told) };
+/** Their nine keys are one count, and it would tell at the first temple that there are two more. */
+export const TEMPLE_KEYS_TOLD: Condition = { all: DARK_TEMPLES.map(t => t.told) };
 export const SKY_KEYS_TOLD: Condition = { any: [hintRaised(42), ...hasAny(PRIME2_SKY_KEYS)] };
 
 const shorts = new Map(GROUPS.flatMap(g => Object.entries(g.slots)));
@@ -53,8 +54,11 @@ export const prime2Items = (): CatalogueItem[] => [
 ];
 
 export const prime2Layouts = (): CatalogueLayout[] => [
-    { kind: 'counters', id: 'found', title: 'Found so far', counters: ['energyTanks', 'missileExpansions', 'powerBombExpansions', 'beamAmmoExpansions', 'rooms'] },
+    { kind: 'counters', id: 'found', title: 'Found so far', counters: ['energyTanks', 'missileExpansions', 'powerBombExpansions', 'beamAmmoExpansions', 'skyTempleKeys', 'rooms'] },
     ...GROUPS.map(({ slots, ...g }): CatalogueLayout => ({ kind: 'slotGrid', ...g, slots: Object.keys(slots) })),
     ...DARK_TEMPLES.map((t): CatalogueLayout => ({ kind: 'slotGrid', id: `${t.id}-keys`, title: t.title, columns: 3, slots: t.keys.map(k => k.id), revealWhen: t.told })),
+    /* the state has the count only once all three are told of (source.ts): a key held would draw it sooner. The row has
+     * no reveal of its own: one would draw a "?" there before the count is */
+    { kind: 'counters', id: 'temple-keys', title: 'The dark temples', counters: ['templeKeys'], hideMissing: true },
     { kind: 'slotGrid', id: 'sky-temple-keys', title: 'Sky Temple Keys', columns: 9, slots: PRIME2_SKY_KEYS.map(k => k.id), revealWhen: SKY_KEYS_TOLD },
 ];

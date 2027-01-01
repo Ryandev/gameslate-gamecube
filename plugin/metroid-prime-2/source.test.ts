@@ -139,7 +139,7 @@ describe('pickups', () => {
         if (!key) throw new Error('no key there');
         const state = decode({ worlds: [{ mlvl: 0x3bfa3eff, relays: [key.relay] }, { mlvl: FAKE_MLVL2 }] });
         expect(state.inventory).toEqual(['sky-temple-key-9']);
-        expect(state.counters).toMatchObject({ skyTempleKeys: 1, templeKeys: 0 });
+        expect(state.counters).toMatchObject({ skyTempleKeys: 1 });
     });
 });
 

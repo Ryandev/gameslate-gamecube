@@ -1,10 +1,10 @@
 import fs from 'node:fs';
-import type { InputFile } from '@mabelguide/sdk';
+import { actorLabelToSlug, type InputFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { openGcDisc, type GcDisc } from '../../gamecube/disc.js';
 import { PAGE } from '../addresses.js';
-import { reference } from '../guide/manual.js';
+import { CREATURE_PAGES, creatureFacts } from '../guide/creature-notes.js';
 import { PART_NOTES, type PartNotes } from '../guide/part-notes.js';
 import { SURPRISES } from '../met.js';
 import { PARTS } from '../parts.js';
@@ -178,11 +178,13 @@ describe.skipIf(!discPath)('the guide, against the disc itself', () => {
             wogpole: creature(25), honeywisp: creature(5, 6), 'fiery-blowhog': creature(15), wollywog: creature(0, 33), breadbug: creature(8), shearwig: creature(20), puffstool: creature(9), 'long-legs': big(0),
             'spotty-bulbear': creature(32), 'dwarf-bulbear': creature(31), 'water-dumple': creature(30), snitchbug: creature(11), 'puffy-blowhog': creature(16), 'smoky-progg': creature(21, 22), candypop: big(5), emperor: big(3),
         };
-        const creatures = reference.find(s => s.id === 'creatures')?.entries ?? [];
-        expect(creatures.map(e => e.id).sort()).toEqual(Object.keys(kinds).sort());
+        expect(CREATURE_PAGES.map(e => e.id).sort()).toEqual(Object.keys(kinds).sort());
         const things = AREAS.map(a => ({ name: a.name, things: placedIn(d, a).flatMap(p => p.things) }));
-        for (const { id, where, rows } of creatures) {
-            const told = AREAS.map(a => a.name).filter(name => rows?.some(r => r.label === name) || where?.startsWith(name));
+        for (const { id, title } of CREATURE_PAGES) {
+            const page = creatureFacts()[actorLabelToSlug(title)];
+            const told = AREAS.filter(a => page?.filters?.area?.includes(a.id)).map(a => a.name);
+            /* its place names an area when that is its only one, and no other */
+            expect([id, AREAS.map(a => a.name).filter(name => page?.where?.join(' ').includes(name))]).toEqual([id, told.length === 1 ? told : []]);
             expect([id, told]).toEqual([id, things.filter(a => a.things.some(g => kinds[id]?.(g.thing))).map(a => a.name)]);
         }
     });

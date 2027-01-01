@@ -259,7 +259,8 @@ describe('Build', () => {
     it('PIKMIN-25: a map for each area from the player’s disc, and a word where there is none', () => {
         const x = pikminExtractor();
         const list = x.listAssets([disc]);
-        expect(list.assets.map(a => a.locations)).toEqual([...AREAS.map(a => [a.id]), undefined]);
+        expect(list.assets.map(a => a.locations)).toEqual([...AREAS.map(a => [a.id]), undefined, undefined]);
+        expect(list.assets.map(a => a.id).slice(AREAS.length)).toEqual(['pictures', 'creatures']);
         expect(x.listAssets([])).toMatchObject({ assets: [], notes: [expect.stringContaining('No Pikmin disc')] });
     });
 

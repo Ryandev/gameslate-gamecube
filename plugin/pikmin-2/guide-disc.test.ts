@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc, type GcDisc } from '../gamecube/disc.js';
 import { getArchiveFile, readArchive } from '../gamecube/rarc.js';
+import { CAVE_TREASURES } from './cave-treasures.js';
+import { LEVELS } from './challenge.js';
 import { BIG_ONES, SURPRISES } from './creatures.js';
 import { KIND_NAMES } from './kind-names.js';
 import { SOME_DAYS } from './guide/big-ones.js';
@@ -17,6 +19,9 @@ import { AREAS, type Area } from './stages.js';
 import { isUnder, wayUp } from './fixtures/rise.js';
 import { filesOf, pinsOf, placedIn } from './tools/assets.js';
 import { readWater } from './tools/collision.js';
+import { ITEM_LIST, TREASURE_LIST } from './tools/lists.js';
+import { readNames } from './tools/places.js';
+import { GROUND_TREASURES, TREASURE_LISTS, treasureId, type TreasureList } from './treasures.js';
 
 /* What Missions and Ref say in numbers and places, beside the player's own disc (PIKMIN2_DISC). */
 const discPath = findLocalEnv('PIKMIN2_DISC');
@@ -84,6 +89,22 @@ const listsOf = (disc: GcDisc, area: Area): string[] => [...disc.files.keys()].f
 /** The kinds that live in an area, above ground. */
 function above(disc: GcDisc, area: Area): Set<string> {
     return new Set(listsOf(disc, area).map(f => text(disc, f)).flatMap(t => [...t.matchAll(/\{teki\}\s+\{000\d\}\s+(\d+)/g)].flatMap(m => KIND_NAMES[Number(m[1])] ?? [])));
+}
+
+/** Every message of the game, without its marks, with the apostrophe the pack writes. */
+function namesIn(bytes: Buffer): string[] {
+    const said: string[] = [];
+    let now = '';
+    for (let at = 0; at < bytes.length; at++) {
+        const byte = bytes.readUInt8(at);
+        if (byte === 0x1a && at + 1 < bytes.length) at += Math.max(2, bytes.readUInt8(at + 1)) - 1;
+        else if (byte !== 0) now += String.fromCharCode(byte);
+        else {
+            said.push(now.replaceAll('\'', '’'));
+            now = '';
+        }
+    }
+    return said;
 }
 
 describe.skipIf(!discPath)('the guide, beside the disc', () => {
@@ -206,5 +227,52 @@ describe.skipIf(!discPath)('the guide, beside the disc', () => {
         const left = [...new Set(places.flatMap(p => [...p.kinds]))].filter(k => !told.has(k)).sort();
         /* plants and the pellets on them, flies that do nothing, things that stand about, and the traps the caves' rows name */
         expect(left).toEqual(['Bomb', 'Chiyogami', 'Clover', 'DaiodoGreen', 'DaiodoRed', 'Egg', 'ElecHiba', 'GasHiba', 'Hiba', 'HikariKinoko', 'KareOoinu_l', 'KareOoinu_s', 'Magaret', 'Nekojarashi', 'Ooinu_l', 'Ooinu_s', 'Pelplant', 'Rock', 'ShijimiChou', 'Tanpopo', 'Tukushi', 'Wakame_l', 'Wakame_s', 'Watage', 'Zenmai']);
+    });
+
+    it('PIKTWO-74: every treasure down a cave is on the sublevels the disc puts it on, with a creature or without', { timeout: TIMEOUT_MS }, () => {
+        const disc = open();
+        const idOf = new Map<string, string>([...readNames(text(disc, TREASURE_LIST)).map((n, i) => [n, treasureId('treasure', i)] as const), ...readNames(text(disc, ITEM_LIST)).map((n, i) => [n, treasureId('kit', i)] as const)]);
+        expect(idOf.size).toBe(TREASURE_LISTS.treasure + TREASURE_LISTS.kit);
+        const found = new Map<string, { cave: string; sublevels: number[]; held: boolean }>();
+        const put = (id: string, cave: string, level: number, held: boolean): void => {
+            const had = found.get(id);
+            expect(had?.cave ?? cave, id).toBe(cave);
+            found.set(id, { cave, sublevels: [...(had?.sublevels ?? []), level], held });
+        };
+        for (const area of AREAS) {
+            area.caves.forEach((cave, i) => text(disc, `user/Mukki/mapunits/caveinfo/${area.folder}_${i + 1}.txt`).split('{f000}').slice(1).forEach((floor, k) => {
+                for (const w of floor.split(/\s+/)) {
+                    const kind = kindIn(w);
+                    const lies = idOf.get(w);
+                    /* what a creature has stands behind its name */
+                    const has = kind === undefined ? undefined : idOf.get(w.replace(/^\$\d?/, '').slice(kind.length + 1));
+                    if (lies) put(lies, cave.id, k + 1, false);
+                    else if (has) put(has, cave.id, k + 1, true);
+                    /* the last creature's five are in its program, and no list has them */
+                    if (kind === 'BigTreasure') for (const n of ['elec', 'fire', 'gas', 'water', 'loozy']) put(idOf.get(n) ?? expect.fail(n), cave.id, k + 1, true);
+                }
+            }));
+        }
+        expect(Object.fromEntries(CAVE_TREASURES.map(({ id, cave, sublevels, held }) => [id, { cave, sublevels, held }]))).toEqual(Object.fromEntries(found));
+        expect(found.size).toBe(AREAS.flatMap(a => a.caves).reduce((sum, c) => sum + c.treasures, 0));
+    });
+
+    it('PIKTWO-74: every treasure goes by the game’s own name', { timeout: TIMEOUT_MS }, () => {
+        const messages = namesIn(Buffer.from(getArchiveFile(readArchive(open().read('message/mesRes_eng.szs')), 'pikmin2.bmg'))).map(m => m.replace(/\s+/g, ' ').trim());
+        /* one after another as in the game's lists, the kit after the rest, and each twice */
+        const first = messages.indexOf(CAVE_TREASURES.find(t => t.list === 'treasure' && t.index === 0)?.name ?? expect.fail());
+        const nameOf = (list: TreasureList, index: number) => messages[first + 2 * (index + (list === 'kit' ? TREASURE_LISTS.treasure : 0))];
+        for (const t of [...GROUND_TREASURES, ...CAVE_TREASURES]) expect(nameOf(t.list, t.index), t.id).toBe(t.name);
+    });
+
+    it('PIKTWO-72: the levels of Challenge Mode go by the game’s own names, in the order the card keeps them', { timeout: TIMEOUT_MS }, () => {
+        const disc = openGcDisc(discFile(discPath ?? ''));
+        /* a name starts with marks for how it is drawn: 0x1a, how long the mark is, and the rest of it */
+        const messages = namesIn(Buffer.from(getArchiveFile(readArchive(disc.read('message/mesRes_eng.szs')), 'pikmin2.bmg')));
+        /* the list of levels says which name each has, by its place among the thirty */
+        const places = [...Buffer.from(disc.read('user/Matoba/challenge/stages.txt')).toString('latin1').matchAll(/^\s*(\d+)\s*# 2d index/gm)].map(m => Number(m[1]));
+        const first = messages.indexOf(LEVELS[0]);
+        expect(first).toBeGreaterThan(0);
+        expect(places.map(at => messages[first + at])).toEqual([...LEVELS]);
     });
 });

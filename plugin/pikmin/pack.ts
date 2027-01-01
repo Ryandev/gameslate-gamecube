@@ -1,8 +1,11 @@
-import { guard, themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
+import { guard, themeFromSeeds, type Catalogue, type Condition, type GamePack, type GameState } from '@mabelguide/sdk';
 import { COLOUR_NAMES, DAY_COUNTER, GROWTH, NEEDED_COUNTER, PARTS_COUNTER, grownCounter, hasOnion, inFieldCounter, inOnionCounter, SHOWN_ORDER } from './flags.js';
 import { PART_COUNT } from './addresses.js';
+import { BEST_SET, bestResults } from './best.js';
+import { NOT_MET } from './creatures.js';
 import { manual, reference } from './guide/manual.js';
-import { CREATURE_NOTES } from './guide/creature-notes.js';
+import { CREATURE_NOTES, CREATURES } from './guide/creature-notes.js';
+import { creaturesNear, dayQuestions } from './guide/both-games.js';
 import { partsList } from './guide/parts-list.js';
 import { missions, missionSections } from './guide/missions.js';
 import { walkthrough } from './guide/walkthrough.js';
@@ -16,6 +19,17 @@ const NEEDED_PARTS = PARTS.filter(p => !p.optional).length;
 const GROWN = { leaf: 'leaves', bud: 'buds', flower: 'flowers' } as const;
 
 const counted = (id: string, label: string, colour: Colour): Catalogue['counters'][number] => ({ id, label, amount: true, revealWhen: hasOnion(colour) });
+
+/** Questions of the game's own for the chat; none in the menus. */
+const IN_AN_AREA: Condition = { any: AREAS.map(a => ({ at: a.id })) };
+const ASK = dayQuestions('Pikmin', IN_AN_AREA);
+const CHIPS: Catalogue['chips'] = [
+    ASK.whatNow,
+    ASK.whomToBring,
+    { id: 'in-time', label: 'Will I make it in time?', prompt: `In Pikmin it is day {counter:${DAY_COUNTER}} of ${LAST_DAY}, and I have {counter:${NEEDED_COUNTER}} of the ${NEEDED_PARTS} parts the ship needs. Am I on time, and how do I get more out of a day?`, when: { all: [IN_AN_AREA, { counter: DAY_COUNTER, gte: 2 }] } },
+    ASK.beatIt,
+    ASK.grow,
+];
 
 export const catalogue: Catalogue = {
     items: [],
@@ -32,7 +46,7 @@ export const catalogue: Catalogue = {
             ...GROWTH.map(g => counted(grownCounter(c, g), `${COLOUR_NAMES[c]} ${GROWN[g]}`, c)),
         ]),
     ],
-    flagSets: [],
+    flagSets: [BEST_SET],
     inventoryLayouts: [
         { kind: 'counters', id: 'today', title: 'Today', counters: [DAY_COUNTER, 'dayLeft', NEEDED_COUNTER, PARTS_COUNTER], hideMissing: true },
         { kind: 'counters', id: 'field', title: 'Outside', counters: SHOWN_ORDER.map(inFieldCounter), hideMissing: true },
@@ -44,10 +58,10 @@ export const catalogue: Catalogue = {
     walkthrough,
     collectibles: [partsList],
     /* how to beat each, on its card on the Map */
-    actorNotes: { file: `notes/${CREATURE_NOTES}.json` },
+    actorNotes: { file: `notes/${CREATURE_NOTES}.json`, reference: CREATURES },
     reference,
     manual,
-    chips: [],
+    chips: CHIPS,
     pinRules: [],
     pinCategories: [
         { id: PIN_CATEGORIES.parts, label: 'Ship parts', shownByDefault: true, icon: 'item', doneWord: 'Collected' },
@@ -72,6 +86,7 @@ function describeState(state: GameState): string[] {
             const inside = c[inOnionCounter(colour)];
             return out === undefined ? [] : [`${COLOUR_NAMES[colour]} Pikmin: ${out} outside${inside === undefined ? '' : `, ${inside} in the Onion`}`];
         }),
+        ...creaturesNear(state, NOT_MET),
     ];
 }
 
@@ -82,5 +97,6 @@ export const pikminPack: GamePack = {
     world: { unitsPerMeter: 14 },
     theme: themeFromSeeds({ base: '#17301a', accent: '#f2b33d', page: ['#e4f2cf', '#86b563'] }),
     catalogue,
+    ui: { timelines: bestResults },
     describeState,
 };

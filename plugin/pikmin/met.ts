@@ -5,9 +5,9 @@ import type { PikminRaw } from './source.js';
 
 /*
  * The creatures nobody expects, which Ref and the Map keep to themselves until he has been near one, or has
- * seen the part it holds. The game
- * notes most of them for his log, and forgets all but the beaten at the end of the day; so what
- * is seen here is kept for as long as he plays on.
+ * seen the part it holds. The game notes most of them for his log. At the end of the day it keeps the
+ * one his log tells of and a few kinds he has beaten, and forgets the rest; so what is seen here is
+ * kept for as long as he plays on. No page says that one is beaten: the day's own looks the same.
  */
 
 export interface Surprise {
@@ -31,7 +31,7 @@ export const SURPRISES: readonly Surprise[] = [
 
 const PAGES_A_BYTE = 4;
 
-/** The creatures his log has a page for: met today, or beaten on any day. */
+/** The creatures his log has a page for. */
 export function readMet(r: Mem1Reader, player: number): Set<string> {
     const pages = r.u32(player + O.p_pages);
     return new Set(SURPRISES.filter(({ page }) => ((r.u8(pages + Math.floor(page / PAGES_A_BYTE)) >> ((page % PAGES_A_BYTE) * 2)) & 3) !== 0).map(s => s.id));

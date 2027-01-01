@@ -1,10 +1,10 @@
-import { ActorNotesFileSchema, actorLabelToSlug, checkCatalogue, evaluate, findNextStep, spoilerProblems, themeProblems, type Condition } from '@mabelguide/sdk';
+import { actorFilterEntryProblems, ActorNotesFileSchema, actorLabelToSlug, checkCatalogue, evaluate, findNextStep, getCounterView, spoilerProblems, themeProblems, type Condition } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { PAGE, SCREEN } from './addresses.js';
 import { BIG_ONES, CREATURES } from './creatures.js';
 import { fakePikminMem1, fakePikminMemory, type FakePikmin } from './fixtures/fake-pikmin.js';
-import { buildCreatureNotes } from './guide/creature-notes.js';
-import { CREATURE_PAGES, reference } from './guide/manual.js';
+import { buildCreatureNotes, CREATURE_PAGES, creatureFacts, CREATURES as CREATURE_LIST } from './guide/creature-notes.js';
+import { reference } from './guide/manual.js';
 import { bringLine, PART_NOTES } from './guide/part-notes.js';
 import { SURPRISES } from './met.js';
 import { catalogue, pikminPack } from './pack.js';
@@ -29,8 +29,8 @@ describe('the pack', () => {
 
     it('PIKMIN-46: of the two numbers over a load, the upper is how many it takes', () => {
         const told = reference.flatMap(r => r.entries).flatMap(e => [`${e.title}: ${e.summary}`, ...(e.notes ?? [])]).filter(line => /two numbers/i.test(line));
-        expect(told).toHaveLength(1);
-        expect(told[0]).toMatch(/upper one is how many it takes, the lower how many are at it/);
+        expect(told).toHaveLength(2);
+        for (const line of told) expect(line).toMatch(/upper one is how many it takes, the lower how many are at it/);
     });
 
     it('PIKMIN-26: every number read has its counter, and Inventory shows each once', () => {
@@ -196,7 +196,11 @@ describe('the pack', () => {
     const shown = (f: FakePikmin) => {
         const state = stateOf(f);
         const met = (when: Condition | undefined) => when === undefined || evaluate(when, state, {}) === 'met';
-        return catalogue.reference.flatMap(s => s.entries).filter(e => met(e.revealWhen)).map(e => ({ ...e, revealWhen: undefined, rows: e.rows?.filter(r => met(r.revealWhen)).map(r => ({ ...r, revealWhen: undefined })) }));
+        const creatures = CREATURE_PAGES.flatMap(({ id, title }) => {
+            const { name, seenWhen, where, tip } = creatureFacts()[actorLabelToSlug(title)] ?? {};
+            return name !== undefined && met(seenWhen) ? [{ id, title: name, summary: tip, where: where?.join(' '), rows: undefined, revealWhen: undefined }] : [];
+        });
+        return [...creatures, ...catalogue.reference.flatMap(s => s.entries).filter(e => met(e.revealWhen)).map(e => ({ ...e, revealWhen: undefined, rows: e.rows?.filter(r => met(r.revealWhen)).map(r => ({ ...r, revealWhen: undefined })) }))];
     };
     const open = (f: FakePikmin) => shown(f).map(e => e.id);
     const everywhere = AREAS.map(a => a.stage);
@@ -227,6 +231,53 @@ describe('the pack', () => {
             expect([name, missing.filter(e => JSON.stringify(e).includes(name)).map(e => e.id)]).toEqual([name, []]);
             expect(JSON.stringify(shown({ stage, pages: every }))).toContain(name);
         }
+    });
+
+    it('PIKMIN-49: the creatures can be picked by area, where he is first, and those nobody expects by themselves', () => {
+        const facts = Object.values(creatureFacts()).filter(c => c.name !== undefined);
+        expect(facts).toHaveLength(CREATURE_PAGES.length);
+        expect(actorFilterEntryProblems(CREATURE_LIST.filters, { actors: creatureFacts() })).toEqual([]);
+        expect(facts.filter(c => (c.filters?.area ?? []).length === 0).map(c => c.name)).toEqual([]);
+        expect(facts.filter(c => c.filters?.kind).map(c => c.name).sort()).toEqual(SURPRISES.map(s => CREATURE_PAGES.find(p => p.id === s.id)?.title).sort());
+        const [area] = CREATURE_LIST.filters ?? [];
+        expect(area?.startsOnHere).toBe(true);
+        expect(area?.choices.map(c => c.locationIds)).toEqual(AREAS.map(a => [a.id]));
+        const state = stateOf({ stage: 1, left: [{ stage: 0 }] });
+        expect(area?.choices.filter(c => c.revealWhen && evaluate(c.revealWhen, state, {}) === 'met').map(c => c.label)).toEqual(['The Impact Site', 'The Forest of Hope']);
+    });
+
+    it('PIKMIN-50: the screen, the moves with their buttons and who is who are told from the start', () => {
+        const section = (id: string) => catalogue.reference.find(s => s.id === id)?.entries ?? [];
+        expect(section('on_screen').length).toBeGreaterThan(6);
+        expect(section('moves').length).toBeGreaterThan(8);
+        expect(section('moves').filter(e => !/Button|C-Stick/.test(e.summary ?? '')).map(e => e.id)).toEqual([]);
+        expect(section('people').map(e => e.title)).toEqual(['Captain Olimar', 'The Pikmin', 'The Onions', 'The Dolphin', 'His family']);
+        const late = [...AREAS.slice(1).map(a => a.name), ...SURPRISES.map(s => CREATURE_PAGES.find(p => p.id === s.id)?.title ?? ''), ...PARTS.map(p => p.name)];
+        const said = JSON.stringify(['on_screen', 'moves', 'people'].map(section));
+        expect(late.filter(name => said.includes(name))).toEqual([]);
+        const shownIn = new Set(catalogue.manual?.sections.flatMap(s => ['ref' in s ? s.ref : '', 'soFar' in s ? s.soFar : '']));
+        expect(catalogue.reference.filter(s => !shownIn.has(s.id)).map(s => s.id)).toEqual([]);
+    });
+
+    it('PIKMIN-51: the chat asks about the day he is in, and nothing in the menus', () => {
+        const asked = (f: FakePikmin) => catalogue.chips.filter(c => c.when === undefined || evaluate(c.when, stateOf(f), {}) === 'met').map(c => c.id);
+        expect(asked({ stage: 1, day: 5 })).toEqual(['what-now', 'whom-to-bring', 'in-time', 'beat-it', 'grow']);
+        expect(asked({ stage: 0, day: 1 })).not.toContain('in-time');
+        expect(asked({ at: null, screen: SCREEN.files })).toEqual([]);
+        const told = (pages: FakePikmin['pages']) => pikminPack.describeState?.(stateOf({ creatures: [{ kind: 4, at: [0, 0, 0] }, { kind: 4, at: [5, 0, 0] }, { kind: 24, at: [9, 0, 0] }], ...(pages ? { pages } : {}) })) ?? [];
+        expect(told(undefined).at(-1)).toBe('Creatures in this area: Spotty Bulborb (2)');
+        expect(told({ [PAGE.mamuta]: 1 }).at(-1)).toBe('Creatures in this area: Spotty Bulborb (2), Mamuta');
+    });
+
+    it('PIKMIN-55: with a question go where he is, his health, the day, what he has on him and at home, and the step that is next', () => {
+        const s = stateOf({ stage: 1, day: 3, health: 25, onions: 0b010, parts: ['ust5', 'uf01'], left: [{ stage: 0 }], inside: [[0, 0, 0], [5, 6, 7], [0, 0, 0]], outside: [[0, 0, 0, 0], [30, 0, 0, 0], [0, 0, 0, 0]] });
+        expect(s.locationId).toBe('forest-of-hope');
+        expect(pikminPack.describeState?.(s)).toEqual(['In The Forest of Hope', 'Day 3 of 30, with 2 of 30 ship parts', 'Red Pikmin: 30 outside, 18 in the Onion']);
+        const numbers = Object.fromEntries(catalogue.counters.flatMap(c => { const view = getCounterView(c, s); return view ? [[c.label, view.text]] : []; }));
+        expect(numbers).toMatchObject({ Health: '25%', 'Red outside': '30', 'Red in the Onion': '18', 'Red flowers': '7' });
+        expect(Object.keys(numbers)).toContain('Left of today');
+        expect(Object.keys(numbers).filter(label => /Blue|Yellow/.test(label))).toEqual([]);
+        expect(catalogue.walkthrough && findNextStep(catalogue.walkthrough, s, {})?.step.title).toBeTruthy();
     });
 
     it('PIKMIN-27: tells the AI the area, the day, the parts and the Pikmin', () => {

@@ -100,7 +100,9 @@ doors, Samus's place and the reads of the game's own lists.
 - **Items:** beams, missiles and combos, Morph Ball, suits, visors, movement, translators, the three
   temples' keys and the Sky Temple Keys, by the groups of the game's own screen; energy, missiles, both
   beams' ammo and Power Bombs.
-- **Checklists on the Items tab:** what is left of Energy Tanks, expansions and rooms, by world.
+- **Checklists on the Items tab:** what is left of Energy Tanks, expansions and rooms, by world, and the keys: the nine of the dark
+  temples once the game has told of all three, and the Sky Temple Keys once it has told of them. The list names
+  the room of each key she has found; the rest have a Reveal.
 - **Missions:** eight chapters. Next is the place the game's own hints send Samus to, read from its record
   of them, and goes on when the record or the item she won says so.
 - **Side Quests:** what she passed by, and the nine Sky Temple Keys with their count.

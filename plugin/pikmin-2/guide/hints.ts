@@ -1,9 +1,9 @@
+import type { Hint } from '../../pikmin/guide/both-games.js';
+
 /*
  * The chat's own hints, in our own words: for each thing Next can pick, a nudge and then the place or
  * the one trick. The third is what Next itself says (hint-graph.ts). No name of what he hasn't found.
  */
-
-export type Hint = readonly [nudge: string, more: string];
 
 /** By the id of the treasure. */
 export const TREASURE_HINTS: Readonly<Record<string, Hint>> = {

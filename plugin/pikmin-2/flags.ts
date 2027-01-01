@@ -33,6 +33,8 @@ export const DEBT_COUNTER = 'debt';
 export const LEVEL_COUNTER = 'sublevel';
 export const POD_COUNTER = 'pod';
 export const PARTNER_COUNTER = 'partner';
+/** How many levels of Challenge Mode have their pink flower; none told while the card hasn't the mode. */
+export const PINK_COUNTER = 'pink-flowers';
 /** The treasures found above ground in an area, and those found down a cave. */
 export const groundCounter = (area: string): string => `ground-${area}`;
 export const caveCounter = (cave: string): string => `cave-${cave}`;

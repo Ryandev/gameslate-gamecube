@@ -113,4 +113,21 @@ reader and the Map, round 2 (2026-12-31) the water, the areas he has left, Missi
   START is not in either, and is from the game's program. _(the lead, 2027-01-01)_
 - **PIKMIN-48** The outline is shaded by the ground's own heights: of two pieces of ground the higher is told as higher, each
   where it lies, in every area. _(the lead, 2027-01-01)_
+- **PIKMIN-49** Ref's creatures can be picked by the areas he has been to, the one he is in first, and those nobody expects by
+  themselves. _(the lead, 2027-01-01)_
+- **PIKMIN-50** Ref tells from the start what each part of the game's screen means, what Olimar can do and with which
+  button, and who is who; none of it names what he hasn't come to. What Pikmin 2 has as well is written once for
+  both. _(the lead, 2027-01-01)_
+- **PIKMIN-51** The chat offers questions of the game's own in an area, none in the menus, and the AI is told which creatures
+  the Map shows by name. _(the lead, 2027-01-01)_
+- **PIKMIN-52** The chat has hints of its own for whatever Next says in an area: a nudge, the place or the one trick, then
+  the whole of it. The first two name no ship part, creature or area. _(the lead, 2027-01-01)_
+- **PIKMIN-53** Each creature but Goolix has a picture, made on the player's PC from its model on the disc, in Ref and on its
+  card. The Map keeps its plain marks; one word in `guide/creature-notes.ts` puts the pictures there. _(the lead,
+  2027-01-01)_
+- **PIKMIN-54** Missions lists the best results the memory card keeps, five of each: parts and days, Pikmin alive at the end, and
+  Pikmin lost, which the game counts only with all 30 parts home. There is no list before a game on the card has ended, and Challenge Mode's are left out. _(the
+  lead, 2027-01-01)_
+- **PIKMIN-55** With a question go where he is, his health, the day and what is left of it, the Pikmin with him and in each
+  Onion he has, and the step that is next. _(the lead, 2027-01-01)_
 - **PIKMIN-27** The AI is told the area, the day, the parts and the Pikmin. _(the lead, 2026-12-30)_

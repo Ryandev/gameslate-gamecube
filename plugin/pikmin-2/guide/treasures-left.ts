@@ -8,7 +8,7 @@ import { TREASURE_NOTES } from './treasure-notes.js';
 /*
  * The treasures still lying above ground, a list for each area: tapping the area's "Above ground" in
  * Inventory opens it. A list no counter totals is drawn nowhere. As in Missions, one goes by its
- * place until the ship has it. Those down the caves are counted cave by cave.
+ * place until the ship has it. Those down the caves are in cave-treasures-left.ts.
  */
 export const treasuresLeft: readonly CollectibleSet[] = AREAS.map(({ id: area, name }) => ({
     id: `treasures-${area}`,

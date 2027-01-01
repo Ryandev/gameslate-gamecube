@@ -91,6 +91,9 @@ export const chartWhere = (c: ChartGuide): string => `${c.where} Its sunken ches
 /* a Triforce Chart's shard comes up only once Tingle has read it, for his fee */
 const chartNeeds = (c: ChartGuide): { needs?: string[][] } => (c.kind === 'triforce' ? { needs: [[TINGLE_FEE]] } : {});
 
+/* the way to the shards' list: a count of them would repeat the Triforce grid (TWW-23) */
+const SHARDS_LIST = { opens: { checklist: 'triforce' } };
+
 /* a chart held: its row in its kind's checklist */
 const heldRow = (c: ChartGuide) => ({
     id: c.id,
@@ -101,6 +104,7 @@ const heldRow = (c: ChartGuide) => ({
     ...chartNeeds(c),
     ...(c.needItems.length > 0 ? { needItems: [...c.needItems] } : {}),
     icon: chartIcon(c),
+    ...(c.kind === 'triforce' ? SHARDS_LIST : {}),
 });
 
 /** The 41 Treasure Charts held, each by its number. */
@@ -150,6 +154,7 @@ export function chartsDecipheredChecklist(): CollectibleSet {
             ...chartNeeds(c),
             ...(c.needItems.length > 0 ? { needItems: [...c.needItems] } : {}),
             icon: chartIcon(c),
+            ...SHARDS_LIST,
         })),
     };
 }

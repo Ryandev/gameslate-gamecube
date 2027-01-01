@@ -143,9 +143,15 @@ export const PIKMIN2_OFFSETS = {
     r_marks: 0x00,
     r_paid: 0x04,
     r_all: 0x08,
+    r_challenge: 0x0c,
     r_ranks: 0x04,
     r_count: 0x08,
     r_bytes: 0x0c,
+    /* PlayChallengeGameData: for how many levels, a CourseState for each, which starts with its marks, and its own marks */
+    c_count: 0x00,
+    c_levels: 0x04,
+    c_marks: 0x08,
+    c_bytes: 0x1c,
 } as const;
 
 /** GameSystemMode */
@@ -156,6 +162,8 @@ export const STATE = { file: 0, select: 1, load: 2, area: 3, cave: 4, dayEnd: 5,
 export const DEBT_PAID = 1;
 /** PlayCommonData's mark: the debt was paid in one of the card's saves (CommonData_DebtRepayed). The High Scores screen is empty before. */
 export const CARD_DEBT_PAID = 1;
+/** Challenge Mode's own mark, that it can be played, then a level's: open, cleared, and cleared without losing a Pikmin (CSF_IsKunsho) */
+export const LEVEL = { playable: 1, open: 1, cleared: 2, pink: 4 } as const;
 /** GAME_HIGHSCORE_COUNT, and how many ranks each has */
 export const BEST = { kinds: 16, ranks: 3 } as const;
 /** PlayData's bits for an area */

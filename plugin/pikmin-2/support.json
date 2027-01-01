@@ -130,7 +130,7 @@
         },
         "map.items": {
             "state": "partial",
-            "note": "The 26 treasures above ground; those of the caves are only counted."
+            "note": "The 26 treasures above ground; the caves have no map, and Inventory lists theirs by sublevel."
         },
         "map.exits": {
             "state": "yes",
@@ -199,8 +199,8 @@
             "seen": "In the Awakening Wood, 2027-01-01: a treasure came home in the running game, and Next went on to another by itself."
         },
         "missions.side": {
-            "state": "partial",
-            "note": "Only the big ones, which the story does not ask for; the game sets no other tasks."
+            "state": "yes",
+            "seen": "Challenge Mode's 30 levels, on shared cards with all cleared and with none, by the disc's names; and the big ones."
         },
         "missions.optionalBosses": {
             "state": "yes",
@@ -211,8 +211,8 @@
             "seen": "How many Pikmin, of which colours, and what is in the way, held against the disc."
         },
         "missions.collectibles": {
-            "state": "partial",
-            "note": "The treasures above ground, each area’s list on its count in Inventory; those down the caves are only counted."
+            "state": "yes",
+            "note": "All 201 treasures, by area and by cave, and the pink flowers, each list on its count in Inventory."
         },
         "missions.showOnMap": {
             "state": "partial",
@@ -279,8 +279,8 @@
             "seen": "A creature appears once he has been where it lives, or has met it; the story as he plays it."
         },
         "chat.knowsYourGame": {
-            "state": "partial",
-            "note": "It is told the place, the day, the treasures, the Pikmin, the creatures and Next; no answer was looked at."
+            "state": "yes",
+            "seen": "The place, his health, the Pikmin, sprays, kit and Next go with a question; tested."
         },
         "chat.suggestions": {
             "state": "yes",
