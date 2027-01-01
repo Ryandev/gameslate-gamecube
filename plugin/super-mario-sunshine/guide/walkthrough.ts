@@ -3,6 +3,7 @@ import { shineOf } from '../shines.js';
 import { AREA } from '../stages.js';
 import { episodeOpen, LAST_SHINE, plazaRocket, plazaTurbo, shine, sinceBoathouse, sinceChase, sinceEverySeventh, sinceIn, sinceLighthouse, sinceSquare, sinceYoshi } from './conditions.js';
 import { COURSES, type Course, type Spot, type Telling } from './courses.js';
+import { STEP_EXTRAS } from './step-extras.js';
 
 /*
  * The way to the end of the story, one step at a time: the plaza's own steps, episodes 1 to 7 of
@@ -92,27 +93,33 @@ function courseChapter(c: Course): WalkthroughChapter {
 /** Every course's chase won: what floods the plaza. */
 export const allChasesWon: Condition = { all: COURSES.map(c => shine(shineOf(c.course, STORY_EPISODES))) };
 
-export const walkthrough: Walkthrough = {
-    chapters: [
-        {
-            id: 'arrival',
-            title: 'Arriving on Isle Delfino',
-            locationId: 'delfino-airstrip',
-            steps: [
-                { id: 'airstrip', title: 'Clean the runway', text: 'Pick up FLUDD and wash the slime off. In the middle something rises: each time it opens its mouth, spray straight in.', done: shine(AIRSTRIP_SHINE), locationId: 'delfino-airstrip', pinId: 'shine_86_0' },
-                step(plaza('clean-square', 'Slime in the square', 'In the plaza, clean your way to the heap of slime in the square and spray into the plant’s mouth. A big statue comes up from under it.', sinceSquare)),
-                step(plaza('first-chase', 'After the shadow', 'Shadow Mario makes off with Peach. Run after him and keep the water on him until he drops.', sinceChase)),
-            ],
-        },
-        ...COURSES.map(courseChapter),
-        {
-            id: 'corona-mountain',
-            title: 'Corona Mountain',
-            revealWhen: sinceEverySeventh,
-            steps: [
-                step(plaza('enter-corona', 'The cave the Shine Gate hid', 'With the seventh chase won in all seven courses, the plaza floods. Swim to the Shine Gate and go into the cave behind it.', sinceIn(AREA.corona), 'way_corona_mountain_0', FLOODED_PLAZA)),
-                { id: 'finish', title: 'To the top of the mountain', text: 'Hover past the spikes, putting out the burning floors. Steer the boat by spraying the other way, in short bursts. The Rocket Nozzle then takes you up from cloud to cloud. At the top, blast off from each of the five marks round the tub and ground pound as you come down.', done: shine(LAST_SHINE), locationId: 'corona-mountain', pinId: 'nozzle_rocket_nozzle_0' },
-            ],
-        },
-    ],
+const chapters: readonly WalkthroughChapter[] = [
+    {
+        id: 'arrival',
+        title: 'Arriving on Isle Delfino',
+        locationId: 'delfino-airstrip',
+        steps: [
+            { id: 'airstrip', title: 'Clean the runway', text: 'Pick up FLUDD and wash the slime off. In the middle something rises: each time it opens its mouth, spray straight in.', done: shine(AIRSTRIP_SHINE), locationId: 'delfino-airstrip', pinId: 'shine_86_0' },
+            step(plaza('clean-square', 'Slime in the square', 'In the plaza, clean your way to the heap of slime in the square and spray into the plant’s mouth. A big statue comes up from under it.', sinceSquare)),
+            step(plaza('first-chase', 'After the shadow', 'Shadow Mario makes off with Peach. Run after him and keep the water on him until he drops.', sinceChase)),
+        ],
+    },
+    ...COURSES.map(courseChapter),
+    {
+        id: 'corona-mountain',
+        title: 'Corona Mountain',
+        revealWhen: sinceEverySeventh,
+        steps: [
+            step(plaza('enter-corona', 'The cave the Shine Gate hid', 'With the seventh chase won in all seven courses, the plaza floods. Swim to the Shine Gate and go into the cave behind it.', sinceIn(AREA.corona), 'way_corona_mountain_0', FLOODED_PLAZA)),
+            { id: 'finish', title: 'To the top of the mountain', text: 'Hover past the spikes, putting out the burning floors. Steer the boat by spraying the other way, in short bursts. The Rocket Nozzle then takes you up from cloud to cloud. At the top, blast off from each of the five marks round the tub and ground pound as you come down.', done: shine(LAST_SHINE), locationId: 'corona-mountain', pinId: 'nozzle_rocket_nozzle_0' },
+        ],
+    },
+];
+
+/* a picture of what the step is about, and what he must have with him */
+const withExtras = (s: WalkthroughStep): WalkthroughStep => {
+    const extra = STEP_EXTRAS[s.id];
+    return { ...s, ...(extra?.needs ? { needs: [...extra.needs] } : {}), ...(extra?.shows ? { shows: extra.shows } : {}) };
 };
+
+export const walkthrough: Walkthrough = { chapters: chapters.map(c => ({ ...c, steps: c.steps.map(withExtras) })) };

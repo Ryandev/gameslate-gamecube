@@ -39,7 +39,7 @@ describe('the pack', () => {
     });
 
     it('tells the AI where he is, with the episode where a place has them', () => {
-        expect(told({ running: [2, 4], shines: 9, blueCoins: 5, lives: 6, health: 7 })).toEqual(['In Bianco Hills, episode 5', '7 of 8 health', '9 Shine Sprites, 5 blue coins and 6 lives']);
+        expect(told({ running: [2, 4], shines: 9, blueCoins: 5, lives: 6, health: 7 })).toEqual(['In Bianco Hills, episode 5', '7 of 8 health', '9 Shine Sprites, 5 blue coins and 6 lives; 4 coins and 0 red coins here', 'With him: Squirt Nozzle and Hover Nozzle; the tank is 90% full']);
         expect(told({ running: [1, 7] })[0]).toBe('In Delfino Plaza');
         /* inside, the game numbers its own scenes */
         expect(told({ running: [13, 1] })[0]).toBe('In Pinna Park, episode 3');

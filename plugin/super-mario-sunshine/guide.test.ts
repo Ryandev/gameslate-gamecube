@@ -6,7 +6,8 @@ import { isTraded, NOZZLE, nozzleFlag, SHINES, visitedFlag } from './flags.js';
 import { FOUND } from './found.js';
 import { creatureFacts } from './guide/creature-notes.js';
 import { COURSES } from './guide/courses.js';
-import { missions, TRADES } from './guide/missions.js';
+import { STEP_EXTRAS } from './guide/step-extras.js';
+import { missions, sideMissions, storyGoals, TRADES } from './guide/missions.js';
 import { allChasesWon, walkthrough } from './guide/walkthrough.js';
 import { catalogue } from './pack.js';
 import { shineOf } from './shines.js';
@@ -16,11 +17,19 @@ const isShown = (when: Condition | undefined, state: GameState): boolean => when
 
 describe('the Shine Sprites the guide tells', () => {
     it('SUNSHINE-17: each of the 120 once, those for blue coins as one job', () => {
-        const told = [...steps, ...missions].flatMap(t => flagsOf(t.done)).filter(no => no < SHINES).sort((a, b) => a - b);
+        const told = [...steps, ...sideMissions].flatMap(t => flagsOf(t.done)).filter(no => no < SHINES).sort((a, b) => a - b);
         const all = Array.from({ length: SHINES }, (_, no) => no);
         expect(told).toEqual(all.filter(no => !isTraded(no)));
         expect(all.filter(isTraded)).toHaveLength(TRADES);
         expect(missions.filter(m => m.progress?.target === TRADES)).toHaveLength(1);
+    });
+
+    it('SUNSHINE-39: the story is eight things to do, done in turn, and the last ends it', () => {
+        const done = (state: GameState) => storyGoals.filter(m => evaluate(m.done, state) === 'met').length;
+        const counts = story.map(({ state }) => done(state));
+        expect(counts.every((n, i) => n - (counts[i - 1] ?? 0) >= 0 && n - (counts[i - 1] ?? 0) <= 1)).toBe(true);
+        expect(counts.at(-1)).toBe(storyGoals.length - 1);
+        expect(done(stateWith([visitedFlag(AREA.plaza), ...steps.flatMap(s => flagsOf(s.done))]))).toBe(8);
     });
 
     it('SUNSHINE-17: and each is counted in one place', () => {
@@ -82,7 +91,7 @@ describe('what a new player reads', () => {
     };
     const reached = (id: string): number => steps.findIndex(s => s.id === id);
 
-    it.each([
+    const FIRST_NAMED: readonly (readonly [name: string, step: string])[] = [
         ['Yoshi', 'pinna-beach-5'],
         ['Turbo Nozzle', 'rocket-nozzle'],
         ['Mecha Bowser', 'pinna-beach-1'],
@@ -104,10 +113,16 @@ describe('what a new player reads', () => {
         ['Bianco Hills', 'bianco-hills-1'],
         ['Pianta Village', 'pianta-village-1'],
         ['casino', 'sirena-beach-2'],
-    ])('SUNSHINE-19: %s is not named before %s', (name, step) => {
+    ];
+    it.each(FIRST_NAMED)('SUNSHINE-19: %s is not named before %s', (name, step) => {
         const early = story.slice(0, reached(step)).flatMap(({ state, step: at }) => shownIn(state).filter(t => t.includes(name)).map(t => `${at.id}: ${t}`));
         expect(early).toEqual([]);
         expect(shownIn(stateWith([visitedFlag(AREA.corona), ...steps.flatMap(s => flagsOf(s.done))])).some(t => t.includes(name))).toBe(true);
+    });
+
+    it('SUNSHINE-30: no hint names what comes later', () => {
+        const early = FIRST_NAMED.flatMap(([name, step]) => steps.slice(0, reached(step)).flatMap(({ id }) => [STEP_EXTRAS[id]?.nudge, STEP_EXTRAS[id]?.more].filter(t => t?.includes(name)).map(t => `${id}: ${t}`)));
+        expect(early).toEqual([]);
     });
 
     it('SUNSHINE-29: nothing he has read goes again when the game takes one mark back', () => {

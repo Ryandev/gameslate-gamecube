@@ -63,3 +63,22 @@ What a player of Super Mario Sunshine gets. The game's README says what was seen
   places it in. The list is chosen by place, starting where he is, and by boss. _(the lead, 2027-01-01)_
 - **SUNSHINE-29** Nothing he has read goes again when the game takes one of its story marks back: a later step counts as well. The
   Manual tells the story so far, what came before, who is who and what the game's own screen shows. _(the lead, 2027-01-01)_
+- **SUNSHINE-30** The chat has three hints for each step of the story, a nudge, the place or the one trick, and the step's own
+  text. They answer only while that step is Next, and none names what comes later. _(the lead, 2027-01-01)_
+- **SUNSHINE-31** Each count of Shine Sprites or blue coins in Items opens its list, and what the list has left is what the count
+  says. A Shine Sprite is named once it can be had. _(the lead, 2027-01-01)_
+- **SUNSHINE-32** The 240 blue coins are listed from the player's own disc, by place and by the episodes that have them, each with how
+  it is had and ticked by the save's own flag. What holds a coin left to find, and its place, show only as the spoiler setting
+  allows; the counts always show. _(the lead, 2027-01-01)_
+- **SUNSHINE-33** Each step has a picture of what it is about, and of nobody he hasn't met by then. _(the lead, 2027-01-01)_
+- **SUNSHINE-34** A step or a quest that the Hover Nozzle alone can't do says what it takes, and what a step takes can be had by then.
+  _(the lead, 2027-01-01)_
+- **SUNSHINE-35** Four in five of the steps, and of the quests, open their place on the Map. _(the lead, 2027-01-01)_
+- **SUNSHINE-36** Each thing he can carry has a page, which opens the box or the egg in this place, else the plaza's. The chat has
+  questions of the game's own while one is played. _(the lead, 2027-01-01)_
+- **SUNSHINE-37** The people with a name or a trade are on the Map in the scenes that have them: Peach, Toadsworth and the raccoons.
+  _(the lead, 2027-01-01)_
+- **SUNSHINE-38** Every drawing but those of the passages has a picture, and the outlines are shaded by the ground's own heights.
+  _(the lead, 2027-01-01)_
+- **SUNSHINE-39** Missions has the story as eight things to do, the seven courses and the mountain, each ticked by the Shine Sprite that
+  ends it and named once its place is open. _(the lead, 2027-01-01)_

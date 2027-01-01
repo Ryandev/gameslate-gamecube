@@ -1,298 +1,307 @@
 {
-    "gameId": "super-mario-sunshine",
-    "title": "Super Mario Sunshine",
-    "builds": [
-        {
-            "id": "GMSE01.00",
-            "label": "US disc, first revision (GMSE01)",
-            "verification": "unit_only"
-        }
-    ],
-    "map": {
-        "status": "partial",
-        "assetSource": "local_rom",
-        "geometry": "3d_mesh",
-        "layers": "multi_floor",
-        "actors": {
-            "enemies": "tokens",
-            "npcs": "none",
-            "rivalsOrPlayers": "dots"
-        }
-    },
-    "vitals": [
-        "health",
-        "healthMax",
-        "water",
-        "waterMax",
-        "lives",
-        "coins",
-        "redCoins",
-        "shines",
-        "blueCoins"
-    ],
-    "icons": "rom",
-    "reference": [
-        "how_to_play",
-        "on_screen",
-        "nozzles",
-        "story",
-        "before",
-        "people",
-        "creatures"
-    ],
-    "links": [],
-    "features": {
-        "map.follow": {
-            "state": "yes"
-        },
-        "map.notes": {
-            "state": "yes"
-        },
-        "map.render": {
-            "state": "partial",
-            "note": "Each place as its last episode leaves it, by day, without slime. The underground passages have an outline alone."
-        },
-        "map.outline": {
-            "state": "yes",
-            "seen": "Built from the game's own disc, every place of it."
-        },
-        "map.hybrid": {
-            "state": "yes",
-            "seen": "Built from the game's own disc, every place of it."
-        },
-        "map.tilt3d": {
-            "state": "yes"
-        },
-        "map.rotate": {
-            "state": "yes",
-            "seen": "Every map turns with two fingers, in every game."
-        },
-        "map.heightShading": {
-            "state": "no"
-        },
-        "map.floors": {
-            "state": "yes",
-            "seen": "The hotel, Pianta Village and the passages under the plaza have floors of their own."
-        },
-        "map.floorNames": {
-            "state": "yes",
-            "seen": "Each floor has a name, looked at in the app."
-        },
-        "map.floorsBelow": {
-            "state": "no"
-        },
-        "map.wholeMap": {
-            "state": "yes",
-            "seen": "Each course is one map, as the game loads it."
-        },
-        "map.everyArea": {
-            "state": "yes",
-            "seen": "Built from the disc: the plaza, the seven courses, the secret courses and the fights."
-        },
-        "map.playerPosition": {
-            "state": "yes",
-            "seen": "Seen in the running game on a shared save."
-        },
-        "map.playerHeading": {
-            "state": "yes",
-            "seen": "Seen in the running game on a shared save."
-        },
-        "map.fogOfWar": {
-            "state": "no"
-        },
-        "map.secretAreasHidden": {
-            "state": "partial",
-            "note": "A place's name and pins wait until you have been there, but its outline shows."
-        },
-        "map.enemies": {
-            "state": "partial",
-            "note": "Right in Bianco Hills in the running game. Most other places, and every boss, are not seen in play."
-        },
-        "map.enemyPictures": {
-            "state": "yes",
-            "seen": "Drawn from the disc’s own models: 44 of the 45 kinds."
-        },
-        "map.enemyHealthBars": {
-            "state": "partial",
-            "note": "Only the bosses and the slime that rises have any health in this game; no bar is seen in play."
-        },
-        "map.enemyTips": {
-            "state": "yes",
-            "seen": "Each kind the Map marks opens a card that says how it is beaten."
-        },
-        "map.bosses": {
-            "state": "partial",
-            "note": "All 13 by the class the game makes each of; none is seen in play."
-        },
-        "map.bossTips": {
-            "state": "yes",
-            "seen": "Each of the 13 has a card that says how it is beaten."
-        },
-        "map.people": {
-            "state": "no"
-        },
-        "map.rivals": {
-            "state": "partial",
-            "note": "The one who races Mario is marked where he runs. He is not seen in play yet."
-        },
-        "map.items": {
-            "state": "partial",
-            "note": "What the disc places. A Shine Sprite that a fight, a race or 100 coins brings out has no pin."
-        },
-        "map.exits": {
-            "state": "yes",
-            "seen": "Seen in the running game on a shared save."
-        },
-        "map.stairLinks": {
-            "state": "no"
-        },
-        "map.pointsOfInterest": {
-            "state": "yes",
-            "seen": "Nozzle boxes and Yoshi eggs, built from the disc."
-        },
-        "map.clearsFound": {
-            "state": "partial",
-            "note": "Each pin follows the save's own flag for it, right on shared saves; one ticking as it is picked up is not seen in play."
-        },
-        "map.nextMarked": {
-            "state": "partial",
-            "note": "Seen for one step in the running game; the rest are still to be checked in play."
-        },
-        "map.routes": {
-            "state": "no"
-        },
-        "items.carried": {
-            "state": "yes",
-            "seen": "Compared with the nozzles the game itself shows."
-        },
-        "items.equipment": {
-            "state": "yes",
-            "seen": "Seen changing with the X button and from a nozzle box in the running game."
-        },
-        "items.counts": {
-            "state": "partial",
-            "note": "Shine Sprites, blue coins and lives match the game's own screen on two shared saves; none was picked up in the runs."
-        },
-        "items.vitals": {
-            "state": "partial",
-            "note": "Water was watched going down in the running game. Health was read full; losing it is not seen in play."
-        },
-        "items.level": {
-            "state": "na"
-        },
-        "items.gamePictures": {
-            "state": "yes",
-            "seen": "Built from the game's own disc."
-        },
-        "items.details": {
-            "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
-        },
-        "items.whereToFind": {
-            "state": "yes",
-            "seen": "A nozzle says which box has it, a Shine Sprite its place and episode."
-        },
-        "items.showOnMap": {
-            "state": "no"
-        },
-        "missions.main": {
-            "state": "no"
-        },
-        "missions.walkthrough": {
-            "state": "partial",
-            "note": "To the end of the story, 51 Shine Sprites. One step was seen in the running game; most are still to be."
-        },
-        "missions.side": {
-            "state": "yes",
-            "seen": "Rows by place, right on shared saves from four points of the game."
-        },
-        "missions.optionalBosses": {
-            "state": "no"
-        },
-        "missions.requirements": {
-            "state": "partial",
-            "note": "An episode names the nozzle it needs, but not every trick."
-        },
-        "missions.collectibles": {
-            "state": "no"
-        },
-        "missions.showOnMap": {
-            "state": "partial",
-            "note": "Steps with a spot on the disc lead to it; a Shine Sprite that something brings out has none."
-        },
-        "missions.timeline": {
-            "state": "na"
-        },
-        "ref.controls": {
-            "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
-        },
-        "ref.controllerPicture": {
-            "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
-        },
-        "ref.onScreen": {
-            "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
-        },
-        "ref.howToPlay": {
-            "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
-        },
-        "ref.moves": {
-            "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
-        },
-        "ref.moveButtons": {
-            "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
-        },
-        "ref.enemies": {
-            "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
-        },
-        "ref.enemyPictures": {
-            "state": "yes",
-            "seen": "Drawn from the disc’s own models: 44 of the 45 kinds."
-        },
-        "ref.enemyWeaknesses": {
-            "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
-        },
-        "ref.enemyFilters": {
-            "state": "yes",
-            "seen": "By place, starting where he is, and the bosses by themselves."
-        },
-        "ref.storySoFar": {
-            "state": "yes",
-            "seen": "Told by the Shine Sprites and places he has."
-        },
-        "ref.backstory": {
-            "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
-        },
-        "ref.people": {
-            "state": "yes",
-            "seen": "Eleven, each once he has met them."
-        },
-        "ref.fillsInAsYouPlay": {
-            "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
-        },
-        "chat.knowsYourGame": {
-            "state": "partial",
-            "note": "It is told the place, the episode, health, lives, what was found and the next step, but not every flag."
-        },
-        "chat.suggestions": {
-            "state": "no"
-        },
-        "chat.hints": {
-            "state": "no"
-        }
-    },
-    "pictures": [],
-    "notInGameReasons": {
-        "items.level": "There are no levels or experience",
-        "missions.timeline": "The game has no timetable of events"
+  "gameId": "super-mario-sunshine",
+  "title": "Super Mario Sunshine",
+  "builds": [
+    {
+      "id": "GMSE01.00",
+      "label": "US disc, first revision (GMSE01)",
+      "verification": "unit_only"
     }
+  ],
+  "map": {
+    "status": "partial",
+    "assetSource": "local_rom",
+    "geometry": "3d_mesh",
+    "layers": "multi_floor",
+    "actors": {
+      "enemies": "tokens",
+      "npcs": "none",
+      "rivalsOrPlayers": "dots"
+    }
+  },
+  "vitals": [
+    "health",
+    "healthMax",
+    "water",
+    "waterMax",
+    "lives",
+    "coins",
+    "redCoins",
+    "shines",
+    "blueCoins"
+  ],
+  "icons": "rom",
+  "reference": [
+    "how_to_play",
+    "on_screen",
+    "nozzles",
+    "story",
+    "before",
+    "people",
+    "creatures"
+  ],
+  "links": [],
+  "features": {
+    "map.follow": {
+      "state": "yes"
+    },
+    "map.notes": {
+      "state": "yes"
+    },
+    "map.render": {
+      "state": "yes",
+      "seen": "Built from the disc: 45 of the 47 drawings have a picture; the two passages have an outline."
+    },
+    "map.outline": {
+      "state": "yes",
+      "seen": "Built from the game's own disc, every place of it."
+    },
+    "map.hybrid": {
+      "state": "yes",
+      "seen": "Built from the game's own disc, every place of it."
+    },
+    "map.tilt3d": {
+      "state": "yes"
+    },
+    "map.rotate": {
+      "state": "yes",
+      "seen": "Every map turns with two fingers, in every game."
+    },
+    "map.heightShading": {
+      "state": "yes",
+      "seen": "The outline is shaded by the heights of the disc’s own ground."
+    },
+    "map.floors": {
+      "state": "yes",
+      "seen": "The hotel, Pianta Village and the passages under the plaza have floors of their own."
+    },
+    "map.floorNames": {
+      "state": "yes",
+      "seen": "Each floor has a name, looked at in the app."
+    },
+    "map.floorsBelow": {
+      "state": "no"
+    },
+    "map.wholeMap": {
+      "state": "partial",
+      "note": "Each course is one map, as the game loads it; the island is never on one page."
+    },
+    "map.everyArea": {
+      "state": "yes",
+      "seen": "Built from the disc: the plaza, the seven courses, the secret courses and the fights."
+    },
+    "map.playerPosition": {
+      "state": "yes",
+      "seen": "Seen in the running game on a shared save."
+    },
+    "map.playerHeading": {
+      "state": "yes",
+      "seen": "Seen in the running game on a shared save."
+    },
+    "map.fogOfWar": {
+      "state": "no"
+    },
+    "map.secretAreasHidden": {
+      "state": "partial",
+      "note": "A place's name and pins wait until you have been there, but its outline shows."
+    },
+    "map.enemies": {
+      "state": "partial",
+      "note": "Right in Bianco Hills in the running game. Most other places, and every boss, are not seen in play."
+    },
+    "map.enemyPictures": {
+      "state": "yes",
+      "seen": "Drawn from the disc’s own models: 44 of the 45 kinds."
+    },
+    "map.enemyHealthBars": {
+      "state": "partial",
+      "note": "Only the bosses and the slime that rises have any health in this game; no bar is seen in play."
+    },
+    "map.enemyTips": {
+      "state": "yes",
+      "seen": "Each kind the Map marks opens a card that says how it is beaten."
+    },
+    "map.bosses": {
+      "state": "partial",
+      "note": "All 13 by the class the game makes each of; none is seen in play."
+    },
+    "map.bossTips": {
+      "state": "yes",
+      "seen": "Each of the 13 has a card that says how it is beaten."
+    },
+    "map.people": {
+      "state": "partial",
+      "note": "Peach, Toadsworth and the raccoons who take blue coins; nobody else has a mark."
+    },
+    "map.rivals": {
+      "state": "partial",
+      "note": "The one who races Mario is marked where he runs. He is not seen in play yet."
+    },
+    "map.items": {
+      "state": "partial",
+      "note": "What the disc places. A Shine Sprite that a fight, a race or 100 coins brings out has no pin."
+    },
+    "map.exits": {
+      "state": "yes",
+      "seen": "Seen in the running game on a shared save."
+    },
+    "map.stairLinks": {
+      "state": "no"
+    },
+    "map.pointsOfInterest": {
+      "state": "yes",
+      "seen": "Nozzle boxes and Yoshi eggs, built from the disc."
+    },
+    "map.clearsFound": {
+      "state": "partial",
+      "note": "Each pin follows the save's own flag for it, right on shared saves; one ticking as it is picked up is not seen in play."
+    },
+    "map.nextMarked": {
+      "state": "yes",
+      "seen": "61 of the 66 steps have a pin, each on the disc in the scene the game is in by then."
+    },
+    "map.routes": {
+      "state": "partial",
+      "note": "A straight line to any mark, as in every game."
+    },
+    "items.carried": {
+      "state": "yes",
+      "seen": "Compared with the nozzles the game itself shows."
+    },
+    "items.equipment": {
+      "state": "yes",
+      "seen": "Seen changing with the X button and from a nozzle box in the running game."
+    },
+    "items.counts": {
+      "state": "partial",
+      "note": "Shine Sprites, blue coins and lives match the game's own screen on two shared saves; none was picked up in the runs."
+    },
+    "items.vitals": {
+      "state": "partial",
+      "note": "Water was watched going down in the running game. Health was read full; losing it is not seen in play."
+    },
+    "items.level": {
+      "state": "na"
+    },
+    "items.gamePictures": {
+      "state": "yes",
+      "seen": "Built from the game's own disc."
+    },
+    "items.details": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "items.whereToFind": {
+      "state": "yes",
+      "seen": "A nozzle says which box has it, a Shine Sprite its place and episode."
+    },
+    "items.showOnMap": {
+      "state": "yes",
+      "seen": "The nozzle boxes and Yoshi’s eggs, here or in the plaza."
+    },
+    "missions.main": {
+      "state": "partial",
+      "note": "The seven courses and the mountain, ticked by the save; the plaza’s own steps are in the walkthrough alone."
+    },
+    "missions.walkthrough": {
+      "state": "yes",
+      "seen": "To the end of the story, each step ticked by the save’s own flag; laid over 13 shared saves."
+    },
+    "missions.side": {
+      "state": "yes",
+      "seen": "Rows by place, right on shared saves from four points of the game."
+    },
+    "missions.optionalBosses": {
+      "state": "na"
+    },
+    "missions.requirements": {
+      "state": "yes",
+      "seen": "A step or quest that needs a nozzle, Yoshi or another Shine Sprite first says so."
+    },
+    "missions.collectibles": {
+      "state": "yes",
+      "seen": "All 120 Shine Sprites and 240 blue coins by place and episode, with what is left."
+    },
+    "missions.showOnMap": {
+      "state": "yes",
+      "seen": "61 of 66 steps and 45 of 46 quests open their place."
+    },
+    "missions.timeline": {
+      "state": "na"
+    },
+    "ref.controls": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.controllerPicture": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.onScreen": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.howToPlay": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.moves": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.moveButtons": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.enemies": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.enemyPictures": {
+      "state": "yes",
+      "seen": "Drawn from the disc’s own models: 44 of the 45 kinds."
+    },
+    "ref.enemyWeaknesses": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.enemyFilters": {
+      "state": "yes",
+      "seen": "By place, starting where he is, and the bosses by themselves."
+    },
+    "ref.storySoFar": {
+      "state": "yes",
+      "seen": "Told by the Shine Sprites and places he has."
+    },
+    "ref.backstory": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "ref.people": {
+      "state": "yes",
+      "seen": "Eleven, each once he has met them."
+    },
+    "ref.fillsInAsYouPlay": {
+      "state": "yes",
+      "seen": "Written, and checked by the plugin's own tests."
+    },
+    "chat.knowsYourGame": {
+      "state": "yes",
+      "seen": "Place, episode, health, water, nozzles, what is found here, the enemies near and the next step."
+    },
+    "chat.suggestions": {
+      "state": "yes",
+      "seen": "Five questions of the game’s own."
+    },
+    "chat.hints": {
+      "state": "yes",
+      "seen": "Three in steps for each of the 66 steps of the story."
+    }
+  },
+  "pictures": [],
+  "notInGameReasons": {
+    "items.level": "There are no levels or experience",
+    "missions.timeline": "The game has no timetable of events",
+    "missions.optionalBosses": "Every boss is part of the story"
+  }
 }

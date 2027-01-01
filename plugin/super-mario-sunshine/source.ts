@@ -5,6 +5,7 @@ import { Mem1Reader, Unread } from '../gamecube/mem1.js';
 import { APP_STATE, FILE_STAGE, HEALTH_MAX, NOZZLES, NOZZLE_COUNT, SUNSHINE_OFFSETS as O, SUNSHINE_SYMBOLS, WEARS_TANK } from './addresses.js';
 import { enemiesOf, readCreatures, rivalOf, type Creatures } from './foes.js';
 import { foundIn } from './found.js';
+import { nextFlags } from './guide/next.js';
 import { EPISODE_COUNTER, FLAG_BYTES, FLAG_SET } from './flags.js';
 import { ICON, YOSHI_ITEM } from './icons.js';
 import { AREA, findPlace, SUNSHINE_US_BUILD } from './stages.js';
@@ -141,7 +142,7 @@ export function sunshineState(raw: SunshineRaw, asOf: number): GameState {
     if (!raw.running || !mario || !saved) return { phase: 'loading', ...here };
     const [x, y, z] = mario.at;
     const { inventory, water } = wornNow(mario);
-    return {
+    const state: GameState = {
         phase: 'in_stage',
         ...here,
         position: { x, y, z, headingDeg: (mario.facing / A_TURN) * 360, roomId: ONLY_ROOM },
@@ -161,6 +162,7 @@ export function sunshineState(raw: SunshineRaw, asOf: number): GameState {
         flagSets: { [FLAG_SET]: [...saved.flags] },
         ...(creatures ? { enemies: enemiesOf(creatures, { peteyWaits: place.area === AREA.bianco && episode === 0 }), npcs: rivalOf(creatures) } : {}),
     };
+    return { ...state, flags: nextFlags(state, saved.flags) };
 }
 
 export const sunshineSource: GamePlugin = {

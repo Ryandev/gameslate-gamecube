@@ -14,6 +14,8 @@ export interface Telling {
     readonly spot?: Spot;
     /** no egg hatches before the plaza has given Yoshi */
     readonly yoshi?: true;
+    /** what he must have, or have done, first */
+    readonly needs?: string;
 }
 
 export interface Extra extends Telling {
@@ -51,7 +53,7 @@ export const COURSES: readonly Course[] = [
             { title: 'the plant wakes up', how: 'Petey sleeps on the cliff behind the village. Let a Poink stick to FLUDD’s nozzle, fill it and fire it at him. In the air he is brought down the same way; on the ground, fill his mouth and pound his belly.', ...at('bianco-hills', 'shine_4_0') },
             { title: 'the hole behind the windmill', how: 'Behind the windmill, across the lake, dirty water runs out of an opening. Inside, stay on the rising side of every turning block.', ...at('bianco-hills', 'way_bianco_secret_1_0') },
             { title: 'chase Shadow Mario round the village', how: 'He runs circles round the village. Keep him in sight and keep spraying: once he has had enough he falls over. Touch him then.', ...at('bianco-hills', 'shine_6_0') },
-            { title: 'red coins over the lake', how: 'Most hang from the web of ropes above the water. The red box, once it is solid, gives you the blast to reach them; the last two are low, by the platforms to the cave and near a lily pad.', ...at('bianco-hills', 'shine_7_0') },
+            { title: 'red coins over the lake', needs: 'The Rocket Nozzle, from the red box here.', how: 'Most hang from the web of ropes above the water. The red box, once it is solid, gives you the blast to reach them; the last two are low, by the platforms to the cave and near a lily pad.', ...at('bianco-hills', 'shine_7_0') },
         ],
         extras: [
             { title: 'Red coins in the cliff cave', episode: 3, how: switchFirst('a minute'), ...at('bianco-hills', 'way_bianco_secret_2_0') },
@@ -72,7 +74,7 @@ export const COURSES: readonly Course[] = [
             { title: 'the squid on the helipad', how: 'The red box is on the platform under the helipad. Blast up to the grate and flip through its trapdoor. It is the same fight as before, but he now spins his arms: jump over them.', ...at('ricco-harbor', 'shine_14_0') },
             { title: 'red coins by Blooper', how: 'The red switch on the pier starts it. Mount a Blooper and ride along the trail of gold coins; all eight lie on or near it. Two minutes is plenty for two rounds. Jump as you come back in to land on the pier.', ...at('ricco-harbor', 'shine_15_0') },
             { title: 'chase Shadow Mario over the harbor', how: 'He climbs from the ships to the girders. You needn’t follow him all the way: he waits when you fall behind, and you can hit him from below.', ...at('ricco-harbor', 'shine_16_0') },
-            { title: 'Yoshi and the leaping fish', yoshi: true, how: 'Yoshi’s egg by the market wants a durian: ground pound the raised button on the fruit tanks until one drops. With purple juice, turn a leaping fish into a raft; eat a coconut on the way and pink juice makes the next ones rise. Spray the orange slime off the cage.', ...at('ricco-harbor', 'shine_17_0') },
+            { title: 'Yoshi and the leaping fish', needs: 'Yoshi: his egg here wants a durian.', yoshi: true, how: 'Yoshi’s egg by the market wants a durian: ground pound the raised button on the fruit tanks until one drops. With purple juice, turn a leaping fish into a raft; eat a coconut on the way and pink juice makes the next ones rise. Spray the orange slime off the cage.', ...at('ricco-harbor', 'shine_17_0') },
         ],
         extras: [
             { title: 'Red coins in the tower', episode: 4, how: switchFirst('a minute and a half'), ...at('ricco-harbor', 'way_ricco_secret_2_0') },
@@ -118,7 +120,7 @@ export const COURSES: readonly Course[] = [
         ],
         extras: [
             { title: 'Red coins in the beach cannon', episode: 2, how: switchFirst('a minute'), ...at('pinna-beach', 'way_pinna_secret_1_0') },
-            { title: 'Red coins under the carousel', episode: 6, how: 'Take an orange Yoshi to the carousel again. This time you keep FLUDD: a ground pound on the red switch brings out eight red coins, for two minutes.', ...at('pinna-park', 'egg_0') },
+            { title: 'Red coins under the carousel', needs: 'An orange Yoshi, and the Shine Sprite of episode 6 first.', episode: 6, how: 'Take an orange Yoshi to the carousel again. This time you keep FLUDD: a ground pound on the red switch brings out eight red coins, for two minutes.', ...at('pinna-park', 'egg_0') },
         ],
         hundred: { title: '100 coins in Pinna Park', how: 'Try episode 2. The mole’s cannon on the beach goes on firing bullets, and each one you spray gives a coin.', ...at('pinna-beach', 'shine_103_0') },
     },

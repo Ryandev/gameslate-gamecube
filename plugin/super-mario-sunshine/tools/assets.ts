@@ -4,6 +4,7 @@ import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
 import { readArchive } from '../../gamecube/rarc.js';
 import { buildCreatureNotes, CREATURE_NOTES } from '../guide/creature-notes.js';
 import { episodesIn, PLACES, SUNSHINE_US_BUILD, type Place } from '../stages.js';
+import { BLUE_COIN_LISTS, blueCoinLists } from './blue-coins.js';
 import { buildCreaturePictures } from './creature-pictures.js';
 import { readDol } from './dol.js';
 import { buildIcons } from './icons.js';
@@ -37,10 +38,10 @@ export function modelTables(image: InputFile): ModelTables {
     return { objects: objectFiles(dol), parts: partModels(dol) };
 }
 
-export function buildFromDisc(disc: GcDisc, image: InputFile, place: Place): AssetOutput[] {
+/** What each scene of a place puts there. */
+function scenesPut(disc: GcDisc, place: Place, scenes: readonly (string | undefined)[]): Map<number, readonly PlacedThing[]> {
     const placedIn = new Map<string, readonly PlacedThing[]>();
     const episodes = new Map<number, readonly PlacedThing[]>();
-    const scenes = scenesOf(disc)[place.stage] ?? [];
     for (const episode of episodesIn(place, scenes.length)) {
         const scene = scenes[episode];
         if (scene === undefined) continue;
@@ -48,6 +49,12 @@ export function buildFromDisc(disc: GcDisc, image: InputFile, place: Place): Ass
         placedIn.set(scene, things);
         episodes.set(episode, things);
     }
+    return episodes;
+}
+
+export function buildFromDisc(disc: GcDisc, image: InputFile, place: Place): AssetOutput[] {
+    const scenes = scenesOf(disc)[place.stage] ?? [];
+    const episodes = scenesPut(disc, place, scenes);
     const drawn = scenes[place.drawn];
     guardNotNull(drawn, () => `the disc has no scene ${place.drawn} of stage ${place.stage}`);
     return buildPlace({ place, drawn: readArchive(disc.read(sceneFile(drawn))), episodes, tables: modelTables(image) });
@@ -59,13 +66,18 @@ export const sunshineExtractor = (): AssetExtractor => ({
         if (!image) return { assets: [], notes: ['No Super Mario Sunshine disc image here: a plain .iso or .gcm of the US version (GMSE01).'] };
         const scenes = scenesOf(openGcDisc(image));
         /* the list is seen before a place has been, so a hidden one gives its number, not its name */
-        return { assets: [{ id: ICONS, label: 'Pictures: coins, Shine Sprites and nozzles' }, { id: CREATURE_NOTES, label: 'How to beat each enemy' }, { id: CREATURE_PICTURES, label: 'Pictures of the enemies' }, ...PLACES.filter(p => scenes[p.stage]?.[p.drawn] !== undefined).map(p => ({ id: `${MAP}${p.id}`, label: p.secret ? `Map: stage ${p.stage}` : `Map: ${p.name}`, locations: [p.id] }))], notes: [] };
+        return { assets: [{ id: ICONS, label: 'Pictures: coins, Shine Sprites and nozzles' }, { id: CREATURE_NOTES, label: 'How to beat each enemy' }, { id: CREATURE_PICTURES, label: 'Pictures of the enemies' }, { id: BLUE_COIN_LISTS, label: 'The blue coins by place' }, ...PLACES.filter(p => scenes[p.stage]?.[p.drawn] !== undefined).map(p => ({ id: `${MAP}${p.id}`, label: p.secret ? `Map: stage ${p.stage}` : `Map: ${p.name}`, locations: [p.id] }))], notes: [] };
     },
     buildAsset(id, inputs) {
         const image = findImage(inputs);
         guardNotNull(image, 'the Super Mario Sunshine disc image is gone');
         if (id === CREATURE_NOTES) return [buildCreatureNotes()];
         if (id === CREATURE_PICTURES) return buildCreaturePictures(openGcDisc(image));
+        if (id === BLUE_COIN_LISTS) {
+            const disc = openGcDisc(image);
+            const scenes = scenesOf(disc);
+            return [blueCoinLists(place => scenesPut(disc, place, scenes[place.stage] ?? []))];
+        }
         if (id === ICONS) return buildIcons(openGcDisc(image));
         const place = PLACES.find(p => id === `${MAP}${p.id}`);
         guard(place !== undefined, () => `Super Mario Sunshine has no part ${id}`);

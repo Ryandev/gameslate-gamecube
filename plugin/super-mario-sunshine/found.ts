@@ -40,6 +40,9 @@ export const FOUND: readonly Found[] = [
     { id: 'Corona', name: 'Corona Mountain', area: AREA.corona, shines: [LAST_SHINE], blueCoins: 10 },
 ];
 
+/** The file of blue coins the player's disc gives (tools/blue-coins.ts). */
+export const BLUE_COIN_LISTS = 'blue-coins';
+
 export const shinesIn = (id: string): string => `shines${id}`;
 export const blueCoinsIn = (id: string): string => `blueCoins${id}`;
 /** Blue coins found and not yet given for a Shine Sprite. */
@@ -61,8 +64,8 @@ export function foundIn(flags: readonly number[]): Record<string, number> {
 }
 
 export const foundCounters: readonly CatalogueCounter[] = [
-    ...FOUND.map(({ id, name, area, shines }): CatalogueCounter => ({ id: shinesIn(id), label: name, icon: 'shine', max: shines.length, amount: true, revealWhen: sinceIn(area) })),
-    ...FOUND.map(({ id, name, area, blueCoins }): CatalogueCounter => ({ id: blueCoinsIn(id), label: name, icon: 'blue-coin', max: blueCoins, amount: true, revealWhen: sinceIn(area) })),
+    ...FOUND.map(({ id, name, area, shines }): CatalogueCounter => ({ id: shinesIn(id), label: name, icon: 'shine', max: shines.length, revealWhen: sinceIn(area) })),
+    ...FOUND.map(({ id, name, area, blueCoins }): CatalogueCounter => ({ id: blueCoinsIn(id), label: name, icon: 'blue-coin', max: blueCoins, revealWhen: sinceIn(area) })),
     { id: TRADED, label: 'Shine Sprites from blue coins', icon: 'shine', amount: true, revealWhen: sinceBoathouse },
     { id: TO_TRADE, label: 'Blue Coins to trade', icon: 'blue-coin', amount: true, revealWhen: sinceBoathouse },
 ];

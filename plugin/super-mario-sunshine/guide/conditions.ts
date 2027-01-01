@@ -53,5 +53,9 @@ export const sinceEverySeventh: Condition = { any: [{ all: COURSE_AREAS.map((_, 
 
 export const shinesHeld = (least: number): Condition => ({ counter: 'shines', gte: least });
 
-/** The save allows it somewhere, so a box of it has turned solid for this player. */
-export const nozzleMet = (nozzle: keyof typeof NOZZLE): Condition => ({ any: Object.values(AREA).filter(a => a !== AREA.airstrip).map(a => flagSet(nozzleFlag(a, NOZZLE[nozzle]))) });
+/* this episode of the harbor is the first that asks for it */
+const ROCKET_FIRST_ASKED = 3;
+/** The save allows it somewhere, so a box of it has turned solid for this player, or the story asks for it. */
+export const nozzleMet = (nozzle: keyof typeof NOZZLE): Condition => ({
+    any: [...Object.values(AREA).filter(a => a !== AREA.airstrip).map(a => flagSet(nozzleFlag(a, NOZZLE[nozzle]))), ...(nozzle === 'rocket' ? [episodeOpen(COURSE_AREAS.indexOf(AREA.ricco), AREA.ricco, ROCKET_FIRST_ASKED)] : [])],
+});

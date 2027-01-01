@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Mario Sunshine](README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), rivals/players | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side) | ref (7) |
+| [Super Mario Sunshine](README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), rivals/players | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (7), chips, hints, wayfind UI |
 
-**3 stars: 66%**
+**4 stars: 84%**
 
-Map 17 of 32, Items 5 of 8, Missions 1 of 7, Manual 14 of 14, Chat 0 of 3
+Map 19 of 32, Items 6 of 8, Missions 5 of 6, Manual 14 of 14, Chat 3 of 3
 
-Not in this game: Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
+Not in this game: Level and experience (There are no levels or experience); Optional bosses (Every boss is part of the story); Timeline or best results (The game has no timetable of events)
 
 <!-- mabel:game-support:end -->
 
@@ -70,6 +70,10 @@ only the places' names and numbers are here.
 - **An episode's title** is our own words with the game's number, not the game's name for it.
 - **Inventory:** the nozzles on now, Yoshi, water, lives and coins; Shine Sprites and blue coins by place, once been there;
   blue coins left to trade.
+- **Lists:** each count by place opens what is left of it. The blue coins' are made from the disc as the maps are, under the
+  episodes that have them ("Bianco Hills, episodes 3 to 8"); below the Everything level a coin left to find is a "?" there.
+- **Hints and questions:** three hints for each step of the story, for the chat, and five questions of the game's own.
+- **People:** Peach, Toadsworth and the raccoons who take blue coins have a pin; the islanders don't.
 - **Enemies and bosses:** marked on the Map where the game has them now, known by the class the game makes each of: 44 kinds,
   13 of them bosses. Seven bosses, Shadow Mario and the slime that rises have a bar, from the count the game keeps; the rest go
   in one blow or by a trick, and their cards say so.
@@ -100,6 +104,7 @@ screen, and not every value changed there. [Limitations](#limitations) has the r
 - **Not shown:** a Shine Sprite that a fight, a race or 100 coins brings out: only those a scene places have a pin.
 - **Not shown:** the ground of the passages under the plaza and the harbor, which the game paints nearly black: they have an
   outline alone.
+- **Not shown:** Show on map from a blue coin's row while you are in another place than its own.
 - **Not shown:** slime, and what an episode breaks or builds.
 - **Can be wrong:** what the runs didn't show ([Caveats](#caveats)).
 - **Can be wrong:** the outline takes hills nobody can stand on for sea where a place has a sea.
