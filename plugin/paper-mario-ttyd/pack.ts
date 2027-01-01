@@ -2,7 +2,9 @@ import { guard, themeFromSeeds, type Catalogue, type CatalogueItem, type Collect
 import { COOKED, FLAG_SET, flagSet, JOB_WORK, SHINE_SPRITE_FLAGS, STAR_PIECE_FLAGS } from './flags.js';
 import { FOES } from './guide/foes.js';
 import { WHO_IS_WHO } from './guide/people.js';
-import { BADGE_BOOK, HOW_TO_PLAY, ITEM_GUIDE, MANUAL } from './guide/reference.js';
+import { ITEM_GUIDE } from './guide/item-guide.js';
+import { PIN_RULES } from './guide/map-pictures.js';
+import { BADGE_BOOK, HOW_TO_PLAY, MANUAL } from './guide/reference.js';
 import { past, STORY } from './guide/story.js';
 import { skippedFights } from './guide/skipped.js';
 import { COUNTED_JOBS, JOB, jobCountId, TROUBLES_SECTION, troubleMissions } from './guide/troubles.js';
@@ -79,17 +81,18 @@ export const catalogue: Catalogue = {
     collectibles,
     reference: [HOW_TO_PLAY, BADGE_BOOK, WHO_IS_WHO],
     manual: MANUAL,
-    itemGuide: ITEM_GUIDE,
+    itemGuide: [...ITEM_GUIDE],
     actorNotes: { file: 'notes/foes.json', reference: FOES },
     chips: [],
-    pinRules: [],
+    pinRules: PIN_RULES,
     pinCategories: [
         { id: 'bosses', label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' },
         { id: 'ways', label: 'Ways out', shownByDefault: true, icon: 'exit' },
         { id: 'saves', label: 'Save blocks', shownByDefault: true, icon: 'start' },
         { id: 'hearts', label: 'Heart blocks', shownByDefault: true, icon: 'health' },
         { id: 'jobs', label: 'Troubles', shownByDefault: true, icon: 'npc' },
-        { id: 'shops', label: 'Shops', shownByDefault: true, icon: 'npc' },
+        { id: 'shops', label: 'Shops and traders', shownByDefault: true, icon: 'npc' },
+        { id: 'inns', label: 'Inns', shownByDefault: true, icon: 'health' },
         { id: 'stars', label: 'Star Pieces', shownByDefault: true, icon: 'bonus', doneWord: 'Found' },
         { id: 'shines', label: 'Shine Sprites', shownByDefault: true, icon: 'powerup', doneWord: 'Found' },
         { id: 'badges', label: 'Badges', shownByDefault: true, icon: 'armor', doneWord: 'Found' },

@@ -5,6 +5,7 @@ export const PIN_CATEGORIES = {
     saves: 'saves',
     hearts: 'hearts',
     shops: 'shops',
+    inns: 'inns',
     stars: 'stars',
     shines: 'shines',
     badges: 'badges',

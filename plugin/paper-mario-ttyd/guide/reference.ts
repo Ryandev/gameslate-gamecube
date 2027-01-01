@@ -116,7 +116,7 @@ export function effectOf(id: string): string {
     return `For your partner. ${same}`;
 }
 
-const badgeEntry = (prefix: string) => (b: (typeof BADGES)[number]): ReferenceEntry => ({
+export const badgeEntry = (prefix: string) => (b: (typeof BADGES)[number]): ReferenceEntry => ({
     id: `${prefix}${b.id}`,
     title: b.name,
     badge: `${costOf(b)} BP`,
@@ -126,8 +126,6 @@ const badgeEntry = (prefix: string) => (b: (typeof BADGES)[number]): ReferenceEn
 
 export const HOW_TO_PLAY: ReferenceSection = { id: 'how_to_play', title: 'How to play', pad: 'gamecube', entries: [...HOW] };
 export const BADGE_BOOK: ReferenceSection = { id: 'badge-book', title: 'Badges', intro: 'What each badge does, and the Badge Points it takes to wear.', entries: BADGES.map(badgeEntry('badge-')) };
-/** What a badge does, told where it is tapped under Items. */
-export const ITEM_GUIDE: ReferenceEntry[] = BADGES.map(badgeEntry('guide-'));
 
 export const MANUAL: NonNullable<Catalogue['manual']> = {
     sections: [

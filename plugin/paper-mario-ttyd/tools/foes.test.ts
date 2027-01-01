@@ -10,7 +10,8 @@ import { CAST, PEOPLE, personId, type Person } from '../guide/people.js';
 import { toMap } from '../units.js';
 import { ttydExtractor } from './assets.js';
 import { BODY, readBattles, readFights, TOUCH } from './foe-battle.js';
-import { foeCards, titled, type Foe, type Lore } from './foe-notes.js';
+import { readDrops } from './foe-drops.js';
+import { foeCards, foeFacts, titled, type Foe, type Lore } from './foe-notes.js';
 import { buildPeoplePictures, drawCharacter } from './foe-pictures.js';
 import { readPaperModel } from './paper-model.js';
 import { readRel } from './rel.js';
@@ -19,6 +20,7 @@ const [SETS_FIGHT, STANDS, SETS_UP] = [0x8004f090, 0x80053158, 0x8005323c];
 const IF_EQUAL = 24;
 const END_IF = 33;
 const BEATEN = 5085;
+const NO_DROPS = { drops: new Map(), itemNames: [] };
 const soft = { defense: [0, 0, 0, 0, 0], takes: [0, 0, 0, 0, 0] };
 /* 171 is the boss at the bottom of the pit, a room with no step and no job; 1 and 16 are nobody's boss */
 const FIGHTERS: Record<string, FakeFighter> = {
@@ -60,6 +62,27 @@ describe('an area’s fighters and fights', () => {
     it('TTYD-33: who may be in each fight, in the scripts’ own numbers', () => {
         expect(readFights(rel)).toEqual([[1, 16], [171]]);
         expect(readFights(readRel(buildArea({ rooms: { aaa_00: 'e' }, scripts: { e: [] } })))).toEqual([]);
+    });
+});
+
+describe('what a foe leaves behind', () => {
+    /* of ten fights four leave what is dropped, two what is held and four nothing */
+    const drops = { lump: [[0, 30, 50], [149, 10, 0], [265, 0, 50]] } as const;
+    const left = (more: object) => readDrops(readRel(buildArea({ rooms: { jon_06: 'enter' }, scripts: { enter: [] }, foes: { fighters: FIGHTERS, fights: FIGHTS, drops, odds: [2, 4, 4], ...more } })), () => 0);
+
+    it('TTYD-45: has the chance of a fight with it alone, and a foe with no table leaves nothing', () => {
+        expect([...left({})].map(([unit, all]) => [unit, all.map(d => [d.item, Number(d.chance.toFixed(3))])])).toEqual([[1, [[149, 0.05], [265, 0.2]]]]);
+    });
+
+    it('TTYD-45: is nothing where the fight says so, by its odds or by its mark', () => {
+        expect([...left({ odds: [0, 0, 10] })]).toEqual([]);
+        expect([...left({ bare: [0] })]).toEqual([]);
+    });
+
+    it('TTYD-45: is on the card, the likeliest first, with the pack’s own id of what it has', () => {
+        const lore: Lore = { battles: new Map(), areas: new Map(), drops: new Map([[1, [{ item: 149, chance: 0.05 }, { item: 2, chance: 0.0004 }, { item: 265, chance: 0.2 }]]]), itemNames: Object.assign([], { 2: 'Coin', 149: 'Super Shroom', 265: 'All or Nothing P' }) };
+        const [foe] = titled([{ unit: 1, order: 1, name: 'Lump', place: 'Here', told: '', model: 'c_one', pose: 'S_1' }]);
+        expect(foe && foeFacts(foe, lore).drops).toEqual([{ item: 'All or Nothing P', itemId: 'all-or-nothing-p', chance: 0.2 }, { item: 'Super Shroom', itemId: 'super-shroom', chance: 0.05 }, { item: 'Coin', chance: 0.001 }]);
     });
 });
 
@@ -149,7 +172,7 @@ describe('a person’s picture', () => {
 
 describe('the foes’ cards', () => {
     const foe = (unit: number, name: string, told: string, place = 'The Moon'): Omit<Foe, 'title'> => ({ unit, order: unit, name, place, told, model: '', pose: '' });
-    const nothing: Lore = { battles: new Map(), areas: new Map() };
+    const nothing: Lore = { battles: new Map(), areas: new Map(), ...NO_DROPS };
     const cards = foeCards(titled([foe(1, 'Lump', 'Max HP: 12  Attack: 3\nDefense is 1\nIt sits\nthere.'), foe(2, 'Dame', 'Max HP: 9, Attack: 2\nDefense: Unknown\nRude.'), foe(3, '?????', 'Defense: 0\nWho?'), foe(9, 'Dame', 'Max HP: 30  Attack: 5\nDefense: 0.\nRuder.')]), nothing);
 
     it('TTYD-28: have a foe’s numbers apart from what is told of it, and name whoever comes back twice', () => {
@@ -176,14 +199,14 @@ describe('the foes’ cards', () => {
 
     it('TTYD-31: put what to do before the log’s words, which go when both are too long or give the ending away', () => {
         const spiky = { defense: [0], takes: [0, 0, 0, 0, 0], ceiling: false, risesAgain: false, hammerReaches: true, touch: TOUCH.spikyTop, body: BODY.main };
-        const tip = (unit: number, told: string) => foeCards(titled([foe(unit, 'One', told)]), { battles: new Map([[unit, spiky]]), areas: new Map() })['one']?.tip;
+        const tip = (unit: number, told: string) => foeCards(titled([foe(unit, 'One', told)]), { battles: new Map([[unit, spiky]]), areas: new Map(), ...NO_DROPS })['one']?.tip;
         expect(tip(1, 'It sits.')).toMatch(/^Don’t jump on it .* It sits\.$/);
         expect(tip(1, 'long '.repeat(80))).toMatch(/^Don’t jump on it [^]*safe\.$/);
         expect(tip(150, 'She is really gone.')).not.toMatch(/gone/);
     });
 
     it('TTYD-33: are listed as a boss or not, and by every place with such a fight', () => {
-        const where = foeCards(titled([foe(7, 'Gate Man', '', 'Rogueport'), foe(1, 'Lump', '', 'Petal Meadows')]), { battles: new Map(), areas: new Map([[1, new Set(['gon'])]]) });
+        const where = foeCards(titled([foe(7, 'Gate Man', '', 'Rogueport'), foe(1, 'Lump', '', 'Petal Meadows')]), { ...NO_DROPS, battles: new Map(), areas: new Map([[1, new Set(['gon'])]]) });
         expect(bossOf(1)).toBeUndefined();
         expect(where['gate_man']?.filters).toEqual({ kind: ['boss'], place: ['rogueport'] });
         expect(where['lump']?.filters).toEqual({ kind: ['ordinary'], place: ['petal-meadows', 'hooktail-castle'] });

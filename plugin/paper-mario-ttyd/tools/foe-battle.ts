@@ -37,7 +37,8 @@ const [CEILING, RISES_AGAIN] = [0x2, 0x10000];
 const SET_FIGHTS = 0x80038fd8;
 /* the code before a call that makes up its arguments */
 const ARGUMENT_CODE = 40;
-const FIGHT = { bytes: 0x44, choices: 0x14 } as const;
+const FIGHT = { bytes: 0x44, choices: 0x14, flags: 0x18 } as const;
+const NO_ITEM = 0x8;
 const CHOICE_BYTES = 0xc;
 const GROUP_FOES_AT = 4;
 const PLACE_BYTES = 0x30;
@@ -82,35 +83,54 @@ export function readBattles(rel: Rel): Map<number, FoeBattle> {
     return out;
 }
 
-/** The foes one of a fight's groups may have. */
-function groupAt(rel: Rel, group: number): number[] {
-    const count = rel.bytes.readUInt32BE(group);
-    const foes = own(rel, group + GROUP_FOES_AT);
-    if (foes === undefined || count > FOES_MAX) return [];
-    const kinds = Array.from({ length: count }, (_, i) => own(rel, foes + i * PLACE_BYTES));
-    return kinds.flatMap(kind => (kind === undefined ? [] : [rel.bytes.readUInt32BE(kind)]));
+/** One of the line-ups a fight may have: where its record is, and who stands in it. */
+export interface Group {
+    readonly at: number;
+    readonly foes: readonly { readonly place: number; readonly unit: number | undefined }[];
+}
+/** A fight's line-ups, one of which is drawn by lot, and whether it can leave anything behind. */
+export interface Fight {
+    readonly groups: readonly Group[];
+    readonly leavesThings: boolean;
+}
+
+function groupAt(rel: Rel, at: number): Group {
+    const count = rel.bytes.readUInt32BE(at);
+    const first = own(rel, at + GROUP_FOES_AT);
+    if (first === undefined || count > FOES_MAX) return { at, foes: [] };
+    return {
+        at,
+        foes: Array.from({ length: count }, (_, i) => {
+            const place = first + i * PLACE_BYTES;
+            const kind = own(rel, place);
+            return { place, unit: kind === undefined ? undefined : rel.bytes.readUInt32BE(kind) };
+        }),
+    };
 }
 
 /** The fights listed at `table`; whatever isn't such a list gives none. */
-function fightsAt(rel: Rel, table: number): number[][] {
+function fightsAt(rel: Rel, table: number): Fight[] {
     const { bytes } = rel;
-    const fights: number[][] = [];
+    const fights: Fight[] = [];
     for (let at = table; fights.length < FIGHTS_MAX && at + FIGHT.bytes <= bytes.length && rel.pointers.has(at); at += FIGHT.bytes) {
-        const groups: number[] = [];
+        const groups: Group[] = [];
         for (let c = own(rel, at + FIGHT.choices) ?? bytes.length; groups.length < CHOICES_MAX && c + CHOICE_BYTES <= bytes.length && bytes.readUInt32BE(c) !== 0; c += CHOICE_BYTES) {
             const group = own(rel, c + 4);
             if (group === undefined) break;
-            groups.push(group);
+            groups.push(groupAt(rel, group));
         }
-        fights.push([...new Set(groups.flatMap(g => groupAt(rel, g)))]);
+        fights.push({ groups, leavesThings: (bytes.readUInt32BE(at + FIGHT.flags) & NO_ITEM) === 0 });
     }
     return fights;
 }
 
-/** The foes' numbers of each of the area's fights, in the order its scripts number them. */
-export function readFights(rel: Rel): number[][] {
+/** The area's fights, in the order its scripts number them. */
+export function fightsOf(rel: Rel): Fight[] {
     const calls = [...rel.calls].flatMap(([at, to]) => (!to.own && to.at === SET_FIGHTS ? [at] : []));
     /* each call is handed the area's name and two lists: the fights, and a short one by number */
     const handed = [...rel.made].flatMap(([p, to]) => (to.own && calls.some(call => p > call - ARGUMENT_CODE && p < call) ? [fightsAt(rel, to.at)] : []));
-    return handed.reduce<number[][]>((longest, list) => (list.length > longest.length ? list : longest), []);
+    return handed.reduce<Fight[]>((longest, list) => (list.length > longest.length ? list : longest), []);
 }
+
+/** The foes' numbers of each of the area's fights. */
+export const readFights = (rel: Rel): number[][] => fightsOf(rel).map(({ groups }) => [...new Set(groups.flatMap(g => g.foes.flatMap(f => f.unit ?? [])))]);

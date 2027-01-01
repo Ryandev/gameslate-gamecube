@@ -148,6 +148,8 @@ export interface FakeArea {
     /** tables of pointers to scripts */
     tables?: Readonly<Record<string, readonly string[]>>;
     foes?: FakeFoes;
+    /** each inn's bed */
+    inns?: Readonly<Record<string, readonly [x: number, y: number, z: number]>>;
 }
 
 export const call = (main: number, ...words: FakeWord[]): FakeCommand => [91, { main }, ...words];
@@ -158,7 +160,7 @@ const SELF = 7;
 const SET_SCRIPT = 0x80039088;
 const SET_FIGHTS = 0x80038fd8;
 
-export function buildArea({ rooms, scripts, exits = {}, tables = {}, foes = {} }: FakeArea): Uint8Array {
+export function buildArea({ rooms, scripts, exits = {}, tables = {}, foes = {}, inns = {} }: FakeArea): Uint8Array {
     const b = new Blob();
     b.w.u32(0);
     const texts = new Map<string, string>();
@@ -206,6 +208,10 @@ export function buildArea({ rooms, scripts, exits = {}, tables = {}, foes = {} }
         b.place(name);
         for (const [door] of list) b.ref(textOf(door)).w.pad(b.w.length + EXIT_BYTES - 4);
         for (const [i, [, to]] of list.entries()) b.refs.push({ at: b.of(name) + i * EXIT_BYTES + 0x28, to: textOf(to) });
+    }
+    for (const [name, bed] of Object.entries(inns)) {
+        b.place(name).w.pad(b.w.length + 0x14);
+        bed.forEach(n => b.w.f32(n));
     }
     placeFoes(b, textOf, foes);
     for (const [value, id] of texts) b.text(id, value);

@@ -4,7 +4,8 @@ import type { GcDisc } from '../../gamecube/disc.js';
 import { adviceOn, takenBy } from '../guide/foe-advice.js';
 import { BOSS_KIND, BOSSES, bossOf, FOES, keptQuiet, metWhen, ORDINARY_KIND, placesOf } from '../guide/foes.js';
 import { readBattles, readFights, type FoeBattle } from './foe-battle.js';
-import type { DiscText } from './names.js';
+import { packIdOf, readDrops, type Drop } from './foe-drops.js';
+import { readItems, type DiscText } from './names.js';
 import { readRel } from './rel.js';
 
 /*
@@ -21,6 +22,9 @@ const LOG_TAG = /^menu_enemy_(\d+)$/;
 const [TOLD_AT, MODEL_AT, POSE_AT, PLACE_AT] = [0x8, 0xc, 0x10, 0x14];
 const STAT = /(Max HP|Attack|Defense)(?::| is)\s*(\d+|Unknown)\.?,?/g;
 const TIP_MAX = 400;
+/* as many as a card takes, and a chance to a tenth of a per cent */
+const DROPS_MAX = 12;
+const CHANCE_STEPS = 1000;
 /* more than the log has rows */
 const LATER = 1000;
 
@@ -67,11 +71,15 @@ export function titled(foes: readonly Omit<Foe, 'title'>[]): Foe[] {
 export interface Lore {
     readonly battles: ReadonlyMap<number, FoeBattle>;
     readonly areas: ReadonlyMap<number, ReadonlySet<string>>;
+    /** what each leaves behind, by the foe's own number, and what the disc calls each thing */
+    readonly drops: ReadonlyMap<number, readonly Drop[]>;
+    readonly itemNames: readonly string[];
 }
 
 const AREA_PROGRAM = /^rel\/([a-z]{3})2?\.rel$/;
 
-export function readLore(disc: GcDisc): Lore {
+export function readLore(disc: GcDisc, text: DiscText): Lore {
+    const drops = new Map<number, Drop[]>();
     const battles = new Map<number, FoeBattle>();
     const areas = new Map<number, Set<string>>();
     for (const file of disc.files.keys()) {
@@ -79,15 +87,27 @@ export function readLore(disc: GcDisc): Lore {
         if (area === undefined) continue;
         const rel = readRel(disc.read(file));
         for (const [unit, battle] of readBattles(rel)) battles.set(unit, battle);
+        for (const [unit, left] of readDrops(rel, at => text.program.u32(at))) drops.set(unit, left);
         for (const unit of readFights(rel).flat()) areas.set(unit, (areas.get(unit) ?? new Set()).add(area));
     }
-    return { battles, areas };
+    return { battles, areas, drops, itemNames: readItems(text).map(i => i.name) };
 }
 
-export function foeFacts({ unit, place, told, title }: Foe, { battles, areas }: Lore): Omit<ActorFacts, 'name'> {
+/** What it leaves behind, the likeliest first. */
+function dropsOf(unit: number, { drops, itemNames }: Lore): NonNullable<ActorFacts['drops']> {
+    const all = (drops.get(unit) ?? []).flatMap(({ item, chance }) => {
+        const [name, itemId] = [itemNames[item], packIdOf(item)];
+        return name === undefined ? [] : [{ item: name, ...(itemId === undefined ? {} : { itemId }), chance: Math.max(1, Math.round(chance * CHANCE_STEPS)) / CHANCE_STEPS }];
+    });
+    return all.sort((a, b) => b.chance - a.chance).slice(0, DROPS_MAX);
+}
+
+export function foeFacts({ unit, place, told, title }: Foe, lore: Lore): Omit<ActorFacts, 'name'> {
+    const { battles, areas } = lore;
     const stats = [...told.matchAll(STAT)].map(([, label = '', value = '']) => ({ label, value }));
     const hp = Number(stats.find(s => s.label === 'Max HP')?.value);
     const battle = battles.get(unit);
+    const drops = dropsOf(unit, lore);
     const boss = bossOf(unit);
     /* who joins a boss's fight once it has begun is on no area's list */
     const fought = [...(areas.get(unit) ?? []), ...(boss ? [boss.room.slice(0, boss.room.indexOf('_'))] : [])];
@@ -103,6 +123,7 @@ export function foeFacts({ unit, place, told, title }: Foe, { battles, areas }: 
         ...(Number.isInteger(hp) ? { hp } : {}),
         stats: stats.filter(s => s.label !== 'Max HP'),
         ...(battle ? takenBy(battle) : {}),
+        ...(drops.length > 0 ? { drops } : {}),
         ...(tip === '' ? {} : { tip }),
         filters: { kind: [boss ? BOSS_KIND : ORDINARY_KIND], place: placesOf(place, fought) },
     };
@@ -111,4 +132,4 @@ export function foeFacts({ unit, place, told, title }: Foe, { battles, areas }: 
 /** The cards by the key the app makes from a name. */
 export const foeCards = (foes: readonly Foe[], lore: Lore): Record<string, ActorFacts> => Object.fromEntries(foes.map(foe => [actorLabelToSlug(foe.title), { name: foe.title, ...foeFacts(foe, lore) }]));
 
-export const buildFoeNotes = (disc: GcDisc, text: DiscText): AssetOutput => ({ kind: 'notes', id: FOE_NOTES, json: JSON.stringify(ActorNotesFileSchema.parse({ actors: foeCards(readFoes(text), readLore(disc)) })) });
+export const buildFoeNotes = (disc: GcDisc, text: DiscText): AssetOutput => ({ kind: 'notes', id: FOE_NOTES, json: JSON.stringify(ActorNotesFileSchema.parse({ actors: foeCards(readFoes(text), readLore(disc, text)) })) });

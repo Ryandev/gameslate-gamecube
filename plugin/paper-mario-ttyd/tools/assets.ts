@@ -19,6 +19,7 @@ import { middleOf, roomPins } from './pins.js';
 import { readRel, type Rel } from './rel.js';
 import { buildRoomMap } from './room-map.js';
 import { putAway, roomScripts } from './scripts.js';
+import { servicePins } from './service-pins.js';
 import { jobPins, stepPins } from './step-pins.js';
 
 /*
@@ -69,7 +70,7 @@ export function buildRoom(disc: GcDisc, image: InputFile, room: Room): AssetOutp
     const pins = roomPins({ room: room.id, rel, script, drawn: map.drawn, walked: map.walked, itemNames: readItemNames(disc, image) });
     const bosses = BOSSES.some(b => b.room === room.id) ? bossPins({ room: room.id, rel, script, middle: middleOf(map.walked) ?? [0, 0, 0] }, readFoes(readText(disc, image))) : [];
     const spots = { room: room.id, rel, script, file: placesIn(disc, folder), drawn: map.drawn, walked: map.walked, pins };
-    return buildRoomMap({ room, map, away: putAway(rel, script), pins: [...bosses, ...pins, ...stepPins(spots), ...jobPins(spots)], texture: texturesOf(disc, folder, map.textures) });
+    return buildRoomMap({ room, map, away: putAway(rel, script), pins: [...bosses, ...pins, ...servicePins(spots), ...stepPins(spots), ...jobPins(spots)], texture: texturesOf(disc, folder, map.textures) });
 }
 
 const roomsOn = (disc: GcDisc): Room[] => ROOMS.filter(r => disc.files.has(`${folderOf(r.id)}/d`));

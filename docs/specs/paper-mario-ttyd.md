@@ -78,3 +78,16 @@ README, under Verification.
   Map it leads to the board until Mario takes it, then to whoever has it. _(the lead, 2027-01-01)_
 - **TTYD-41** The three fights the story can go past are listed with the side quests once the way there is open, and ticked by
   the save. None is named before it is met. _(the lead, 2027-01-01)_
+
+- **TTYD-42** A tap on anything he carries says what it does, in our own words with the disc's numbers: things to use, badges,
+  partners, key items, tricks and Crystal Stars. What he keeps for good waits until he has it. The Poisoned Cake, which is
+  never his, says nothing.
+- **TTYD-43** The same card says where there are more: what counters sell it, which rooms it lies in, who cooks, gives or trades
+  it. A place is told once the story has come to it, and no sooner.
+- **TTYD-44** It opens one of those places on the Map: the newest counter that sells it, or a room where it still lies.
+- **TTYD-45** A foe's card lists what it may leave behind, the likeliest first, with the chance of a fight with it alone, from the
+  tables of the disc's own fights.
+- **TTYD-46** Inns are on the Map at their bed, and so are the six people who cook, trade or cast something for him, once they
+  are there; the live one takes the mark's place.
+- **TTYD-47** What lies in the open is marked with its own picture from the disc, and the rest with that of the chest, block or
+  brick it is in.

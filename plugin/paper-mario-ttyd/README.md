@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (4) |
 
-**3 stars: 60%**
+**3 stars: 64%**
 
-Map 16 of 31, Items 3 of 9, Missions 6 of 7, Manual 8 of 14, Chat 1 of 3
+Map 17 of 31, Items 5 of 9, Missions 6 of 7, Manual 8 of 14, Chat 1 of 3
 
 Not in this game: Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -68,6 +68,10 @@ disc's; only the rooms' names and numbers are here.
   places he is seen in have no map.
 - **Inventory:** partners by rank, health, Flower and Badge Points, coins, items, key items, badges owned and worn. The
   counts of Star Pieces, Shine Sprites and dishes open their checklists. Pictures are the disc's own.
+- **A tap on a thing** says what it does and where there are more: what counters sell it, which rooms it lies in, who cooks, gives
+  or trades it, each told once the story is there. Counters and rooms are the scripts' own; what people give was read in them one
+  by one. Five badges and four things have no place written: nothing in the scripts was found to hand them out.
+- **What a foe leaves:** on its card, with the chance of a fight with it alone. The Item Hog badge raises it, which isn't counted in.
 - **Ref:** how to play, the buttons, every badge, and a card with a picture for each of 128 foes, told by the game's own Tattle
   Log or, for a boss, by its defeat. 108 of them say what to do about the foe: ours where the disc's numbers or the game's code
   give something to use, the log's own words otherwise. The list narrows to bosses and to a place.
@@ -84,7 +88,7 @@ disc's; only the rooms' names and numbers are here.
 
 - **Not tracked:** rooms entered before Mabel ran: the game keeps no record, so a room's name and pins
   open as Mabel sees him walk in.
-- **Not shown:** what people, a shelf, a drawer or a crane give (5 Star Pieces, 1 Shine Sprite: the checklists have them), and the
+- **Not shown:** on the Map, what people, a shelf, a drawer or a crane give (5 Star Pieces, 1 Shine Sprite: the checklists have them), and the
   Pit of 100 Trials' chests, which are on one floor of many.
 - **Not shown:** what is there only while a job of the Trouble Center is on: the House Key, the Wedding Ring on Rogueport's
   east side and the chest that Flurrie uncovers in Hooktail Castle. The game keeps no lasting flag for them, only a few that every job

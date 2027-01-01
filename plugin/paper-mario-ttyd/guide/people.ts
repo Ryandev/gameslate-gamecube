@@ -47,7 +47,7 @@ export const PEOPLE: readonly Person[] = [
     { name: 'Toadsworth', rows: [67], met: 9, who: 'He looks after the princess, and waits at the inn for news of her.', where: TOWN },
     { name: 'Podley', rows: [78], room: 'gor_01', met: 9, who: 'He keeps the bar at the inn, and knows the town’s people.', where: TOWN },
     { name: 'Zess T.', rows: [81], met: 9, known: true, who: 'She cooks: bring her something to eat and she makes a dish of it. Mind where you step near her door.', where: TOWN },
-    { name: 'Charlieton', rows: [23], met: 9, who: 'A pedlar with a few things at a high price.', where: TOWN },
+    { name: 'Charlieton', rows: [23], met: 56, who: 'A pedlar with a few things at a high price.', where: TOWN },
     { name: 'Goomther', rows: [87], room: 'gor_01', called: '834e838a837b815b8250', met: 9 },
     { name: 'McGoomba', rows: [87], room: 'gor_01', called: '834e838a837b815b8252', met: 9 },
     { name: 'Mousimilian', rows: [93], room: 'gor_01', called: '83608385815b82b382f18250', met: 9 },

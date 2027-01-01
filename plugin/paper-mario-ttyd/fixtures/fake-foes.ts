@@ -22,6 +22,11 @@ export interface FakeFoes {
     fighters?: Readonly<Record<string, FakeFighter>>;
     /** each fight's groups, one of which is drawn by lot, and the fighters of each */
     fights?: readonly (readonly (readonly string[])[])[];
+    /** what a fighter leaves: the item, and its odds among what is held and among what is dropped */
+    drops?: Readonly<Record<string, readonly (readonly [item: number, held: number, dropped: number])[]>>;
+    /** a fight's own odds: of something held, of something dropped, of nothing; and the numbers of those that leave nothing */
+    odds?: readonly [held: number, dropped: number, nothing: number];
+    bare?: readonly number[];
     /** those set up in a room: their name, the script they run when spoken to, and the one they run as they are made */
     people?: Readonly<Record<string, readonly (readonly [name: string, talk: string, first?: string])[]>>;
 }
@@ -50,15 +55,24 @@ function placeFighter(b: Blob, textOf: TextOf, name: string, { unit, flags = 0, 
 }
 
 /** Writes the area's fighters, fights and people, and gives the name of its list of fights. */
-export function placeFoes(b: Blob, textOf: TextOf, { fighters = {}, fights = [], people = {} }: FakeFoes): void {
+export function placeFoes(b: Blob, textOf: TextOf, { fighters = {}, fights = [], drops = {}, odds = [0, 0, 100], bare = [], people = {} }: FakeFoes): void {
     for (const [name, fighter] of Object.entries(fighters)) placeFighter(b, textOf, name, fighter);
+    for (const [name, rows] of Object.entries(drops)) {
+        b.place(`${name}.drops`);
+        for (const [item, held, dropped] of rows) b.w.u32(item).u16(held).u16(dropped);
+        b.w.u32(0).u32(0);
+    }
     fights.forEach((groups, f) => {
         groups.forEach((group, g) => {
             b.place(`fight${f}.${g}.foes`);
             const at = b.of(`fight${f}.${g}.foes`);
-            group.forEach((name, i) => b.ref(name).w.pad(at + (i + 1) * 0x30));
+            group.forEach((name, i) => {
+                b.ref(name).w.pad(at + i * 0x30 + 0x2c);
+                b.ref(drops[name] ? `${name}.drops` : undefined);
+            });
             b.place(`fight${f}.${g}`).w.u32(group.length);
             b.ref(`fight${f}.${g}.foes`);
+            odds.forEach(n => b.w.u32(n));
         });
         b.place(`fight${f}`);
         groups.forEach((_, g) => b.place(`fight${f}.choice${g}`).w.u32(10) && b.ref(`fight${f}.${g}`).w.u32(0));
@@ -68,7 +82,7 @@ export function placeFoes(b: Blob, textOf: TextOf, { fighters = {}, fights = [],
     fights.forEach((_, f) => {
         const at = b.of('fights') + f * 0x44;
         b.ref(textOf(`fight_${f}`)).w.pad(at + 0x14);
-        b.ref(`fight${f}`).w.pad(at + 0x44);
+        b.ref(`fight${f}`).w.u32(bare.includes(f) ? 0x8 : 0).pad(at + 0x44);
     });
     b.w.u32(0);
     for (const [id, all] of Object.entries(people)) {

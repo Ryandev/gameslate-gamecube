@@ -1277,6 +1277,10 @@ for addresses, struct fields, and how the game reads its own files and scripts:
   (`icon_ids.h`).
 - `plugin/paper-mario-ttyd/tools/foe-notes.ts`: the Tattle Log's table (`battle_monosiri.h`).
 - `plugin/paper-mario-ttyd/tools/foe-battle.ts`: a fighter's record (`battle_unit.h`) and how an area lists its fights (`npcdrv.h`).
+- `plugin/paper-mario-ttyd/tools/foe-drops.ts`: how a fight draws what is left behind (`battle_information.c`) and where its odds lie (`npcdrv.h`).
+- `plugin/paper-mario-ttyd/tools/service-pins.ts`: an inn's record (`data_tables.h`) and what the rooms' scripts call the traders (`rels/`).
+- `plugin/paper-mario-ttyd/guide/thing-places.ts`: what each counter sells (`evt_badgeshop.c`, `rels/`) and the flag of each thing that lies in a
+  room.
 - `plugin/paper-mario-ttyd/tools/foe-pictures.ts`: how the Tattle Log takes a foe's picture, and what Smorg hangs on (`win_log.c`).
 - `plugin/paper-mario-ttyd/tools/paper-model.ts`: a character's file (`animdrv.h`) and how the game poses and draws it (`animdrv.c`).
 - `plugin/paper-mario-ttyd/tools/boss-pins.ts`: how a script stands somebody in a room and starts a fight (`evt_npc.c`, `evt_npc.h`).

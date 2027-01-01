@@ -45,7 +45,7 @@ export function ofThePack(): Counts {
         'map.people': written(MARKED, NOT_TOLD_APART, 'Who has a name in the rooms’ scripts'),
         'ref.people': written(CAST.map(p => p.name), NO_PAGE, 'The story’s own people'),
         'map.items': written(['Items in blocks and chests', 'Items that lie about', 'Badges', 'Star Pieces', 'Shine Sprites'], ['Coins in blocks and bushes', 'What is there only while a job is on'], 'The kinds of thing to pick up that the rooms’ scripts place'),
-        'map.pointsOfInterest': written(['Save blocks', 'Heart blocks', 'Shops', 'The Trouble Center'], ['Inns', 'Cooking', 'Making a partner stronger', 'Star Piece trading'], 'What stands still in a room and serves him'),
+        'map.pointsOfInterest': written(['Save blocks', 'Heart blocks', 'Shops', 'The Trouble Center', 'Inns', 'Cooking', 'Making a partner stronger', 'Star Piece trading', 'Hints and charms', 'The pedlar'], ['The badge shop', 'The Pianta Parlor'], 'What stands still in a room and serves him'),
         'items.carried': written(catalogue.items.map(i => i.label), [], 'The game’s own table of things, and the ranks of a partner'),
         'items.equipment': written(['Badges', 'Boots', 'Hammer'], ['The partner who is out'], 'What the game’s own menu marks as in use'),
         'items.counts': written(['Coins', 'Star Points', 'Star Pieces', 'Shine Sprites', 'Badge Points', 'How many of each thing'], ['Time played'], 'The numbers on the game’s own menu'),
