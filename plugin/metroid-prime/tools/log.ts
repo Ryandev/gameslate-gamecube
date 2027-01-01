@@ -1,10 +1,10 @@
 import { guardNotNull, type Bytes } from '@mabelguide/sdk';
 import type { GcDisc } from '../../gamecube/disc.js';
-import { filesIn, joinLog, parseSavedScans, placesOf, plainText, readWorldLog, textOf, type LogEntry, type LogScan, type ScannedThing, type WorldLog } from '../../metroid/log/read-log.js';
+import { filesIn, joinLog, parseSavedScans, placesOf, plainText, readWorldLog, textOf, type LogEntry, type LogScan, type ScannedRoom, type ScannedThing, type WorldLog } from '../../metroid/log/read-log.js';
 import type { Pak } from '../../metroid/pak.js';
 import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 import { openPrimePak, parseMlvl, stringOf } from './pak.js';
-import { readObjects } from './script.js';
+import { readObjects, readSwitches } from './script.js';
 
 /** The kinds of scan the game's own count is of, as a world's save file numbers them: what else it marks (what Samus picks up, the temple's totems) isn't in it. */
 const GROUPS: Readonly<Record<number, PrimeLogGroup>> = { 1: 'pirate-data', 2: 'chozo-lore', 3: 'creatures' };
@@ -45,20 +45,20 @@ const thingsIn = (pak: Pak, areaId: number): ScannedThing[] =>
     readObjects(
         pak.open('MREA', areaId),
         () => true,
-        ({ properties: c }) => {
+        ({ id, properties: c }) => {
             const own = c.bytes.subarray(c.at);
-            return { at: () => [own.readFloatBE(0), own.readFloatBE(WORD), own.readFloatBE(2 * WORD)], properties: [own], health: () => healthIn(own) };
+            return { id, at: () => [own.readFloatBE(0), own.readFloatBE(WORD), own.readFloatBE(2 * WORD)], properties: [own], health: () => healthIn(own) };
         },
     );
 
 /** What of the log is scanned in one world. */
 export function readLogIn(pak: Pak, world: PrimeWorld, scans: ReadonlyMap<number, LogScan<PrimeLogGroup>>): WorldLog<PrimeWorldId> {
     const files = filesIn(pak);
-    const { rooms } = parseMlvl(pak.read('MLVL', world.mlvl));
-    function* things() {
-        for (const room of rooms) yield thingsIn(pak, room.areaId);
+    const { rooms, relays } = parseMlvl(pak.read('MLVL', world.mlvl));
+    function* scripts(): Generator<ScannedRoom> {
+        for (const { key, startsOn, areaId } of rooms) yield { key, startsOn, things: thingsIn(pak, areaId), switches: readSwitches(pak.open('MREA', areaId), relays) };
     }
-    return readWorldLog(world.id, files, { scans, things: things(), titleOf: ({ id }) => plainText(stringOf(textOf(files, id), TITLE)) });
+    return readWorldLog(world.id, files, { scans, rooms: scripts(), titleOf: ({ id }) => plainText(stringOf(textOf(files, id), TITLE)) });
 }
 
 export function readLog(disc: GcDisc): PrimeLogEntry[] {

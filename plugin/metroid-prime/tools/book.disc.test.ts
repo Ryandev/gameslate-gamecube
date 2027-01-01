@@ -1,19 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { ActorNotesFileSchema, CollectibleEntrySchema, evaluate } from '@mabelguide/sdk';
+import { ActorNotesFileSchema, CollectibleEntrySchema, evaluate, guard } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { BUILD_TIMEOUT_MS, DISC, openDisc } from '../fixtures/disc.js';
 import { fakePrimeMemory } from '../fixtures/fake-prime.js';
 import { CREATURES } from '../guide/creatures.js';
+import { toldByBook, type BookWorld } from '../../metroid/fixtures/told-by-book.js';
+import { PRIME_UPGRADES } from '../items.js';
 import { catalogue } from '../pack.js';
-import { LOG_COUNT, primeState, readPrimeRaw, SCAN_COUNT } from '../source.js';
+import { LOG_COUNT, primeState, readPrimeRaw, SCAN_COUNT, visitedSet } from '../source.js';
 import { PRIME_WORLDS } from '../worlds.js';
 import { withMetroidModule } from '../../testing/wasm.js';
 import { buildCreatures, logBookRows } from './book.js';
 import { readLog, readScans } from './log.js';
 import { readRoomPlaces } from './area-map.js';
-import { openPrimePak } from './pak.js';
+import { openPrimePak, parseMlvl } from './pak.js';
+import { readSwitches } from './script.js';
 
 /* The log book on the player's own disc image, and against the games in the memory dumps. Shapes only, never the disc's numbers. */
 withMetroidModule();
@@ -64,6 +67,54 @@ describe.runIf(DISC)('the log book on the disc', () => {
         expect(rows).toHaveLength(LOG_COUNT);
         expect(new Set(rows.map(r => r.id)).size).toBe(LOG_COUNT);
         for (const r of rows) expect(r.where, r.name).not.toMatch(/undefined|in \.|: \./);
+    });
+
+    it('PRIME-06: no page and no row tells of what comes after the room she has met it in', { timeout: BUILD_TIMEOUT_MS }, () => {
+        const worlds = named();
+        const [notes] = buildCreatures(disc(), worlds);
+        if (notes?.kind !== 'notes') return expect.unreachable('no pages');
+        const pages = Object.values(ActorNotesFileSchema.parse(JSON.parse(notes.json)).actors);
+        const order: readonly string[] = ['space-pirate-frigate', 'tallon-overworld', 'chozo-ruins', 'magmoor-caverns', 'phendrana-drifts', 'phazon-mines', 'impact-crater'];
+        const inOrder = order.map((id): BookWorld => {
+            const found = worlds.find(w => w.world.id === id);
+            guard(found !== undefined, `no world ${id}`);
+            return { visited: visitedSet(found.world.id), name: found.world.name, rooms: found.rooms };
+        });
+        expect(toldByBook({ pages, rows: logBookRows(disc(), worlds) }, inOrder, PRIME_UPGRADES.map(i => i.name))).toEqual([]);
+    });
+
+    it('PRIME-29: every scan the game takes away for good says so, by every switch of the disc', { timeout: BUILD_TIMEOUT_MS }, () => {
+        const log = readLog(disc());
+        const rows = new Map(logBookRows(disc(), named()).map(r => [r.id, r.where]));
+        for (const e of log.filter(e => e.goes)) expect(rows.get(`log-${e.place}`), e.key).toMatch(/scan it when you see it|Scan it in the fight|Best scanned in the fight|no way back/);
+        const goes = (key: string) => log.find(e => e.group === 'creatures' && e.key === key)?.goes;
+        for (const key of ['Ice Shriekbat', 'Ice Parasite', 'Ice Burrower', 'Aqua Drone']) expect(goes(key), key).toBe(true);
+        /* bosses, by the same look; and what is there for good, or comes back */
+        for (const key of ['Flaahgra', 'Thardus', 'Omega Pirate']) expect(goes(key), key).toBe(true);
+        for (const key of ['War Wasp', 'Zoomer', 'Flying Pirate']) expect(goes(key), key).toBe(false);
+    });
+
+    it('PRIME-29: knows the room of every switch, or that no world of the disc has it', { timeout: BUILD_TIMEOUT_MS }, () => {
+        const ours = new Set<number>();
+        const switches = PRIME_WORLDS.flatMap(world => {
+            const pak = openPrimePak(disc().open(world.pak));
+            const { rooms, relays } = parseMlvl(pak.read('MLVL', world.mlvl));
+            for (const r of rooms) {
+                expect(ours.has(r.key), `${world.id}: two rooms of one key`).toBe(false);
+                ours.add(r.key);
+            }
+            return rooms.flatMap(r => readSwitches(pak.open('MREA', r.areaId), relays));
+        });
+        expect(switches.length).toBeGreaterThan(50);
+        const lost = [...new Set(switches.map(s => s.room).filter(key => !ours.has(key)))];
+        /* every other world on the disc, the menus' and those for several players too */
+        const others = [...disc().files.keys()].filter(f => /\.pak$/i.test(f)).flatMap(f => {
+            const pak = openPrimePak(disc().open(f));
+            return pak.ids('MLVL').flatMap(id => parseMlvl(pak.read('MLVL', id)).rooms.map(r => r.key));
+        });
+        expect(others.length).toBeGreaterThan(ours.size);
+        expect(lost.filter(key => others.includes(key))).toEqual([]);
+        expect(lost).toHaveLength(0);
     });
 
     describe.runIf(DIR)('against a game in memory', () => {

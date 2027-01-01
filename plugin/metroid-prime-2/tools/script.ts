@@ -1,7 +1,8 @@
 /*! Derived from PrimeDecomp/echoes (CC0-1.0): the room and script layouts as its CGameArea and ScriptLoader read them */
 import { guard, guardNotNull, type Bytes } from '@mabelguide/sdk';
 import type { ByteRange } from '../../gamecube/disc.js';
-import { withoutLayer } from '../../metroid/area-bits.js';
+import { layerOf, withoutLayer } from '../../metroid/area-bits.js';
+import { switchesOf, type LayerSwitch } from '../../metroid/log/layer-switches.js';
 import { Cursor, type Vec3 } from '../../metroid/cursor.js';
 import type { PlacedThing } from '../../metroid/rooms/room-file.js';
 import { openRoom } from './room-file.js';
@@ -67,9 +68,6 @@ function readObject(c: Cursor, kind: string): ScriptObject {
     return { kind, id, links, properties: readProperties(c) };
 }
 
-/** The layer an object is on, the top bits of its id. */
-const layerOf = (id: number): number => (id >>> 26) & 0x3f;
-
 /** Goes over every object in a room's script, on any of its layers. */
 function eachObject(room: ByteRange, visit: (kind: string, c: Cursor) => void): void {
     for (const script of scriptsOf(room)) {
@@ -132,7 +130,7 @@ export function readStanding(room: ByteRange, startsOn: (layer: number) => boole
     });
 }
 
-const PROPERTY = { active: 0x41435456, model: 0xc27ffa8f, collision: 0x0fc966dc, editor: 0x255a4580, transform: 0x5846524d, name: 0x494e414d, condition: 0xcec16932, conditionItem: 0xd3af8d72, item: 0xa02ef0c4, capacity: 0x28c71b54, world: 0x31ec14bc, area: 0xe0c17804, does: 0x95f8d644 } as const;
+const PROPERTY = { active: 0x41435456, model: 0xc27ffa8f, collision: 0x0fc966dc, editor: 0x255a4580, transform: 0x5846524d, name: 0x494e414d, condition: 0xcec16932, conditionItem: 0xd3af8d72, item: 0xa02ef0c4, capacity: 0x28c71b54, world: 0x31ec14bc, area: 0xe0c17804, does: 0x95f8d644, turned: 0x8249f6c7 } as const;
 
 function editorOf({ id, properties }: ScriptObject): Properties {
     const editor = properties.get(PROPERTY.editor);
@@ -183,6 +181,18 @@ export function readPickups(room: ByteRange): PickupObject[] {
                 relays: relays.filter(r => r.links.some(l => l.message === 'DCTV' && same(l.target, o.id))).map(r => r.id),
             };
         });
+}
+
+/* what a layer's controller is sent: to be there, or not */
+const TURNS: Readonly<Record<string, boolean>> = { INCR: true, LOAD: true, DECR: false, ULOD: false };
+
+/** The layers a room's objects turn on or off, its own and other rooms'. */
+export function switchesIn(objects: readonly ScriptObject[]): LayerSwitch[] {
+    const controllers = objects.flatMap(({ kind, id, properties }) => {
+        const turned = kind === 'SLCT' ? properties.get(PROPERTY.turned) : undefined;
+        return turned ? [{ id, room: turned.readUInt32BE(0), layer: turned.readUInt32BE(4) }] : [];
+    });
+    return switchesOf(controllers, objects.flatMap(o => o.links), message => TURNS[message]);
 }
 
 /* what a special function does, by its number: a Map Station's gives the map */

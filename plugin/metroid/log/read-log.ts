@@ -1,7 +1,9 @@
 import { guard, guardNotNull, type Bytes } from '@mabelguide/sdk';
 import { toMapAxes } from '../axes.js';
+import { layerOf } from '../area-bits.js';
 import { Cursor, type Vec3 } from '../cursor.js';
 import type { Pak } from '../pak.js';
+import { goesForGood, type LayerSwitch, type RoomLayer } from './layer-switches.js';
 
 /*
  * The log book of either game, read from the player's disc: every scan that goes into it, by its place in
@@ -40,6 +42,8 @@ export interface LogEntry<Group extends string = string, WorldId extends string 
     /** what the guide's words for it go by */
     readonly key: string;
     readonly places: readonly LogPlace<WorldId>[];
+    /** the game takes all that is scanned for it away for good, sooner or later */
+    readonly goes: boolean;
 }
 
 /** Tells two forms of one title apart: the one met first is in the lower room. */
@@ -83,6 +87,8 @@ export function findIds({ data }: Bytes, { has, starts }: Wanted): { readonly id
 
 /** An object of a room's script. */
 export interface ScannedThing {
+    /** its id in its room, its layer among its bits */
+    readonly id: number;
     /** in the game's axes */
     readonly at: () => Vec3;
     readonly properties: readonly Bytes[];
@@ -137,29 +143,48 @@ export const plainText = (text: string): string =>
         .replace(/\s+/g, ' ')
         .trim();
 
+/** A room's script, as far as the log book goes. */
+export interface ScannedRoom {
+    /** what scripts name it by */
+    readonly key: number;
+    readonly startsOn: (layer: number) => boolean;
+    readonly things: readonly ScannedThing[];
+    readonly switches: readonly LayerSwitch[];
+}
+
 /** One world's part of the log. */
 export interface WorldLog<WorldId extends string> {
     readonly world: WorldId;
     /** each scan's title, of those whose files are in the world's archive */
     readonly titles: ReadonlyMap<number, string>;
     readonly places: ReadonlyMap<number, readonly LogPlace<WorldId>[]>;
+    /** the layers each scan's things are on */
+    readonly layers: ReadonlyMap<number, readonly RoomLayer[]>;
+    readonly switches: readonly LayerSwitch[];
 }
 
 /** What of the log is scanned in a world's rooms. */
 export function readWorldLog<WorldId extends string>(
     world: WorldId,
     files: ArchiveFiles,
-    { scans, things, titleOf }: { readonly scans: ReadonlyMap<number, LogScan>; readonly things: Iterable<readonly ScannedThing[]>; readonly titleOf: (scan: LogScan) => string },
+    { scans, rooms, titleOf }: { readonly scans: ReadonlyMap<number, LogScan>; readonly rooms: Iterable<ScannedRoom>; readonly titleOf: (scan: LogScan) => string },
 ): WorldLog<WorldId> {
     const places = new Map<number, LogPlace<WorldId>[]>();
+    const layers = new Map<number, RoomLayer[]>();
+    const switches: LayerSwitch[] = [];
     const logged = wanted(scans.keys());
     let room = 0;
-    for (const inRoom of things) {
-        for (const { at, properties, health } of inRoom) {
+    for (const { key, startsOn, things, switches: turned } of rooms) {
+        for (const s of turned) switches.push(s);
+        for (const { id: thing, at, properties, health } of things) {
             const ids = new Set(properties.flatMap(bytes => findIds(bytes, logged).map(f => f.id)));
             if (ids.size === 0) continue;
             const place = { world, room, at: toMapAxes(at()), health: health(), look: lookOf(properties, files) };
-            for (const id of ids) places.set(id, [...(places.get(id) ?? []), place]);
+            const layer = { room: key, layer: layerOf(thing), startsOn: startsOn(layerOf(thing)) };
+            for (const id of ids) {
+                places.set(id, [...(places.get(id) ?? []), place]);
+                layers.set(id, [...(layers.get(id) ?? []), layer]);
+            }
         }
         room++;
     }
@@ -167,17 +192,18 @@ export function readWorldLog<WorldId extends string>(
         const scan = scans.get(id);
         return scan ? [[id, titleOf(scan)] as const] : [];
     }));
-    return { world, titles, places };
+    return { world, titles, places, layers, switches };
 }
 
 /** The whole log, in the worlds' order, then the list's. */
 export function joinLog<Group extends string, WorldId extends string>(scans: ReadonlyMap<number, LogScan<Group>>, worlds: readonly WorldLog<WorldId>[]): LogEntry<Group, WorldId>[] {
+    const switches = worlds.flatMap(w => w.switches);
     const entries = [...scans.values()].map((scan): LogEntry<Group, WorldId> => {
         const places = worlds.flatMap(w => w.places.get(scan.id) ?? []);
         const title = worlds.flatMap(w => w.titles.get(scan.id) ?? [])[0];
         guard(places.length > 0, () => `nothing is scanned as 0x${scan.id.toString(16)}`);
         guardNotNull(title, () => `scan 0x${scan.id.toString(16)} has no title`);
-        return { ...scan, title, key: scan.name ?? title, places };
+        return { ...scan, title, key: scan.name ?? title, places, goes: goesForGood(worlds.flatMap(w => w.layers.get(scan.id) ?? []), switches) };
     });
     const order = (e: LogEntry<Group, WorldId>) => worlds.findIndex(w => w.world === e.places[0]?.world);
     return entries.sort((a, b) => order(a) - order(b) || a.place - b.place);

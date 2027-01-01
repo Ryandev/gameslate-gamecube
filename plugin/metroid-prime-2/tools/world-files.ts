@@ -57,6 +57,8 @@ export interface WorldRoom {
     readonly transform: Affine3;
     /** the room itself (MREA) */
     readonly areaId: number;
+    /** what the scripts of any room name it by */
+    readonly key: number;
     /** its doorways, in the order its script's doors number them */
     readonly docks: readonly WorldDock[];
     /** whether a layer of its script is on when a game begins */
@@ -86,7 +88,7 @@ function readRoom(c: Cursor): Omit<WorldRoom, 'startsOn'> {
     /* the box */
     c.skip(24);
     const areaId = c.u32();
-    c.skip(4);
+    const key = c.u32();
     /* attached rooms, two dependency lists and their offsets */
     c.skip(2 * c.u32());
     c.skip(8 * c.u32());
@@ -102,7 +104,7 @@ function readRoom(c: Cursor): Omit<WorldRoom, 'startsOn'> {
     c.list(c.u32(), () => skipName(c));
     c.skip(4 * c.u32());
     skipName(c);
-    return { nameId, transform, areaId, docks };
+    return { nameId, transform, areaId, key, docks };
 }
 
 /** A world's rooms (areas), Aether's and Dark Aether's, in the order the game numbers them. */

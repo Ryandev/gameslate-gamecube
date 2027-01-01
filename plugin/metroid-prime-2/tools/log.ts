@@ -2,10 +2,10 @@
 import { guard, guardNotNull, type Bytes } from '@mabelguide/sdk';
 import type { GcDisc } from '../../gamecube/disc.js';
 import { Cursor } from '../../metroid/cursor.js';
-import { filesIn, joinLog, parseSavedScans, placesOf, plainText, readWorldLog, textOf, type LogEntry, type LogScan, type WorldLog } from '../../metroid/log/read-log.js';
+import { filesIn, joinLog, parseSavedScans, placesOf, plainText, readWorldLog, textOf, type LogEntry, type LogScan, type ScannedRoom, type WorldLog } from '../../metroid/log/read-log.js';
 import type { Pak } from '../../metroid/pak.js';
 import { PRIME2_WORLDS, type Prime2World, type Prime2WorldId } from '../worlds.js';
-import { placeOf, readObjects, type ScriptObject } from './script.js';
+import { placeOf, readObjects, switchesIn, type ScriptObject } from './script.js';
 import { stringsOf, openPrime2Pak, parseMlvl } from './world-files.js';
 
 /** The log book's own parts, by the names of the tree's branches. */
@@ -100,10 +100,13 @@ export function titleIn(strings: readonly string[], name: string): string {
 export function readLogIn(pak: Pak, world: Prime2World, scans: ReadonlyMap<number, LogScan<Prime2LogGroup>>): WorldLog<Prime2WorldId> {
     const files = filesIn(pak);
     const { rooms } = parseMlvl(pak.read('MLVL', world.mlvl));
-    function* things() {
-        for (const room of rooms) yield readObjects(pak.open('MREA', room.areaId)).map(o => ({ at: () => placeOf(o), properties: [...o.properties.values()], health: () => healthIn(o) }));
+    function* scripts(): Generator<ScannedRoom> {
+        for (const { key, startsOn, areaId } of rooms) {
+            const objects = readObjects(pak.open('MREA', areaId));
+            yield { key, startsOn, things: objects.map(o => ({ id: o.id, at: () => placeOf(o), properties: [...o.properties.values()], health: () => healthIn(o) })), switches: switchesIn(objects) };
+        }
     }
-    return readWorldLog(world.id, files, { scans, things: things(), titleOf: ({ id, name = '' }) => titleIn(stringsOf(textOf(files, id)), name) });
+    return readWorldLog(world.id, files, { scans, rooms: scripts(), titleOf: ({ id, name = '' }) => titleIn(stringsOf(textOf(files, id)), name) });
 }
 
 export function readLog(disc: GcDisc): Prime2LogEntry[] {

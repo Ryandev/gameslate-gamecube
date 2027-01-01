@@ -72,11 +72,11 @@ fast PC; on four cores, more time and less memory.
   artifacts with their count, two Energy Tanks and the Charge Beam, which the game's hints lead to,
   and any upgrade the story went on without. The Charge Beam isn't optional: the way to the
   Quarantine Cave needs it, so Next marks its room, and the Super Missile's, before the cave (PRIME-17).
-- **Creatures, in Ref:** how each is beaten, the rooms it lives in, its health and its picture, and the bosses by
-  themselves. One gets its name once Samus has been where it lives, or has scanned it. Five have no picture, and 20 of the 72
-  no health: where the disc gives more than one number, or none that beats it.
-- **The log book**, on the Items tab: what is left to scan and where, and what can't be had later: the frigate's, and a boss's
-  outside its fight. As many tick as the game itself counts.
+- **Creatures, in Ref:** how each is beaten, the rooms it lives in where the story first meets it, its health and its picture, and the bosses by
+  themselves. One gets its name once Samus has been where it lives, or has scanned it. Five have no picture, and 29 of the 72
+  no health: where the disc gives more than one number, the one it gives what nobody set, or none that beats it.
+- **The log book**, on the Items tab: what is left to scan and where, and what may not be there later: the frigate's, a boss's
+  outside its fight, and what the disc's own scripts take away for good. As many tick as the game itself counts.
 
 ## Limitations
 

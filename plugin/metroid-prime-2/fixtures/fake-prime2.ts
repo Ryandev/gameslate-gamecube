@@ -101,10 +101,11 @@ export function fakePrime2Mem1(f: FakePrime2 = {}): Uint8Array {
         /* the time left stands beside it */
         fake.f32(hintList + i * PRIME2_SIZES.SHintState + 4, 3600);
     });
-    const scans = fake.vector(state + O.ps_scans, SCAN_COUNT, 8);
+    /* where the decomp has the list and the count, written out: by the reader's own names both could be wrong together */
+    const scans = fake.vector(state + 0x59c, SCAN_COUNT, 8);
     for (const place of f.scanned ?? []) fake.u8(scans + place * 8 + 4, 255);
     for (const place of f.halfScanned ?? []) fake.u8(scans + place * 8 + 4, 254);
-    fake.u32(state + O.ps_logDone, f.logDone ?? 0);
+    fake.u32(state + 0x578, f.logDone ?? 0);
     const m = PRIME2_SYMBOLS.stateManager;
     fake.u32(m + O.sm_updateFrame, 1000);
     fake.u32(m + O.sm_initPhase, f.initPhase ?? 3);

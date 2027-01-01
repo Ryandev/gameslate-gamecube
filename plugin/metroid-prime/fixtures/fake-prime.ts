@@ -101,10 +101,11 @@ export function fakePrimeMem1(f: FakePrime = {}): Uint8Array {
         /* its clock, which the pack doesn't read */
         f32(hintList + i * PRIME_SIZES.SHintState + 4, 900);
     });
-    const scans = fake.vector(state + O.ps_scans, SCAN_COUNT, 8);
+    /* where the decomp has the list and the count, written out: by the reader's own names both could be wrong together */
+    const scans = fake.vector(state + 0x170, SCAN_COUNT, 8);
     for (const place of f.scanned ?? []) f32(scans + place * 8 + 4, 1);
     for (const place of f.halfScanned ?? []) f32(scans + place * 8 + 4, 0.99);
-    u32(state + O.ps_logDone, f.logDone ?? 0);
+    u32(state + 0x180, f.logDone ?? 0);
     const m = PRIME_SYMBOLS.stateManager;
     u32(m + O.sm_updateFrame, 1000);
     u32(m + O.sm_initPhase, f.initPhase ?? 2);

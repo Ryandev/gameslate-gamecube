@@ -101,8 +101,11 @@ take the place of the shapes the game's own map screen has. When a room is on sh
   it lives, its health and its picture, from the player's own disc. A page is named once she has been to a room
   it lives in, or has scanned it. Health is left out where the disc's number isn't what beats it, and a picture
   where its model alone doesn't show it. A boss fought in a room she walks
-  through long before keeps its name until she has scanned it or the fight is past, and so does a text of the log book called by it. _(the lead, 2027-01-01)_
+  through long before keeps its name until she has scanned it or the fight is past, and so does a text of the log book called by it.
+  A page is drawn whole once it is named, so it tells of nothing that comes after: no upgrade, no later world (only that
+  there are places further on) and no room called by a boss but on his own. _(the lead, 2027-01-01)_
 - **PRIME-29** The log book is a list of what is left to scan, as many as the game itself counts, each ticked by
-  the game's own record of the scan. A row says the rooms it is scanned in, and when there is no going back for it:
-  on the frigate, and in a fight. One that is in a single room opens the Map there.
+  the game's own record of the scan. A row says the rooms it is scanned in, by PRIME-28's rule, and when there may be no
+  going back for it: on the frigate, in a fight, and where the disc's own scripts take all of it away for good. One that
+  is in a single room opens the Map there.
   _(the lead, 2027-01-01)_

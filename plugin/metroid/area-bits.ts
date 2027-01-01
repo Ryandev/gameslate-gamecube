@@ -27,6 +27,9 @@ const ROOM_AND_OBJECT = 0x3ffffff;
 /** A script object's id without its layer, which the games leave out when they compare two. */
 export const withoutLayer = (id: number): number => id & ROOM_AND_OBJECT;
 
+/** The layer of its room's script an object is on, the top bits of its id. */
+export const layerOf = (id: number): number => (id >>> 26) & 0x3f;
+
 /** How many rooms of the first `rooms` have their bit set. */
 export const countBits = (words: readonly number[], rooms: number): number =>
     Array.from({ length: rooms }, (_, i) => ((words[Math.floor(i / WORD_BITS)] ?? 0) >>> i % WORD_BITS) & 1).filter(bit => bit === 1).length;

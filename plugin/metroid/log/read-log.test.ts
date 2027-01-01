@@ -1,7 +1,7 @@
 import { Bytes } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import type { Pak } from '../pak.js';
-import { filesIn, findIds, joinLog, modelOfLook, parseSavedScans, placesOf, plainText, readWorldLog, textOf, wanted, type LogScan } from './read-log.js';
+import { filesIn, findIds, joinLog, modelOfLook, parseSavedScans, placesOf, plainText, readWorldLog, textOf, wanted, type LogScan, type ScannedRoom } from './read-log.js';
 
 const bytesOf = (...list: (number | string)[]): Bytes =>
     new Bytes(
@@ -63,8 +63,9 @@ describe('PRIME-28, ECHOES-28: the log book as the disc has it', () => {
     it('leaves out the marks in a text', () => expect(plainText('&just=center;Age of\n &push;Anxiety&pop; ')).toBe('Age of Anxiety'));
 
     const scans = new Map([[BEAST, scan(BEAST, 1, 'Ing 1')]]);
-    const thing = (...words: number[]) => ({ at: () => [1, 2, 3] as const, properties: [bytesOf(...words)], health: () => 30 });
-    const world = () => readWorldLog('ruins', filesIn(pak), { scans, things: [[thing(1)], [thing(BEAST, CHARACTER, 3), thing(MODEL, BEAST)]], titleOf: () => 'Ing' });
+    const thing = (...words: number[]) => ({ id: 2 << 26, at: () => [1, 2, 3] as const, properties: [bytesOf(...words)], health: () => 30 });
+    const room = (things: ScannedRoom['things'], switches: ScannedRoom['switches'] = []): ScannedRoom => ({ key: 7, startsOn: layer => layer === 2, things, switches });
+    const world = (switches: ScannedRoom['switches'] = []) => readWorldLog('ruins', filesIn(pak), { scans, rooms: [room([thing(1)]), room([thing(BEAST, CHARACTER, 3), thing(MODEL, BEAST)], switches)], titleOf: () => 'Ing' });
 
     it('knows the room of each thing she scans, its health and its looks, a character before a model', () => {
         const [entry] = joinLog(scans, [world()]);
@@ -73,6 +74,14 @@ describe('PRIME-28, ECHOES-28: the log book as the disc has it', () => {
             ['ruins', 1, 30, { file: CHARACTER, character: 3 }],
             ['ruins', 1, 30, { file: MODEL }],
         ]);
+    });
+
+    it('PRIME-29, ECHOES-29: says what is taken away for good', () => {
+        expect(joinLog(scans, [world()])[0]?.goes).toBe(false);
+        expect(joinLog(scans, [world([{ room: 7, layer: 2, on: false }])])[0]?.goes).toBe(true);
+        /* by a switch in another world */
+        const far = readWorldLog('snow', filesIn(pak), { scans, rooms: [room([], [{ room: 7, layer: 2, on: false }])], titleOf: () => 'Ing' });
+        expect(joinLog(scans, [world(), far])[0]?.goes).toBe(true);
     });
 
     it('fails on a scan nothing in any room has', () => {

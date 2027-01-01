@@ -27,6 +27,7 @@ function placesOf(named: readonly NamedWorld[]): LogPlaces<Prime2LogGroup, Prime
         worlds: PRIME2_WORLDS,
         roomName: (world, room) => roomOf(world, room).name,
         visited: (world, room) => ({ bit: { set: visitedSet(world), ...areaBit(room) } }),
+        isLater: (world, room) => roomOf(world, room).dark,
         unset: UNSET_HEALTH,
         groups: { creatures: 'Creature', 'luminoth-lore': 'Luminoth Lore', 'pirate-logs': 'Pirate Log', 'trooper-logs': 'Trooper Log', research: 'Research' },
     };

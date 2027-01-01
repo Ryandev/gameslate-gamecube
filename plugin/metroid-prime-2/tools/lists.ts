@@ -15,7 +15,7 @@ export const LISTS_ID = 'lists';
 /** The lists of the file, by the catalogue's set id. */
 export const LISTED_KINDS = ['energy-tanks', 'missiles', 'power-bombs', 'beam-ammo', 'temple-keys', 'sky-temple-keys'] as const satisfies readonly PickupKind[];
 
-type ListedRoom = Pick<PlacedRoom, 'index' | 'name' | 'shownByStation'>;
+type ListedRoom = Pick<PlacedRoom, 'index' | 'name' | 'dark' | 'shownByStation'>;
 export interface NamedWorld {
     readonly world: Prime2World;
     readonly rooms: readonly ListedRoom[];

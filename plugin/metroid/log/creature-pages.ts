@@ -19,8 +19,8 @@ export interface CreatureWords {
     readonly noHealth?: true;
     /** its model alone doesn't show it: made of light, or of parts the game puts together */
     readonly noPicture?: true;
-    /** by its key, an entry to keep back though she has been to its room, or a later fight's: what says she has met it */
-    readonly late?: Readonly<Record<string, Condition>>;
+    /** by its key, an entry to keep back though she has been to its room, or a later fight's: what says she has met it, or its own scan alone */
+    readonly late?: Readonly<Record<string, Condition | 'scanned'>>;
     /** fought along with a boss, and scanned nowhere else */
     readonly withBoss?: true;
 }
@@ -34,9 +34,12 @@ export const keptBack = (words: CreatureWords, met: Condition): CreatureWords =>
 export const unpictured = (words: CreatureWords): CreatureWords => ({ ...words, noPicture: true });
 
 export interface CreaturePlaces<WorldId extends string> {
+    /** in the order the story comes to them */
     readonly worlds: readonly { readonly id: WorldId; readonly name: string }[];
-    /** a world no page names before it must: only what lives nowhere else says so */
+    /** the world whose filter a page is under only when it lives nowhere else */
     readonly last?: WorldId;
+    /** a room of its world's other half, which she is in long after the first */
+    readonly isLater?: (world: WorldId, room: number) => boolean;
     readonly roomName: (world: WorldId, room: number) => string;
     readonly visited: (world: WorldId, room: number) => Condition;
     /** the health the game's editor gives a thing nobody set one for */
@@ -70,20 +73,36 @@ export function roomsLine(names: readonly string[]): string {
 /** Each room something is in, once. */
 export const roomsOfPlaces = <WorldId extends string>(places: readonly LogPlace<WorldId>[]): LogPlace<WorldId>[] => [...new Map(places.map(p => [`${p.world}-${p.room}`, p])).values()];
 
-/** Where it is met, a line a world. */
-export function whereLines<WorldId extends string>(places: readonly LogPlace<WorldId>[], { worlds, last, roomName }: CreaturePlaces<WorldId>): string[] {
-    const lines = worlds.flatMap(w => {
-        const names = roomsOfPlaces(places)
-            .filter(p => p.world === w.id)
-            .map(p => roomName(w.id, p.room));
-        return names.length > 0 ? [{ id: w.id, line: `${w.name}: ${roomsLine(names)}` }] : [];
-    });
-    return (lines.length > 1 ? lines.filter(l => l.id !== last) : lines).map(l => l.line);
+const FURTHER_ON = 'And in places further on';
+const IN_SEVERAL = 'In more than one world';
+
+/** The name a page or a boss's fight goes by. */
+export const titleOf = (words: CreatureWords): string => words.title ?? words.of[0] ?? '';
+/** Whether a room is called by one of these bosses: only his own line names it. */
+export const tellsOfBoss = (room: string, words: readonly CreatureWords[]): boolean => words.some(w => w.isBoss && room.includes(titleOf(w)));
+
+/**
+ * Where it is met: the rooms of the first world she can meet it in, and that there are more. A row and a
+ * page are drawn whole once she has met it there, so they name no world that comes after.
+ */
+export function whereLines<WorldId extends string>(places: readonly LogPlace<WorldId>[], { worlds, isLater, roomName }: CreaturePlaces<WorldId>, bosses: readonly CreatureWords[] = []): string[] {
+    const rooms = roomsOfPlaces(places);
+    const quiet = rooms.filter(p => !tellsOfBoss(roomName(p.world, p.room), bosses));
+    const told = quiet.length > 0 ? quiet : rooms;
+    const first = worlds.find(w => told.some(p => p.world === w.id));
+    guard(first !== undefined, 'lives in no world');
+    const there = told.filter(p => p.world === first.id);
+    const early = told.filter(p => !isLater?.(p.world, p.room));
+    const named = early.length > 0 ? early.filter(p => p.world === first.id) : there;
+    /* which she comes to first, the other half of one world or the first of another, nobody can say */
+    if (named.length === 0) return [IN_SEVERAL];
+    return [`${first.name}: ${roomsLine(named.map(p => roomName(p.world, p.room)))}`, ...(named.length < rooms.length ? [FURTHER_ON] : [])];
 }
 
 /** That she has met an entry: been to a room of it, or come to the fight there. */
 export function entryMet<WorldId extends string>(e: LogEntry<string, WorldId>, words: CreatureWords | undefined, visited: CreaturePlaces<WorldId>['visited']): Condition[] {
     const late = words?.late?.[e.key];
+    if (late === 'scanned') return [scanned(e.place)];
     return late ? [late] : roomsOfPlaces(e.places).map(p => visited(p.world, p.room));
 }
 
@@ -105,7 +124,7 @@ export function creaturePages<WorldId extends string>(words: readonly CreatureWo
             slug,
             {
                 name: title,
-                where: whereLines(told, places),
+                where: whereLines(told, places, words.filter(other => other !== w)),
                 seenWhen: { any: [...entries.map(e => scanned(e.place)), ...entries.flatMap(e => entryMet(e, w, places.visited))] },
                 tip: w.how,
                 filters: { area: areas, ...(w.isBoss ? { kind: ['boss'] } : {}) },

@@ -39,6 +39,8 @@ export interface WorldRoom {
     readonly transform: Affine3;
     /** the room itself (MREA) */
     readonly areaId: number;
+    /** what the scripts of any room name it by */
+    readonly key: number;
     /** its doorways */
     readonly docks: readonly WorldDock[];
     /** whether a layer of its script is on as a game begins */
@@ -101,7 +103,7 @@ export function parseMlvl(bytes: Bytes): WorldFile {
         /* the box */
         c.skip(24);
         const areaId = c.u32();
-        c.skip(4);
+        const key = c.u32();
         /* attached rooms, two dependency lists and their offsets */
         c.skip(2 * c.u32());
         c.skip(8 * c.u32());
@@ -113,7 +115,7 @@ export function parseMlvl(bytes: Bytes): WorldFile {
             const middle = (axis: 0 | 1 | 2): number => corners.reduce((sum, p) => sum + p[axis], 0) / corners.length;
             return { to, at: [middle(0), middle(1), middle(2)] as const };
         });
-        return { nameId, transform, areaId, docks };
+        return { nameId, transform, areaId, key, docks };
     });
     const mapId = c.u32();
     const layers = readLayers(c, count);

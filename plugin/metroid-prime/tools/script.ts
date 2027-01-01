@@ -1,7 +1,8 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): the room and script layouts as its CGameArea and ScriptLoader read them */
 import { guard } from '@mabelguide/sdk';
 import type { ByteRange } from '../../gamecube/disc.js';
-import { withoutLayer } from '../../metroid/area-bits.js';
+import { layerOf, withoutLayer } from '../../metroid/area-bits.js';
+import { switchesOf, type LayerController, type LayerSwitch } from '../../metroid/log/layer-switches.js';
 import { Cursor, inWorld, type Affine3, type Vec3 } from '../../metroid/cursor.js';
 import type { PlacedThing, ThingCollision } from '../../metroid/rooms/room-file.js';
 import { openRoom } from './room-file.js';
@@ -125,9 +126,30 @@ export const readTeleporters = (room: ByteRange): number[] =>
         },
     );
 
+/* of a special function: turns a layer of a room's script, on or off by what it is sent */
+const LAYER_CONTROLLER = 16;
+const TURNS: Readonly<Record<number, boolean>> = { 7: true, 5: false };
+
+/** A special function that turns a layer: past its turn and what it does, a text and three numbers, then the room and the layer. */
+function findController({ kind, id, properties: c }: ScriptObject): LayerController | undefined {
+    if (kind !== SPECIAL_FUNCTION) return undefined;
+    vecOf(c);
+    c.skip(TURN_BYTES);
+    if (c.u32() !== LAYER_CONTROLLER) return undefined;
+    const textEnd = c.bytes.indexOf(0, c.at);
+    guard(textEnd >= 0, 'a special function’s text has no end');
+    c.at = textEnd + 1 + 3 * 4;
+    return { id, room: c.u32(), layer: c.u32() };
+}
+
+/** The layers a room's script turns on or off, its own and other rooms'; `relays` are sent to it from its world. */
+export function readSwitches(room: ByteRange, relays: readonly ScriptLink[]): LayerSwitch[] {
+    const all = readObjects(room, () => true, o => ({ links: o.links, controller: findController(o) }));
+    return switchesOf(all.flatMap(o => o.controller ?? []), [...all.flatMap(o => o.links), ...relays], message => TURNS[message]);
+}
+
 /* what takes a thing out of its room: switched off or over, or broken bit by bit (EScriptObjectMessage) */
 const REMOVES: ReadonlySet<number> = new Set([4, 5, 17]);
-const LAYER_SHIFT = 26;
 const NO_FILE = 0xffffffff;
 const WORD = 4;
 /* an animation: its character's file, which of its looks and its first move */
@@ -228,7 +250,7 @@ export function readStanding(room: ByteRange, transform: Affine3, startsOn: (lay
         () => true,
         ({ kind, id, links, properties }) => {
             for (const l of links) if (REMOVES.has(l.message)) removed.add(withoutLayer(l.target));
-            if ((kind !== ACTOR && kind !== PLATFORM) || !startsOn(id >>> LAYER_SHIFT)) return [];
+            if ((kind !== ACTOR && kind !== PLATFORM) || !startsOn(layerOf(id))) return [];
             const { active, ...thing } = kind === ACTOR ? readActor(properties, transform) : readPlatform(properties, transform);
             return active && thing.model !== NO_FILE ? [{ id, thing }] : [];
         },

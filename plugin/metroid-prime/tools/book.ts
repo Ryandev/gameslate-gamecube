@@ -12,6 +12,11 @@ import { readLog, type PrimeLogGroup } from './log.js';
 import { openPrimePak } from './pak.js';
 import { FORMAT } from './room-file.js';
 
+/* what the game's editor gives a thing nobody set a health for */
+const UNSET_HEALTH = 5;
+/* as the story comes to them; the list of worlds is the disc's */
+const IN_ORDER: readonly PrimeWorldId[] = ['space-pirate-frigate', 'tallon-overworld', 'chozo-ruins', 'magmoor-caverns', 'phendrana-drifts', 'phazon-mines', 'impact-crater'];
+
 /* What Build makes of the log book: the list of what is left to scan, and Ref's pages of creatures with their pictures. */
 
 function placesOf(named: readonly NamedWorld[]): LogPlaces<PrimeLogGroup, PrimeWorldId> {
@@ -21,7 +26,8 @@ function placesOf(named: readonly NamedWorld[]): LogPlaces<PrimeLogGroup, PrimeW
         return room;
     };
     return {
-        worlds: PRIME_WORLDS,
+        worlds: [...PRIME_WORLDS].sort((a, b) => IN_ORDER.indexOf(a.id) - IN_ORDER.indexOf(b.id)),
+        unset: UNSET_HEALTH,
         last: 'impact-crater',
         roomName: (world, room) => roomOf(world, room).name,
         visited: (world, room) => ({ bit: { set: visitedSet(world), ...areaBit(room) } }),
