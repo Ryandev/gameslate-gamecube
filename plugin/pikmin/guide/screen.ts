@@ -27,7 +27,7 @@ export const MOVES: ReferenceSection = {
     intro: 'What Olimar can do, and how.',
     entries: [
         ...Object.values(MOVES_OF_BOTH),
-        move('bomb', 'Take up a bomb rock', 'B Button over yellow Pikmin beside one, and one of them picks it up. A Button throws it, and it goes to work with the rock.'),
-        move('home', 'Send them home', 'A Button under an Onion opens it: put in those you don’t need, and take out others.'),
+        move('bomb', 'Take up a bomb rock', ['B Button', 'then A Button'], 'Whistle over yellow Pikmin beside one, and one of them picks it up. Thrown, it goes to work with the rock.'),
+        move('home', 'Send them home', ['A Button'], 'Under an Onion, it opens: put in those you don’t need, and take out others.'),
     ],
 };

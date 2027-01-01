@@ -170,3 +170,8 @@ and the four areas above ground; the caves, Missions and Ref come after.
 - **PIKTWO-74** A cave's count in Inventory opens the list of its treasures, once he has been down it: each by its sublevel until
   he has it, and then by its name. One a creature has says so. What the pod holds is ticked, and counted for the cave, at once.
   The list has no worth, no weight and no place. _(the lead, 2027-01-01)_
+- **PIKTWO-75** Ref lists what is in the way, by kind, above ground and down the caves, each with who gets past it, ticked once he
+  has them. Gas is told of once he has met the Pikmin it does nothing to. _(the lead, 2027-01-01)_
+- **PIKTWO-76** Each move in Ref shows the buttons it takes, in order, and its words don't say them again. _(the lead, 2027-01-01)_
+- **PIKTWO-77** Inventory opens with a line that says the day, and down a cave the sublevel; it isn't there in the menus. _(the
+  lead, 2027-01-01)_

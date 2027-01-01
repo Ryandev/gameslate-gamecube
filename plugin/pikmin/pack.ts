@@ -5,7 +5,7 @@ import { BEST_SET, bestResults } from './best.js';
 import { NOT_MET } from './creatures.js';
 import { manual, reference } from './guide/manual.js';
 import { CREATURE_NOTES, CREATURES } from './guide/creature-notes.js';
-import { creaturesNear, dayQuestions } from './guide/both-games.js';
+import { creaturesNear, dayLine, dayQuestions } from './guide/both-games.js';
 import { partsList } from './guide/parts-list.js';
 import { missions, missionSections } from './guide/missions.js';
 import { walkthrough } from './guide/walkthrough.js';
@@ -48,7 +48,7 @@ export const catalogue: Catalogue = {
     ],
     flagSets: [BEST_SET],
     inventoryLayouts: [
-        { kind: 'counters', id: 'today', title: 'Today', counters: [DAY_COUNTER, 'dayLeft', NEEDED_COUNTER, PARTS_COUNTER], hideMissing: true },
+        { kind: 'counters', id: 'today', title: 'Today', counters: ['dayLeft', NEEDED_COUNTER, PARTS_COUNTER], hideMissing: true },
         { kind: 'counters', id: 'field', title: 'Outside', counters: SHOWN_ORDER.map(inFieldCounter), hideMissing: true },
         { kind: 'counters', id: 'onions', title: 'In the Onions', counters: SHOWN_ORDER.map(inOnionCounter), hideMissing: true },
         ...SHOWN_ORDER.map(c => ({ kind: 'counters' as const, id: `${c}-onion`, title: `${COLOUR_NAMES[c]} Onion`, counters: GROWTH.map(g => grownCounter(c, g)), hideMissing: true })),
@@ -97,6 +97,9 @@ export const pikminPack: GamePack = {
     world: { unitsPerMeter: 14 },
     theme: themeFromSeeds({ base: '#17301a', accent: '#f2b33d', page: ['#e4f2cf', '#86b563'] }),
     catalogue,
-    ui: { timelines: bestResults },
+    ui: {
+        timelines: bestResults,
+        statusStrip: ({ counters: c = {} }) => dayLine(c[DAY_COUNTER], `Day ${c[DAY_COUNTER]} of ${LAST_DAY}`),
+    },
     describeState,
 };

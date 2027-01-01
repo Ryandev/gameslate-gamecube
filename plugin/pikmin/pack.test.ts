@@ -39,7 +39,9 @@ describe('the pack', () => {
         const row = (catalogue.counterRow ?? []).flatMap(c => (c.kind === 'count' ? [c.counter] : []));
         const shown = [...row, ...catalogue.inventoryLayouts.flatMap(l => (l.kind === 'counters' ? l.counters : []))];
         expect(shown.filter((id, i) => shown.indexOf(id) !== i)).toEqual([]);
-        expect([...shown, 'health', 'healthMax'].sort()).toEqual(read);
+        expect(shown).not.toContain('day');
+        /* the line at the top says the day (PIKMIN-59) */
+        expect([...shown, 'day', 'health', 'healthMax'].sort()).toEqual(read);
     });
 
     it('has a switch for every kind of pin the maps carry, and no other', () => {
@@ -250,13 +252,42 @@ describe('the pack', () => {
         const section = (id: string) => catalogue.reference.find(s => s.id === id)?.entries ?? [];
         expect(section('on_screen').length).toBeGreaterThan(6);
         expect(section('moves').length).toBeGreaterThan(8);
-        expect(section('moves').filter(e => !/Button|C-Stick/.test(e.summary ?? '')).map(e => e.id)).toEqual([]);
         expect(section('people').map(e => e.title)).toEqual(['Captain Olimar', 'The Pikmin', 'The Onions', 'The Dolphin', 'His family']);
         const late = [...AREAS.slice(1).map(a => a.name), ...SURPRISES.map(s => CREATURE_PAGES.find(p => p.id === s.id)?.title ?? ''), ...PARTS.map(p => p.name)];
         const said = JSON.stringify(['on_screen', 'moves', 'people'].map(section));
         expect(late.filter(name => said.includes(name))).toEqual([]);
         const shownIn = new Set(catalogue.manual?.sections.flatMap(s => ['ref' in s ? s.ref : '', 'soFar' in s ? s.soFar : '']));
         expect(catalogue.reference.filter(s => !shownIn.has(s.id)).map(s => s.id)).toEqual([]);
+    });
+
+    it('PIKMIN-43: what came before the game is told from the start', () => {
+        const before = catalogue.manual?.sections.flatMap(s => (s.kind === 'story' ? [s.ref] : []))[0];
+        const told = catalogue.reference.find(r => r.id === before)?.entries ?? [];
+        expect(told.map(e => e.revealWhen)).toEqual([undefined]);
+        expect(told[0]?.summary?.length).toBeGreaterThan(40);
+    });
+
+    it('PIKMIN-58: what is in the way says who gets him past it, and ticks each once he has them', () => {
+        const ways = catalogue.reference.find(r => r.id === 'way_on')?.entries ?? [];
+        const open = (onions: number): string[] => ways.filter(w => w.done !== undefined && evaluate(w.done, stateOf({ onions }), {}) === 'met').map(w => w.title);
+        expect(ways.filter(w => !/Pikmin/.test(w.needsText ?? '')).map(w => w.title)).toEqual([]);
+        expect(ways).toHaveLength(8);
+        expect(open(0)).toEqual([]);
+        expect(open(0b010)).toEqual(['Soft wall', 'Hard wall', 'A bridge or ramp not yet built', 'Box to push', 'Jets of fire']);
+        expect(open(0b111)).toHaveLength(ways.length);
+    });
+
+    it('PIKMIN-59: Inventory opens with the day, and has no such line in the menus', () => {
+        const line = (f: FakePikmin) => pikminPack.ui?.statusStrip?.(stateOf(f));
+        expect(line({ day: 12, parts: ['ust5', 'uf01'] })).toEqual({ label: 'Day 12 of 30', icon: 'day' });
+        expect(line({ at: null, screen: SCREEN.files })).toBeNull();
+    });
+
+    it('PIKMIN-60: each move shows its buttons, and its words go on from them', () => {
+        const moves = catalogue.reference.find(r => r.id === 'moves')?.entries ?? [];
+        expect(moves.filter(({ sequence = [] }) => !sequence.some(button => /(Button|C-Stick|Control Pad)$/.test(button))).map(m => m.title)).toEqual([]);
+        /* said once: the words under the buttons go on from them */
+        expect(moves.filter(({ summary = '' }) => /Button|C-Stick|Control Pad/.test(summary)).map(m => m.title)).toEqual([]);
     });
 
     it('PIKMIN-51: the chat asks about the day he is in, and nothing in the menus', () => {

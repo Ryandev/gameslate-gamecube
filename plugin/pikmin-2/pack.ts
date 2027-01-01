@@ -1,5 +1,5 @@
 import { guard, themeFromSeeds, type Catalogue, type Condition, type GamePack, type GameState } from '@mabelguide/sdk';
-import { creaturesNear, dayQuestions } from '../pikmin/guide/both-games.js';
+import { creaturesNear, dayLine, dayQuestions } from '../pikmin/guide/both-games.js';
 import { BEST_SET, bestResults } from './best.js';
 import { berryCounter, caveCounter, caveFlag, COLOUR_NAMES, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, hasBeen, hasMet, insideCounter, LEVEL_COUNTER, PARTNER_COUNTER, PINK_COUNTER, POD_COUNTER, POKOS_COUNTER, SHOWN_ORDER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER, type Spray } from './flags.js';
 import { CAVE_SET } from './cave-treasures.js';
@@ -83,7 +83,7 @@ export const catalogue: Catalogue = {
     ],
     flagSets: [BEST_SET, LEVEL_SET, CAVE_SET],
     inventoryLayouts: [
-        { kind: 'counters', id: 'today', title: 'Today', counters: [DAY_COUNTER, 'dayLeft', LEVEL_COUNTER, POD_COUNTER, PARTNER_COUNTER], hideMissing: true },
+        { kind: 'counters', id: 'today', title: 'Today', counters: ['dayLeft', POD_COUNTER, PARTNER_COUNTER], hideMissing: true },
         { kind: 'counters', id: 'ship', title: 'The ship', counters: [POKOS_COUNTER, DEBT_COUNTER, TREASURES_COUNTER], hideMissing: true },
         { kind: 'counters', id: 'field', title: 'Outside', counters: [...SHOWN_ORDER, 'bulbmin' as const].map(fieldCounter), hideMissing: true },
         { kind: 'counters', id: 'inside', title: 'In the Onions and the ship', counters: SHOWN_ORDER.map(insideCounter), hideMissing: true },
@@ -142,5 +142,8 @@ export const pikmin2Pack: GamePack = {
     theme: themeFromSeeds({ base: '#16283a', accent: '#f0a03c', page: ['#dcecf5', '#7fae6a'] }),
     catalogue,
     describeState,
-    ui: { timelines: bestResults },
+    ui: {
+        timelines: bestResults,
+        statusStrip: ({ counters: c = {} }) => dayLine(c[DAY_COUNTER], `Day ${c[DAY_COUNTER]}${c[LEVEL_COUNTER] === undefined ? '' : `, sublevel ${c[LEVEL_COUNTER]}`}`),
+    },
 };

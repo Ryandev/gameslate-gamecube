@@ -234,9 +234,26 @@ describe('Ref', () => {
         expect(refTitles(stateOf({}), 'on_screen').length).toBeGreaterThan(6);
         const moves = (f: FakePikmin2) => (reference.find(r => r.id === 'moves')?.entries ?? []).filter(r => holds(r.revealWhen, stateOf(f)));
         const early = moves({ met: BASIC });
-        expect(early.every(r => /Button|C-Stick/.test(r.summary ?? ''))).toBe(true);
-        expect(early.map(r => `${r.title} ${r.summary}`).join(' ')).not.toMatch(/purple|spray|Control Pad/i);
+        expect(early.map(r => `${r.title} ${r.summary} ${(r.sequence ?? []).join(' ')}`).join(' ')).not.toMatch(/purple|spray|Control Pad/i);
         expect(moves({ met: ALL_MET, sprays: [{ count: 1, berries: 0 }, { count: 1, berries: 0 }] })).toHaveLength(early.length + 3);
+    });
+
+    it('PIKTWO-75: what is in the way says who gets past it, ticked once he has them; gas only once he has met who stands it', () => {
+        const ways = reference.find(r => r.id === 'way_on')?.entries ?? [];
+        const open = (f: FakePikmin2): string[] => ways.filter(w => w.done !== undefined && holds(w.done, stateOf(f))).map(w => w.title);
+        expect(ways.filter(w => !/Pikmin/.test(w.needsText ?? '')).map(w => w.title)).toEqual([]);
+        expect(open({ onions: 0, met: 0 })).toEqual([]);
+        expect(open({ onions: 0b010, met: 0 })).toEqual(['White gate', 'Black gate', 'A bridge or ramp not yet built', 'Paper bag', 'Seesaw block', 'Jets of fire']);
+        expect(open({ onions: 7, met: ALL_MET })).toHaveLength(ways.length);
+        expect(refTitles(stateOf({ met: BASIC }), 'way_on')).toHaveLength(ways.length - 1);
+        expect(JSON.stringify(ways.filter(w => w.revealWhen === undefined))).not.toMatch(/white Pikmin|purple/i);
+    });
+
+    it('PIKTWO-76: each move shows its buttons, and its words go on from them', () => {
+        const moves = reference.find(r => r.id === 'moves')?.entries ?? [];
+        expect(moves.filter(({ sequence = [] }) => !sequence.some(button => /(Button|C-Stick|Control Pad)$/.test(button))).map(m => m.title)).toEqual([]);
+        /* said once: the words under the buttons go on from them */
+        expect(moves.filter(({ summary = '' }) => /Button|C-Stick|Control Pad/.test(summary)).map(m => m.title)).toEqual([]);
     });
 
     it('PIKTWO-68: of the two numbers over a load, the upper is how many it takes, wherever they are told', () => {

@@ -1,6 +1,7 @@
 import { checkCatalogue, evaluate, findNextStep, getCounterView, spoilerProblems, themeProblems, type Condition, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { fakePikmin2Mem1, fakePikmin2Memory, type FakePikmin2 } from './fixtures/fake-pikmin-2.js';
+import { STATE } from './addresses.js';
 import { kitHeld } from './kit.js';
 import { catalogue, pikmin2Pack } from './pack.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
@@ -28,7 +29,8 @@ describe('the pack', () => {
         const read = [...new Set([...Object.keys(stateOf(EVERYTHING).counters ?? {}), ...Object.keys(stateOf({ ...EVERYTHING, course: 0, cave: ['t_01', 0] }).counters ?? {})])].sort();
         expect(read).toEqual(catalogue.counters.map(c => c.id).sort());
         const shown = catalogue.inventoryLayouts.flatMap(l => (l.kind === 'counters' ? l.counters : []));
-        expect([...shown, 'health', 'healthMax'].sort()).toEqual(read);
+        /* the line at the top says the day and the sublevel (PIKTWO-77) */
+        expect([...shown, 'day', 'sublevel', 'health', 'healthMax'].sort()).toEqual(read);
     });
 
     it('PIKTWO-14: a colour, a spray, an area and a cave show only once he knows of them', () => {
@@ -117,5 +119,12 @@ describe('the pack', () => {
         const s = { ...stateOf({ course: 0 }), enemies: [{ label: 'Dwarf Bulborb' }, { label: 'Dwarf Bulborb' }, { label: '?' }].map((e, i) => ({ id: `e${i}`, x: 0, y: 0, z: 0, ...e })) };
         const line = (pikmin2Pack.describeState?.(s) ?? []).find(l => l.includes('Bulborb'));
         expect(line).toBe('Creatures in this area: Dwarf Bulborb (2)');
+    });
+
+    it('PIKTWO-77: Inventory opens with the day, and the sublevel down a cave, and has no such line in the menus', () => {
+        const line = (f: FakePikmin2) => pikmin2Pack.ui?.statusStrip?.(stateOf(f));
+        expect(line({ day: 12 })).toEqual({ label: 'Day 12', icon: 'day' });
+        expect(line({ day: 12, cave: ['f_02', 2] })).toMatchObject({ label: 'Day 12, sublevel 3' });
+        expect(line({ state: STATE.file })).toBeNull();
     });
 });

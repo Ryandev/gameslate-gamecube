@@ -1,4 +1,4 @@
-import { actorLabelToSlug, guardNotNull, type ActorFacts, type Catalogue, type Condition, type GameState, type HintGraph, type ReferenceEntry, type Walkthrough } from '@mabelguide/sdk';
+import { actorLabelToSlug, guardNotNull, type ActorFacts, type Catalogue, type Condition, type GameState, type HintGraph, type ReferenceEntry, type StatusStripView, type Walkthrough } from '@mabelguide/sdk';
 
 /*
  * What is the same in Pikmin and Pikmin 2, in our own words: the moves and the parts of the screen
@@ -8,7 +8,16 @@ import { actorLabelToSlug, guardNotNull, type ActorFacts, type Catalogue, type C
 
 const entry = (kind: string) => (id: string, title: string, summary: string, revealWhen?: Condition): ReferenceEntry => ({ id: `${kind}-${id}`, title, summary, ...(revealWhen ? { revealWhen } : {}) });
 export const screenPart = entry('screen');
-export const move = entry('move');
+
+/** A move, with the buttons it takes in the order they are pressed. */
+export const move = (id: string, title: string, buttons: string[], summary: string, revealWhen?: Condition): ReferenceEntry => ({ ...entry('move')(id, title, summary, revealWhen), sequence: buttons });
+
+/** What bars the way, and what gets him past it. `opens`: once he has what it takes. */
+export const inTheWay = (id: string, title: string, { summary, needsText, opens, revealWhen }: { readonly summary: string; readonly needsText: string; readonly opens: Condition; readonly revealWhen?: Condition }): ReferenceEntry => ({ ...entry('way')(id, title, summary, revealWhen), needsText, done: opens });
+export const WAY_ON_TEXT = { title: 'What is in the way', intro: 'What gets you past each. One you can deal with is ticked.' } as const;
+
+/** The line at the top of Inventory. */
+export const dayLine = (day: number | undefined, label: string): StatusStripView | null => (day === undefined ? null : { label, icon: 'day' });
 
 export const SCREEN = {
     sun: screenPart('sun', 'The sun, along the top', 'How far the day has gone. When it reaches the last dot on the right, the day ends.'),
@@ -18,15 +27,15 @@ export const SCREEN = {
 
 /** The moves either game has, in the order they are told. */
 export const MOVES_OF_BOTH = {
-    throw: move('throw', 'Throw one at a time', 'A Button, again and again. On a creature’s back they hold on; on its legs they are shaken off.'),
-    up: move('up', 'Throw up to a ledge', 'Stand close under it and press A Button. Yellow ones get highest.'),
-    swarm: move('swarm', 'Send everyone', 'Push the C-Stick at it: the whole group goes at once.'),
-    steer: move('steer', 'Go round an edge', 'Hold the C-Stick away from the water or the drop, and the group walks beside you, not behind you.'),
-    call: move('call', 'Call them off', 'Hold B Button with the ring over them. They drop what they do, so do it before a creature shakes or bites.'),
-    rescue: move('rescue', 'Put out a fire, or save one from the water', 'B Button over those that burn or drown.'),
-    sort: move('sort', 'Take one colour along', 'X Button, and the group splits up by colour. B Button over those you want.'),
-    pluck: move('pluck', 'Pluck', 'A Button beside a sprout.'),
-    punch: move('punch', 'Punch', 'A Button with no Pikmin beside you. It does for something small.'),
+    throw: move('throw', 'Throw one at a time', ['A Button'], 'Again and again. On a creature’s back they hold on; on its legs they are shaken off.'),
+    up: move('up', 'Throw up to a ledge', ['A Button'], 'Stand close under it first. Yellow ones get highest.'),
+    swarm: move('swarm', 'Send everyone', ['C-Stick'], 'Push it at them: the whole group goes at once.'),
+    steer: move('steer', 'Go round an edge', ['Hold C-Stick'], 'Push it away from the water or the drop, and the group walks beside you, not behind you.'),
+    call: move('call', 'Call them off', ['Hold B Button'], 'Keep the ring over them. They drop what they do, so do it before a creature shakes or bites.'),
+    rescue: move('rescue', 'Put out a fire, or save one from the water', ['B Button'], 'Keep the ring over those that burn or drown.'),
+    sort: move('sort', 'Take one colour along', ['X Button', 'then B Button'], 'The group splits up by colour. Then whistle over those you want.'),
+    pluck: move('pluck', 'Pluck', ['A Button'], 'Stand beside a sprout.'),
+    punch: move('punch', 'Punch', ['A Button'], 'With no Pikmin beside you. It does for something small.'),
 } as const;
 
 export const HOW_TO_BEAT = {

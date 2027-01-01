@@ -29,41 +29,142 @@
         "moves",
         "on_screen",
         "colours",
+        "way_on",
         "before",
         "story",
         "people",
         "creatures"
     ],
     "links": [],
+    "pictures": [],
+    "featureList": 2,
+    "notInGameReasons": {
+        "map.floors": "No place has a second floor",
+        "map.floorNames": "No place has a second floor",
+        "map.floorsBelow": "No place has a second floor",
+        "map.overworld": "The places of the game are not joined to each other",
+        "map.areaNames": "Every drawing is of one named area",
+        "map.secretAreasHidden": "The game has no hidden rooms",
+        "map.roomsLeft": "The game keeps no record of rooms walked, or has none to miss",
+        "map.people": "There is nobody to meet",
+        "map.peoplePictures": "There is nobody to meet",
+        "map.rivals": "The game has no races and no rivals",
+        "map.partners": "The game is for one player",
+        "map.holds": "The game has no closed chests or boxes",
+        "map.exits": "The places of the game are not joined to each other",
+        "map.tapExit": "The places of the game are not joined to each other",
+        "map.stairLinks": "No place has a second floor",
+        "map.lockedDoors": "Nothing in the game is locked",
+        "items.carried": "You carry nothing in this game",
+        "items.equipment": "Nothing is worn or held",
+        "items.level": "The game has no levels to gain",
+        "items.gamePictures": "You carry nothing in this game",
+        "items.details": "You carry nothing in this game",
+        "items.whereToFind": "You carry nothing in this game",
+        "items.showOnMap": "You carry nothing in this game",
+        "missions.timeline": "The game has no timetable"
+    },
     "features": {
-        "map.follow": {
-            "state": "yes"
-        },
-        "map.notes": {
-            "state": "yes"
-        },
         "map.render": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every area of it."
+            "seen": "Built from the game's own disc, every area of it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 5,
+                "of": 5
+            }
         },
         "map.outline": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every area of it."
+            "seen": "Built from the game's own disc, every area of it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 5,
+                "of": 5
+            }
         },
         "map.hybrid": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every area of it."
+            "seen": "Built from the game's own disc, every area of it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 5,
+                "of": 5
+            }
         },
         "map.tilt3d": {
-            "state": "yes"
+            "state": "yes",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 5,
+                "of": 5
+            }
         },
         "map.rotate": {
             "state": "yes",
-            "seen": "Every map turns with two fingers, in every game."
+            "seen": "Every map turns with two fingers, in every game.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 5,
+                "of": 5
+            }
         },
         "map.heightShading": {
             "state": "yes",
-            "seen": "A test reads two pieces of ground back from the drawing, the higher one higher; every area has them."
+            "seen": "A test reads two pieces of ground back from the drawing, the higher one higher; every area has them.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 5,
+                "of": 5
+            }
         },
         "map.floors": {
             "state": "na"
@@ -76,83 +177,475 @@
         },
         "map.wholeMap": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every area of it."
+            "seen": "Built from the game's own disc, every area of it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 5,
+                "of": 5,
+                "from": "The five areas of the disc"
+            }
+        },
+        "map.overworld": {
+            "state": "na"
         },
         "map.everyArea": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every area of it."
+            "seen": "Built from the game's own disc, every area of it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 5,
+                "of": 5,
+                "from": "The five areas of the disc"
+            }
+        },
+        "map.areaNames": {
+            "state": "na"
+        },
+        "map.closeUp": {
+            "state": "no",
+            "count": {
+                "have": 0,
+                "of": 5,
+                "missing": [
+                    "The Distant Spring",
+                    "The Final Trial",
+                    "The Forest Navel",
+                    "The Forest of Hope",
+                    "The Impact Site"
+                ]
+            }
         },
         "map.playerPosition": {
-            "state": "yes",
-            "seen": "At the Impact Site, at the spot the game's own map has him, and after a walk."
+            "state": "partial",
+            "note": "Seen in the running game in 2 of the 5 areas",
+            "seen": "At the Impact Site, at the spot the game’s own map has him, and at the Distant Spring.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 2,
+                "of": 5,
+                "missing": [
+                    "The Final Trial",
+                    "The Forest Navel",
+                    "The Forest of Hope"
+                ]
+            }
         },
         "map.playerHeading": {
             "state": "yes",
-            "seen": "At the Impact Site, turned as on the game's own map, and after a walk."
+            "seen": "At the Impact Site, turned as on the game's own map, and after a walk.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 2,
+                "of": 2
+            }
+        },
+        "map.follow": {
+            "state": "yes"
         },
         "map.fogOfWar": {
             "state": "no"
         },
         "map.secretAreasHidden": {
-            "state": "partial",
-            "note": "Names and marks wait until he has been there; the outline shows."
+            "state": "na"
+        },
+        "map.roomsLeft": {
+            "state": "na"
         },
         "map.enemies": {
-            "state": "yes",
-            "seen": "At the Distant Spring, in two places, each where the game shows it; a beaten one leaves the Map."
+            "state": "partial",
+            "note": "Seen in the running game: 9 of the 19 kinds. The others are read the same way",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 9,
+                "of": 19,
+                "from": "The kinds the disc places in the five areas, those nobody expects counted apart",
+                "missing": [
+                    "Iridescent Flint Beetle",
+                    "Dwarf Bulborb",
+                    "Spotty Bulborb",
+                    "Female Sheargrub",
+                    "Male Sheargrub",
+                    "Honeywisp",
+                    "Fiery Blowhog",
+                    "Wollywog",
+                    "Shearwig",
+                    "Candypop Bud"
+                ]
+            }
         },
         "map.enemyPictures": {
-            "state": "partial",
-            "count": { "have": 15, "of": 17, "missing": ["Sheargrubs", "Wollywogs"] },
-            "note": "Those two pages are of two kinds each, and each kind has its own. Of the bosses, Goolix has none."
+            "state": "yes",
+            "seen": "Made from the disc’s own models, and looked at on a sheet; each of two kinds on one page has its own.",
+            "count": {
+                "have": 15,
+                "of": 17,
+                "missing": [
+                    "Sheargrubs",
+                    "Wollywogs"
+                ]
+            }
+        },
+        "map.bossPictures": {
+            "state": "yes",
+            "note": "Goolix has the plain mark: its skin shows nothing of what is in it",
+            "seen": "Made from the disc’s own models. Goolix has the plain mark.",
+            "count": {
+                "have": 7,
+                "of": 8,
+                "from": "The eight the game keeps back: its log has a page for each",
+                "missing": [
+                    "Goolix"
+                ]
+            }
         },
         "map.enemyHealthBars": {
             "state": "yes",
-            "seen": "One yellow wollywog, hit until it was beaten: the bar fell with the game's own gauge."
+            "seen": "One yellow wollywog, hit until it was beaten: the bar fell with the game's own gauge.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 8,
+                "of": 9,
+                "missing": [
+                    "Pearly Clamclamp"
+                ]
+            }
         },
         "map.enemyTips": {
             "state": "yes",
-            "seen": "One creature's card was looked at, a yellow wollywog's at the Distant Spring, at an iPad's size: its name, its health and how to beat it. The others' words are tested."
+            "seen": "One creature’s card was looked at, a yellow wollywog’s at an iPad’s size. The others’ words are tested.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 19,
+                "of": 19
+            }
         },
         "map.bosses": {
-            "state": "partial",
-            "note": "The eight nobody expects, where the disc has them, \"?\" until met; not seen beside the running game."
+            "state": "yes",
+            "seen": "Built from the disc: \"?\" until met. None was seen beside the running game.",
+            "count": {
+                "have": 8,
+                "of": 8,
+                "from": "The eight the game keeps back: its log has a page for each"
+            }
         },
         "map.bossTips": {
-            "state": "partial",
-            "note": "Written for all eight and tested; none was met beside the running game."
+            "state": "yes",
+            "seen": "Written for all eight and tested; none was met beside the running game.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 8,
+                "of": 8,
+                "from": "The eight the game keeps back: its log has a page for each"
+            }
         },
         "map.people": {
+            "state": "na"
+        },
+        "map.peoplePictures": {
             "state": "na"
         },
         "map.rivals": {
             "state": "na"
         },
+        "map.partners": {
+            "state": "na"
+        },
         "map.items": {
-            "state": "yes",
-            "seen": "Every one of the 30 ship parts, built from the disc; one lying off its spot, read from a run's own memory."
+            "state": "partial",
+            "note": "The ship parts and the bomb rocks. Pellets on their flowers aren’t marked",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 2,
+                "of": 3,
+                "from": "The kinds of thing to carry or take up that the disc places in the areas",
+                "missing": [
+                    "Pellets on their flowers"
+                ]
+            }
+        },
+        "map.itemPictures": {
+            "state": "no",
+            "note": "A part and a bomb rock have a plain sign",
+            "count": {
+                "have": 0,
+                "of": 60,
+                "missing": [
+                    "Ship part, The Distant Spring",
+                    "Chronos Reactor, The Distant Spring",
+                    "Ship part, The Distant Spring (2)",
+                    "Zirconium Rotor, The Distant Spring",
+                    "Ship part, The Distant Spring (3)",
+                    "Repair-type Bolt, The Distant Spring",
+                    "Ship part, The Distant Spring (4)",
+                    "Pilot's Seat, The Distant Spring",
+                    "Ship part, The Distant Spring (5)",
+                    "UV Lamp, The Distant Spring",
+                    "Ship part, The Distant Spring (6)",
+                    "Massage Machine, The Distant Spring",
+                    "Ship part, The Distant Spring (7)",
+                    "Ionium Jet #2, The Distant Spring",
+                    "Ship part, The Distant Spring (8)",
+                    "Gluon Drive, The Distant Spring",
+                    "Ship part, The Distant Spring (9)",
+                    "Bowsprit, The Distant Spring",
+                    "Ship part, The Distant Spring (10)",
+                    "Interstellar Radio, The Distant Spring",
+                    "Ship part, The Final Trial",
+                    "Secret Safe, The Final Trial",
+                    "Ship part, The Forest Navel",
+                    "Gravity Jumper, The Forest Navel",
+                    "Ship part, The Forest Navel (2)",
+                    "Anti-Dioxin Filter, The Forest Navel",
+                    "Ship part, The Forest Navel (3)",
+                    "Libra, The Forest Navel",
+                    "Ship part, The Forest Navel (4)",
+                    "Ionium Jet #1, The Forest Navel",
+                    "Ship part, The Forest Navel (5)",
+                    "Automatic Gear, The Forest Navel",
+                    "Ship part, The Forest Navel (6)",
+                    "Analog Computer, The Forest Navel",
+                    "Ship part, The Forest Navel (7)",
+                    "Guard Satellite, The Forest Navel",
+                    "Ship part, The Forest Navel (8)",
+                    "Omega Stabilizer, The Forest Navel",
+                    "Ship part, The Forest Navel (9)",
+                    "Space Float, The Forest Navel",
+                    "Ship part, The Forest of Hope",
+                    "Whimsical Radar, The Forest of Hope",
+                    "Ship part, The Forest of Hope (2)",
+                    "Nova Blaster, The Forest of Hope",
+                    "Ship part, The Forest of Hope (3)",
+                    "Eternal Fuel Dynamo, The Forest of Hope",
+                    "Ship part, The Forest of Hope (4)",
+                    "Radiation Canopy, The Forest of Hope",
+                    "Ship part, The Forest of Hope (5)",
+                    "Shock Absorber, The Forest of Hope",
+                    "Ship part, The Forest of Hope (6)",
+                    "Sagittarius, The Forest of Hope",
+                    "Ship part, The Forest of Hope (7)",
+                    "Geiger Counter, The Forest of Hope",
+                    "Ship part, The Forest of Hope (8)",
+                    "Extraordinary Bolt, The Forest of Hope",
+                    "Ship part, The Impact Site",
+                    "Main Engine, The Impact Site",
+                    "Ship part, The Impact Site (2)",
+                    "Positron Generator, The Impact Site"
+                ]
+            }
+        },
+        "map.holds": {
+            "state": "na"
         },
         "map.exits": {
+            "state": "na"
+        },
+        "map.tapExit": {
             "state": "na"
         },
         "map.stairLinks": {
             "state": "na"
         },
+        "map.lockedDoors": {
+            "state": "na"
+        },
         "map.pointsOfInterest": {
             "state": "yes",
-            "seen": "The ship, Onions, walls and bridges, built from the disc."
+            "seen": "The ship, Onions, walls and bridges, built from the disc.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 5,
+                "of": 5,
+                "from": "The kinds of thing that stand still in an area on the disc and that he uses"
+            }
+        },
+        "map.pinGroups": {
+            "state": "yes",
+            "seen": "Ship parts, ship and Onions, walls and bridges, bosses, bomb rocks: each with a switch.",
+            "count": {
+                "have": 205,
+                "of": 205
+            }
         },
         "map.clearsFound": {
-            "state": "yes",
-            "seen": "A ship part brought home: its mark ticked and the count went from 15 to 16, as the game says."
+            "state": "partial",
+            "note": "Ship parts tick by themselves; a bomb rock taken up isn’t ticked",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 30,
+                "of": 47,
+                "missing": [
+                    "Bomb rocks",
+                    "Bomb rocks (2)",
+                    "Bomb rocks (3)",
+                    "Bomb rocks (4)",
+                    "Bomb rocks (5)",
+                    "Bomb rocks (6)",
+                    "Bomb rocks (7)",
+                    "Bomb rocks (8)",
+                    "Bomb rocks (9)",
+                    "Bomb rocks (10)",
+                    "Bomb rocks (11)",
+                    "Bomb rocks (12)",
+                    "Bomb rocks (13)",
+                    "Bomb rocks (14)",
+                    "Bomb rocks (15)",
+                    "Bomb rocks (16)",
+                    "Bomb rocks (17)"
+                ]
+            }
         },
         "map.nextMarked": {
-            "state": "yes",
-            "seen": "\"Show on map\" on Next opened the mark of its ship part, at the very spot the running game had it."
+            "state": "partial",
+            "note": "A part lying where it was dropped is marked while he is in that area; landing and growing have no mark",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 116,
+                "of": 183,
+                "missing": [
+                    "Main Engine, lying in the open",
+                    "Positron Generator, lying in the open",
+                    "Eternal Fuel Dynamo, lying in the open",
+                    "Whimsical Radar, lying in the open",
+                    "Extraordinary Bolt, lying in the open",
+                    "Shock Absorber, lying in the open",
+                    "Radiation Canopy, lying in the open",
+                    "Geiger Counter, lying in the open",
+                    "Sagittarius, lying in the open",
+                    "Ionium Jet #1, lying in the open",
+                    "Gravity Jumper, lying in the open",
+                    "Automatic Gear, lying in the open",
+                    "Anti-Dioxin Filter, lying in the open",
+                    "Libra, lying in the open",
+                    "Analog Computer, lying in the open",
+                    "Omega Stabilizer, lying in the open",
+                    "Guard Satellite, lying in the open",
+                    "Repair-type Bolt, lying in the open",
+                    "Interstellar Radio, lying in the open",
+                    "Gluon Drive, lying in the open",
+                    "Zirconium Rotor, lying in the open",
+                    "Pilot's Seat, lying in the open",
+                    "Bowsprit, lying in the open",
+                    "Chronos Reactor, lying in the open",
+                    "Ionium Jet #2, lying in the open",
+                    "Main Engine, lying in the open (2)",
+                    "Positron Generator, lying in the open (2)",
+                    "Eternal Fuel Dynamo, lying in the open (2)",
+                    "Whimsical Radar, lying in the open (2)",
+                    "Extraordinary Bolt, lying in the open (2)",
+                    "Nova Blaster, lying in the open",
+                    "Shock Absorber, lying in the open (2)",
+                    "Radiation Canopy, lying in the open (2)",
+                    "Geiger Counter, lying in the open (2)",
+                    "Sagittarius, lying in the open (2)",
+                    "Ionium Jet #1, lying in the open (2)",
+                    "Gravity Jumper, lying in the open (2)",
+                    "Automatic Gear, lying in the open (2)",
+                    "Space Float, lying in the open",
+                    "Anti-Dioxin Filter, lying in the open (2)",
+                    "Libra, lying in the open (2)",
+                    "Analog Computer, lying in the open (2)",
+                    "Omega Stabilizer, lying in the open (2)",
+                    "Guard Satellite, lying in the open (2)",
+                    "Repair-type Bolt, lying in the open (2)",
+                    "Massage Machine, lying in the open",
+                    "Interstellar Radio, lying in the open (2)",
+                    "Gluon Drive, lying in the open (2)",
+                    "UV Lamp, lying in the open",
+                    "Zirconium Rotor, lying in the open (2)",
+                    "Pilot's Seat, lying in the open (2)",
+                    "Bowsprit, lying in the open (2)",
+                    "Chronos Reactor, lying in the open (2)",
+                    "Ionium Jet #2, lying in the open (2)",
+                    "Secret Safe, lying in the open",
+                    "The Impact Site next",
+                    "Land in the Impact Site",
+                    "The Forest of Hope next",
+                    "Land in the Forest of Hope",
+                    "The Forest Navel next",
+                    "Land in the Forest Navel",
+                    "The Distant Spring next",
+                    "Land in the Distant Spring",
+                    "The Final Trial next",
+                    "Land in the Final Trial",
+                    "Grow more Pikmin",
+                    "A day for growing Pikmin"
+                ]
+            }
         },
         "map.routes": {
-            "state": "partial",
-            "note": "A straight line to any mark, as in every game."
+            "state": "no",
+            "note": "A straight line to any mark; no way to walk is drawn"
+        },
+        "map.notes": {
+            "state": "yes"
         },
         "items.carried": {
             "state": "na"
@@ -161,15 +654,48 @@
             "state": "na"
         },
         "items.counts": {
-            "state": "yes",
-            "seen": "The Onions on two shared saves, and Pikmin called out of one, as the game counts them."
+            "state": "partial",
+            "note": "How many are with him, and how many were lost, aren’t shown",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 6,
+                "of": 8,
+                "from": "The numbers on the game’s own screen, its screen of the area and its page at the end of a day",
+                "missing": [
+                    "Pikmin with him",
+                    "Pikmin lost"
+                ]
+            }
         },
         "items.vitals": {
             "state": "yes",
-            "seen": "Health beside the game's own gauge at two moments of a fight: a third full, and nearly empty."
+            "seen": "Health beside the game's own gauge at two moments of a fight: a third full, and nearly empty.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 1,
+                "of": 1,
+                "from": "The circle beside his face, the one gauge of his own on the game’s screen"
+            }
         },
         "items.level": {
             "state": "na"
+        },
+        "items.statusLine": {
+            "state": "yes",
+            "seen": "The day, of the 30, at the top of Inventory; looked at on a recorded moment.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/pack.test.ts",
+                "name": "PIKMIN-59: Inventory opens with the day, and has no such line in the menus"
+            }
         },
         "items.gamePictures": {
             "state": "na"
@@ -183,122 +709,569 @@
         "items.showOnMap": {
             "state": "na"
         },
+        "items.countOpensList": {
+            "state": "yes",
+            "seen": "The count of ship parts opens the list of them.",
+            "count": {
+                "have": 1,
+                "of": 1
+            }
+        },
         "missions.main": {
             "state": "partial",
-            "note": "The walkthrough has a chapter for each area with the parts the ship needs; no missions of their own beside it."
+            "note": "The walkthrough has a chapter for each area with the parts the ship needs; no missions of their own",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 5
+            }
         },
         "missions.walkthrough": {
             "state": "yes",
-            "seen": "A ship part came home in the running game, and Next went on to another by itself."
+            "seen": "A ship part came home in the running game, and Next went on to another by itself.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 183,
+                "of": 183
+            }
+        },
+        "missions.stepPictures": {
+            "state": "no",
+            "note": "No step has a picture",
+            "count": {
+                "have": 0,
+                "of": 183,
+                "missing": [
+                    "Ship part in the hollow behind the box",
+                    "Main Engine",
+                    "Main Engine, lying in the open",
+                    "Ship part in a shell in the pond, past the big stump",
+                    "Positron Generator",
+                    "Positron Generator, lying in the open",
+                    "Ship part behind the soft wall by the ship",
+                    "Eternal Fuel Dynamo",
+                    "Eternal Fuel Dynamo, lying in the open",
+                    "Ship part on a rise behind a stone wall, near where the yellow Onion waits"
+                ]
+            }
         },
         "missions.side": {
-            "state": "partial",
-            "note": "The five parts the ship can do without; none was seen ticking in the running game."
+            "state": "yes",
+            "seen": "The five parts the ship can do without, each in the words for what he knows of it; none was seen ticking in the running game.",
+            "count": {
+                "have": 15,
+                "of": 15,
+                "from": "The five parts the game’s own count of needed ones leaves out, each told in three ways"
+            }
         },
         "missions.optionalBosses": {
             "state": "partial",
-            "note": "Two tick with the part they hold; of Goolix, Mamuta and Smoky Progg the game doesn't keep that they are beaten."
+            "note": "Two tick with the part they hold. Of the other three the game doesn’t keep that they are beaten",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 2,
+                "of": 5,
+                "from": "The eight the game keeps back, less those with a ship part he can’t fly without",
+                "missing": [
+                    "Goolix",
+                    "Mamuta",
+                    "Smoky Progg"
+                ]
+            }
         },
         "missions.requirements": {
             "state": "yes",
-            "seen": "How many Pikmin, of which colours, and what is in the way, held against the disc."
+            "seen": "How many Pikmin, of which colours, and what is in the way, held against the disc.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 30,
+                "of": 30,
+                "from": "The weight of each ship part on the disc: every one needs Pikmin"
+            }
+        },
+        "missions.progress": {
+            "state": "no"
+        },
+        "missions.rewards": {
+            "state": "no",
+            "note": "No row says what the part is good for",
+            "count": {
+                "have": 0,
+                "of": 15,
+                "missing": [
+                    "Ship part on the open ground behind the stone walls",
+                    "Nova Blaster",
+                    "Nova Blaster (2)",
+                    "Ship part inside a thief that lives by the beach",
+                    "Space Float",
+                    "Space Float (2)",
+                    "Ship part on the beach beyond the bridge",
+                    "Massage Machine",
+                    "Massage Machine (2)",
+                    "Ship part at the top of the ledges past the thick stone wall",
+                    "UV Lamp",
+                    "UV Lamp (2)",
+                    "Ship part at the far end of the area",
+                    "Secret Safe",
+                    "Secret Safe (2)"
+                ]
+            }
         },
         "missions.collectibles": {
             "state": "yes",
-            "seen": "What is left in each area he has been to, held against the disc's 30 parts."
+            "seen": "What is left in each area he has been to, held against the disc's 30 parts.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 1,
+                "of": 1,
+                "from": "What the game counts of things to find"
+            }
+        },
+        "missions.collectiblesOnMap": {
+            "state": "yes",
+            "seen": "Each of the 30 rows opens the mark of its part.",
+            "count": {
+                "have": 30,
+                "of": 30
+            }
         },
         "missions.showOnMap": {
+            "state": "partial",
+            "note": "All but those with no one place: a part dropped somewhere, landing, growing",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 126,
+                "of": 198,
+                "missing": [
+                    "Main Engine, lying in the open",
+                    "Positron Generator, lying in the open",
+                    "Eternal Fuel Dynamo, lying in the open",
+                    "Whimsical Radar, lying in the open",
+                    "Extraordinary Bolt, lying in the open",
+                    "Shock Absorber, lying in the open",
+                    "Radiation Canopy, lying in the open",
+                    "Geiger Counter, lying in the open",
+                    "Sagittarius, lying in the open",
+                    "Ionium Jet #1, lying in the open",
+                    "Gravity Jumper, lying in the open",
+                    "Automatic Gear, lying in the open",
+                    "Anti-Dioxin Filter, lying in the open",
+                    "Libra, lying in the open",
+                    "Analog Computer, lying in the open",
+                    "Omega Stabilizer, lying in the open",
+                    "Guard Satellite, lying in the open",
+                    "Repair-type Bolt, lying in the open",
+                    "Interstellar Radio, lying in the open",
+                    "Gluon Drive, lying in the open",
+                    "Zirconium Rotor, lying in the open",
+                    "Pilot's Seat, lying in the open",
+                    "Bowsprit, lying in the open",
+                    "Chronos Reactor, lying in the open",
+                    "Ionium Jet #2, lying in the open",
+                    "Main Engine, lying in the open (2)",
+                    "Positron Generator, lying in the open (2)",
+                    "Eternal Fuel Dynamo, lying in the open (2)",
+                    "Whimsical Radar, lying in the open (2)",
+                    "Extraordinary Bolt, lying in the open (2)",
+                    "Nova Blaster, lying in the open",
+                    "Shock Absorber, lying in the open (2)",
+                    "Radiation Canopy, lying in the open (2)",
+                    "Geiger Counter, lying in the open (2)",
+                    "Sagittarius, lying in the open (2)",
+                    "Ionium Jet #1, lying in the open (2)",
+                    "Gravity Jumper, lying in the open (2)",
+                    "Automatic Gear, lying in the open (2)",
+                    "Space Float, lying in the open",
+                    "Anti-Dioxin Filter, lying in the open (2)",
+                    "Libra, lying in the open (2)",
+                    "Analog Computer, lying in the open (2)",
+                    "Omega Stabilizer, lying in the open (2)",
+                    "Guard Satellite, lying in the open (2)",
+                    "Repair-type Bolt, lying in the open (2)",
+                    "Massage Machine, lying in the open",
+                    "Interstellar Radio, lying in the open (2)",
+                    "Gluon Drive, lying in the open (2)",
+                    "UV Lamp, lying in the open",
+                    "Zirconium Rotor, lying in the open (2)",
+                    "Pilot's Seat, lying in the open (2)",
+                    "Bowsprit, lying in the open (2)",
+                    "Chronos Reactor, lying in the open (2)",
+                    "Ionium Jet #2, lying in the open (2)",
+                    "Secret Safe, lying in the open",
+                    "The Impact Site next",
+                    "Land in the Impact Site",
+                    "The Forest of Hope next",
+                    "Land in the Forest of Hope",
+                    "The Forest Navel next",
+                    "Land in the Forest Navel",
+                    "The Distant Spring next",
+                    "Land in the Distant Spring",
+                    "The Final Trial next",
+                    "Land in the Final Trial",
+                    "Grow more Pikmin",
+                    "A day for growing Pikmin",
+                    "Nova Blaster (3)",
+                    "Space Float (3)",
+                    "Massage Machine (3)",
+                    "UV Lamp (3)",
+                    "Secret Safe (3)"
+                ]
+            }
+        },
+        "missions.hiddenUntilReached": {
             "state": "yes",
-            "seen": "\"Show on map\" on a part's row opened its mark, at the very spot the running game had it."
+            "seen": "A part has no name until he has seen it; tested.",
+            "count": {
+                "have": 201,
+                "of": 201
+            }
         },
         "missions.timeline": {
+            "state": "na"
+        },
+        "missions.results": {
             "state": "partial",
-            "note": "The best results of the card's finished games, held against a real card; Challenge Mode's are left out."
+            "note": "The best results of finished games, from a real card. Challenge Mode’s are left out",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 3,
+                "of": 4,
+                "from": "The lists of best results on the memory card",
+                "missing": [
+                    "Challenge Mode’s best of each area"
+                ]
+            }
+        },
+        "look.logo": {
+            "state": "no"
+        },
+        "look.tabIcons": {
+            "state": "no",
+            "count": {
+                "have": 0,
+                "of": 5,
+                "missing": [
+                    "map",
+                    "inventory",
+                    "missions",
+                    "reference",
+                    "chat"
+                ]
+            }
+        },
+        "look.colours": {
+            "state": "yes",
+            "seen": "Green, as its first wood, and the yellow of its name.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/pack.test.ts",
+                "name": "is one the core takes, in a theme that reads"
+            }
         },
         "ref.controls": {
             "state": "yes",
-            "seen": "What each button does, held against the game's own key settings and its own page of the controls on the disc; START by its program."
+            "seen": "What each button does, held against the game's own key settings and its own page of the controls on the disc; START by its program.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 10,
+                "of": 10,
+                "from": "The game’s own key settings and its page of the controls on the disc"
+            }
         },
         "ref.controllerPicture": {
             "state": "yes",
-            "seen": "The GameCube pad."
+            "seen": "The GameCube pad.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 10,
+                "of": 10
+            }
         },
         "ref.onScreen": {
-            "state": "yes",
-            "seen": "Nine parts of the game's screen, written from pictures of the running game and tested."
+            "state": "no",
+            "note": "Nine parts are told in words; there is no picture of the screen with each numbered"
         },
         "ref.howToPlay": {
             "state": "yes",
-            "seen": "A day, carrying and growing, the three colours."
+            "seen": "A day, carrying and growing, the three colours.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 13
+            }
         },
         "ref.moves": {
             "state": "yes",
-            "seen": "11 moves, with what each does."
+            "seen": "11 moves, with what each does.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 11,
+                "of": 11,
+                "from": "What the game’s own page of the controls lets one do"
+            }
         },
         "ref.moveButtons": {
             "state": "yes",
-            "seen": "The button is in each move's own line; a test holds it."
+            "seen": "Each move shows its buttons; tested.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 11,
+                "of": 11
+            }
         },
         "ref.enemies": {
             "state": "yes",
-            "seen": "25 creatures, each with how to beat it."
+            "seen": "25 creatures, each with how to beat it.",
+            "count": {
+                "have": 17,
+                "of": 17,
+                "from": "The kinds the disc places in the five areas; two pages tell of two each"
+            }
         },
         "ref.enemyPictures": {
-            "state": "partial",
-            "note": "24 of 25, built from the disc's own models; Goolix has none, and nobody else has looked at them yet."
+            "state": "yes",
+            "seen": "Made from the disc’s own models.",
+            "count": {
+                "have": 17,
+                "of": 17
+            }
+        },
+        "ref.bosses": {
+            "state": "yes",
+            "seen": "Each has its page in the same list, once he has met it; tested.",
+            "count": {
+                "have": 8,
+                "of": 8,
+                "from": "The eight the game keeps back: its log has a page for each"
+            }
+        },
+        "ref.bossPictures": {
+            "state": "yes",
+            "seen": "Made from the disc’s own models. Goolix has none.",
+            "count": {
+                "have": 7,
+                "of": 8,
+                "from": "The eight the game keeps back: its log has a page for each",
+                "missing": [
+                    "Goolix"
+                ]
+            }
         },
         "ref.enemyWeaknesses": {
             "state": "yes",
-            "seen": "In each creature's own line."
+            "seen": "In each creature's own line.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 25,
+                "of": 25
+            }
+        },
+        "ref.enemyStats": {
+            "state": "no",
+            "note": "Not told"
+        },
+        "ref.enemyDrops": {
+            "state": "no"
+        },
+        "ref.enemyPlaces": {
+            "state": "yes",
+            "seen": "In each creature’s own lines, once he has been there.",
+            "count": {
+                "have": 25,
+                "of": 25
+            }
         },
         "ref.enemyFilters": {
             "state": "yes",
-            "seen": "By area, starting where he is, and those nobody expects by themselves; tested."
+            "seen": "By area, starting where he is, and those nobody expects by themselves; tested.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/pack.test.ts",
+                "name": "PIKMIN-49: the creatures can be picked by area, where he is first, and those nobody expects by themselves"
+            }
         },
         "ref.storySoFar": {
             "state": "yes",
-            "seen": "Ten parts, each told once he has played it."
+            "seen": "Ten parts, each told once he has played it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 10,
+                "of": 10
+            }
         },
         "ref.backstory": {
             "state": "yes",
-            "seen": "How the ship came down."
+            "seen": "How the ship came down.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/pack.test.ts",
+                "name": "PIKMIN-43: what came before the game is told from the start"
+            }
         },
         "ref.people": {
             "state": "yes",
-            "seen": "Olimar, the Pikmin, the Onions, the ship and his family."
+            "seen": "Olimar, the Pikmin, the Onions, the ship and his family.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 5,
+                "of": 5,
+                "from": "Who is in the opening film and in Olimar’s own log"
+            }
+        },
+        "ref.peoplePictures": {
+            "state": "no",
+            "count": {
+                "have": 0,
+                "of": 5,
+                "missing": [
+                    "Captain Olimar",
+                    "The Pikmin",
+                    "The Onions",
+                    "The Dolphin",
+                    "His family"
+                ]
+            }
+        },
+        "ref.waysOn": {
+            "state": "yes",
+            "seen": "Eight kinds, each with what gets him past and a tick once he has that; tested.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 8,
+                "of": 8,
+                "from": "The kinds of wall, bridge and box the disc places, and the ground that kills"
+            }
         },
         "ref.fillsInAsYouPlay": {
-            "state": "yes",
-            "seen": "A creature appears once he has been where it lives, or has met it."
+            "state": "partial",
+            "note": "Creatures and the story wait; who is who is there from the start",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 35,
+                "of": 40,
+                "missing": [
+                    "Captain Olimar",
+                    "The Pikmin",
+                    "The Onions",
+                    "The Dolphin",
+                    "His family"
+                ]
+            }
         },
         "chat.knowsYourGame": {
-            "state": "yes",
-            "seen": "The place, his health, the day, the Pikmin and Next go with a question; tested."
+            "state": "partial",
+            "note": "The place, his health and Next. There is nothing carried to tell of",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 3,
+                "of": 3
+            }
+        },
+        "chat.roomThings": {
+            "state": "no"
         },
         "chat.suggestions": {
             "state": "yes",
-            "seen": "Five of the game's own, only in an area; tested."
+            "seen": "Five of the game's own, only in an area; tested.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 5
+            }
         },
         "chat.hints": {
             "state": "yes",
-            "seen": "Three steps for everything Next can say in an area; tested."
+            "seen": "Three steps for everything Next can say in an area; landing in one and growing there have none; tested.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin/counted.test.ts",
+                "name": "PIKMIN-61: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 177,
+                "of": 183,
+                "missing": [
+                    "Land in the Impact Site",
+                    "Land in the Forest of Hope",
+                    "Land in the Forest Navel",
+                    "Land in the Distant Spring",
+                    "Land in the Final Trial",
+                    "A day for growing Pikmin"
+                ]
+            }
         }
-    },
-    "pictures": [],
-    "notInGameReasons": {
-        "map.rivals": "There are no rivals and no other players",
-        "items.level": "There are no levels or experience",
-        "map.exits": "An area has no ways out: areas are chosen on a screen of their own",
-        "map.floors": "No area has one floor over another",
-        "map.floorNames": "No area has one floor over another",
-        "map.floorsBelow": "No area has one floor over another",
-        "map.stairLinks": "No area has one floor over another",
-        "items.equipment": "There is nothing to put on or swap",
-        "map.people": "Nobody else is there to meet",
-        "items.carried": "Nothing is carried in a bag",
-        "items.gamePictures": "Nothing is carried in a bag",
-        "items.details": "Nothing is carried in a bag",
-        "items.whereToFind": "Nothing is carried in a bag",
-        "items.showOnMap": "Nothing is carried in a bag"
     }
 }

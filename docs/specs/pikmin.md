@@ -134,4 +134,11 @@ reader and the Map, round 2 (2026-12-31) the water, the areas he has left, Missi
   spoiler level. _(the lead, 2027-01-01)_
 - **PIKMIN-57** A creature as dark as the ground of its mark has a thin pale rim there, and nowhere else: Ref and its card show it
   as the game draws it. _(the lead, 2027-01-01)_
+- **PIKMIN-58** Ref lists what is in the way, by kind: the walls, a bridge not yet built, a box, water, fire and a high ledge, each
+  with who gets him past it, ticked once he has them. _(the lead, 2027-01-01)_
+- **PIKMIN-59** Inventory opens with a line that says the day, of the 30; it isn't there in the menus. _(the lead, 2027-01-01)_
+- **PIKMIN-60** Each move in Ref shows the buttons it takes, in order, and its words don't say them again. _(the lead, 2027-01-01)_
+- **PIKMIN-61** The support record says how many of how many for each feature and names what is missing. The numbers are
+  counted from the pack, from maps built from the player's disc and from memory recorded in running games; a place nobody
+  has recorded is named as missing, not as broken. _(the maintainer, 2027-01-01)_
 - **PIKMIN-27** The AI is told the area, the day, the parts and the Pikmin. _(the lead, 2026-12-30)_

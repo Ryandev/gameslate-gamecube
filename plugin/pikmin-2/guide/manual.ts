@@ -4,6 +4,7 @@ import { hasMet, sprayFlag } from '../flags.js';
 import { CREATURES } from './creature-notes.js';
 import { MOVES, ON_SCREEN } from './screen.js';
 import { BACKSTORY, PEOPLE, STORY } from './story.js';
+import { WAY_ON } from './way-on.js';
 
 /*
  * Ref, in our own words: the pad, how a day and a cave go, the colours, and the creatures. The two
@@ -96,16 +97,17 @@ const COLOURS: ReferenceSection = {
     ],
 };
 
-export const reference: ReferenceSection[] = [HOW_TO_PLAY, MOVES, ON_SCREEN, COLOURS, STORY, BACKSTORY, PEOPLE];
+export const reference: ReferenceSection[] = [HOW_TO_PLAY, MOVES, ON_SCREEN, COLOURS, WAY_ON, STORY, BACKSTORY, PEOPLE];
 
 export const manual: NonNullable<Catalogue['manual']> = {
     sections: [
         { id: 'story', title: 'Story', kind: 'story', ref: BACKSTORY.id, soFar: STORY.id },
         { id: 'people', title: 'People', kind: 'people', ref: PEOPLE.id },
         { id: 'controls', title: 'Controls', kind: 'controls', ref: HOW_TO_PLAY.id },
-        { id: 'moves', title: 'Moves', kind: 'items', ref: MOVES.id },
+        { id: 'moves', title: 'Moves', kind: 'moves', ref: MOVES.id },
         { id: 'on_screen', title: 'On the screen', kind: 'items', ref: ON_SCREEN.id },
         { id: 'colours', title: 'Pikmin and sprays', kind: 'items', ref: COLOURS.id },
+        { id: WAY_ON.id, title: WAY_ON.title, kind: 'obstacles', ref: WAY_ON.id },
         { id: 'creatures', title: 'Creatures', kind: 'bestiary', ref: CREATURES.id },
     ],
 };

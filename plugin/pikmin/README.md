@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (main+side+collectibles) | ref (8), timeline, chips, hints, wayfind UI |
+| [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | items, objectives, POIs, auto-hide, notes | counters; missions (main+side+collectibles) | ref (9), chips, hints |
 
-**4 stars: 87%**
+**4 stars: 82%**
 
-Map 19 of 25, Items 2 of 2, Missions 4 of 8, Manual 13 of 14, Chat 3 of 3
+Map 17 of 24, Items 1 of 2, Missions 4 of 7, Manual 12 of 14, Chat 2 of 3
 
-Not in this game: Switch floors (No area has one floor over another); Floor names as in the game (No area has one floor over another); Other floors shown faintly (No area has one floor over another); People (Nobody else is there to meet); Rivals and other players (There are no rivals and no other players); Exits (An area has no ways out: areas are chosen on a screen of their own); Tap a stair to change floor (No area has one floor over another); Items carried (Nothing is carried in a bag); Equipment (There is nothing to put on or swap); Level and experience (There are no levels or experience); The game's own pictures (Nothing is carried in a bag); Tap an item for what it does (Nothing is carried in a bag); Where to find each item (Nothing is carried in a bag); Show an item on the map (Nothing is carried in a bag)
+Not in this game: Switch floors (No place has a second floor); Floor names as in the game (No place has a second floor); Other floors shown faintly (No place has a second floor); Secret areas hidden until found (The game has no hidden rooms); People (There is nobody to meet); Rivals and other players (The game has no races and no rivals); Exits (The places of the game are not joined to each other); Tap a stair to change floor (No place has a second floor); Items carried (You carry nothing in this game); Equipment (Nothing is worn or held); Level and experience (The game has no levels to gain); The game's own pictures (You carry nothing in this game); Tap an item for what it does (You carry nothing in this game); Where to find each item (You carry nothing in this game); Show an item on the map (You carry nothing in this game); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 
