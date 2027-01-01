@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Resident Evil 4](README.md) | `G4BE08.00` (unit), `G4BE08.00.d2` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (4), chips, wayfind UI |
+| [Resident Evil 4](README.md) | `G4BE08.00` (unit), `G4BE08.00.d2` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9), chips, hints, wayfind UI |
 
-**3.5 stars: 70%**
+**4 stars: 78%**
 
-Map 19 of 31, Items 6 of 8, Missions 4 of 7, Manual 10 of 14, Chat 1 of 3
+Map 19 of 31, Items 6 of 8, Missions 5 of 7, Manual 14 of 14, Chat 3 of 3
 
 Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
 
@@ -97,6 +97,9 @@ player's own disc's; only the rooms' names and numbers are here.
 - **Ammunition** is what lies in the case and what is loaded, so a shot shows at once.
 - **What can't be reached any more** leaves the lists: the village's once he is in the castle, the castle's on the
   island. What was found stays.
+- **The Manual's story, its people, what is on the screen and the merchant's goods** are ours, told after the same guides. A
+  chapter's part waits for the game's own count of chapters, a person for the room or chapter they are met in.
+- **The chat's hints** (`hint-graph.ts`) are ours, one for each step, and answer only for the step Next is at, which the state names by one flag.
 - **Next and the chapters** are ours, in short steps. What happens where is from the decompilation's scripts (which
   mark is set by what), the discs (which thing lies in which room) and at least three guides, whose words aren't used.
 - **Pictures:** the game's Keys and Treasures screen has one for each of 105 things, and the pack uses those it names; guns,

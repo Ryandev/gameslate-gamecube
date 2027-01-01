@@ -18,6 +18,8 @@ export interface StoryStep {
     /** what comes after can be reached without it, so only its own mark ends it, or its chapter's end */
     readonly stands?: true;
     readonly needs?: readonly string[];
+    /** of two steps for one place, which he is at */
+    readonly when?: Condition;
     /** the thing's own pin on that room's map */
     readonly pin?: string;
 }
@@ -28,6 +30,9 @@ export interface StoryChapter {
     readonly title: string;
     readonly steps: readonly StoryStep[];
 }
+
+const RIGHT_PATH_ENTERED = beenIn(0x11e);
+const PATH_LEFT_BEHIND = anyOf(doorOpened(12), doorOpened(15), beenIn(0x10f));
 
 const VILLAGE: readonly StoryChapter[] = [
     {
@@ -91,7 +96,9 @@ const VILLAGE: readonly StoryChapter[] = [
         title: 'Two ways to the cable cars',
         steps: [
             { id: 'two-paths', room: 0x11c, title: 'Choose a path at the lever', text: 'Outside the cabin, a lever opens one of two gates at a time. Each path has a hard fight and a gem of its own, and you can come back for the other until you go through the gate past the cable cars.', mark: anyOf(beenIn(0x11d), beenIn(0x11e)) },
-            { id: 'path-end', room: 0x11c, title: 'Get to the end of the path', text: 'The last door of either path needs a key. On the left it is carried by one of a pair with chainsaws. On the right, past a giant, it is in the second hut; a rock above the path can be shot down on him.', mark: anyOf(doorOpened(12), doorOpened(15), beenIn(0x10f)) },
+            /* the lever opened one of the two: once he has been on the right-hand path, that is the one to end */
+            { id: 'path-end-left', room: 0x11c, title: 'Get to the end of the path', text: 'The last door of the left-hand path needs a key. One of the pair with chainsaws carries it: get up high, and blow up the barrels beside them.', mark: PATH_LEFT_BEHIND, when: { not: RIGHT_PATH_ENTERED }, needs: ['camp-key'] },
+            { id: 'path-end-right', room: 0x11c, title: 'Get to the end of the path', text: 'The last door of the right-hand path needs a key. It is in the second hut, past a giant; a rock above the path can be shot down on him.', mark: PATH_LEFT_BEHIND, when: RIGHT_PATH_ENTERED, needs: ['old-key'] },
             { id: 'cable-car', room: 0x10f, title: 'Ride the cable car', text: 'At the cable cars, shoot the two on the ledges with the rifle before you get in. On the way, shoot at the cars that pass.', mark: beenIn(0x11f), pin: 'way_1' },
             { id: 'barn', room: 0x11f, title: 'Go into the barn', text: 'In the barn, press what the screen asks at once. Shoot the bent back, and the red barrel beside it. When only the upper half is left, bring it down from the beams and shoot close up. Take the eye it leaves.', mark: anyOf(holds('false-eye'), doorOpened(8), beenIn(0x200)), pin: 'item_0' },
             { id: 'eye-gate', room: 0x10f, title: 'Open the gate that reads an eye', text: 'Go back out of the barn to the gate up the hill and hold up the eye. There is no way back to the village after it, so finish its treasures first.', mark: anyOf(doorOpened(8), beenIn(0x200)), needs: ['false-eye'], pin: 'way_2' },
@@ -108,7 +115,7 @@ const CASTLE: readonly StoryChapter[] = [
             { id: 'ramparts', room: 0x202, title: 'Break the ramparts’ red gate', text: 'On the ramparts, shoot each catapult’s crew, or the red barrels beside them, one at a time. Then wind up the cannon and fire it at the gate.', mark: anyOf(told(112), beenIn(0x207)), pin: 'way_1' },
             { id: 'swords', room: 0x207, title: 'Put the two swords in their places', text: 'In the house behind the ramparts, one sword hangs on each floor. Swap them: each goes in the plaque of its own colour, gold with gold.', mark: told(130) },
             { id: 'castle-key', room: 0x203, title: 'Open the audience hall’s gate', text: 'In the audience hall, the big gate’s key is in a chest in a side room. Look for a red barrel by the door before you open it: company comes. On Easy the gate asks for no key.', mark: anyOf(doorOpened(14), told(15), beenIn(0x208)), pin: 'item_10' },
-            { id: 'dungeon', room: 0x201, title: 'Open the castle’s dungeon', text: 'In the castle hall, horse heads breathe fire over the way on. The dungeon’s key hangs by the picture near them; the dungeon is down the other way.', mark: doorOpened(16), pin: 'item_0' },
+            { id: 'dungeon', room: 0x201, title: 'Open the castle’s dungeon', text: 'In the castle hall, horse heads breathe fire over the way on. The dungeon’s key hangs by the picture near them; the dungeon is down the other way.', mark: doorOpened(16), pin: 'item_0', needs: ['prison-key'] },
             { id: 'horse-heads', room: 0x201, title: 'Put out the horse heads’ fire', text: 'The lever is in the dungeon’s far cell. What sleeps there is blind and hunts by sound: walk, shoot a bell to draw it off, then hit the growth on its back.', mark: beenIn(0x208), pin: 'way_1' },
             { id: 'hall-of-water', room: 0x208, title: 'Get across the hall of water', text: 'In the hall of water, stand on one floor plate and leave Ashley on the other: a crank comes up. Lift her to the two cranks above and shoot whoever grabs her in the legs. The blocks they raise lead over.', mark: beenIn(0x204), pin: 'way_1' },
             { id: 'past-the-merchant', room: 0x204, title: 'Go on past the merchant’s room', text: 'By the chandelier hall there is a merchant and a shooting range. Then go down the corridor behind the typewriter.', mark: chaptersBehind(7) },
@@ -255,7 +262,7 @@ const ISLAND: readonly StoryChapter[] = [
             { id: 'last-shop', room: 0x331, title: 'Get ready at the shore', text: 'On the shore under the tower stands the last merchant. Sell every treasure, fill every gun and save: past the lift there is no shop.', mark: beenIn(0x332), pin: 'way_1' },
             { id: 'building-site', room: 0x332, title: 'Win on the building site', text: 'On the building site, shoot the eyes on its legs until it falls, then climb on and use the knife on the big one, or a magnum. Barrels and swinging beams help. When a special rocket is thrown to you, fire it.', mark: told(54) },
             { id: 'jet-ski-key', room: 0x332, title: 'Pick up the key and get off the site', text: 'On the building site, take the key and the money, then run for the lift before the clock runs out.', mark: anyOf(told(85), beenIn(0x333)) },
-            { id: 'sea-cave', room: 0x333, title: 'Get down to the sea cave', text: 'From the lift, go on down to the cave under the island and start the jet-ski. Hold forward the whole way, press what the screen asks, and steer early for the ramps.', mark: doneIn(0x333, 1) },
+            { id: 'sea-cave', room: 0x333, title: 'Get down to the sea cave', text: 'From the lift, go on down to the cave under the island and start the jet-ski. Hold forward the whole way, press what the screen asks, and steer early for the ramps.', mark: doneIn(0x333, 1), needs: ['jet-ski-key'] },
         ],
     },
 ];

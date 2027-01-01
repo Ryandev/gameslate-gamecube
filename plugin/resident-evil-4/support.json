@@ -31,6 +31,11 @@
     ],
     "icons": "rom",
     "reference": [
+        "before",
+        "story-so-far",
+        "people",
+        "on-screen",
+        "goods",
         "how_to_play",
         "weapons",
         "treasure-sets",
@@ -209,8 +214,8 @@
             "seen": "The three that somebody left alone and still finished, in the shared saves."
         },
         "missions.requirements": {
-            "state": "partial",
-            "note": "Steps name the keys they take, but not what a fight wants."
+            "state": "yes",
+            "seen": "18 of the 22 steps that need something list it; the other four say it in words (REFOUR-33)."
         },
         "missions.collectibles": {
             "state": "yes"
@@ -231,7 +236,8 @@
             "seen": "Written, and checked by the plugin's own tests."
         },
         "ref.onScreen": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The dial, its colours, EMPTY and the button’s word held against pictures of the running game, 1 January 2027; the rest from the sources."
         },
         "ref.howToPlay": {
             "state": "yes",
@@ -262,13 +268,16 @@
             "seen": "By place, starting where he is, and by kind."
         },
         "ref.storySoFar": {
-            "state": "no"
+            "state": "yes",
+            "seen": "A part for each chapter, told once it is over (REFOUR-30)."
         },
         "ref.backstory": {
-            "state": "no"
+            "state": "yes",
+            "seen": "How it came to this, before the first step."
         },
         "ref.people": {
-            "state": "no"
+            "state": "yes",
+            "seen": "All eleven of the main cast, each once met (REFOUR-30)."
         },
         "ref.fillsInAsYouPlay": {
             "state": "yes",
@@ -279,11 +288,12 @@
             "seen": "The room, health, what he carries and the next step."
         },
         "chat.suggestions": {
-            "state": "partial",
-            "note": "Two: what to sell, and how to save bullets."
+            "state": "yes",
+            "seen": "Three: what to sell, being short of bullets, and what to buy next (REFOUR-32)."
         },
         "chat.hints": {
-            "state": "no"
+            "state": "yes",
+            "seen": "A nudge, then more, then the answer, for every step of the story (REFOUR-31)."
         }
     },
     "pictures": [],

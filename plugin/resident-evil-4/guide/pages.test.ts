@@ -154,6 +154,14 @@ describe('the questions offered', () => {
     ])('REFOUR-12: short of bullets: %s', (_, f, offered) => {
         expect(isOffered('short-of-bullets', f)).toBe(offered);
     });
+
+    it.each([
+        ['money, and the merchant met', { pesetas: 10_000, rooms: entered(0x104) }, true],
+        ['too little to spend', { pesetas: 9_999, rooms: entered(0x104) }, false],
+        ['no merchant yet', { pesetas: 10_000 }, false],
+    ])('REFOUR-32: what to buy next: %s', (_, f, offered) => {
+        expect(isOffered('what-to-buy', f)).toBe(offered);
+    });
 });
 
 describe('REFOUR-25: Ref', () => {

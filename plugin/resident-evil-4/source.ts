@@ -9,6 +9,7 @@ import { facingFlag, FOES } from './foes.js';
 import { RE4_KEYS, RE4_SUPPLIES, RE4_TREASURES, RE4_WEAPONS, treasureCounter } from './items.js';
 import { enemiesOf, readLiveFoes, type LiveFoe } from './live-foes.js';
 import { DOORS_SET, STORY_SET } from './marks.js';
+import { nextFlagsOf } from './next-flag.js';
 import { MEDALLION_ROOMS, medallionsShot } from './medallions.js';
 import { enteredFlag, findRoom, flagBit, furnitureSet, RE4_US_BUILD, RE4_US_DISC_2, roomFlagsSet, roomId, ROOMS, roomTakenSet, SEVERAL_MAPS, TAKEN_SET } from './rooms.js';
 import { spotId, toMap } from './units.js';
@@ -201,7 +202,7 @@ export function re4State(raw: Re4Raw | 'no-game', asOf: number): GameState {
                   enemies: enemiesOf(foes, (at, turn) => positionOf(at, turn, room.no)),
               }
             : { phase: 'loading' as const };
-    return {
+    const state: GameState = {
         ...here,
         ...place,
         inventory: CARRIED.filter(w => held.some(i => w.nos.includes(i.no))).map(w => w.id),
@@ -219,6 +220,7 @@ export function re4State(raw: Re4Raw | 'no-game', asOf: number): GameState {
             ...Object.fromEntries(FOES.map(f => [facingFlag(f.id), foes.some(x => x.foe === f.id)])),
         },
     };
+    return { ...state, flags: { ...state.flags, ...nextFlagsOf(state, raw.chapter) } };
 }
 
 export const re4Source: GamePlugin = {

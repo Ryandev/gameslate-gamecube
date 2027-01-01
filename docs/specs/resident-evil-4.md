@@ -71,3 +71,11 @@ What a player of Resident Evil 4 gets, on the US version's two discs.
 - **REFOUR-29** A boss he may leave alone is listed once he has been where it is, and gone with the way back; only one that
   somebody finished the game without. _(the lead, 2027-01-01: "only what the game lets one skip, proved from its
   scripts or a save")_
+- **REFOUR-30** The Manual tells how it came to this, the story so far and who is who. A chapter's part of the story is told once
+  the chapter is over, somebody of the story is named once he has met them, and no page of it names them before. The
+  three it starts with and the merchant are there from the first minute.
+- **REFOUR-31** The chat has hints of its own for every step Next can show: a nudge, then the place or the one trick, then what
+  Next says. They answer only for the step Next is at, and name nobody he hasn't met.
+- **REFOUR-32** The chat offers a question about the treasures he holds, about being short of bullets, and, with money to spend
+  once he has met the merchant, about what to buy.
+- **REFOUR-33** A step that uses up one thing lists it, but where an easier game doesn't ask for it. Of the two paths past the cabin, Next asks for the key of the one he is on.

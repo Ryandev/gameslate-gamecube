@@ -62,14 +62,16 @@ class Play {
 
 const STEPS: readonly StoryStep[] = STORY.flatMap(c => c.steps);
 const LAST = STEPS.at(-1)?.id;
+/* at the lever, Play makes the first of the two: the left-hand path */
+const LEFT_WAY = STEPS.filter(s => s.id !== 'path-end-right');
 
 describe('REFOUR-21: what Next says', () => {
     it('follows the story a step at a time, each ended by its own mark', () => {
         const play = new Play();
-        for (const [i, step] of STEPS.entries()) {
+        for (const [i, step] of LEFT_WAY.entries()) {
             expect(play.next).toBe(step.id);
             play.make(step.mark);
-            if (step.id !== LAST) expect(play.next).toBe(STEPS[i + 1]?.id);
+            if (step.id !== LAST) expect(play.next).toBe(LEFT_WAY[i + 1]?.id);
         }
         expect(play.next).toBeUndefined();
     });
@@ -95,7 +97,7 @@ describe('REFOUR-21: what Next says', () => {
 
     it('names nothing the pack still holds back', () => {
         const { seen, told } = playAsNext(catalogue);
-        expect(seen).toHaveLength(STEPS.length);
+        expect(seen).toHaveLength(LEFT_WAY.length);
         expect(told).toEqual([]);
     });
 });
@@ -167,6 +169,21 @@ describe('REFOUR-21: what can be done in another order', () => {
         expect(play.next).toBe('church-lights');
     });
 
+    it('REFOUR-33: of the two paths, it asks for the key of the one he is on', () => {
+        const at = (...rooms: number[]) => {
+            const play = new Play();
+            play.chapter = 5;
+            rooms.forEach(no => play.entered.add(no));
+            return play;
+        };
+        expect([at().next, at(0x11d).next, at(0x11e).next, at(0x11d, 0x11e).next]).toEqual(['two-paths', 'path-end-left', 'path-end-right', 'path-end-right']);
+        const past = at(0x11e);
+        past.make(doorOpened(15));
+        expect(past.next).toBe('cable-car');
+        const needs = (id: string) => walkthrough.chapters.flatMap(c => c.steps).find(s => s.id === id)?.needs;
+        expect([needs('path-end-left'), needs('path-end-right')]).toEqual([['camp-key'], ['old-key']]);
+    });
+
     it('the garden reached without the goat: it is still to fetch', () => {
         const play = new Play();
         play.chapter = 7;
@@ -203,6 +220,30 @@ describe('the steps', () => {
     it('a chapter has the game’s own number and waits for the one before it', () => {
         expect(STORY.map(c => c.no)).toEqual(['1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '3-1', '3-2', '3-3', '3-4', '4-1', '4-2', '4-3', '4-4', '5-1', '5-2', '5-3', '5-4', 'Final']);
         expect(walkthrough.chapters.map(c => c.revealWhen)).toEqual([undefined, ...Array.from({ length: 18 }, (_, i) => ({ counter: 'chaptersDone', gte: i + 1 }))]);
+    });
+
+    it('REFOUR-33: lists the thing it uses up', () => {
+        const needs = Object.fromEntries(walkthrough.chapters.flatMap(c => c.steps).flatMap(s => (s.needs ? [[s.id, s.needs]] : [])));
+        expect(needs).toEqual({
+            'valley-gate': ['hexagonal-emblem'],
+            'village-door': ['insignia-key'],
+            'church-open': ['round-insignia'],
+            'path-end-left': ['camp-key'],
+            'path-end-right': ['old-key'],
+            'eye-gate': ['false-eye'],
+            dungeon: ['prison-key'],
+            'gallery-pictures': ['gallery-key'],
+            'maze-door': ['blue-moonstone'],
+            'tile-picture': ['stone-tablet'],
+            'back-to-leon': ['salazar-family-insignia'],
+            'mine-door': ['key-to-the-mine'],
+            'lion-door': ['stone-of-sacrifice'],
+            freezer: ['freezer-card-key'],
+            'waste-disposal': ['waste-disposal-card-key'],
+            'open-cell': ['storage-room-card-key'],
+            'emergency-lock': ['emergency-lock-card-key'],
+            'sea-cave': ['jet-ski-key'],
+        });
     });
 
     it('shows the thing it is to bring home', () => {

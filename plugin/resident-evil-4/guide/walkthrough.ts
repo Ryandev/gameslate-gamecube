@@ -20,12 +20,13 @@ function provenBy(steps: StoryChapter['steps'], i: number): Condition[] {
 }
 
 function stepsOf({ steps }: StoryChapter, isOver: Condition): WalkthroughStep[] {
-    return steps.map(({ id, title, text, room, needs, pin, mark }, i): WalkthroughStep => ({
+    return steps.map(({ id, title, text, room, needs, pin, mark, when }, i): WalkthroughStep => ({
         id,
         title,
         text,
         locationId: roomId(room),
         done: anyIn([...provenBy(steps, i), isOver]),
+        ...(when ? { when } : {}),
         ...(needs ? { needs: [...needs] } : {}),
         ...(pin ? { pinId: pin } : {}),
         ...(broughtHome(mark).length > 0 ? { shows: broughtHome(mark).map(item => ({ item })) } : {}),
