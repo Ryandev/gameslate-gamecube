@@ -37,9 +37,15 @@
     ],
     "icons": "rom",
     "reference": [
-        "how_to_play",
-        "badge-book",
+        "before",
+        "tale",
         "people",
+        "how_to_play",
+        "mario-moves",
+        "partner-moves",
+        "star-moves",
+        "ways-on",
+        "badge-book",
         "foes"
     ],
     "links": [],
@@ -691,20 +697,17 @@
             }
         },
         "items.equipment": {
-            "state": "partial",
-            "note": "Badges worn, boots and hammer. Not which partner is out",
+            "state": "yes",
+            "seen": "The partner too, in memory recorded from the running game.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
                 "name": "TTYD-29: are what the pack has, with what is missing by name"
             },
             "count": {
-                "have": 3,
+                "have": 4,
                 "of": 4,
-                "from": "What the game’s own menu marks as in use",
-                "missing": [
-                    "The partner who is out"
-                ]
+                "from": "What the game’s own menu marks as in use"
             }
         },
         "items.counts": {
@@ -725,38 +728,36 @@
             }
         },
         "items.vitals": {
-            "state": "partial",
-            "note": "Heart and Flower Points. Not Star Power, nor the partner’s Heart Points",
+            "state": "yes",
+            "seen": "Right in memory recorded from the running game, in a battle too.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
                 "name": "TTYD-29: are what the pack has, with what is missing by name"
             },
             "count": {
-                "have": 2,
+                "have": 4,
                 "of": 4,
-                "from": "The gauges at the top of the game’s screen",
-                "missing": [
-                    "Star Power",
-                    "The partner’s Heart Points"
-                ]
+                "from": "The gauges at the top of the game’s screen"
             }
         },
         "items.level": {
-            "state": "partial",
-            "note": "The level and the Star Points, which count to 100. Not what the next level needs",
+            "state": "yes",
+            "seen": "The level, and how many Star Points the next one takes.",
             "proof": {
                 "kind": "test",
-                "file": "plugin/paper-mario-ttyd/snapshots.test.ts",
-                "name": "TTYD-10, 11, 12, 24: %s",
-                "ranWithPlayersDisc": {
-                    "date": "2027-01-01",
-                    "pluginVersion": "0.17.0"
-                }
+                "file": "plugin/paper-mario-ttyd/source.test.ts",
+                "name": "TTYD-55: Star Power in whole stars, once there is any, and the Star Points to the next level"
             }
         },
         "items.statusLine": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The chapter he is in, early and late.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/guide/manual.test.ts",
+                "name": "TTYD-51: Inventory’s first line names the chapter he is in"
+            }
         },
         "items.gamePictures": {
             "state": "yes",
@@ -1103,20 +1104,15 @@
             "state": "no"
         },
         "look.logo": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The title screen’s own, from the disc."
         },
         "look.tabIcons": {
-            "state": "no",
+            "state": "yes",
+            "seen": "The disc’s own pictures, on iPad and phone.",
             "count": {
-                "have": 0,
-                "of": 5,
-                "missing": [
-                    "map",
-                    "inventory",
-                    "missions",
-                    "reference",
-                    "chat"
-                ]
+                "have": 5,
+                "of": 5
             }
         },
         "look.colours": {
@@ -1151,7 +1147,21 @@
             }
         },
         "ref.onScreen": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Drawn from the disc’s own pictures, and looked at with its numbers in place.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 11,
+                "of": 12,
+                "from": "What the game’s own code draws over a room or a fight",
+                "missing": [
+                    "The price over a heart block"
+                ]
+            }
         },
         "ref.howToPlay": {
             "state": "yes",
@@ -1166,26 +1176,34 @@
             }
         },
         "ref.moves": {
-            "state": "partial",
-            "note": "What the badges’ moves do. Not the partners’ moves, nor those of the Crystal Stars",
+            "state": "yes",
+            "seen": "Costs and effects beside the game’s own weapon tables.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
                 "name": "TTYD-29: are what the pack has, with what is missing by name"
             },
             "count": {
-                "have": 1,
-                "of": 4,
+                "have": 6,
+                "of": 7,
                 "from": "The kinds of move in the game’s own menus",
                 "missing": [
-                    "Partners’ moves",
-                    "Moves of the Crystal Stars",
-                    "Tricks outside a fight"
+                    "Tactics"
                 ]
             }
         },
         "ref.moveButtons": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Read beside the game’s own action commands.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 52,
+                "of": 52
+            }
         },
         "ref.enemies": {
             "state": "yes",
@@ -1301,10 +1319,26 @@
             "seen": "By place, and bosses apart. A place shows once the story is there."
         },
         "ref.storySoFar": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Checked against the disc’s own words.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 12,
+                "of": 12
+            }
         },
         "ref.backstory": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Checked against the disc’s own words.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/guide/manual.test.ts",
+                "name": "TTYD-50: what came before is there from the start, and each later part once it is behind him"
+            }
         },
         "ref.people": {
             "state": "yes",
@@ -1336,22 +1370,34 @@
             }
         },
         "ref.waysOn": {
-            "state": "no"
-        },
-        "ref.fillsInAsYouPlay": {
-            "state": "partial",
-            "note": "Each enemy waits for the game’s own log. The people wait for the story. No page of the story so far",
+            "state": "yes",
+            "seen": "Each from the rooms’ own scripts.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
                 "name": "TTYD-29: are what the pack has, with what is missing by name"
             },
             "count": {
-                "have": 2,
-                "of": 3,
+                "have": 17,
+                "of": 19,
+                "from": "What the rooms’ scripts and shapes stop him with",
                 "missing": [
-                    "The story so far"
+                    "Somebody who wants something first",
+                    "A door only the story opens"
                 ]
+            }
+        },
+        "ref.fillsInAsYouPlay": {
+            "state": "yes",
+            "seen": "Enemies by the game’s own log, people and the story by how far it is.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 3,
+                "of": 3
             }
         },
         "chat.knowsYourGame": {
@@ -1371,28 +1417,27 @@
             "state": "no"
         },
         "chat.suggestions": {
-            "state": "no",
+            "state": "yes",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
             "count": {
-                "have": 0
+                "have": 4
             }
         },
         "chat.hints": {
-            "state": "no",
+            "state": "yes",
+            "seen": "One for each step, written for it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
             "count": {
-                "have": 0,
-                "of": 218,
-                "missing": [
-                    "Walk to the back of the harbor",
-                    "Visit the professor on the east side",
-                    "Go down the pipe the professor uncovers",
-                    "Hit the blue switch in the big sewer room",
-                    "Open the talking black chest",
-                    "Glide to the great door",
-                    "Bring the map to the professor",
-                    "Cross the water to the first pipe",
-                    "Turn the bridge over",
-                    "Talk to the mayor of Petalburg"
-                ]
+                "have": 218,
+                "of": 218
             }
         }
     }

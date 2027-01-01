@@ -7,7 +7,10 @@ import { CAST, PEOPLE, personId } from './guide/people.js';
 import { SKIPPED_SECTION } from './guide/skipped.js';
 import { catalogue, ttydPack } from './pack.js';
 import { ROOMS } from './rooms.js';
-import { TTYD_GAME_ID, ttydState, type TtydRaw } from './source.js';
+import { ON_SCREEN } from './guide/screen.js';
+import { WAYS_ON } from './guide/ways-on.js';
+import { ttydHintGraph } from './hint-graph.js';
+import { ttydState, type TtydRaw } from './source.js';
 
 /* How many of how many, for support.json: what is The Thousand-Year Door's own. Tests only. */
 
@@ -33,11 +36,10 @@ const BOWSER_ONLY = Array.from({ length: 4 }, () => 'A place Bowser is only seen
 const pageOf = (id: string) => catalogue.reference.find(r => r.id === id)?.entries ?? [];
 const areaOf = (room: string): string => room.slice(0, room.indexOf(':'));
 const areas = [...new Set(ROOMS.map(r => areaOf(r.name)))];
-const noHints = { gameId: TTYD_GAME_ID, schemaVersion: 1 as const, hints: [] };
 
 /** What the pack alone shows. Who is in the log is on the player's disc: `ofTheMaps` counts them. */
 export function ofThePack(): Counts {
-    const { 'ref.fillsInAsYouPlay': _pages, 'ref.enemyWeaknesses': _cards, 'ref.storySoFar': _story, ...counts } = ofPack(ttydPack, { actors: {}, hints: noHints, isHintFor: () => false });
+    const { 'ref.fillsInAsYouPlay': _pages, 'ref.enemyWeaknesses': _cards, ...counts } = ofPack(ttydPack, { actors: {}, hints: ttydHintGraph(), isHintFor: (hint, step) => hint.id === `hint_${step.id}` });
     return {
         ...counts,
         'map.everyArea': share([...ROOMS.map(r => r.name), ...BOWSER_ONLY], { has: name => !BOWSER_ONLY.includes(name), name: name => name, from: 'The disc’s own folders of rooms, the makers’ tests left out' }),
@@ -47,19 +49,21 @@ export function ofThePack(): Counts {
         'map.items': written(['Items in blocks and chests', 'Items that lie about', 'Badges', 'Star Pieces', 'Shine Sprites'], ['Coins in blocks and bushes', 'What is there only while a job is on'], 'The kinds of thing to pick up that the rooms’ scripts place'),
         'map.pointsOfInterest': written(['Save blocks', 'Heart blocks', 'Shops', 'The Trouble Center', 'Inns', 'Cooking', 'Making a partner stronger', 'Star Piece trading', 'Hints and charms', 'The pedlar'], ['The badge shop', 'The Pianta Parlor'], 'What stands still in a room and serves him'),
         'items.carried': written(catalogue.items.map(i => i.label), [], 'The game’s own table of things, and the ranks of a partner'),
-        'items.equipment': written(['Badges', 'Boots', 'Hammer'], ['The partner who is out'], 'What the game’s own menu marks as in use'),
+        'items.equipment': written(['Badges', 'Boots', 'Hammer', 'The partner who is out'], [], 'What the game’s own menu marks as in use'),
         'items.counts': written(['Coins', 'Star Points', 'Star Pieces', 'Shine Sprites', 'Badge Points', 'How many of each thing'], ['Time played'], 'The numbers on the game’s own menu'),
-        'items.vitals': written(['Heart Points', 'Flower Points'], ['Star Power', 'The partner’s Heart Points'], 'The gauges at the top of the game’s screen'),
+        'items.vitals': written(['Heart Points', 'Flower Points', 'Star Power', 'The partner’s Heart Points'], [], 'The gauges at the top of the game’s screen'),
         'items.showOnMap': share(catalogue.items, { has: i => (catalogue.itemGuide ?? []).some(e => e.item === i.id && (e.pins ?? []).length > 0), name: i => i.label }),
         'missions.main': { have: catalogue.walkthrough?.chapters.length ?? 0 },
         'missions.optionalBosses': written(catalogue.missions.filter(m => m.section === SKIPPED_SECTION).map(m => m.title), [], 'Who the story’s own counter goes past without'),
         'missions.requirements': written([...stepsOf(ttydPack).filter(s => 'needs' in s), ...catalogue.missions.filter(m => m.needsText !== undefined)].map(m => m.title), [], 'What the locks, blocks and people of the rooms’ scripts take, read step by step'),
         'missions.progress': written(catalogue.missions.filter(m => (m.steps?.length ?? 0) > 1).map(m => m.title), ['Toodles wants her magazine back'], 'The troubles whose scripts keep what is behind, and one with two parts that keeps none'),
         'missions.collectibles': written(['Star Pieces', 'Shine Sprites', 'Dishes', 'Badges'], ['The Tattle Log'], 'What the game’s own journal and menus keep count of'),
-        'ref.fillsInAsYouPlay': written(['Enemies', 'People'], ['The story so far']),
+        'ref.fillsInAsYouPlay': written(['Enemies', 'People', 'The story so far'], []),
         'ref.controls': written(['Control Stick', 'A Button', 'B Button', 'X Button', 'Y Button', 'R Button', 'Z Button', 'Control Pad', 'START'], [], 'Every button the game uses'),
         'ref.howToPlay': { have: pageOf('how_to_play').length - 1 },
-        'ref.moves': written(['Moves a badge gives'], ['Partners’ moves', 'Moves of the Crystal Stars', 'Tricks outside a fight'], 'The kinds of move in the game’s own menus'),
+        'ref.moves': written(['Jumps', 'Hammer blows', 'Moves a badge gives', 'Partners’ moves', 'Moves of the Crystal Stars', 'Tricks outside a fight'], ['Tactics'], 'The kinds of move in the game’s own menus'),
+        'ref.waysOn': written(WAYS_ON.entries.map(e => e.title), ['Somebody who wants something first', 'A door only the story opens'], 'What the rooms’ scripts and shapes stop him with'),
+        'ref.onScreen': written('callouts' in ON_SCREEN ? ON_SCREEN.callouts.map(c => c.label) : [], ['The price over a heart block'], 'What the game’s own code draws over a room or a fight'),
         'chat.knowsYourGame': written(['The place', 'His health', 'What he carries', 'The next step'], []),
         'chat.suggestions': { have: catalogue.chips.length },
     };

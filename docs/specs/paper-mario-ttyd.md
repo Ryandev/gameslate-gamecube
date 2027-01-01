@@ -91,3 +91,14 @@ README, under Verification.
   are there; the live one takes the mark's place.
 - **TTYD-47** What lies in the open is marked with its own picture from the disc, and the rest with that of the chest, block or
   brick it is in.
+- **TTYD-48** The chat has three hints of our own for the step that is Next, a nudge first and the whole of it last, and none for a step
+  not yet told.
+- **TTYD-49** Ref has the moves of Mario, of his partners and of the stars, each with its buttons, what it costs and what it does. One he
+  can't make yet shows neither name nor buttons.
+- **TTYD-50** Ref tells what came before the story, and the story so far: a part once it is behind him.
+- **TTYD-51** Inventory's first line is the chapter he is in.
+- **TTYD-52** Ref lists each kind of thing that stops Mario and what gets him past, once the story has come to one or he has what it takes.
+- **TTYD-53** Ref shows the game's points display, from the disc's own pictures, with what each part says.
+- **TTYD-54** The chat offers a question when it fits: low health, a badge that could be worn, Shine Sprites to spend, a level close by.
+- **TTYD-55** Inventory shows who is out and the health of that partner, in a fight the fight's own, Star Power once he has any, and how
+  many Star Points the next level takes.

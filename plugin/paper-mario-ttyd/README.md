@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (4) |
+| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints |
 
-**3 stars: 64%**
+**3.5 stars: 76%**
 
-Map 17 of 31, Items 5 of 9, Missions 6 of 7, Manual 8 of 14, Chat 1 of 3
+Map 17 of 31, Items 8 of 9, Missions 6 of 7, Manual 14 of 14, Chat 3 of 3
 
 Not in this game: Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -66,12 +66,17 @@ disc's; only the rooms' names and numbers are here.
 - **The Princess and Bowser:** the game moves one and the same player, whoever is played, so the Map follows the Princess through
   the fortress and Bowser through the towns he visits. His side-scrolling stages have no way out to mark, and four of the
   places he is seen in have no map.
-- **Inventory:** partners by rank, health, Flower and Badge Points, coins, items, key items, badges owned and worn. The
+- **Inventory:** the chapter, partners by rank and which one is out, his health and the partner's, Star Power, what the next level
+  needs, Flower and Badge Points, coins, items, key items, badges owned and worn. The
   counts of Star Pieces, Shine Sprites and dishes open their checklists. Pictures are the disc's own.
 - **A tap on a thing** says what it does and where there are more: what counters sell it, which rooms it lies in, who cooks, gives
   or trades it, each told once the story is there. Counters and rooms are the scripts' own; what people give was read in them one
   by one. Five badges and four things have no place written: nothing in the scripts was found to hand them out.
 - **What a foe leaves:** on its card, with the chance of a fight with it alone. The Item Hog badge raises it, which isn't counted in.
+- **Also in Ref:** the story before and so far, what the points display says (drawn from the disc's own pictures with made-up numbers),
+  the moves of Mario, his partners and the stars with their buttons, and each kind of thing in the way with what gets him past. Moves
+  and their costs were checked against the decompilation's weapon tables.
+- **Chat:** three hints for each step of the story, a nudge first, and questions that fit the moment.
 - **Ref:** how to play, the buttons, every badge, and a card with a picture for each of 128 foes, told by the game's own Tattle
   Log or, for a boss, by its defeat. 108 of them say what to do about the foe: ours where the disc's numbers or the game's code
   give something to use, the log's own words otherwise. The list narrows to bosses and to a place.

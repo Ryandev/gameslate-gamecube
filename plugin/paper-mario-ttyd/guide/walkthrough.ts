@@ -12,7 +12,7 @@ export const STEPS = STORY_PARTS.flatMap(p => p.steps);
 
 export const stepId = ({ done, room, flag, has }: StoryStep): string => ['s', done, room, flag, has].filter(part => part !== undefined).join('-');
 
-function doneWhen({ done, flag, has }: StoryStep): Condition {
+export function doneWhen({ done, flag, has }: StoryStep): Condition {
     const sooner: Condition[] = [...(flag === undefined ? [] : [flagSet(flag)]), ...(has === undefined ? [] : [{ has }])];
     return sooner.length === 0 ? past(done) : { any: [...sooner, past(done)] };
 }

@@ -1275,6 +1275,8 @@ for addresses, struct fields, and how the game reads its own files and scripts:
   `evt_item.c`, `evt_shop.c`) and an exit's record (`evt_bero.h`).
 - `plugin/paper-mario-ttyd/tools/icons.ts`: the icon list's layout (`icondrv.h`) and the partners' pictures
   (`icon_ids.h`).
+- `plugin/paper-mario-ttyd/tools/screen.ts`: where the parts of the points display lie (`statuswindow.c`), a number's digits (`icondrv.c`) and
+  their pictures' numbers (`icon_ids.h`).
 - `plugin/paper-mario-ttyd/tools/foe-notes.ts`: the Tattle Log's table (`battle_monosiri.h`).
 - `plugin/paper-mario-ttyd/tools/foe-battle.ts`: a fighter's record (`battle_unit.h`) and how an area lists its fights (`npcdrv.h`).
 - `plugin/paper-mario-ttyd/tools/foe-drops.ts`: how a fight draws what is left behind (`battle_information.c`) and where its odds lie (`npcdrv.h`).

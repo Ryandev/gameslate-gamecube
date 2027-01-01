@@ -66,7 +66,7 @@ describe('the player', () => {
     it('TTYD-12: his points, coins, level and what he has found, each its own', () => {
         const f = { hp: [21, 35], fp: [12, 40], bp: [2, 18], coins: 654, level: 9, starPoints: 77, starPieces: 13, shineSprites: 4, story: 210, flags: [5525, 5566, 5567, 5600, 5666, 5524, 5667, 64, 65, 121, 122] } as const;
         expect(decode(f).counters).toEqual({
-            hp: 21, hpMax: 35, fp: 12, fpMax: 40, bp: 2, bpMax: 18, coins: 654, level: 9, starPoints: 77, starPieces: 13, shineSprites: 4, starPiecesFound: 3, shinesFound: 2, dishesCooked: 2, story: 210, job: 0, job9Count: 0, job28Count: 0,
+            hp: 21, hpMax: 35, fp: 12, fpMax: 40, bp: 2, bpMax: 18, coins: 654, level: 9, starPoints: 77, starPieces: 13, shineSprites: 4, starPiecesFound: 3, shinesFound: 2, dishesCooked: 2, story: 210, job: 0, job9Count: 0, job28Count: 0, toNextLevel: 23,
         });
     });
 
@@ -78,6 +78,25 @@ describe('the player', () => {
         expect(decode({ ...came, sequence: SEQ.battle }).counters).toMatchObject({ hp: 30, fp: 12 });
         /* what is left of a battle that ended is nobody's */
         expect(decode({ ...came, battle: left }).counters).toMatchObject({ hp: 30, fp: 12 });
+    });
+
+    it('TTYD-55: who is out, at their rank, with their points, and in a battle the battle’s own', () => {
+        const out = { partners: [2, 6], ranks: { 6: 1 }, out: 6, partnerHp: [7, 15] } as const;
+        expect(decode(out)).toMatchObject({ equipped: 'vivian-super', counters: { partnerHp: 7, partnerHpMax: 15 } });
+        /* he swapped them in the fight: the one in it is out */
+        const fight = { ...out, sequence: SEQ.battle, battle: { hp: 4, fp: 9, partner: { kind: 0xe1, hp: 3 } } } as const;
+        expect(decode(fight)).toMatchObject({ equipped: 'koops', counters: { hp: 4, partnerHp: 3, partnerHpMax: 15 } });
+        for (const nobody of [{}, { out: 0 }, { out: 9 }]) {
+            const state = decode({ partners: [2], ...nobody });
+            expect(state.equipped).toBeNull();
+            expect(state.counters).not.toHaveProperty('partnerHp');
+        }
+    });
+
+    it('TTYD-55: Star Power in whole stars, once there is any, and the Star Points to the next level', () => {
+        expect(decode({ sp: [250, 300], starPoints: 30 }).counters).toMatchObject({ starPower: 2, starPowerMax: 3, toNextLevel: 70 });
+        expect(decode().counters).not.toHaveProperty('starPower');
+        expect(decode({ level: 99, starPoints: 0 }).counters).toMatchObject({ toNextLevel: 0 });
     });
 
     it('TTYD-12: the partners who have joined, and his badges, whatever they are twice over', () => {
@@ -141,10 +160,11 @@ describe('the saved flags', () => {
 });
 
 describe.each([
-    ['on foot', {}, 12],
-    ['as a plane', { plane: 'left' }, 13],
-    ['with a foe about', { characters: [{ at: [0, 0, 0], flags: TTYD_CHARACTER.enemy, unit: 1 }] }, 15],
-    ['in a battle', { sequence: SEQ.battle, battle: { hp: 5, fp: 5 }, foes: [{ unit: 1, hp: [1, 2] }], metAs: 0 }, 24],
+    ['on foot', {}, 13],
+    ['with a partner', { out: 2 }, 15],
+    ['as a plane', { plane: 'left' }, 14],
+    ['with a foe about', { characters: [{ at: [0, 0, 0], flags: TTYD_CHARACTER.enemy, unit: 1 }] }, 16],
+    ['in a battle', { sequence: SEQ.battle, battle: { hp: 5, fp: 5, partner: { kind: 0xe1, hp: 2 } }, foes: [{ unit: 1, hp: [1, 2] }], metAs: 0 }, 28],
 ] as const)('TTYD-16: a read that fails %s drops the whole sample', (_, how, reads) => {
     const mem = fakeTtydMem1({ coins: 31, partners: [2], ...how });
     const addresses: number[] = [];

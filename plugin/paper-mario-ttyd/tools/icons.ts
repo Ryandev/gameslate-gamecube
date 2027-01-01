@@ -6,14 +6,19 @@ import { readTpl } from '../../resident-evil-4/tools/tpl.js';
 import { fitIcon } from '../../wind-waker/tools/icons.js';
 import { BADGES, BOOTS, CRYSTAL_STARS, HAMMERS, ITEMS, KEY_ITEMS, PARTNERS, TRICKS } from '../items.js';
 import { BOXES, COLLECTED } from '../guide/map-pictures.js';
+import { LOGO, MARIO_FACE, SCREEN } from '../guide/screen.js';
 import { drawCharacter } from './foe-pictures.js';
 import type { ItemText } from './names.js';
 import { readPaperModel } from './paper-model.js';
+import { drawScreen, trimmed } from './screen.js';
 
 /* The menus' pictures of what Mario has, from the player's own disc. Nothing here is committed. */
 
 const LIST = 'icon.bin';
 const PICTURES = 'icon.tpl';
+/* the title screen's pictures, and the English logo among them */
+const TITLE = 'mariost.tpl';
+const LOGO_AT = 21;
 /* a record is its kind, size and count, then the number of its first picture */
 const FIRST_PICTURE_AT = 8;
 /* by a partner's own number, from the first; Yoshi has seven colours */
@@ -31,13 +36,18 @@ export function buildIcons(disc: GcDisc, items: readonly ItemText[]): AssetOutpu
     const pictures = readTpl(disc.read(PICTURES));
     const icons = new Map<string, number | undefined>([...PARTNERS.map((p, i) => [p.id, PARTNER_ICONS[i]] as const), ...CRYSTAL_STARS.map((s, i) => [s.id, STAR_ICONS[i]] as const)]);
     for (const { id, no } of [...TRICKS, ...BOOTS, ...HAMMERS, ...KEY_ITEMS, ...ITEMS, ...BADGES]) if (!icons.has(id)) icons.set(id, items[no]?.icon);
-    for (const { icon, picture } of COLLECTED) icons.set(icon, picture);
+    for (const { icon, picture } of [...COLLECTED, MARIO_FACE]) icons.set(icon, picture);
     const boxes = BOXES.map(({ icon, model }) => pictureOf(icon, drawCharacter(readPaperModel(disc, model, BOX_POSE))));
-    const things = [...icons].map(([id, icon]) => {
-        guard(icon !== undefined, () => `nothing says which picture is ${id}`);
+    const iconOf = (icon: number, id: string): RgbaImage => {
         const picture = pictures[list.readUInt16BE(list.readUInt16BE(2 + icon * 2) + FIRST_PICTURE_AT)];
         guard(picture !== undefined, () => `the disc has no picture for ${id}`);
-        return pictureOf(id, fitIcon(picture()));
+        return picture();
+    };
+    const things = [...icons].map(([id, icon]) => {
+        guard(icon !== undefined, () => `nothing says which picture is ${id}`);
+        return pictureOf(id, fitIcon(iconOf(icon, id)));
     });
-    return [...things, ...boxes];
+    const logo = readTpl(disc.read(TITLE))[LOGO_AT];
+    guard(logo !== undefined, 'the disc has no logo');
+    return [...things, ...boxes, pictureOf(SCREEN, drawScreen(icon => iconOf(icon, SCREEN))), pictureOf(LOGO, trimmed(logo()))];
 }
