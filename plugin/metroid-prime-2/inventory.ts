@@ -1,5 +1,7 @@
 import type { CatalogueItem, CatalogueLayout, Condition } from '@mabelguide/sdk';
 import { hintRaised } from '../metroid/hints.js';
+import { withPictures } from '../metroid/pictures.js';
+import { PICTURED } from './pictures.js';
 import { PRIME2_KEYS, PRIME2_SKY_KEYS, PRIME2_UPGRADES, type Prime2Item } from './items.js';
 
 /*
@@ -45,13 +47,17 @@ export const SKY_KEYS_TOLD: Condition = { any: [hintRaised(42), ...hasAny(PRIME2
 const shorts = new Map(GROUPS.flatMap(g => Object.entries(g.slots)));
 const lastWord = (name: string): string => name.slice(name.lastIndexOf(' ') + 1);
 
-export const prime2Items = (): CatalogueItem[] => [
-    ...PRIME2_UPGRADES.map(({ id, name }) => {
-        const short = shorts.get(id);
-        return { id, label: name, ...(short ? { short } : {}) };
-    }),
-    ...PRIME2_KEYS.map(({ id, name }) => ({ id, label: name, short: lastWord(name) })),
-];
+export const prime2Items = (): CatalogueItem[] =>
+    withPictures(
+        [
+            ...PRIME2_UPGRADES.map(({ id, name }) => {
+                const short = shorts.get(id);
+                return { id, label: name, ...(short ? { short } : {}) };
+            }),
+            ...PRIME2_KEYS.map(({ id, name }) => ({ id, label: name, short: lastWord(name) })),
+        ],
+        PICTURED,
+    );
 
 export const prime2Layouts = (): CatalogueLayout[] => [
     { kind: 'counters', id: 'found', title: 'Found so far', counters: ['energyTanks', 'missileExpansions', 'powerBombExpansions', 'beamAmmoExpansions', 'skyTempleKeys', 'rooms'] },

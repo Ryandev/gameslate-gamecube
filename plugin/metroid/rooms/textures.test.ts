@@ -23,6 +23,7 @@ function texture(format: typeof CMPR | typeof RGB565, sizes: readonly (readonly 
     const bytes = new Uint8Array([...new Uint8Array(head.buffer), ...images.flatMap(i => [...i])]);
     const pak: Pak = {
         ids: () => [1],
+        named: () => expect.unreachable('a texture goes by its number'),
         inModule: () => ({ at: put(bytes), size: bytes.length }),
         read: () => expect.unreachable('a texture is unpacked in the module'),
         open: () => expect.unreachable('a texture is read whole'),

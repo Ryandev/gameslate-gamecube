@@ -1,5 +1,7 @@
 import type { CatalogueItem, CatalogueLayout } from '@mabelguide/sdk';
 import { PRIME_ARTIFACTS, PRIME_UPGRADES, type PrimeItem } from './items.js';
+import { withPictures } from '../metroid/pictures.js';
+import { PICTURED } from './pictures.js';
 import { areaBit } from '../metroid/area-bits.js';
 import { visitedSet } from './source.js';
 
@@ -30,10 +32,8 @@ export const ARTIFACTS_TOLD = { any: [{ bit: { set: visitedSet('tallon-overworld
 const shorts = new Map(GROUPS.flatMap(g => Object.entries(g.slots)));
 const withShort = (item: PrimeItem, short: string | undefined): CatalogueItem => ({ id: item.id, label: item.name, ...(short ? { short } : {}) });
 
-export const primeItems = (): CatalogueItem[] => [
-    ...PRIME_UPGRADES.map(i => withShort(i, shorts.get(i.id))),
-    ...PRIME_ARTIFACTS.map(i => withShort(i, i.name.replace(ARTIFACT_WORD, ''))),
-];
+export const primeItems = (): CatalogueItem[] =>
+    withPictures([...PRIME_UPGRADES.map(i => withShort(i, shorts.get(i.id))), ...PRIME_ARTIFACTS.map(i => withShort(i, i.name.replace(ARTIFACT_WORD, '')))], PICTURED);
 
 export const primeLayouts = (): CatalogueLayout[] => [
     { kind: 'counters', id: 'found', title: 'Found so far', counters: ['energyTanks', 'missileExpansions', 'powerBombExpansions', 'rooms'] },

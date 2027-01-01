@@ -240,6 +240,37 @@ describe('PRIME-11: Next names a place once the game has', () => {
         }
     });
 
+    it('PRIME-27: a step’s pictures are of what she holds by then, never of what the place gives', () => {
+        const play = landed();
+        const steps = walkthrough.chapters.flatMap(c => c.steps);
+        for (const p of STORY) {
+            for (const turn of ['before', 'due']) {
+                if (turn === 'due') play.wait();
+                const shown = steps.find(s => s.id === play.next)?.shows ?? [];
+                for (const s of shown) if ('item' in s) expect(play.state().inventory, `${play.next ?? ''}, ${turn} ${p.id}`).toContain(s.item);
+            }
+            play.reach(p);
+        }
+    });
+
+    it('PRIME-26: a held item’s page names nothing she has yet to get', () => {
+        const play = landed();
+        const pages = catalogue.itemGuide ?? [];
+        const early: string[] = [];
+        for (const p of STORY) {
+            const held = play.state().inventory ?? [];
+            expect(held.length).toBeGreaterThan(0);
+            const unheld = namesMatcher(ITEM_NAMES.filter(i => !held.includes(i.id)).map(i => i.name));
+            for (const e of pages) if (e.item !== undefined && held.includes(e.item) && [e.summary ?? '', e.where ?? '', ...(e.uses ?? [])].some(unheld)) early.push(`${e.id}, before ${p.id}`);
+            play.wait().reach(p);
+        }
+        expect(early).toEqual([]);
+    });
+
+    it('PRIME-10: the last fight lists every beam and visor it turns to', () => {
+        expect(steps.find(s => s.pinId === 'next-last-fight')?.needs).toEqual(expect.arrayContaining(['wave-beam', 'ice-beam', 'plasma-beam', 'thermal-visor', 'x-ray-visor']));
+    });
+
     it('names no upgrade in a place before it is taken, bar one it needs', () => {
         const play = landed();
         for (const p of STORY) {
@@ -435,6 +466,16 @@ describe('PRIME-13: Missions', () => {
         expect(missionIn(play.state(), `missed-${id}`)).toBe('locked');
     });
 
+    it('ends each quest left behind with what the place takes and gives, both behind "Show how"', () => {
+        for (const p of STORY) {
+            if (!p.upgrade) continue;
+            const quest = catalogue.missions.find(m => m.id === `missed-${p.id}`);
+            const names = (ids: readonly string[]) => ids.map(id => PRIME_UPGRADES.find(u => u.id === id)?.name).join(', ');
+            expect(quest?.detail, p.id).toBe(`${p.text}${p.needs ? ` It takes: ${names(p.needs)}.` : ''} What you get: ${names([p.upgrade.item])}.`);
+            expect([quest?.reward, quest?.needsText], p.id).toEqual([undefined, undefined]);
+        }
+    });
+
     it('counts the artifacts from the temple on', () => {
         const play = landed();
         expect(missionIn(play.state(), 'artifacts')).toBe('locked');
@@ -456,8 +497,9 @@ describe('PRIME-13: Missions', () => {
         const listed = () => catalogue.missions.filter(m => m.title === p.name && !hiddenIn(play.state(), m.when));
         expect(listed().map(m => [m.id, m.reward])).toEqual([[id, undefined]]);
         play.take(p.world, p.object);
-        /* only now is what was there named */
+        /* only now is what was there named openly */
         const prize = allPickups().find(a => a.worldId === p.world && a.pickup.object === p.object);
+        expect(catalogue.missions.find(m => m.id === id)?.detail).toContain(`What you get: ${prize ? namePickup(prize.pickup).name : ''}.`);
         expect(listed().map(m => [m.id, m.reward])).toEqual([[`${id}-found`, prize && namePickup(prize.pickup).name]]);
         expect(missionIn(play.state(), `${id}-found`)).toBe('done');
     });

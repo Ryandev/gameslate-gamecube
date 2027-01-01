@@ -1,5 +1,8 @@
 import { guardNotNull, themeFromSeeds, type Catalogue, type CollectibleSet, type GamePack, type GameState } from '@mabelguide/sdk';
 import { HINTS_SET } from '../metroid/hints.js';
+import { pictureRules } from '../metroid/pictures.js';
+import { PICKUP_PICTURES } from './pictures.js';
+import { itemGuide } from './guide/item-guide.js';
 import { missions, missionSections } from './guide/missions.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { prime2Items, prime2Layouts, SKY_KEYS_TOLD, TEMPLE_KEYS_TOLD } from './inventory.js';
@@ -60,8 +63,9 @@ export const catalogue: Catalogue = {
     walkthrough,
     collectibles,
     reference: [],
+    itemGuide: [...itemGuide],
     chips: [],
-    pinRules: [],
+    pinRules: pictureRules(PICKUP_PICTURES),
     pinCategories: [
         { id: 'upgrades', label: 'Upgrades', shownByDefault: true, icon: 'powerup', doneWord: 'Collected' },
         { id: 'missiles', label: 'Missile Expansions', shownByDefault: true, icon: 'weapon', doneWord: 'Collected' },
@@ -73,7 +77,7 @@ export const catalogue: Catalogue = {
         { id: 'doors', label: 'Doors and gates you can open', shownByDefault: false, icon: 'door' },
         { id: 'portals', label: 'Portals', shownByDefault: true, icon: 'exit' },
         { id: 'elevators', label: 'Elevators', shownByDefault: true, icon: 'exit' },
-        { id: 'stations', label: 'Save and Ammo Stations', shownByDefault: true, icon: 'start' },
+        { id: 'stations', label: 'Save, Map and Ammo Stations', shownByDefault: true, icon: 'start' },
     ],
 };
 

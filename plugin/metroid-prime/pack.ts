@@ -1,8 +1,11 @@
 import { guard, themeFromSeeds, type Catalogue, type CollectibleSet, type GamePack, type GameState } from '@mabelguide/sdk';
 import { ARTIFACTS_TOLD, primeItems, primeLayouts } from './inventory.js';
+import { itemGuide } from './guide/item-guide.js';
 import { missions, missionSections } from './guide/missions.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { HINTS_SET } from '../metroid/hints.js';
+import { pictureRules } from '../metroid/pictures.js';
+import { PICKUP_PICTURES } from './pictures.js';
 import { mappedSet, PRIME_GAME_ID, PRIME_MENUS_ID, visitedSet } from './source.js';
 import { pickupSet, pickupsOf } from './pickups.js';
 import { LISTED_ROOMS, PRIME_WORLD_IDS, PRIME_WORLDS } from './worlds.js';
@@ -48,8 +51,9 @@ export const catalogue: Catalogue = {
     walkthrough,
     collectibles,
     reference: [],
+    itemGuide: [...itemGuide],
     chips: [],
-    pinRules: [],
+    pinRules: pictureRules(PICKUP_PICTURES),
     pinCategories: [
         { id: 'upgrades', label: 'Upgrades', shownByDefault: true, icon: 'powerup', doneWord: 'Collected' },
         { id: 'missiles', label: 'Missile Expansions', shownByDefault: true, icon: 'weapon', doneWord: 'Collected' },
@@ -59,7 +63,7 @@ export const catalogue: Catalogue = {
         { id: 'locked-doors', label: "Doors you can't open yet", shownByDefault: true, icon: 'door' },
         { id: 'doors', label: 'Doors you can open', shownByDefault: false, icon: 'door' },
         { id: 'elevators', label: 'Elevators', shownByDefault: true, icon: 'exit' },
-        { id: 'stations', label: 'Save and Missile Stations', shownByDefault: true, icon: 'start' },
+        { id: 'stations', label: 'Save, Map and Missile Stations', shownByDefault: true, icon: 'start' },
     ],
 };
 

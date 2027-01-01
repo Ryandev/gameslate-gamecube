@@ -16,7 +16,7 @@ import { parseMapa, type DoorKind, type MapObject, type RoomMap } from './mapa.j
 import { parseMapw } from '../../metroid/room-map.js';
 import { firstString, parseMlvl, type WorldRoom } from './pak.js';
 import { openRoom } from './room-file.js';
-import { readPickups, readStanding } from './script.js';
+import { findMapStation, readPickups, readStanding } from './script.js';
 
 /*
  * One world's map from the player's disc: where its rooms lie, on how many floors, and what is marked
@@ -24,7 +24,7 @@ import { readPickups, readStanding } from './script.js';
  */
 /* named by the look, as the player sees it: what opens it waits until Samus holds it. The colour is
  * in the words only: the core draws a red, blue or purple pin's picture too dark for this pack's ground */
-const DOOR_LABELS: Readonly<Record<DoorKind, string>> = {
+export const DOOR_LABELS: Readonly<Record<DoorKind, string>> = {
     any: 'Blue door',
     missile: 'Door behind a missile shield',
     ice: 'White door',
@@ -44,15 +44,18 @@ export interface PlacedRoom extends RoomPlace, DrawnRoom {
     readonly objects: readonly MapObject[];
     /** where each pickup the pack knows lies, by its object's id */
     readonly pickups: ReadonlyMap<number, Vec3>;
+    /** its Map Station, which the game's own map leaves out */
+    readonly mapStation?: Vec3 | undefined;
 }
 
-type Located = Pick<PlacedRoom, 'index' | 'name' | 'pickups'>;
+type Located = Pick<PlacedRoom, 'index' | 'name' | 'pickups' | 'mapStation'>;
 
-function placeRoom({ index, name, pickups }: Located, map: RoomMap, transform: Affine3): PlacedRoom {
+function placeRoom({ index, name, pickups, mapStation }: Located, map: RoomMap, transform: Affine3): PlacedRoom {
     return {
         index,
         name,
         pickups,
+        mapStation,
         shownByStation: map.shownByStation,
         surfaces: placeSurfaces(map.surfaces, transform),
         /* a door's place is already the world's, unlike the room's points */
@@ -83,7 +86,7 @@ export function roomsToRead(pak: Pak, world: PrimeWorld): (room: PlacedRoom) => 
         const room = file.rooms[index];
         guardNotNull(room, () => `${world.name} has no room ${index}`);
         const mrea = pak.open('MREA', room.areaId);
-        return { open: () => openRoom(mrea), standing: () => readStanding(mrea, room.transform, room.startsOn), doorways: room.docks.map(at => inWorld(room.transform, at)) };
+        return { open: () => openRoom(mrea), standing: () => readStanding(mrea, room.transform, room.startsOn), doorways: room.docks.map(d => inWorld(room.transform, d.at)) };
     };
 }
 
@@ -94,8 +97,16 @@ export const readRoomPlaces = (pak: Pak, world: PrimeWorld): RoomPlace[] =>
 /** A world's rooms from its archive, each in its place in the world. */
 export const readRooms = (pak: Pak, world: PrimeWorld): PlacedRoom[] =>
     readRoomFiles(pak, world).map(({ index, name, map, room }) =>
-        placeRoom({ index, name, pickups: locatePickups(pak, world.id, index, room.areaId) }, map, room.transform),
+        placeRoom({ index, name, pickups: locatePickups(pak, world.id, index, room.areaId), mapStation: locateMapStation(pak, world, index, room.areaId) }, map, room.transform),
     );
+
+/** The Map Station of a room the world's table says has one. */
+function locateMapStation(pak: Pak, world: PrimeWorld, room: number, areaId: number): Vec3 | undefined {
+    if (!world.mapStations.includes(room)) return undefined;
+    const at = findMapStation(pak.open('MREA', areaId));
+    guardNotNull(at, () => `${world.name}: no Map Station in room ${room}`);
+    return toMapAxes(at);
+}
 
 /** Where the room's own script puts each pickup of the table; a pickup it lacks is a wrong table or disc. */
 function locatePickups(pak: Pak, worldId: PrimeWorldId, room: number, areaId: number): Map<number, Vec3> {
@@ -169,7 +180,7 @@ function stationPin(world: PrimeWorld, room: PlacedRoom, o: MapObject, kind: Exc
     guard(to !== undefined, () => `${world.name}: no world for the elevator in room ${room.index}`);
     /* the game's own map names the elevator's room by where it goes, once it shows the room */
     const goal = GOAL_LIFTS.get(roomCell(world.id, room.index));
-    return { ...pin, label: `Elevator to ${to.name}`, kind: 'exit', category: 'elevators', ...(goal ? { goal: { locationId: world.id, pinId: goal, always: true } } : {}) };
+    return { ...pin, label: `Elevator to ${to.name}`, kind: 'exit', category: 'elevators', area: to.id, ...(goal ? { goal: { locationId: world.id, pinId: goal, always: true } } : {}) };
 }
 
 /**
@@ -184,7 +195,7 @@ export function worldTold(world: PrimeWorld): Condition {
 }
 
 /** What Samus holds that opens a door, as far as the pack knows; any beam opens the rest. */
-const DOOR_KEYS: Readonly<Partial<Record<DoorKind, { readonly item: string; readonly how: string }>>> = {
+export const DOOR_KEYS: Readonly<Partial<Record<DoorKind, { readonly item: string; readonly how: string }>>> = {
     missile: { item: 'missile-launcher', how: 'A missile breaks its shield.' },
     ice: { item: 'ice-beam', how: 'The Ice Beam opens it.' },
     wave: { item: 'wave-beam', how: 'The Wave Beam opens it.' },
@@ -252,10 +263,14 @@ function goalPins(world: PrimeWorld, room: PlacedRoom): MapLandmark[] {
     }));
 }
 
+const mapStationPin = (world: PrimeWorld, { index, name, mapStation }: PlacedRoom): MapLandmark[] =>
+    mapStation ? [{ id: `map_${index}`, label: 'Map Station', world: roundWorld(mapStation), cell: pinCell(world.id, index), context: `In ${name}.`, kind: 'poi', category: 'stations', tint: 'grey' }] : [];
+
 const pinsOf = (world: PrimeWorld, rooms: readonly PlacedRoom[]): MapLandmark[] => [
     ...doorPins(world, rooms),
     ...rooms.flatMap(room => [
         ...goalPins(world, room),
+        ...mapStationPin(world, room),
         ...room.objects.flatMap((o, i) => (o.kind === 'door' ? [] : [stationPin(world, room, o, o.kind, i)])),
         ...pickupPins(world, room),
     ]),

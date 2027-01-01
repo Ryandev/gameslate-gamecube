@@ -124,7 +124,7 @@ function topRound(corners: Float32Array): Collision | undefined {
 }
 
 /** Lights a piece as the game does, at each corner; its corners get their places on the picture. */
-function lightPiece({ corners, of }: RoomModel, lamps: readonly Lamp[]): LightPicture {
+export function lightPiece({ corners, of }: RoomModel, lamps: readonly Lamp[]): LightPicture {
     const [width, height] = [TRIANGLES_ACROSS * 2, Math.max(1, Math.ceil(of.length / TRIANGLES_ACROSS)) * 2];
     const pixels = new Uint8Array(width * height * 4).fill(255);
     for (let t = 0; t < of.length; t++) {

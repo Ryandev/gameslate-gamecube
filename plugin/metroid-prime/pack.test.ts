@@ -1,7 +1,9 @@
 import { checkCatalogue, evaluate, spoilerProblems, spoilerView, type Condition, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { FAKE_MLVL, fakePrimeMem1, fakePrimeMemory, type FakePrime } from './fixtures/fake-prime.js';
+import { SIGNS } from '../metroid/pictures.js';
 import { catalogue, primePack } from './pack.js';
+import { allPickups, namePickup } from './pickups.js';
 import { primeState, readPrimeRaw } from './source.js';
 
 function decode(f: FakePrime): GameState {
@@ -65,4 +67,27 @@ describe('PRIME-06: what a player who has just started is told', () => {
 it('tells the AI where she is and what she has', () => {
     const lines = primePack.describeState?.(decode({ health: 88, worlds: [{ mlvl: FAKE_MLVL }] })) ?? [];
     expect(lines.slice(0, 2)).toEqual(['In Phendrana Drifts', expect.stringMatching(/^88 of \d+ energy$/)]);
+});
+
+describe('PRIME-23, PRIME-26, PRIME-27: pictures and pages', () => {
+    const icons = new Map(catalogue.items.map(i => [i.id, i.icon]));
+
+    it('every pickup’s pin is drawn as what it is, and every item but what has no model has its picture', () => {
+        const rules = new Map(catalogue.pinRules.map(r => [r.match.label, r.icon]));
+        for (const name of allPickups().map(p => namePickup(p.pickup).name)) expect(rules.get(name), name).toBeDefined();
+        expect(catalogue.items.filter(i => i.icon === undefined).map(i => i.id)).toEqual(['scan-visor', 'combat-visor']);
+    });
+
+    it('every item has a page with what it does and where it is, and what is picked up has its pin', () => {
+        expect((catalogue.itemGuide ?? []).map(e => e.item)).toEqual(catalogue.items.map(i => i.id));
+        for (const e of catalogue.itemGuide ?? []) expect([(e.uses ?? []).length > 0, (e.where ?? '').length > 10], e.id).toEqual([true, true]);
+        const picked = new Set(allPickups().flatMap(p => namePickup(p.pickup).itemId ?? []));
+        for (const e of catalogue.itemGuide ?? []) expect(e.pinId !== undefined, e.id).toBe(picked.has(e.id));
+    });
+
+    it('most steps have a picture, and each picture is one Build makes', () => {
+        const steps = (catalogue.walkthrough?.chapters ?? []).flatMap(c => c.steps);
+        expect(steps.filter(s => s.shows).length / steps.length).toBeGreaterThanOrEqual(0.78);
+        for (const s of steps) for (const show of s.shows ?? []) expect('item' in show ? icons.get(show.item) : 'icon' in show && show.icon in SIGNS, s.id).toBeTruthy();
+    });
 });

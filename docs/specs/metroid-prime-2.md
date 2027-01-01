@@ -63,3 +63,19 @@ place of the shapes the game's own map screen has.
   nothing shows on is no ground. _(the lead, 2026-12-30)_
 - **ECHOES-21** Each floor is built by itself, so a builder holds one picture at a time; a floor that fails is
   named and leaves the others built. _(the lead, 2026-12-30)_
+
+## Pictures, ways and pages
+
+- **ECHOES-23** An item's picture, and a pickup's pin, is the thing itself as the game has it: its own model,
+  drawn on the player's PC from their disc. What she is given or starts with has no model of its own, and no picture: nine of fifty. _(the lead, 2027-01-01)_
+- **ECHOES-24** A route goes from room to room by the doorways the disc has, and says what it asks for by
+  the look of the door, never by an upgrade she may not have met. In a room the map doesn’t show yet no
+  way out is marked. A way out opens what it leads to: an elevator its world, a portal the other half,
+  and a doorway changes the floor when its other room is on another floor. A door to a room on the same
+  drawing opens nothing and isn't counted as a way out. _(the lead, 2027-01-01)_
+- **ECHOES-25** Every Map Station is marked, in the rooms whose own script gives the map, as the Save and Ammo Stations are.
+  _(the lead, 2027-01-01)_
+- **ECHOES-26** Every item has a page: what it does, a use a line, and where it lies or who gives it, and opens the
+  Map at its pin where it is picked up. Its words name that room or one next to it, and nothing she has yet to get. _(the lead, 2027-01-01)_
+- **ECHOES-27** A step of Next is drawn with what it takes, or the sign of what its words send her to. It never shows
+  what the place gives, unless its own words name it. _(the lead, 2027-01-01)_

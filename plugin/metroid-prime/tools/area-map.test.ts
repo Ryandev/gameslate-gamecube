@@ -92,6 +92,7 @@ const levelsOf = (id: PrimeWorldId, shownByStation = false): MapLayer[] => {
             shownByStation,
             surfaces: [{ normal: [0, 1, 0], triangles: [[[x, y, z], [x + 9, y, z], [x, y, z + 9]]], outlines: [] }],
             objects: worldOf(id).lifts[i] ? [{ kind: 'lift', at: at(i) }] : [],
+            mapStation: worldOf(id).mapStations.includes(i) ? at(i) : undefined,
             pickups: new Map(PRIME_PICKUPS[id].filter(p => p.room === i).map(p => [p.object, at(i)])),
         };
     });
@@ -197,10 +198,17 @@ describe("a room the game's own map doesn't show yet", () => {
 
     it('PRIME-10: no pin wears a colour that is dark on the pack\'s ground', () => {
         const pins = [...pinsIn('tallon-overworld'), ...pinsIn('chozo-ruins')];
-        expect(new Set(pins.map(p => p.tint))).toEqual(new Set(['orange', 'yellow', undefined]));
+        expect(new Set(pins.map(p => p.tint))).toEqual(new Set(['orange', 'yellow', 'grey', undefined]));
         const doors = doorPins(world, [room(0, [['any', 0], ['wave', 90]]), room(1, [['plasma', 180], ['ice', 270], ['missile', 360]])]);
         expect(doors.map(p => p.tint)).toEqual(doors.map(() => undefined));
         expect(doors.length).toBeGreaterThan(0);
+    });
+
+    it('PRIME-25: a Map Station is marked where its room has one, by its room’s cell', () => {
+        const world = worldOf('chozo-ruins');
+        const pins = pinsIn(world.id).filter(p => p.label === 'Map Station');
+        const [station] = world.mapStations;
+        expect(pins).toMatchObject([{ id: `map_${station ?? ''}`, category: 'stations', cell: pinCell(world.id, station ?? -1), context: `In Room ${station ?? ''}.` }]);
     });
 
     it('PRIME-08: an elevator says the world it goes to', () => {
@@ -209,6 +217,8 @@ describe("a room the game's own map doesn't show yet", () => {
             'pins_tallon-overworld_14': 'Elevator to Chozo Ruins',
             'pins_tallon-overworld_23': 'Elevator to Magmoor Caverns',
         });
+        /* PRIME-24: a tap opens that world */
+        expect(lifts.find(p => p.cell === 'pins_tallon-overworld_14')?.area).toBe('chozo-ruins');
     });
 
     it('PRIME-08: a world is told of from its elevator on, or once Samus has been in it', () => {

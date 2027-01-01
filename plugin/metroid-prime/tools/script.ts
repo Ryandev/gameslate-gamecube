@@ -17,6 +17,13 @@ const PICKUP = 0x11;
 const WORLD_TELEPORTER = 0x62;
 /* a pickup's turn, size, box and the box's place, between its place and its item */
 const PICKUP_SHAPE_BYTES = 4 * 12;
+/* how much it gives, how likely it is, how long it stays and how long it takes to go, between its capacity and its model */
+const PICKUP_LOT_BYTES = 4 * 4;
+/* what does one of many things by a number (CScriptSpecialFunction): for a Map Station, give the map */
+const SPECIAL_FUNCTION = 0x3a;
+const MAP_STATION = 6;
+/* its turn, between its place and that number */
+const TURN_BYTES = 12;
 
 export interface PickupObject {
     /** the object's id in its room, its layer among its bits */
@@ -27,6 +34,8 @@ export interface PickupObject {
     readonly item: number;
     /** how much more of it Samus can hold: 0 for a drop that only refills */
     readonly capacity: number;
+    /** the model (CMDL) it is drawn with */
+    readonly model: number;
 }
 
 /** What an object does as another comes to a state: a message to a target. */
@@ -85,11 +94,25 @@ export function readObjects<T>(room: ByteRange, wanted: (kind: number) => boolea
 function readPickup({ id, properties: c }: ScriptObject): PickupObject {
     const at: Vec3 = [c.f32(), c.f32(), c.f32()];
     c.skip(PICKUP_SHAPE_BYTES);
-    return { id, at, item: c.u32(), capacity: c.u32() };
+    const [item, capacity] = [c.u32(), c.u32()];
+    c.skip(PICKUP_LOT_BYTES);
+    return { id, at, item, capacity, model: c.u32() };
 }
 
 /** Every pickup a room's script places. */
 export const readPickups = (room: ByteRange): PickupObject[] => readObjects(room, kind => kind === PICKUP, readPickup);
+
+/** Where a room's Map Station is, in the game's axes; undefined in a room with none. */
+export const findMapStation = (room: ByteRange): Vec3 | undefined =>
+    readObjects(
+        room,
+        kind => kind === SPECIAL_FUNCTION,
+        ({ properties: c }) => {
+            const at = vecOf(c);
+            c.skip(TURN_BYTES);
+            return c.u32() === MAP_STATION ? at : undefined;
+        },
+    ).find(at => at !== undefined);
 
 /** The worlds (MLVL ids) a room's script can send Samus to. */
 export const readTeleporters = (room: ByteRange): number[] =>

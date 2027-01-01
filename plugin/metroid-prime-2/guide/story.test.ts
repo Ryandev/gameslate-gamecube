@@ -120,6 +120,8 @@ describe('ECHOES-08: Next names a place once the game has sent her there', () =>
             }
             see();
             expect(met(placeNamed(p), play.state()), p.id).toBe(true);
+            const now = next(play);
+            for (const s of steps.find(s => s.id === now)?.shows ?? []) if ('item' in s && PRIME2_UPGRADES.some(u => u.id === s.item)) expect(has([s.item]), `ECHOES-27: the picture of ${p.id}`).toEqual([]);
             /* the dark temples' own prize opens the door past them */
             expect(has(p.needs), p.id).toEqual([]);
             play.reach(p);

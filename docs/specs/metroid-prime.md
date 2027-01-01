@@ -38,12 +38,12 @@ artifacts).
   early never holds it up, and it never sends her back to one that is done with. Nor does it go on
   before a place is done: a boss beaten with its prize still there, or an elevator ridden early,
   puts nothing behind her. With the boss beaten the step says to pick up what it left, and each
-  place lists every upgrade its own words ask for. _(the lead, 2026-12-29)_
+  place lists every upgrade its own words ask for and every one all its doors on the disc do. _(the lead, 2026-12-29)_
 - **PRIME-13** The upgrades come up as the story's steps, one at a time. Side Quests has the
   artifacts as one quest with a count, once the game has told of them, two Energy Tanks and the
   Charge Beam, which the game's hints lead to, and an upgrade the story went on without, until she
-  holds it. What is left comes first; what is found stands last, and only there is the prize
-  named. _(the lead, 2026-12-29)_
+  holds it. What is left comes first; what is found stands last. Until then the prize, and what
+  a place she left behind takes, are named only behind "Show how", as the last lines of the directions. _(the lead, 2026-12-29; the prize, 2027-01-01)_
 - **PRIME-14** The frigate, before the first hint, goes by the rooms visited; the end, after the
   last, by the artifacts held and the crater's rooms. The crater's way down is marked from the start,
   and back in Tallon the temple is marked as the way there. _(the lead, 2026-12-29)_
@@ -80,3 +80,19 @@ take the place of the shapes the game's own map screen has. When a room is on sh
   the room it is in drawn, though the game's map doesn't show the room yet. No step's picture is the empty part of
   a map, in this game or the plugin's others. _(the lead, 2026-12-31: on a new game it was all but black, the
   middle of the frigate's map, where there is no room)_
+
+## Pictures, ways and pages
+
+- **PRIME-23** An item's picture, and a pickup's pin, is the thing itself as the game has it: its own model,
+  drawn on the player's PC from their disc. The two visors she starts with have no model, so no picture. _(the lead, 2027-01-01)_
+- **PRIME-24** A route goes from room to room by the doorways the disc has, and says what it asks for by
+  the look of the door, never by an upgrade she may not have met. In a room the map doesn’t show yet no
+  way out is marked. A way out opens what it leads to: an elevator its world, and a doorway changes the
+  floor when its other room is on another floor. A door to a room on the same drawing opens nothing and
+  isn't counted as a way out. _(the lead, 2027-01-01)_
+- **PRIME-25** Every Map Station is marked, in the rooms whose own script gives the map, as the Save and Missile Stations are.
+  _(the lead, 2027-01-01)_
+- **PRIME-26** Every item has a page: what it does, a use a line, and where it lies or who gives it, and opens the
+  Map at its pin where it is picked up. Its words name that room or one next to it, and nothing she has yet to get. _(the lead, 2027-01-01)_
+- **PRIME-27** A step of Next is drawn with what it takes, or the sign of what its words send her to. It never shows
+  what the place gives, unless its own words name it. _(the lead, 2027-01-01)_

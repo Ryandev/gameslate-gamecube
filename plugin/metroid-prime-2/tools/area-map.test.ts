@@ -121,10 +121,17 @@ describe('doors and elevators', () => {
         expect(pinsFor(rooms, stateOf({ visited: [0], inventory: [item] })).map(p => p.category)).toEqual(['doors']);
     });
 
-    it('says which world an elevator goes to, by the half it is in', () => {
+    it('ECHOES-24: says which world an elevator goes to, by the half it is in', () => {
         const lift: PlacedObject = { kind: 'lift', at: [1, 0, 1] };
         const pins = pinsFor([room(9, { objects: [lift] }), room(32, { dark: true, objects: [lift] })], stateOf());
         expect(pins.map(p => p.label)).toEqual(['Elevator to Great Temple', 'Elevator to Sky Temple']);
+        /* a tap opens that world */
+        expect(pins.map(p => p.area)).toEqual(['great-temple', 'great-temple']);
+    });
+
+    it('ECHOES-25: marks a Map Station where its room has one, by its room’s cell', () => {
+        const pins = layersOf([room(0, { mapStation: [1, 0, 1] }), room(1)]).flatMap(l => l.landmarks).filter(p => p.label === 'Map Station');
+        expect(pins).toMatchObject([{ id: 'map_0', category: 'stations', cell: pinCell(world.id, 0), context: 'In Room 0.' }]);
     });
 });
 

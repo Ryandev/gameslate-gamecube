@@ -15,7 +15,7 @@ import { namePickup, pickupId, pickupsIn, takenWhen, type PickupKind } from '../
 import { mappedSet, stationFlag, visitedSet } from '../source.js';
 import { PRIME2_WORLDS, type Half, type Prime2World, type Prime2WorldId } from '../worlds.js';
 import { openRoom } from './room-file.js';
-import { readGates, readPickups, readStanding } from './script.js';
+import { findMapStation, readGates, readPickups, readStanding } from './script.js';
 import { drawnByStation, firstString, isPlace, parseMapa, parseMlvl, type DoorKind, type MapObject, type StationKind, type WorldRoom } from './world-files.js';
 
 /*
@@ -37,6 +37,16 @@ export interface PlacedRoom extends DrawnRoom {
     readonly objects: readonly PlacedObject[];
     /** where each pickup the pack knows lies, by its object's id */
     readonly pickups: ReadonlyMap<number, Vec3>;
+    /** its Map Station, which the game's own map leaves out */
+    readonly mapStation?: Vec3 | undefined;
+}
+
+/** The Map Station of a room the world's table says has one. */
+function locateMapStation(pak: Pak, world: Prime2World, room: number, areaId: number): Vec3 | undefined {
+    if (!world.mapStations.includes(room)) return undefined;
+    const at = findMapStation(pak.open('MREA', areaId));
+    guardNotNull(at, () => `${world.name}: no Map Station in room ${room}`);
+    return toMapAxes(at);
 }
 
 /** Where the room's own script puts each pickup of the table; a pickup it lacks is a wrong table or disc. */
@@ -110,6 +120,7 @@ export function readRooms(pak: Pak, world: Prime2World): PlacedRoom[] {
                 surfaces: placeSurfaces(map.surfaces, room.transform),
                 objects: placeObjects(pak, map.objects, room.areaId),
                 pickups: locatePickups(pak, world.id, index, room),
+                mapStation: locateMapStation(pak, world, index, room.areaId),
             },
         ];
     });
@@ -135,7 +146,7 @@ export function worldTold(world: Prime2World): Condition {
 
 /* named by the look, as the player sees it: what opens it waits until Samus holds it */
 const GATE = 'Translator gate';
-const DOOR_LABELS: Readonly<Record<Opens, string>> = {
+export const DOOR_LABELS: Readonly<Record<Opens, string>> = {
     any: 'Blue door',
     missile: 'Door behind a red blast shield',
     'super-missile': 'Door behind a green blast shield',
@@ -256,6 +267,12 @@ function goalPins(world: Prime2World, room: PlacedRoom): MapLandmark[] {
     return [{ id: goal.pinId, label: room.name, world: roundWorld(lift?.at ?? middle), kind: 'poi', goal, ...(lift ? { hiddenWhen: roomShown(world, room) } : {}) }];
 }
 
+/** An elevator opens the world it goes to; not as its own place, for three of a world's may go to one. */
+function liftArea(world: Prime2World, room: PlacedRoom): { area?: string } {
+    const to = world.lifts[room.index];
+    return to === undefined || to === world.id ? {} : { area: to };
+}
+
 function liftLabel(world: Prime2World, room: PlacedRoom): string {
     const to = PRIME2_WORLDS.find(w => w.id === world.lifts[room.index]);
     guardNotNull(to, () => `${world.name}: no world for the elevator in room ${room.index}`);
@@ -273,7 +290,7 @@ function stationPin(world: Prime2World, room: PlacedRoom, { kind, at }: { readon
     const goal = goalIn(world, room);
     switch (kind) {
         case 'lift':
-            return { ...pin, label: liftLabel(world, room), kind: 'exit', category: 'elevators', ...(goal ? { goal: { ...goal, always: true } } : {}) };
+            return { ...pin, label: liftLabel(world, room), kind: 'exit', category: 'elevators', ...liftArea(world, room), ...(goal ? { goal: { ...goal, always: true } } : {}) };
         case 'portal':
             if (room.dark) return { ...pin, label: 'Portal to Aether', kind: 'exit', category: 'portals' };
             return { ...pin, label: 'Portal', kind: 'exit', category: 'portals', context: 'To Dark Aether, at the same spot or near it.', contextRevealWhen: DARK_NAMED };
@@ -284,9 +301,12 @@ function stationPin(world: Prime2World, room: PlacedRoom, { kind, at }: { readon
     }
 }
 
+const mapStationPin = (world: Prime2World, { index, name, mapStation }: PlacedRoom): MapLandmark[] =>
+    mapStation ? [{ id: `map_${index}`, label: 'Map Station', world: roundWorld(mapStation), cell: pinCell(world.id, index), context: `In ${name}.`, kind: 'poi', category: 'stations', tint: 'grey' }] : [];
+
 const pinsOf = (world: Prime2World, rooms: readonly PlacedRoom[]): MapLandmark[] => [
     ...doorPins(world, rooms),
-    ...rooms.flatMap(room => [...goalPins(world, room), ...room.objects.flatMap((o, i) => (o.kind === 'door' ? [] : [stationPin(world, room, o, i)])), ...pickupPins(world, room)]),
+    ...rooms.flatMap(room => [...goalPins(world, room), ...mapStationPin(world, room), ...room.objects.flatMap((o, i) => (o.kind === 'door' ? [] : [stationPin(world, room, o, i)])), ...pickupPins(world, room)]),
 ];
 
 /** A floor of Dark Aether is told of once the game shows a room on it, or has sent Samus to one. */

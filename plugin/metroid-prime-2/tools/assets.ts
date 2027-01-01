@@ -6,7 +6,12 @@ import { PRIME2_US_BUILD } from '../source.js';
 import { PRIME2_WORLDS, type Prime2World } from '../worlds.js';
 import { buildWorldMap, floorsNamed, readRooms, roomsToRead, type PlacedRoom } from './area-map.js';
 import { buildLists, LISTS_ID } from './lists.js';
+import { PICTURES_ID } from '../../metroid/models/item-pictures.js';
+import { buildPictures } from './pictures.js';
 import { drawFloor, readGround } from '../../metroid/rooms/real-rooms.js';
+import { walkAreas } from '../../metroid/rooms/walk-area.js';
+import { navsOf } from '../../metroid/ways.js';
+import { readWays } from './ways.js';
 import { stacksOf } from '../../metroid/rooms/stacks.js';
 import { openPrime2Pak } from './world-files.js';
 
@@ -30,14 +35,16 @@ function layOut(disc: GcDisc, world: Prime2World, wanted: (room: PlacedRoom) => 
     const placed = readRooms(pak, world);
     const rooms = readGround(pak, placed.filter(wanted), roomsToRead(pak, world));
     const frame = frameOf(placed);
-    return { pak, rooms, frame, ...buildWorldMap(world, placed, stacksOf(rooms, frame)) };
+    return { pak, placed, rooms, frame, ...buildWorldMap(world, placed, stacksOf(rooms, frame)) };
 }
 
+/** A world's marks, and the ways between its rooms on each of its floors. */
 function buildMarks(disc: GcDisc, world: Prime2World): AssetOutput[] {
     const map = layOut(disc, world, () => true);
     const [built, named] = [map.levels.map(l => l.layer.id), floorsNamed(world).map(f => f.id)];
     guard(built.join() === named.join(), () => `${world.name}’s floors are ${built.join(', ')}, not ${named.join(', ')}`);
-    return [{ kind: 'location', id: world.id, location: map.location }];
+    const floors = map.levels.map(l => ({ id: l.layer.id, rooms: l.floor.rooms.map(r => r.index) }));
+    return [{ kind: 'location', id: world.id, location: map.location }, ...navsOf(world.id, floors, readWays(map.pak, world, map.placed), walkAreas(map.rooms, map.frame))];
 }
 
 function buildFloor(disc: GcDisc, world: Prime2World, id: string): AssetOutput[] {
@@ -66,6 +73,7 @@ export const prime2Extractor = (): AssetExtractor => ({
                     { id: `${MAP}${w.id}`, label: `Map: ${w.name}, its marks`, locations: [w.id] },
                 ]),
                 { id: LISTS_ID, label: 'Lists: rooms, tanks, expansions and keys' },
+                { id: PICTURES_ID, label: 'Pictures: what there is to pick up' },
             ],
             notes: [],
         };
@@ -75,6 +83,7 @@ export const prime2Extractor = (): AssetExtractor => ({
         guardNotNull(file, 'the Metroid Prime 2 disc image is gone');
         const disc = openGcDisc(file);
         if (id === LISTS_ID) return [buildListsFile(disc)];
+        if (id === PICTURES_ID) return buildPictures(disc);
         const world = PRIME2_WORLDS.find(w => id === `${MAP}${w.id}` || id.startsWith(`${FLOOR}${w.id}-`));
         guard(world !== undefined, `Metroid Prime 2 has no part ${id}`);
         if (id.startsWith(FLOOR)) return buildFloor(disc, world, id.slice(FLOOR.length));

@@ -5,6 +5,7 @@ import { fakePrime2Mem1, fakePrime2Memory, type FakePrime2 } from './fixtures/fa
 import { everywhere, Play } from './fixtures/play.js';
 import { drawnText } from './fixtures/drawn.js';
 import { FOES, sweep, toldEarly } from './fixtures/told-early.js';
+import { SIGNS } from '../metroid/pictures.js';
 import { catalogue, prime2Pack } from './pack.js';
 import { DARK_TEMPLES } from './inventory.js';
 import { namePickup, pickupsIn } from './pickups.js';
@@ -82,7 +83,7 @@ describe('ECHOES-11: everything drawn', () => {
     it('would tell: at Everything-like looks the same words are there', () => {
         /* the sweep reads what it means to: late in the game each kind of text is among what's drawn */
         const all = drawnText(new Play().upTo().state(), 'left', maps);
-        for (const kind of ['item', 'counter', 'layout', 'list', 'quest', 'chapter', 'step', 'world', 'floor']) expect(all.some(d => d.where.startsWith(`${kind} `)), kind).toBe(true);
+        for (const kind of ['item', 'page', 'counter', 'layout', 'list', 'quest', 'chapter', 'step', 'world', 'floor']) expect(all.some(d => d.where.startsWith(`${kind} `)), kind).toBe(true);
         expect(all.some(d => d.where.includes(' pin ')) && all.some(d => d.where.includes(' tip '))).toBe(true);
         /* and a name out of its turn is caught */
         const early = { ...maps, 'agon-wastes': { ...maps['agon-wastes'], name: 'Home of the Amorbis' } } as Record<string, LocationMeta>;
@@ -139,5 +140,38 @@ describe('ECHOES-04: outside the story', () => {
     it('tells the AI where she is and what she has', () => {
         const lines = prime2Pack.describeState?.(decode({ health: 88 })) ?? [];
         expect(lines.slice(0, 2)).toEqual(['In Agon Wastes', expect.stringMatching(/^88 of \d+ energy$/)]);
+    });
+});
+
+describe('ECHOES-23, ECHOES-26, ECHOES-27: pictures and pages', () => {
+    const icons = new Map(catalogue.items.map(i => [i.id, i.icon]));
+
+    it('every pickup’s pin is drawn as what it is, and every item but what has no model has its picture', () => {
+        const rules = new Map(catalogue.pinRules.map(r => [r.match.label, r.icon]));
+        for (const name of PRIME2_WORLDS.flatMap(w => pickupsIn(w.id).map(p => namePickup(p).name))) expect(rules.get(name), name).toBeDefined();
+        expect(catalogue.items.filter(i => i.icon === undefined).map(i => i.id)).toEqual([
+            'combat-visor',
+            'scan-visor',
+            'varia-suit',
+            'charge-beam',
+            'violet-translator',
+            'amber-translator',
+            'emerald-translator',
+            'cobalt-translator',
+            'energy-transfer-module',
+        ]);
+    });
+
+    it('every item has a page with what it does and where it is, and what is picked up has its pin', () => {
+        expect((catalogue.itemGuide ?? []).map(e => e.item)).toEqual(catalogue.items.map(i => i.id));
+        for (const e of catalogue.itemGuide ?? []) expect([(e.uses ?? []).length > 0, (e.where ?? '').length > 10], e.id).toEqual([true, true]);
+        const picked = new Set(PRIME2_WORLDS.flatMap(w => pickupsIn(w.id).flatMap(p => namePickup(p).itemId ?? [])));
+        for (const e of catalogue.itemGuide ?? []) expect(e.pinId !== undefined, e.id).toBe(picked.has(e.id));
+    });
+
+    it('most steps have a picture, and each picture is one Build makes', () => {
+        const steps = (catalogue.walkthrough?.chapters ?? []).flatMap(c => c.steps);
+        expect(steps.filter(s => s.shows).length / steps.length).toBeGreaterThanOrEqual(0.69);
+        for (const s of steps) for (const show of s.shows ?? []) expect('item' in show ? icons.get(show.item) : 'icon' in show && show.icon in SIGNS, s.id).toBeTruthy();
     });
 });

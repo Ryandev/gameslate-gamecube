@@ -132,7 +132,7 @@ export function readStanding(room: ByteRange, startsOn: (layer: number) => boole
     });
 }
 
-const PROPERTY = { active: 0x41435456, model: 0xc27ffa8f, collision: 0x0fc966dc, editor: 0x255a4580, transform: 0x5846524d, name: 0x494e414d, condition: 0xcec16932, conditionItem: 0xd3af8d72, item: 0xa02ef0c4, capacity: 0x28c71b54, world: 0x31ec14bc, area: 0xe0c17804 } as const;
+const PROPERTY = { active: 0x41435456, model: 0xc27ffa8f, collision: 0x0fc966dc, editor: 0x255a4580, transform: 0x5846524d, name: 0x494e414d, condition: 0xcec16932, conditionItem: 0xd3af8d72, item: 0xa02ef0c4, capacity: 0x28c71b54, world: 0x31ec14bc, area: 0xe0c17804, does: 0x95f8d644 } as const;
 
 function editorOf({ id, properties }: ScriptObject): Properties {
     const editor = properties.get(PROPERTY.editor);
@@ -155,6 +155,8 @@ export interface PickupObject {
     readonly item: number;
     /** how much more of it Samus can hold: 0 for a drop that only refills */
     readonly capacity: number;
+    /** the model (CMDL) it is drawn with */
+    readonly model: number | undefined;
     /** the memory relays that take it out of its room for good */
     readonly relays: readonly number[];
 }
@@ -176,9 +178,19 @@ export function readPickups(room: ByteRange): PickupObject[] {
                 item: item.readUInt32BE(0),
                 /* a property left out is the game's default, 1 */
                 capacity: o.properties.get(PROPERTY.capacity)?.readUInt32BE(0) ?? 1,
+                model: fileOf(o, PROPERTY.model),
                 relays: relays.filter(r => r.links.some(l => l.message === 'DCTV' && same(l.target, o.id))).map(r => r.id),
             };
         });
+}
+
+/* what a special function does, by its number: a Map Station's gives the map */
+const MAP_STATION = 6;
+
+/** Where a room's Map Station is, in the game's axes; undefined in a room with none. One room has it twice, for two scenes. */
+export function findMapStation(room: ByteRange): Vec3 | undefined {
+    const station = readObjects(room, ['SPFN']).find(o => o.properties.get(PROPERTY.does)?.readUInt32BE(0) === MAP_STATION);
+    return station && placeOf(station);
 }
 
 export interface GateObject {

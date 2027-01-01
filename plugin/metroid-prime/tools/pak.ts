@@ -4,6 +4,7 @@ import type { ByteRange } from '../../gamecube/disc.js';
 import { INFLATE } from '../../metroid/rooms/unpack.js';
 import { Cursor, type Affine3, type Vec3 } from '../../metroid/cursor.js';
 import { openPak, type Pak } from '../../metroid/pak.js';
+import type { WorldDock } from '../../metroid/ways.js';
 
 /* A world's own files in this game's archives. */
 const STRG_MAGIC = 0x87654321;
@@ -35,8 +36,8 @@ export interface WorldRoom {
     readonly transform: Affine3;
     /** the room itself (MREA) */
     readonly areaId: number;
-    /** the middle of each doorway to another room, in its own numbers */
-    readonly docks: readonly Vec3[];
+    /** its doorways */
+    readonly docks: readonly WorldDock[];
     /** whether a layer of its script is on as a game begins */
     readonly startsOn: (layer: number) => boolean;
 }
@@ -99,10 +100,10 @@ export function parseMlvl(bytes: Bytes): WorldFile {
         c.skip(8 * c.u32());
         c.skip(4 * c.u32());
         const docks = c.list(c.u32(), () => {
-            c.skip(8 * c.u32());
+            const to = c.list(c.u32(), () => ({ room: c.u32(), dock: c.u32() }));
             const corners = c.list(c.u32(), (): Vec3 => [c.f32(), c.f32(), c.f32()]);
             const middle = (axis: 0 | 1 | 2): number => corners.reduce((sum, p) => sum + p[axis], 0) / corners.length;
-            return [middle(0), middle(1), middle(2)] as const;
+            return { to, at: [middle(0), middle(1), middle(2)] as const };
         });
         return { nameId, transform, areaId, docks };
     });

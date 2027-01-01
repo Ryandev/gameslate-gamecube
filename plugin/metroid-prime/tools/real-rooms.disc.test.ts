@@ -41,8 +41,8 @@ describe.runIf(DISC)("the real rooms on the player's disc", () => {
                 const raw = file[room.index];
                 if (!raw) throw new Error(`no room ${room.index}`);
                 const squares = squaresOf(ground);
-                const sills = raw.docks.map(at => {
-                    const [x, y] = inWorld(raw.transform, at);
+                const sills = raw.docks.map(d => {
+                    const [x, y] = inWorld(raw.transform, d.at);
                     return nearest(squares, x, y);
                 });
                 doorways += sills.length;

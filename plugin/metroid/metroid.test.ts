@@ -62,6 +62,13 @@ describe('an archive', () => {
         expect(() => pak.read('STRG', 9)).toThrow(/no STRG 0x9/);
     });
 
+    it('PRIME-23, ECHOES-23: gives a file by the name the game asks for it by, and refuses a name it hasn’t', () => {
+        const named = words(0x00030005, 0, 2, STRG, 7, 4, 0x50616765, STRG, 8, 4, 0x53697a65, 0);
+        const pak = openPak({ size: named.length, read: (at, n) => named.slice(at, at + n) }, { bytes: packed => packed, inModule: () => 0 });
+        expect([pak.named('STRG', 'Page'), pak.named('STRG', 'Size')]).toEqual([7, 8]);
+        expect(() => pak.named('CMDL', 'Page')).toThrow(/names no CMDL Page/);
+    });
+
     it('refuses an unpacker that comes back short', () => {
         expect(() => openPak(range, { bytes: () => new Uint8Array(1), inModule: () => 0 }).read('STRG', 7)).toThrow(/unpacked to 1 bytes, not 2/);
     });

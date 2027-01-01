@@ -1,6 +1,10 @@
 import { guardNotNull, type Condition, type Walkthrough, type WalkthroughChapter, type WalkthroughStep } from '@mabelguide/sdk';
 import { hintDone, hintRaised } from '../../metroid/hints.js';
+import { stepShows } from '../../metroid/pictures.js';
+import { PICTURED } from '../pictures.js';
+import { PRIME2_WORLDS } from '../worlds.js';
 import { SKY_KEYS_TOLD } from '../inventory.js';
+import { PRIME2_KEYS } from '../items.js';
 import { pickupsOf } from '../pickups.js';
 import { pickedUp, placeBehind, placeNamed, placeWon, STORY, storyPin, WAY_OUT, type Errand, type StoryChapterId, type StoryPlace } from './story.js';
 
@@ -11,6 +15,15 @@ import { pickedUp, placeBehind, placeNamed, placeWon, STORY, storyPin, WAY_OUT, 
 const GATEWAY = 'sky-temple-gateway';
 const LAST_HINT = 43;
 
+const picture = (of: Parameters<typeof stepShows>[0]) => stepShows(of, PICTURED);
+/** What a place's step is drawn with; a key its words tell of is shown, any other prize isn't. */
+function pictureOf(p: StoryPlace) {
+    const key = KEYS.has(p.upgrade?.item ?? '') ? [p.upgrade?.item ?? ''] : [];
+    const rides = PRIME2_WORLDS.some(w => w.id === p.world && w.lifts[p.room] !== undefined);
+    return picture({ sign: p.sign ?? (rides ? 'elevator' : undefined), items: [...key, ...(p.needs ?? [])] });
+}
+const KEYS: ReadonlySet<string> = new Set(PRIME2_KEYS.map(k => k.id));
+
 const errandStep = (e: Errand, p: StoryPlace, behind: Condition): WalkthroughStep => ({
     id: e.id,
     title: e.title,
@@ -20,6 +33,7 @@ const errandStep = (e: Errand, p: StoryPlace, behind: Condition): WalkthroughSte
     done: { any: [pickedUp(e.world, e.upgrade.object), behind] },
     revealWhen: placeNamed(p),
     ...(e.needs ? { needs: [...e.needs] } : {}),
+    ...picture({ items: e.needs ?? [] }),
 });
 
 function placeSteps(p: StoryPlace): WalkthroughStep[] {
@@ -29,7 +43,7 @@ function placeSteps(p: StoryPlace): WalkthroughStep[] {
     /* the fight won, only its prize is left here */
     const won = p.prize === undefined ? undefined : placeWon(p);
     return [
-        ...(p.before ? [{ id: `before-${p.id}`, title: p.before.title, text: p.before.text, locationId: 'temple-grounds', done: { any: [named, behind] } }] : []),
+        ...(p.before ? [{ id: `before-${p.id}`, title: p.before.title, text: p.before.text, locationId: 'temple-grounds', done: { any: [named, behind] }, ...picture({ items: [p.before.about] }) }] : []),
         ...(p.errands ?? []).map(e => errandStep(e, p, behind)),
         {
             id: p.id,
@@ -40,6 +54,7 @@ function placeSteps(p: StoryPlace): WalkthroughStep[] {
             done: won ? { any: [behind, won] } : behind,
             revealWhen: named,
             ...(p.needs ? { needs: [...p.needs] } : {}),
+            ...pictureOf(p),
         },
         ...(won && p.prize !== undefined
             ? [{ id: `${p.id}-prize`, title: p.prize, text: 'The fight here is won. What it was for is still in the room: pick it up before you go.', locationId: p.world, pinId, done: behind, revealWhen: won }]
@@ -65,6 +80,7 @@ const findKeys: WalkthroughStep = {
     title: 'Find the Sky Temple Keys',
     text: 'Nine of them are hidden on the dark side, in caches only the Dark Visor shows. The Items tab lists the ones you have, and the Map marks one once its room is on the game’s own map.',
     needs: ['dark-visor'],
+    ...picture({ items: ['sky-temple-key-1', 'dark-visor'] }),
     done: { any: [allKeys, placeBehind(gateway)] },
     revealWhen: SKY_KEYS_TOLD,
 };
@@ -73,7 +89,8 @@ const findKeys: WalkthroughStep = {
 const wayOut: WalkthroughStep = {
     id: WAY_OUT.id,
     title: 'Get out',
-    text: 'It is all coming down, and there is a clock on it. Run back the way you came: one more fight stands between you and the way home.',
+    text: 'It is all coming down, and there is a clock on it. Run back the way you came: one more fight stands between you and the way home. At its end, hold a charge to draw in what floats about, and fire it back.',
+    needs: ['charge-beam'],
     locationId: WAY_OUT.world,
     pinId: storyPin(WAY_OUT),
     revealWhen: hintDone(LAST_HINT),

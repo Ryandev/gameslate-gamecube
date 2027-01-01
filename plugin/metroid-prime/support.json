@@ -31,7 +31,7 @@
         "artifacts",
         "rooms"
     ],
-    "icons": "none",
+    "icons": "rom",
     "reference": [],
     "links": [],
     "features": {
@@ -68,7 +68,7 @@
             "seen": "Two to four where a room lies under another, the Mines and the Crater three; looked at in the app, from saved states."
         },
         "map.floorNames": {
-            "state": "partial",
+            "state": "no",
             "note": "The levels are numbered, as the game gives them no names."
         },
         "map.floorsBelow": {
@@ -117,7 +117,7 @@
             "state": "no"
         },
         "map.people": {
-            "state": "no"
+            "state": "na"
         },
         "map.rivals": {
             "state": "na"
@@ -131,11 +131,12 @@
             "seen": "Every door and elevator is read from the disc, an elevator with the world it goes to."
         },
         "map.stairLinks": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Every doorway between the disc’s rooms is a way; one to a room on another floor is a tag that opens it (the disc tests)."
         },
         "map.pointsOfInterest": {
-            "state": "partial",
-            "note": "Save and Missile Stations, but not the Map Stations."
+            "state": "yes",
+            "seen": "Save, Map and Missile Stations, each found in the disc’s own rooms."
         },
         "map.clearsFound": {
             "state": "yes",
@@ -146,7 +147,8 @@
             "note": "Once the game's own hint for the place is due; not seen in play."
         },
         "map.routes": {
-            "state": "no"
+            "state": "partial",
+            "note": "From door to door; what a room itself asks for, a jump or a tunnel, it can’t know."
         },
         "items.carried": {
             "state": "yes",
@@ -168,20 +170,24 @@
             "state": "na"
         },
         "items.gamePictures": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Drawn from the models on the disc, but for the two visors she starts with, which have none."
         },
         "items.details": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Every item has its page: what it does, a use a line (the pack’s tests)."
         },
         "items.whereToFind": {
-            "state": "partial",
-            "note": "Tanks, expansions and artifacts say their room; the upgrades don't yet."
+            "state": "yes",
+            "seen": "Every item says who gives it or where it lies; a test holds each page to the disc’s room."
         },
         "items.showOnMap": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Every item that is picked up opens the Map at its pin (the pack’s tests)."
         },
         "missions.main": {
-            "state": "no"
+            "state": "partial",
+            "note": "The story’s chapters stand in for it."
         },
         "missions.walkthrough": {
             "state": "partial",
@@ -195,12 +201,12 @@
             "state": "no"
         },
         "missions.requirements": {
-            "state": "partial",
-            "note": "A step names the upgrades its place takes, but not every fight."
+            "state": "yes",
+            "seen": "Every place, and every quest left behind, lists what each door into it asks for, held to the disc."
         },
         "missions.collectibles": {
             "state": "partial",
-            "note": "Tanks, expansions, artifacts and rooms are listed on the Items tab."
+            "note": "Tanks, expansions, artifacts and rooms, but not the scans of the log book."
         },
         "missions.showOnMap": {
             "state": "partial",
@@ -252,8 +258,8 @@
             "state": "no"
         },
         "chat.knowsYourGame": {
-            "state": "partial",
-            "note": "It is told the world, energy, missiles, what was found and the next step."
+            "state": "yes",
+            "seen": "It is told the world, energy, missiles, what was found and the next step."
         },
         "chat.suggestions": {
             "state": "no"
@@ -266,6 +272,7 @@
     "notInGameReasons": {
         "map.rivals": "There are no rivals and no other players",
         "items.level": "There are no levels or experience",
-        "missions.timeline": "The game has no timetable of events"
+        "missions.timeline": "The game has no timetable of events",
+        "map.people": "There is nobody to talk to"
     }
 }

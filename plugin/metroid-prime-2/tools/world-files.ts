@@ -4,6 +4,7 @@ import type { ByteRange } from '../../gamecube/disc.js';
 import { Cursor, type Affine3, type Vec3 } from '../../metroid/cursor.js';
 import { openPak, type Pak } from '../../metroid/pak.js';
 import { parseRoomMap, SHOWN, type RoomSurface } from '../../metroid/room-map.js';
+import type { WorldDock } from '../../metroid/ways.js';
 import { LZO_CHUNKS } from '../../metroid/rooms/unpack.js';
 
 /* A world's own files in this game's archives. */
@@ -50,13 +51,6 @@ export interface WorldRoom {
     readonly docks: readonly WorldDock[];
     /** whether a layer of its script is on when a game begins */
     readonly startsOn: (layer: number) => boolean;
-}
-
-export interface WorldDock {
-    /** the rooms it can open on, and which of their own doorways it is */
-    readonly to: ReadonlyArray<{ readonly room: number; readonly dock: number }>;
-    /** its middle, in the room's own axes */
-    readonly at: Vec3;
 }
 
 export interface WorldFile {

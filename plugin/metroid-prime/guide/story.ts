@@ -1,6 +1,7 @@
 import { guardNotNull, type Condition } from '@mabelguide/sdk';
 import { areaBit } from '../../metroid/area-bits.js';
 import { hintDone, hintRaised, hintShown } from '../../metroid/hints.js';
+import type { Sign } from '../../metroid/pictures.js';
 import { visitedSet } from '../source.js';
 import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 
@@ -49,6 +50,8 @@ export interface Errand {
     /** what lies there isn't named: she doesn't hold it yet */
     readonly text: string;
     readonly needs?: readonly string[];
+    /** what of hers it is about, where it needs nothing: its picture */
+    readonly about?: string;
     readonly item: string;
     readonly object: number;
 }
@@ -63,7 +66,14 @@ export interface StoryPlace {
     /** the room as the game names it */
     readonly name: string;
     /** Next until the hint for the place is due: names nothing that isn't held or seen by then */
-    readonly before: { readonly title: string; readonly text: string };
+    readonly before: {
+        readonly title: string;
+        readonly text: string;
+        /** what it is about, of what she holds by then: its picture */
+        readonly about?: string;
+        /** what its words tell her to use, where it is no item */
+        readonly sign?: Sign;
+    };
     readonly title: string;
     readonly text: string;
     /** what shows she has done what the place is for */
@@ -123,7 +133,7 @@ export const STORY: readonly StoryPlace[] = [
         world: 'chozo-ruins',
         room: 9,
         name: 'Ruined Shrine',
-        before: { title: 'Try your missiles on shielded doors', text: `A missile breaks the shield off a door. ${WAIT}` },
+        before: { title: 'Try your missiles on shielded doors', text: `A missile breaks the shield off a door. ${WAIT}`, about: 'missile-launcher' },
         title: 'Go to the Ruined Shrine',
         text: 'A shielded door in the big plaza leads there: break the shield with a missile and follow the winding hall. Walking up to the prize starts a fight.',
         done: has('morph-ball'),
@@ -138,7 +148,7 @@ export const STORY: readonly StoryPlace[] = [
         world: 'chozo-ruins',
         room: 48,
         name: 'Burn Dome',
-        before: { title: 'Roll through the low openings', text: `Small gaps you walked past are ways through now. ${WAIT}` },
+        before: { title: 'Roll through the low openings', text: `Small gaps you walked past are ways through now. ${WAIT}`, about: 'morph-ball' },
         title: 'Go to the Burn Dome',
         text: 'Climb the ledges in the Main Plaza to the far door and roll through the low openings of the winding corridor. Go on past the fountain and round the great tree to a shielded door, then up the hall beyond. The last low opening is by a pool.',
         done: has('morph-ball-bomb'),
@@ -153,7 +163,7 @@ export const STORY: readonly StoryPlace[] = [
         world: 'chozo-ruins',
         room: 37,
         name: 'Sunchamber',
-        before: { title: 'Bomb the cracked walls', text: `Weak blocks and walls give way to a bomb. ${WAIT}` },
+        before: { title: 'Bomb the cracked walls', text: `Weak blocks and walls give way to a bomb. ${WAIT}`, about: 'morph-ball-bomb' },
         title: 'Go to the Sunchamber',
         text: 'Go back to the great tree and climb. Scan four symbols on the way up, and the gate at the top opens; bomb the wall behind it. Save first, for the fight at the end is a big one.',
         done: has('varia-suit'),
@@ -170,7 +180,7 @@ export const STORY: readonly StoryPlace[] = [
         world: 'chozo-ruins',
         room: 24,
         name: 'Transport to Magmoor Caverns North',
-        before: { title: 'Find a way out of the ruins', text: `You can stand far more heat than before. ${WAIT}` },
+        before: { title: 'Find a way out of the ruins', text: `You can stand far more heat than before. ${WAIT}`, about: 'varia-suit' },
         title: 'Take the Transport to Magmoor Caverns North',
         text: 'The heat at the bottom of this elevator would have killed you before. Your new suit stands it.',
         done: beenTo('magmoor-caverns'),
@@ -183,7 +193,7 @@ export const STORY: readonly StoryPlace[] = [
         world: 'magmoor-caverns',
         room: 13,
         name: 'Transport to Phendrana Drifts North',
-        before: { title: 'Cross the caverns', text: `Keep out of the lava, which hurts whatever you wear. ${WAIT}` },
+        before: { title: 'Cross the caverns', text: `Keep out of the lava, which hurts whatever you wear. ${WAIT}`, about: 'varia-suit' },
         title: 'Take the Transport to Phendrana Drifts North',
         text: 'Cross the lava lakes by their platforms and go on past the Monitor Station. The elevator is on its far side.',
         done: beenTo('phendrana-drifts'),
@@ -209,7 +219,7 @@ export const STORY: readonly StoryPlace[] = [
         world: 'tallon-overworld',
         room: 6,
         name: 'Tallon Canyon',
-        before: { title: 'Try the half-pipes', text: `Boosting from side to side takes you up to ledges you couldn’t reach. ${WAIT}` },
+        before: { title: 'Try the half-pipes', text: `Boosting from side to side takes you up to ledges you couldn’t reach. ${WAIT}`, about: 'boost-ball' },
         title: 'Go back to Tallon Canyon',
         text: 'Boost up its half-pipe to the high ledge and bomb the way open. You come out high above your ship: cross the gaps to the door beyond.',
         done: has('space-jump-boots'),
@@ -224,7 +234,7 @@ export const STORY: readonly StoryPlace[] = [
         world: 'phendrana-drifts',
         room: 14,
         name: 'Chapel of the Elders',
-        before: { title: 'Jump to what was out of reach', text: `A second jump in the air reaches many places you passed. ${WAIT}` },
+        before: { title: 'Jump to what was out of reach', text: `A second jump in the air reaches many places you passed. ${WAIT}`, about: 'space-jump-boots' },
         title: 'Go to the Chapel of the Elders',
         text: 'A gate at the top of the ice temple bars the way. Break the right statue with a missile: the slot behind it lowers the gate. Bomb the tunnel beyond, and expect a fight at its end.',
         done: has('wave-beam'),
@@ -239,7 +249,7 @@ export const STORY: readonly StoryPlace[] = [
         world: 'phendrana-drifts',
         room: 40,
         name: 'Research Core',
-        before: { title: 'Try the purple doors', text: `Your new beam opens them. ${WAIT}` },
+        before: { title: 'Try the purple doors', text: `Your new beam opens them. ${WAIT}`, about: 'wave-beam' },
         title: 'Go to the Research Core',
         text: 'Three force fields close off the middle of the room. Scan a panel for each as you go down. The lights go out when you take what they guard.',
         done: has('thermal-visor'),
@@ -254,7 +264,7 @@ export const STORY: readonly StoryPlace[] = [
         world: 'phendrana-drifts',
         room: 24,
         name: 'Quarantine Cave',
-        before: { title: 'Get out through the dark', text: `A door with no power has a conduit near it, which shows as heat. ${WAIT}` },
+        before: { title: 'Get out through the dark', text: `A door with no power has a conduit near it, which shows as heat. ${WAIT}`, about: 'thermal-visor' },
         title: 'Go to the Quarantine Cave',
         text: 'A door on the way has no power. A worn statue over it hides the conduit: break it with a Super Missile, which the Charge Beam fires. Then see the conduit with the Thermal Visor and charge it with the Wave Beam. A big fight waits in the cave.',
         done: has('spider-ball'),
@@ -278,6 +288,7 @@ export const STORY: readonly StoryPlace[] = [
                 name: 'Watery Hall',
                 title: 'Go back to the Chozo Ruins',
                 text: 'What you took from the Observatory won’t fire without the beam that waits in the Watery Hall. Four symbols hidden about that room open its gate: find and scan them all.',
+                needs: ['missile-launcher'],
                 item: 'charge-beam',
                 object: 0x290085,
             },
@@ -292,12 +303,12 @@ export const STORY: readonly StoryPlace[] = [
         world: 'chozo-ruins',
         room: 61,
         name: 'Antechamber',
-        before: { title: 'Climb the magnetic tracks', text: `You can hold on to the tracks along walls and ceilings now. ${WAIT}` },
+        before: { title: 'Climb the magnetic tracks', text: `You can hold on to the tracks along walls and ceilings now. ${WAIT}`, about: 'spider-ball' },
         title: 'Go to the Antechamber',
         text: 'It opens off a pool. Bomb the drain at the bottom, and boost up the empty basin to the walkway and its doors.',
         done: has('ice-beam'),
         later: [21],
-        needs: ['morph-ball-bomb', 'boost-ball', 'spider-ball'],
+        needs: ['missile-launcher', 'morph-ball-bomb', 'boost-ball', 'spider-ball'],
         upgrade: { item: 'ice-beam', object: 0x3d0003 },
     },
     {
@@ -307,13 +318,13 @@ export const STORY: readonly StoryPlace[] = [
         world: 'phendrana-drifts',
         room: 53,
         name: 'Gravity Chamber',
-        before: { title: 'Try the white doors', text: `Your new beam opens them. ${WAIT}` },
+        before: { title: 'Try the white doors', text: `Your new beam opens them. ${WAIT}`, about: 'ice-beam' },
         title: 'Go to the Gravity Chamber',
         text: 'It lies under water, beyond a cave with a lake. Shoot down the stalactites there and use them to cross to the door.',
         done: has('gravity-suit'),
         /* not 23: the ice doors lead round to the elevator that drops it */
         later: [25],
-        needs: ['ice-beam'],
+        needs: ['wave-beam', 'ice-beam'],
         upgrade: { item: 'gravity-suit', object: 0x35001f },
     },
     {
@@ -323,7 +334,7 @@ export const STORY: readonly StoryPlace[] = [
         world: 'tallon-overworld',
         room: 8,
         name: 'Frigate Crash Site',
-        before: { title: 'Explore under water', text: `Water no longer slows you or spoils your jumps. ${WAIT}` },
+        before: { title: 'Explore under water', text: `Water no longer slows you or spoils your jumps. ${WAIT}`, about: 'gravity-suit' },
         title: 'Go to the Frigate Crash Site',
         text: 'The way into the wreck is the white door at its front.',
         /* a visit alone doesn't do it: the game drops the hint there only once she has the suit. Nor
@@ -339,11 +350,11 @@ export const STORY: readonly StoryPlace[] = [
         world: 'tallon-overworld',
         room: 43,
         name: 'Transport to Phazon Mines East',
-        before: { title: 'Go through the wreck', text: 'Dead doors stop you all the way: find each one’s conduits with the Thermal Visor and charge them with the Wave Beam.' },
+        before: { title: 'Go through the wreck', text: 'Dead doors stop you all the way: find each one’s conduits with the Thermal Visor and charge them with the Wave Beam.', about: 'thermal-visor' },
         title: 'Take the Transport to Phazon Mines East',
         text: 'The wreck lets you out by a great hollow tree. The elevator is not far beyond it. Save before you go down: the fights get much harder.',
         done: beenTo('phazon-mines'),
-        needs: ['gravity-suit', 'thermal-visor', 'wave-beam'],
+        needs: ['gravity-suit', 'thermal-visor', 'wave-beam', 'ice-beam'],
     },
     {
         id: 'central-dynamo',
@@ -352,12 +363,12 @@ export const STORY: readonly StoryPlace[] = [
         world: 'phazon-mines',
         room: 27,
         name: 'Central Dynamo',
-        before: { title: 'Work your way down the mines', text: `Save wherever you can. ${WAIT}` },
+        before: { title: 'Work your way down the mines', text: `Save wherever you can. ${WAIT}`, sign: 'save-station' },
         title: 'Go to the Central Dynamo',
         text: 'Destroy the drone that guards the floor and a hole opens. Below it, roll through the electric maze to the middle, bombing what bars the way.',
         done: has('power-bomb'),
         later: [25],
-        needs: ['morph-ball', 'morph-ball-bomb'],
+        needs: ['ice-beam', 'morph-ball', 'morph-ball-bomb'],
         upgrade: { item: 'power-bomb', object: 0x1b04b1 },
     },
     {
@@ -367,12 +378,12 @@ export const STORY: readonly StoryPlace[] = [
         world: 'phazon-mines',
         room: 6,
         name: 'Ore Processing',
-        before: { title: 'Blow up what bombs couldn’t', text: `Your new bomb clears rubble the small ones only scratch. ${WAIT}` },
+        before: { title: 'Blow up what bombs couldn’t', text: `Your new bomb clears rubble the small ones only scratch. ${WAIT}`, about: 'power-bomb' },
         title: 'Go back to Ore Processing',
         text: 'Clear its rubble with a Power Bomb, then turn the pillar until the tracks line up. They carry you to the top floor and the door there.',
         done: has('grapple-beam'),
         later: [27],
-        needs: ['morph-ball-bomb', 'power-bomb', 'spider-ball'],
+        needs: ['morph-ball-bomb', 'power-bomb', 'spider-ball', 'ice-beam'],
         upgrade: { item: 'grapple-beam', object: 0x90003 },
     },
     {
@@ -382,12 +393,12 @@ export const STORY: readonly StoryPlace[] = [
         world: 'magmoor-caverns',
         room: 20,
         name: 'Geothermal Core',
-        before: { title: 'Swing where you couldn’t cross', text: `Look for the hooks over wide gaps. ${WAIT}` },
+        before: { title: 'Swing where you couldn’t cross', text: `Look for the hooks over wide gaps. ${WAIT}`, about: 'grapple-beam' },
         title: 'Go to the Geothermal Core',
         text: 'Bring Power Bombs. The room is a climb from bottom to top, and what you came for is through the door at its very top.',
         done: has('plasma-beam'),
         later: [30],
-        needs: ['grapple-beam', 'power-bomb'],
+        needs: ['grapple-beam', 'power-bomb', 'wave-beam', 'ice-beam'],
         upgrade: { item: 'plasma-beam', object: 0x15001f },
     },
     {
@@ -397,7 +408,7 @@ export const STORY: readonly StoryPlace[] = [
         world: 'tallon-overworld',
         room: 42,
         name: 'Life Grove',
-        before: { title: 'Try the red doors', text: `Your new beam opens them, and melts ice. ${WAIT}` },
+        before: { title: 'Try the red doors', text: `Your new beam opens them, and melts ice. ${WAIT}`, about: 'plasma-beam' },
         title: 'Go to the Life Grove',
         text: 'In the hall by the great hollow tree, a magnetic track runs up to the white door at the top. In the tunnel beyond, a Power Bomb clears the rock and you roll the rest of the way.',
         /* the next place's hint comes with the same pickup as this one's, so only what follows it tells */
@@ -412,7 +423,7 @@ export const STORY: readonly StoryPlace[] = [
         world: 'phazon-mines',
         room: 26,
         name: 'Elite Quarters',
-        before: { title: 'Go deeper into the mines', text: `There is more below the floor where you found the Power Bomb. ${WAIT}` },
+        before: { title: 'Go deeper into the mines', text: `There is more below the floor where you found the Power Bomb. ${WAIT}`, about: 'power-bomb' },
         title: 'Go to the Elite Quarters',
         text: 'It is at the bottom of the mines. Melt the ice off the lock over the door with the Plasma Beam. Save first, for a very hard fight waits inside.',
         /* the next hint comes as the boss falls, before the suit is hers, so it says nothing */
@@ -529,7 +540,7 @@ export interface SidePlace {
 export const SIDE_PLACES: readonly SidePlace[] = [
     { id: 'transport-access-north', hints: [2], world: 'chozo-ruins', room: 30, name: 'Transport Access North', object: 0x1e0172, text: 'In plain sight, behind the shielded door of the room where you fought for your first missiles.', needs: 'Missiles' },
     { id: 'furnace', hints: [3], world: 'chozo-ruins', room: 49, name: 'Furnace', object: 0x31000a, text: 'Beyond the locked door in the room with the pool, before the one where you got your bombs. Bombs in three slots there open it, against the clock; past it, a corridor and a low opening lead in.', needs: 'Bombs' },
-    { id: 'watery-hall', hints: [17], world: 'chozo-ruins', room: 41, name: 'Watery Hall', object: 0x290085, text: 'Four symbols hidden about the room open its gate: find and scan them all.' },
+    { id: 'watery-hall', hints: [17], world: 'chozo-ruins', room: 41, name: 'Watery Hall', object: 0x290085, text: 'Four symbols hidden about the room open its gate: find and scan them all.', needs: 'Missiles' },
 ];
 
 /** Hints that send her to a save station, which the Map marks: nothing to do there, so no step. */

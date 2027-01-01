@@ -59,7 +59,7 @@ interface RawMaterial extends Material {
     readonly packedLight: boolean;
 }
 
-function readMaterial(v: DataView, start: number, { textures, groupBytes }: { readonly textures: readonly number[]; readonly groupBytes: number }): RawMaterial | undefined {
+function readMaterial(v: DataView, start: number, { textures, groupBytes, glows }: { readonly textures: readonly number[]; readonly groupBytes: number; readonly glows: boolean }): RawMaterial | undefined {
     let at = start;
     const u32 = () => v.getUint32((at += 4) - 4);
     /* past a list of words, by its count: never `at += u32()`, which adds to where it stood before the read */
@@ -73,7 +73,7 @@ function readMaterial(v: DataView, start: number, { textures, groupBytes }: { re
     at += groupBytes;
     if (flags & FLAG.konst) passList();
     const blend = u32();
-    if (flags & (FLAG.shadowOnly | FLAG.hidden) || blend === BLEND_ADDS) return undefined;
+    if (flags & (FLAG.shadowOnly | FLAG.hidden) || (blend === BLEND_ADDS && !glows)) return undefined;
     if (flags & FLAG.indirect) at += 4;
     passList();
     const stages = u32();
@@ -93,17 +93,17 @@ function readMaterial(v: DataView, start: number, { textures, groupBytes }: { re
         else if (mix === STAGE_SURFACE || mix === STAGE_ALONE || mix === STAGE_BY_LAMPS) paints.surface = paintOf(i);
         else if (mix === STAGE_GLOW) paints.glow = paintOf(i);
     }
-    const look = flags & FLAG.holes ? 'holes' : flags & FLAG.seeThrough ? 'see-through' : 'solid';
+    const look = blend === BLEND_ADDS ? 'solid' : flags & FLAG.holes ? 'holes' : flags & FLAG.seeThrough ? 'see-through' : 'solid';
     return { look, light: paints.light, surface: paints.surface, glow: paints.glow, vertex, packedLight: (flags & FLAG.packedLight) !== 0 };
 }
 
-function readMaterials(v: DataView, { groupBytes }: RoomFormat): { textures: number[]; materials: (RawMaterial | undefined)[] } {
+function readMaterials(v: DataView, { groupBytes }: RoomFormat, glows = false): { textures: number[]; materials: (RawMaterial | undefined)[] } {
     const words = (from: number) => Array.from({ length: v.getUint32(from) }, (_, i) => v.getUint32(from + 4 + i * 4));
     const textures = words(0);
     const endsAt = 4 + textures.length * 4;
     const ends = words(endsAt);
     const start = endsAt + 4 + ends.length * 4;
-    return { textures, materials: ends.map((_, i) => readMaterial(v, start + (ends[i - 1] ?? 0), { textures, groupBytes })) };
+    return { textures, materials: ends.map((_, i) => readMaterial(v, start + (ends[i - 1] ?? 0), { textures, groupBytes, glows })) };
 }
 
 /* the sections of a model before its surfaces, by their place in it */
@@ -210,7 +210,7 @@ const OBJECT = { flags: 8, sections: 36, looks: 40, sizes: 44, packed: 4 } as co
 const ALIGN = 32;
 
 /** The same of an object a script places (CMDL). */
-export function readObjectModel(file: Bytes, format: RoomFormat, place: (points: Float32Array) => void): RoomModel {
+export function readObjectModel(file: Bytes, format: RoomFormat, place: (points: Float32Array) => void, glows = false): RoomModel {
     guard(file.readUInt32BE(0) === OBJECT_MAGIC, 'not an object’s model (CMDL)');
     const looks = file.readUInt32BE(OBJECT.looks);
     let at = Math.ceil((OBJECT.sizes + file.readUInt32BE(OBJECT.sections) * 4) / ALIGN) * ALIGN;
@@ -223,7 +223,7 @@ export function readObjectModel(file: Bytes, format: RoomFormat, place: (points:
         guard(v !== undefined, () => `an object’s model has no part ${no}`);
         return v;
     };
-    const { materials } = readMaterials(section(0), format);
+    const { materials } = readMaterials(section(0), format, glows);
     /* its other looks' materials come after the first's; its lists follow them */
     const sectionsOf = { part: (no: number) => section(looks - 1 + no), hasPacked: (file.readUInt32BE(OBJECT.flags) & OBJECT.packed) !== 0 };
     const work = new Work();
