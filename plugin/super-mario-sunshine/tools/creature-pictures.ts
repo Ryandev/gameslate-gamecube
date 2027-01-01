@@ -7,7 +7,8 @@ import { untexturedColour, type Rgba, type TevSetup } from '../../gamecube/tev.j
 import { bakedTexture, meanTexel } from '../../wind-waker/tools/scenery.js';
 import { renderStill } from '../../wind-waker/tools/still.js';
 import { litEnd, type ActorModel } from '../../wind-waker/tools/token.js';
-import { pictureId } from '../guide/creature-notes.js';
+import { enemyPictures } from '../../gamecube/rim.js';
+import { DARK } from '../guide/creature-notes.js';
 import { YOSHI_ITEM } from '../icons.js';
 import { CREATURE_MODELS, type CreatureModel } from './creature-models.js';
 
@@ -132,6 +133,6 @@ export function buildCreaturePictures(disc: GcDisc): AssetOutput[] {
     /* a stage's file at a time: together they don't fit */
     return [...scenes].flatMap(scene => {
         const files = archive(scene);
-        return Object.entries(CREATURE_MODELS).flatMap(([name, look]) => (look.scene === scene ? [output(pictureId(name), 'actor', drawCreature(files, look))] : []));
+        return Object.entries(CREATURE_MODELS).flatMap(([name, look]) => (look.scene === scene ? enemyPictures(name, drawCreature(files, look), DARK) : []));
     });
 }

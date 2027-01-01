@@ -41,6 +41,9 @@ export const PRIME_OFFSETS = {
     ps_visor: 0x14,
     ps_suit: 0x20,
     ps_powerups: 0x24,
+    /* every scan of the disc and how far it has got, 1 when it is complete; then how many of the log book's are */
+    ps_scans: 0x170,
+    ps_logDone: 0x180,
     /* CWorldState */
     ws_world: 0x0,
     ws_area: 0x4,

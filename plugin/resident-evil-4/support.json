@@ -112,7 +112,8 @@
         },
         "map.enemyPictures": {
             "state": "no",
-            "note": "Plain marks; each enemy's picture is on its card and in Ref."
+            "count": { "have": 15, "of": 15 },
+            "note": "Built and tested, the nine bosses’ too, but the marks have not been seen beside the running game yet."
         },
         "map.enemyHealthBars": {
             "state": "no",

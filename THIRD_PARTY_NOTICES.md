@@ -598,6 +598,8 @@ struct offsets and sizes, item and world ids, and file formats:
 - `plugin/metroid-prime/tools/mapa.ts`: the map's object kinds (`CMappableObject.hpp`).
 - `plugin/metroid-prime/tools/script.ts`: a room's script layers and the pickups, actors and platforms in
   them (`CGameArea.cpp`, `ScriptLoader.cpp`).
+- `plugin/metroid-prime/tools/log.ts` and `plugin/metroid/log/read-log.ts`: what a world's save file lists of its scans
+  (`CWorldSaveGameInfo.cpp`), and a health among an object's properties (`ScriptLoader.cpp`).
 - `plugin/metroid-prime/tools/room-file.ts`: a room's sections (`CGameArea.cpp`) and its collision's bits.
 - `plugin/metroid/rooms/collision.ts`: how the first game's collision differs (`CAreaOctTree.cpp`,
   `COBBTree.cpp`, `CCollidableOBBTreeGroup.cpp`).
@@ -1344,6 +1346,7 @@ struct offsets and sizes, item ids and file formats. Its `src/LZO` is miniLZO (G
   room's script start on (`CWorld.cpp`), and the map's object kinds (`CMappableObject.hpp`).
 - `plugin/metroid-prime-2/tools/script.ts`: a room's blocks and script layers (`CGameArea.cpp`,
   `ScriptLoader.cpp`).
+- `plugin/metroid-prime-2/tools/log.ts`: the tree of the log book, as `CHudDecoInterfaceScan` reads it.
 - `plugin/metroid-prime-2/tools/room-file.ts`: a room's sections (`CGameArea.cpp`).
 - `plugin/metroid/rooms/room-model.ts`: its shapes and materials (`CCubeModel.cpp`,
   `CCubeSurface.cpp`, `CCubeMaterial.cpp`).

@@ -3,7 +3,7 @@ import { areaBit } from '../../metroid/area-bits.js';
 import { toMapAxes } from '../../metroid/axes.js';
 import { pinCell, roomCell } from '../../metroid/cells.js';
 import { inWorld, type Affine3, type Vec3 } from '../../metroid/cursor.js';
-import { doorSides, type DoorSide } from '../../metroid/doors.js';
+import { doorSides, sidesRound, sidesWithShields, type DoorSide } from '../../metroid/doors.js';
 import { boxOf, drawLevel, frameOf, HYSTERESIS_MS, placeSurfaces, pointsOf, roundWorld, VIEW_H, VIEW_W, type DrawnRoom } from '../../metroid/draw.js';
 import type { Pak } from '../../metroid/pak.js';
 import type { RoomToRead } from '../../metroid/rooms/room-file.js';
@@ -13,10 +13,11 @@ import { namePickup, pickupId, PRIME_PICKUPS, takenWhen, type PickupKind } from 
 import { beenTo, ERRANDS, NEXT_MARKS, STORY, storyPin, type NextMark } from '../guide/story.js';
 import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 import { parseMapa, type DoorKind, type MapObject, type RoomMap } from './mapa.js';
+import { doorLeads, waysOff, type RoomWays, type WaysOff } from '../../metroid/ways.js';
 import { parseMapw } from '../../metroid/room-map.js';
 import { firstString, parseMlvl, type WorldRoom } from './pak.js';
 import { openRoom } from './room-file.js';
-import { readPickups, readStanding } from './script.js';
+import { findMapStation, readPickups, readStanding } from './script.js';
 
 /*
  * One world's map from the player's disc: where its rooms lie, on how many floors, and what is marked
@@ -24,7 +25,7 @@ import { readPickups, readStanding } from './script.js';
  */
 /* named by the look, as the player sees it: what opens it waits until Samus holds it. The colour is
  * in the words only: the core draws a red, blue or purple pin's picture too dark for this pack's ground */
-const DOOR_LABELS: Readonly<Record<DoorKind, string>> = {
+export const DOOR_LABELS: Readonly<Record<DoorKind, string>> = {
     any: 'Blue door',
     missile: 'Door behind a missile shield',
     ice: 'White door',
@@ -44,15 +45,18 @@ export interface PlacedRoom extends RoomPlace, DrawnRoom {
     readonly objects: readonly MapObject[];
     /** where each pickup the pack knows lies, by its object's id */
     readonly pickups: ReadonlyMap<number, Vec3>;
+    /** its Map Station, which the game's own map leaves out */
+    readonly mapStation?: Vec3 | undefined;
 }
 
-type Located = Pick<PlacedRoom, 'index' | 'name' | 'pickups'>;
+type Located = Pick<PlacedRoom, 'index' | 'name' | 'pickups' | 'mapStation'>;
 
-function placeRoom({ index, name, pickups }: Located, map: RoomMap, transform: Affine3): PlacedRoom {
+function placeRoom({ index, name, pickups, mapStation }: Located, map: RoomMap, transform: Affine3): PlacedRoom {
     return {
         index,
         name,
         pickups,
+        mapStation,
         shownByStation: map.shownByStation,
         surfaces: placeSurfaces(map.surfaces, transform),
         /* a door's place is already the world's, unlike the room's points */
@@ -83,7 +87,7 @@ export function roomsToRead(pak: Pak, world: PrimeWorld): (room: PlacedRoom) => 
         const room = file.rooms[index];
         guardNotNull(room, () => `${world.name} has no room ${index}`);
         const mrea = pak.open('MREA', room.areaId);
-        return { open: () => openRoom(mrea), standing: () => readStanding(mrea, room.transform, room.startsOn), doorways: room.docks.map(at => inWorld(room.transform, at)) };
+        return { open: () => openRoom(mrea), standing: () => readStanding(mrea, room.transform, room.startsOn), doorways: room.docks.map(d => inWorld(room.transform, d.at)) };
     };
 }
 
@@ -94,8 +98,16 @@ export const readRoomPlaces = (pak: Pak, world: PrimeWorld): RoomPlace[] =>
 /** A world's rooms from its archive, each in its place in the world. */
 export const readRooms = (pak: Pak, world: PrimeWorld): PlacedRoom[] =>
     readRoomFiles(pak, world).map(({ index, name, map, room }) =>
-        placeRoom({ index, name, pickups: locatePickups(pak, world.id, index, room.areaId) }, map, room.transform),
+        placeRoom({ index, name, pickups: locatePickups(pak, world.id, index, room.areaId), mapStation: locateMapStation(pak, world, index, room.areaId) }, map, room.transform),
     );
+
+/** The Map Station of a room the world's table says has one. */
+function locateMapStation(pak: Pak, world: PrimeWorld, room: number, areaId: number): Vec3 | undefined {
+    if (!world.mapStations.includes(room)) return undefined;
+    const at = findMapStation(pak.open('MREA', areaId));
+    guardNotNull(at, () => `${world.name}: no Map Station in room ${room}`);
+    return toMapAxes(at);
+}
 
 /** Where the room's own script puts each pickup of the table; a pickup it lacks is a wrong table or disc. */
 function locatePickups(pak: Pak, worldId: PrimeWorldId, room: number, areaId: number): Map<number, Vec3> {
@@ -169,7 +181,7 @@ function stationPin(world: PrimeWorld, room: PlacedRoom, o: MapObject, kind: Exc
     guard(to !== undefined, () => `${world.name}: no world for the elevator in room ${room.index}`);
     /* the game's own map names the elevator's room by where it goes, once it shows the room */
     const goal = GOAL_LIFTS.get(roomCell(world.id, room.index));
-    return { ...pin, label: `Elevator to ${to.name}`, kind: 'exit', category: 'elevators', ...(goal ? { goal: { locationId: world.id, pinId: goal, always: true } } : {}) };
+    return { ...pin, label: `Elevator to ${to.name}`, kind: 'exit', category: 'elevators', area: to.id, ...(goal ? { goal: { locationId: world.id, pinId: goal, always: true } } : {}) };
 }
 
 /**
@@ -184,31 +196,42 @@ export function worldTold(world: PrimeWorld): Condition {
 }
 
 /** What Samus holds that opens a door, as far as the pack knows; any beam opens the rest. */
-const DOOR_KEYS: Readonly<Partial<Record<DoorKind, { readonly item: string; readonly how: string }>>> = {
+export const DOOR_KEYS: Readonly<Partial<Record<DoorKind, { readonly item: string; readonly how: string }>>> = {
     missile: { item: 'missile-launcher', how: 'A missile breaks its shield.' },
     ice: { item: 'ice-beam', how: 'The Ice Beam opens it.' },
     wave: { item: 'wave-beam', how: 'The Wave Beam opens it.' },
     plasma: { item: 'plasma-beam', how: 'The Plasma Beam opens it.' },
 };
 
+/** A shield stops her from either side; a door of a beam's colour only from its own. */
+export const barsBothWays = (opens: DoorKind): boolean => opens === 'missile';
+
+/** The rooms beside those marks are made for: the floor they are drawn round, or the world's other floors. */
+interface Beside {
+    readonly round?: readonly PlacedRoom[];
+    readonly elsewhere?: readonly PlacedRoom[];
+}
+const sidesIn = (rooms: readonly PlacedRoom[]): Array<DoorSide<DoorKind>> =>
+    rooms.flatMap(room => room.objects.flatMap((o, i) => (o.kind === 'door' ? [{ id: `door_${room.index}_${i}`, room: room.index, opens: o.opens, at: o.at }] : [])));
+
 /** A world's doors, each on the map once: of its two sides, one behind a shield or a beam's colour is drawn. */
-export function doorPins(world: PrimeWorld, rooms: readonly PlacedRoom[]): MapLandmark[] {
-    const sides = rooms.flatMap(room =>
-        room.objects.flatMap((o, i): Array<DoorSide<DoorKind>> => (o.kind === 'door' ? [{ id: `door_${room.index}_${i}`, room: room.index, opens: o.opens, at: o.at }] : [])),
-    );
-    const shown = (index: number) => roomShown(world, rooms.find(r => r.index === index) ?? { index, shownByStation: false });
-    return doorSides(sides, opens => opens === 'any', shown).flatMap(({ side, hidden }) => doorSidePins(world, side, hidden));
+export function doorPins(world: PrimeWorld, rooms: readonly PlacedRoom[], off: WaysOff = waysOff([], new Map()), { round, elsewhere = [] }: Beside = {}): MapLandmark[] {
+    const sides = round ? sidesRound(sidesIn(rooms), sidesIn(round)) : sidesWithShields(sidesIn(rooms), sidesIn(elsewhere), barsBothWays);
+    const shown = (index: number) => roomShown(world, [...rooms, ...elsewhere].find(r => r.index === index) ?? { index, shownByStation: false });
+    return doorSides(sides, opens => opens === 'any', shown).flatMap(({ side, hidden }) => doorSidePins(world, side, hidden, off));
 }
 
 /* a door Samus can't open yet and one she can are two categories: the first is what's in her way */
-function doorSidePins(world: PrimeWorld, side: DoorSide<DoorKind>, hidden: readonly Condition[]): MapLandmark[] {
+function doorSidePins(world: PrimeWorld, side: DoorSide<DoorKind>, hidden: readonly Condition[], off: WaysOff): MapLandmark[] {
     const key = DOOR_KEYS[side.opens];
+    const leads = doorLeads(off.door(side.from ?? side.room, side.at), levelsNamed(world));
     const pin = {
         id: side.id,
-        label: DOOR_LABELS[side.opens],
+        label: `${DOOR_LABELS[side.opens]}${leads.says}`,
         world: roundWorld(side.at),
-        cell: pinCell(world.id, side.room),
-        kind: 'exit' as const,
+        cell: pinCell(world.id, side.from ?? side.room),
+        kind: leads.kind,
+        ...leads.opens,
     };
     const when = (extra: readonly Condition[]) => ([...hidden, ...extra].length > 0 ? { hiddenWhen: { any: [...hidden, ...extra] } } : {});
     if (key === undefined) return [{ ...pin, category: 'doors', context: 'Any beam opens it.', ...when([]) }];
@@ -252,10 +275,14 @@ function goalPins(world: PrimeWorld, room: PlacedRoom): MapLandmark[] {
     }));
 }
 
-const pinsOf = (world: PrimeWorld, rooms: readonly PlacedRoom[]): MapLandmark[] => [
-    ...doorPins(world, rooms),
+const mapStationPin = (world: PrimeWorld, { index, name, mapStation }: PlacedRoom): MapLandmark[] =>
+    mapStation ? [{ id: `map_${index}`, label: 'Map Station', world: roundWorld(mapStation), cell: pinCell(world.id, index), context: `In ${name}.`, kind: 'poi', category: 'stations', tint: 'grey' }] : [];
+
+const pinsOf = (world: PrimeWorld, rooms: readonly PlacedRoom[], off: WaysOff, beside: Beside): MapLandmark[] => [
+    ...doorPins(world, rooms, off, beside),
     ...rooms.flatMap(room => [
         ...goalPins(world, room),
+        ...mapStationPin(world, room),
         ...room.objects.flatMap((o, i) => (o.kind === 'door' ? [] : [stationPin(world, room, o, o.kind, i)])),
         ...pickupPins(world, room),
     ]),
@@ -295,11 +322,12 @@ export interface BuiltWorld {
  * each but the game's own levels with the other floors' rooms drawn round its own. The rooms' names aren't on it: the sdk's
  * `placeNames` take no cell, so a room the player hasn't found would still be named.
  */
-export function buildWorldMap(world: PrimeWorld, rooms: readonly PlacedRoom[], stacks: Stacks = FLAT): BuiltWorld {
+export function buildWorldMap(world: PrimeWorld, rooms: readonly PlacedRoom[], stacks: Stacks = FLAT, ways: ReadonlyMap<number, RoomWays> = new Map()): BuiltWorld {
     const frame = frameOf(rooms);
     const floors = floorsIn(world, rooms, stacks);
     const named = levelsNamed(world);
     guard(floors.length === named.length, () => `${world.name} has ${floors.length} floors, not ${named.length}`);
+    const off = waysOff(floors.map((f, i) => ({ id: named[i]?.id ?? world.id, rooms: f.rooms.map(r => r.index) })), ways);
     const levels = floors.map((floor, i): WorldLevel => {
         const { id, name } = named[i] ?? { id: world.id, name: world.name };
         const layer = drawLevel({
@@ -309,7 +337,7 @@ export function buildWorldMap(world: PrimeWorld, rooms: readonly PlacedRoom[], s
             worldId: world.id,
             ...floor,
             frame,
-            pins: [...pinsOf(world, floor.rooms), ...pinsRound(floor.around, stacks, { pinsOf: r => pinsOf(world, r), liftPins: (room, shows) => liftPins(world, room, shows) })],
+            pins: [...pinsOf(world, floor.rooms, off, { elsewhere: rooms.filter(r => !floor.rooms.includes(r)) }), ...pinsRound({ id, around: floor.around }, stacks, { pinsOf: r => pinsOf(world, r, off, { round: floor.rooms }), liftPins: (room, shows) => liftPins(world, room, shows) })],
             shown: room => roomShown(world, room),
         });
         return { layer, floor };

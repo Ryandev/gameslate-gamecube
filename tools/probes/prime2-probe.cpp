@@ -74,6 +74,8 @@ O(off_ps_health, CPlayerState, mHealth.mHealth)
 O(off_ps_visor, CPlayerState, mCurrentVisor)
 O(off_ps_suit, CPlayerState, mCurrentSuit)
 O(off_ps_powerups, CPlayerState, mPowerups)
+O(off_ps_scans, CPlayerState, mPersistentState.mScanStates)
+O(off_ps_logDone, CPlayerState, mScanCompletionRateFirst)
 O(off_pu_amount, CPlayerState::CPowerUp, mAmount)
 O(off_pu_capacity, CPlayerState::CPowerUp, mCapacity)
 

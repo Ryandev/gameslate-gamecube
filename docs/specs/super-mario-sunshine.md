@@ -61,7 +61,9 @@ What a player of Super Mario Sunshine gets. The game's README says what was seen
 - **SUNSHINE-27** The bosses asleep on the windmill and on the beach aren't named before they are fought; where the first is
   fought, he is marked. _(the lead, 2027-01-01)_
 - **SUNSHINE-28** Each of them has a card in the Manual and on the Map that says how it is beaten, with a picture from the disc for
-  every one but one, whose model is only bones. On the Map the marks stay plain. It is named once an episode that has it is
+  every one but one, whose model is only bones. That picture is also its mark on the Map, and the one without keeps the plain
+  mark _(the maintainer, 2027-01-01: an enemy's own
+  picture is its mark on the Map in every game that has the pictures, but for The Wind Waker and Blasphemous)_. It is named once an episode that has it is
   open, by the episodes the disc places it in. The list is chosen by place, starting where he is, and by boss. _(the lead, 2027-01-01)_
 - **SUNSHINE-29** Nothing he has read goes again when the game takes one of its story marks back: a later step counts as well. The
   Manual tells the story so far, what came before, who is who and what the game's own screen shows. _(the lead, 2027-01-01)_
@@ -86,3 +88,7 @@ What a player of Super Mario Sunshine gets. The game's README says what was seen
   ends it and named once its place is open. _(the lead, 2027-01-01)_
 - **SUNSHINE-40** Who stands in a place has met each creature the disc has there, so its card never holds back where it lives.
   _(the lead, 2027-01-01)_
+- **SUNSHINE-41** At every spoiler level, a creature's picture stands on the Map only in a place and episode where its card is told
+  as well; who sleeps where he isn't told of yet (SUNSHINE-27) has no mark at all. _(the lead, 2027-01-01)_
+- **SUNSHINE-42** A creature as dark as the ground of its mark has a thin pale rim there, and nowhere else: the Manual and its
+  card show it as the game draws it. _(the lead, 2027-01-01)_

@@ -116,7 +116,8 @@ player's own disc's; only the rooms' names and numbers are here.
   mark is set by what), the discs (which thing lies in which room) and at least three guides, whose words aren't used.
 - **Pictures:** the game's Keys and Treasures screen has one for each of 105 things, and the pack uses those it names; guns,
   ammunition and herbs are models there, drawn flat on by `tools/item-pictures.ts`.
-- **Enemies** are drawn from their own models by `tools/enemy-pictures.ts`. The leader in red has the plain head, for his own
+- **Enemies** are drawn from their own models by `tools/enemy-pictures.ts`, for Ref, their cards and their marks on the Map, where Mabel
+  adds a thin pale rim round the five darkest (`../gamecube/rim.ts`). The leader in red has the plain head, for his own
   is raw flesh.
 - **The bosses he may leave alone** are three: each was left alone by somebody whose shared save is of the end.
 - **What the merchant sells and a gun's last tune-up** are from the guides, not read from the game.

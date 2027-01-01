@@ -17,6 +17,8 @@ const fourCc = (type: number): string => String.fromCharCode(type >>> 24, (type 
 export interface Pak {
     /** the ids of every resource of a type, in the archive's order */
     ids(type: string): number[];
+    /** the id of a resource the archive has a name for: the ones the game asks for by name */
+    named(type: string, name: string): number;
     read(type: string, id: number): Bytes;
     /** a resource unpacked in the plugin's WebAssembly module, where it stays: the drawing reads it there */
     inModule(type: string, id: number): { readonly at: number; readonly size: number };
@@ -32,10 +34,13 @@ export function openPak(file: ByteRange, unpacker: Unpacker): Pak {
     const version = c.u32();
     guard(version === PAK_VERSION, () => `not a Metroid Prime PAK (version 0x${version.toString(16)})`);
     c.u32();
-    c.list(c.u32(), () => {
-        c.skip(8);
-        c.skip(c.u32());
-    });
+    const names = new Map(
+        c.list(c.u32(), () => {
+            const [type, id, length] = [fourCc(c.u32()), c.u32(), c.u32()];
+            c.skip(length);
+            return [`${type} ${c.bytes.toString('latin1', c.at - length, c.at)}`, id] as const;
+        }),
+    );
     const list = c.list(c.u32(), () => ({ compressed: c.u32() !== 0, type: fourCc(c.u32()), id: c.u32(), size: c.u32(), offset: c.u32() }));
     const entries = new Map(list.map(e => [`${e.type} ${e.id}`, e]));
     const entryOf = (type: string, id: number) => {
@@ -51,6 +56,11 @@ export function openPak(file: ByteRange, unpacker: Unpacker): Pak {
         return e.compressed ? { bytes: bytes.subarray(4), unpacked: new Bytes(bytes).readUInt32BE(0) } : { bytes, unpacked: undefined };
     };
     return {
+        named: (type, name) => {
+            const id = names.get(`${type} ${name}`);
+            guardNotNull(id, () => `the PAK names no ${type} ${name}`);
+            return id;
+        },
         ids: type => [...entries.values()].filter(e => e.type === type).map(e => e.id),
         read: (type, id) => {
             const { bytes, unpacked: size } = raw(type, id);

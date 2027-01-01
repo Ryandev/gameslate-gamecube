@@ -1,4 +1,5 @@
 import { actorLabelToSlug, guardNotNull, type ActorFacts, type ActorNotesFile, type ActorNotesReference, type AssetOutput } from '@mabelguide/sdk';
+import { cardPicture } from '../../gamecube/rim.js';
 import { hasBeen, hasMet } from '../flags.js';
 import { SURPRISES } from '../met.js';
 import { AREAS } from '../stages.js';
@@ -64,12 +65,9 @@ const namesOf = (page: CreatureWords): readonly string[] => page.names ?? [page.
 /** Each creature that has a picture, by the game's own name of it. */
 export const PICTURED: readonly string[] = CREATURE_PAGES.filter(p => p.id !== NO_PICTURE).flatMap(namesOf);
 
-/**
- * Whether a creature's picture also stands on the Map, in place of the plain mark. The Map takes the
- * picture that has the creature's own id, so this one word is the switch: the cards and Ref have it either way.
- */
-const ON_THE_MAP: boolean = false;
-export const pictureId = (name: string): string => (ON_THE_MAP ? actorLabelToSlug(name) : `card_${actorLabelToSlug(name)}`);
+/** Those as dark as the ground of their mark (`isDark`, held by `tools/disc.test.ts`). */
+export const DARK: readonly string[] = ['Shearwig', 'Smoky Progg', 'Armored Cannon Beetle', 'Swooping Snitchbug', 'Wogpole', 'Male Sheargrub', 'Emperor Bulblax'];
+const pictureId = (name: string): string => cardPicture(name, DARK);
 const pictureOf = (name: string): string | undefined => (PICTURED.includes(name) ? pictureId(name) : undefined);
 
 export const CREATURE_NOTES = 'creatures';

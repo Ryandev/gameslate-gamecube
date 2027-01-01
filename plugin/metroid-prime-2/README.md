@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Metroid Prime 2: Echoes](README.md) | `G2ME01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side+collectibles) | — |
+| [Metroid Prime 2: Echoes](README.md) | `G2ME01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+game icons; missions (main+side+collectibles) | ref (1), wayfind UI |
 
-**2 stars: 40%**
+**2.5 stars: 53%**
 
-Map 13 of 31, Items 4 of 8, Missions 0 of 7, Manual 0 of 14, Chat 0 of 3
+Map 13 of 31, Items 5 of 8, Missions 2 of 7, Manual 5 of 14, Chat 1 of 3
 
-Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
+Not in this game: Rivals and other players (The game has no races and no rivals); Level and experience (The game has no levels to gain); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 
@@ -92,25 +92,36 @@ doors, Samus's place and the reads of the game's own lists.
   record that it was taken. A Beam Ammo Expansion is two objects under one record, so one pin.
 - **Which half:** Aether is orange and Dark Aether violet, over the same ground, so a place keeps its
   spot from one to the other. Dark Aether's floors are offered once she has been there or is sent there.
-- **Doors, translator gates, portals, elevators, Save and Ammo Stations.** A gate names the translator it
-  takes. A portal says which half it leads to.
+- **Doors, translator gates, portals, elevators, Save, Map and Ammo Stations.** A gate names the translator it
+  takes. A portal goes by the floor it opens, and a tap opens it; until Samus has been told of the dark side it is a
+  portal and no more. An elevator opens its world's map.
+- **Routes** go from room to room by the doorways, portals and elevators of a world, and never back through a
+  portal she can only come out of. A door she can't open yet is named by its look.
+- **Pictures of the pickups** on their pins, drawn from the disc's own models.
 
 ## Vitals, Inventory, Missions & Reference
 
 - **Items:** beams, missiles and combos, Morph Ball, suits, visors, movement, translators, the three
   temples' keys and the Sky Temple Keys, by the groups of the game's own screen; energy, missiles, both
   beams' ammo and Power Bombs.
+- **A page for each item:** what it does, where it is or who gives it, and its place on the Map. Nine she is
+  given or starts with have no picture.
 - **Checklists on the Items tab:** what is left of Energy Tanks, expansions and rooms, by world, and the keys: the nine of the dark
   temples once the game has told of all three, and the Sky Temple Keys once it has told of them. The list names
   the room of each key she has found; the rest have a Reveal.
 - **Missions:** eight chapters. Next is the place the game's own hints send Samus to, read from its record
   of them, and goes on when the record or the item she won says so.
 - **Side Quests:** what she passed by, and the nine Sky Temple Keys with their count.
-- **Reference** is not written yet.
+- **Creatures, in Ref:** how each is beaten, the rooms it lives in where the story first meets it, its health and its picture, and the bosses by
+  themselves. One gets its name once Samus has been where it lives, or has scanned it. 43 of the 82 have
+  no health: bosses of several forms, and where the disc gives more than one number or none that beats it.
+- **The log book**, on the Items tab: what is left to scan and where, and what may not be there later: a
+  boss's outside its fight, and what the disc's own scripts take away for good. As many tick as the game itself counts.
 
 ## Limitations
 
-- **Not tracked:** bosses and enemies, scans, and the doors and gates already opened.
+- **Not tracked:** bosses and enemies while she plays, and the doors and gates already opened.
+- **Not shown:** in Ref, the buttons, the moves and the story so far, which aren’t written yet.
 - **Not shown:** five rooms of the ending, one with nothing to stand in, and three copies of the Main Energy
   Controller that only cutscenes use. While one plays, the Map has no room to put Samus in.
 - **Not shown:** the levels inside one tall room (the Main Energy Controller): the highest ground is drawn, over
@@ -121,6 +132,9 @@ doors, Samus's place and the reads of the game's own lists.
 - **Can be wrong:** Next and Side Quests between the first room and the last: seen at both ends only, on a new
   game and a finished one. That the game keeps its hints when they are switched off comes from the
   decompilation alone, as does when each one is raised.
+- **Can be wrong:** a route knows which doors lead where, not what a room asks between them: a jump, a climb, a
+  tunnel. In two rooms of the Temple Grounds a tunnel runs overhead with no way down, and a route may cross from one
+  to the other.
 - **Can be wrong:** what she holds before the story takes it from her. A new game starts with the Boost Ball,
   the Space Jump Boots and more, as its memory has them, and the Items tab says so.
 - **Can be wrong:** the first film of a new game, which reads as standing at the ship with ten missiles.
@@ -159,6 +173,10 @@ follows rests on that one and on a new game. A second save, with a change the ga
   those state checked by the compiler (`addresses.test.ts`, 2026-12-30).
 - **The disc:** every room of the five worlds read on the disc above, the pickups' table compared with it
   row by row, each one's record found in the list the game saves (`tools/disc.test.ts`, 2026-12-30).
+- **The log book:** on that save and the new game as many scans tick as the game itself counts, and every creature
+  has its page (`tools/book.disc.test.ts`, 2027-01-01).
+- **The ways between rooms, the Map Stations and the pictures** as Build makes them (`tools/ways.disc.test.ts`,
+  2027-01-01): the doors a route goes by are those of the walk below.
 - **The way to each place:** walked room by room over the disc's own doorways, portals and elevators, from the
   place before, with each door and gate against what she holds by then. It can't see what a room asks between its
   doorways: a jump, a tunnel, a lock with no door on the game's map (`tools/disc.test.ts`, 2026-12-30).

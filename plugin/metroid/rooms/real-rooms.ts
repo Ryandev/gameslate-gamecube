@@ -65,7 +65,8 @@ export function windowOf({ points, corners }: Ground, frame: Frame, pixels: numb
     return { ...at, left, top, width: right - left, height: bottom - top };
 }
 
-const heightOf = ({ points, corners }: Ground): number => {
+/** How high a room's ground is, taken together. */
+export const heightOf = ({ points, corners }: Ground): number => {
     let sum = 0;
     for (const i of corners) sum += points[i * 3 + 2] ?? 0;
     return sum / Math.max(1, corners.length);
@@ -83,25 +84,34 @@ function paintOrder(floor: Floor<MapRoom>, grounds: ReadonlyMap<number, Ground>)
 /* the areas the picture is cut to are drawn in squares of this many pixels */
 const AREA_PIXELS = 2;
 
+type Loop = readonly (readonly [number, number])[];
+
+/** The outlines of the pixels `owner` gives to a rank, looked at in squares of `step`: a hole runs the other way round. */
+export function tracedLoops(owner: number, { width, height, step, rank }: { readonly width: number; readonly height: number; readonly step: number; readonly rank: number }): Loop[] {
+    const at = call('trace', owner, width, height, step, rank);
+    const numbers = new Int32Array(read(at, call('traced') * 4).slice().buffer);
+    const loops: Loop[] = [];
+    /* a loop is how many corners it has, then their squares */
+    for (let n = 0; n < numbers.length; ) {
+        const corners = numbers[n] ?? 0;
+        const from = n + 1;
+        loops.push(Array.from({ length: corners }, (_, k) => [(numbers[from + k * 2] ?? 0) * step, (numbers[from + k * 2 + 1] ?? 0) * step] as const));
+        n = from + corners * 2;
+    }
+    return loops;
+}
+
 /** The part of the picture each room is, as paths: what the fog covers and a room not seen yet leaves out. */
 export function areasOf(order: readonly number[], { owner, width }: Canvas, pixels: number): Map<number, string> {
     const height = VIEW_H * pixels;
     return new Map(
         order.map((index, i) => [
             index,
-            scratch(() => {
-                const at = call('trace', owner, width, height, AREA_PIXELS, i + 1);
-                const numbers = new Int32Array(read(at, call('traced') * 4).slice().buffer);
-                let path = '';
-                /* a loop is how many corners it has, then their squares */
-                for (let n = 0; n < numbers.length; ) {
-                    const end = n + 1 + (numbers[n] ?? 0) * 2;
-                    for (let k = n + 1; k < end; k += 2) path += `${k === n + 1 ? 'M' : 'L'}${((numbers[k] ?? 0) * AREA_PIXELS) / pixels},${((numbers[k + 1] ?? 0) * AREA_PIXELS) / pixels}`;
-                    path += 'Z';
-                    n = end;
-                }
-                return path;
-            }),
+            scratch(() =>
+                tracedLoops(owner, { width, height, step: AREA_PIXELS, rank: i + 1 })
+                    .map(loop => `M${loop.map(([x, y]) => `${x / pixels},${y / pixels}`).join('L')}Z`)
+                    .join(''),
+            ),
         ]),
     );
 }
@@ -110,7 +120,7 @@ export function areasOf(order: readonly number[], { owner, width }: Canvas, pixe
 const STRAIGHT = 0.15;
 
 /** A line without the points it passes through anyway (Douglas and Peucker's way). */
-function straightened(line: readonly (readonly [number, number])[]): (readonly [number, number])[] {
+export function straightened(line: Loop, within = STRAIGHT): (readonly [number, number])[] {
     const [first, last] = [line[0], line[line.length - 1]];
     if (!first || !last || line.length < 3) return [...line];
     const [dx, dy] = [last[0] - first[0], last[1] - first[1]];
@@ -121,11 +131,9 @@ function straightened(line: readonly (readonly [number, number])[]): (readonly [
         const off = length === 0 ? Math.hypot(x - first[0], y - first[1]) : Math.abs((x - first[0]) * dy - (y - first[1]) * dx) / length;
         if (off > far) [far, at] = [off, i];
     });
-    if (far <= STRAIGHT) return [first, last];
-    return [...straightened(line.slice(0, at + 1)).slice(0, -1), ...straightened(line.slice(at))];
+    if (far <= within) return [first, last];
+    return [...straightened(line.slice(0, at + 1), within).slice(0, -1), ...straightened(line.slice(at), within)];
 }
-
-type Loop = readonly (readonly [number, number])[];
 
 /* a crate's top, or the gap it leaves in the floor, is under so many square metres: no way ends at it */
 const CRATE = 12;

@@ -1,5 +1,7 @@
 import { guard, type CatalogueMission, type Condition, type MissionSection } from '@mabelguide/sdk';
 import { ARTIFACTS_TOLD } from '../inventory.js';
+import { givesLine, takesLine } from './lines.js';
+import { PRIME_UPGRADES } from '../items.js';
 import { allPickups, namePickup, pickupId, pickupsOf, takenWhen } from '../pickups.js';
 import type { PrimeWorldId } from '../worlds.js';
 import { PRIME_WORLDS } from '../worlds.js';
@@ -8,9 +10,9 @@ import { placeBehind, placeNamed, SIDE_PLACES, sidePlaceNamed, STORY, type SideP
 /*
  * What the walkthrough doesn't carry, on the Side Quests tab (beside a walkthrough the app draws no
  * main ones): the artifacts as one quest with a count, the extras the game's hints lead to, and any
- * upgrade the story went on without, for Next has gone on too. What is found stands last, in a section
- * of its own, and only there is the prize named: the app has no reward line that waits, so a quest is two,
- * one to do and one done.
+ * upgrade the story went on without, for Next has gone on too. What a quest gives is the last line of its
+ * directions, which wait behind "Show how": the app's reward line doesn't wait, so it is on the found ones
+ * alone, which stand last in a section of their own.
  */
 const LEFT_BEHIND = 'Left behind';
 const FOUND = 'Found';
@@ -27,6 +29,8 @@ function prizeOf(p: SidePlace): { name: string; taken: Condition; told: Conditio
     return { name: namePickup(found.pickup).name, taken, told: { any: [sidePlaceNamed(p), taken] } };
 }
 
+const upgradeName = (id: string): string => PRIME_UPGRADES.find(u => u.id === id)?.name ?? '';
+
 const allArtifacts: Condition = { counter: 'artifacts', gte: pickupsOf('artifacts') };
 const ARTIFACTS = { title: 'Chozo Artifacts', group: 'side', done: allArtifacts, availableWhen: ARTIFACTS_TOLD, revealWhen: ARTIFACTS_TOLD } as const;
 
@@ -39,13 +43,13 @@ export const missions: CatalogueMission[] = [
         progress: { counter: 'artifacts', target: pickupsOf('artifacts') },
     },
     ...SIDE_PLACES.map((p): CatalogueMission => {
-        const { taken, told } = prizeOf(p);
+        const { name, taken, told } = prizeOf(p);
         return {
             id: `side-${p.id}`,
             title: p.name,
             group: 'side',
             where: worldName(p.world),
-            detail: p.text,
+            detail: `${p.text}${givesLine(name)}`,
             ...(p.needs ? { needsText: p.needs } : {}),
             done: taken,
             when: { not: taken },
@@ -64,7 +68,7 @@ export const missions: CatalogueMission[] = [
                 group: 'side',
                 section: LEFT_BEHIND,
                 where: worldName(p.world),
-                detail: p.text,
+                detail: `${p.text}${takesLine(p.needs, PRIME_UPGRADES)}${givesLine(upgradeName(p.upgrade.item))}`,
                 done,
                 when: { all: [placeBehind(p), { not: done }] },
                 revealWhen: placeNamed(p),

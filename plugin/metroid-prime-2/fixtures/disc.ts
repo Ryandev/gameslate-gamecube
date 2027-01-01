@@ -8,7 +8,7 @@ export const DISC = findLocalEnv('PRIME2_DISC');
 /** A world takes seconds; the room is for a loaded machine. */
 export const BUILD_TIMEOUT_MS = 900_000;
 
-function discInput(): InputFile {
+export function discInput(): InputFile {
     const file = DISC ?? '';
     const fd = fs.openSync(file, 'r');
     return {

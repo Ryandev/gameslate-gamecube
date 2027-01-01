@@ -92,6 +92,7 @@ const levelsOf = (id: PrimeWorldId, shownByStation = false): MapLayer[] => {
             shownByStation,
             surfaces: [{ normal: [0, 1, 0], triangles: [[[x, y, z], [x + 9, y, z], [x, y, z + 9]]], outlines: [] }],
             objects: worldOf(id).lifts[i] ? [{ kind: 'lift', at: at(i) }] : [],
+            mapStation: worldOf(id).mapStations.includes(i) ? at(i) : undefined,
             pickups: new Map(PRIME_PICKUPS[id].filter(p => p.room === i).map(p => [p.object, at(i)])),
         };
     });
@@ -102,6 +103,44 @@ const levelsOf = (id: PrimeWorldId, shownByStation = false): MapLayer[] => {
 };
 /* a floor marks the rooms drawn round it too, so a pin may be on several, the same on each */
 const pinsIn = (id: PrimeWorldId) => [...new Map(levelsOf(id).flatMap(l => l.landmarks).map(p => [p.id, p])).values()];
+
+describe('a door between two floors', () => {
+    /* the door of the upper room is plain, that of the lower one behind a shield; a third room shares the upper floor */
+    const ground = (r: PlacedRoom): PlacedRoom => ({ ...r, surfaces: [{ normal: [0, 1, 0], triangles: [[[0, 0, 0], [99, 0, 0], [0, 0, 99]]], outlines: [] }] });
+    const ruins = worldOf('chozo-ruins');
+    const rooms = [room(0, [['any', 10], ['any', 50]]), room(1, [['missile', 11]]), room(2, [['any', 51]])].map(ground);
+    const dock = (to: number, far: number, x: number) => ({ to: [{ room: to, dock: far }], at: [x, 0, 0] as Vec3 });
+    const ways = new Map([[dock(1, 0, 10), dock(2, 0, 50)], [dock(0, 0, 11)], [dock(0, 1, 51)]].map((docks, index) => [index, { index, docks, doors: [] }] as const));
+    const [upper, lower] = buildWorldMap(ruins, rooms, { depthOf: r => (r.index === 1 ? 1 : 0), isUnder: () => true }, ways).levels.map(l => l.layer);
+    const seen = (layer: MapLayer | undefined, rooms: readonly number[], inventory: string[] = []) =>
+        (layer?.landmarks ?? [])
+            .filter(p => p.id.startsWith('door_') && !isPinHidden({ id: p.id, label: p.label, ...(p.hiddenWhen ? { hiddenWhen: p.hiddenWhen } : {}) }, [], { ...visited('chozo-ruins', rooms), inventory }))
+            .map(p => [p.label, p.category, p.opensFloor, p.cell]);
+
+    it('PRIME-05, PRIME-24: is once on each, by the floor it leads to from there and by what either side asks for', () => {
+        const [up, down] = [pinCell('chozo-ruins', 0), pinCell('chozo-ruins', 1)];
+        const plain = ['Blue door', 'doors', undefined, up];
+        for (const layer of [upper, lower]) expect(layer?.landmarks.filter(p => p.opensFloor === layer.id || p.label.endsWith(layer.name))).toEqual([]);
+        expect(seen(upper, [0, 1, 2])).toEqual([plain, ['Door behind a missile shield, to Level 2', 'locked-doors', 'chozo-ruins-2', up]]);
+        expect(seen(lower, [0, 1, 2])).toEqual([['Door behind a missile shield, to Level 1', 'locked-doors', 'chozo-ruins-1', down], plain]);
+        /* and what holds her up is not told before the room behind it is on the game's map */
+        expect(seen(upper, [0])).toEqual([['Blue door, to Level 2', 'doors', 'chozo-ruins-2', up], plain]);
+        expect(seen(lower, [0, 1, 2], ['missile-launcher']).map(([, category]) => category)).toEqual(['doors', 'doors']);
+    });
+
+    it('PRIME-05, PRIME-24: a beam’s colour on the far side asks nothing of whoever comes from this one', () => {
+        const [near, far] = buildWorldMap(ruins, [room(0, [['any', 10]]), room(1, [['wave', 11]])].map(ground), { depthOf: r => r.index, isUnder: () => true }, new Map([[dock(1, 0, 10)], [dock(0, 0, 11)]].map((docks, index) => [index, { index, docks, doors: [] }] as const))).levels.map(l => l.layer);
+        expect(seen(near, [0, 1]).map(([label]) => label)).toEqual(['Blue door, to Level 2']);
+        expect(seen(far, [0, 1]).map(([label]) => label)).toEqual(['Purple door, to Level 1']);
+    });
+
+    it('PRIME-24: names the other floor where the room has two ways there, too', () => {
+        const two = [room(0, [['any', 10], ['any', 50]]), room(1, [['any', 11], ['any', 51]])].map(ground);
+        const both = new Map([[dock(1, 0, 10), dock(1, 1, 50)], [dock(0, 0, 11), dock(0, 1, 51)]].map((docks, index) => [index, { index, docks, doors: [] }] as const));
+        const [, below] = buildWorldMap(ruins, two, { depthOf: r => r.index, isUnder: () => true }, both).levels.map(l => l.layer);
+        expect(seen(below, [0, 1]).map(([label, , opens]) => [label, opens])).toEqual(Array.from({ length: 2 }, () => ['Blue door, to Level 1', undefined]));
+    });
+});
 
 describe("a room the game's own map doesn't show yet", () => {
     const viewsOf = (layer: MapLayer, cell: string, state: GameState) => LEVELS.map(level => cellViewFor(layer, state, level)(cell));
@@ -197,10 +236,17 @@ describe("a room the game's own map doesn't show yet", () => {
 
     it('PRIME-10: no pin wears a colour that is dark on the pack\'s ground', () => {
         const pins = [...pinsIn('tallon-overworld'), ...pinsIn('chozo-ruins')];
-        expect(new Set(pins.map(p => p.tint))).toEqual(new Set(['orange', 'yellow', undefined]));
+        expect(new Set(pins.map(p => p.tint))).toEqual(new Set(['orange', 'yellow', 'grey', undefined]));
         const doors = doorPins(world, [room(0, [['any', 0], ['wave', 90]]), room(1, [['plasma', 180], ['ice', 270], ['missile', 360]])]);
         expect(doors.map(p => p.tint)).toEqual(doors.map(() => undefined));
         expect(doors.length).toBeGreaterThan(0);
+    });
+
+    it('PRIME-25: a Map Station is marked where its room has one, by its room’s cell', () => {
+        const world = worldOf('chozo-ruins');
+        const pins = pinsIn(world.id).filter(p => p.label === 'Map Station');
+        const [station] = world.mapStations;
+        expect(pins).toMatchObject([{ id: `map_${station ?? ''}`, category: 'stations', cell: pinCell(world.id, station ?? -1), context: `In Room ${station ?? ''}.` }]);
     });
 
     it('PRIME-08: an elevator says the world it goes to', () => {
@@ -209,6 +255,8 @@ describe("a room the game's own map doesn't show yet", () => {
             'pins_tallon-overworld_14': 'Elevator to Chozo Ruins',
             'pins_tallon-overworld_23': 'Elevator to Magmoor Caverns',
         });
+        /* PRIME-24: a tap opens that world */
+        expect(lifts.find(p => p.cell === 'pins_tallon-overworld_14')?.area).toBe('chozo-ruins');
     });
 
     it('PRIME-08: a world is told of from its elevator on, or once Samus has been in it', () => {

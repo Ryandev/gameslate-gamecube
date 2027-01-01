@@ -103,7 +103,8 @@
         },
         "map.enemyPictures": {
             "state": "partial",
-            "note": "On the card of every kind but Goolix, built from the disc's own models; the marks on the Map are plain."
+            "count": { "have": 15, "of": 17, "missing": ["Sheargrubs", "Wollywogs"] },
+            "note": "Those two pages are of two kinds, each with its own. Goolix has none; Candypop Buds never have a mark."
         },
         "map.enemyHealthBars": {
             "state": "yes",

@@ -1,7 +1,7 @@
 import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { FakeMem1, fakeMemory } from '../../metroid/fixtures/fake-memory.js';
 import { PRIME_OFFSETS as O, PRIME_SIZES, PRIME_SYMBOLS } from '../addresses.js';
-import { HINT_COUNT, PRIME_US_BUILD } from '../source.js';
+import { HINT_COUNT, PRIME_US_BUILD, SCAN_COUNT } from '../source.js';
 
 /*
  * Hand-made Metroid Prime memory for tests: a MEM1 with only what the pack reads written into it, at
@@ -29,6 +29,11 @@ export interface FakePrime {
     health?: number;
     /** each hint's state, in the disc's order; left out, all 32 never raised */
     hints?: readonly number[];
+    /** the places of the list of scans that are complete, and how many of the log book's the game counts */
+    scanned?: readonly number[];
+    /** begun, and stopped just before its end */
+    halfScanned?: readonly number[];
+    logDone?: number;
     initPhase?: number;
     worldPhase?: number;
     /** the world CStateManager has loaded, when it isn't the save's */
@@ -96,6 +101,11 @@ export function fakePrimeMem1(f: FakePrime = {}): Uint8Array {
         /* its clock, which the pack doesn't read */
         f32(hintList + i * PRIME_SIZES.SHintState + 4, 900);
     });
+    /* where the decomp has the list and the count, written out: by the reader's own names both could be wrong together */
+    const scans = fake.vector(state + 0x170, SCAN_COUNT, 8);
+    for (const place of f.scanned ?? []) f32(scans + place * 8 + 4, 1);
+    for (const place of f.halfScanned ?? []) f32(scans + place * 8 + 4, 0.99);
+    u32(state + 0x180, f.logDone ?? 0);
     const m = PRIME_SYMBOLS.stateManager;
     u32(m + O.sm_updateFrame, 1000);
     u32(m + O.sm_initPhase, f.initPhase ?? 2);

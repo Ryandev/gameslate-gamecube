@@ -4,7 +4,8 @@ import { FAKE_MLVL, fakePrimeMem1, fakePrimeMemory, type FakePrime } from './fix
 import { allPickups, namePickup, pickupId, PRIME_PICKUPS, takenWhen } from './pickups.js';
 import { areaBit } from '../metroid/area-bits.js';
 import { HINTS_SET } from '../metroid/hints.js';
-import { HINT_COUNT, mappedSet, primeState, readPrimeRaw, stationFlag, visitedSet } from './source.js';
+import { scanned } from '../metroid/log-book.js';
+import { HINT_COUNT, mappedSet, primeState, readPrimeRaw, SCAN_COUNT, stationFlag, visitedSet } from './source.js';
 import { PRIME_WORLDS, type PrimeWorldId } from './worlds.js';
 
 const mlvlOf = (id: PrimeWorldId): number => PRIME_WORLDS.find(w => w.id === id)?.mlvl ?? 0;
@@ -35,6 +36,15 @@ describe('phase and place', () => {
         expect(state).toMatchObject({ phase, locationId });
         expect(state.position === null).toBe(phase !== 'in_stage');
         expect(state.counters === undefined).toBe(phase !== 'in_stage');
+    });
+});
+
+describe('PRIME-29: the log book in memory', () => {
+    it('has a bit for each scan that is complete, in the list’s order, and the game’s own count', () => {
+        const state = decode({ scanned: [0, 9, 845], halfScanned: [1, 10], logDone: 2 });
+        expect(state.counters?.['logBook']).toBe(2);
+        const on = Array.from({ length: SCAN_COUNT }, (_, i) => i).filter(i => evaluate(scanned(i), state) === 'met');
+        expect(on).toEqual([0, 9, 845]);
     });
 });
 

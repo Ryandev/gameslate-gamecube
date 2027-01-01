@@ -44,7 +44,7 @@ const FLIPPED = 1 << 24;
 /* in the material's high half: bits 32 to 63 */
 const NO_PLAYER = 1 << (58 - 32);
 /* a material's group and its masks are three words; two sections after each model say which of its shapes are near which */
-const FORMAT: RoomFormat = {
+export const FORMAT: RoomFormat = {
     groupBytes: 12,
     afterModel: 2,
     collision: { materialBytes: 8, hasExtraList: true, holds: (_, high) => (high & NO_PLAYER) === 0, isFlipped: low => (low & FLIPPED) !== 0 },

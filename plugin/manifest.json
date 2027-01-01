@@ -2,8 +2,8 @@
   "id": "gamecube",
   "name": "GameCube",
   "author": "Ryandev",
-  "version": "0.17.0",
-  "minSdk": "0.63.0",
+  "version": "0.18.0",
+  "minSdk": "0.65.0",
   "sdkApi": 5,
   "credits": [
     {
@@ -108,7 +108,7 @@
     },
     {
       "id": "metroid-prime",
-      "mapsSince": "0.12.0",
+      "mapsSince": "0.18.0",
       "title": "Metroid Prime",
       "aliases": [
         "mp1"
@@ -140,6 +140,7 @@
     },
     {
       "id": "metroid-prime-2",
+      "mapsSince": "0.18.0",
       "title": "Metroid Prime 2: Echoes",
       "aliases": [
         "mp2"
@@ -171,7 +172,7 @@
     },
     {
       "id": "resident-evil-4",
-      "mapsSince": "0.17.0",
+      "mapsSince": "0.18.0",
       "title": "Resident Evil 4",
       "aliases": [
         "re4"
@@ -209,7 +210,7 @@
     },
     {
       "id": "super-mario-sunshine",
-      "mapsSince": "0.17.0",
+      "mapsSince": "0.18.0",
       "title": "Super Mario Sunshine",
       "aliases": [
         "sms"
@@ -273,7 +274,7 @@
     },
     {
       "id": "pikmin",
-      "mapsSince": "0.16.0",
+      "mapsSince": "0.18.0",
       "title": "Pikmin",
       "aliases": [],
       "inputs": [

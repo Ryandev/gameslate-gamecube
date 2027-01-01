@@ -1,4 +1,5 @@
 import { actorLabelToSlug, type ActorFacts, type ActorNotesFile, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
+import { cardPicture } from '../../gamecube/rim.js';
 import { BOSSES, isBeaten } from '../bosses.js';
 import { FOES, knownWhen, type FoeId, type Stage } from '../foes.js';
 import { anyIn, beenIn, FROM_THE_START } from '../marks.js';
@@ -11,13 +12,10 @@ import { roomId, ROOMS, stageOf } from '../rooms.js';
 
 export const ENEMY_NOTES = 'enemies';
 
-/**
- * Whether the Map marks an enemy with its picture, in place of a plain red mark. The Map looks for a picture
- * named as the enemy's own entry is, and a card for the one the entry names: with two names it finds none.
- * Turning it takes new pictures: build the maps again.
- */
-export const PICTURES_ON_THE_MAP = false;
-export const pictureId = (name: string): string => (PICTURES_ON_THE_MAP ? actorLabelToSlug(name) : `card_${actorLabelToSlug(name)}`);
+/** Those as dark as the ground of their mark (`isDark`, held by `tools/disc.test.ts`). */
+export const DARK: readonly string[] = ['Village Ganado', 'Castle Ganado', 'Garrador', 'Ramon Salazar', 'Osmund Saddler'];
+/** The picture on its card. */
+export const pictureId = (name: string): string => cardPicture(name, DARK);
 
 const STAGES: readonly { readonly id: Stage; readonly label: string; readonly no: number; readonly first: number }[] = [
     { id: 'village', label: 'The village', no: 1, first: 0x100 },

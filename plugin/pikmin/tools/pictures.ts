@@ -1,15 +1,16 @@
 /*! Derived from projectPiki/pikmin (CC0-1.0): which model each creature is drawn from (TekiTypes' names, the bosses' shape objects), and that the second light of a surface is its shine (DGXGraphics::setMaterial) */
 import { guardNotNull, type AssetOutput } from '@mabelguide/sdk';
 import type { GcDisc } from '../../gamecube/disc.js';
+import { enemyPictures } from '../../gamecube/rim.js';
 import { renderStill, type StillCut, type StillView } from '../../wind-waker/tools/still.js';
 import type { ActorModel } from '../../wind-waker/tools/token.js';
-import { PICTURED, pictureId } from '../guide/creature-notes.js';
+import { DARK, PICTURED } from '../guide/creature-notes.js';
 import type { ModMaterial, ModStage, ModTev } from './mod-material.js';
 import { readMod, type ModModel } from './mod.js';
 import { modScenery } from './scenery.js';
 
 /*
- * A picture of each creature, for Ref and its card: its own model from the player's disc, as it
+ * A picture of each creature, for Ref, its card and its mark: its own model from the player's disc, as it
  * stands at rest. Nothing here is committed.
  */
 
@@ -80,12 +81,12 @@ export function creatureModel(name: string, model: ModModel): ActorModel {
 }
 
 export function buildPictures(disc: GcDisc): AssetOutput[] {
-    return PICTURED.map(name => {
+    return PICTURED.flatMap(name => {
         const look = LOOKS[name];
         guardNotNull(look, () => `no model for ${name}`);
         const { model, ...view } = look;
         const picture = renderStill(creatureModel(name, readMod(disc.read(`dataDir/${model}.mod`))), { ...SEEN_FROM, ...view });
         guardNotNull(picture, () => `nothing to see of ${name}`);
-        return { kind: 'image', id: pictureId(name), purpose: 'actor', encoding: { format: 'webp', lossless: true }, ...picture };
+        return enemyPictures(name, picture, DARK);
     });
 }

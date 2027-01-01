@@ -82,7 +82,8 @@ only the places' names and numbers are here.
   in one blow or by a trick, and their cards say so.
 - **Manual:** the pad, the moves, the nozzles and the screen; the story so far, what came before and who is who; and the 45
   kinds of enemy and boss by place, each with how it is beaten and, but for one, a picture drawn from the disc's own
-  model. The marks on the Map stay plain; `ON_THE_MAP` in `guide/creature-notes.ts` puts the pictures there. Each waits
+  model. The same picture is its mark on the Map, where Mabel adds a thin pale rim round the three darkest
+  (`../gamecube/rim.ts`); Phantamanta, which has none, keeps the plain mark. Each waits
   until an episode that has it is open, by the episodes the disc places it in.
 
 ## Caveats

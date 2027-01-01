@@ -1,4 +1,5 @@
 import { actorLabelToSlug, guard, type ActorFacts, type ActorNotesFile, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
+import { cardPicture } from '../../gamecube/rim.js';
 import { CREATURES } from '../creatures.js';
 import { EPISODE_COUNTER } from '../flags.js';
 import { AREA, PLACES, SUNSHINE_MENUS_ID } from '../stages.js';
@@ -132,18 +133,14 @@ export const CREATURE_LIST: ActorNotesReference = {
 /** Its model is only bones: the game draws it as a shade on the floor. */
 export const NO_PICTURE: readonly string[] = ['Phantamanta'];
 
-/**
- * Whether a creature's picture also stands on the Map, in place of the plain mark. The Map takes the
- * picture that has the creature's own id, so this one word is the switch: the cards and the Manual have it either way.
- */
-export const ON_THE_MAP: boolean = false;
-export const pictureId = (name: string): string => (ON_THE_MAP ? actorLabelToSlug(name) : `card_${actorLabelToSlug(name)}`);
+/** Those as dark as the ground of their mark (`isDark`, held by `tools/creatures.test.ts`). */
+export const DARK: readonly string[] = ['Chain Chomp', 'Eely-Mouth', 'Piranha made of slime'];
 
 export const creatureFacts = (): Record<string, ActorFacts> =>
     Object.fromEntries(
         PAGES.map((p): [string, ActorFacts] => [actorLabelToSlug(p.name), {
             name: p.name,
-            ...(NO_PICTURE.includes(p.name) ? {} : { picture: pictureId(p.name) }),
+            ...(NO_PICTURE.includes(p.name) ? {} : { picture: cardPicture(p.name, DARK) }),
             seenWhen: metWhen(p),
             where: [p.where],
             tip: p.tip,
