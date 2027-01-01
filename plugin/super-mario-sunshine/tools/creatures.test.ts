@@ -1,12 +1,13 @@
 import fs from 'node:fs';
-import { evaluate, type InputFile } from '@mabelguide/sdk';
+import { actorLabelToSlug, evaluate, type InputFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { openGcDisc } from '../../gamecube/disc.js';
 import { getArchiveFile, readArchive } from '../../gamecube/rarc.js';
+import { cardPicture, isDark } from '../../gamecube/rim.js';
 import { stateWith } from '../fixtures/story.js';
 import { COURSES } from '../guide/courses.js';
-import { metWhen, NO_PICTURE, PAGES, pictureId } from '../guide/creature-notes.js';
+import { metWhen, DARK, NO_PICTURE, PAGES } from '../guide/creature-notes.js';
 import { shineOf } from '../shines.js';
 import { YOSHI_ITEM } from '../icons.js';
 import { AREA, episodesOf, findPlace } from '../stages.js';
@@ -197,9 +198,9 @@ describe.skipIf(!DISC)('the player’s own disc', () => {
         expect(green.length / pixels.length).toBeGreaterThan(0.3);
     });
 
-    it('SUNSHINE-28: gives every picture, each with something on it', { timeout: TIMEOUT_MS }, () => {
+    it('SUNSHINE-28, SUNSHINE-42: gives every picture, each with something on it, and the dark ones a rim on the Map alone', { timeout: TIMEOUT_MS }, () => {
         const made = buildCreaturePictures(disc());
-        expect(made.map(o => o.id).sort()).toEqual(PAGES.filter(p => !NO_PICTURE.includes(p.name)).map(p => pictureId(p.name)).sort());
+        expect(made.map(o => o.id).sort()).toEqual([...PAGES.map(p => p.name).filter(n => !NO_PICTURE.includes(n)), ...DARK.map(n => `card ${n}`)].map(actorLabelToSlug).sort());
         for (const o of made) {
             if (o.kind !== 'image') throw new Error(`${o.id} is no picture`);
             const drawn = o.pixels.filter((v, i) => i % 4 === 3 && v > 200).length;
@@ -207,5 +208,8 @@ describe.skipIf(!DISC)('the player’s own disc', () => {
             const colours = new Set(Array.from({ length: o.width * o.height }, (_, i) => `${o.pixels[i * 4]},${o.pixels[i * 4 + 1]},${o.pixels[i * 4 + 2]}`));
             expect(colours.size, o.id).toBeGreaterThan(20);
         }
+        /* as the game draws them, those with a rim on the Map are the dark ones */
+        const drawn = made.flatMap(o => (o.kind === 'image' && !DARK.map(actorLabelToSlug).includes(o.id) ? [o] : []));
+        expect(drawn.filter(isDark).map(o => o.id).sort()).toEqual(DARK.map(n => cardPicture(n, DARK)).sort());
     });
 });

@@ -111,7 +111,8 @@
     },
     "map.enemyPictures": {
       "state": "partial",
-      "note": "Drawn from the disc’s own models, 44 of the 45 kinds, on the cards and in the Manual. The marks on the Map stay plain."
+      "count": { "have": 42, "of": 45, "missing": ["Phantamanta", "Bees", "Great Electro-Koopa"] },
+      "note": "Each mark is its own picture. Phantamanta’s model is only bones: a plain mark. The other two have no mark at all."
     },
     "map.enemyHealthBars": {
       "state": "no"

@@ -1,10 +1,11 @@
-import { ActorNotesFileSchema, evaluate, GameStateSchema, type GameState } from '@mabelguide/sdk';
+import { actorLabelToSlug, ActorNotesFileSchema, evaluate, GameStateSchema, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
+import { markOf } from '../gamecube/fixtures/map-mark.js';
 import { RUNNER, UNSEEN } from './addresses.js';
 import { CREATURE_OF, CREATURES, PETEY, RUNNER_TABLE, SHADOW_MARIO } from './creatures.js';
 import { fakeSunshineMem1, fakeSunshineMemory, type FakeFoe, type FakeSunshine } from './fixtures/fake-sunshine.js';
 import { visitedFlag } from './flags.js';
-import { buildCreatureNotes, creatureFacts, metWhen, NO_MARK, NO_PICTURE, ON_THE_MAP, openings, PAGES } from './guide/creature-notes.js';
+import { buildCreatureNotes, creatureFacts, DARK, metWhen, NO_MARK, NO_PICTURE, openings, PAGES } from './guide/creature-notes.js';
 import { COURSES } from './guide/courses.js';
 import { shineOf } from './shines.js';
 import { readSunshineRaw, sunshineState } from './source.js';
@@ -181,10 +182,37 @@ describe('the cards', () => {
         expect([met('lava_cheep_cheep', MOUNTAIN_STAGE, 0), met('bowser', TOP_STAGE, 0), met('bowser', PLAZA_STAGE, 8)]).toEqual(['met', 'met', 'unmet']);
     });
 
-    it('SUNSHINE-28: the Map draws the picture that has a creature’s own id, so none has it while the switch is off', () => {
-        const ids = Object.entries(creatureFacts()).flatMap(([id, { picture }]) => (picture === undefined ? [] : [[id, picture]]));
-        expect(ids).toHaveLength(PAGES.length - NO_PICTURE.length);
-        expect(new Set(ids.map(([, picture]) => picture)).size).toBe(ids.length);
-        expect(ids.filter(([id, picture]) => id === picture)).toHaveLength(ON_THE_MAP ? ids.length : 0);
+    const pictures = PAGES.map(p => p.name).filter(n => !NO_PICTURE.includes(n)).map(actorLabelToSlug);
+    const markIn = (state: GameState) => state.enemies?.map(e => markOf(e, creatureFacts(), pictures));
+    const well = { hits: 1, full: 3, teeth: [9, 9, 9, 9, 9, 9, 9, 9], broken: 0, split: 0 };
+
+    it('SUNSHINE-28: the mark of each on the Map is its own picture, but for the one without, which keeps the plain one', () => {
+        expect(pictures).toHaveLength(PAGES.length - NO_PICTURE.length);
+        const made = Object.fromEntries(CREATURES.filter(c => c.name !== SHADOW_MARIO).map(({ name }) => [name, markIn(decode({ foes: [{ table: tableOf(name), ...well }], running: [2, 1] }))]));
+        for (const [name, mark] of Object.entries(made)) expect([name, mark]).toEqual([name, [NO_PICTURE.includes(name) ? undefined : actorLabelToSlug(name)]]);
+        expect(markIn(decode({ running: [1, 1], foes: [{ table: RUNNER_TABLE, full: null, runner: { water: 1, full: 2 } }] }))).toEqual(['shadow_mario']);
+    });
+
+    it('SUNSHINE-42: a dark one has a picture of its own for its mark, and its card keeps the game’s', () => {
+        for (const name of DARK) expect([name, creatureFacts()[actorLabelToSlug(name)]?.picture]).toEqual([name, `card_${actorLabelToSlug(name)}`]);
+        expect(Object.entries(creatureFacts()).filter(([id, { picture }]) => picture !== undefined && picture !== id)).toHaveLength(DARK.length);
+    });
+
+    it('SUNSHINE-41: where one lives its card is told, so no picture stands on the Map before, at any spoiler level', () => {
+        let asked = 0;
+        for (const page of PAGES.filter(p => !NO_MARK.includes(p.name) && p.name !== SHADOW_MARIO)) for (const { area, episode } of openings(page.lives)) {
+            const stage = PLACES.find(p => p.area === area)?.stage ?? -1;
+            const course = COURSES.find(c => c.area === area)?.course ?? -1;
+            const won = Array.from({ length: episode - 1 }, (_, i) => shineOf(course, i + 1));
+            const state = decode({ foes: [{ table: tableOf(page.name), ...well }], running: [stage, episode - 1], flags: won });
+            /* the level isn't asked for a live mark: what the state says is all the Map has */
+            for (const mark of markIn(state) ?? []) if (mark !== undefined) {
+                expect([page.name, area, episode, evaluate(creatureFacts()[mark]?.seenWhen ?? { any: [] }, state)]).toEqual([page.name, area, episode, 'met']);
+                asked++;
+            }
+        }
+        expect(asked).toBeGreaterThan(PAGES.length);
+        /* who sleeps where he is not told of yet has no mark at all */
+        expect(markIn(decode({ foes: [{ table: tableOf(PETEY), ...well }], running: [2, 0] }))).toEqual([]);
     });
 });
