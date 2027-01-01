@@ -1,6 +1,7 @@
 import { guard, themeFromSeeds, type Catalogue, type CatalogueItem, type CollectibleSet, type GamePack, type GameState } from '@mabelguide/sdk';
 import { COOKED, FLAG_SET, flagSet, SHINE_SPRITE_FLAGS, STAR_PIECE_FLAGS } from './flags.js';
-import { BADGE_BOOK, FOES, HOW_TO_PLAY, ITEM_GUIDE, MANUAL } from './guide/reference.js';
+import { FOES } from './guide/foes.js';
+import { BADGE_BOOK, HOW_TO_PLAY, ITEM_GUIDE, MANUAL } from './guide/reference.js';
 import { past, STORY } from './guide/story.js';
 import { TROUBLES_SECTION, troubleMissions } from './guide/troubles.js';
 import { walkthrough } from './guide/walkthrough.js';
@@ -79,6 +80,7 @@ export const catalogue: Catalogue = {
     chips: [],
     pinRules: [],
     pinCategories: [
+        { id: 'bosses', label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' },
         { id: 'ways', label: 'Ways out', shownByDefault: true, icon: 'exit' },
         { id: 'saves', label: 'Save blocks', shownByDefault: true, icon: 'start' },
         { id: 'hearts', label: 'Heart blocks', shownByDefault: true, icon: 'health' },

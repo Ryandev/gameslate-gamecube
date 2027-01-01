@@ -1,4 +1,5 @@
 /*! Derived from LLCOOLT/ttyd (MIT, Copyright (c) 2019-2025 NWPlayer123, Copyright (c) 2026 LLCOOLT and contributors): how a script's words are laid out (include/manager/evtmgr.h, include/evt/evt_cmd.h) */
+import type { Point3 } from '../units.js';
 import { textAt, type Rel, type Target } from './rel.js';
 
 /*
@@ -53,6 +54,16 @@ export interface Call {
 }
 
 export const isTarget = (w: Word | undefined): w is Target => typeof w === 'object';
+
+/* what a scene will bring is kept this far under the floor until then */
+const OFF_STAGE = -500;
+
+/** Three plain numbers a script puts something at; none for a place it works out as it runs. */
+export function plainPlace(args: readonly Word[], from: number): Point3 | undefined {
+    const [x, y, z] = args.slice(from, from + 3);
+    const plain = (w: Word | undefined): w is number => typeof w === 'number' && Math.abs(w) < 1e6;
+    return plain(x) && plain(y) && plain(z) && y > OFF_STAGE ? [x, y, z] : undefined;
+}
 
 /** Each room's own script, by the room's name: what the area's program registers as it starts. */
 export function roomScripts(rel: Rel): Map<string, number> {

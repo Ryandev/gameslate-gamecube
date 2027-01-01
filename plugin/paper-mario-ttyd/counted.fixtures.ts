@@ -2,7 +2,7 @@ import { ActorNotesFileSchema, type ActorFacts } from '@mabelguide/sdk';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ofMaps, ofMoments, ofPack, share, stepsOf, written, type Built, type Counts } from '../gamecube/fixtures/counted.js';
-import { FOES } from './guide/reference.js';
+import { FOES, ORDINARY_KIND } from './guide/foes.js';
 import { catalogue, ttydPack } from './pack.js';
 import { ROOMS } from './rooms.js';
 import { TTYD_GAME_ID, ttydState, type TtydRaw } from './source.js';
@@ -16,11 +16,10 @@ const BOSSES = [
     'Magnus 2.0', 'Gloomtail', 'Bowser', 'Kammy Koopa', 'Grodus', 'Shadow Queen', 'Bonetail',
 ];
 const SKIPPED = ['Gus', 'Atomic Boo', 'Bonetail'];
-/* read one by one: the log's other entries say what a foe is like, not what to do about it */
-const SAYS_HOW = [
-    'Paragoomba', 'Koopa Troopa', 'Paratroopa', 'Yux', 'Mini-Yux', 'Dark Koopa', 'D. Paratroopa', 'Moon Cleft', 'Buzzy Beetle', 'Parabuzzy', 'Putrid Piranha', 'Frost Piranha', 'Bulky Bob-omb',
-    'Bullet Bill', 'Bombshell Bill', 'B. Bill Blaster', 'Z-Yux', 'Mini-Z-Yux', 'Bandit', 'Badge Bandit', 'Chain-Chomp', 'Lava Bubble', 'Ember', 'Magikoopa', 'Marilyn', 'Marilyn 2', 'Hooktail',
-    'Mini-X-Yux', 'Bob-ulk', 'KP Paratroopa', 'Big Bandit',
+/* neither the disc's numbers nor the log say anything of use against these: read one by one */
+const NOTHING_TO_SAY = [
+    'Goomba', 'Gloomba', 'Fuzzy', 'Flower Fuzzy', 'X-Naut', 'Elite X-Naut', 'Spinia', 'Boo', 'Hammer Bro', 'Boomerang Bro', 'Fire Bro', 'Dark Wizzerd', 'G. Magikoopa',
+    'Vivian', 'Beldam', 'Beldam 2', 'Creepy Steeple: ?????', 'Doopliss', 'Bowser', 'Shadow Queen',
 ];
 const BOWSER_ONLY = Array.from({ length: 4 }, () => 'A place Bowser is only seen in');
 
@@ -58,22 +57,28 @@ export function ofThePack(): Counts {
 
 export const readCards = ({ folder }: Built): ActorFacts[] => Object.values(ActorNotesFileSchema.parse(JSON.parse(fs.readFileSync(path.join(folder, `notes/${FOES.id}.json`), 'utf8'))).actors);
 
+const isOrdinary = ({ filters }: ActorFacts): boolean => (filters?.['kind'] ?? []).includes(ORDINARY_KIND);
+
 export function ofTheMaps(built: Built): Counts {
     const pins = built.places.flatMap(p => (p.map?.layers ?? []).flatMap(l => l.landmarks));
     const cards = readCards(built);
+    const useful = (c: ActorFacts): boolean => !NOTHING_TO_SAY.includes(c.name ?? '');
+    /* one fought twice has a card for each time */
+    const cardsOf = (boss: string): ActorFacts[] => cards.filter(c => c.name?.replace(/ 2$/, '').endsWith(boss));
     const named = { name: (card: ActorFacts): string => card.name ?? '' };
     return {
         ...ofMaps(ttydPack, built),
         'map.clearsFound': share(pins.filter(p => ['stars', 'shines', 'badges', 'items'].includes(p.category ?? '')), { has: p => p.collectedBy !== undefined, name: p => p.label }),
         'map.exits': share(pins.filter(p => p.category === 'ways'), { has: p => p.opensPlace !== undefined, name: p => p.label, from: 'The ways out in the rooms’ scripts' }),
-        'ref.enemyWeaknesses': share(cards, { has: c => SAYS_HOW.includes(c.name ?? ''), ...named }),
+        'ref.enemyWeaknesses': share(cards, { has: useful, ...named }),
         'ref.enemyStats': share(cards, { has: c => c.hp !== undefined, ...named, from: TATTLE_LOG }),
-        'map.bossTips': share(BOSSES, { has: () => false, name: name => name, from: 'Who the story, or a way off it, has him fight alone' }),
+        'map.enemyTips': share(cards.filter(isOrdinary), { has: useful, ...named }),
+        'map.bossTips': share(BOSSES, { has: name => cardsOf(name).some(useful), name: name => name, from: 'Who the story, or a way off it, has him fight alone' }),
     };
 }
 
 export function ofTheMoments(moments: readonly TtydRaw[], built: Built): Counts {
-    const ordinary = readCards(built).flatMap(c => (c.name === undefined || BOSSES.includes(c.name) ? [] : [c.name]));
+    const ordinary = readCards(built).filter(isOrdinary).flatMap(c => c.name ?? []);
     /* no foe is read live yet, so there are none to have a health */
     const { 'map.enemyHealthBars': _none, ...counts } = ofMoments(moments.map(raw => ttydState(raw, 1)), built, { all: ordinary, from: TATTLE_LOG });
     return counts;

@@ -1,6 +1,7 @@
 import { guardNotNull, type Catalogue, type ReferenceEntry, type ReferenceSection } from '@mabelguide/sdk';
 import { flagSet } from '../flags.js';
 import { BADGES, costOf } from '../items.js';
+import { FOES } from './foes.js';
 import { past, STAR_TAKEN } from './story.js';
 
 /* The Ref page: the buttons, how the game works and what the badges do, in our own words. */
@@ -126,8 +127,6 @@ export const HOW_TO_PLAY: ReferenceSection = { id: 'how_to_play', title: 'How to
 export const BADGE_BOOK: ReferenceSection = { id: 'badge-book', title: 'Badges', intro: 'What each badge does, and the Badge Points it takes to wear.', entries: BADGES.map(badgeEntry('badge-')) };
 /** What a badge does, told where it is tapped under Items. */
 export const ITEM_GUIDE: ReferenceEntry[] = BADGES.map(badgeEntry('guide-'));
-
-export const FOES = { id: 'foes', title: 'Enemies', intro: 'A foe is named once Goombella has used her Tattle on it, as in the game’s own log.' };
 
 export const MANUAL: NonNullable<Catalogue['manual']> = {
     sections: [

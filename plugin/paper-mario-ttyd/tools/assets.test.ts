@@ -78,7 +78,7 @@ const disc = ttydDisc(
         'rel/nok.rel': buildArea(AREA),
         'rel/jon.rel': buildArea({ rooms: { jon_00: 'pit' }, scripts: { pit: [call(CHEST, 'c', 0, 0, 0, 0, 0, 0, flag(60))] } }),
     },
-    NAMES,
+    { items: NAMES },
 );
 
 function made(room: string) {
@@ -108,6 +108,7 @@ describe('the list of parts', () => {
             assets: [
                 { id: 'icons', label: 'Pictures of what you carry' },
                 { id: 'foes', label: 'Notes on the enemies' },
+                { id: 'foe-pictures', label: 'Pictures of the enemies' },
                 { id: 'lists', label: 'Checklists' },
                 ...['jon_00', 'nok_00', 'nok_01'].map(id => ({ id: `map.${id}`, label: `Map: ${id}`, locations: [id] })),
             ],

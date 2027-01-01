@@ -45,8 +45,18 @@ README, under Verification.
   go on past its walls, a sign its makers left for a picture still to come. Trees and sky stay. _(the lead, 2026-12-30)_
 - **TTYD-27** Three checklists, each opened from its count under Inventory, have all 100 Star Pieces and 42 Shine Sprites by where they are, those that people
   give among them, and every dish with how it is made. A row waits for its place, a dish until it was cooked once. _(the lead, 2026-12-30)_
-- **TTYD-28** Ref has a card for each foe of the Tattle Log in the disc's own words, told once the log has it.
-  _(the lead, 2026-12-30)_
+- **TTYD-28** Ref has a card for each foe of the Tattle Log in the disc's own words and numbers, told once the log has it,
+  or for a boss once it is beaten. Whoever is fought twice has a card for each time. _(the lead, 2026-12-30; a beaten boss
+  2027-01-01)_
 - **TTYD-29** The support record answers every feature of the full list. Each number in it is counted by code from the pack, from
   the maps built from the player's disc or from memory recorded in the running game, and what is missing is named; the game's
   own totals say where they are from. _(the lead, 2027-01-01)_
+- **TTYD-30** Each foe's card has its picture, drawn on the player's PC from the disc's own character in the pose the game's
+  log has it in. A foe not met yet shows neither name nor picture. _(the lead, 2027-01-01)_
+- **TTYD-31** A card says what to do about a foe where the disc's numbers or the game's own code give a player something to
+  use: where its spikes are, what reaches it, what tips it over, who to beat first. It says nothing where there is nothing
+  of use, nor what the log already says, and leaves out log words that give the ending away. _(the lead, 2027-01-01)_
+- **TTYD-32** The Map marks each boss, by its picture, where its fight starts. The mark is there once the boss has been met,
+  and ticked once it is beaten; until then nothing shows that a mark is missing. _(the lead, 2027-01-01)_
+- **TTYD-33** The foes' list can be narrowed to bosses or ordinary enemies, and to a place. A foe is listed under the place the log
+  names and every other that has a fight with it; a place is named once the story has been there. _(the lead, 2027-01-01)_

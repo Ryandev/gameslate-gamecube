@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | — | exits, items, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (3) |
 
-**2 stars: 42%**
+**2.5 stars: 51%**
 
-Map 10 of 31, Items 3 of 9, Missions 3 of 7, Manual 4 of 14, Chat 1 of 3
+Map 14 of 31, Items 3 of 9, Missions 3 of 7, Manual 7 of 14, Chat 1 of 3
 
 Not in this game: Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -65,7 +65,11 @@ disc's; only the rooms' names and numbers are here.
   places he is seen in have no map.
 - **Inventory:** partners by rank, health, Flower and Badge Points, coins, items, key items, badges owned and worn. The
   counts of Star Pieces, Shine Sprites and dishes open their checklists. Pictures are the disc's own.
-- **Ref:** how to play, the buttons, every badge, and a card for each of 128 foes, told by the game's own Tattle Log.
+- **Ref:** how to play, the buttons, every badge, and a card with a picture for each of 128 foes, told by the game's own Tattle
+  Log or, for a boss, by its defeat. 108 of them say what to do about the foe: ours where the disc's numbers or the game's code
+  give something to use, the log's own words otherwise. The list narrows to bosses and to a place.
+- **Bosses on the Map:** 26 marks, where each fight starts, from when the boss has been met. Smorg, a swarm with no model of
+  its own, is drawn as the log draws it: 500 small ones hung on a body that isn't shown.
 
 ## Limitations
 
