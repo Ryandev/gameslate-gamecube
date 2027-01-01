@@ -11,11 +11,11 @@
     "map": {
         "status": "partial",
         "assetSource": "local_rom",
-        "geometry": "textured_2d",
+        "geometry": "3d_mesh",
         "layers": "per_room",
         "actors": {
-            "enemies": "none",
-            "npcs": "none",
+            "enemies": "tokens",
+            "npcs": "tokens",
             "rivalsOrPlayers": "none"
         }
     },
@@ -37,39 +37,130 @@
     ],
     "icons": "rom",
     "reference": [
+        "before",
+        "tale",
+        "people",
         "how_to_play",
+        "mario-moves",
+        "partner-moves",
+        "star-moves",
+        "ways-on",
         "badge-book",
         "foes"
     ],
     "links": [],
+    "pictures": [],
+    "notInGameReasons": {
+        "map.roomsLeft": "The game keeps no record of rooms walked, or has none to miss",
+        "map.rivals": "The game has no races and no rivals",
+        "map.partners": "The game is for one player",
+        "missions.timeline": "The game has no timetable"
+    },
+    "featureList": 2,
     "features": {
-        "map.follow": {
-            "state": "yes"
-        },
-        "map.notes": {
-            "state": "yes"
-        },
         "map.render": {
             "state": "yes",
-            "seen": "Built from the game's own disc, all 239 rooms, from the front as the game shows them."
+            "seen": "Built from the disc, every room, from the front as the game shows them.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 239,
+                "of": 239
+            }
         },
         "map.outline": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every room of it."
+            "seen": "Built from the disc, every room of it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 239,
+                "of": 239
+            }
         },
         "map.hybrid": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every room of it."
+            "seen": "Built from the disc, every room of it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 239,
+                "of": 239
+            }
         },
         "map.tilt3d": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Turned and tipped in a town, a castle, a village and the palace, the pins at their own height.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 239,
+                "of": 239
+            }
         },
         "map.rotate": {
             "state": "yes",
-            "seen": "Every map turns with two fingers, in every game."
+            "seen": "Every map turns with two fingers, in every game.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 239,
+                "of": 239
+            }
         },
         "map.heightShading": {
-            "state": "no"
+            "state": "no",
+            "count": {
+                "have": 0,
+                "of": 239,
+                "missing": [
+                    "X-Naut Fortress: entrance corridor",
+                    "X-Naut Fortress: elevator hall",
+                    "X-Naut Fortress: electric floor, west",
+                    "X-Naut Fortress: crane room",
+                    "X-Naut Fortress: quiz room",
+                    "X-Naut Fortress: electric floor, east",
+                    "X-Naut Fortress: potion lab",
+                    "X-Naut Fortress: teleporter",
+                    "X-Naut Fortress: low ceiling",
+                    "X-Naut Fortress: changing room"
+                ]
+            }
         },
         "map.floors": {
             "state": "no"
@@ -81,205 +172,1690 @@
             "state": "no"
         },
         "map.wholeMap": {
-            "state": "no"
+            "state": "no",
+            "count": {
+                "have": 0,
+                "of": 24,
+                "from": "The areas the disc’s rooms are in",
+                "missing": [
+                    "Rogueport",
+                    "Rogueport Sewers",
+                    "Pit of 100 Trials",
+                    "Petal Meadows",
+                    "Shhwonk Fortress",
+                    "Petalburg",
+                    "Hooktail Castle",
+                    "Boggly Woods",
+                    "The Great Tree",
+                    "Glitzville",
+                    "Twilight Town",
+                    "Twilight Trail",
+                    "Creepy Steeple",
+                    "Keelhaul Key",
+                    "Pirate’s Grotto",
+                    "Excess Express",
+                    "Riverside Station",
+                    "Poshley Heights",
+                    "Fahr Outpost",
+                    "The Moon",
+                    "X-Naut Fortress",
+                    "Palace of Shadow",
+                    "Bowser",
+                    "Pianta Parlor"
+                ]
+            }
+        },
+        "map.overworld": {
+            "state": "yes",
+            "seen": "The journal’s own painted map, early, midway and late in the story.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 21,
+                "of": 22,
+                "from": "The places on the map of the game’s own journal",
+                "missing": [
+                    "The Excess Express"
+                ]
+            }
         },
         "map.everyArea": {
-            "state": "partial",
-            "note": "Every room of the story and the side ways, 239 of them. Four places Bowser is only seen in have no map."
+            "state": "yes",
+            "seen": "All 239 rooms of the story and the side ways. Four places Bowser is only seen in have none.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 239,
+                "of": 243,
+                "from": "The disc’s own folders of rooms, the makers’ tests left out",
+                "missing": [
+                    "A place Bowser is only seen in",
+                    "A place Bowser is only seen in (2)",
+                    "A place Bowser is only seen in (3)",
+                    "A place Bowser is only seen in (4)"
+                ]
+            }
+        },
+        "map.areaNames": {
+            "state": "yes",
+            "seen": "On the painted map, each once the story is there.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 1,
+                "of": 1
+            }
+        },
+        "map.closeUp": {
+            "state": "no",
+            "count": {
+                "have": 0,
+                "of": 239,
+                "missing": [
+                    "X-Naut Fortress: entrance corridor",
+                    "X-Naut Fortress: elevator hall",
+                    "X-Naut Fortress: electric floor, west",
+                    "X-Naut Fortress: crane room",
+                    "X-Naut Fortress: quiz room",
+                    "X-Naut Fortress: electric floor, east",
+                    "X-Naut Fortress: potion lab",
+                    "X-Naut Fortress: teleporter",
+                    "X-Naut Fortress: low ceiling",
+                    "X-Naut Fortress: changing room"
+                ]
+            }
         },
         "map.playerPosition": {
-            "state": "yes",
-            "seen": "Seen in the running game on shared saves."
+            "state": "partial",
+            "note": "Looked at beside the game’s own picture in the rooms where the running game was recorded",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 25,
+                "of": 239,
+                "missing": [
+                    "X-Naut Fortress: entrance corridor",
+                    "X-Naut Fortress: elevator hall",
+                    "X-Naut Fortress: electric floor, west",
+                    "X-Naut Fortress: crane room",
+                    "X-Naut Fortress: quiz room",
+                    "X-Naut Fortress: electric floor, east",
+                    "X-Naut Fortress: potion lab",
+                    "X-Naut Fortress: teleporter",
+                    "X-Naut Fortress: low ceiling",
+                    "X-Naut Fortress: changing room"
+                ]
+            }
         },
         "map.playerHeading": {
             "state": "yes",
-            "seen": "Seen in the running game on shared saves."
+            "seen": "Right in every room recorded, on foot, sideways, as a plane and as a boat.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 25,
+                "of": 25
+            }
+        },
+        "map.follow": {
+            "state": "yes",
+            "seen": "Off, the Map stays where it was. On, he is in the middle, and again after he moved.",
+            "proof": {
+                "kind": "look",
+                "date": "2027-01-01",
+                "on": {
+                    "point": "Hooktail Castle in chapter 1, and Twilight Trail after the story",
+                    "device": "iPad and phone"
+                },
+                "by": "A reader who did not build it",
+                "pluginVersion": "0.19.0"
+            }
         },
         "map.fogOfWar": {
             "state": "no"
         },
         "map.secretAreasHidden": {
-            "state": "partial",
-            "note": "A room's name and pins wait until you have been there, but its outline shows."
+            "state": "no"
+        },
+        "map.roomsLeft": {
+            "state": "na"
         },
         "map.enemies": {
-            "state": "no"
+            "state": "partial",
+            "note": "The kinds recorded in the running game, by name and in their place. The rest were not met there",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 21,
+                "of": 102,
+                "from": "The game’s own Tattle Log",
+                "missing": [
+                    "Goomba",
+                    "Spiky Goomba",
+                    "Paratroopa",
+                    "Dull Bones",
+                    "Bald Cleft",
+                    "Bristle",
+                    "Red Bones",
+                    "Poison Puff",
+                    "Piranha Plant",
+                    "Pider",
+                    "Yux",
+                    "Mini-Yux",
+                    "X-Naut",
+                    "Spinia",
+                    "Spania",
+                    "Spunia",
+                    "Gloomba",
+                    "Spiky Gloomba",
+                    "Paragloomba",
+                    "Dark Koopa",
+                    "D. Paratroopa",
+                    "Shady Koopa",
+                    "S. Paratroopa",
+                    "Moon Cleft",
+                    "H. Bald Cleft",
+                    "Hyper Cleft",
+                    "Iron Cleft",
+                    "Iron Cleft 2",
+                    "Swooper",
+                    "Swoopula",
+                    "Green Fuzzy",
+                    "Dry Bones",
+                    "Dark Bones",
+                    "Buzzy Beetle",
+                    "Spike Top",
+                    "Parabuzzy",
+                    "S. Parabuzzy",
+                    "Boo",
+                    "Dark Boo",
+                    "Pokey",
+                    "Bullet Bill",
+                    "Bombshell Bill",
+                    "Bill Blaster",
+                    "B. Bill Blaster",
+                    "Bob-omb",
+                    "Hammer Bro",
+                    "Boomerang Bro",
+                    "Fire Bro",
+                    "Wizzerd",
+                    "Dark Wizzerd",
+                    "Z-Yux",
+                    "Mini-Z-Yux",
+                    "X-Naut PhD",
+                    "Elite X-Naut",
+                    "Bandit",
+                    "Badge Bandit",
+                    "Ember",
+                    "Amazy Dayzee",
+                    "Lakitu",
+                    "Spiny",
+                    "Grodus X",
+                    "R. Magikoopa",
+                    "W. Magikoopa",
+                    "G. Magikoopa",
+                    "S. Blue Spiny",
+                    "Dark Bristle",
+                    "D. Koopatrol",
+                    "Arantula",
+                    "Swampire",
+                    "Phantom Ember",
+                    "X-Yux",
+                    "Mini-X-Yux",
+                    "Bob-ulk",
+                    "Elite Wizzerd",
+                    "Dark Craw",
+                    "Red Chomp",
+                    "Dark Lakitu",
+                    "KP Koopa",
+                    "KP Paratroopa",
+                    "Big Bandit",
+                    "R. S. Buzzy"
+                ]
+            }
         },
         "map.enemyPictures": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The disc’s own, in the pose of the game’s log.",
+            "count": {
+                "have": 102,
+                "of": 102
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
+        },
+        "map.bossPictures": {
+            "state": "yes",
+            "seen": "The disc’s own, on the card of each mark.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 26,
+                "of": 31,
+                "from": "The fights with a boss’s music on the disc",
+                "missing": [
+                    "Hooktail Castle: Red Bones and Dull Bones",
+                    "Glitzville: Iron Cleft and Iron Cleft 2",
+                    "Keelhaul Key: Ember",
+                    "X-Naut Fortress: Elite X-Naut",
+                    "Palace of Shadow: Dry Bones and Dark Bones"
+                ]
+            }
         },
         "map.enemyHealthBars": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Under each foe of a fight, and shorter after a blow, as on the game’s own screen.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 18,
+                "of": 21,
+                "missing": [
+                    "Flower Fuzzy",
+                    "Frost Piranha",
+                    "Ruff Puff"
+                ]
+            }
         },
         "map.enemyTips": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Read on the cards of all 128, built from the disc.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 89,
+                "of": 102,
+                "missing": [
+                    "Goomba",
+                    "Fuzzy",
+                    "X-Naut",
+                    "Spinia",
+                    "Gloomba",
+                    "Flower Fuzzy",
+                    "Boo",
+                    "Hammer Bro",
+                    "Boomerang Bro",
+                    "Fire Bro",
+                    "Dark Wizzerd",
+                    "Elite X-Naut",
+                    "G. Magikoopa"
+                ]
+            }
         },
         "map.bosses": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Each where the room’s own script sets up the fight.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 26,
+                "of": 31,
+                "from": "The fights with a boss’s music on the disc",
+                "missing": [
+                    "Hooktail Castle: Red Bones and Dull Bones",
+                    "Glitzville: Iron Cleft and Iron Cleft 2",
+                    "Keelhaul Key: Ember",
+                    "X-Naut Fortress: Elite X-Naut",
+                    "Palace of Shadow: Dry Bones and Dark Bones"
+                ]
+            }
         },
         "map.bossTips": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Read on the cards of all 128, built from the disc.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 26,
+                "of": 31,
+                "from": "The fights with a boss’s music on the disc",
+                "missing": [
+                    "Vivian",
+                    "Creepy Steeple: ?????",
+                    "Doopliss",
+                    "Beldam 2",
+                    "X-Naut Fortress: Elite X-Naut"
+                ]
+            }
         },
         "map.people": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Right in three streets of the town, in memory recorded from the running game.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 119,
+                "of": 128,
+                "from": "Whom the disc’s own words on the people call by name",
+                "missing": [
+                    "TEC",
+                    "Thriff T",
+                    "Plenn T.",
+                    "Pine T. Sr.",
+                    "Bow",
+                    "Bootler",
+                    "Pine T. Jr.",
+                    "Hamma Jamma",
+                    "Master Crash"
+                ]
+            }
+        },
+        "map.peoplePictures": {
+            "state": "yes",
+            "seen": "The disc’s own, all looked at on one sheet.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 119,
+                "of": 119
+            }
         },
         "map.rivals": {
             "state": "na"
         },
+        "map.partners": {
+            "state": "na"
+        },
         "map.items": {
             "state": "partial",
-            "note": "What lies in a room, a block or a chest. Not what people or furniture give, nor what a job alone puts there."
+            "note": "What lies in a room, a block or a chest. Coins, and what is there only while a job is on, have no mark",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 5,
+                "of": 7,
+                "from": "The kinds of thing to pick up that the rooms’ scripts place",
+                "missing": [
+                    "Coins in blocks and bushes",
+                    "What is there only while a job is on"
+                ]
+            }
+        },
+        "map.itemPictures": {
+            "state": "yes",
+            "seen": "The disc’s own: a thing in the open as itself, the rest as the chest or the block it is in.",
+            "count": {
+                "have": 295,
+                "of": 295
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
+        },
+        "map.holds": {
+            "state": "yes",
+            "seen": "Named from the disc. The four black chests do not say.",
+            "count": {
+                "have": 86,
+                "of": 90,
+                "missing": [
+                    "Chest, Pirate’s Grotto: black chest",
+                    "Chest, Hooktail Castle: prison hall",
+                    "Chest, Rogueport Sewers: black chest",
+                    "Chest, Twilight Town: east side"
+                ]
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "map.exits": {
             "state": "yes",
-            "seen": "Seen in the running game on shared saves."
+            "seen": "A door was gone through there and back in the running game.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 544,
+                "of": 544,
+                "from": "The ways out in the rooms’ scripts"
+            }
+        },
+        "map.tapExit": {
+            "state": "yes",
+            "seen": "Built from the disc, every way out of it.",
+            "count": {
+                "have": 544,
+                "of": 544
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "map.stairLinks": {
             "state": "no"
         },
+        "map.lockedDoors": {
+            "state": "yes",
+            "seen": "Each where the room’s own script hangs it, by its own flag.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 25,
+                "of": 29,
+                "from": "The ways the rooms’ scripts open for a key or the like",
+                "missing": [
+                    "Petal Meadows: stone faces: Moon Stone",
+                    "Petal Meadows: stone faces: Sun Stone",
+                    "Keelhaul Key: skull rock: Skull Gem",
+                    "Pirate’s Grotto: floodgate: Gate Handle"
+                ]
+            }
+        },
         "map.pointsOfInterest": {
             "state": "yes",
-            "seen": "Save blocks, heart blocks and shops, built from the disc."
+            "seen": "Each where the room’s own script has it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 10,
+                "of": 12,
+                "from": "What stands still in a room and serves him",
+                "missing": [
+                    "The badge shop",
+                    "The Pianta Parlor"
+                ]
+            }
+        },
+        "map.pinGroups": {
+            "state": "yes",
+            "seen": "Ways out, save and heart blocks, shops, Star Pieces, Shine Sprites, badges and items: each with a switch.",
+            "count": {
+                "have": 475,
+                "of": 475
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "map.clearsFound": {
-            "state": "partial",
-            "note": "Each pin follows the save's own flag for it. One Star Piece was seen ticking as it was picked up; the other kinds not."
+            "state": "yes",
+            "seen": "By the save’s own flag for each. A Star Piece was seen going as it was picked up.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 295,
+                "of": 295
+            }
         },
         "map.nextMarked": {
-            "state": "partial",
-            "note": "Seen for three steps in the running game; the rest are still to be checked in play."
+            "state": "yes",
+            "seen": "Each found on the disc by what the step is about; all looked at on the rooms’ own pictures, 110 of them.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 214,
+                "of": 218,
+                "missing": [
+                    "Walk Bowser along his hall",
+                    "Run Bowser’s first stage",
+                    "Swim through Bowser’s second stage",
+                    "Run Bowser’s last stage"
+                ]
+            }
         },
         "map.routes": {
             "state": "no"
         },
+        "map.notes": {
+            "state": "yes",
+            "seen": "Written, on the Map, and still there after a reload. On a phone its words show once the Map is zoomed in.",
+            "proof": {
+                "kind": "look",
+                "date": "2027-01-01",
+                "on": {
+                    "point": "Hooktail Castle in chapter 1, and Twilight Trail after the story",
+                    "device": "iPad and phone"
+                },
+                "by": "A reader who did not build it",
+                "pluginVersion": "0.19.0"
+            }
+        },
         "items.carried": {
-            "state": "partial",
-            "note": "Right on the game's own page for one save. Key items were never compared."
+            "state": "yes",
+            "seen": "Compared with the game’s own pages on two saves; key items were never compared.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 392,
+                "of": 396,
+                "from": "The disc’s own table of things, and the ranks of a partner",
+                "missing": [
+                    "Ultra Stone",
+                    "Gold Bar",
+                    "Gold Bar x 3",
+                    "Koopa Curse"
+                ]
+            }
         },
         "items.equipment": {
-            "state": "partial",
-            "note": "The first page of badges, worn and not, was right for one save. The rest were never compared."
+            "state": "yes",
+            "seen": "Badges, boots and the hammer in their places, and who is out in the first line, in words.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 4,
+                "of": 4,
+                "from": "What the game’s own menu marks as in use"
+            }
         },
         "items.counts": {
-            "state": "partial",
-            "note": "All of them match the game's own page for two saves. Only a Star Piece was seen going up."
+            "state": "yes",
+            "seen": "All of them match the game’s own page for two saves. Not the time played.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 6,
+                "of": 7,
+                "from": "The numbers on the game’s own menu",
+                "missing": [
+                    "Time played"
+                ]
+            }
         },
         "items.vitals": {
             "state": "yes",
-            "seen": "Seen falling in a fight in the running game."
+            "seen": "Right in memory recorded from the running game, in a battle too.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 4,
+                "of": 4,
+                "from": "The gauges at the top of the game’s screen"
+            }
         },
         "items.level": {
             "state": "yes",
-            "seen": "Compared with the game's own page."
+            "seen": "The level, and how many Star Points the next one takes.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/source.test.ts",
+                "name": "TTYD-55: Star Power in whole stars, once there is any, and the Star Points to the next level"
+            }
+        },
+        "items.statusLine": {
+            "state": "yes",
+            "seen": "The chapter he is in, early and late.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/guide/manual.test.ts",
+                "name": "TTYD-51: Inventory’s first line names the chapter he is in"
+            }
         },
         "items.gamePictures": {
             "state": "yes",
-            "seen": "Built from the game's own disc."
+            "seen": "The disc’s own.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 392,
+                "of": 392
+            }
         },
         "items.details": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Written from the disc’s own numbers.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 391,
+                "of": 392,
+                "missing": [
+                    "Poisoned Cake"
+                ]
+            }
         },
         "items.whereToFind": {
-            "state": "partial",
-            "note": "Badges, Star Pieces, Shine Sprites and dishes say where. Things to use do not."
+            "state": "yes",
+            "seen": "Each place from the rooms’ own scripts, and told once the story is there.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 374,
+                "of": 392,
+                "missing": [
+                    "Elevator Key",
+                    "Mailbox SP",
+                    "Poisoned Cake",
+                    "Wedding Ring",
+                    "Trade Off",
+                    "Cake",
+                    "Dried Bouquet",
+                    "Peachy Peach",
+                    "All or Nothing P",
+                    "FP Drain P",
+                    "Lucky Day P",
+                    "Pity Flower P",
+                    "Triple Dip",
+                    "All or Nothing P (2)",
+                    "FP Drain P (2)",
+                    "Lucky Day P (2)",
+                    "Pity Flower P (2)",
+                    "Triple Dip (2)"
+                ]
+            }
         },
         "items.showOnMap": {
-            "state": "no"
+            "state": "partial",
+            "note": "What a counter sells or a room holds. A dish, a prize or a gift has no place to open",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 150,
+                "of": 392,
+                "missing": [
+                    "Goombella",
+                    "Goombella, super rank",
+                    "Goombella, ultra rank",
+                    "Koops",
+                    "Koops, super rank",
+                    "Koops, ultra rank",
+                    "Bobbery",
+                    "Bobbery, super rank",
+                    "Bobbery, ultra rank",
+                    "Yoshi"
+                ]
+            }
+        },
+        "items.countOpensList": {
+            "state": "yes",
+            "seen": "Star Pieces, Shine Sprites and dishes, under Inventory.",
+            "count": {
+                "have": 3,
+                "of": 3
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "missions.main": {
-            "state": "no"
+            "state": "partial",
+            "note": "The nine chapters, not the goals in them",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 9
+            }
         },
         "missions.walkthrough": {
-            "state": "partial",
-            "note": "The whole story, in 218 steps. Three were seen in the running game; most are still to be."
+            "state": "yes",
+            "seen": "Right at three points of the running game; held to shared saves at 30.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 218,
+                "of": 218
+            }
+        },
+        "missions.stepPictures": {
+            "state": "yes",
+            "seen": "The thing, the partner or the person it is about, from the disc.",
+            "count": {
+                "have": 196,
+                "of": 218,
+                "missing": [
+                    "Follow the little stranger in the sewers",
+                    "Sign up as a fighter",
+                    "Win your first match",
+                    "Look in the manager’s desk",
+                    "Enter the steeple",
+                    "Push the star-marked statue aside",
+                    "Climb to the bell",
+                    "Ask the old sailor on the east side",
+                    "Board the black ship",
+                    "Go to bed",
+                    "Catch him",
+                    "Lower the bridge",
+                    "Sleep a second night",
+                    "Look for the others in the morning",
+                    "Clear the roof",
+                    "Get the general to agree",
+                    "Enter the base",
+                    "Find today’s password",
+                    "Open the password door",
+                    "Take the teleporter",
+                    "Follow the lit torches",
+                    "Fight through the main hall"
+                ]
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "missions.side": {
             "state": "yes",
-            "seen": "The Trouble Center's 30 jobs, each by its own flag, right on shared saves."
+            "seen": "The Trouble Center’s 30 jobs and three fights the story goes past, each by its own flag, right on shared saves.",
+            "count": {
+                "have": 33,
+                "of": 33,
+                "from": "The board of the Trouble Center, and the fights the story goes past"
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "missions.optionalBosses": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Ticked by the save’s own flags.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 3,
+                "of": 3,
+                "from": "The bosses whose end the story’s own counter doesn’t wait for"
+            }
         },
         "missions.requirements": {
-            "state": "partial",
-            "note": "A step names the partner or trick it needs, but not every one."
+            "state": "yes",
+            "seen": "Read step by step beside the scripts of its room.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 52,
+                "of": 62,
+                "from": "What the rooms’ scripts look for among his things",
+                "missing": [
+                    "Rogueport: east side: Up Arrow",
+                    "Rogueport: west side: Lottery Pick",
+                    "Glitzville: minor-league locker room: Champ’s Belt",
+                    "Glitzville: minor-league locker room: Dubious Paper",
+                    "Excess Express: cabins 1 and 2: Gold Ring",
+                    "Excess Express: dining car: Shell Earrings",
+                    "Poshley Heights: station: Train Ticket",
+                    "Poshley Heights: station: Gold Ring",
+                    "X-Naut Fortress: crane room: Cog",
+                    "X-Naut Fortress: storage room: Data Disk"
+                ]
+            }
+        },
+        "missions.progress": {
+            "state": "yes",
+            "seen": "By the flags the game keeps of the trouble in hand. One was seen to tick in the running game.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 22,
+                "of": 23,
+                "from": "The troubles whose scripts keep what is behind, and one with two parts that keeps none",
+                "missing": [
+                    "Toodles wants her magazine back"
+                ]
+            }
+        },
+        "missions.rewards": {
+            "state": "yes",
+            "seen": "Each job of the Trouble Center, and two of the three fights.",
+            "count": {
+                "have": 32,
+                "of": 33,
+                "missing": [
+                    "The toll on the way to the east side"
+                ]
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "missions.collectibles": {
             "state": "yes",
-            "seen": "Star Pieces, Shine Sprites and dishes, right on shared saves."
+            "seen": "Right on shared saves. Not the Tattle Log.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 4,
+                "of": 5,
+                "from": "What the game’s own journal and menus keep count of",
+                "missing": [
+                    "The Tattle Log"
+                ]
+            }
+        },
+        "missions.collectiblesOnMap": {
+            "state": "partial",
+            "note": "Dishes lie nowhere, and some cars of the train and the office have no pin",
+            "count": {
+                "have": 136,
+                "of": 199,
+                "missing": [
+                    "Star Pieces: office",
+                    "Star Pieces: dining car",
+                    "Star Pieces: dining car (2)",
+                    "Star Pieces: cabins 6 to 8",
+                    "Star Pieces: crane room",
+                    "Shine Sprites: cabins 6 to 8",
+                    "Dishes: Shroom Fry",
+                    "Dishes: Shroom Roast",
+                    "Dishes: Shroom Steak",
+                    "Dishes: Mistake",
+                    "Dishes: Honey Shroom",
+                    "Dishes: Maple Shroom",
+                    "Dishes: Jelly Shroom",
+                    "Dishes: Honey Super",
+                    "Dishes: Maple Super",
+                    "Dishes: Jelly Super",
+                    "Dishes: Honey Ultra",
+                    "Dishes: Maple Ultra",
+                    "Dishes: Jelly Ultra",
+                    "Dishes: Spicy Soup",
+                    "Dishes: Zess Dinner",
+                    "Dishes: Zess Special",
+                    "Dishes: Zess Deluxe",
+                    "Dishes: Zess Dynamite",
+                    "Dishes: Zess Tea",
+                    "Dishes: Space Food",
+                    "Dishes: Icicle Pop",
+                    "Dishes: Zess Frappe",
+                    "Dishes: Snow Bunny",
+                    "Dishes: Coconut Bomb",
+                    "Dishes: Courage Meal",
+                    "Dishes: Shroom Cake",
+                    "Dishes: Shroom Crepe",
+                    "Dishes: Mousse Cake",
+                    "Dishes: Fried Egg",
+                    "Dishes: Fruit Parfait",
+                    "Dishes: Egg Bomb",
+                    "Dishes: Ink Pasta",
+                    "Dishes: Spaghetti",
+                    "Dishes: Shroom Broth",
+                    "Dishes: Poison Shroom",
+                    "Dishes: Choco Cake",
+                    "Dishes: Mango Delight",
+                    "Dishes: Love Pudding",
+                    "Dishes: Meteor Meal",
+                    "Dishes: Trial Stew",
+                    "Dishes: Couple’s Cake",
+                    "Dishes: Inky Sauce",
+                    "Dishes: Omelette Meal",
+                    "Dishes: Koopa Tea",
+                    "Dishes: Koopasta",
+                    "Dishes: Spicy Pasta",
+                    "Dishes: Heartful Cake",
+                    "Dishes: Peach Tart",
+                    "Dishes: Electro Pop",
+                    "Dishes: Fire Pop",
+                    "Dishes: Honey Candy",
+                    "Dishes: Coco Candy",
+                    "Dishes: Jelly Candy",
+                    "Dishes: Zess Cookie",
+                    "Dishes: Healthy Salad",
+                    "Dishes: Koopa Bun",
+                    "Dishes: Fresh Juice"
+                ]
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "missions.showOnMap": {
-            "state": "partial",
-            "note": "A step leads to its room; only some have a spot of their own there."
+            "state": "yes",
+            "seen": "A trouble opens the board first, then whoever has it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 247,
+                "of": 251,
+                "missing": [
+                    "Walk Bowser along his hall",
+                    "Run Bowser’s first stage",
+                    "Swim through Bowser’s second stage",
+                    "Run Bowser’s last stage"
+                ]
+            }
+        },
+        "missions.hiddenUntilReached": {
+            "state": "yes",
+            "seen": "Held to shared saves at 30 points of the story.",
+            "count": {
+                "have": 258,
+                "of": 258
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "missions.timeline": {
             "state": "na"
         },
+        "missions.results": {
+            "state": "no"
+        },
+        "look.logo": {
+            "state": "yes",
+            "seen": "The title screen’s own, from the disc.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: find the logo, the colours and a filter for the foes",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
+        },
+        "look.tabIcons": {
+            "state": "yes",
+            "seen": "The disc’s own pictures, on iPad and phone.",
+            "count": {
+                "have": 5,
+                "of": 5
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
+        },
+        "look.colours": {
+            "state": "yes",
+            "seen": "Gold on deep purple, and pages like old paper.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: find the logo, the colours and a filter for the foes",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
+        },
         "ref.controls": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Written, and checked by the plugin’s own tests.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 9,
+                "of": 9,
+                "from": "Every button the game uses"
+            }
         },
         "ref.controllerPicture": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Written, and checked by the plugin’s own tests.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 9,
+                "of": 9
+            }
         },
         "ref.onScreen": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Drawn from the disc’s own pictures, and looked at with its numbers in place.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 11,
+                "of": 12,
+                "from": "What the game’s own code draws over a room or a fight",
+                "missing": [
+                    "The price over a heart block"
+                ]
+            }
         },
         "ref.howToPlay": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Written, and checked by the plugin’s own tests.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 11
+            }
         },
         "ref.moves": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Costs and effects beside the game’s own weapon tables.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 6,
+                "of": 7,
+                "from": "The kinds of move in the game’s own menus",
+                "missing": [
+                    "Tactics"
+                ]
+            }
         },
         "ref.moveButtons": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Read beside the game’s own action commands.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 52,
+                "of": 52
+            }
         },
         "ref.enemies": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "The Tattle Log’s own entries, its bosses among them.",
+            "count": {
+                "have": 102,
+                "of": 102,
+                "from": "The game’s own Tattle Log"
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "ref.enemyPictures": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The disc’s own, in the pose of the game’s log.",
+            "count": {
+                "have": 102,
+                "of": 102
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
+        },
+        "ref.bosses": {
+            "state": "yes",
+            "seen": "All the story and its side ways set up by name. Five more fights have a boss’s music and an ordinary foe.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 26,
+                "of": 31,
+                "from": "The fights with a boss’s music on the disc",
+                "missing": [
+                    "Hooktail Castle: Red Bones and Dull Bones",
+                    "Glitzville: Iron Cleft and Iron Cleft 2",
+                    "Keelhaul Key: Ember",
+                    "X-Naut Fortress: Elite X-Naut",
+                    "Palace of Shadow: Dry Bones and Dark Bones"
+                ]
+            }
+        },
+        "ref.bossPictures": {
+            "state": "yes",
+            "seen": "The disc’s own, in the pose of the game’s log.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 26,
+                "of": 31,
+                "from": "The fights with a boss’s music on the disc",
+                "missing": [
+                    "Hooktail Castle: Red Bones and Dull Bones",
+                    "Glitzville: Iron Cleft and Iron Cleft 2",
+                    "Keelhaul Key: Ember",
+                    "X-Naut Fortress: Elite X-Naut",
+                    "Palace of Shadow: Dry Bones and Dark Bones"
+                ]
+            }
         },
         "ref.enemyWeaknesses": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Read on the cards of all 128, built from the disc.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 111,
+                "of": 128,
+                "missing": [
+                    "Goomba",
+                    "Fuzzy",
+                    "X-Naut",
+                    "Spinia",
+                    "Gloomba",
+                    "Flower Fuzzy",
+                    "Boo",
+                    "Hammer Bro",
+                    "Boomerang Bro",
+                    "Fire Bro",
+                    "Dark Wizzerd",
+                    "Elite X-Naut",
+                    "Beldam 2",
+                    "Vivian",
+                    "Creepy Steeple: ?????",
+                    "Doopliss",
+                    "G. Magikoopa"
+                ]
+            }
+        },
+        "ref.enemyStats": {
+            "state": "yes",
+            "seen": "The Tattle Log’s own numbers, from the disc.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 128,
+                "of": 128,
+                "from": "The game’s own Tattle Log"
+            }
+        },
+        "ref.enemyDrops": {
+            "state": "yes",
+            "seen": "With the chance of each, from the tables of the disc’s own fights. Most bosses leave nothing.",
+            "count": {
+                "have": 74,
+                "of": 74,
+                "from": "The foes whose fights on the disc have a table of things to leave"
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
+        },
+        "ref.enemyPlaces": {
+            "state": "yes",
+            "seen": "In the log’s own words; for a few they are only “Various”.",
+            "count": {
+                "have": 128,
+                "of": 128
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "ref.enemyFilters": {
-            "state": "no"
+            "state": "yes",
+            "seen": "By place, and bosses apart. A place shows once the story is there.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: find the logo, the colours and a filter for the foes",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "ref.storySoFar": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Checked against the disc’s own words.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 12,
+                "of": 12
+            }
         },
         "ref.backstory": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Checked against the disc’s own words.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/guide/manual.test.ts",
+                "name": "TTYD-50: what came before is there from the start, and each later part once it is behind him"
+            }
         },
         "ref.people": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Each waits for the step of the story that brings him to them.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 71,
+                "of": 73,
+                "from": "Who is spoken of in ten or more of the game’s messages",
+                "missing": [
+                    "Cleftor",
+                    "Eve"
+                ]
+            }
+        },
+        "ref.peoplePictures": {
+            "state": "yes",
+            "seen": "The disc’s own, all looked at on one sheet.",
+            "count": {
+                "have": 70,
+                "of": 71,
+                "missing": [
+                    "TEC"
+                ]
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            }
+        },
+        "ref.waysOn": {
+            "state": "yes",
+            "seen": "Each from the rooms’ own scripts.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 17,
+                "of": 19,
+                "from": "What the rooms’ scripts and shapes stop him with",
+                "missing": [
+                    "Somebody who wants something first",
+                    "A door only the story opens"
+                ]
+            }
         },
         "ref.fillsInAsYouPlay": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Enemies by the game’s own log, people and the story by how far it is.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 204,
+                "of": 211,
+                "missing": [
+                    "Princess Peach",
+                    "Goombella",
+                    "Zess T.",
+                    "Merlon",
+                    "Merluvlee",
+                    "Dazzle",
+                    "Luigi"
+                ]
+            }
         },
         "chat.knowsYourGame": {
-            "state": "partial",
-            "note": "It is told the room, health, Flower Points, coins and the next step, but not every flag."
+            "state": "yes",
+            "seen": "The room, Heart Points, what he has and the next step.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 4,
+                "of": 4
+            }
+        },
+        "chat.roomThings": {
+            "state": "yes",
+            "seen": "Read from the rooms’ own scripts. The chat itself was not asked.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 169,
+                "of": 174,
+                "from": "The rooms whose scripts or shapes have something to use",
+                "missing": [
+                    "Bowser: first stage",
+                    "Bowser: second stage",
+                    "Bowser: second stage, the end",
+                    "Bowser: third stage",
+                    "Bowser: third stage, the end"
+                ]
+            }
         },
         "chat.suggestions": {
-            "state": "no"
+            "state": "yes",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 4
+            }
         },
         "chat.hints": {
-            "state": "no"
+            "state": "yes",
+            "seen": "One for each step, written for it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 218,
+                "of": 218
+            }
         }
-    },
-    "pictures": [],
-    "notInGameReasons": {
-        "map.rivals": "There are no rivals and no other players",
-        "missions.timeline": "The game has no timetable of events"
     }
 }

@@ -43,6 +43,8 @@ export function drawnText(state: GameState, level: Exclude<SpoilerLevel, 'all'>,
     const say = (where: string, ...texts: ReadonlyArray<string | undefined>) => out.push(...texts.flatMap(text => (text === undefined ? [] : [{ where, text }])));
 
     for (const i of catalogue.items) if (view(evaluate({ has: i.id }, state, ctx), holds(i.revealWhen), 'find') === 'shown') say(`item ${i.id}`, i.label);
+    /* a held item's page is drawn whole, whatever it names */
+    for (const e of catalogue.itemGuide ?? []) if (e.item !== undefined && evaluate({ has: e.item }, state, ctx) === 'met') say(`page ${e.id}`, e.summary, e.where, ...(e.uses ?? []));
     for (const c of catalogue.counters) if (told(c.revealWhen)) say(`counter ${c.id}`, c.label);
     for (const l of catalogue.inventoryLayouts) if (told(l.revealWhen)) say(`layout ${l.id}`, l.title);
     for (const s of catalogue.collectibles) if (told(s.revealWhen)) say(`list ${s.id}`, s.title);

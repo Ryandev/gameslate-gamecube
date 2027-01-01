@@ -20,7 +20,7 @@ const SIZES_AT = 96;
 
 const SOLID = 1 << 19;
 const FLIPPED = 1 << 25;
-const FORMAT: RoomFormat = {
+export const FORMAT: RoomFormat = {
     groupBytes: 4,
     afterModel: 0,
     collision: { materialBytes: 4, hasExtraList: false, holds: low => (low & SOLID) !== 0, isFlipped: low => (low & FLIPPED) !== 0 },

@@ -1,5 +1,6 @@
 import { buildDisc, inputFile, writer } from '../../gamecube/fixtures/fake-disc.js';
 import { TTYD_US_BUILD } from '../rooms.js';
+import { buildLog, LOG_AT, placeFoes, type FakeFoes, type FakeRow } from './fake-foes.js';
 
 /*
  * Hand-made Thousand-Year Door files for tests: a map, an area's program, the item names and a
@@ -8,7 +9,7 @@ import { TTYD_US_BUILD } from '../rooms.js';
  */
 
 /** Bytes written in order, with words that hold where a named place turns out to be. */
-class Blob {
+export class Blob {
     readonly w = writer();
     readonly places = new Map<string, number>();
     readonly refs: { at: number; to: string }[] = [];
@@ -146,6 +147,9 @@ export interface FakeArea {
     exits?: Readonly<Record<string, readonly (readonly [door: string, to: string])[]>>;
     /** tables of pointers to scripts */
     tables?: Readonly<Record<string, readonly string[]>>;
+    foes?: FakeFoes;
+    /** each inn's bed */
+    inns?: Readonly<Record<string, readonly [x: number, y: number, z: number]>>;
 }
 
 export const call = (main: number, ...words: FakeWord[]): FakeCommand => [91, { main }, ...words];
@@ -154,8 +158,9 @@ const SECTION_AT = 0x80;
 const EXIT_BYTES = 0x3c;
 const SELF = 7;
 const SET_SCRIPT = 0x80039088;
+const SET_FIGHTS = 0x80038fd8;
 
-export function buildArea({ rooms, scripts, exits = {}, tables = {} }: FakeArea): Uint8Array {
+export function buildArea({ rooms, scripts, exits = {}, tables = {}, foes = {}, inns = {} }: FakeArea): Uint8Array {
     const b = new Blob();
     b.w.u32(0);
     const texts = new Map<string, string>();
@@ -169,13 +174,15 @@ export function buildArea({ rooms, scripts, exits = {}, tables = {} }: FakeArea)
     const outward: { at: number; to: number }[] = [];
     const halves: { at: number; to: string }[] = [];
     const calls: { at: number; to: number }[] = [];
-    for (const [room, script] of Object.entries(rooms)) {
-        for (const to of [textOf(room), script]) {
+    const handed: [first: string, second: string, to: number][] = Object.entries(rooms).map(([room, script]) => [textOf(room), script, SET_SCRIPT]);
+    if (foes.fights) handed.push([textOf('area'), 'fights', SET_FIGHTS]);
+    for (const [first, second, fn] of handed) {
+        for (const to of [first, second]) {
             b.w.u16(0);
             halves.push({ at: b.w.length, to });
             b.w.u16(0);
         }
-        calls.push({ at: b.w.length, to: SET_SCRIPT });
+        calls.push({ at: b.w.length, to: fn });
         b.w.u32(0);
     }
     for (const [name, commands] of Object.entries(scripts)) {
@@ -202,6 +209,11 @@ export function buildArea({ rooms, scripts, exits = {}, tables = {} }: FakeArea)
         for (const [door] of list) b.ref(textOf(door)).w.pad(b.w.length + EXIT_BYTES - 4);
         for (const [i, [, to]] of list.entries()) b.refs.push({ at: b.of(name) + i * EXIT_BYTES + 0x28, to: textOf(to) });
     }
+    for (const [name, bed] of Object.entries(inns)) {
+        b.place(name).w.pad(b.w.length + 0x14);
+        bed.forEach(n => b.w.f32(n));
+    }
+    placeFoes(b, textOf, foes);
     for (const [value, id] of texts) b.text(id, value);
     const body = b.w.done();
 
@@ -245,8 +257,8 @@ const TABLE = 0x803108a8;
 const ITEM_BYTES = 0x28;
 const ITEMS = 340;
 
-/** The main program, with only the item table and the tags of the names in it. */
-function buildProgram(names: Readonly<Record<number, string>>): Uint8Array {
+/** The main program, with only the item table and the tags of the names in it, and the Tattle Log's. */
+function buildProgram(names: Readonly<Record<number, string>>, log: Uint8Array): Uint8Array {
     const tagsAt = TABLE + ITEMS * ITEM_BYTES;
     const tags = writer();
     const table = writer();
@@ -255,15 +267,23 @@ function buildProgram(names: Readonly<Record<number, string>>): Uint8Array {
         if (names[i] !== undefined) tags.ascii(`in_${i}`).u8(0);
     }
     const size = table.length + tags.length;
-    return writer().u32(0x100).pad(0x48).u32(TABLE).pad(0x90).u32(size).pad(0x100).raw(table.done()).raw(tags.done()).done();
+    const [first, second] = [writer().raw(table.done()).raw(tags.done()).done(), log];
+    return writer().u32(0x100).u32(0x100 + size).pad(0x48).u32(TABLE).u32(LOG_AT).pad(0x90).u32(size).u32(second.length).pad(0x100).raw(first).raw(second).done();
 }
 
-/** A disc of these files, with these items named. */
-export function ttydDisc(files: Readonly<Record<string, Uint8Array>>, names: Readonly<Record<number, string>> = {}, build = TTYD_US_BUILD) {
+export interface FakeTexts {
+    items?: Readonly<Record<number, string>>;
+    foes?: Readonly<Record<number, FakeRow>>;
+}
+
+/** A disc of these files, with these items and foes named. */
+export function ttydDisc(files: Readonly<Record<string, Uint8Array>>, { items = {}, foes = {} }: FakeTexts = {}, build = TTYD_US_BUILD) {
+    const log = buildLog(foes);
     const messages = writer();
-    for (const [no, name] of Object.entries(names)) messages.ascii(`in_${no}`).u8(0).ascii(name).u8(0);
+    for (const [no, name] of Object.entries(items)) messages.ascii(`in_${no}`).u8(0).ascii(name).u8(0);
+    for (const [tag, text] of Object.entries(log.messages)) messages.ascii(tag).u8(0).ascii(text).u8(0);
     const disc = buildDisc(build, new Map([...Object.entries(files), ['msg/US/global.txt', messages.done()]]));
-    const program = buildProgram(names);
+    const program = buildProgram(items, log.table);
     const out = new Uint8Array(disc.length + program.length);
     out.set(disc);
     out.set(program, disc.length);

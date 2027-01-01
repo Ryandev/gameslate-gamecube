@@ -1,4 +1,5 @@
 /*! Derived from LLCOOLT/ttyd (MIT, Copyright (c) 2019-2025 NWPlayer123, Copyright (c) 2026 LLCOOLT and contributors): how a script's words are laid out (include/manager/evtmgr.h, include/evt/evt_cmd.h) */
+import type { Point3 } from '../units.js';
 import { textAt, type Rel, type Target } from './rel.js';
 
 /*
@@ -54,6 +55,26 @@ export interface Call {
 
 export const isTarget = (w: Word | undefined): w is Target => typeof w === 'object';
 
+/* what a scene will bring is kept this far under the floor until then */
+export const OFF_STAGE = -500;
+
+/* a script's number with a fraction: what is over this, in 1024ths */
+const FRACTIONS = -230000000;
+const FRACTIONS_WIDE = 10000000;
+const FRACTION = 1024;
+/** A number as a script writes it; none for one it works out as it runs. */
+function plainNumber(w: Word | undefined): number | undefined {
+    if (typeof w !== 'number') return undefined;
+    if (Math.abs(w) < 1e6) return w;
+    return Math.abs(w - FRACTIONS) < FRACTIONS_WIDE ? (w - FRACTIONS) / FRACTION : undefined;
+}
+
+/** Three plain numbers a script puts something at; none for a place it works out as it runs. */
+export function plainPlace(args: readonly Word[], from: number): Point3 | undefined {
+    const [x, y, z] = [0, 1, 2].map(i => plainNumber(args[from + i]));
+    return x !== undefined && y !== undefined && z !== undefined && y > OFF_STAGE ? [x, y, z] : undefined;
+}
+
 /** Each room's own script, by the room's name: what the area's program registers as it starts. */
 export function roomScripts(rel: Rel): Map<string, number> {
     const out = new Map<string, number>();
@@ -72,7 +93,7 @@ export function roomScripts(rel: Rel): Map<string, number> {
 }
 
 /** The commands of the script at `at`, or nothing when there is no script there. */
-function commandsOf(rel: Rel, at: number): { kind: number; args: Word[] }[] {
+export function commandsOf(rel: Rel, at: number): { kind: number; args: Word[] }[] {
     const out: { kind: number; args: Word[] }[] = [];
     for (let p = at; p + 4 <= rel.bytes.length && out.length < COMMANDS_MAX; ) {
         const head = rel.bytes.readUInt32BE(p);

@@ -10,7 +10,7 @@ import type { Room, Rooms, Way } from './walk.js';
 
 /*
  * Every way out of every room, read off the player's own disc: a doorway with what its door and gate
- * open to, a portal, an elevator. What it can't see is what a room asks between its doorways: a jump,
+ * open to, a portal where the game's own map marks one, an elevator. What it can't see is what a room asks between its doorways: a jump,
  * a tunnel, a lock with no door on the game's map.
  */
 /* a door's mark stands at most 5 units from its doorway's middle; a doorway with none that near is open */
@@ -83,8 +83,8 @@ export function readWays(open: (world: Prime2World) => Pak): Rooms {
             raw.docks.forEach((dock, i) => {
                 for (const { room: index, dock: far } of dock.to) {
                     const next = w.rooms.find(r => r.index === index);
-                    /* a cutscene's copy of a room */
-                    if (!next) continue;
+                    /* a cutscene's copy of a room; and a room in the other half she can only come out of */
+                    if (!next || (next.dark !== room.dark && !room.objects.some(o => o.kind === 'portal'))) continue;
                     found.get(partOf(key, i))?.ways.push({ to: partOf(keyOf(w.world, index), far), needs: doorNeeds(key, room, docks, i, next) });
                 }
             });

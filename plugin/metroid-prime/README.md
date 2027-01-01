@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Metroid Prime](README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side+collectibles) | — |
+| [Metroid Prime](README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+game icons; missions (main+side+collectibles) | ref (1), wayfind UI |
 
-**2 stars: 40%**
+**2.5 stars: 55%**
 
-Map 14 of 31, Items 4 of 8, Missions 0 of 7, Manual 0 of 14, Chat 0 of 3
+Map 14 of 30, Items 6 of 8, Missions 2 of 7, Manual 5 of 14, Chat 1 of 3
 
-Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
+Not in this game: People (There is nobody to meet); Rivals and other players (The game has no races and no rivals); Level and experience (The game has no levels to gain); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 
@@ -47,7 +47,10 @@ fast PC; on four cores, more time and less memory.
   record that it was taken.
 - **Doors**, named by their colour. The Map starts with the ones Samus can't open yet; those she can
   are a switch in its options.
-- **Elevators, Save Stations and Missile Stations.** An elevator says which world it goes to.
+- **Elevators, Save, Map and Missile Stations.** An elevator says which world it goes to, and opens its map.
+- **Routes** go from room to room by the doorways. A door she can't open yet is named by its look. A door to a
+  room on another floor says which, and a tap opens it; where it has no mark of its own, a tag does.
+- **Pictures of the pickups** on their pins, drawn from the disc's own models.
 - **A pin waits for its room:** below "Everything" nothing marks a room the game's own map doesn't
   show yet. The Items tab still counts what is left.
 - **Next's place is marked** by its name once Next names it, on the map of its own world. Back in Tallon
@@ -57,28 +60,37 @@ fast PC; on four cores, more time and less memory.
 
 - **Items:** energy, missiles, Power Bombs, every beam, combo, ball, suit and visor, and the twelve
   artifacts once the Artifact Temple has been visited.
+- **A page for each item:** what it does, where it is, and its place on the Map. Two visors have no picture.
 - **Checklists on the Items tab:** Energy Tanks, Missile Expansions, Power Bomb Expansions, artifacts
   and rooms, by world and room. Missile Expansions and rooms list only what is left.
 - **Missions:** the story in chapters, from the frigate to the crater. It follows the
   game's own record of its hints: until one is due, Next says what to try with what Samus has just
   found; then it names the room, how to get in and what that takes. Skip a place and Next goes on
   when the story does.
-- **Side Quests:** what is left first, then what is found, with what was there. They are the
+- **Side Quests:** what is left first, then what is found, with what was there; for one still to do, "Show how"
+  ends with what it gives. They are the
   artifacts with their count, two Energy Tanks and the Charge Beam, which the game's hints lead to,
   and any upgrade the story went on without. The Charge Beam isn't optional: the way to the
   Quarantine Cave needs it, so Next marks its room, and the Super Missile's, before the cave (PRIME-17).
-- **Reference** is not written yet.
+- **Creatures, in Ref:** how each is beaten, the rooms it lives in where the story first meets it, its health and its picture, and the bosses by
+  themselves. One gets its name once Samus has been where it lives, or has scanned it. 29 of the 72 have
+  no health: where the disc gives more than one number, the one it gives what nobody set, or none that beats it.
+- **The log book**, on the Items tab: what is left to scan and where, and what may not be there later: the frigate's, a boss's
+  outside its fight, and what the disc's own scripts take away for good. As many tick as the game itself counts.
 
 ## Limitations
 
-- **Not tracked:** scans and the log book, bosses and enemies, doors already opened, and pickups on
-  the frigate, which has none that last.
-- **Not shown:** the name of the room Samus is in, the Map Stations, and pictures of the items.
+- **Not tracked:** bosses and enemies while she plays, doors already opened, and pickups on the frigate, which
+  has none that last.
+- **Not shown:** in Ref, the buttons, the moves and the story so far, which aren’t written yet.
+- **Not shown:** the name of the room Samus is in.
 - **Not shown:** the levels inside one tall room: the highest ground is drawn, over whatever is under it. Nor
   what comes and goes: doors, crates, gates, water, and a bridge the story raises.
 - **Can be wrong:** three rooms of the Phazon Mines and two of the Impact Crater lie partly under another on
   their level; tilt the map to tell them apart. A tilted map is the ground alone, with no walls. The light on a
   bridge, a platform or a lift is worked out from the room's lamps, with no shadows on it.
+- **Can be wrong:** a route knows which doors lead where, not what a room asks between them: a jump, a tunnel, a
+  climb. Nor does it know which shields she has broken: one is free once she holds missiles.
 - **Can be wrong:** an item in a cave the game's own map leaves out stands beside its room. Next can lag behind you: it names a place only when the game's own hint for it is due, which
   can take some minutes. With hints switched off in the game's options none comes up there, but
   Next still names the place.
@@ -111,7 +123,9 @@ fast PC; on four cores, more time and less memory.
   made-up memory only.
 - **Run before release:** the tests that need the player's own files, which CI skips:
   `tools/disc.test.ts` (`PRIME_DISC`: every pickup, elevator, and which room each hint names and
-  what raises and drops it), `tools/real-rooms.disc.test.ts` (every room's ground at its doorways, and every
+  what raises and drops it), `tools/ways.disc.test.ts` (the ways between rooms, the Map Stations and the
+  pictures), `tools/book.disc.test.ts` (the log book and the creatures: with `PRIME_SNAPSHOTS`, that as many scans tick
+  as the game counts), `tools/real-rooms.disc.test.ts` (every room's ground at its doorways, and every
   floor's picture), `snapshots.test.ts` (`PRIME_SNAPSHOTS`: the saves above) and
   `addresses.test.ts` (`PRIME_DECOMP` and `PRIME_CLANG`: the struct offsets).
 - **Not seen in play:** the Map with the rooms themselves (2026-12-30), which has only been looked at beside

@@ -1,6 +1,7 @@
 import { guard, guardNotNull, type Condition } from '@mabelguide/sdk';
 import { areaBit } from '../../metroid/area-bits.js';
 import { hintDone, hintRaised } from '../../metroid/hints.js';
+import type { Sign } from '../../metroid/pictures.js';
 import { pickupsIn, takenWhen } from '../pickups.js';
 import { visitedSet } from '../source.js';
 import type { Prime2WorldId } from '../worlds.js';
@@ -43,9 +44,11 @@ export interface StoryPlace {
     /** the room as the game names it */
     readonly name: string;
     /** Next until the place is named, where that isn't the moment the place before it is done with */
-    readonly before?: { readonly title: string; readonly text: string };
+    readonly before?: { readonly title: string; readonly text: string; /** what it is about, of what she holds: its picture */ readonly about: string };
     readonly title: string;
     readonly text: string;
+    /** what its words send her to on the way, for its picture */
+    readonly sign?: Sign;
     /** every upgrade its text asks for */
     readonly needs?: readonly string[];
     /** what lies there, for Missions, and the pickup's object (pickups.ts) */
@@ -54,8 +57,8 @@ export interface StoryPlace {
     readonly doneOnceTaken?: true;
     /** the next place's hint, when it is raised here before what lies here is taken: no sign that she has it */
     readonly raisesFirst?: number;
-    /** Next between the fight won there and its prize taken */
-    readonly prize?: string;
+    /** Next between the fight won there and its prize taken, and the boss's page (creatures.ts) for its picture */
+    readonly prize?: { readonly title: string; readonly boss: string };
     readonly errands?: readonly Errand[];
 }
 

@@ -186,7 +186,7 @@ describe('REFOUR-27: an enemy’s card', () => {
     it('REFOUR-36: nobody has a picture on the Map whose card is still held back, at any spoiler level', () => {
         /* the level isn't asked for a live mark: what the state says is all the Map has */
         for (const state of everybody) for (const e of state.enemies ?? []) expect([e.label, evaluate(notes[e.notes ?? '']?.seenWhen ?? { any: [] }, state)]).toEqual([e.label, 'met']);
-        expect(decode({ room: 0x221, foes: [] }).enemies).toEqual([]);
+        expect(decode({ room: 0x221, foes: [{ kind: 0x2c, type: 0, step: [1, 0x21] }] }).enemies).toEqual([]);
         expect(decode({ room: 0x117, foes: [{ kind: 0x11, type: 7 }] }).enemies).toEqual([]);
     });
 

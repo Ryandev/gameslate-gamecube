@@ -32,6 +32,8 @@ itself (its panels, missions and hints) comes after, with criteria of its own.
   one quest with a count, which doesn't fall as they are given back. _(the maintainer, 2026-12-30)_
 - **ECHOES-11** Nothing drawn below Everything names an item, a boss, a dark world or a later place before
   she has met it: played in story order, and with every room visited and nothing held. _(the maintainer, 2026-12-30)_
+  How a last fight is won is told once it is met, by the boss's own page; the step before it says only what to do
+  before going. _(the lead, 2027-01-01)_
 - **ECHOES-22** The dark temples' nine keys are counted together only once the game has told of all three temples:
   a count of nine at the first would tell of the other two. Each temple's own slots go on as they do.
   _(the lead, 2027-01-01)_
@@ -63,3 +65,41 @@ place of the shapes the game's own map screen has.
   nothing shows on is no ground. _(the lead, 2026-12-30)_
 - **ECHOES-21** Each floor is built by itself, so a builder holds one picture at a time; a floor that fails is
   named and leaves the others built. _(the lead, 2026-12-30)_
+
+## Pictures, ways and pages
+
+- **ECHOES-23** An item's picture, and a pickup's pin, is the thing itself as the game has it: its own model,
+  drawn on the player's PC from their disc. What she is given or starts with has no model of its own, and no picture: nine of fifty. _(the lead, 2027-01-01)_
+- **ECHOES-24** A route goes from room to room by the doorways the disc has, and says what it asks for by
+  the look of the door, never by an upgrade she may not have met. In a room the map doesn’t show yet no
+  way out is marked. A way out opens what it leads to: an elevator its world, a portal the floor of the other
+  half it goes to, by which it is named once she has been told of that half or has been there, and a doorway
+  changes the floor when its other room is on another floor, which its mark names. A door to a room on the same
+  drawing opens nothing and isn't counted as a way out. Where a room has two ways to one floor, each keeps the
+  tag of the walk beside its mark: a mark alone would hide the other. One on the edge of two floors is once on
+  each, in the room she sees there, by the floor it leads to from it and by what bars it from there:
+  a shield from either side, a beam's colour from its own. A portal is where the game's own map has
+  one: a room she only comes out in has no way back. _(the lead, 2027-01-01)_
+- **ECHOES-25** Every Map Station is marked, in the rooms whose own script gives the map, as the Save and Ammo Stations are.
+  _(the lead, 2027-01-01)_
+- **ECHOES-26** Every item has a page: what it does, a use a line, and where it lies or who gives it, and opens the
+  Map at its pin where it is picked up. Its words name that room or one next to it, and nothing she has yet to get. _(the lead, 2027-01-01)_
+- **ECHOES-27** A step of Next is drawn with what it takes, or the sign of what its words send her to. It never shows
+  what the place gives, unless its own words name it. Once a fight is won, the step for what it left shows who was
+  beaten. _(the lead, 2027-01-01)_
+- **ECHOES-28** Every creature of the game's log book has a page in Ref: how it is beaten, in our own words; where
+  it lives, its health and its picture, from the player's own disc. A page is named once she has been to a room
+  it lives in, or has scanned it. Health is left out where the disc's number isn't what beats it. None is without its
+  picture, and Build stops at one there is nothing to draw of: what is made of light is drawn by it, one the script puts
+  together by its parts as they stand, and a cloud by one of its sparks. A boss fought in a room she walks
+  through before keeps its name until she has scanned it or the fight is past, and a page tells of no later fight with the same one.
+  A form met only after another fight in the same room waits for its own scan. A page is drawn whole once it is named, so it
+  tells of nothing that comes after: no upgrade, no later world or dark half (only that there are places further on). _(the lead, 2027-01-01)_
+- **ECHOES-29** The log book is a list of what is left to scan, as many as the game itself counts, each ticked by
+  the game's own record of the scan. A row says the rooms it is scanned in, by ECHOES-28's rule, and when there may be no
+  going back for it: in a boss's fight, and where the disc's own scripts take all of it away for good. One that is in a
+  single room opens the Map there.
+  _(the lead, 2027-01-01)_
+- **ECHOES-30** The support record answers every feature of the full list with so many of so many, and names what is missing.
+  Each number is held to the pack, to the player's own disc or to the recorded states, and a place is only said to be
+  seen where a recorded state stands in it. _(the lead, 2027-01-01)_

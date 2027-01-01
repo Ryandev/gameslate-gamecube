@@ -1,18 +1,30 @@
-import { guard, isCoreInput, type AssetList, type AssetOutput, type InputFile } from '@mabelguide/sdk';
+import { Bytes, guard, isCoreInput, type AssetList, type AssetOutput, type InputFile } from '@mabelguide/sdk';
 import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import type { RgbaImage } from '../../gamecube/bti.js';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
 import { readTpl } from '../../resident-evil-4/tools/tpl.js';
+import { BOSSES } from '../guide/foes.js';
+import { PEOPLE } from '../guide/people.js';
 import { folderOf, ROOMS, TTYD_US_BUILD, type Room } from '../rooms.js';
-import { buildFoeNotes, FOE_NOTES } from './foe-notes.js';
+import { WORLD_MAP } from '../guide/world.js';
+import type { Point3 } from '../units.js';
+import { bossPins } from './boss-pins.js';
+import { readPlaces } from './cast.js';
+import { buildFoeNotes, FOE_NOTES, readFoes } from './foe-notes.js';
+import { buildFoePictures, buildPeoplePictures } from './foe-pictures.js';
 import { buildIcons } from './icons.js';
 import { buildLists, LISTS, listsFile } from './lists.js';
 import { readMapFile } from './map-file.js';
 import { readItemNames, readItems, readText } from './names.js';
-import { roomPins } from './pins.js';
+import { lockPins } from './lock-pins.js';
+import { middleOf, roomPins } from './pins.js';
 import { readRel, type Rel } from './rel.js';
 import { buildRoomMap } from './room-map.js';
+import { roomThings } from './room-things.js';
 import { putAway, roomScripts } from './scripts.js';
+import { servicePins } from './service-pins.js';
+import { jobPins, stepPins } from './step-pins.js';
+import { buildWorldMap } from './world-map.js';
 
 /*
  * What Build makes from the player's own disc image: a map for each room, the menus' pictures, the
@@ -22,6 +34,8 @@ import { putAway, roomScripts } from './scripts.js';
 
 const MAP = 'map.';
 const ICONS = 'icons';
+const FOE_PICTURES = 'foe-pictures';
+const PEOPLE_PICTURES = 'people-pictures';
 const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
 const FOLDER = 'm/';
 
@@ -35,7 +49,7 @@ export function texturesOf(disc: GcDisc, folder: string, names: readonly string[
 }
 
 /** A room's script, from its area's program; Glitzville's arena has one of its own. */
-function scriptOf(disc: GcDisc, id: string, map: string): { rel: Rel; script: number } {
+export function scriptOf(disc: GcDisc, id: string, map: string): { rel: Rel; script: number } {
     const area = id.slice(0, id.indexOf('_'));
     for (const file of [`rel/${area}.rel`, `rel/${area}2.rel`].filter(f => disc.files.has(f))) {
         const rel = readRel(disc.read(file));
@@ -45,12 +59,22 @@ function scriptOf(disc: GcDisc, id: string, map: string): { rel: Rel; script: nu
     throw new Error(`${id} has no script`);
 }
 
+/** Where a room's own file puts each who may stand in it: a room nobody does has none. */
+function placesIn(disc: GcDisc, folder: string): ReadonlyMap<string, Point3> {
+    const file = `${folder}/s`;
+    if (!disc.files.has(file)) return new Map();
+    const bytes = disc.read(file);
+    return readPlaces(new Bytes(bytes).toString('latin1', 0, bytes.length));
+}
+
 export function buildRoom(disc: GcDisc, image: InputFile, room: Room): AssetOutput[] {
     const folder = folderOf(room.id);
     const map = readMapFile(disc.read(`${folder}/d`));
     const { rel, script } = scriptOf(disc, room.id, folder.slice(FOLDER.length));
     const pins = roomPins({ room: room.id, rel, script, drawn: map.drawn, walked: map.walked, itemNames: readItemNames(disc, image) });
-    return buildRoomMap({ room, map, away: putAway(rel, script), pins, texture: texturesOf(disc, folder, map.textures) });
+    const bosses = BOSSES.some(b => b.room === room.id) ? bossPins({ room: room.id, rel, script, middle: middleOf(map.walked) ?? [0, 0, 0] }, readFoes(readText(disc, image))) : [];
+    const spots = { room: room.id, rel, script, file: placesIn(disc, folder), drawn: map.drawn, walked: map.walked, pins };
+    return buildRoomMap({ room, map, away: putAway(rel, script), pins: [...bosses, ...pins, ...servicePins(spots), ...stepPins(spots), ...jobPins(spots), ...lockPins(spots)], things: roomThings(spots), texture: texturesOf(disc, folder, map.textures) });
 }
 
 const roomsOn = (disc: GcDisc): Room[] => ROOMS.filter(r => disc.files.has(`${folderOf(r.id)}/d`));
@@ -58,7 +82,16 @@ const roomsOn = (disc: GcDisc): Room[] => ROOMS.filter(r => disc.files.has(`${fo
 /** The parts that are no room's. */
 const PARTS: Readonly<Record<string, { label: string; build: (disc: GcDisc, image: InputFile) => AssetOutput[] }>> = {
     [ICONS]: { label: 'Pictures of what you carry', build: (disc, image) => buildIcons(disc, readItems(readText(disc, image))) },
-    [FOE_NOTES]: { label: 'Notes on the enemies', build: (disc, image) => [buildFoeNotes(readText(disc, image))] },
+    [FOE_NOTES]: { label: 'Notes on the enemies', build: (disc, image) => [buildFoeNotes(disc, readText(disc, image))] },
+    [FOE_PICTURES]: {
+        label: 'Pictures of the enemies',
+        build(disc, image) {
+            const text = readText(disc, image);
+            return buildFoePictures(disc, text, readFoes(text));
+        },
+    },
+    [PEOPLE_PICTURES]: { label: 'Pictures of the people', build: (disc, image) => buildPeoplePictures(disc, readText(disc, image), PEOPLE) },
+    [WORLD_MAP]: { label: 'The painted map of the world', build: (disc, image) => buildWorldMap(disc, readText(disc, image)) },
     [LISTS]: {
         label: 'Checklists',
         build(disc, image) {

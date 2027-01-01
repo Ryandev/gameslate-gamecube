@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { BUILD_TIMEOUT_MS, DISC, discInput, openDisc } from '../fixtures/disc.js';
 import { PHAZON_SUIT_SPARE, pickupsOf, PRIME_PICKUPS } from '../pickups.js';
-import { mappedSet, PRIME_US_BUILD, stationFlag, visitedSet } from '../source.js';
+import { LOG_COUNT, mappedSet, PRIME_US_BUILD, stationFlag, visitedSet } from '../source.js';
 import { findPrimeWorld, LISTED_ROOMS, PRIME_WORLDS } from '../worlds.js';
 import { ERRANDS, NEXT_MARKS, SAVE_STATION_HINTS, SIDE_PLACES, STORY } from '../guide/story.js';
 import { HINT_TURNS, type HintTurn } from '../fixtures/hint-turns.js';
@@ -242,6 +242,7 @@ describe.runIf(DISC)("the player's disc", () => {
             'energy-tanks': pickupsOf('energy-tanks'),
             'power-bombs': pickupsOf('power-bombs'),
             artifacts: pickupsOf('artifacts'),
+            'log-book': LOG_COUNT,
         });
         for (const [key, rows] of Object.entries(lists)) expect(new Set(rows.map(r => r.id)).size, key).toBe(rows.length);
     }, BUILD_TIMEOUT_MS);

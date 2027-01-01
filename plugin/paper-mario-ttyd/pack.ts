@@ -1,8 +1,16 @@
-import { guard, themeFromSeeds, type Catalogue, type CatalogueItem, type CollectibleSet, type GamePack, type GameState } from '@mabelguide/sdk';
-import { COOKED, FLAG_SET, flagSet, SHINE_SPRITE_FLAGS, STAR_PIECE_FLAGS } from './flags.js';
-import { BADGE_BOOK, FOES, HOW_TO_PLAY, ITEM_GUIDE, MANUAL } from './guide/reference.js';
+import { guard, themeFromSeeds, type Catalogue, type CatalogueItem, type CollectibleSet, type GamePack, type GameState, type StatusStripView } from '@mabelguide/sdk';
+import { COOKED, FLAG_SET, flagSet, JOB_WORK, SHINE_SPRITE_FLAGS, STAR_PIECE_FLAGS } from './flags.js';
+import { FOES } from './guide/foes.js';
+import { ITEM_GUIDE } from './guide/item-guide.js';
+import { PIN_RULES } from './guide/map-pictures.js';
+import { chips } from './guide/chips.js';
+import { MANUAL, REFERENCE } from './guide/reference.js';
+import { ROOM_THINGS } from './guide/room-things.js';
+import { LOGO } from './guide/screen.js';
 import { past, STORY } from './guide/story.js';
-import { TROUBLES_SECTION, troubleMissions } from './guide/troubles.js';
+import { STORY_PARTS } from './guide/story-steps.js';
+import { skippedFights } from './guide/skipped.js';
+import { COUNTED_JOBS, JOB, jobCountId, TROUBLES_SECTION, troubleMissions } from './guide/troubles.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { BADGES, BOOTS, costOf, countId, CRYSTAL_STARS, HAMMERS, ITEMS, KEY_ITEMS, PARTNERS, rankId, RANKS, TRICKS, wornId, type Named } from './items.js';
 import { findRoom } from './rooms.js';
@@ -47,7 +55,12 @@ export const catalogue: Catalogue = {
         { id: 'bp', label: 'Badge Points left', max: 'bpMax', amount: true },
         { id: 'bpMax', label: 'All Badge Points', amount: true },
         { id: 'coins', label: 'Coins', amount: true },
+        { id: 'starPower', label: 'Star Power', max: 'starPowerMax', amount: true },
+        { id: 'starPowerMax', label: 'Full Star Power', amount: true },
+        { id: 'partnerHp', label: 'Partner’s Heart Points', max: 'partnerHpMax', amount: true },
+        { id: 'partnerHpMax', label: 'Partner’s full Heart Points', amount: true },
         { id: 'level', label: 'Level' },
+        { id: 'toNextLevel', label: 'Star Points to the next level', amount: true },
         { id: 'starPoints', label: 'Star Points', max: 100, amount: true },
         { id: 'starPieces', label: 'Star Pieces to spend', amount: true },
         { id: 'shineSprites', label: 'Shine Sprites to use', amount: true },
@@ -55,11 +68,13 @@ export const catalogue: Catalogue = {
         { id: 'shinesFound', label: 'Shine Sprites found', max: SHINE_SPRITE_FLAGS.count, opens: { checklist: 'shine-sprites' } },
         { id: 'dishesCooked', label: 'Dishes cooked', max: COOKED.count, opens: { checklist: 'recipes' } },
         { id: STORY, label: 'How far the story is' },
+        { id: JOB, label: 'The trouble in hand' },
+        ...[...COUNTED_JOBS].map(([no, max]) => ({ id: jobCountId(no), label: `How far trouble ${no} is`, max })),
         ...ITEMS.map(i => ({ id: countId(i), label: i.name, amount: true as const })),
     ],
-    flagSets: [FLAG_SET],
+    flagSets: [FLAG_SET, JOB_WORK],
     inventoryLayouts: [
-        { kind: 'counters', id: 'points', title: 'Mario', counters: ['coins', 'level', 'fp', 'bp', 'starPoints', 'starPiecesFound', 'starPieces', 'shinesFound', 'shineSprites', 'dishesCooked'] },
+        { kind: 'counters', id: 'points', title: 'Mario', hideMissing: true, counters: ['fp', 'partnerHp', 'starPower', 'bp', 'coins', 'level', 'starPoints', 'starPiecesFound', 'starPieces', 'shinesFound', 'shineSprites', 'dishesCooked'] },
         { kind: 'slotGrid', id: 'partners', title: 'Partners', columns: 4, slots: PARTNERS.map(p => chain(ranked(p))) },
         { kind: 'slotGrid', id: 'items', title: 'Things to use', columns: 5, count: false, slots: ITEMS.map(i => heldNow(i.id)) },
         { kind: 'slotGrid', id: 'worn', title: 'Badges worn', columns: 5, count: false, slots: BADGES.map(b => heldNow(wornId(b))) },
@@ -68,27 +83,53 @@ export const catalogue: Catalogue = {
         { kind: 'slotGrid', id: 'stars', title: 'Crystal Stars', columns: 7, slots: CRYSTAL_STARS.map(s => s.id) },
         { kind: 'slotGrid', id: 'key-items', title: 'Important things', columns: 5, count: false, slots: keyItems.map(k => heldNow(k.id)) },
     ],
+    levelProgress: { toNext: 'toNextLevel', level: 'level' },
     walkthrough,
-    missions: troubleMissions,
+    roomThings: [...ROOM_THINGS],
+    missions: [...troubleMissions, ...skippedFights],
     missionSections: [{ section: TROUBLES_SECTION, note: 'Take one at a time from the board in the Trouble Center, on Rogueport’s east side. Giving one up costs 30 coins.', revealWhen: past(23) }],
     collectibles,
-    reference: [HOW_TO_PLAY, BADGE_BOOK],
+    reference: [...REFERENCE],
     manual: MANUAL,
-    itemGuide: ITEM_GUIDE,
+    itemGuide: [...ITEM_GUIDE],
     actorNotes: { file: 'notes/foes.json', reference: FOES },
-    chips: [],
-    pinRules: [],
+    chips,
+    pinRules: PIN_RULES,
     pinCategories: [
+        { id: 'bosses', label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' },
+        { id: 'places', label: 'Places', shownByDefault: true, icon: 'start' },
         { id: 'ways', label: 'Ways out', shownByDefault: true, icon: 'exit' },
         { id: 'saves', label: 'Save blocks', shownByDefault: true, icon: 'start' },
+        { id: 'locks', label: 'Locked doors', shownByDefault: true, icon: 'key', doneWord: 'Unlocked' },
         { id: 'hearts', label: 'Heart blocks', shownByDefault: true, icon: 'health' },
-        { id: 'shops', label: 'Shops', shownByDefault: true, icon: 'npc' },
+        { id: 'jobs', label: 'Troubles', shownByDefault: true, icon: 'npc' },
+        { id: 'shops', label: 'Shops and traders', shownByDefault: true, icon: 'npc' },
+        { id: 'inns', label: 'Inns', shownByDefault: true, icon: 'health' },
         { id: 'stars', label: 'Star Pieces', shownByDefault: true, icon: 'bonus', doneWord: 'Found' },
         { id: 'shines', label: 'Shine Sprites', shownByDefault: true, icon: 'powerup', doneWord: 'Found' },
         { id: 'badges', label: 'Badges', shownByDefault: true, icon: 'armor', doneWord: 'Found' },
         { id: 'items', label: 'Items and chests', shownByDefault: true, icon: 'item', doneWord: 'Collected' },
     ],
 };
+
+/** Who is out with him, in words: the grid of partners has no mark for it. Only somebody he has is named. */
+function outNow({ equipped, inventory }: GameState): Pick<StatusStripView, 'right'> {
+    const who = PARTNERS.find(p => RANKS.some((_, i) => rankId(p, i) === equipped && inventory?.includes(rankId(p, i))));
+    return who ? { right: `Out now: ${who.name}` } : {};
+}
+
+/** The line at the top of Inventory: the chapter he is in, by its number and name, and who is out. */
+function statusStrip(state: GameState): StatusStripView | null {
+    const story = state.counters?.[STORY];
+    if (story === undefined) return null;
+    const chapter = STORY_PARTS.find(part => part.steps.some(s => s.done > story));
+    if (!chapter) return { label: 'After the story', ...outNow(state) };
+    const [label = chapter.title, detail] = chapter.title.split(': ');
+    const out = outNow(state);
+    /* on a phone both places and a partner leave no room for the chapter's number */
+    const detailShort = out.right === undefined ? undefined : detail?.split(' and ')[0];
+    return { label, ...(detail === undefined ? {} : { detail }), ...(detailShort === undefined ? {} : { detailShort }), ...out };
+}
 
 function describeState(state: GameState): string[] {
     if (state.locationId === TTYD_MENUS_ID) return ['In the menus'];
@@ -103,7 +144,12 @@ export const ttydPack: GamePack = {
     title: 'Paper Mario: The Thousand-Year Door',
     /* Mario is drawn about 37 of the game's units tall, taken as a metre and a half */
     world: { unitsPerMeter: 25 },
-    theme: themeFromSeeds({ base: '#241426', accent: '#f2b632', page: ['#f3e3bf', '#c98d4e'] }),
+    theme: {
+        ...themeFromSeeds({ base: '#241426', accent: '#f2b632', page: ['#f3e3bf', '#c98d4e'] }),
+        logo: LOGO,
+        tabIcons: { map: 'magical-map', inventory: 'strange-sack', missions: 'map-star-piece', reference: 'cookbook', chat: 'goombella' },
+    },
+    ui: { statusStrip },
     catalogue,
     describeState,
 };

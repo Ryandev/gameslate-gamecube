@@ -7,7 +7,7 @@ import { findRoom } from '../rooms.js';
 import { toMap, type Point3 } from '../units.js';
 import type { Joint } from './map-file.js';
 import { textAt, type Rel } from './rel.js';
-import { callsFrom, isTarget, type Asked, type Call, type Word } from './scripts.js';
+import { callsFrom, isTarget, plainPlace, type Asked, type Call, type Word } from './scripts.js';
 
 /* A room's pins, from the scripts that set it up and the shapes they name. */
 
@@ -15,7 +15,7 @@ import { callsFrom, isTarget, type Asked, type Call, type Word } from './scripts
 export const WAY = 'way_';
 
 /* the functions that put something in a room, by where the main program has them */
-const PUTS = {
+export const PUTS = {
     exits: 0x8007a50c,
     item: 0x800aa400,
     save: 0x80066dd4,
@@ -32,8 +32,6 @@ const COIN = 121;
 const HEARTS = [123, 124];
 const STAR_PIECE = 125;
 const FIRST_BADGE = 240;
-/* what a scene will bring is kept this far under the floor until then */
-const OFF_STAGE = -500;
 /* the two ways an item simply lies there; the others fly out of a bush, a tree or a planter */
 const LIES_THERE = [16, 17];
 const THE_PIT = 'jon_';
@@ -55,13 +53,10 @@ export interface RoomScript {
 
 const tenth = (n: number): number => Math.round(n * 10) / 10;
 
-/** The middle of a shape's foot, with everything that hangs from it. */
-function footOf(joints: readonly Joint[], name: string): Point3 | undefined {
-    const top = joints.find(j => j.name === name);
-    if (!top) return undefined;
-    const under = (j: Joint | undefined): boolean => j === top || (j !== undefined && under(j.parent));
+/** The middle of the foot of some shapes. */
+export function middleOf(joints: readonly Joint[]): Point3 | undefined {
     let [x0, x1, y0, z0, z1] = [Infinity, -Infinity, Infinity, Infinity, -Infinity];
-    for (const part of joints.filter(under).flatMap(j => j.parts())) {
+    for (const part of joints.flatMap(j => j.parts())) {
         for (let i = 0; i < part.places.length; i += 3) {
             const [x = 0, y = 0, z = 0] = part.places.subarray(i, i + 3);
             [x0, x1, y0, z0, z1] = [Math.min(x0, x), Math.max(x1, x), Math.min(y0, y), Math.min(z0, z), Math.max(z1, z)];
@@ -70,16 +65,17 @@ function footOf(joints: readonly Joint[], name: string): Point3 | undefined {
     return x0 <= x1 ? [(x0 + x1) / 2, y0, (z0 + z1) / 2] : undefined;
 }
 
-/** Three plain numbers a script puts something at; none for a place it works out as it runs. */
-function placeIn(args: readonly Word[], from: number): Point3 | undefined {
-    const [x, y, z] = args.slice(from, from + 3);
-    const plain = (w: Word | undefined): w is number => typeof w === 'number' && Math.abs(w) < 1e6;
-    return plain(x) && plain(y) && plain(z) && y > OFF_STAGE ? [x, y, z] : undefined;
+/** The middle of a shape's foot, with everything that hangs from it. */
+export function footOf(joints: readonly Joint[], name: string): Point3 | undefined {
+    const top = joints.find(j => j.name === name);
+    if (!top) return undefined;
+    const under = (j: Joint | undefined): boolean => j === top || (j !== undefined && under(j.parent));
+    return middleOf(joints.filter(under));
 }
 
 /** The flag that says for good that a thing was found. What only a job of the Trouble Center keeps track of has none:
  * it lies there while that job is on, which the pack doesn't read, so it isn't marked. */
-function foundFlag(word: Word | undefined): number | undefined {
+export function foundFlag(word: Word | undefined): number | undefined {
     const flag = flagOf(word);
     return flag === undefined || isJobFlag(flag) ? undefined : flag;
 }
@@ -91,10 +87,16 @@ function awaited({ of, value, orMore }: Asked): Condition | undefined {
     return flag === undefined || value !== 1 || orMore ? undefined : flagSet(flag);
 }
 
-/** A thing isn't marked until the game puts it there: a job's reward, or what a later chapter brings. */
-function notYet({ asked }: Call): Pick<MapLandmark, 'hiddenWhen'> {
+/** When the game puts a thing there: a job's reward, or what a later chapter brings; none for what is there from the start. */
+export function thereWhen({ asked }: Call): Condition | undefined {
     const waits = asked.map(awaited).filter(w => w !== undefined);
-    return waits.length === 0 ? {} : { hiddenWhen: { not: { all: waits } } };
+    return waits.length === 0 ? undefined : { all: waits };
+}
+
+/** A thing isn't marked until then. */
+function notYet(call: Call): Pick<MapLandmark, 'hiddenWhen'> {
+    const there = thereWhen(call);
+    return there ? { hiddenWhen: { not: there } } : {};
 }
 
 /** The first thing a chest's own script brings out. */
@@ -102,6 +104,9 @@ function heldBy(rel: Rel, scripts: readonly (Word | undefined)[]): number | unde
     const items = scripts.flatMap(s => (isTarget(s) && s.own ? callsFrom(rel, s.at) : [])).filter(c => c.fn.at === PUTS.item && !c.fn.own);
     return items.map(c => c.args[1]).find((w): w is number => typeof w === 'number' && w > 0);
 }
+
+/** The pit sets every floor up in one of a few rooms: a chest there is on one floor of many. */
+export const isFloorOfMany = (room: string): boolean => room.startsWith(THE_PIT);
 
 class Pins {
     readonly out: MapLandmark[] = [];
@@ -135,14 +140,14 @@ class Pins {
         const { args } = call;
         const name = this.nameOf(args[1]);
         const flag = foundFlag(args[6]);
-        if (name && flag !== undefined) this.add('item', placeIn(args, 2), { label: name, ...this.kindOf(args[1]), ...(LIES_THERE.includes(Number(args[5])) ? {} : { context: 'Hidden: shake or hit what it is in.' }), ...notYet(call) }, flag);
+        if (name && flag !== undefined) this.add('item', plainPlace(args, 2), { label: name, ...this.kindOf(args[1]), ...(LIES_THERE.includes(Number(args[5])) ? {} : { context: 'Hidden: shake or hit what it is in.' }), ...notYet(call) }, flag);
     }
 
     /** What is inside something: the pin says so once it was opened, or when asked. */
     inside(kind: string, label: string, call: Call, held: Word | undefined, flag: number | undefined, always: boolean): void {
         const name = this.nameOf(held);
         if (flag === undefined || (!name && !always)) return;
-        this.add(kind, placeIn(call.args, 1), { label, ...this.kindOf(held), ...(name ? { holds: name } : {}), ...notYet(call) }, flag);
+        this.add(kind, plainPlace(call.args, 1), { label, ...this.kindOf(held), ...(name ? { holds: name } : {}), ...notYet(call) }, flag);
     }
 
     exits({ table }: Call): void {
@@ -172,17 +177,16 @@ class Pins {
             case PUTS.item:
                 return this.item(call);
             case PUTS.save:
-                return this.add('save', placeIn(args, 1), { label: 'Save block', category: PIN_CATEGORIES.saves, spoilerFree: true });
+                return this.add('save', plainPlace(args, 1), { label: 'Save block', category: PIN_CATEGORIES.saves, spoilerFree: true });
             case PUTS.heart:
-                return this.add('heart', placeIn(args, 2), { label: 'Heart block', category: PIN_CATEGORIES.hearts, spoilerFree: true });
+                return this.add('heart', plainPlace(args, 2), { label: 'Heart block', category: PIN_CATEGORIES.hearts, spoilerFree: true });
             case PUTS.chest:
-                /* the pit sets every floor up in one of a few rooms: a chest there is on one floor of many */
-                if (this.s.room.startsWith(THE_PIT)) return;
+                if (isFloorOfMany(this.s.room)) return;
                 return this.inside('chest', 'Chest', call, heldBy(this.s.rel, [args[6], args[5]]), foundFlag(args[7]), true);
             case PUTS.panel:
-                return this.add('panel', placeIn(args, 1), { label: 'Star Piece', category: PIN_CATEGORIES.stars, context: 'Under a loose panel in the floor.' }, foundFlag(args[6]));
+                return this.add('panel', plainPlace(args, 1), { label: 'Star Piece', category: PIN_CATEGORIES.stars, context: 'Under a loose panel in the floor.' }, foundFlag(args[6]));
             case PUTS.shine:
-                return this.add('shine', placeIn(args, 1), { label: 'Shine Sprite', category: PIN_CATEGORIES.shines, context: 'In a block: hit it.' }, foundFlag(args[5]));
+                return this.add('shine', plainPlace(args, 1), { label: 'Shine Sprite', category: PIN_CATEGORIES.shines, context: 'In a block: hit it.' }, foundFlag(args[5]));
             case PUTS.block:
                 return this.inside('block', 'Block', call, args[4], foundFlag(args[6]), false);
             case PUTS.brick:

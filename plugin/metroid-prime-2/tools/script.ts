@@ -1,7 +1,8 @@
 /*! Derived from PrimeDecomp/echoes (CC0-1.0): the room and script layouts as its CGameArea and ScriptLoader read them */
 import { guard, guardNotNull, type Bytes } from '@mabelguide/sdk';
 import type { ByteRange } from '../../gamecube/disc.js';
-import { withoutLayer } from '../../metroid/area-bits.js';
+import { layerOf, withoutLayer } from '../../metroid/area-bits.js';
+import { switchesOf, type LayerSwitch } from '../../metroid/log/layer-switches.js';
 import { Cursor, type Vec3 } from '../../metroid/cursor.js';
 import type { PlacedThing } from '../../metroid/rooms/room-file.js';
 import { openRoom } from './room-file.js';
@@ -67,9 +68,6 @@ function readObject(c: Cursor, kind: string): ScriptObject {
     return { kind, id, links, properties: readProperties(c) };
 }
 
-/** The layer an object is on, the top bits of its id. */
-const layerOf = (id: number): number => (id >>> 26) & 0x3f;
-
 /** Goes over every object in a room's script, on any of its layers. */
 function eachObject(room: ByteRange, visit: (kind: string, c: Cursor) => void): void {
     for (const script of scriptsOf(room)) {
@@ -87,11 +85,11 @@ function eachObject(room: ByteRange, visit: (kind: string, c: Cursor) => void): 
     }
 }
 
-/** Every object of the wanted kinds in a room's script, on any of its layers. */
-export function readObjects(room: ByteRange, wanted: readonly string[]): ScriptObject[] {
+/** Every object of the wanted kinds in a room's script, on any of its layers; with none named, of them all. */
+export function readObjects(room: ByteRange, wanted?: readonly string[]): ScriptObject[] {
     const found: ScriptObject[] = [];
     eachObject(room, (kind, c) => {
-        if (wanted.includes(kind)) found.push(readObject(c, kind));
+        if (wanted?.includes(kind) ?? true) found.push(readObject(c, kind));
     });
     return found;
 }
@@ -125,14 +123,11 @@ export function readStanding(room: ByteRange, startsOn: (layer: number) => boole
         const [model, collision] = [fileOf(o, PROPERTY.model), fileOf(o, PROPERTY.collision)];
         const editor = editorOf(o);
         if (removed.has(withoutLayer(o.id)) || model === undefined || editor.get(PROPERTY.active)?.readUInt8(0) === 0) return [];
-        const place = editor.get(PROPERTY.transform);
-        guardNotNull(place, () => `object 0x${o.id.toString(16)} has no place`);
-        const vec = (at: number): Vec3 => [place.readFloatBE(at), place.readFloatBE(at + 4), place.readFloatBE(at + 8)];
-        return [{ model, collision: collision === undefined ? undefined : { file: collision }, at: vec(0), turn: vec(12), size: vec(24) }];
+        return [{ model, collision: collision === undefined ? undefined : { file: collision }, ...standsAt(o) }];
     });
 }
 
-const PROPERTY = { active: 0x41435456, model: 0xc27ffa8f, collision: 0x0fc966dc, editor: 0x255a4580, transform: 0x5846524d, name: 0x494e414d, condition: 0xcec16932, conditionItem: 0xd3af8d72, item: 0xa02ef0c4, capacity: 0x28c71b54, world: 0x31ec14bc, area: 0xe0c17804 } as const;
+const PROPERTY = { active: 0x41435456, model: 0xc27ffa8f, collision: 0x0fc966dc, editor: 0x255a4580, transform: 0x5846524d, name: 0x494e414d, condition: 0xcec16932, conditionItem: 0xd3af8d72, item: 0xa02ef0c4, capacity: 0x28c71b54, world: 0x31ec14bc, area: 0xe0c17804, does: 0x95f8d644, turned: 0x8249f6c7 } as const;
 
 function editorOf({ id, properties }: ScriptObject): Properties {
     const editor = properties.get(PROPERTY.editor);
@@ -140,12 +135,16 @@ function editorOf({ id, properties }: ScriptObject): Properties {
     return readProperties(new Cursor(editor));
 }
 
-function placeOf(o: ScriptObject): Vec3 {
-    const { id } = o;
-    const transform = editorOf(o).get(PROPERTY.transform);
-    guardNotNull(transform, () => `object 0x${id.toString(16)} has no place`);
-    return [transform.readFloatBE(0), transform.readFloatBE(4), transform.readFloatBE(8)];
+/** How an object stands, in the game's axes: where, its turn and its size. */
+export function standsAt(o: ScriptObject): Pick<PlacedThing, 'at' | 'turn' | 'size'> {
+    const place = editorOf(o).get(PROPERTY.transform);
+    guardNotNull(place, () => `object 0x${o.id.toString(16)} has no place`);
+    const vec = (at: number): Vec3 => [place.readFloatBE(at), place.readFloatBE(at + 4), place.readFloatBE(at + 8)];
+    return { at: vec(0), turn: vec(12), size: vec(24) };
 }
+
+/** Where an object is, in the game's axes. */
+export const placeOf = (o: ScriptObject): Vec3 => standsAt(o).at;
 
 export interface PickupObject {
     readonly id: number;
@@ -155,6 +154,8 @@ export interface PickupObject {
     readonly item: number;
     /** how much more of it Samus can hold: 0 for a drop that only refills */
     readonly capacity: number;
+    /** the model (CMDL) it is drawn with */
+    readonly model: number | undefined;
     /** the memory relays that take it out of its room for good */
     readonly relays: readonly number[];
 }
@@ -176,9 +177,31 @@ export function readPickups(room: ByteRange): PickupObject[] {
                 item: item.readUInt32BE(0),
                 /* a property left out is the game's default, 1 */
                 capacity: o.properties.get(PROPERTY.capacity)?.readUInt32BE(0) ?? 1,
+                model: fileOf(o, PROPERTY.model),
                 relays: relays.filter(r => r.links.some(l => l.message === 'DCTV' && same(l.target, o.id))).map(r => r.id),
             };
         });
+}
+
+/* what a layer's controller is sent: to be there, or not */
+const TURNS: Readonly<Record<string, boolean>> = { INCR: true, LOAD: true, DECR: false, ULOD: false };
+
+/** The layers a room's objects turn on or off, its own and other rooms'. */
+export function switchesIn(objects: readonly ScriptObject[]): LayerSwitch[] {
+    const controllers = objects.flatMap(({ kind, id, properties }) => {
+        const turned = kind === 'SLCT' ? properties.get(PROPERTY.turned) : undefined;
+        return turned ? [{ id, room: turned.readUInt32BE(0), layer: turned.readUInt32BE(4) }] : [];
+    });
+    return switchesOf(controllers, objects.flatMap(o => o.links), message => TURNS[message]);
+}
+
+/* what a special function does, by its number: a Map Station's gives the map */
+const MAP_STATION = 6;
+
+/** Where a room's Map Station is, in the game's axes; undefined in a room with none. One room has it twice, for two scenes. */
+export function findMapStation(room: ByteRange): Vec3 | undefined {
+    const station = readObjects(room, ['SPFN']).find(o => o.properties.get(PROPERTY.does)?.readUInt32BE(0) === MAP_STATION);
+    return station && placeOf(station);
 }
 
 export interface GateObject {

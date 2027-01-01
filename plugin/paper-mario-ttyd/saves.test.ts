@@ -170,8 +170,16 @@ describe.skipIf(DISC === undefined)('the player’s own disc', { timeout: TIMEOU
     });
 
     it('TTYD-07: no two pins tick by one flag', () => {
-        const flags = pins().flatMap(p => (p.collectedBy ? [JSON.stringify(p.collectedBy)] : []));
-        expect(new Set(flags).size).toBe(flags.length);
+        /* the bosses of one fight fall together, so a room's bosses count as one for each condition they share */
+        const flags = [...layers].flatMap(([id, { landmarks }]) => {
+            const ticked = (boss: boolean): string[] => landmarks.flatMap(p => (p.collectedBy && (p.category === 'bosses') === boss ? [JSON.stringify(p.collectedBy)] : []));
+            return [...ticked(false), ...new Set(ticked(true).map(c => `bosses of ${id}: ${c}`))];
+        });
+        expect(flags.length).toBeGreaterThan(0);
+        expect(flags.filter((c, i) => flags.indexOf(c) !== i)).toEqual([]);
+        /* and no thing to pick up ticks with a boss */
+        const bosses = new Set(pins().flatMap(p => (p.collectedBy && p.category === 'bosses' ? [JSON.stringify(p.collectedBy)] : [])));
+        expect(pins().filter(p => p.category !== 'bosses' && bosses.has(JSON.stringify(p.collectedBy))).map(p => p.label)).toEqual([]);
     });
 
     it.skipIf(SAVES === undefined)(

@@ -1,6 +1,6 @@
 {
   "name": "mabelguide-gamecube",
-  "version": "0.17.0",
+  "version": "0.19.0",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-or-later",
@@ -14,14 +14,14 @@
     "validate": "mabel-plugin validate dist/gamecube",
     "support": "mabel-plugin support plugin --built dist/gamecube",
     "check": "node tools/wait-for-quiet.mjs -- yarn run check:run",
-    "check:run": "yarn typecheck && yarn lint:caps && node tools/gated-tests.mjs run && yarn build && node tools/build-wasm.mjs --check dist/gamecube && yarn validate && yarn support && node tools/gated-tests.mjs report",
+    "check:run": "node tools/release-fit.mjs && yarn typecheck && yarn lint:caps && node tools/gated-tests.mjs run && yarn build && node tools/build-wasm.mjs --check dist/gamecube && yarn validate && yarn support && node tools/gated-tests.mjs report",
     "check-and-commit": "node tools/check-and-commit.mjs",
     "wait-for-quiet": "node tools/wait-for-quiet.mjs",
     "audit:deps": "node tools/audit-deps.mjs",
     "postinstall": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@mabelguide/sdk": "^0.64.0"
+    "@mabelguide/sdk": "^0.65.0"
   },
   "devDependencies": {
     "@eslint/js": "^9",

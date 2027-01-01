@@ -3,11 +3,12 @@ import { areaBit } from '../../metroid/area-bits.js';
 import { toMapAxes } from '../../metroid/axes.js';
 import { pinCell } from '../../metroid/cells.js';
 import { inWorld, type Vec3 } from '../../metroid/cursor.js';
-import { doorSides, type DoorSide } from '../../metroid/doors.js';
+import { doorSides, sidesRound, sidesWithShields, type DoorSide } from '../../metroid/doors.js';
 import { boxOf, drawLevel, ORANGE, frameOf, HYSTERESIS_MS, placeSurfaces, pointsOf, roundWorld, VIEW_H, VIEW_W, type DrawnRoom, type Frame, type Palette } from '../../metroid/draw.js';
 import type { Pak } from '../../metroid/pak.js';
 import type { RoomToRead } from '../../metroid/rooms/room-file.js';
 import { FLAT, floorsOf, pinsRound, type Floor, type Stacks } from '../../metroid/rooms/stacks.js';
+import { doorLeads, nameOfFloor, waysOff, type RoomWays, type FloorName, type WaysOff } from '../../metroid/ways.js';
 import { parseMapw } from '../../metroid/room-map.js';
 import { STORY, ERRANDS, placeNamed, storyPin } from '../guide/story.js';
 import { PRIME2_UPGRADES } from '../items.js';
@@ -15,7 +16,7 @@ import { namePickup, pickupId, pickupsIn, takenWhen, type PickupKind } from '../
 import { mappedSet, stationFlag, visitedSet } from '../source.js';
 import { PRIME2_WORLDS, type Half, type Prime2World, type Prime2WorldId } from '../worlds.js';
 import { openRoom } from './room-file.js';
-import { readGates, readPickups, readStanding } from './script.js';
+import { findMapStation, readGates, readPickups, readStanding } from './script.js';
 import { drawnByStation, firstString, isPlace, parseMapa, parseMlvl, type DoorKind, type MapObject, type StationKind, type WorldRoom } from './world-files.js';
 
 /*
@@ -37,6 +38,16 @@ export interface PlacedRoom extends DrawnRoom {
     readonly objects: readonly PlacedObject[];
     /** where each pickup the pack knows lies, by its object's id */
     readonly pickups: ReadonlyMap<number, Vec3>;
+    /** its Map Station, which the game's own map leaves out */
+    readonly mapStation?: Vec3 | undefined;
+}
+
+/** The Map Station of a room the world's table says has one. */
+function locateMapStation(pak: Pak, world: Prime2World, room: number, areaId: number): Vec3 | undefined {
+    if (!world.mapStations.includes(room)) return undefined;
+    const at = findMapStation(pak.open('MREA', areaId));
+    guardNotNull(at, () => `${world.name}: no Map Station in room ${room}`);
+    return toMapAxes(at);
 }
 
 /** Where the room's own script puts each pickup of the table; a pickup it lacks is a wrong table or disc. */
@@ -110,6 +121,7 @@ export function readRooms(pak: Pak, world: Prime2World): PlacedRoom[] {
                 surfaces: placeSurfaces(map.surfaces, room.transform),
                 objects: placeObjects(pak, map.objects, room.areaId),
                 pickups: locatePickups(pak, world.id, index, room),
+                mapStation: locateMapStation(pak, world, index, room.areaId),
             },
         ];
     });
@@ -135,7 +147,7 @@ export function worldTold(world: Prime2World): Condition {
 
 /* named by the look, as the player sees it: what opens it waits until Samus holds it */
 const GATE = 'Translator gate';
-const DOOR_LABELS: Readonly<Record<Opens, string>> = {
+export const DOOR_LABELS: Readonly<Record<Opens, string>> = {
     any: 'Blue door',
     missile: 'Door behind a red blast shield',
     'super-missile': 'Door behind a green blast shield',
@@ -165,8 +177,9 @@ export const DOOR_KEYS: Readonly<Partial<Record<Opens, { readonly item: string; 
     cobalt: { item: 'cobalt-translator', how: 'Scan it: the Cobalt Translator opens it.' },
 };
 
-function doorSidePins(world: Prime2World, side: DoorSide<Opens>, hidden: readonly Condition[]): MapLandmark[] {
-    const pin = { id: side.id, label: DOOR_LABELS[side.opens], world: roundWorld(side.at), cell: pinCell(world.id, side.room), kind: 'exit' as const };
+function doorSidePins({ world, off, floors }: Leads, side: DoorSide<Opens>, hidden: readonly Condition[]): MapLandmark[] {
+    const leads = doorLeads(off.door(side.from ?? side.room, side.at), floors);
+    const pin = { id: side.id, label: `${DOOR_LABELS[side.opens]}${leads.says}`, world: roundWorld(side.at), cell: pinCell(world.id, side.from ?? side.room), kind: leads.kind, ...leads.opens };
     const when = (extra: readonly Condition[]) => ([...hidden, ...extra].length > 0 ? { hiddenWhen: { any: [...hidden, ...extra] } } : {});
     const key = DOOR_KEYS[side.opens];
     if (key === undefined) return [{ ...pin, category: 'doors', context: 'Any beam opens it.', ...when([]) }];
@@ -179,13 +192,24 @@ function doorSidePins(world: Prime2World, side: DoorSide<Opens>, hidden: readonl
     ];
 }
 
+const SHIELDS: ReadonlySet<string> = new Set(['missile', 'super-missile', 'seeker', 'power-bomb']);
+/** A shield stops her from either side; a door of a beam's colour only from its own. */
+export const barsBothWays = (opens: Opens): boolean => SHIELDS.has(opens);
+
+/** The rooms beside those marks are made for: the floor they are drawn round, or the half's other floors. */
+interface Beside {
+    readonly round?: readonly PlacedRoom[];
+    readonly elsewhere?: readonly PlacedRoom[];
+}
+const sidesIn = (rooms: readonly PlacedRoom[]): Array<DoorSide<Opens>> =>
+    rooms.flatMap(room => room.objects.flatMap((o, i) => (o.kind === 'door' ? [{ id: `door_${room.index}_${i}`, room: room.index, opens: o.opens, at: o.at }] : [])));
+
 /** A floor's doors, each on the map once: of its two sides, one that asks for more than a beam is drawn. */
-export function doorPins(world: Prime2World, rooms: readonly PlacedRoom[]): MapLandmark[] {
-    const sides = rooms.flatMap(room =>
-        room.objects.flatMap((o, i): Array<DoorSide<Opens>> => (o.kind === 'door' ? [{ id: `door_${room.index}_${i}`, room: room.index, opens: o.opens, at: o.at }] : [])),
-    );
-    const shown = (index: number) => roomShown(world, rooms.find(r => r.index === index) ?? { index, shownByStation: false });
-    return doorSides(sides, opens => opens === 'any', shown).flatMap(({ side, hidden }) => doorSidePins(world, side, hidden));
+function doorPins(leads: Leads, rooms: readonly PlacedRoom[], { round, elsewhere = [] }: Beside): MapLandmark[] {
+    const { world } = leads;
+    const sides = round ? sidesRound(sidesIn(rooms), sidesIn(round)) : sidesWithShields(sidesIn(rooms), sidesIn(elsewhere), barsBothWays);
+    const shown = (index: number) => roomShown(world, [...rooms, ...elsewhere].find(r => r.index === index) ?? { index, shownByStation: false });
+    return doorSides(sides, opens => opens === 'any', shown).flatMap(({ side, hidden }) => doorSidePins(leads, side, hidden));
 }
 
 /* each kind's own category, which the map's options show or hide, in a tint that stands out on the
@@ -256,10 +280,25 @@ function goalPins(world: Prime2World, room: PlacedRoom): MapLandmark[] {
     return [{ id: goal.pinId, label: room.name, world: roundWorld(lift?.at ?? middle), kind: 'poi', goal, ...(lift ? { hiddenWhen: roomShown(world, room) } : {}) }];
 }
 
-function liftLabel(world: Prime2World, room: PlacedRoom): string {
+/** An elevator opens the world it goes to; not as its own place, for three of a world's may go to one. */
+function liftArea(world: Prime2World, room: PlacedRoom): { area?: string } {
+    const to = world.lifts[room.index];
+    return to === undefined || to === world.id ? {} : { area: to };
+}
+
+/** A world, where its ways off a floor lead, and when a floor of it is told of. */
+interface Leads {
+    readonly world: Prime2World;
+    readonly floors: readonly FloorName[];
+    readonly off: WaysOff;
+    readonly told: (floor: string) => Condition | undefined;
+}
+
+function liftLabel({ world, off, floors }: Leads, room: PlacedRoom): string {
     const to = PRIME2_WORLDS.find(w => w.id === world.lifts[room.index]);
     guardNotNull(to, () => `${world.name}: no world for the elevator in room ${room.index}`);
-    if (to === world) return 'Elevator to another floor';
+    const floor = off.lift(room.index);
+    if (to === world) return `Elevator to ${floor === undefined ? 'another floor' : nameOfFloor(floors, floor)}`;
     return `Elevator to ${room.dark ? to.darkName : to.name}`;
 }
 
@@ -268,25 +307,42 @@ const [FIRST_TALK_RAISES] = STORY.filter(p => p.id === 'agon-elevator');
 guardNotNull(FIRST_TALK_RAISES, 'no place after the first talk');
 const DARK_NAMED = placeNamed(FIRST_TALK_RAISES);
 
-function stationPin(world: Prime2World, room: PlacedRoom, { kind, at }: { readonly kind: StationKind; readonly at: Vec3 }, i: number): MapLandmark {
+/**
+ * A portal goes by what it opens. Until she has been told of the other half it is a portal and no more; its two
+ * marks are at one spot, and only one is ever drawn.
+ */
+function portalPins({ floors, off, told }: Leads, room: PlacedRoom, pin: Pick<MapLandmark, 'id' | 'world' | 'cell' | 'context'>): MapLandmark[] {
+    const floor = off.portal(room.index);
+    const portal = { ...pin, kind: 'exit', category: 'portals' } as const;
+    if (floor === undefined) return [{ ...portal, label: 'Portal' }];
+    const known: MapLandmark = { ...portal, label: `To ${nameOfFloor(floors, floor)}`, opensFloor: floor };
+    const isTold = told(floor);
+    return isTold ? [{ ...portal, label: 'Portal', hiddenWhen: isTold }, { ...known, id: `${pin.id}_known`, hiddenWhen: { not: isTold } }] : [known];
+}
+
+function stationPins(leads: Leads, room: PlacedRoom, { kind, at }: { readonly kind: StationKind; readonly at: Vec3 }, i: number): MapLandmark[] {
+    const { world, off } = leads;
     const pin = { id: `${kind}_${room.index}_${i}`, world: roundWorld(at), cell: pinCell(world.id, room.index), context: `In ${room.name}.` };
     const goal = goalIn(world, room);
+    const floor = off.lift(room.index);
     switch (kind) {
         case 'lift':
-            return { ...pin, label: liftLabel(world, room), kind: 'exit', category: 'elevators', ...(goal ? { goal: { ...goal, always: true } } : {}) };
+            return [{ ...pin, label: liftLabel(leads, room), kind: 'exit', category: 'elevators', ...liftArea(world, room), ...(floor === undefined ? {} : { opensFloor: floor }), ...(goal ? { goal: { ...goal, always: true } } : {}) }];
         case 'portal':
-            if (room.dark) return { ...pin, label: 'Portal to Aether', kind: 'exit', category: 'portals' };
-            return { ...pin, label: 'Portal', kind: 'exit', category: 'portals', context: 'To Dark Aether, at the same spot or near it.', contextRevealWhen: DARK_NAMED };
+            return portalPins(leads, room, pin);
         case 'save':
-            return { ...pin, label: 'Save Station', kind: 'poi', category: 'stations', tint: 'grey' };
+            return [{ ...pin, label: 'Save Station', kind: 'poi', category: 'stations', tint: 'grey' }];
         case 'ammo':
-            return { ...pin, label: 'Ammo Station', kind: 'poi', category: 'stations', tint: 'grey' };
+            return [{ ...pin, label: 'Ammo Station', kind: 'poi', category: 'stations', tint: 'grey' }];
     }
 }
 
-const pinsOf = (world: Prime2World, rooms: readonly PlacedRoom[]): MapLandmark[] => [
-    ...doorPins(world, rooms),
-    ...rooms.flatMap(room => [...goalPins(world, room), ...room.objects.flatMap((o, i) => (o.kind === 'door' ? [] : [stationPin(world, room, o, i)])), ...pickupPins(world, room)]),
+const mapStationPin = (world: Prime2World, { index, name, mapStation }: PlacedRoom): MapLandmark[] =>
+    mapStation ? [{ id: `map_${index}`, label: 'Map Station', world: roundWorld(mapStation), cell: pinCell(world.id, index), context: `In ${name}.`, kind: 'poi', category: 'stations', tint: 'grey' }] : [];
+
+const pinsOf = (leads: Leads, rooms: readonly PlacedRoom[], beside: Beside): MapLandmark[] => [
+    ...doorPins(leads, rooms, beside),
+    ...rooms.flatMap(room => [...goalPins(leads.world, room), ...mapStationPin(leads.world, room), ...room.objects.flatMap((o, i) => (o.kind === 'door' ? [] : stationPins(leads, room, o, i))), ...pickupPins(leads.world, room)]),
 ];
 
 /** A floor of Dark Aether is told of once the game shows a room on it, or has sent Samus to one. */
@@ -298,14 +354,28 @@ function darkTold(world: Prime2World, floor: readonly PlacedRoom[]): Condition {
 /* Dark Aether in violet, so a look says which half is up; light enough to stand out on the pack's ground */
 const VIOLET: Palette = { fill: '#54407f', line: '#b79cf0' };
 
+interface HalfFloor extends Floor<PlacedRoom> {
+    readonly id: string;
+    readonly name: string;
+}
+
+/** A half's floors, by what lies over what. */
+function halfFloors(world: Prime2World, half: { readonly id: Half; readonly name: string }, rooms: readonly PlacedRoom[], stacks: Stacks): HalfFloor[] {
+    const floors = floorsOf(rooms, stacks);
+    return floors.map((floor, i) => {
+        const { suffix, name } = floorNamed(half.name, i, floors.length);
+        return { ...floor, id: `${world.id}-${half.id}${suffix}`, name };
+    });
+}
+
 interface Placing {
     readonly frame: Frame;
     readonly stacks: Stacks;
 }
 
 /** A room's lifts that stand where `shows` says. */
-const liftPins = (world: Prime2World, room: PlacedRoom, shows: (at: Vec3) => boolean): MapLandmark[] =>
-    room.objects.flatMap((o, i) => (o.kind === 'lift' && shows(o.at) ? [stationPin(world, room, o, i)] : []));
+const liftPins = (leads: Leads, room: PlacedRoom, shows: (at: Vec3) => boolean): MapLandmark[] =>
+    room.objects.flatMap((o, i) => (o.kind === 'lift' && shows(o.at) ? stationPins(leads, room, o, i) : []));
 
 export interface WorldLevel {
     readonly layer: MapLayer;
@@ -327,19 +397,20 @@ export const floorsNamed = (world: Prime2World): { readonly id: string; readonly
         }),
     );
 
-function buildHalf(world: Prime2World, half: { readonly id: Half; readonly name: string }, { frame, stacks }: Placing, rooms: readonly PlacedRoom[]): WorldLevel[] {
-    const floors = floorsOf(rooms, stacks);
-    return floors.map(({ rooms: floor, around }, i) => {
-        const { suffix, name } = floorNamed(half.name, i, floors.length);
+function buildHalf(leads: Leads, half: { readonly id: Half }, { frame, stacks }: Placing, floors: readonly HalfFloor[]): WorldLevel[] {
+    const { world } = leads;
+    /* of its own half alone: the two lie over each other, door over door */
+    const all = floors.flatMap(f => f.rooms);
+    return floors.map(({ id, name, rooms: floor, around }) => {
         const drawn = drawLevel({
-            id: `${world.id}-${half.id}${suffix}`,
+            id,
             name,
             levels: [world.name, name],
             worldId: world.id,
             rooms: floor,
             around,
             frame,
-            pins: [...pinsOf(world, floor), ...pinsRound(around, stacks, { pinsOf: r => pinsOf(world, r), liftPins: (room, shows) => liftPins(world, room, shows) })],
+            pins: [...pinsOf(leads, floor, { elsewhere: all.filter(r => !floor.includes(r)) }), ...pinsRound({ id, around }, stacks, { pinsOf: r => pinsOf(leads, r, { round: floor }), liftPins: (room, shows) => liftPins(leads, room, shows) })],
             shown: room => roomShown(world, room),
         });
         const layer = half.id === 'dark' ? { ...drawn, revealWhen: darkTold(world, floor) } : drawn;
@@ -352,12 +423,20 @@ export interface BuiltWorld {
     readonly levels: readonly WorldLevel[];
 }
 
-export function buildWorldMap(world: Prime2World, rooms: readonly PlacedRoom[], stacks: Stacks = FLAT): BuiltWorld {
+export function buildWorldMap(world: Prime2World, rooms: readonly PlacedRoom[], stacks: Stacks = FLAT, ways: ReadonlyMap<number, RoomWays> = new Map()): BuiltWorld {
     const placing = { frame: frameOf(rooms), stacks };
-    const levels = [
-        ...buildHalf(world, HALVES.aether, placing, rooms.filter(r => !r.dark)),
-        ...buildHalf(world, HALVES.dark, placing, rooms.filter(r => r.dark)),
-    ];
+    const [aether, dark] = [halfFloors(world, HALVES.aether, rooms.filter(r => !r.dark), stacks), halfFloors(world, HALVES.dark, rooms.filter(r => r.dark), stacks)];
+    const leads: Leads = {
+        world,
+        floors: [...aether, ...dark],
+        off: waysOff([...aether, ...dark].map(f => ({ id: f.id, rooms: f.rooms.map(r => r.index) })), ways),
+        /* of the dark side by her first talk, or by being there */
+        told: id => {
+            const floor = dark.find(f => f.id === id);
+            return floor && { any: [DARK_NAMED, darkTold(world, floor.rooms)] };
+        },
+    };
+    const levels = [...buildHalf(leads, HALVES.aether, placing, aether), ...buildHalf(leads, HALVES.dark, placing, dark)];
     return {
         location: { name: world.name, reachedWhen: worldTold(world), map: { viewBox: [VIEW_W, VIEW_H], hysteresisMs: HYSTERESIS_MS, layers: levels.map(l => l.layer) } },
         levels,

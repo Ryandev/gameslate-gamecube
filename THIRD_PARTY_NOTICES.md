@@ -598,6 +598,8 @@ struct offsets and sizes, item and world ids, and file formats:
 - `plugin/metroid-prime/tools/mapa.ts`: the map's object kinds (`CMappableObject.hpp`).
 - `plugin/metroid-prime/tools/script.ts`: a room's script layers and the pickups, actors and platforms in
   them (`CGameArea.cpp`, `ScriptLoader.cpp`).
+- `plugin/metroid-prime/tools/log.ts` and `plugin/metroid/log/read-log.ts`: what a world's save file lists of its scans
+  (`CWorldSaveGameInfo.cpp`), and a health among an object's properties (`ScriptLoader.cpp`).
 - `plugin/metroid-prime/tools/room-file.ts`: a room's sections (`CGameArea.cpp`) and its collision's bits.
 - `plugin/metroid/rooms/collision.ts`: how the first game's collision differs (`CAreaOctTree.cpp`,
   `COBBTree.cpp`, `CCollidableOBBTreeGroup.cpp`).
@@ -1260,6 +1262,9 @@ for addresses, struct fields, and how the game reads its own files and scripts:
 - `plugin/paper-mario-ttyd/addresses.ts`: the retail US symbols (`config/G8ME01/symbols.txt`) and the
   fields' places (`mario.h`, `mario_pouch.h`, `mariost.h`).
 - `plugin/paper-mario-ttyd/source.ts`: what each field means.
+- `plugin/paper-mario-ttyd/live.ts`: the fields of a room's characters (`npcdrv.h`) and of those who fight (`battle.h`, `battle_unit.h`).
+- `plugin/paper-mario-ttyd/guide/people.ts`: who each row of the table of characters is (`npc_data.c`) and who has which name
+  in a room's scripts.
 - `plugin/paper-mario-ttyd/items.ts`: the partners' and badges' numbers (`party_member.h`, `mario_pouch.h`).
 - `plugin/paper-mario-ttyd/flags.ts`: how a script names a saved flag (`evt_cmd.h`) and where it is kept
   (`swSet`, `evtmgr.c`).
@@ -1272,7 +1277,26 @@ for addresses, struct fields, and how the game reads its own files and scripts:
   `evt_item.c`, `evt_shop.c`) and an exit's record (`evt_bero.h`).
 - `plugin/paper-mario-ttyd/tools/icons.ts`: the icon list's layout (`icondrv.h`) and the partners' pictures
   (`icon_ids.h`).
+- `plugin/paper-mario-ttyd/tools/screen.ts`: where the parts of the points display lie (`statuswindow.c`), a number's digits (`icondrv.c`) and
+  their pictures' numbers (`icon_ids.h`).
 - `plugin/paper-mario-ttyd/tools/foe-notes.ts`: the Tattle Log's table (`battle_monosiri.h`).
+- `plugin/paper-mario-ttyd/tools/foe-battle.ts`: a fighter's record (`battle_unit.h`) and how an area lists its fights (`npcdrv.h`).
+- `plugin/paper-mario-ttyd/tools/foe-drops.ts`: how a fight draws what is left behind (`battle_information.c`) and where its odds lie (`npcdrv.h`).
+- `plugin/paper-mario-ttyd/tools/service-pins.ts`: an inn's record (`data_tables.h`) and what the rooms' scripts call the traders (`rels/`).
+- `plugin/paper-mario-ttyd/guide/thing-places.ts`: what each counter sells (`evt_badgeshop.c`, `rels/`) and the flag of each thing that lies in a
+  room.
+- `plugin/paper-mario-ttyd/tools/foe-pictures.ts`: how the Tattle Log takes a foe's picture, and what Smorg hangs on (`win_log.c`).
+- `plugin/paper-mario-ttyd/tools/paper-model.ts`: a character's file (`animdrv.h`) and how the game poses and draws it (`animdrv.c`).
+- `plugin/paper-mario-ttyd/tools/boss-pins.ts`: how a script stands somebody in a room and starts a fight (`evt_npc.c`, `evt_npc.h`).
+- `plugin/paper-mario-ttyd/tools/cast.ts`: what a script's commands do (`evtmgr.h`, `evtmgr_cmd.c`) and how somebody is set up in a room (`evt_npc.h`).
+- `plugin/paper-mario-ttyd/tools/step-pins.ts`: the order of the words each function takes (`mobj_lock.c`, `evt_item.c`, `evt_mobj.c`).
+- `plugin/paper-mario-ttyd/tools/lock-pins.ts`: the order of the words a padlock is set up with (`mobj_lock.c`).
+- `plugin/paper-mario-ttyd/tools/room-things.ts`: the order of the words each function takes (`evt_mobj.c`) and what a shape that
+  stops him is marked with (`hitdrv.h`).
+- `plugin/paper-mario-ttyd/tools/world-map.ts`: the table of the journal's map and where its marks lie (`win_log.c`).
+- `plugin/paper-mario-ttyd/guide/step-spots.ts`: what the rooms' scripts call those they set up (`rels/`).
+- `plugin/paper-mario-ttyd/guide/foe-advice.ts`: which blows a spike, a shell or a floating foe lets through (`battle_mario.c`,
+  `battle_item_data.c`, `battle_damage.c`).
 - `plugin/paper-mario-ttyd/guide/troubles.ts`: the troubles' numbers and flags (`evt_cmd.h`).
 - `plugin/paper-mario-ttyd/guide/story-steps.ts`: the story counter's steps (`evt_story.h`) and which script sets each.
 
@@ -1322,6 +1346,7 @@ struct offsets and sizes, item ids and file formats. Its `src/LZO` is miniLZO (G
   room's script start on (`CWorld.cpp`), and the map's object kinds (`CMappableObject.hpp`).
 - `plugin/metroid-prime-2/tools/script.ts`: a room's blocks and script layers (`CGameArea.cpp`,
   `ScriptLoader.cpp`).
+- `plugin/metroid-prime-2/tools/log.ts`: the tree of the log book, as `CHudDecoInterfaceScan` reads it.
 - `plugin/metroid-prime-2/tools/room-file.ts`: a room's sections (`CGameArea.cpp`).
 - `plugin/metroid/rooms/room-model.ts`: its shapes and materials (`CCubeModel.cpp`,
   `CCubeSurface.cpp`, `CCubeMaterial.cpp`).

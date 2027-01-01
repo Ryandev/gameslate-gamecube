@@ -135,7 +135,7 @@ describe('the small files', () => {
     });
 
     it('TTYD-06: an item’s name is the disc’s own, less the marks that colour it', () => {
-        const image = ttydDisc({}, { 3: 'Odd Key', 125: '<col ff0000ff>Star Thing</col>' });
+        const image = ttydDisc({}, { items: { 3: 'Odd Key', 125: '<col ff0000ff>Star Thing</col>' } });
         const names = readItemNames(openGcDisc(image), image);
         expect([names[0], names[3], names[125]]).toEqual(['', 'Odd Key', 'Star Thing']);
     });

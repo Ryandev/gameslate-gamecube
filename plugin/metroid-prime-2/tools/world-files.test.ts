@@ -1,7 +1,7 @@
 import { Bytes } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { SHOWN } from '../../metroid/room-map.js';
-import { readPickups, readTeleporters, readStanding } from './script.js';
+import { findMapStation, readPickups, readTeleporters, readStanding } from './script.js';
 import { drawnByStation, firstString, isPlace, parseMlvl, parseSavedRelays, type RoomMap } from './world-files.js';
 import { withMetroidModule } from '../../testing/wasm.js';
 
@@ -85,7 +85,7 @@ describe("a room's script", () => {
 
     const first = layer(
         pickup(0x30010, 42),
-        pickup(0x30011, 44, property(0x28c71b54, u32(5))),
+        pickup(0x30011, 44, property(0x28c71b54, u32(5)), property(0xc27ffa8f, u32(0xabc))),
         object('MRLY', 0x30020, [link('DCTV', 0x30010), link('ACTV', 0x30011)], props()),
         object('TEL1', 0x30030, [], props(property(0x31ec14bc, u32(0xabc)), property(0xe0c17804, u32(0xdef)))),
     );
@@ -127,11 +127,18 @@ describe("a room's script", () => {
         ['packed', true],
     ])('gives each pickup its place, item, room for it and relay (%s)', (_, packed) => {
         expect(readPickups(roomOf(packed))).toEqual([
-            { id: 0x30010, at: [1, 2, 3], item: 42, capacity: 1, relays: [0x30020] },
-            { id: 0x30011, at: [1, 2, 3], item: 44, capacity: 5, relays: [0x4030021] },
-            { id: 0x4030012, at: [1, 2, 3], item: 18, capacity: 1, relays: [0x4030022] },
+            { id: 0x30010, at: [1, 2, 3], item: 42, capacity: 1, model: undefined, relays: [0x30020] },
+            { id: 0x30011, at: [1, 2, 3], item: 44, capacity: 5, model: 0xabc, relays: [0x4030021] },
+            { id: 0x4030012, at: [1, 2, 3], item: 18, capacity: 1, model: undefined, relays: [0x4030022] },
         ]);
         expect(readTeleporters(roomOf(packed))).toEqual([{ world: 0xabc, area: 0xdef }]);
+    });
+
+    it('ECHOES-25: has its Map Station where the script has what gives the map', () => {
+        const special = (id: number, does: number, ...at: number[]) => object('SPFN', id, [], props(editor(...at), property(0x95f8d644, u32(does))));
+        const station = layer(special(0x30040, 5, 9, 9, 9), special(0x30041, 6, 1, 2, 3));
+        expect(findMapStation(roomOf(false, { first: station, second }))).toEqual([1, 2, 3]);
+        expect(findMapStation(roomOf(false))).toBeUndefined();
     });
 
     it('ECHOES-20: gives the things that stand for good: there at the start, on a layer that is on, and never taken out', () => {

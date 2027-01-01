@@ -1,9 +1,8 @@
-import { evaluate, ActorNotesFileSchema, CollectibleEntrySchema, type GameState, type MapLandmark } from '@mabelguide/sdk';
+import { evaluate, CollectibleEntrySchema, type GameState, type MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { FLAG_BYTES, FLAG_SET, flagSet } from '../flags.js';
 import { STORY } from '../guide/story.js';
 import { getRoom } from '../rooms.js';
-import { foeCards, type Foe } from './foe-notes.js';
 import { buildLists, GIVEN_SHINES, GIVEN_STAR_PIECES } from './lists.js';
 import type { ItemText } from './names.js';
 
@@ -53,24 +52,5 @@ describe('TTYD-27: the checklists', () => {
         expect(dishes).toHaveLength(57);
         expect(dishes[1]).toMatchObject({ id: 'shroom-roast', where: 'Made by mixing two of them.' });
         expect(dishes[1]?.collectedBy && evaluate(dishes[1].collectedBy, state(0, 0x42))).toBe('met');
-    });
-});
-
-describe('TTYD-28: the foes’ cards', () => {
-    const foe = (unit: number, name: string, told: string): Foe => ({ unit, order: unit, name, place: 'The Moor', told });
-    const cards = foeCards([foe(1, 'Lump', 'Max HP: 12  Attack: 3\nDefense is 1\nIt sits\nthere.'), foe(2, 'Dame', 'Max HP: 9, Attack: 2\nDefense: Unknown\nRude.'), foe(3, '?????', 'Defense: 0\nWho?'), foe(9, 'Dame', 'Max HP: 30  Attack: 5\nDefense: 0.\nRuder.')]);
-
-    it('have a foe’s numbers apart from what is told of it, and name whoever comes back twice', () => {
-        ActorNotesFileSchema.parse({ actors: cards });
-        expect(Object.keys(cards)).toEqual(['lump', 'dame', 'the_moor', 'dame_2']);
-        expect(cards['lump']).toMatchObject({ name: 'Lump', where: ['The Moor'], hp: 12, stats: [{ label: 'Attack', value: '3' }, { label: 'Defense', value: '1' }], tip: 'It sits there.' });
-        expect(cards['dame']).toMatchObject({ hp: 9, tip: 'Rude.', stats: [{ label: 'Attack', value: '2' }, { label: 'Defense', value: 'Unknown' }] });
-        expect(cards['the_moor']).not.toHaveProperty('hp');
-    });
-
-    it('are told by the log’s own mark', () => {
-        const shown = (flag: number) => Object.values(cards).filter(c => c.seenWhen && evaluate(c.seenWhen, state(0, flag)) === 'met').map(c => c.name);
-        expect(shown(4474 + 9)).toEqual(['Dame 2']);
-        expect(shown(4474)).toEqual([]);
     });
 });

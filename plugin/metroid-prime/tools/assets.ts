@@ -3,11 +3,19 @@ import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
 import { frameOf, ORANGE } from '../../metroid/draw.js';
 import { drawFloor, readGround } from '../../metroid/rooms/real-rooms.js';
+import { walkAreas } from '../../metroid/rooms/walk-area.js';
+import { navsOf } from '../../metroid/ways.js';
+import { readWays } from './ways.js';
 import { stacksOf } from '../../metroid/rooms/stacks.js';
 import { PRIME_US_BUILD } from '../source.js';
 import { PRIME_WORLDS, type PrimeWorld } from '../worlds.js';
 import { buildWorldMap, levelsNamed, readRoomPlaces, readRooms, roomsToRead } from './area-map.js';
 import { buildLists, LISTS_ID } from './lists.js';
+import { CREATURES_ID } from '../../metroid/log/creature-pages.js';
+import { LOG_BOOK_ID } from '../../metroid/log/log-list.js';
+import { PICTURES_ID } from '../../metroid/models/item-pictures.js';
+import { buildCreatures, logBookRows } from './book.js';
+import { buildPictures } from './pictures.js';
 import { openPrimePak } from './pak.js';
 
 /*
@@ -28,7 +36,8 @@ function layOut(disc: GcDisc, world: PrimeWorld) {
     const placed = readRooms(pak, world);
     const rooms = readGround(pak, placed, roomsToRead(pak, world));
     const frame = frameOf(placed);
-    return { pak, rooms, frame, ...buildWorldMap(world, placed, stacksOf(rooms, frame)) };
+    const ways = readWays(pak, world, placed);
+    return { pak, rooms, frame, ways, ...buildWorldMap(world, placed, stacksOf(rooms, frame), ways) };
 }
 
 function buildFloor(disc: GcDisc, world: PrimeWorld, id: string): AssetOutput[] {
@@ -38,10 +47,19 @@ function buildFloor(disc: GcDisc, world: PrimeWorld, id: string): AssetOutput[] 
     return drawFloor(pak, rooms, { id, worldId: world.id, floor: level.floor, palette: ORANGE, frame });
 }
 
-const buildListsFile = (disc: GcDisc): AssetOutput => ({
+/** A world's marks, and the ways between its rooms on each of its floors. */
+function buildMarks(disc: GcDisc, world: PrimeWorld): AssetOutput[] {
+    const { rooms, frame, ways, location, levels } = layOut(disc, world);
+    const floors = levels.map(l => ({ id: l.layer.id, rooms: l.floor.rooms.map(r => r.index) }));
+    return [{ kind: 'location', id: world.id, location }, ...navsOf(world.id, floors, ways, walkAreas(rooms, frame))];
+}
+
+const namedWorlds = (disc: GcDisc) => PRIME_WORLDS.map(world => ({ world, rooms: readRoomPlaces(openPrimePak(disc.open(world.pak)), world) }));
+
+const buildListsFile = (disc: GcDisc, named = namedWorlds(disc)): AssetOutput => ({
     kind: 'notes',
     id: LISTS_ID,
-    json: JSON.stringify(buildLists(PRIME_WORLDS.map(world => ({ world, rooms: readRoomPlaces(openPrimePak(disc.open(world.pak)), world) })))),
+    json: JSON.stringify({ ...buildLists(named), [LOG_BOOK_ID]: logBookRows(disc, named) }),
 });
 
 export const primeExtractor = (): AssetExtractor => ({
@@ -54,7 +72,9 @@ export const primeExtractor = (): AssetExtractor => ({
                     ...levelsNamed(w).map(l => ({ id: `${FLOOR}${l.id}`, label: `Map: ${w.name}, ${l.name}`, locations: [w.id] })),
                     { id: `${MAP}${w.id}`, label: `Map: ${w.name}, its marks`, locations: [w.id] },
                 ]),
-                { id: LISTS_ID, label: 'Lists: rooms, tanks, expansions and artifacts' },
+                { id: LISTS_ID, label: 'Lists: rooms, tanks, expansions, artifacts and the log book' },
+                { id: PICTURES_ID, label: 'Pictures: what there is to pick up' },
+                { id: CREATURES_ID, label: 'Creatures: where each lives, and its picture' },
             ],
             notes: [],
         };
@@ -64,9 +84,11 @@ export const primeExtractor = (): AssetExtractor => ({
         guardNotNull(file, 'the Metroid Prime disc image is gone');
         const disc = openGcDisc(file);
         if (id === LISTS_ID) return [buildListsFile(disc)];
+        if (id === PICTURES_ID) return buildPictures(disc);
+        if (id === CREATURES_ID) return buildCreatures(disc, namedWorlds(disc));
         const world = PRIME_WORLDS.find(w => id === `${MAP}${w.id}` || levelsNamed(w).some(l => id === `${FLOOR}${l.id}`));
         guard(world !== undefined, `Metroid Prime has no part ${id}`);
         if (id.startsWith(FLOOR)) return buildFloor(disc, world, id.slice(FLOOR.length));
-        return [{ kind: 'location', id: world.id, location: layOut(disc, world).location }];
+        return buildMarks(disc, world);
     },
 });

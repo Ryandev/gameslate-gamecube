@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Affine3 } from '../../metroid/cursor.js';
-import { readStanding } from './script.js';
+import { findMapStation, readPickups, readStanding } from './script.js';
 
 /* a room written by hand: a header, one section, its script */
 const u32 = (...list: number[]): number[] => list.flatMap(n => [n >>> 24, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff]);
@@ -57,5 +57,21 @@ describe('PRIME-20: what a room’s script places for good', () => {
         ['only told to go', 21, 1],
     ])('leaves out one that is %s by the room', (_, message, left) => {
         expect(standing(roomOf([objectOf(PLATFORM, 1, platform()), objectOf(RELAY, 2, [], [[message, 1]])]))).toHaveLength(left);
+    });
+});
+
+describe('PRIME-23: a pickup in its room', () => {
+    it('has its place, its item and the model it is drawn with', () => {
+        const pickup = [...f32(1, 2, 3), ...zeros(4 * 12), ...u32(21, 5), ...zeros(4 * 4), ...u32(0xabc)];
+        expect(readPickups(roomOf([objectOf(0x11, 9, pickup)]))).toEqual([{ id: 9, at: [1, 2, 3], item: 21, capacity: 5, model: 0xabc }]);
+    });
+});
+
+describe('PRIME-25: a room’s Map Station', () => {
+    const special = (does: number, at: readonly [number, number, number]) => objectOf(0x3a, 1, [...f32(...at), ...zeros(12), ...u32(does)]);
+
+    it('is where the script has what gives the map, and nowhere in a room without', () => {
+        expect(findMapStation(roomOf([special(5, [9, 9, 9]), special(6, [1, 2, 3])]))).toEqual([1, 2, 3]);
+        expect(findMapStation(roomOf([special(5, [9, 9, 9])]))).toBeUndefined();
     });
 });

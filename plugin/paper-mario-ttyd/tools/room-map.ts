@@ -6,10 +6,11 @@ import { reachedWhen } from '../guide/reached.js';
 import type { Room } from '../rooms.js';
 import { lookAt, ONLY_ROOM, toMap } from '../units.js';
 import { WAY } from './pins.js';
-import type { Joint, MapFile, Part } from './map-file.js';
+import type { Joint, MapFile } from './map-file.js';
 import { layOnEdges, ownEdges } from './outline.js';
 import type { PutAway } from './scripts.js';
-import { clearnessOf, isMask, newCanvas, paintPart, skinOf, type Canvas, type Look } from './painter.js';
+import { clearnessOf, isMask, newCanvas, paintPart, skinOf, type Canvas } from './painter.js';
+import { buildRoomMesh, type Drawn } from './room-mesh.js';
 import { dropBlackRound, dropBars, dropIslands, isBacking, isPlaceholder } from './not-the-room.js';
 
 /*
@@ -49,6 +50,8 @@ export interface RoomView {
     readonly texture: (name: string) => RgbaImage | undefined;
     readonly away: PutAway;
     readonly pins: readonly MapLandmark[];
+    /** what there is to use in it */
+    readonly things: NonNullable<MapLayer['things']>;
 }
 
 interface Box {
@@ -263,38 +266,43 @@ function holds(id: string, frame: Box, places: Float32Array): boolean {
     return box.x0 <= frame.x0 && box.x1 >= frame.x1 && box.z0 <= frame.z0;
 }
 
-/** The room as it looks, one pixel at a time: the solid first, then what is seen through. */
-function pictureOf({ room, map, away, texture }: RoomView, frame: Box, { scale, tx, ty }: Affine, height: number): Canvas {
-    const k = PICTURE_W / VIEW_W;
-    const { deep, up } = lookAt(room.id);
-    const s = scale * k;
-    const camera = [s, 0, 0, tx * k, 0, up * s, deep * s, ty * k, 0, deep, -up, 0];
-    const canvas = newCanvas(PICTURE_W, Math.round(height * k));
-    const clear: [Part, Look][] = [];
+/** What of the room is drawn and how, the solid first, then what is seen through. */
+function shownShapes({ room, map, away, texture }: RoomView, frame: Box): Drawn[] {
+    const solid: Drawn[] = [];
+    const clear: Drawn[] = [];
     for (const joint of without(map.drawn, away.drawn)) {
         for (const part of joint.parts()) {
             const clearness = clearnessOf(joint, part.material);
             if (isMask(part, clearness) || isPlaceholder(part) || isBacking(part, clearness, places => holds(room.id, frame, places))) continue;
-            const look: Look = { clearness, cull: joint.cull, alpha: part.material.alpha / 255, skin: skinOf(part.material, texture) };
-            if (clearness === 'clear') clear.push([part, look]);
-            else paintPart(canvas, part, look, camera);
+            (clearness === 'clear' ? clear : solid).push([part, { clearness, cull: joint.cull, alpha: part.material.alpha / 255, skin: skinOf(part.material, texture) }]);
         }
     }
-    for (const [part, look] of clear) paintPart(canvas, part, look, camera);
+    return [...solid, ...clear];
+}
+
+/** The room as it looks, one pixel at a time. */
+function pictureOf(room: string, shapes: readonly Drawn[], { scale, tx, ty }: Affine, height: number): Canvas {
+    const k = PICTURE_W / VIEW_W;
+    const { deep, up } = lookAt(room);
+    const s = scale * k;
+    const camera = [s, 0, 0, tx * k, 0, up * s, deep * s, ty * k, 0, deep, -up, 0];
+    const canvas = newCanvas(PICTURE_W, Math.round(height * k));
+    for (const [part, look] of shapes) paintPart(canvas, part, look, camera);
     dropBlackRound(canvas);
     return canvas;
 }
 
 /** A room's place, picture and outline. */
 export function buildRoomMap(view: RoomView): AssetOutput[] {
-    const { room, map, away, pins } = view;
+    const { room, map, away, pins, things } = view;
     const { id } = room;
     const shapes = without(map.walked, away.walked).map(j => shapeOf(id, j));
     const doors = new Set(pins.filter(p => p.kind === 'exit').map(p => p.id.slice(WAY.length)));
     const frame = shownOf(id, frameOf(shapes, doors), without(map.drawn, away.drawn));
     guard(frame.x0 < frame.x1, () => `${id} has nothing to stand on`);
     const { affine, height, cell } = pageOf(frame);
-    const picture = pictureOf(view, frame, affine, height);
+    const drawn = shownShapes(view, frame);
+    const picture = pictureOf(id, drawn, affine, height);
     const dots = PICTURE_W / VIEW_W;
     const drawnAt = (x: number, z: number): number => {
         const [u, v] = [Math.floor((affine.scale * x + affine.tx) * dots), Math.floor((affine.scale * z + affine.ty) * dots)];
@@ -329,10 +337,12 @@ export function buildRoomMap(view: RoomView): AssetOutput[] {
         headingOffsetDeg: 0,
         headingSign: 1,
         landmarks: [...calibration(affine, 0), ...pins.filter(shown).map(p => ({ area: id, ...p }))],
+        ...(things.length > 0 ? { things: [...things] } : {}),
     };
     const reached = reachedWhen(room.id);
     const location: LocationMeta = { name: room.name, ...(reached ? { reachedWhen: reached } : {}), map: { viewBox: [VIEW_W, height], hysteresisMs: HYSTERESIS_MS, layers: [layer] } };
     return [
+        ...buildRoomMesh(id, drawn),
         { kind: 'image', id, purpose: 'map', encoding: ENCODING, width: picture.width, height: picture.height, pixels: picture.pixels },
         { kind: 'floorplan', id, drawing: { width: VIEW_W, height, layers: [...fill(walls, WALL, WALL_EDGE), ...fill(floors, FLOOR, FLOOR_EDGE)] } },
         { kind: 'location', id, location },

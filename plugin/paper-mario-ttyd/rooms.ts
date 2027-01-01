@@ -94,6 +94,9 @@ const AREAS: readonly (readonly [string, string, readonly (readonly [string, str
 
 export const ROOMS: readonly Room[] = AREAS.flatMap(([area, title, rooms]) => rooms.map(([no, name]) => ({ id: `${area}_${no}`, name: `${title}: ${name}` })));
 
+/** The name of the area a room is in. */
+export const areaOf = (id: string): string => getRoom(id).name.split(':')[0] ?? id;
+
 const BY_ID: ReadonlyMap<string, Room> = new Map(ROOMS.map(r => [r.id, r]));
 
 /* the train's cars are kept three times over, by day, at dusk and by night: one place each */

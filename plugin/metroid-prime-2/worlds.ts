@@ -17,6 +17,8 @@ export interface Prime2World {
     readonly rooms: number;
     /** the rooms with an elevator, and the world each goes to: its own, for the one inside it */
     readonly lifts: Readonly<Record<number, Prime2WorldId>>;
+    /** the rooms with a Map Station */
+    readonly mapStations: readonly number[];
     /** the rooms only a cutscene is in: the game's map never shows them, and no list counts them */
     readonly scenes: readonly number[];
     /** how many floors each half's map takes, as its rooms lie over each other: a build of any other count fails */
@@ -35,12 +37,12 @@ export const PRIME2_WORLDS: readonly Prime2World[] = [
         pak: 'Metroid1.pak',
         rooms: 63,
         lifts: { 9: 'great-temple', 24: 'agon-wastes', 30: 'torvus-bog', 32: 'great-temple', 42: 'great-temple', 51: 'sanctuary-fortress', 54: 'great-temple' },
-        scenes: [41, 47, 50, 53, 56, 58],
+        mapStations: [6, 43], scenes: [41, 47, 50, 53, 56, 58],
         floors: { aether: 2, dark: 1 },
     },
-    { mlvl: 0x863fcd72, id: 'great-temple', name: 'Great Temple', darkName: 'Sky Temple', pak: 'Metroid2.pak', rooms: 12, lifts: { 0: 'temple-grounds', 6: 'temple-grounds', 8: 'temple-grounds' }, scenes: [], floors: { aether: 2, dark: 2 } },
-    { mlvl: 0x42b935e4, id: 'agon-wastes', name: 'Agon Wastes', darkName: 'Dark Agon Wastes', pak: 'Metroid3.pak', rooms: 72, lifts: { 0: 'temple-grounds', 19: 'torvus-bog', 45: 'sanctuary-fortress' }, scenes: [44], floors: { aether: 2, dark: 2 } },
-    { mlvl: 0x3dfd2249, id: 'torvus-bog', name: 'Torvus Bog', darkName: 'Dark Torvus Bog', pak: 'Metroid4.pak', rooms: 70, lifts: { 0: 'temple-grounds', 33: 'agon-wastes', 69: 'sanctuary-fortress' }, scenes: [49], floors: { aether: 4, dark: 4 } },
+    { mlvl: 0x863fcd72, id: 'great-temple', name: 'Great Temple', darkName: 'Sky Temple', pak: 'Metroid2.pak', rooms: 12, lifts: { 0: 'temple-grounds', 6: 'temple-grounds', 8: 'temple-grounds' }, mapStations: [], scenes: [], floors: { aether: 2, dark: 2 } },
+    { mlvl: 0x42b935e4, id: 'agon-wastes', name: 'Agon Wastes', darkName: 'Dark Agon Wastes', pak: 'Metroid3.pak', rooms: 72, lifts: { 0: 'temple-grounds', 19: 'torvus-bog', 45: 'sanctuary-fortress' }, mapStations: [3], scenes: [44], floors: { aether: 2, dark: 2 } },
+    { mlvl: 0x3dfd2249, id: 'torvus-bog', name: 'Torvus Bog', darkName: 'Dark Torvus Bog', pak: 'Metroid4.pak', rooms: 70, lifts: { 0: 'temple-grounds', 33: 'agon-wastes', 69: 'sanctuary-fortress' }, mapStations: [18], scenes: [49], floors: { aether: 4, dark: 4 } },
     {
         mlvl: 0x1baa96c2,
         id: 'sanctuary-fortress',
@@ -49,7 +51,7 @@ export const PRIME2_WORLDS: readonly Prime2World[] = [
         pak: 'Metroid5.pak',
         rooms: 67,
         lifts: { 0: 'temple-grounds', 19: 'agon-wastes', 25: 'torvus-bog', 54: 'sanctuary-fortress', 65: 'sanctuary-fortress' },
-        scenes: [62],
+        mapStations: [9], scenes: [62],
         floors: { aether: 2, dark: 2 },
     },
 ];

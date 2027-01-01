@@ -36,7 +36,7 @@ export type Rect = readonly [number, number, number, number];
 const WHITE: Rect = [1, 1, 2, 2];
 
 /* GXTexWrapMode (clamp, repeat, mirror) to the shader's (repeat, mirror, clamp) */
-const SHADER_WRAP = [2, 0, 1] as const;
+export const SHADER_WRAP = [2, 0, 1] as const;
 
 /** A texture shrunk by whole steps of two (each texel the mean of its block) until it fits `max`. */
 export function shrink(img: RgbaImage, max: number): RgbaImage {
@@ -146,8 +146,6 @@ export function buildMesh(scenery: Scenery, frame: LayerFrame, texture: (key: st
     const atlas = new Atlas();
     const opaque: number[][] = [];
     const xlu: number[][] = [];
-    const min = [Infinity, Infinity, Infinity];
-    const max = [-Infinity, -Infinity, -Infinity];
     for (const t of scenery.triangles) {
         if (!inBand(t, frame.band) || !touches(t, box)) continue;
         const n = shownNormal(t);
@@ -158,10 +156,6 @@ export function buildMesh(scenery: Scenery, frame: LayerFrame, texture: (key: st
         const rect = key === undefined ? WHITE : atlas.rect(key, () => texture(key), t.transparency);
         const see = t.transparency === 'translucent';
         for (const v of t.v) {
-            [v.x, v.y, v.z].forEach((p, k) => {
-                min[k] = Math.min(min[k] ?? p, p);
-                max[k] = Math.max(max[k] ?? p, p);
-            });
             const alpha = see ? Math.max(XLU_ALPHA_MIN, Math.min(XLU_ALPHA_MAX, v.a)) : 255;
             (see ? xlu : opaque).push([
                 v.x, v.y, v.z, tex ? v.u : 0.5, tex ? v.v : 0.5,
@@ -172,7 +166,7 @@ export function buildMesh(scenery: Scenery, frame: LayerFrame, texture: (key: st
         }
     }
     if (!opaque.length && !xlu.length) return undefined;
-    return { mesh: pack(opaque, xlu, min, max), atlas: atlas.image() };
+    return { mesh: packMesh(opaque, xlu), atlas: atlas.image() };
 }
 
 function touches(t: SceneTriangle, box: ReturnType<typeof frameWorld>): boolean {
@@ -182,8 +176,11 @@ function touches(t: SceneTriangle, box: ReturnType<typeof frameWorld>): boolean 
     );
 }
 
-function pack(opaque: number[][], xlu: number[][], min: readonly number[], max: readonly number[]): Uint8Array {
+/** The file of a mesh: its corners, each its place, its texture's (u, v), that texture's place in the atlas, a colour and two wraps. */
+export function packMesh(opaque: readonly (readonly number[])[], xlu: readonly (readonly number[])[]): Uint8Array {
     const all = [...opaque, ...xlu];
+    const ends = (pick: (a: number, b: number) => number, from: number) => [0, 1, 2].map(k => all.reduce((end, v) => pick(end, v[k] ?? 0), from));
+    const [min, max] = [ends(Math.min, Infinity), ends(Math.max, -Infinity)];
     const out = new Uint8Array(HEADER_BYTES + all.length * VERTEX_BYTES);
     const view = new DataView(out.buffer);
     out.set([0x47, 0x53, 0x33, 0x44]);

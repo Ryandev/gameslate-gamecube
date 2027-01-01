@@ -6,6 +6,7 @@ import { ttydPack } from '../pack.js';
 import { ROOMS } from '../rooms.js';
 import { toMap } from '../units.js';
 import { ttydExtractor } from './assets.js';
+import { inBytes } from './step-pins.js';
 
 const [WAYS, ITEM, SAVE, HEART, CHEST, PANEL, SHINE, BLOCK, BRICK, SHOP, HIDE] = [
     0x8007a50c, 0x800aa400, 0x80066dd4, 0x800670e4, 0x80067a4c, 0x80064944, 0x80066238, 0x8006663c, 0x8006598c, 0x800ef604, 0x80038468,
@@ -27,6 +28,7 @@ const DRAWN: FakeShape[] = [
 ];
 const WALKED: FakeShape[] = [street, back, house, door, { name: 'net', strip: floor(-2000, 2000, -3000, 0, 100) }];
 
+const STANDS = 0x80053158;
 const AREA: FakeArea = {
     rooms: { nok_00: 'enter', nok_01: 'enter2' },
     scripts: {
@@ -51,6 +53,8 @@ const AREA: FakeArea = {
             call(BLOCK, 'b2', -90, 60, 70, 121, 0, flag(54)),
             call(BRICK, 'k', -95, 60, 70, 50, 0, 0, flag(55)),
             call(SHOP, { own: 'shelf' }),
+            /* whose job is his room's */
+            call(STANDS, inBytes('836d8352836d835246'), 140, 0, 60),
             /* what only a job of the Trouble Center keeps track of, in the first and the last of its flags */
             call(ITEM, 'j0', 3, 300, 0, 50, 16, flag(5405), 0),
             call(CHEST, 'j1', 310, 0, 60, 0, 0, { own: 'gives' }, flag(5421)),
@@ -78,14 +82,14 @@ const disc = ttydDisc(
         'rel/nok.rel': buildArea(AREA),
         'rel/jon.rel': buildArea({ rooms: { jon_00: 'pit' }, scripts: { pit: [call(CHEST, 'c', 0, 0, 0, 0, 0, 0, flag(60))] } }),
     },
-    NAMES,
+    { items: NAMES },
 );
 
 function made(room: string) {
     const outputs = ttydExtractor().buildAsset(`map.${room}`, [disc]);
     const place = outputs.find(o => o.kind === 'location');
     const layer = place?.kind === 'location' ? place.location.map?.layers[0] : undefined;
-    const picture = outputs.find(o => o.kind === 'image');
+    const picture = outputs.find(o => o.kind === 'image' && o.purpose === 'map');
     const plan = outputs.find(o => o.kind === 'floorplan');
     if (!layer || picture?.kind !== 'image' || plan?.kind !== 'floorplan') throw new Error('no map');
     const [scale = 0, , tx = 0, , , ty = 0] = layer.affine;
@@ -108,6 +112,9 @@ describe('the list of parts', () => {
             assets: [
                 { id: 'icons', label: 'Pictures of what you carry' },
                 { id: 'foes', label: 'Notes on the enemies' },
+                { id: 'foe-pictures', label: 'Pictures of the enemies' },
+                { id: 'people-pictures', label: 'Pictures of the people' },
+                { id: 'world-map', label: 'The painted map of the world' },
                 { id: 'lists', label: 'Checklists' },
                 ...['jon_00', 'nok_00', 'nok_01'].map(id => ({ id: `map.${id}`, label: `Map: ${id}`, locations: [id] })),
             ],
@@ -123,8 +130,8 @@ describe('the list of parts', () => {
 });
 
 describe('a room’s map', () => {
-    it('TTYD-04: one picture, one outline and a place, in one frame', () => {
-        expect(nok.outputs.map((o: AssetOutput) => o.kind)).toEqual(['image', 'floorplan', 'location']);
+    it('TTYD-04, TTYD-58: its shapes with their textures, one picture, one outline and a place, in one frame', () => {
+        expect(nok.outputs.map((o: AssetOutput) => (o.kind === 'image' ? o.purpose : o.kind))).toEqual(['atlas', 'mesh', 'map', 'floorplan', 'location']);
         expect(nok.layer).toMatchObject({ id: 'nok_00', name: 'Petalburg: west side', svg: 'maps/nok_00.svg' });
     });
 

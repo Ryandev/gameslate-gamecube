@@ -1,7 +1,13 @@
 import { guardNotNull, type Catalogue, type ReferenceEntry, type ReferenceSection } from '@mabelguide/sdk';
 import { flagSet } from '../flags.js';
 import { BADGES, costOf } from '../items.js';
+import { FOES } from './foes.js';
+import { WHO_IS_WHO } from './people.js';
+import { MAP_READ, MARIO_MOVES, PARTNER_MOVES_PAGE, STAR_MOVES } from './moves.js';
+import { ON_SCREEN } from './screen.js';
 import { past, STAR_TAKEN } from './story.js';
+import { BEFORE, TALE } from './tale.js';
+import { WAYS_ON } from './ways-on.js';
 
 /* The Ref page: the buttons, how the game works and what the badges do, in our own words. */
 
@@ -114,7 +120,7 @@ export function effectOf(id: string): string {
     return `For your partner. ${same}`;
 }
 
-const badgeEntry = (prefix: string) => (b: (typeof BADGES)[number]): ReferenceEntry => ({
+export const badgeEntry = (prefix: string) => (b: (typeof BADGES)[number]): ReferenceEntry => ({
     id: `${prefix}${b.id}`,
     title: b.name,
     badge: `${costOf(b)} BP`,
@@ -124,15 +130,20 @@ const badgeEntry = (prefix: string) => (b: (typeof BADGES)[number]): ReferenceEn
 
 export const HOW_TO_PLAY: ReferenceSection = { id: 'how_to_play', title: 'How to play', pad: 'gamecube', entries: [...HOW] };
 export const BADGE_BOOK: ReferenceSection = { id: 'badge-book', title: 'Badges', intro: 'What each badge does, and the Badge Points it takes to wear.', entries: BADGES.map(badgeEntry('badge-')) };
-/** What a badge does, told where it is tapped under Items. */
-export const ITEM_GUIDE: ReferenceEntry[] = BADGES.map(badgeEntry('guide-'));
 
-export const FOES = { id: 'foes', title: 'Enemies', intro: 'A foe is named once Goombella has used her Tattle on it, as in the game’s own log.' };
+export const REFERENCE: readonly ReferenceSection[] = [BEFORE, TALE, WHO_IS_WHO, HOW_TO_PLAY, MARIO_MOVES, PARTNER_MOVES_PAGE, STAR_MOVES, WAYS_ON, BADGE_BOOK];
 
 export const MANUAL: NonNullable<Catalogue['manual']> = {
     sections: [
+        { id: 'story', kind: 'story', title: 'Story', ref: BEFORE.id, soFar: TALE.id },
+        { id: 'people', kind: 'people', title: 'People', ref: WHO_IS_WHO.id },
         { id: 'play', kind: 'controls', title: 'How to play', ref: HOW_TO_PLAY.id },
+        ON_SCREEN,
         { id: 'badges', kind: 'items', title: 'Badges', ref: BADGE_BOOK.id },
         { id: 'enemies', kind: 'bestiary', title: 'Enemies', ref: FOES.id },
+        { id: 'mario-moves', kind: 'moves', title: 'Mario’s moves', ref: MARIO_MOVES.id },
+        { id: 'partner-moves', kind: 'moves', title: 'Partners’ moves', ref: PARTNER_MOVES_PAGE.id },
+        { id: 'star-moves', kind: 'moves', title: 'Star moves', ref: STAR_MOVES.id, revealWhen: MAP_READ },
+        { id: 'ways-on', kind: 'obstacles', title: 'What is in the way', ref: WAYS_ON.id },
     ],
 };

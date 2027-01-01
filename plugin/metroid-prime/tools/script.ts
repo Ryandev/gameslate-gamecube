@@ -1,7 +1,8 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): the room and script layouts as its CGameArea and ScriptLoader read them */
 import { guard } from '@mabelguide/sdk';
 import type { ByteRange } from '../../gamecube/disc.js';
-import { withoutLayer } from '../../metroid/area-bits.js';
+import { layerOf, withoutLayer } from '../../metroid/area-bits.js';
+import { switchesOf, type LayerController, type LayerSwitch } from '../../metroid/log/layer-switches.js';
 import { Cursor, inWorld, type Affine3, type Vec3 } from '../../metroid/cursor.js';
 import type { PlacedThing, ThingCollision } from '../../metroid/rooms/room-file.js';
 import { openRoom } from './room-file.js';
@@ -17,6 +18,13 @@ const PICKUP = 0x11;
 const WORLD_TELEPORTER = 0x62;
 /* a pickup's turn, size, box and the box's place, between its place and its item */
 const PICKUP_SHAPE_BYTES = 4 * 12;
+/* how much it gives, how likely it is, how long it stays and how long it takes to go, between its capacity and its model */
+const PICKUP_LOT_BYTES = 4 * 4;
+/* what does one of many things by a number (CScriptSpecialFunction): for a Map Station, give the map */
+const SPECIAL_FUNCTION = 0x3a;
+const MAP_STATION = 6;
+/* its turn, between its place and that number */
+const TURN_BYTES = 12;
 
 export interface PickupObject {
     /** the object's id in its room, its layer among its bits */
@@ -27,6 +35,8 @@ export interface PickupObject {
     readonly item: number;
     /** how much more of it Samus can hold: 0 for a drop that only refills */
     readonly capacity: number;
+    /** the model (CMDL) it is drawn with */
+    readonly model: number;
 }
 
 /** What an object does as another comes to a state: a message to a target. */
@@ -40,11 +50,11 @@ export interface ScriptObject {
     /** its id in its room, its layer among its bits */
     readonly id: number;
     readonly links: readonly ScriptLink[];
-    /** at the first of its properties after its editor name */
+    /** at the first of its properties after its editor name, and ending with them */
     readonly properties: Cursor;
 }
 
-function readObject(kind: number, c: Cursor): ScriptObject {
+function readObject(kind: number, c: Cursor, end: number): ScriptObject {
     const id = c.u32();
     const links = c.list(c.u32(), () => {
         c.skip(4);
@@ -53,8 +63,7 @@ function readObject(kind: number, c: Cursor): ScriptObject {
     c.u32();
     const nameEnd = c.bytes.indexOf(0, c.at);
     guard(nameEnd >= 0, "an object's name has no end");
-    c.at = nameEnd + 1;
-    return { kind, id, links, properties: c };
+    return { kind, id, links, properties: new Cursor(c.bytes.subarray(0, end), nameEnd + 1) };
 }
 
 /** What `read` makes of every object of the wanted kinds in a room's script, on any of its layers. */
@@ -74,7 +83,7 @@ export function readObjects<T>(room: ByteRange, wanted: (kind: number) => boolea
             c.skip(1);
             const next = c.u32();
             const end = c.at + next;
-            if (wanted(kind)) found.push(read(readObject(kind, c)));
+            if (wanted(kind)) found.push(read(readObject(kind, c, end)));
             c.at = end;
         }
         layerAt += size;
@@ -85,11 +94,25 @@ export function readObjects<T>(room: ByteRange, wanted: (kind: number) => boolea
 function readPickup({ id, properties: c }: ScriptObject): PickupObject {
     const at: Vec3 = [c.f32(), c.f32(), c.f32()];
     c.skip(PICKUP_SHAPE_BYTES);
-    return { id, at, item: c.u32(), capacity: c.u32() };
+    const [item, capacity] = [c.u32(), c.u32()];
+    c.skip(PICKUP_LOT_BYTES);
+    return { id, at, item, capacity, model: c.u32() };
 }
 
 /** Every pickup a room's script places. */
 export const readPickups = (room: ByteRange): PickupObject[] => readObjects(room, kind => kind === PICKUP, readPickup);
+
+/** Where a room's Map Station is, in the game's axes; undefined in a room with none. */
+export const findMapStation = (room: ByteRange): Vec3 | undefined =>
+    readObjects(
+        room,
+        kind => kind === SPECIAL_FUNCTION,
+        ({ properties: c }) => {
+            const at = vecOf(c);
+            c.skip(TURN_BYTES);
+            return c.u32() === MAP_STATION ? at : undefined;
+        },
+    ).find(at => at !== undefined);
 
 /** The worlds (MLVL ids) a room's script can send Samus to. */
 export const readTeleporters = (room: ByteRange): number[] =>
@@ -103,9 +126,30 @@ export const readTeleporters = (room: ByteRange): number[] =>
         },
     );
 
+/* of a special function: turns a layer of a room's script, on or off by what it is sent */
+const LAYER_CONTROLLER = 16;
+const TURNS: Readonly<Record<number, boolean>> = { 7: true, 5: false };
+
+/** A special function that turns a layer: past its turn and what it does, a text and three numbers, then the room and the layer. */
+function findController({ kind, id, properties: c }: ScriptObject): LayerController | undefined {
+    if (kind !== SPECIAL_FUNCTION) return undefined;
+    vecOf(c);
+    c.skip(TURN_BYTES);
+    if (c.u32() !== LAYER_CONTROLLER) return undefined;
+    const textEnd = c.bytes.indexOf(0, c.at);
+    guard(textEnd >= 0, 'a special function’s text has no end');
+    c.at = textEnd + 1 + 3 * 4;
+    return { id, room: c.u32(), layer: c.u32() };
+}
+
+/** The layers a room's script turns on or off, its own and other rooms'; `relays` are sent to it from its world. */
+export function readSwitches(room: ByteRange, relays: readonly ScriptLink[]): LayerSwitch[] {
+    const all = readObjects(room, () => true, o => ({ links: o.links, controller: findController(o) }));
+    return switchesOf(all.flatMap(o => o.controller ?? []), [...all.flatMap(o => o.links), ...relays], message => TURNS[message]);
+}
+
 /* what takes a thing out of its room: switched off or over, or broken bit by bit (EScriptObjectMessage) */
 const REMOVES: ReadonlySet<number> = new Set([4, 5, 17]);
-const LAYER_SHIFT = 26;
 const NO_FILE = 0xffffffff;
 const WORD = 4;
 /* an animation: its character's file, which of its looks and its first move */
@@ -206,7 +250,7 @@ export function readStanding(room: ByteRange, transform: Affine3, startsOn: (lay
         () => true,
         ({ kind, id, links, properties }) => {
             for (const l of links) if (REMOVES.has(l.message)) removed.add(withoutLayer(l.target));
-            if ((kind !== ACTOR && kind !== PLATFORM) || !startsOn(id >>> LAYER_SHIFT)) return [];
+            if ((kind !== ACTOR && kind !== PLATFORM) || !startsOn(layerOf(id))) return [];
             const { active, ...thing } = kind === ACTOR ? readActor(properties, transform) : readPlatform(properties, transform);
             return active && thing.model !== NO_FILE ? [{ id, thing }] : [];
         },
