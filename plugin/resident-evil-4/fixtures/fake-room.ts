@@ -241,11 +241,11 @@ export function buildMessages(texts: ReadonlyArray<readonly number[]>): Uint8Arr
     return w.done();
 }
 
-export function buildPeople(people: ReadonlyArray<{ readonly kind: number; readonly room: number; readonly at: Point3; readonly unused?: boolean }>): Uint8Array {
+export function buildPeople(people: ReadonlyArray<{ readonly kind: number; readonly room: number; readonly at: Point3; readonly type?: number; readonly carries?: number; readonly begins?: number; readonly manner?: number; readonly unused?: boolean }>): Uint8Array {
     const w = writer();
     for (const p of people) {
         const start = w.length;
-        w.u8(p.unused ? 0 : 1).u8(p.kind).pad(start + 0xc);
+        w.u8(p.unused ? 0 : 1).u8(p.kind).u8(p.type ?? 0).u8(p.begins ?? 0).u32(p.carries ?? 0).pad(start + 0xb).u8(p.manner ?? 0);
         for (const n of p.at) w.u16(n / 10);
         w.pad(start + 0x18).u16(p.room).pad(start + 0x20);
     }

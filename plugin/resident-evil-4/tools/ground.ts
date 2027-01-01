@@ -200,7 +200,8 @@ class Cells {
     }
 
     private stands(index: number, { y, drawn }: Floor): boolean {
-        return drawn && !(this.walls[index] ?? []).some(([low, high]) => high > y + KNEE && low < y + HEAD);
+        const walls = this.walls[index];
+        return drawn && !walls?.some(([low, high]) => high > y + KNEE && low < y + HEAD);
     }
 
     /** The floor a spot is over, in the nearest cell that has one a player can stand in. */
@@ -225,18 +226,22 @@ class Cells {
     walkFrom(spot: Corner, most = Infinity): void {
         const start = this.findFloor(spot);
         if (!start || start.floor.reached) return;
-        const waiting = [start];
         const walked = [start.floor];
+        /* the floors still to walk on from, the last found first, and each one's cell: a sea has millions, so no object is made for each */
+        const floors = [start.floor];
+        const cells = [start.index];
         start.floor.reached = true;
-        for (let from = waiting.pop(); from; from = waiting.pop()) {
-            const [i, j] = [from.index % this.across, Math.floor(from.index / this.across)];
+        for (let from = floors.pop(), cell = cells.pop(); from && cell !== undefined; from = floors.pop(), cell = cells.pop()) {
+            const i = cell % this.across;
+            const j = Math.floor(cell / this.across);
             for (const [di, dj] of NEXT) {
                 const index = this.index(i + di, j + dj);
-                for (const floor of index < 0 ? [] : this.floorsAt(index)) {
-                    if (floor.reached || Math.abs(floor.y - from.floor.y) > STEP || !this.stands(index, floor)) continue;
+                for (const floor of index < 0 ? NONE : this.floorsAt(index)) {
+                    if (floor.reached || Math.abs(floor.y - from.y) > STEP || !this.stands(index, floor)) continue;
                     floor.reached = true;
                     walked.push(floor);
-                    waiting.push({ index, floor });
+                    floors.push(floor);
+                    cells.push(index);
                 }
             }
         }

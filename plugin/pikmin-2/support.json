@@ -103,7 +103,8 @@
         },
         "map.enemyPictures": {
             "state": "partial",
-            "note": "Above ground, the game’s own picture for every kind the Map draws; none down a cave, which has no map."
+            "count": { "have": 15, "of": 31, "missing": ["Dwarf Bulborbs", "Full-grown Bulborbs", "Spotty and Dwarf Bulbears", "The Bulbmin family", "Sheargrubs and Shearwigs", "Flint and Glint Beetles, Doodlebug", "Wollywogs", "Fiery and Watery Blowhogs", "Puffy and Withering Blowhogs", "Swooping and Bumbling Snitchbugs", "Cannon Beetle Larvae", "Dweevils", "Jellyfloats", "Breadbugs", "Mitites", "Candypop Buds"] },
+            "note": "Pages of several kinds, each kind with its own picture; Candypop Buds are no enemy. Caves have no map."
         },
         "map.enemyHealthBars": {
             "state": "partial",

@@ -123,11 +123,15 @@ reader and the Map, round 2 (2026-12-31) the water, the areas he has left, Missi
 - **PIKMIN-52** The chat has hints of its own for whatever Next says in an area: a nudge, the place or the one trick, then
   the whole of it. The first two name no ship part, creature or area. _(the lead, 2027-01-01)_
 - **PIKMIN-53** Each creature but Goolix has a picture, made on the player's PC from its model on the disc, in Ref and on its
-  card. The Map keeps its plain marks; one word in `guide/creature-notes.ts` puts the pictures there. _(the lead,
-  2027-01-01)_
+  card, and as its mark on the Map. Goolix keeps the plain mark. _(the maintainer, 2027-01-01: an enemy's own
+  picture is its mark on the Map in every game that has the pictures, but for The Wind Waker and Blasphemous)_
 - **PIKMIN-54** Missions lists the best results the memory card keeps, five of each: parts and days, Pikmin alive at the end, and
   Pikmin lost, which the game counts only with all 30 parts home. There is no list before a game on the card has ended, and Challenge Mode's are left out. _(the
   lead, 2027-01-01)_
 - **PIKMIN-55** With a question go where he is, his health, the day and what is left of it, the Pikmin with him and in each
   Onion he has, and the step that is next. _(the lead, 2027-01-01)_
+- **PIKMIN-56** One nobody expects has "?" and the plain mark on the Map, and no picture, until he has met it (PIKMIN-38), at every
+  spoiler level. _(the lead, 2027-01-01)_
+- **PIKMIN-57** A creature as dark as the ground of its mark has a thin pale rim there, and nowhere else: Ref and its card show it
+  as the game draws it. _(the lead, 2027-01-01)_
 - **PIKMIN-27** The AI is told the area, the day, the parts and the Pikmin. _(the lead, 2026-12-30)_

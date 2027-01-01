@@ -1,32 +1,47 @@
-import { guard, themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
+import { guard, themeFromSeeds, type Catalogue, type Condition, type GamePack, type GameState } from '@mabelguide/sdk';
 import { FOUND, foundCounters, shinesIn, blueCoinsIn, TO_TRADE } from './found.js';
-import { beenTo, nozzleMet, yoshiFound } from './guide/conditions.js';
+import { checklists } from './guide/checklists.js';
+import { nozzleMet, sinceIn, sinceYoshi } from './guide/conditions.js';
+import { CREATURE_LIST, CREATURE_NOTES } from './guide/creature-notes.js';
+import { itemGuide } from './guide/item-guide.js';
 import { manual, reference } from './guide/manual.js';
 import { missions, missionSections } from './guide/missions.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { ICON, LOGO, plateOf, YOSHI_ITEM } from './icons.js';
 import { EPISODE_COUNTER, FLAG_SET } from './flags.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
-import { SUNSHINE_GAME_ID, SUNSHINE_MENUS_ID } from './source.js';
-import { AREA, episodesOf, PLACES } from './stages.js';
+import { SUNSHINE_GAME_ID } from './source.js';
+import { AREA, episodesOf, PLACES, SUNSHINE_MENUS_ID } from './stages.js';
 import { episodeWords } from './words.js';
 
 const SHINES_IN_ALL = 120;
 const BLUE_COINS_IN_ALL = 240;
 
+const PLAYING: Condition = { not: { at: SUNSHINE_MENUS_ID } };
+/**
+ * Questions of the game's own for the chat; none in the menus. The app shows four at most, its own "Next step here" last:
+ * the one with a time of its own comes first, and only three always hold.
+ */
+const CHIPS: Catalogue['chips'] = [
+    { id: 'trade', label: 'Are my blue coins worth a trip?', prompt: 'In Super Mario Sunshine I have {counter:blueCoinsToTrade} blue coins to trade. What do I get for them, where, and what else can I do on the way?', when: { counter: TO_TRADE, gte: 10 } },
+    { id: 'blue-coins-here', label: 'Where do I look for blue coins here?', prompt: 'In Super Mario Sunshine I am in {location}. What kinds of place hide blue coins here, and which of those haven’t I found? Please name one at a time.', when: PLAYING },
+    { id: 'beat-it', label: 'How do I beat what is near me?', prompt: 'In Super Mario Sunshine I am in {location}. How do I beat the enemies near me with the nozzle I have?', when: PLAYING },
+    { id: 'hundred', label: 'Where do 100 coins come easiest?', prompt: 'In Super Mario Sunshine I am in {location} and have {counter:coins} coins. Where do I find enough here for the Shine Sprite for 100 coins?', when: PLAYING },
+];
+
 export const catalogue: Catalogue = {
     items: [
         /* had from the start: faded while another is on, never a question mark */
-        { id: ICON.squirt, label: 'Squirt Nozzle', icon: ICON.squirt, revealWhen: beenTo(AREA.plaza) },
-        { id: ICON.hover, label: 'Hover Nozzle', icon: ICON.hover, revealWhen: beenTo(AREA.plaza) },
+        { id: ICON.squirt, label: 'Squirt Nozzle', icon: ICON.squirt, revealWhen: sinceIn(AREA.plaza) },
+        { id: ICON.hover, label: 'Hover Nozzle', icon: ICON.hover, revealWhen: sinceIn(AREA.plaza) },
         { id: ICON.rocket, label: 'Rocket Nozzle', icon: ICON.rocket, revealWhen: nozzleMet('rocket') },
         { id: ICON.turbo, label: 'Turbo Nozzle', icon: ICON.turbo, revealWhen: nozzleMet('turbo') },
-        { id: YOSHI_ITEM, label: 'Yoshi', short: 'Yoshi', revealWhen: yoshiFound },
+        { id: YOSHI_ITEM, label: 'Yoshi', icon: YOSHI_ITEM, revealWhen: sinceYoshi },
     ],
     counters: [
         { id: 'health', label: 'Health', role: 'health', max: 'healthMax' },
         { id: 'healthMax', label: 'Full health', amount: true },
-        { id: 'water', label: 'Water', max: 'waterMax', format: 'percent' },
+        { id: 'water', label: 'Water', max: 'waterMax', format: 'percent', amount: true },
         { id: 'waterMax', label: 'Full tank', amount: true },
         { id: 'lives', label: 'Lives', icon: ICON.mario, amount: true },
         { id: 'coins', label: 'Coins', icon: ICON.coin, amount: true },
@@ -51,11 +66,13 @@ export const catalogue: Catalogue = {
     ],
     missions: [...missions],
     missionSections,
-    collectibles: [],
+    collectibles: [...checklists],
+    itemGuide: [...itemGuide],
     reference,
     manual,
     walkthrough,
-    chips: [],
+    actorNotes: { file: `notes/${CREATURE_NOTES}.json`, reference: CREATURE_LIST },
+    chips: CHIPS,
     /* the game's own picture of each, on a pale plate that shows on dark water */
     pinRules: [
         { id: 'shine-pin', match: { label: 'Shine Sprite' }, icon: plateOf(ICON.shine) },
@@ -71,9 +88,31 @@ export const catalogue: Catalogue = {
         { id: PIN_CATEGORIES.red, label: 'Red Coins', shownByDefault: true, icon: 'item' },
         { id: PIN_CATEGORIES.ways, label: 'Ways in and out', shownByDefault: true, icon: 'exit' },
         { id: PIN_CATEGORIES.nozzles, label: 'Nozzle boxes', shownByDefault: true, icon: 'weapon', doneWord: 'Unlocked', stillAPlace: true },
-        { id: PIN_CATEGORIES.eggs, label: 'Yoshi eggs', shownByDefault: true, icon: 'npc' },
+        { id: PIN_CATEGORIES.eggs, label: 'Yoshi eggs', shownByDefault: true, icon: 'start' },
+        { id: PIN_CATEGORIES.people, label: 'People', shownByDefault: true, icon: 'npc' },
     ],
 };
+
+/** The creatures the Map shows, each kind once. */
+function creaturesNear({ enemies = [] }: GameState): string[] {
+    const many = new Map<string, number>();
+    for (const { label } of enemies) many.set(label, (many.get(label) ?? 0) + 1);
+    return many.size === 0 ? [] : [`Enemies in this place: ${[...many].map(([name, n]) => (n === 1 ? name : `${name} (${n})`)).join(', ')}`];
+}
+
+/** What he has on, and what is in the tank. */
+function wornLine({ inventory = [], counters: c = {} }: GameState): string {
+    const names = inventory.flatMap(id => catalogue.items.filter(i => i.id === id).map(i => i.label));
+    const water = c['water'] === undefined || !c['waterMax'] ? '' : `; the tank is ${Math.round((100 * c['water']) / c['waterMax'])}% full`;
+    return names.length === 0 ? 'Without FLUDD' : `With him: ${names.join(' and ')}${water}`;
+}
+
+/** What is found of the area he is in. */
+function foundHere(area: number, c: Readonly<Record<string, number>>): string[] {
+    const here = FOUND.find(f => f.area === (area === AREA.airstrip ? AREA.plaza : area));
+    const [shines, blue] = here ? [c[shinesIn(here.id)], c[blueCoinsIn(here.id)]] : [];
+    return here && shines !== undefined && blue !== undefined ? [`Found in ${here.name}: ${shines} of ${here.shines.length} Shine Sprites, ${blue} of ${here.blueCoins} blue coins`] : [];
+}
 
 function describeState(state: GameState): string[] {
     if (state.locationId === SUNSHINE_MENUS_ID) return ['In the menus'];
@@ -86,7 +125,10 @@ function describeState(state: GameState): string[] {
     return [
         `In ${place.name}${episodes ? `, ${episodeWords(episodes).toLowerCase()}` : ''}`,
         `${c['health']} of ${c['healthMax']} health`,
-        `${c['shines']} Shine Sprites, ${c['blueCoins']} blue coins and ${c['lives']} lives`,
+        `${c['shines']} Shine Sprites, ${c['blueCoins']} blue coins and ${c['lives']} lives; ${c['coins']} coins and ${c['redCoins']} red coins here`,
+        wornLine(state),
+        ...foundHere(place.area, c),
+        ...creaturesNear(state),
     ];
 }
 

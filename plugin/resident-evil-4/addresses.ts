@@ -21,6 +21,8 @@ export const RE4_SYMBOLS = {
     items: 0x802138e0,
     /** the room manager's own storage */
     rooms: 0x80289b00,
+    /** the enemy manager's own storage: the program's constructor of it writes the stride there (0x800C8104) */
+    enemies: 0x8027df20,
 } as const;
 
 export const RE4_SIZES = {
@@ -34,6 +36,11 @@ export const RE4_SIZES = {
     roomFlags: 0x4,
     roomTakenFlags: 0x10,
     furnitureFlags: 0x80,
+    /** one place for an enemy, as the manager's constructor sets it */
+    enemy: 0xde0,
+    /** who was beaten: a bit for each entry of one of the lists of who is about, and how many lists the story has */
+    beatenList: 0x20,
+    beatenLists: 0x8,
 } as const;
 
 export const RE4_OFFSETS = {
@@ -49,6 +56,7 @@ export const RE4_OFFSETS = {
     g_partnerHealth: 0x4fb4,
     g_partnerHealthMax: 0x4fb6,
     g_character: 0x4fc4,
+    g_beaten: 0x5028,
     g_taken: 0x51a8,
     g_story: 0x51c8,
     g_doors: 0x51e8,
@@ -76,7 +84,33 @@ export const RE4_OFFSETS = {
     r_flags: 0x4,
     r_taken: 0x8,
     r_furniture: 0x28,
+    /* the enemy manager */
+    em_list: 0x0,
+    em_count: 0x4,
+    em_stride: 0x8,
+    /* An enemy. Where the retail program's own code has each: it is made at 0x800C8560 (kind), filled from a list's
+     * entry at 0x800C9F90 to 0x800CA080 (type, marks, health, turn, place, entry), told alive at 0x800CA5F4, and
+     * its state is set at 0x800C8934. The routine is stored by the code each kind brings from the disc (em/*.drs). */
+    e_marks: 0x0,
+    e_position: 0x94,
+    e_turnY: 0xa4,
+    e_routine: 0xfc,
+    e_routinePart: 0xfd,
+    e_routineBegun: 0xff,
+    e_kind: 0x100,
+    e_type: 0x101,
+    e_health: 0x320,
+    e_healthMax: 0x322,
+    /** its number in the list of who is about, 0xFF for one a script made */
+    e_entry: 0x398,
+    e_state: 0x3c4,
+    e_carries: 0x3c8,
+    /* 1 while a growth is out of a person's neck: set beside the new health, in the code of each of the sixteen kinds of people (em/em10 to em20.drs) */
+    e_growth: 0xa8e,
 } as const;
+
+/** What an enemy's marks say (`e_marks`): it exists, isn't being taken away, and is drawn. */
+export const RE4_ENEMY = { exists: 0x1, drawn: 0x2, leaving: 0x200, awake: 0x20 } as const;
 
 /** The step the game's own task is at (`g_step`). */
 export const RE4_STEP = { start: 0, enter: 1, prepare: 2, play: 3, leave: 4, ending: 5, options: 6 } as const;

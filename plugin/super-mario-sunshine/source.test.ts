@@ -113,13 +113,22 @@ describe('the saved flags', () => {
 });
 
 describe('SUNSHINE-16: a read that fails drops the whole sample', () => {
-    const mem = fakeSunshineMem1({ coins: 31 });
+    const foes = [
+        { table: 0x803b45d4, hits: 2, full: 3 },
+        { table: 0x803b5aa8, broken: 1 },
+        { table: 0x803b8e1c, teeth: [9, 9, 9, 9, 9, 9, 9, 9] },
+        { table: 0x803bd19c, split: 1, full: null },
+        { table: 0x803ae404, full: null, runner: { water: 3, full: 9 } },
+    ];
+    const mem = fakeSunshineMem1({ coins: 31, foes });
+    const ALL = 5;
     const addresses: number[] = [];
     readSunshineRaw(fakeSunshineMemory(mem, address => (addresses.push(address), false)));
     const each = [...new Set(addresses)];
 
-    it('reads the application, the stage, the flags, Mario and his tank', () => {
-        expect(each).toHaveLength(16);
+    it('reads the application, the stage, the flags, Mario, his tank and every kind of creature', () => {
+        expect(each.length).toBeGreaterThan(50);
+        expect(readSunshineRaw(fakeSunshineMemory(mem))?.creatures?.foes).toHaveLength(ALL);
     });
 
     it.each(each.map(a => [`0x${a.toString(16)}`, a] as const))('%s', (_, blocked) => {
@@ -129,7 +138,7 @@ describe('SUNSHINE-16: a read that fails drops the whole sample', () => {
     });
 
     it.each([0x12345678, 0x90000000])('a pointer that leads out of the console’s memory (%i) is a failed read, not a crash', to => {
-        for (const at of [SUNSHINE_SYMBOLS.mario, SUNSHINE_SYMBOLS.flags, SUNSHINE_SYMBOLS.director]) {
+        for (const at of [SUNSHINE_SYMBOLS.mario, SUNSHINE_SYMBOLS.flags, SUNSHINE_SYMBOLS.director, SUNSHINE_SYMBOLS.conductor]) {
             const wild = mem.slice();
             new DataView(wild.buffer).setUint32(at - MEM1_START, to);
             expect(readSunshineRaw(fakeSunshineMemory(wild))).toBeNull();

@@ -51,3 +51,44 @@ What a player of Super Mario Sunshine gets. The game's README says what was seen
 - **SUNSHINE-23** A step names the place the game is in while it is Next, and its pin stands there in that scene: the plaza
   under water for the way to Corona Mountain, the inside for what an episode has inside. An episode the game takes
   straight into another place names that one. _(the lead, 2026-12-30: with another place named, the Map marks nothing)_
+- **SUNSHINE-24** The Map marks each enemy and boss where the game has it now, known by its class and by nothing else; one that is
+  gone, not to be seen or still passing for a flower has no mark. Two that the game keeps as scenery, the bees and the boss
+  of the Ferris wheel, have a page alone. _(the lead, 2027-01-01)_
+- **SUNSHINE-25** One has a bar only where the game counts what is left of it: seven of the bosses and the slime that rises. The
+  rest go in one blow or by a trick, which the card tells. One that splits is marked while it is large. _(the lead, 2027-01-01)_
+- **SUNSHINE-26** Shadow Mario is marked while he is about, with the water he can still take; who races Mario is a person on
+  the Map, not an enemy. _(the lead, 2027-01-01)_
+- **SUNSHINE-27** The bosses asleep on the windmill and on the beach aren't named before they are fought; where the first is
+  fought, he is marked. _(the lead, 2027-01-01)_
+- **SUNSHINE-28** Each of them has a card in the Manual and on the Map that says how it is beaten, with a picture from the disc for
+  every one but one, whose model is only bones. That picture is also its mark on the Map, and the one without keeps the plain
+  mark _(the maintainer, 2027-01-01: an enemy's own
+  picture is its mark on the Map in every game that has the pictures, but for The Wind Waker and Blasphemous)_. It is named once an episode that has it is
+  open, by the episodes the disc places it in. The list is chosen by place, starting where he is, and by boss. _(the lead, 2027-01-01)_
+- **SUNSHINE-29** Nothing he has read goes again when the game takes one of its story marks back: a later step counts as well. The
+  Manual tells the story so far, what came before, who is who and what the game's own screen shows. _(the lead, 2027-01-01)_
+- **SUNSHINE-30** The chat has three hints for each step of the story, a nudge, the place or the one trick, and the step's own
+  text. They answer only while that step is Next, and none names what comes later. _(the lead, 2027-01-01)_
+- **SUNSHINE-31** Each count of Shine Sprites or blue coins in Items opens its list, and what the list has left is what the count
+  says. A Shine Sprite is named once it can be had. _(the lead, 2027-01-01)_
+- **SUNSHINE-32** The 240 blue coins are listed from the player's own disc, by place and by the episodes that have them, each with how
+  it is had and ticked by the save's own flag. What holds a coin left to find, and its place, show only as the spoiler setting
+  allows; the counts always show. _(the lead, 2027-01-01)_
+- **SUNSHINE-33** Each step has a picture of what it is about, and of nobody he hasn't met by then. _(the lead, 2027-01-01)_
+- **SUNSHINE-34** A step or a quest that the Hover Nozzle alone can't do says what it takes, and what a step takes can be had by then.
+  _(the lead, 2027-01-01)_
+- **SUNSHINE-35** Four in five of the steps, and of the quests, open their place on the Map. _(the lead, 2027-01-01)_
+- **SUNSHINE-36** Each thing he can carry has a page, which opens the box or the egg in this place, else the plaza's. The chat has
+  questions of the game's own while one is played. _(the lead, 2027-01-01)_
+- **SUNSHINE-37** The people with a name or a trade are on the Map in the scenes that have them: Peach, Toadsworth and the raccoons.
+  _(the lead, 2027-01-01)_
+- **SUNSHINE-38** Every drawing but those of the passages has a picture, and the outlines are shaded by the ground's own heights.
+  _(the lead, 2027-01-01)_
+- **SUNSHINE-39** Missions has the story as eight things to do, the seven courses and the mountain, each ticked by the Shine Sprite that
+  ends it and named once its place is open. _(the lead, 2027-01-01)_
+- **SUNSHINE-40** Who stands in a place has met each creature the disc has there, so its card never holds back where it lives.
+  _(the lead, 2027-01-01)_
+- **SUNSHINE-41** At every spoiler level, a creature's picture stands on the Map only in a place and episode where its card is told
+  as well; who sleeps where he isn't told of yet (SUNSHINE-27) has no mark at all. _(the lead, 2027-01-01)_
+- **SUNSHINE-42** A creature as dark as the ground of its mark has a thin pale rim there, and nowhere else: the Manual and its
+  card show it as the game draws it. _(the lead, 2027-01-01)_

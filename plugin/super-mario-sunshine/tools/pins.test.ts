@@ -52,6 +52,15 @@ describe('what is marked', () => {
         expect(one('EggYoshi', ['eggYoshi'])[0]?.revealWhen).toEqual(flagSet(YOSHI_ELSEWHERE));
     });
 
+    it('SUNSHINE-37: the people with a name or a trade, and who takes the blue coins in the plaza alone', () => {
+        const person = (type: string, place = bianco) => one(type, ['name', ...Array.from({ length: 13 }, () => -1)], place);
+        expect(person('NPCPeach')).toMatchObject([{ id: 'person_peach_0', label: 'Peach', category: PIN_CATEGORIES.people }]);
+        expect(person('NPCKinojii')[0]?.label).toBe('Toadsworth');
+        expect(person('NPCRaccoonDog', plaza)[0]?.context).toContain('ten blue coins');
+        expect(person('NPCRaccoonDog')[0]?.context).toBeUndefined();
+        expect(person('NPCMonteMA')).toEqual([]);
+    });
+
     it('SUNSHINE-06: a way in, named by where it leads, and hidden with that place', () => {
         expect(one('MapObjChangeStage', ['ChangeStage', 3], plaza)[0]).toMatchObject({ kind: 'exit', label: 'Ricco Harbor', category: PIN_CATEGORIES.ways, opensPlace: 'ricco-harbor', area: 'ricco-harbor' });
         /* back to where one is, or to a stage without a map */

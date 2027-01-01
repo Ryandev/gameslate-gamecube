@@ -1,10 +1,12 @@
 import { collectibleRowStatus, createEvaluationContext, evaluate, getMissionStatus, namesMatcher, unseenNames, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { fakeRe4Mem1, fakeRe4Memory, type FakeRe4 } from '../fixtures/fake-re4.js';
+import { FOES } from '../foes.js';
 import { RE4_SETS, RE4_TREASURES } from '../items.js';
 import { catalogue } from '../pack.js';
 import { ROOMS } from '../rooms.js';
 import { re4State, readRe4Raw } from '../source.js';
+import { enemyFacts } from './enemies.js';
 import { TREASURE_LISTS } from './treasures.js';
 
 /* the game has a record of every room from the start */
@@ -85,6 +87,7 @@ describe('REFOUR-24: what can be left undone', () => {
         const holds = holdsFor(state);
         return { shown: holds(mission.when) && holds(mission.revealWhen), status: getMissionStatus(mission, state, createEvaluationContext(catalogue, state)) };
     };
+    const beaten = (list: number, entry: number): number[] => Array.from({ length: 256 }, (_, i) => (i === list * 32 + (entry >> 3) ? 0x80 >> (entry & 7) : 0));
     const every = [0x103, 0x108].map(room => ({ room, entered: 0x80, furniture: Array(64).fill(255) }));
 
     it.each([
@@ -96,6 +99,13 @@ describe('REFOUR-24: what can be left undone', () => {
         ['both-paths', 'on one of them', { rooms: entered(0x11d) }, true],
         ['both-paths', 'one taken, its last door open', { rooms: entered(0x11d, 0x10f), doors: [0, 0b0000_0001] }, true],
         ['both-paths', 'one taken, in the castle', { rooms: entered(0x11d, 0x200) }, false],
+        ['beat-path-gigante', 'on the other path', { rooms: entered(0x11d) }, false],
+        ['beat-path-gigante', 'on its path', { rooms: entered(0x11e) }, true],
+        ['beat-path-gigante', 'left alone, in the castle', { rooms: entered(0x11e, 0x200) }, false],
+        ['beat-bella-sisters', 'on their path', { rooms: entered(0x11d) }, true],
+        ['beat-verdugo', 'in the drains', { chapter: 10, rooms: entered(0x221) }, true],
+        ['beat-verdugo', 'left behind', { chapter: 11, rooms: entered(0x221) }, false],
+        ['beat-verdugo', 'beaten, chapters on', { chapter: 15, rooms: entered(0x221), beaten: beaten(5, 140) }, true],
         ['locked-house', 'before Ashley is back', { chapter: 9, rooms: entered(0x20a) }, false],
         ['locked-house', 'in chapter 4-1', { chapter: 10, rooms: entered(0x20a) }, true],
         ['locked-house', 'past the way back', { chapter: 10, rooms: entered(0x20a, 0x214) }, false],
@@ -103,11 +113,19 @@ describe('REFOUR-24: what can be left undone', () => {
         expect(status(id, f).shown).toBe(shown);
     });
 
+    it('a fight is named by its place, not by who waits there', () => {
+        const said = catalogue.missions.filter(m => m.id.startsWith('beat-')).map(m => `${m.title} ${m.detail}`);
+        expect(said).toHaveLength(3);
+        for (const { name } of FOES) for (const text of said) expect(text).not.toContain(name);
+    });
+
     it('is done by the game’s own marks', () => {
         expect(status('medallions', { rooms: every }).status).toBe('done');
         expect(status('graveyard-dial', { rooms: entered(0x108), taken: [0b0100_0000] }).status).toBe('done');
         expect(status('graveyard-dial', { rooms: entered(0x108) }).status).not.toBe('done');
         expect(status('both-paths', { rooms: entered(0x11d, 0x11e) }).status).toBe('done');
+        expect(status('beat-verdugo', { rooms: entered(0x221), beaten: beaten(5, 140) }).status).toBe('done');
+        expect(status('beat-verdugo', { rooms: entered(0x221), beaten: beaten(5, 141) }).status).not.toBe('done');
         expect(status('locked-house', { chapter: 10, taken: [0, 0, 0, 0, 0, 0b0010_0000] }).status).toBe('done');
     });
 
@@ -143,11 +161,20 @@ describe('the questions offered', () => {
     ])('REFOUR-12: short of bullets: %s', (_, f, offered) => {
         expect(isOffered('short-of-bullets', f)).toBe(offered);
     });
+
+    it.each([
+        ['money, and the merchant met', { pesetas: 10_000, rooms: entered(0x104) }, true],
+        ['too little to spend', { pesetas: 9_999, rooms: entered(0x104) }, false],
+        ['no merchant yet', { pesetas: 10_000 }, false],
+    ])('REFOUR-32: what to buy next: %s', (_, f, offered) => {
+        expect(isOffered('what-to-buy', f)).toBe(offered);
+    });
 });
 
 describe('REFOUR-25: Ref', () => {
     const shownIn = (section: string, f: FakeRe4): string[] => {
         const holds = holdsFor(stateOf(f));
+        if (section === 'enemies') return Object.values(enemyFacts()).flatMap(e => (e.name !== undefined && holds(e.seenWhen) ? [e.name] : []));
         return catalogue.reference.flatMap(s => (s.id === section ? s.entries.flatMap(e => (holds(e.revealWhen) ? [e.title] : [])) : []));
     };
 
@@ -185,13 +212,6 @@ describe('REFOUR-25: Ref', () => {
             const shown = shownIn(section, f);
             expect(shown.length).toBeGreaterThan(0);
             expect(shown.filter(names)).toEqual([]);
-        }
-    });
-
-    it('has a tip and a weak spot for each enemy', () => {
-        for (const e of catalogue.reference.find(s => s.id === 'enemies')?.entries ?? []) {
-            expect(e.summary).toMatch(/\.$/);
-            expect(e.rows?.map(r => r.label)).toEqual(['Weak spot']);
         }
     });
 });

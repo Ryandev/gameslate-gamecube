@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { guardNotNull, type InputFile } from '@mabelguide/sdk';
+import { actorLabelToSlug, guardNotNull, type InputFile } from '@mabelguide/sdk';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { findBuildId, openGcDisc } from '../../gamecube/disc.js';
+import { cardPicture, isDark } from '../../gamecube/rim.js';
+import { DARK, PICTURED } from '../guide/creature-notes.js';
 import { reference } from '../guide/manual.js';
 import { missions } from '../guide/missions.js';
 import { PART_NOTES } from '../guide/part-notes.js';
@@ -15,6 +17,7 @@ import { AREAS, PIKMIN_US_BUILD } from '../stages.js';
 import { pinsOf } from './assets.js';
 import { groundOf } from './maps.js';
 import { readMod } from './mod.js';
+import { buildPictures } from './pictures.js';
 import { readLoads, readWaypoints } from './tables.js';
 
 /*
@@ -116,6 +119,13 @@ describe.skipIf(!discPath)('the disc itself', () => {
         expect(new Set(beside.map(b => b.button)).size).toBe(Object.keys(PICTURES).length);
         const wrong = beside.filter(({ button, said }) => !WORDS.some(([theirs, own]) => theirs.test(said) && own.test(ours(button))));
         expect(wrong.map(w => w.button)).toEqual([]);
+    });
+
+    it('PIKMIN-57: as the game draws them, those with a rim on the Map are the dark ones', { timeout: TIMEOUT_MS }, () => {
+        const marks = DARK.map(actorLabelToSlug);
+        const drawn = buildPictures(openGcDisc(discFile(discPath ?? ''))).flatMap(o => (o.kind === 'image' && !marks.includes(o.id) ? [o] : []));
+        expect(drawn).toHaveLength(PICTURED.length);
+        expect(drawn.filter(isDark).map(o => o.id).sort()).toEqual(DARK.map(n => cardPicture(n, DARK)).sort());
     });
 
     it('PIKMIN-28: every level reads, with ground and paths', { timeout: TIMEOUT_MS }, () => {

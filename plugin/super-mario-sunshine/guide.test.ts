@@ -2,10 +2,12 @@ import { evaluate, findNextStep, type Condition, type GameState } from '@mabelgu
 import { describe, expect, it } from 'vitest';
 import { flagsOf, stateWith, steps, story } from './fixtures/story.js';
 import { whereEpisode, whereNext } from './fixtures/where.js';
-import { isTraded, SHINES, visitedFlag } from './flags.js';
+import { isTraded, NOZZLE, nozzleFlag, SHINES, visitedFlag } from './flags.js';
 import { FOUND } from './found.js';
+import { creatureFacts } from './guide/creature-notes.js';
 import { COURSES } from './guide/courses.js';
-import { missions, TRADES } from './guide/missions.js';
+import { STEP_EXTRAS } from './guide/step-extras.js';
+import { missions, sideMissions, storyGoals, TRADES } from './guide/missions.js';
 import { allChasesWon, walkthrough } from './guide/walkthrough.js';
 import { catalogue } from './pack.js';
 import { shineOf } from './shines.js';
@@ -15,11 +17,19 @@ const isShown = (when: Condition | undefined, state: GameState): boolean => when
 
 describe('the Shine Sprites the guide tells', () => {
     it('SUNSHINE-17: each of the 120 once, those for blue coins as one job', () => {
-        const told = [...steps, ...missions].flatMap(t => flagsOf(t.done)).filter(no => no < SHINES).sort((a, b) => a - b);
+        const told = [...steps, ...sideMissions].flatMap(t => flagsOf(t.done)).filter(no => no < SHINES).sort((a, b) => a - b);
         const all = Array.from({ length: SHINES }, (_, no) => no);
         expect(told).toEqual(all.filter(no => !isTraded(no)));
         expect(all.filter(isTraded)).toHaveLength(TRADES);
         expect(missions.filter(m => m.progress?.target === TRADES)).toHaveLength(1);
+    });
+
+    it('SUNSHINE-39: the story is eight things to do, done in turn, and the last ends it', () => {
+        const done = (state: GameState) => storyGoals.filter(m => evaluate(m.done, state) === 'met').length;
+        const counts = story.map(({ state }) => done(state));
+        expect(counts.every((n, i) => n - (counts[i - 1] ?? 0) >= 0 && n - (counts[i - 1] ?? 0) <= 1)).toBe(true);
+        expect(counts.at(-1)).toBe(storyGoals.length - 1);
+        expect(done(stateWith([visitedFlag(AREA.plaza), ...steps.flatMap(s => flagsOf(s.done))]))).toBe(8);
     });
 
     it('SUNSHINE-17: and each is counted in one place', () => {
@@ -58,11 +68,11 @@ describe('the Manual', () => {
     const page = (id: string) => catalogue.reference.find(s => s.id === id)?.entries ?? [];
 
     it('SUNSHINE-22: has the pad, the nozzles and the enemies, each with how it is beaten', () => {
-        expect(catalogue.manual?.sections.map(s => s.id)).toEqual(['controls', 'nozzles', 'enemies']);
+        expect(catalogue.manual?.sections.map(s => s.id)).toEqual(['story', 'people', 'controls', 'on_screen', 'nozzles', 'enemies']);
         const pressed = new Set(page('how_to_play').flatMap(e => e.rows ?? []).flatMap(r => r.buttons ?? []));
         for (const b of ['A', 'B', 'X', 'Y', 'Z', 'L', 'R', 'stick', 'cstick', 'start']) expect([...pressed]).toContain(b);
         expect(page('nozzles').map(e => e.id)).toEqual(['squirt', 'hover', 'rocket', 'turbo', 'yoshi']);
-        expect(page('enemies').filter(e => !e.summary || !e.where).map(e => e.id)).toEqual([]);
+        for (const id of ['story', 'before', 'people', 'on_screen']) expect(page(id).filter(e => !e.summary).map(e => e.id), id).toEqual([]);
     });
 });
 
@@ -73,6 +83,7 @@ describe('what a new player reads', () => {
         return [
             ...missions.filter(m => isShown(m.revealWhen, state) && !hidden.has(m.section ?? '')).flatMap(m => [m.title, String(m.detail ?? '')]),
             ...catalogue.reference.flatMap(s => s.entries).filter(e => isShown(e.revealWhen, state)).flatMap(e => [e.title, e.summary ?? '', e.where ?? '', ...(e.notes ?? [])]),
+            ...Object.values(creatureFacts()).filter(c => isShown(c.seenWhen, state)).flatMap(c => [c.name ?? '', c.tip ?? '', ...(c.where ?? [])]),
             ...catalogue.counters.filter(c => isShown(c.revealWhen, state)).map(c => c.label),
             ...catalogue.items.filter(i => isShown(i.revealWhen, state)).map(i => i.label),
             ...walkthrough.chapters.filter(c => isShown(c.revealWhen, state)).flatMap(c => c.steps).filter(s => s.revealWhen && isShown(s.revealWhen, state)).map(s => s.title),
@@ -80,10 +91,21 @@ describe('what a new player reads', () => {
     };
     const reached = (id: string): number => steps.findIndex(s => s.id === id);
 
-    it.each([
+    const FIRST_NAMED: readonly (readonly [name: string, step: string])[] = [
         ['Yoshi', 'pinna-beach-5'],
         ['Turbo Nozzle', 'rocket-nozzle'],
-        ['Bowser and his son', 'finish'],
+        ['Mecha Bowser', 'pinna-beach-1'],
+        ['Bowser Jr.', 'pinna-beach-2'],
+        ['Bowser’s son', 'pinna-beach-2'],
+        ['Leave Bowser be', 'finish'],
+        ['Il Piantissimo', 'gelato-beach-5'],
+        ['Gooper Blooper', 'ricco-harbor-1'],
+        ['Wiggler', 'gelato-beach-3'],
+        ['Ricco Harbor', 'enter-ricco'],
+        ['Gelato Beach', 'enter-gelato'],
+        ['Pinna', 'enter-pinna'],
+        ['Sirena Beach', 'enter-sirena'],
+        ['Noki', 'noki-bay-1'],
         ['King Boo', 'sirena-beach-5'],
         ['Petey', 'bianco-hills-2'],
         ['Eely-Mouth', 'noki-bay-4'],
@@ -91,10 +113,33 @@ describe('what a new player reads', () => {
         ['Bianco Hills', 'bianco-hills-1'],
         ['Pianta Village', 'pianta-village-1'],
         ['casino', 'sirena-beach-2'],
-    ])('SUNSHINE-19: %s is not named before %s', (name, step) => {
+    ];
+    it.each(FIRST_NAMED)('SUNSHINE-19: %s is not named before %s', (name, step) => {
         const early = story.slice(0, reached(step)).flatMap(({ state, step: at }) => shownIn(state).filter(t => t.includes(name)).map(t => `${at.id}: ${t}`));
         expect(early).toEqual([]);
         expect(shownIn(stateWith([visitedFlag(AREA.corona), ...steps.flatMap(s => flagsOf(s.done))])).some(t => t.includes(name))).toBe(true);
+    });
+
+    it('SUNSHINE-19: on the airstrip nothing tells of the one who looks like him, nor of the trial', () => {
+        const told = /judge|court|police|looks just like him|moustache/;
+        expect(shownIn(stateWith([])).filter(t => told.test(t))).toEqual([]);
+        expect(shownIn(stateWith([visitedFlag(AREA.plaza)])).filter(t => told.test(t)).length).toBeGreaterThan(1);
+    });
+
+    it('SUNSHINE-30: no hint names what comes later', () => {
+        const early = FIRST_NAMED.flatMap(([name, step]) => steps.slice(0, reached(step)).flatMap(({ id }) => [STEP_EXTRAS[id]?.nudge, STEP_EXTRAS[id]?.more].filter(t => t?.includes(name)).map(t => `${id}: ${t}`)));
+        expect(early).toEqual([]);
+    });
+
+    it('SUNSHINE-29: nothing he has read goes again when the game takes one mark back', () => {
+        const all = [visitedFlag(AREA.plaza), ...steps.flatMap(s => flagsOf(s.done))];
+        const whole = shownIn(stateWith(all));
+        /* nothing in the game's code takes a Shine Sprite or a nozzle back */
+        const kept = [...Array.from({ length: SHINES }, (_, no) => no), nozzleFlag(AREA.plaza, NOZZLE.rocket), nozzleFlag(AREA.plaza, NOZZLE.turbo)];
+        for (const lost of all.filter(f => !kept.includes(f))) {
+            const left = new Set(shownIn(stateWith(all.filter(f => f !== lost))));
+            expect({ lost, gone: whole.filter(t => !left.has(t)) }).toEqual({ lost, gone: [] });
+        }
     });
 
     it('SUNSHINE-19: a Shine Sprite is named once it can be had, and no course before it is entered', () => {

@@ -18,57 +18,86 @@ interface Found {
     readonly key: string;
     readonly at: readonly [number, number, number];
     readonly pin: Pin;
+    /** a blue coin's number and how it is had */
+    readonly blue?: { readonly no: number; readonly held: Held };
 }
 
 /* two spots this near are one, in two episodes that place it by hand a little apart */
 const SAME_SPOT = 300;
-const PAINTED = 'Painted on a wall or the ground: spray it.';
 const RED_COIN = 200;
 
+/** What holds a coin: a few words for a list, and how it is had. */
+export const HELD = {
+    open: { name: 'In the open', how: '' },
+    painted: { name: 'Painted mark', how: 'Painted on a wall or the ground: spray it.' },
+    pair: { name: 'Pair of painted marks', how: 'One of a pair of painted marks: spray this one and the coin comes out at the other.' },
+    spray: { name: 'Hidden, to spray', how: 'Hidden: spray here.' },
+    pound: { name: 'Hidden, to ground pound', how: 'Hidden: ground pound here.' },
+    fruit: { name: 'Hidden, for a fruit', how: 'Hidden: throw a fruit here.' },
+    crate: { name: 'Crate', how: 'In a crate.' },
+    person: { name: 'Someone dirty', how: 'From someone here: clean them with water.' },
+    butterflies: { name: 'Butterflies', how: 'Flies with butterflies: Yoshi can eat them.' },
+    fish: { name: 'Shoal of fish', how: 'Swims with a shoal of fish.' },
+    hive: { name: 'Beehive', how: 'In a beehive: knock it down.' },
+    bee: { name: 'Beehive, the last bee', how: 'The last bee of this hive has it.' },
+    shell: { name: 'Shell', how: 'In a shell: wait for it to open.' },
+    bird: { name: 'Bird', how: 'A bird has it: spray the bird.' },
+    enemy: { name: 'Enemy', how: 'An enemy here drops it.' },
+} as const;
+export type Held = keyof typeof HELD;
+
 /* how a blue coin is had, by the kind of thing that holds it */
-const HOLDS_BLUE: ReadonlyArray<readonly [RegExp, string]> = [
-    [/^WaterHitPictureHideObj$/, PAINTED],
-    [/^HideObjPictureTwin$/, 'One of a pair of painted marks: spray this one and the coin comes out at the other.'],
-    [/^(WaterHitHideObj|SuperHipDropBlock|MiniWindmill)$/, 'Hidden: spray here.'],
-    [/^HipDropHideObj$/, 'Hidden: ground pound here.'],
-    [/^FruitHitHideObj$/, 'Hidden: throw a fruit here.'],
-    [/^WoodBox$/, 'In a crate.'],
+const HOLDS_BLUE: ReadonlyArray<readonly [RegExp, Held]> = [
+    [/^WaterHitPictureHideObj$/, 'painted'],
+    [/^HideObjPictureTwin$/, 'pair'],
+    [/^(WaterHitHideObj|SuperHipDropBlock|MiniWindmill)$/, 'spray'],
+    [/^HipDropHideObj$/, 'pound'],
+    [/^FruitHitHideObj$/, 'fruit'],
+    [/^WoodBox$/, 'crate'],
 ];
 
 /* a person's data: thirteen numbers, the seventh from the end what they give */
 const NPC_NUMBERS_BEFORE = 11;
 
 /** The event number of what a thing holds, and how it is had; undefined for a thing that holds none. */
-function heldBy({ node: { type }, at: { rest } }: PlacedThing): { event: number; how: string } | undefined {
-    if (type === 'CoinBlue') return { event: rest.s32(), how: '' };
+function heldBy({ node: { type }, at: { rest } }: PlacedThing): { event: number; held: Held } | undefined {
+    if (type === 'CoinBlue') return { event: rest.s32(), held: 'open' };
     const hidden = HOLDS_BLUE.find(([kind]) => kind.test(type));
-    if (hidden) return { event: rest.s32(), how: hidden[1] };
+    if (hidden) return { event: rest.s32(), held: hidden[1] };
     if (/^NPC/.test(type)) {
         if (rest.findText() === undefined || rest.left < (NPC_NUMBERS_BEFORE + 1) * 4) return undefined;
         for (let i = 0; i < NPC_NUMBERS_BEFORE; i++) rest.s32();
-        return { event: rest.s32(), how: 'From someone here: clean them with water.' };
+        return { event: rest.s32(), held: 'person' };
     }
     /* one kind of butterfly has what its number says; the others give a gold coin and a 1-Up, whatever number they carry */
     if (type === 'Butterfly' || type === 'ButterflyC') return undefined;
     if (type === 'ButterflyB' || /^Fishoid/.test(type)) {
         rest.text();
         rest.s32();
-        return { event: rest.s32(), how: type === 'ButterflyB' ? 'Flies with butterflies: Yoshi can eat them.' : 'Swims with a shoal of fish.' };
+        return { event: rest.s32(), held: type === 'ButterflyB' ? 'butterflies' : 'fish' };
     }
     if (type === 'BeeHive') {
         rest.text();
         rest.s32();
         const [nest, lastBee] = [rest.s32(), rest.s32()];
-        return nest >= 0 && nest < BLUE_COINS_AN_AREA ? { event: nest, how: 'In a beehive: knock it down.' } : { event: lastBee, how: 'The last bee of this hive has it.' };
+        return nest >= 0 && nest < BLUE_COINS_AN_AREA ? { event: nest, held: 'hive' } : { event: lastBee, held: 'bee' };
     }
     /* a cup of shells with one in it, always the same one */
-    if (type === 'ShellCup') return { event: 2, how: 'In a shell: wait for it to open.' };
+    if (type === 'ShellCup') return { event: 2, held: 'shell' };
     /* gulls: the number is how many */
     if (type === 'AnimalMew' || rest.findText() === undefined || rest.left !== 4) return undefined;
-    return { event: rest.s32(), how: type === 'AnimalBird' ? 'A bird has it: spray the bird.' : 'An enemy here drops it.' };
+    return { event: rest.s32(), held: type === 'AnimalBird' ? 'bird' : 'enemy' };
 }
 
-const OWN_KINDS = /^(Shine|CoinRed|NozzleBox|EggYoshi|MapObjChangeStage|MapObjChangeStageHipDrop|JellyGate|Map|Coin$)/;
+/* the people with a name or a trade, by what the scene calls their kind; the rest are one of many */
+const PEOPLE: Readonly<Record<string, { label: string; context?: string }>> = {
+    NPCPeach: { label: 'Peach' },
+    NPCKinojii: { label: 'Toadsworth' },
+    NPCRaccoonDog: { label: 'Raccoon' },
+};
+const TRADER = 'Gives a Shine Sprite for ten blue coins.';
+
+const OWN_KINDS = /^(NPCPeach|NPCKinojii|NPCRaccoonDog|Shine|CoinRed|NozzleBox|EggYoshi|MapObjChangeStage|MapObjChangeStageHipDrop|JellyGate|Map|Coin$)/;
 
 const NOZZLES: Readonly<Record<string, { label: string; needs?: number }>> = {
     normal_nozzle_item: { label: 'Hover Nozzle' },
@@ -93,6 +122,12 @@ function ownPin(thing: PlacedThing, place: Place): { key: string; pin: Pin } | u
             const no = rest.s32();
             if (no < 0 || no >= SHINES) return undefined;
             return { key: `shine_${no}`, pin: { label: 'Shine Sprite', category: PIN_CATEGORIES.shines, tint: 'yellow', collectedBy: flagSet(no), context: shineWords(no) } };
+        }
+        case 'NPCPeach':
+        case 'NPCKinojii':
+        case 'NPCRaccoonDog': {
+            const person = PEOPLE[node.type];
+            return person && { key: `person_${person.label}`, pin: { ...person, category: PIN_CATEGORIES.people, ...(node.type === 'NPCRaccoonDog' && place.area === AREA.plaza ? { context: TRADER } : {}) } };
         }
         case 'CoinRed':
             return { key: 'red', pin: { label: 'Red Coin', category: PIN_CATEGORIES.red, tint: 'red' } };
@@ -130,10 +165,12 @@ function foundIn(things: readonly PlacedThing[], place: Place): Found[] {
             return own ? [{ ...own, at }] : [];
         }
         const held = heldBy(thing);
-        if (held?.event === RED_COIN) return [{ key: 'red', at, pin: { label: 'Red Coin', category: PIN_CATEGORIES.red, tint: 'red', ...(held.how ? { context: held.how } : {}) } }];
+        const how = held ? HELD[held.held].how : '';
+        if (held?.event === RED_COIN) return [{ key: 'red', at, pin: { label: 'Red Coin', category: PIN_CATEGORIES.red, tint: 'red', ...(how ? { context: how } : {}) } }];
         if (!held || held.event < 0 || held.event >= BLUE_COINS_AN_AREA) return [];
-        const pin: Pin = { label: 'Blue Coin', category: PIN_CATEGORIES.blue, tint: 'blue', collectedBy: flagSet(blueCoinFlag(place.area, held.event)), ...(held.how ? { context: held.how } : {}) };
-        return [{ key: `blue_${held.event}`, at, pin }];
+        const pin: Pin = { label: 'Blue Coin', category: PIN_CATEGORIES.blue, tint: 'blue', collectedBy: flagSet(blueCoinFlag(place.area, held.event)), ...(how ? { context: how } : {}) };
+        /* the area is in it, as a list of coins names one wherever the player is */
+        return [{ key: `blue_${place.area}_${held.event}`, at, pin, blue: { no: held.event, held: held.held } }];
     });
 }
 
@@ -145,13 +182,21 @@ function awayUnless(place: Place, episodes: readonly number[]): Condition {
 }
 
 /** The course's own episodes a thing is there in, of the scenes that have it. */
+export const playedIn = (place: Place, scenes: readonly number[]): number[] => [...new Set(scenes.flatMap(s => episodesOf(place, s) ?? []))].sort((a, b) => a - b);
 function playedWords(place: Place, scenes: readonly number[]): string | undefined {
-    const played = [...new Set(scenes.flatMap(s => episodesOf(place, s) ?? []))].sort((a, b) => a - b);
+    const played = playedIn(place, scenes);
     return played.length ? `${episodeWords(played)}.` : undefined;
 }
 
-/** Every pin of a place: `episodes` gives what each of its episodes puts there. */
-export function placePins(place: Place, episodes: ReadonlyMap<number, readonly PlacedThing[]>): MapLandmark[] {
+interface Spot {
+    readonly id: string;
+    readonly found: Found;
+    /** the scenes that have it */
+    readonly episodes: number[];
+}
+
+/** Every spot of a place that has something: `episodes` gives what each of its episodes puts there. */
+export function placeSpots(place: Place, episodes: ReadonlyMap<number, readonly PlacedThing[]>): Spot[] {
     const spots: { found: Found; episodes: number[] }[] = [];
     for (const [episode, things] of episodes) {
         for (const found of foundIn(things, place)) {
@@ -161,14 +206,21 @@ export function placePins(place: Place, episodes: ReadonlyMap<number, readonly P
         }
     }
     const ids = new Map<string, number>();
-    return spots.map(({ found: { key, at, pin }, episodes: on }) => {
-        const no = ids.get(key) ?? 0;
-        ids.set(key, no + 1);
+    return spots.map(({ found, episodes: on }) => {
+        const no = ids.get(found.key) ?? 0;
+        ids.set(found.key, no + 1);
+        return { id: `${found.key.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${no}`, found, episodes: on };
+    });
+}
+
+/** Every pin of a place. */
+export function placePins(place: Place, episodes: ReadonlyMap<number, readonly PlacedThing[]>): MapLandmark[] {
+    return placeSpots(place, episodes).map(({ id, found: { at, pin }, episodes: on }) => {
         const some = on.length < episodes.size;
         const context = [pin.context, some && pin.category !== PIN_CATEGORIES.shines ? playedWords(place, on) : undefined].filter(t => t !== undefined).join(' ');
         const { context: _, ...rest } = pin;
         return {
-            id: `${key.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${no}`,
+            id,
             kind: 'poi',
             world: [Math.round(at[0]), Math.round(at[1]), Math.round(at[2])],
             ...rest,

@@ -19,7 +19,7 @@ export const ICON_TEXTURES: Readonly<Record<IconId, string>> = {
     'turbo-nozzle': 'water_nozzle_04.bti',
 };
 
-/** Yoshi, while Mario rides him: the disc has no small picture of him. */
+/** Yoshi, while Mario rides him, and his picture, which is drawn from his model (tools/creature-pictures.ts). */
 export const YOSHI_ITEM = 'yoshi';
 
 export const LOGO = 'game-logo';

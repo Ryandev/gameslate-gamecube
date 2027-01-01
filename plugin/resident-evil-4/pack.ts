@@ -1,5 +1,6 @@
 import { guard, themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
 import { chips } from './guide/chips.js';
+import { ENEMIES, ENEMY_NOTES } from './guide/enemies.js';
 import { missions } from './guide/missions.js';
 import { manual, reference } from './guide/reference.js';
 import { collectibles, treasureGuide } from './guide/treasures.js';
@@ -29,6 +30,7 @@ export const catalogue: Catalogue = {
     collectibles,
     reference,
     manual,
+    actorNotes: { file: `notes/${ENEMY_NOTES}.json`, reference: ENEMIES },
     itemGuide: [...weaponGuide(), ...keyGuide(), ...treasureGuide()],
     walkthrough,
     chips,
@@ -36,6 +38,7 @@ export const catalogue: Catalogue = {
     pinCategories: [
         { id: 'ways', label: 'Ways out', shownByDefault: true, icon: 'exit' },
         { id: 'typewriters', label: 'Typewriters', shownByDefault: true, icon: 'start' },
+        { id: 'bosses', label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' },
         { id: 'merchant', label: 'Merchant', shownByDefault: true, icon: 'npc' },
         { id: 'ladders', label: 'Ladders', shownByDefault: true, icon: 'switch' },
         { id: 'keys', label: 'Keys and weapons', shownByDefault: true, icon: 'key', doneWord: 'Collected' },
@@ -51,7 +54,9 @@ function describeState(state: GameState): string[] {
     const room = ROOMS.find(r => roomId(r.no) === state.locationId);
     guard(room !== undefined, `resident-evil-4: no room ${state.locationId}`);
     const c = state.counters;
-    return c ? [`In ${room.name}`, `${c['health']} of ${c['healthMax']} health`, `${c['pesetas']} pesetas`] : [`Loading ${room.name}`];
+    if (!c) return [`Loading ${room.name}`];
+    const near = [...new Set((state.enemies ?? []).map(e => e.label))];
+    return [`In ${room.name}`, `${c['health']} of ${c['healthMax']} health`, `${c['pesetas']} pesetas`, ...(near.length > 0 ? [`Enemies here: ${near.join(', ')}`] : [])];
 }
 
 export const re4Pack: GamePack = {

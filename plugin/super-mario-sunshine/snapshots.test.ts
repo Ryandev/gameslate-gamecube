@@ -25,6 +25,10 @@ const SeenSchema = z
         /** he sprayed, or walked straight on, in the same run since an earlier dump */
         sprayedSince: z.string().optional(),
         walkedSince: z.string().optional(),
+        /** enemies the screen showed, by name */
+        foes: z.array(z.string()).optional(),
+        /** how far across the picture each of one kind stood: pixels of a screenshot 1280 wide */
+        drawn: z.object({ foe: z.string(), at: z.array(z.number()).min(5) }).optional(),
     })
     .strict();
 const NORTH_DEG = 180;
@@ -32,6 +36,8 @@ const SHINE_FLAGS = 120;
 const FIRST_BLUE = SHINE_FLAGS;
 const AREAS_WITH_BLUE = 9;
 const TURN_SLACK_DEG = 2;
+const HALF_WIDE = 640;
+const CLOSE_PX = 8;
 
 const names = DIR ? fs.readdirSync(DIR).flatMap(f => (f.endsWith('.seen.json') ? [f.slice(0, -'.seen.json'.length)] : [])) : [];
 const seenIn = (name: string) => SeenSchema.parse(JSON.parse(fs.readFileSync(path.join(DIR ?? '', `${name}.seen.json`), 'utf8')));
@@ -51,6 +57,14 @@ const placeOf = (name: string) => {
     return position;
 };
 
+/* what the disc places there in that episode, by hand from its scene (creatures.test.ts holds the kinds) */
+const KINDS: Readonly<Record<string, readonly string[]>> = {
+    'delfino-plaza': ['Piranha made of slime', 'Swoopin’ Stu'],
+    'gelato-beach': ['Cataquack', 'Cheep-Cheep'],
+    'ricco-harbor': ['Blooper'],
+};
+const BIANCO_3 = { 'Pokey head': 14, Pondskater: 4, Plurp: 2, 'Seedy Pod': 4, 'Wire Trap': 1 } as const;
+
 describe.runIf(DIR)('against the screen', () => {
     it('has dumps to check', () => expect(names.length).toBeGreaterThan(0));
 
@@ -69,6 +83,53 @@ describe.runIf(DIR)('against the screen', () => {
         const set = (from: number, count: number) => Array.from({ length: count }, (_, i) => from + i).filter(f => ((bits[f >> 3] ?? 0) >> (f & 7)) & 1).length;
         expect(set(0, SHINE_FLAGS)).toBe(state.counters?.['shines']);
         expect(set(FIRST_BLUE, AREAS_WITH_BLUE * BLUE_COINS_AN_AREA)).toBe(state.counters?.['blueCoins']);
+    });
+
+    it.each(names.filter(n => seenIn(n).phase === 'in_stage'))('SUNSHINE-24: %s: no kind of creature the episode has none of, and in Bianco Hills’ third no more of one than it has', name => {
+        const { enemies, locationId, counters } = stateIn(name);
+        const found = new Map<string, number>();
+        for (const { label } of enemies ?? []) found.set(label, (found.get(label) ?? 0) + 1);
+        if (locationId === 'bianco-hills' && counters?.['episode'] === 2) {
+            const has: Readonly<Record<string, number>> = BIANCO_3;
+            for (const [label, some] of found) expect(some, label).toBeLessThanOrEqual(has[label] ?? 0);
+        } else {
+            const kinds = KINDS[locationId ?? ''] ?? [];
+            expect([...found.keys()].filter(label => !kinds.includes(label))).toEqual([]);
+        }
+        if (locationId === 'bianco-hills') expect([...found.keys()]).toEqual(expect.arrayContaining(['Pondskater', 'Seedy Pod', 'Plurp', 'Wire Trap']));
+        expect(enemies, 'the stage has made its creatures').toBeDefined();
+    });
+
+    it.each(names.filter(n => seenIn(n).foes))('SUNSHINE-24: %s: the enemies the screen shows are there', name => {
+        expect((stateIn(name).enemies ?? []).map(e => e.label)).toEqual(expect.arrayContaining(seenIn(name).foes ?? []));
+    });
+
+    it.each(names.filter(n => seenIn(n).drawn))('SUNSHINE-24: %s: each one drawn is in the direction one is read, seen from behind him', name => {
+        const { drawn } = seenIn(name);
+        if (!drawn) throw new Error(`${name} has nothing drawn`);
+        const him = placeOf(name);
+        const foes = (stateIn(name).enemies ?? []).filter(e => e.label === drawn.foe);
+        /* the camera isn't read: some one place behind him has to explain the whole picture */
+        const offBy = (turnDeg: number, back: number, lens: number): number => {
+            const [s, c] = [Math.sin((turnDeg * Math.PI) / 180), Math.cos((turnDeg * Math.PI) / 180)];
+            const across = (x: number, z: number): number => {
+                const [dx, dz] = [x - him.x + s * back, z - him.z + c * back];
+                const ahead = dx * s + dz * c;
+                return ahead > 0 ? HALF_WIDE + (lens * (dz * s - dx * c)) / ahead : Infinity;
+            };
+            const read = foes.map(f => across(f.x ?? NaN, f.z ?? NaN));
+            return Math.max(...drawn.at.map(seen => Math.min(...read.map(r => Math.abs(r - seen)))));
+        };
+        let least = Infinity;
+        for (let turn = 0; turn < 360; turn++) for (let back = 300; back <= 1300; back += 100) for (let lens = 500; lens <= 1400; lens += 50) least = Math.min(least, offBy(turn, back, lens));
+        expect(least).toBeLessThan(CLOSE_PX);
+    });
+
+    it('SUNSHINE-25: the support table says a boss was seen only if one the Map counts as a boss was', () => {
+        const bosses = names.filter(n => (stateIn(n).enemies ?? []).some(e => e.boss && (seenIn(n).foes ?? []).includes(e.label)));
+        const { features } = z.object({ features: z.object({ 'map.bosses': z.object({ state: z.string() }) }) }).parse(JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'support.json'), 'utf8')));
+        if (features['map.bosses'].state !== 'no') expect(bosses).not.toEqual([]);
+        else expect(bosses).toEqual([]);
     });
 
     it.each(names.filter(n => seenIn(n).sprayedSince))('SUNSHINE-12: %s: the water went down, and what the tank holds did not', name => {

@@ -9,7 +9,7 @@ import { readAreas, readFurniture } from './areas.js';
 import { readCollision, stopsPlayer } from './collision.js';
 import { readModel } from './model.js';
 import { readMessages } from './names.js';
-import { readMerchants } from './people.js';
+import { readPeople } from './people.js';
 import { readTpl } from './tpl.js';
 import { decodeTexture, GX_TF, imageBytes } from '../../gamecube/bti.js';
 import { writer } from '../../gamecube/fixtures/fake-disc.js';
@@ -125,9 +125,13 @@ it('REFOUR-06: reads names in the game’s letters, and leaves out its commands'
     expect([a, b, c]).toEqual(['Red9', '(S) 1', 'A’s']);
 });
 
-it('REFOUR-07: finds the merchants of a list, and no one else', () => {
-    const people = [{ kind: 0x18, room: 0x10e, at: [-500, 20, 900] as const }, { kind: 0x12, room: 0x10e, at: [0, 0, 0] as const }, { kind: 0x18, room: 0x200, at: [0, 0, 0] as const, unused: true }];
-    expect(readMerchants(buildPeople(people))).toEqual([{ room: 0x10e, at: [-500, 20, 900] }]);
+it('REFOUR-07, REFOUR-28: reads who is in a list, by their number there, and whom a script sets later', () => {
+    const people = [{ kind: 0x18, room: 0x10e, at: [-500, 20, 900] as const }, { kind: 0x12, room: 0x10e, at: [0, 0, 0] as const }, { kind: 0x15, type: 4, carries: 0x10000000, begins: 0x35, manner: 3, room: 0x200, at: [0, 0, 0] as const, unused: true }, { kind: 0, room: 0, at: [0, 0, 0] as const }];
+    expect(readPeople(buildPeople(people))).toEqual([
+        { entry: 0, isSet: true, kind: 0x18, type: 0, carries: 0, begins: 0, manner: 0, room: 0x10e, at: [-500, 20, 900] },
+        { entry: 1, isSet: true, kind: 0x12, type: 0, carries: 0, begins: 0, manner: 0, room: 0x10e, at: [0, 0, 0] },
+        { entry: 2, isSet: false, kind: 0x15, type: 4, carries: 0x10000000, begins: 0x35, manner: 3, room: 0x200, at: [0, 0, 0] },
+    ]);
 });
 
 it.each([['4-bit greys', GX_TF.I4], ['compressed', GX_TF.CMPR]])('REFOUR-02: a texture of %s is what the plugin’s own decoder makes of it', (_, format) => {

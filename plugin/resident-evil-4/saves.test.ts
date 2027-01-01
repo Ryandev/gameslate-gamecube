@@ -4,7 +4,9 @@ import { Bytes, collectibleRowStatus, evaluate, selectMapLayer, type GameState, 
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { RE4_OFFSETS as O, RE4_SIZES } from './addresses.js';
+import { BOSSES, isBeaten } from './bosses.js';
 import { fakeRe4Mem1, fakeRe4Memory, type FakeRoom } from './fixtures/fake-re4.js';
+import { USED } from './fixtures/used-marks.js';
 import { STORY } from './guide/story.js';
 import { collectibles } from './guide/treasures.js';
 import { withRoomModule } from '../testing/wasm.js';
@@ -81,6 +83,7 @@ function stateOf(save: Bytes, off = 0): GameState {
                 taken: bytesAt(save, g(O.g_taken), RE4_SIZES.takenFlags),
                 story: bytesAt(save, g(O.g_story + off), RE4_SIZES.storyFlags),
                 doors: bytesAt(save, g(O.g_doors + off), RE4_SIZES.doorFlags),
+                beaten: bytesAt(save, g(O.g_beaten + off), RE4_SIZES.beatenList * RE4_SIZES.beatenLists),
                 rooms,
                 at: [save.readFloatBE(g(SAVED_AT)), save.readFloatBE(g(SAVED_AT + 4)), save.readFloatBE(g(SAVED_AT + 8))],
                 turn: save.readFloatBE(g(SAVED_TURN)),
@@ -137,6 +140,38 @@ describe.skipIf(SAVES === undefined)('shared saves, without the discs', () => {
         expect(saves.map(s => stateOf(s).counters?.['chaptersDone'])).toEqual(saves.map(() => 18));
         expect(saves.flatMap(s => missing(stateOf(s)))).toEqual([]);
         for (const save of saves) expect(missing(stateOf(save, 1)).length).toBeGreaterThan(0);
+    });
+});
+
+describe.skipIf(SAVES === undefined)('what was used up, on shared saves', () => {
+    it('REFOUR-33: each mark is set, read alone: a step’s other marks would hide a wrong number', () => {
+        const states = saveBlocks(SAVES ?? '').map(s => stateOf(s));
+        expect(states.length).toBeGreaterThan(0);
+        /* what is in the case isn't in a save, and one desk is before the ride out */
+        const inSave = Object.entries(USED).filter(([, mark]) => !('has' in mark));
+        const unset = inSave.filter(([, mark]) => !states.some(s => evaluate(mark, s) === 'met')).map(([id]) => id);
+        expect(unset).toEqual([]);
+    });
+});
+
+describe.skipIf(SAVES === undefined)('the big fights on shared saves', () => {
+    /* the saves are from just before the last one or after the end */
+    const behind = BOSSES.filter(b => b.id !== 'osmund-saddler');
+    const left = (state: GameState): string[] => behind.filter(b => evaluate(isBeaten(b), state) !== 'met').map(b => b.id);
+
+    it('REFOUR-28: every one the story asks for is beaten, and one byte out they aren’t', () => {
+        const saves = saveBlocks(SAVES ?? '');
+        expect(saves.length).toBeGreaterThan(0);
+        const asked = behind.filter(b => !('isOptional' in b)).map(b => b.id);
+        for (const save of saves) {
+            expect(left(stateOf(save)).filter(id => asked.some(a => a === id))).toEqual([]);
+            expect(left(stateOf(save, 1)).length).toBeGreaterThan(0);
+        }
+    });
+
+    it('REFOUR-29: each one that may be left alone was left alone by somebody who finished', () => {
+        const spared = new Set(saveBlocks(SAVES ?? '').flatMap(s => left(stateOf(s))));
+        expect([...spared].sort()).toEqual(BOSSES.flatMap(b => ('isOptional' in b ? [b.id] : [])).sort());
     });
 });
 

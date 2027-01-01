@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { evaluate, findNextStep, isValidAssetOutput, LocationMetaSchema, type GameState, type InputFile, type MapLandmark } from '@mabelguide/sdk';
+import { CollectibleEntrySchema, evaluate, findNextStep, isValidAssetOutput, LocationMetaSchema, type GameState, type InputFile, type MapLandmark } from '@mabelguide/sdk';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { fakeSunshineMem1, fakeSunshineMemory } from './fixtures/fake-sunshine.js';
 import { story } from './fixtures/story.js';
@@ -9,9 +10,11 @@ import { whereEpisode, whereNext } from './fixtures/where.js';
 import { blueCoinFlag, BLUE_COINS_AN_AREA, EPISODE_COUNTER, FLAG_BYTES, FLAG_SET, flagSet, SHINES, visitedFlag } from './flags.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { COURSES } from './guide/courses.js';
+import { FOUND } from './found.js';
+import { BOXES } from './guide/item-guide.js';
 import { missions } from './guide/missions.js';
 import { walkthrough } from './guide/walkthrough.js';
-import { AREA, PLACES } from './stages.js';
+import { AREA, findPlace, PLACES } from './stages.js';
 import { readSunshineRaw, sunshineState } from './source.js';
 import { sunshineExtractor } from './tools/assets.js';
 
@@ -97,6 +100,7 @@ const count = (s: GameState, from: number, to: number): number => Array.from({ l
 describe.skipIf(DISC === undefined)('the player’s own disc', () => {
     const pinsAt = new Map<string, MapLandmark[]>();
     const wrong: string[] = [];
+    const drawings = { all: 0, pictured: 0, shaded: 0 };
     beforeAll(() => {
         const disc = [imageOf(DISC ?? '')];
         for (const { id } of PLACES) {
@@ -107,6 +111,12 @@ describe.skipIf(DISC === undefined)('the player’s own disc', () => {
             const layers = place?.kind === 'location' ? (place.location.map?.layers ?? []) : [];
             for (const l of layers) for (const kind of UNLIT.test(l.id) ? ['floorplan'] : ['image', 'floorplan']) if (!out.some(o => o.kind === kind && 'id' in o && o.id === l.id)) wrong.push(`${l.id}: no ${kind}`);
             wrong.push(...out.filter(o => !isValidAssetOutput(o)).map(o => `${id}: ${o.kind}`));
+            for (const l of layers) {
+                const plan = out.find(o => o.kind === 'floorplan' && o.id === l.id);
+                drawings.all += 1;
+                if (out.some(o => o.kind === 'image' && o.id === l.id)) drawings.pictured += 1;
+                if (plan?.kind === 'floorplan' && plan.drawing.heights) drawings.shaded += 1;
+            }
             pinsAt.set(id, layers.flatMap(l => l.landmarks).filter(l => l.kind !== 'calibration'));
         }
     }, TIMEOUT_MS);
@@ -116,6 +126,12 @@ describe.skipIf(DISC === undefined)('the player’s own disc', () => {
     it('SUNSHINE-01, SUNSHINE-03: makes a map of every place, each floor with its outline, and its picture but for the passages', () => {
         expect([...pinsAt.keys()]).toEqual(PLACES.map(p => p.id));
         expect(wrong).toEqual([]);
+    });
+
+    it('SUNSHINE-38: nine drawings in ten have a picture, and every outline but one in five at most its heights', () => {
+        expect(drawings.all).toBeGreaterThanOrEqual(PLACES.length);
+        expect(drawings.pictured / drawings.all).toBeGreaterThanOrEqual(0.9);
+        expect(drawings.shaded / drawings.all).toBeGreaterThanOrEqual(0.8);
     });
 
     it('SUNSHINE-17: every pin the guide points at is on the Map', () => {
@@ -151,6 +167,31 @@ describe.skipIf(DISC === undefined)('the player’s own disc', () => {
         expect(twice).toEqual([]);
         expect([...pinsOfNumber].filter(([, how]) => how.size > 1).map(([no, how]) => [no, ...how])).toEqual([]);
         expect(pinsOfNumber.size).toBe(BLUE_COINS_IN_ALL);
+    });
+
+    it('SUNSHINE-32: lists all 240 blue coins, each by a pin that is on the Map and marked by the same flag', () => {
+        const out = sunshineExtractor().buildAsset('blue-coins', [imageOf(DISC ?? '')])[0];
+        const lists = z.record(z.array(CollectibleEntrySchema)).parse(JSON.parse(out?.kind === 'notes' ? out.json : '{}'));
+        expect(Object.keys(lists)).toEqual(FOUND.map(f => f.id));
+        const rows = Object.values(lists).flat();
+        expect(new Set(rows.map(r => JSON.stringify(r.collectedBy))).size).toBe(BLUE_COINS_IN_ALL);
+        const pins = new Map(kind(PIN_CATEGORIES.blue).map(([, p]) => [p.id, p]));
+        for (const r of rows) expect(pins.get(r.pinId ?? '')?.collectedBy, r.id).toEqual(r.collectedBy);
+        /* a pin's id names one coin wherever he is: the list gives no place with it */
+        const coinsOf = new Map<string, Set<string>>();
+        for (const [, p] of kind(PIN_CATEGORIES.blue)) coinsOf.set(p.id, (coinsOf.get(p.id) ?? new Set()).add(JSON.stringify(p.collectedBy)));
+        expect([...coinsOf].filter(([, coins]) => coins.size > 1)).toEqual([]);
+    }, TIMEOUT_MS);
+
+    it('SUNSHINE-36: a nozzle and an egg stand where the thing’s page opens the Map, in those scenes', () => {
+        for (const [pin, places] of Object.values(BOXES)) {
+            expect((pinsAt.get('delfino-plaza') ?? []).some(p => p.id === pin), pin).toBe(true);
+            for (const [id, first, last = first] of places) {
+                const on = Array.from({ length: SCENES_AT_MOST }, (_, scene) => scene).filter(scene => (first === undefined || last === undefined || (scene >= first && scene <= last)) && PLACES.some(p => p.id === id && findPlace(p.stage, scene) === p));
+                expect(on.filter(scene => first !== undefined && !standing(id, scene).some(p => p.id === pin)), `${id} ${pin}`).toEqual([]);
+                expect(standing(id, first ?? 0).some(p => p.id === pin), `${id} ${pin}`).toBe(true);
+            }
+        }
     });
 
     it('SUNSHINE-07: a flag ticks one kind of thing alone', () => {

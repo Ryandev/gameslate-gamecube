@@ -171,6 +171,7 @@
     },
     {
       "id": "resident-evil-4",
+      "mapsSince": "0.17.0",
       "title": "Resident Evil 4",
       "aliases": [
         "re4"
@@ -208,7 +209,7 @@
     },
     {
       "id": "super-mario-sunshine",
-      "mapsSince": "0.9.1",
+      "mapsSince": "0.17.0",
       "title": "Super Mario Sunshine",
       "aliases": [
         "sms"

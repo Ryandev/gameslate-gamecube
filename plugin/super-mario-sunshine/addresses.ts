@@ -17,6 +17,8 @@ export const SUNSHINE_SYMBOLS = {
     flags: 0x8040e160,
     /** a pointer to what runs a stage, null between stages */
     director: 0x8040e178,
+    /** a pointer to what keeps the stage's creatures */
+    conductor: 0x8040d110,
     /** counts up with every picture shown */
     retraces: 0x8040e8d0,
 } as const;
@@ -52,6 +54,34 @@ export const SUNSHINE_OFFSETS = {
     t_second: 0x1c85,
     /* a nozzle */
     n_waterMax: 0xcc,
+    /* what keeps the creatures: the managers of those to fight, and the creatures that have none */
+    k_enemies: 0x20,
+    k_alone: 0x30,
+    /* a list: a count, then a ring of nodes; a node is next, before, what it holds */
+    l_ring: 0x8,
+    l_value: 0x8,
+    /* a manager */
+    g_count: 0x14,
+    g_array: 0x18,
+    g_settings: 0x38,
+    /* its settings: the hit points each starts with */
+    s_hits: 0x7c,
+    /* a creature */
+    c_position: 0x10,
+    c_marks: 0xf0,
+    c_hits: 0x13c,
+    /* what a boss counts of its own */
+    b_broken: 0x150,
+    b_teeth: 0x16c,
+    b_split: 0x18c,
+    t_points: 0x70,
+    /* Shadow Mario: his own record, a Mario like the player's */
+    e_own: 0x150,
+    r_doing: 0x4292,
+    /* whose looks he has, when not his own */
+    r_look: 0x42dc,
+    r_settings: 0x430c,
+    r_waterMost: 0x40,
 } as const;
 
 /** What the application runs. The choice of an episode is what the decompilation calls TITLE; the game's own title is a stage. */
@@ -65,3 +95,7 @@ export const NOZZLES = { squirt: 0, rocket: 1, underwater: 2, yoshi: 3, hover: 4
 export const NOZZLE_COUNT = 6;
 /** The life meter's eight parts. */
 export const HEALTH_MAX = 8;
+/** A creature's marks that say it isn't there to be met: gone, unseen (one that passes for a flower too), taken out of the stage. */
+export const UNSEEN = 0x43;
+/** What Shadow Mario does while he isn't there: hiding, leaving for good or through a gate, waiting for the next film. */
+export const RUNNER = { away: new Set([0x7, 0x9, 0xa, 0x18, 0x1a, 0x1b]) } as const;

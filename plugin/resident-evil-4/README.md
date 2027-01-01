@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Resident Evil 4](README.md) | `G4BE08.00` (unit), `G4BE08.00.d2` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (4), chips |
+| [Resident Evil 4](README.md) | `G4BE08.00` (unit), `G4BE08.00.d2` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9), chips, hints, wayfind UI |
 
-**3 stars: 56%**
+**4 stars: 78%**
 
-Map 13 of 31, Items 6 of 8, Missions 2 of 7, Manual 8 of 14, Chat 0 of 3
+Map 19 of 31, Items 6 of 8, Missions 5 of 7, Manual 14 of 14, Chat 3 of 3
 
 Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
 
@@ -61,6 +61,28 @@ How each address was checked before a game was run ("Verification" has the runs)
 - **A room's own marks:** four bytes at 4 in its record, where the decompilation has them, written by the room's script.
 - **The story's marks and the doors':** two more lists in the same block, 32 and 8 bytes. In all eight saves the mark of
   every step of the story behind them is set, but for the path not taken; read one byte out, many aren't.
+- **Who was beaten:** a bit for each entry of the lists of who is about, in the same block at 0x5028, 32 bytes a list. In ten
+  shared saves of the last chapter 780 to 905 bits are a real entry on the discs, all but 3 to 5 of those set; read four bytes to either
+  side, about a quarter of them aren't. Every boss the story asks for is beaten in all ten, but the last, which is fought after the last save.
+- **The enemies in the room:** the retail program's own code, in the discs' `main.dol` (sha1 above) and in what each kind
+  brings (`em/*.drs`). The manager is at 0x8027DF20 and its constructor sets 0xDE0 bytes an enemy; `addresses.ts` names the routine
+  each field was read from. Read out of the memory of the running game on
+  1 January 2027: in the underground ruins two villagers stand on the screen where their marks say; suits of armour have no mark while they stand, and four
+  have one each, which moves, once they walk; on the lake there is none before the fight. Nobody was hit or beaten in those runs, and no walking
+  armour was on the screen. In the village, after the call on the radio, three villagers closed in on him in memory while his health fell to
+  nothing, twice; no picture has one of them in it and none was hit. So the Map's enemies still count as not seen in play.
+- **A growth that comes out of somebody** is the same enemy with new health: each Ganado kind's own code on the retail discs writes 3000
+  to what is left, leaves the full value as it was, and marks it at 0xA8E. So the Map goes on with the same mark under the growth's name.
+  One that crawls on the floor is a kind of its own (0x25).
+- **Who an enemy is:** every place the game writes a kind was listed: the maker, three routines that copy a list's entry, each
+  kind's own routine, which swaps a body it has no model for, and three rooms' scripts. `foes.ts` names all in the
+  story's lists or leaves them out on purpose (`tools/disc.test.ts`).
+- **Who waits as a room loads:** `tools/starts.test.ts` goes through everybody the lists put in a room as it loads, with how each
+  begins, and asks that each waits or has a name that being there tells anyway. How a start is numbered is from the decompilation; for
+  the one in chains and the insects it was read in the retail files too, and the chainsaw man was seen at his in the running game's memory. In 32 rooms the lists only have
+  people who are put in later; the test names those and doesn't look at them.
+- **Where a used-up thing's mark is made** (`fixtures/used-marks.ts`) was read on 1 January 2027 in each room's own script in the
+  decompilation. In the shared saves each is set, which rules out a number that is never set, not one that is next to it.
 - **The game's own list of taken items:** 222 of its 272 set marks are an item's on the discs; the others are handed
   out by scripts. The bit order rests on three key items the decompilation names, found under those numbers.
 
@@ -77,6 +99,8 @@ player's own disc's; only the rooms' names and numbers are here.
 - **Far backdrops are left out:** the hills and the sea a few points of a picture stand for (a point over 40 cm of
   the room), unless the player walks on that picture somewhere in the room.
 
+- **Ways out nobody walks to are left out:** eight doors stand over 10 m off all the ground he walks, with nobody coming in
+  beside them: the game goes through them in a scene (the lake's stands left of everything). Things parked within 1 m of a pile are left out with it.
 - **One map at a time:** the Map follows him from room to room, and from one part or storey of a room to another.
 
 ## Vitals, Inventory, Missions & Reference
@@ -85,18 +109,30 @@ player's own disc's; only the rooms' names and numbers are here.
 - **Ammunition** is what lies in the case and what is loaded, so a shot shows at once.
 - **What can't be reached any more** leaves the lists: the village's once he is in the castle, the castle's on the
   island. What was found stays.
+- **The Manual's story, its people, what is on the screen and the merchant's goods** are ours, told after the same guides. A
+  chapter's part waits for the game's own count of chapters, a person for the room or chapter they are met in.
+- **The chat's hints** (`hint-graph.ts`) are ours, one for each step, and answer only for the step Next is at, which the state names by one flag.
 - **Next and the chapters** are ours, in short steps. What happens where is from the decompilation's scripts (which
   mark is set by what), the discs (which thing lies in which room) and at least three guides, whose words aren't used.
 - **Pictures:** the game's Keys and Treasures screen has one for each of 105 things, and the pack uses those it names; guns,
   ammunition and herbs are models there, drawn flat on by `tools/item-pictures.ts`.
+- **Enemies** are drawn from their own models by `tools/enemy-pictures.ts`, for Ref, their cards and their marks on the Map, where Mabel
+  adds a thin pale rim round the five darkest (`../gamecube/rim.ts`). The leader in red has the plain head, for his own
+  is raw flesh.
+- **The bosses he may leave alone** are three: each was left alone by somebody whose shared save is of the end.
 - **What the merchant sells and a gun's last tune-up** are from the guides, not read from the game.
 
 ## Limitations
 
-- **Not tracked:** enemies, what enemies and crates drop, items a scene hands out, how far a gun is tuned, the merchant's
+- **Not tracked:** what enemies and crates drop, items a scene hands out, how far a gun is tuned, the merchant's
   prices, and the shooting range's prizes.
 - **Not shown:** water, crates, doors, the lorry tunnel, which has no ground of its own, and a map of the whole village or
   castle. A break in a room where he jumps, falls or rides is a gap: the ground there is a piece that moves.
+- **Not shown:** a stretch of ground by a way out in r10d, r212, r213 and r219, where the game moves a boat or a platform there: the
+  way out is marked 5 to 16 m off the ground.
+- **Not shown:** an enemy that only waits (a suit of armour, a body on a table, what lurks over a ceiling, one in chains), a growth while it
+  sits on somebody's neck, and the machines in the ruins that hide in the ground.
+- **Not shown:** the open lake, only its shores: what is out on the water has no mark there. Its boss's pin is at the boat.
 - **Can be wrong:** a map of the lower floor keeps rooms at another height that lie over nothing (the maze keeps two of the
   castle's rooms beside it). Fifteen square metres or less over other ground, a loft or a landing, stay on the one map,
   and what lies under them can't be seen on it. While the case or the game's map is open Mabel shows play going on.

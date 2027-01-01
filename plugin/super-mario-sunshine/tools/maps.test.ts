@@ -1,4 +1,4 @@
-import { isValidAssetOutput, type AssetOutput, type MapLandmark, type MapLayer } from '@mabelguide/sdk';
+import { decodeHeights, guardNotNull, isValidAssetOutput, type AssetOutput, type MapLandmark, type MapLayer } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { buildDisc, inputFile, writer } from '../../gamecube/fixtures/fake-disc.js';
 import { buildJ3d } from '../../gamecube/fixtures/fake-j3d.js';
@@ -178,6 +178,16 @@ describe('a place, built', () => {
         expect(Math.max(...drawn.map(m => Number(m.slice(1, -1))))).toBeLessThan(500);
     });
 
+    it('SUNSHINE-38: the outline’s heights read back, the higher ground higher', () => {
+        const two = { ...stage, col: fakeCol([...square(0, 0, 1000, 1000, 10), ...square(2000, 0, 3000, 1000, 700)], [{ kind: 0, tris: [...squareTris(0), ...squareTris(4)] }]) };
+        const plan = buildPlace({ place: placeAt(47), drawn: stageFiles(two), episodes: new Map([[0, placedThings(stageFiles(two))]]), tables: NO_TABLES }).find(o => o.kind === 'floorplan');
+        const heights = plan?.kind === 'floorplan' ? plan.drawing.heights : undefined;
+        guardNotNull(heights, 'the outline has heights');
+        const { triangles } = decodeHeights(heights.data);
+        const corners = Array.from({ length: triangles.length / 3 }, (_, i) => [triangles[i * 3] ?? 0, triangles[i * 3 + 2] ?? 0] as const).sort(([a], [b]) => a - b);
+        expect([corners[0]?.[1], corners.at(-1)?.[1]].map(y => Math.round(y ?? 0))).toEqual([10, 700]);
+    });
+
     it('SUNSHINE-04: floors meet and never overlap', () => {
         for (const place of [placeAt(1), placeAt(3), placeAt(7), placeAt(8)]) {
             const floors = floorsOf(place);
@@ -197,7 +207,7 @@ describe('a place, built', () => {
         new DataView(whole.buffer).setUint32(0x420, at);
         const inputs = [inputFile('game.iso', whole)];
         const extractor = sunshineExtractor();
-        expect(extractor.listAssets(inputs, 'folder').assets.map(a => a.label)).toEqual(['Pictures: coins, Shine Sprites and nozzles', 'Map: Delfino Airstrip', 'Map: Bianco Hills', 'Map: stage 52']);
+        expect(extractor.listAssets(inputs, 'folder').assets.map(a => a.label)).toEqual(['Pictures: coins, Shine Sprites, nozzles and Yoshi', 'How to beat each enemy', 'Pictures of the enemies', 'The blue coins by place', 'Map: Delfino Airstrip', 'Map: Bianco Hills', 'Map: stage 52']);
         expect(mapsOf(extractor.buildAsset('map.bianco-hills', inputs))).toHaveLength(1);
         expect(() => extractor.buildAsset('map.nowhere', inputs)).toThrow(/no part map.nowhere/);
         expect(extractor.listAssets([inputFile('other.iso', buildDisc('GMSP01.00', disc))], 'folder')).toMatchObject({ assets: [], notes: [expect.stringContaining('US version')] });

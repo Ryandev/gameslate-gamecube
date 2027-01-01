@@ -1,12 +1,12 @@
 import { isValidAssetOutput } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { GX_TF } from '../../gamecube/bti.js';
+import { openGcDisc } from '../../gamecube/disc.js';
 import { buildDisc, buildRarc, inputFile, writer } from '../../gamecube/fixtures/fake-disc.js';
-import { ICON_ARCHIVE, ICON_TEXTURES, LOGO, LOGO_ARCHIVE, LOGO_TEXTURE, PLATED, plateOf } from '../icons.js';
+import { ICON_ARCHIVE, ICON_TEXTURES, LOGO, LOGO_ARCHIVE, LOGO_TEXTURE, PLATED, plateOf, YOSHI_ITEM } from '../icons.js';
 import { catalogue } from '../pack.js';
 import { SUNSHINE_US_BUILD } from '../stages.js';
-import { sunshineExtractor } from './assets.js';
-import { onPlate } from './icons.js';
+import { buildIcons, onPlate } from './icons.js';
 
 const SIDE = 8;
 /* a made-up picture of one colour */
@@ -20,7 +20,8 @@ const discOf = (textures: readonly string[]): Uint8Array =>
         [ICON_ARCHIVE, buildRarc('game', new Map(textures.map((t, i) => [`timg/${t}`, solid(0x8000 | (i + 1))])))],
         [LOGO_ARCHIVE, buildRarc('option', new Map([[`timg/${LOGO_TEXTURE}`, solid(0xffff)]]))],
     ]));
-const built = (textures: readonly string[]) => sunshineExtractor().buildAsset('icons', [inputFile('game.iso', discOf(textures))]).flatMap(o => (o.kind === 'image' ? [o] : []));
+/* Yoshi's is drawn from a model, which no made-up disc has (creatures.test.ts) */
+const built = (textures: readonly string[]) => buildIcons(openGcDisc(inputFile('game.iso', discOf(textures)))).flatMap(o => (o.kind === 'image' ? [o] : []));
 const pixel = ({ width, pixels }: { width: number; pixels: Uint8Array }, x: number, y: number): number[] => [...pixels.subarray((y * width + x) * 4, (y * width + x) * 4 + 4)];
 const luminance = ([r = 0, g = 0, b = 0]: readonly number[]): number => [r, g, b].map(c => c / 255).map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * ([0.2126, 0.7152, 0.0722][i] ?? 0), 0);
 const contrast = (a: readonly number[], b: readonly number[]): number => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
@@ -34,7 +35,7 @@ describe('the game’s own pictures', () => {
         expect(all.map(o => o.id).sort()).toEqual([...Object.keys(ICON_TEXTURES), ...PLATED.map(plateOf), LOGO].sort());
         expect(new Set(all.map(o => pixel(o, o.width / 2, o.height / 2).join())).size).toBe(names.length + 1);
         const drawn = [...(catalogue.pinRules ?? []), ...catalogue.items, ...catalogue.counters].flatMap(d => d.icon ?? []);
-        expect(drawn.filter(id => !all.some(o => o.id === id))).toEqual([]);
+        expect(drawn.filter(id => !all.some(o => o.id === id))).toEqual([YOSHI_ITEM]);
     });
 
     it('SUNSHINE-14: refuses a disc without one of them', () => {
