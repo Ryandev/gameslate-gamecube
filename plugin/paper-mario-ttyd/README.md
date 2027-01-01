@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints |
+| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | 3D mesh + 2D · per-room | pan/zoom, 2D rotate, 3D tilt | enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints |
 
-**3.5 stars: 76%**
+**3.5 stars: 77%**
 
-Map 17 of 31, Items 8 of 9, Missions 6 of 7, Manual 14 of 14, Chat 3 of 3
+Map 18 of 31, Items 8 of 9, Missions 6 of 7, Manual 14 of 14, Chat 3 of 3
 
 Not in this game: Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -21,7 +21,8 @@ sha1 `53fbbb64f1965389f76072f46afdfd4dcd5b0bc2`, from `mabel drive sha1` on the 
 `bc62d5e4674d139fd50d6c05694b34f955e37039`) and all 29 area programs are the ones the decompilation builds.
 
 - **Build time:** all 239 rooms and the pictures took 4 min 13 s on the gaming PC with the game's first run beside it, and
-  27 min on a laptop with a lot of other work on it (2026-12-30). Most of it is painting.
+  27 min on a laptop with a lot of other work on it (2026-12-30). With the shapes
+  to tip, 21 min on that laptop, as busy, and 260 MB on the disk, 194 of them those shapes (2027-01-01). Most of it is painting.
 
 ## Where the reads come from
 
@@ -55,6 +56,15 @@ disc's; only the rooms' names and numbers are here.
 - **The view:** every room from the front and 35 degrees above, as the game's camera has it: from straight above a room
   is a strip of floor and a row of roofs. Four rooms under a dome or an awning are seen from 12 degrees. The player,
   the pins and the picture are turned by the same sum (`units.ts`), so they lie on one another.
+
+- **Tilt:** the same shapes as the picture, in the same textures, leaned back as the picture is. What can only be looked at from
+  below or behind is left out, which the Map never shows.
+- **World:** a page of its own, the painted map of the game's journal, with a mark and a name for each place the story has come
+  to, and nothing where it hasn't. The journal paints seven sights more as the story goes; here each is its place's mark. The
+  train has none, for it moves, and neither have Bowser's stages.
+- **Locked doors:** 18 padlocks where the rooms' scripts hang them, each by its own flag, and 8 doors, lifts and stands without one,
+  open from a step of the story. The ruin's two gates in Petal Meadows, the skull's rock on Keelhaul Key and the floodgate
+  in its grotto take a thing too and have no mark: the step that opens each leads there.
 
 ## Vitals, Inventory, Missions & Reference
 
@@ -99,6 +109,8 @@ disc's; only the rooms' names and numbers are here.
   east side and the chest that Flurrie uncovers in Hooktail Castle. The game keeps no lasting flag for them, only a few that every job
   clears and uses again; the job's own text says where they are.
 - **Not shown:** ways out in Bowser's stages and the Pianta Parlor's games, which a player doesn't walk out of.
+- **Not shown:** on the page World, what the journal paints at a place, at its full size: it is the picture on the place's mark.
+- **Can be wrong:** what the chat says a switch does: that it changes something in the room, never what.
 - **Can be wrong:** a direction in chapters 4 to 8, which were checked against the rooms' own scripts and ways out, the disc's
   own words and one wiki, not against a second full walkthrough.
 - **Can be wrong:** which places show on a save under way. 7 of the 30 were made just before a place's own scene, which is what
@@ -106,7 +118,6 @@ disc's; only the rooms' names and numbers are here.
 - **Can be wrong:** (untested) key items, and every item, badge and partner's rank that one save's own pages didn't show.
 - **Can be wrong:** what the runs didn't show, listed under "Verification": a chest, a badge and a Shine Sprite ticking among
   them.
-- **Not supported:** tilting a map: a picture seen at a slant has no mesh to turn.
 - **Not supported:** the European and Japanese discs, and the Switch version.
 
 ## Verification

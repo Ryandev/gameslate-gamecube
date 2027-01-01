@@ -1,4 +1,4 @@
-import { ActorNotesFileSchema, type ActorFacts } from '@mabelguide/sdk';
+import { ActorNotesFileSchema, LocalManifestSchema, type ActorFacts, type MapLayer } from '@mabelguide/sdk';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ofMaps, ofMoments, ofPack, share, stepsOf, written, type Built, type Counts } from '../gamecube/fixtures/counted.js';
@@ -6,6 +6,7 @@ import { FOES, ORDINARY_KIND } from './guide/foes.js';
 import { CAST, PEOPLE, personId } from './guide/people.js';
 import { SKIPPED_SECTION } from './guide/skipped.js';
 import { catalogue, ttydPack } from './pack.js';
+import { PIN_CATEGORIES } from './pin-categories.js';
 import { ROOMS } from './rooms.js';
 import { ON_SCREEN } from './guide/screen.js';
 import { WAYS_ON } from './guide/ways-on.js';
@@ -31,6 +32,10 @@ const MARKED = PEOPLE.filter(p => p.rows.length > 0).map(p => p.name);
 const NOT_TOLD_APART = ['Thriff T.', 'Plenn T.', 'Freddy', 'Ronnie', 'The Iron Adonis Twins'];
 /* of the story's own people, those the game never has as somebody in a room */
 const NO_PAGE = ['The Shadow Queen', 'The Traveling Sisters 3'];
+/* what a key item opens and has no mark: read one by one in guide/key-uses.ts */
+const OPENED_UNMARKED = ['The ruin in Petal Meadows: its two gates', 'Keelhaul Key: the rock with the skull’s face', 'Pirate’s Grotto: the floodgate'];
+/* the pit's chests are on one floor of many, and Bowser's blocks are of a kind of their own */
+const NOT_SAID = ['jon_', 'kpa_'];
 const BOWSER_ONLY = Array.from({ length: 4 }, () => 'A place Bowser is only seen in');
 
 const pageOf = (id: string) => catalogue.reference.find(r => r.id === id)?.entries ?? [];
@@ -71,6 +76,9 @@ export function ofThePack(): Counts {
 
 export const readCards = ({ folder }: Built): ActorFacts[] => Object.values(ActorNotesFileSchema.parse(JSON.parse(fs.readFileSync(path.join(folder, `notes/${FOES.id}.json`), 'utf8'))).actors);
 
+/** The pages more than one room shares. */
+const sharedOf = ({ folder }: Built): MapLayer[] => LocalManifestSchema.parse(JSON.parse(fs.readFileSync(path.join(folder, 'manifest.json'), 'utf8'))).sharedLayers ?? [];
+
 const isOrdinary = ({ filters }: ActorFacts): boolean => (filters?.['kind'] ?? []).includes(ORDINARY_KIND);
 
 export function ofTheMaps(built: Built): Counts {
@@ -80,11 +88,18 @@ export function ofTheMaps(built: Built): Counts {
     /* one fought twice has a card for each time */
     const cardsOf = (boss: string): ActorFacts[] => cards.filter(c => c.name?.replace(/ 2$/, '').endsWith(boss));
     const named = { name: (card: ActorFacts): string => card.name ?? '' };
+    const world = sharedOf(built);
+    const onWorld = world.flatMap(l => l.landmarks).filter(p => p.category === PIN_CATEGORIES.places);
+    const withThings = built.places.filter(p => NOT_SAID.some(area => p.id.startsWith(area)) || p.map?.layers.some(l => (l.things ?? []).length > 0));
     const pictures = new Set(fs.readdirSync(path.join(built.folder, 'actors')).map(file => path.parse(file).name));
     return {
         ...ofMaps(ttydPack, built),
         'map.clearsFound': share(pins.filter(p => ['stars', 'shines', 'badges', 'items'].includes(p.category ?? '')), { has: p => p.collectedBy !== undefined, name: p => p.label }),
         'map.peoplePictures': share(MARKED, { has: name => pictures.has(personId(name)), name: name => name }),
+        'map.overworld': written(onWorld.filter(p => p.opensPlace !== undefined).map(p => p.label), ['The Excess Express'], 'The places on the map of the game’s own journal'),
+        'map.areaNames': share(world, { has: l => (l.placeNames ?? []).length > 0, name: l => l.name }),
+        'map.lockedDoors': written(pins.filter(p => p.category === PIN_CATEGORIES.locks).map(p => `${p.area ?? ''}: ${p.context ?? ''}`), OPENED_UNMARKED, 'The padlocks the rooms’ scripts hang, and what else takes a key item'),
+        'chat.roomThings': share(withThings, { has: p => p.map?.layers.some(l => (l.things ?? []).length > 0) ?? false, name: p => p.name, from: 'The rooms whose scripts or shapes have something to use' }),
         'map.exits': share(pins.filter(p => p.category === 'ways'), { has: p => p.opensPlace !== undefined, name: p => p.label, from: 'The ways out in the rooms’ scripts' }),
         'ref.enemyWeaknesses': share(cards, { has: useful, ...named }),
         'ref.enemyStats': share(cards, { has: c => c.hp !== undefined, ...named, from: TATTLE_LOG }),

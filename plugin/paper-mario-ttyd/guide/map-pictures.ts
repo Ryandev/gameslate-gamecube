@@ -1,5 +1,6 @@
 import type { PinRule } from '@mabelguide/sdk';
 import { BADGES, ITEMS, KEY_ITEMS } from '../items.js';
+import { PAINTED_LATER, worldIcon, worldPin } from './world.js';
 import { LYING } from './thing-places.js';
 
 /* The pictures of the Map's marks: what lies in the open as itself, the rest as what it is in. */
@@ -21,7 +22,11 @@ const inTheOpen = new Set(LYING.filter(([, , pin]) => pin.startsWith('item_')).m
 /* the disc writes its names with a straight mark */
 const onTheDisc = (name: string): string => name.replaceAll('’', "'");
 
+/* on the painted map, what the journal paints there later */
+const sights = PAINTED_LATER.map(([area]): PinRule => ({ id: worldIcon(area), match: { ids: [worldPin(area)] }, icon: worldIcon(area) }));
+
 export const PIN_RULES: PinRule[] = [
+    ...sights,
     ...[...BOXES, ...COLLECTED].map(({ label, icon }) => ({ id: icon, match: { label }, icon })),
     ...[...KEY_ITEMS, ...ITEMS, ...BADGES].filter(i => inTheOpen.has(i.no)).map(({ no, id, name }) => ({ id: `lies-${no}`, match: { label: onTheDisc(name) }, icon: id })),
 ];

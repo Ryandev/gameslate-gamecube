@@ -75,7 +75,7 @@ export function footOf(joints: readonly Joint[], name: string): Point3 | undefin
 
 /** The flag that says for good that a thing was found. What only a job of the Trouble Center keeps track of has none:
  * it lies there while that job is on, which the pack doesn't read, so it isn't marked. */
-function foundFlag(word: Word | undefined): number | undefined {
+export function foundFlag(word: Word | undefined): number | undefined {
     const flag = flagOf(word);
     return flag === undefined || isJobFlag(flag) ? undefined : flag;
 }
@@ -87,10 +87,16 @@ function awaited({ of, value, orMore }: Asked): Condition | undefined {
     return flag === undefined || value !== 1 || orMore ? undefined : flagSet(flag);
 }
 
-/** A thing isn't marked until the game puts it there: a job's reward, or what a later chapter brings. */
-function notYet({ asked }: Call): Pick<MapLandmark, 'hiddenWhen'> {
+/** When the game puts a thing there: a job's reward, or what a later chapter brings; none for what is there from the start. */
+export function thereWhen({ asked }: Call): Condition | undefined {
     const waits = asked.map(awaited).filter(w => w !== undefined);
-    return waits.length === 0 ? {} : { hiddenWhen: { not: { all: waits } } };
+    return waits.length === 0 ? undefined : { all: waits };
+}
+
+/** A thing isn't marked until then. */
+function notYet(call: Call): Pick<MapLandmark, 'hiddenWhen'> {
+    const there = thereWhen(call);
+    return there ? { hiddenWhen: { not: there } } : {};
 }
 
 /** The first thing a chest's own script brings out. */
@@ -98,6 +104,9 @@ function heldBy(rel: Rel, scripts: readonly (Word | undefined)[]): number | unde
     const items = scripts.flatMap(s => (isTarget(s) && s.own ? callsFrom(rel, s.at) : [])).filter(c => c.fn.at === PUTS.item && !c.fn.own);
     return items.map(c => c.args[1]).find((w): w is number => typeof w === 'number' && w > 0);
 }
+
+/** The pit sets every floor up in one of a few rooms: a chest there is on one floor of many. */
+export const isFloorOfMany = (room: string): boolean => room.startsWith(THE_PIT);
 
 class Pins {
     readonly out: MapLandmark[] = [];
@@ -172,8 +181,7 @@ class Pins {
             case PUTS.heart:
                 return this.add('heart', plainPlace(args, 2), { label: 'Heart block', category: PIN_CATEGORIES.hearts, spoilerFree: true });
             case PUTS.chest:
-                /* the pit sets every floor up in one of a few rooms: a chest there is on one floor of many */
-                if (this.s.room.startsWith(THE_PIT)) return;
+                if (isFloorOfMany(this.s.room)) return;
                 return this.inside('chest', 'Chest', call, heldBy(this.s.rel, [args[6], args[5]]), foundFlag(args[7]), true);
             case PUTS.panel:
                 return this.add('panel', plainPlace(args, 1), { label: 'Star Piece', category: PIN_CATEGORIES.stars, context: 'Under a loose panel in the floor.' }, foundFlag(args[6]));

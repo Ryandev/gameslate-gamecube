@@ -102,3 +102,13 @@ README, under Verification.
 - **TTYD-54** The chat offers a question when it fits: low health, a badge that could be worn, Shine Sprites to spend, a level close by.
 - **TTYD-55** Inventory shows who is out and the health of that partner, in a fight the fight's own, Star Power once he has any, and how
   many Star Points the next level takes.
+- **TTYD-56** Each door that takes a key is on the Map with what opens it, never by a name he hasn't met, in the color of its key where that has one, and is
+  marked unlocked once it is.
+- **TTYD-57** The Map has one page more, the painted map of the game's own journal. A place is marked on it, with its name, once the
+  story has come to it; before that nothing is there, not even a question mark. A tap opens the place. What the journal
+  paints there later is that place's own mark. The page never opens by itself. _(the lead, 2027-01-01: "an extra page if the
+  story stage decides which one is drawn, but the Map itself stays the real place")_
+- **TTYD-58** A room can be tipped over and turned: the same shapes in the same textures as its picture, with the pins at their own
+  height.
+- **TTYD-59** The chat knows what there is to use in the room he is in: switches, blocks, springs, gaps, chests and locks, each with what
+  works it, what it does, and whether it was used.

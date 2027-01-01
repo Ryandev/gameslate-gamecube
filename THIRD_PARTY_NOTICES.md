@@ -1288,6 +1288,10 @@ for addresses, struct fields, and how the game reads its own files and scripts:
 - `plugin/paper-mario-ttyd/tools/boss-pins.ts`: how a script stands somebody in a room and starts a fight (`evt_npc.c`, `evt_npc.h`).
 - `plugin/paper-mario-ttyd/tools/cast.ts`: what a script's commands do (`evtmgr.h`, `evtmgr_cmd.c`) and how somebody is set up in a room (`evt_npc.h`).
 - `plugin/paper-mario-ttyd/tools/step-pins.ts`: the order of the words each function takes (`mobj_lock.c`, `evt_item.c`, `evt_mobj.c`).
+- `plugin/paper-mario-ttyd/tools/lock-pins.ts`: the order of the words a padlock is set up with (`mobj_lock.c`).
+- `plugin/paper-mario-ttyd/tools/room-things.ts`: the order of the words each function takes (`evt_mobj.c`) and what a shape that
+  stops him is marked with (`hitdrv.h`).
+- `plugin/paper-mario-ttyd/tools/world-map.ts`: the table of the journal's map and where its marks lie (`win_log.c`).
 - `plugin/paper-mario-ttyd/guide/step-spots.ts`: what the rooms' scripts call those they set up (`rels/`).
 - `plugin/paper-mario-ttyd/guide/foe-advice.ts`: which blows a spike, a shell or a floating foe lets through (`battle_mario.c`,
   `battle_item_data.c`, `battle_damage.c`).

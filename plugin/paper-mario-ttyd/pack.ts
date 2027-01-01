@@ -5,6 +5,7 @@ import { ITEM_GUIDE } from './guide/item-guide.js';
 import { PIN_RULES } from './guide/map-pictures.js';
 import { chips } from './guide/chips.js';
 import { MANUAL, REFERENCE } from './guide/reference.js';
+import { ROOM_THINGS } from './guide/room-things.js';
 import { LOGO } from './guide/screen.js';
 import { past, STORY } from './guide/story.js';
 import { STORY_PARTS } from './guide/story-steps.js';
@@ -84,6 +85,7 @@ export const catalogue: Catalogue = {
     ],
     levelProgress: { toNext: 'toNextLevel', level: 'level' },
     walkthrough,
+    roomThings: [...ROOM_THINGS],
     missions: [...troubleMissions, ...skippedFights],
     missionSections: [{ section: TROUBLES_SECTION, note: 'Take one at a time from the board in the Trouble Center, on Rogueport’s east side. Giving one up costs 30 coins.', revealWhen: past(23) }],
     collectibles,
@@ -95,8 +97,10 @@ export const catalogue: Catalogue = {
     pinRules: PIN_RULES,
     pinCategories: [
         { id: 'bosses', label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' },
+        { id: 'places', label: 'Places', shownByDefault: true, icon: 'start' },
         { id: 'ways', label: 'Ways out', shownByDefault: true, icon: 'exit' },
         { id: 'saves', label: 'Save blocks', shownByDefault: true, icon: 'start' },
+        { id: 'locks', label: 'Locked doors', shownByDefault: true, icon: 'key', doneWord: 'Unlocked' },
         { id: 'hearts', label: 'Heart blocks', shownByDefault: true, icon: 'health' },
         { id: 'jobs', label: 'Troubles', shownByDefault: true, icon: 'npc' },
         { id: 'shops', label: 'Shops and traders', shownByDefault: true, icon: 'npc' },

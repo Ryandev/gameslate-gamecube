@@ -11,7 +11,7 @@
     "map": {
         "status": "partial",
         "assetSource": "local_rom",
-        "geometry": "textured_2d",
+        "geometry": "3d_mesh",
         "layers": "per_room",
         "actors": {
             "enemies": "tokens",
@@ -51,7 +51,6 @@
     "links": [],
     "pictures": [],
     "notInGameReasons": {
-        "map.areaNames": "Every drawing is of one named area",
         "map.roomsLeft": "The game keeps no record of rooms walked, or has none to miss",
         "map.rivals": "The game has no races and no rivals",
         "map.partners": "The game is for one player",
@@ -111,22 +110,20 @@
             }
         },
         "map.tilt3d": {
-            "state": "no",
+            "state": "yes",
+            "seen": "Turned and tipped in a town, a castle, a village and the palace, the pins at their own height.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
             "count": {
-                "have": 0,
-                "of": 239,
-                "missing": [
-                    "X-Naut Fortress: entrance corridor",
-                    "X-Naut Fortress: elevator hall",
-                    "X-Naut Fortress: electric floor, west",
-                    "X-Naut Fortress: crane room",
-                    "X-Naut Fortress: quiz room",
-                    "X-Naut Fortress: electric floor, east",
-                    "X-Naut Fortress: potion lab",
-                    "X-Naut Fortress: teleporter",
-                    "X-Naut Fortress: low ceiling",
-                    "X-Naut Fortress: changing room"
-                ]
+                "have": 239,
+                "of": 239
             }
         },
         "map.rotate": {
@@ -209,7 +206,25 @@
             }
         },
         "map.overworld": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The journal’s own painted map, early, midway and late in the story.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 21,
+                "of": 22,
+                "from": "The places on the map of the game’s own journal",
+                "missing": [
+                    "The Excess Express"
+                ]
+            }
         },
         "map.everyArea": {
             "state": "yes",
@@ -232,7 +247,21 @@
             }
         },
         "map.areaNames": {
-            "state": "na"
+            "state": "yes",
+            "seen": "On the painted map, each once the story is there.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 1,
+                "of": 1
+            }
         },
         "map.closeUp": {
             "state": "no",
@@ -612,7 +641,27 @@
             "state": "no"
         },
         "map.lockedDoors": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Each where the room’s own script hangs it, by its own flag.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 26,
+                "of": 29,
+                "from": "The padlocks the rooms’ scripts hang, and what else takes a key item",
+                "missing": [
+                    "The ruin in Petal Meadows: its two gates",
+                    "Keelhaul Key: the rock with the skull’s face",
+                    "Pirate’s Grotto: the floodgate"
+                ]
+            }
         },
         "map.pointsOfInterest": {
             "state": "yes",
@@ -636,8 +685,8 @@
             "state": "yes",
             "seen": "Ways out, save and heart blocks, shops, Star Pieces, Shine Sprites, badges and items: each with a switch.",
             "count": {
-                "have": 428,
-                "of": 428
+                "have": 475,
+                "of": 475
             }
         },
         "map.clearsFound": {
@@ -1414,7 +1463,29 @@
             }
         },
         "chat.roomThings": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Read from the rooms’ own scripts. The chat itself was not asked.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 169,
+                "of": 174,
+                "from": "The rooms whose scripts or shapes have something to use",
+                "missing": [
+                    "Bowser: first stage",
+                    "Bowser: second stage",
+                    "Bowser: second stage, the end",
+                    "Bowser: third stage",
+                    "Bowser: third stage, the end"
+                ]
+            }
         },
         "chat.suggestions": {
             "state": "yes",

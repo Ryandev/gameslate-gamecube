@@ -49,7 +49,7 @@ function shapeAt({ walked, drawn }: StepRoom, name: string): Point3 | undefined 
 }
 
 /** Where a step is, on the Map. */
-function placeOf(r: StepRoom, spot: Spot, then: Then): Point3 | undefined {
+export function placeOf(r: StepRoom, spot: Spot, then: Then): Point3 | undefined {
     const here = (at: Point3 | undefined): Point3 | undefined => at && toMap(r.room, at);
     if (spot === 'middle') return here(middleOf(r.walked));
     if ('way' in spot) return r.pins.find(p => p.id.startsWith(WAY) && p.opensPlace === spot.way)?.world;
