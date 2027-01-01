@@ -1,4 +1,4 @@
-import { guard, themeFromSeeds, type Catalogue, type Condition, type GamePack, type GameState } from '@mabelguide/sdk';
+import { guard, themeFromSeeds, type Catalogue, type Condition, type GamePack, type GameState, type StatusStripView } from '@mabelguide/sdk';
 import { FOUND, foundCounters, shinesIn, blueCoinsIn, TO_TRADE } from './found.js';
 import { checklists } from './guide/checklists.js';
 import { nozzleMet, sinceIn, sinceYoshi } from './guide/conditions.js';
@@ -11,7 +11,7 @@ import { ICON, LOGO, plateOf, YOSHI_ITEM } from './icons.js';
 import { EPISODE_COUNTER, FLAG_SET } from './flags.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { SUNSHINE_GAME_ID } from './source.js';
-import { AREA, episodesOf, PLACES, SUNSHINE_MENUS_ID } from './stages.js';
+import { AREA, episodesOf, PLACES, SUNSHINE_MENUS_ID, type Place } from './stages.js';
 import { episodeWords } from './words.js';
 
 const SHINES_IN_ALL = 120;
@@ -114,16 +114,32 @@ function foundHere(area: number, c: Readonly<Record<string, number>>): string[] 
     return here && shines !== undefined && blue !== undefined ? [`Found in ${here.name}: ${shines} of ${here.shines.length} Shine Sprites, ${blue} of ${here.blueCoins} blue coins`] : [];
 }
 
+const placeOf = ({ locationId }: GameState): Place => {
+    const place = PLACES.find(p => p.id === locationId);
+    guard(place !== undefined, () => `super-mario-sunshine: no place ${locationId}`);
+    return place;
+};
+/** The episode, or those that share the scene he is in, where a place has them. */
+function episodeOf(state: GameState): string | undefined {
+    const scene = state.counters?.[EPISODE_COUNTER];
+    const episodes = scene === undefined ? undefined : episodesOf(placeOf(state), scene);
+    return episodes && episodeWords(episodes);
+}
+
+/** The line at the top of Inventory, in a course. */
+function statusStrip(state: GameState): StatusStripView | null {
+    const episode = state.locationId === SUNSHINE_MENUS_ID ? undefined : episodeOf(state);
+    return episode === undefined ? null : { label: episode };
+}
+
 function describeState(state: GameState): string[] {
     if (state.locationId === SUNSHINE_MENUS_ID) return ['In the menus'];
-    const place = PLACES.find(p => p.id === state.locationId);
-    guard(place !== undefined, () => `super-mario-sunshine: no place ${state.locationId}`);
+    const place = placeOf(state);
     const c = state.counters;
     if (!c) return [`Loading ${place.name}`];
-    const scene = c[EPISODE_COUNTER];
-    const episodes = scene === undefined ? undefined : episodesOf(place, scene);
+    const episode = episodeOf(state);
     return [
-        `In ${place.name}${episodes ? `, ${episodeWords(episodes).toLowerCase()}` : ''}`,
+        `In ${place.name}${episode === undefined ? '' : `, ${episode.toLowerCase()}`}`,
         `${c['health']} of ${c['healthMax']} health`,
         `${c['shines']} Shine Sprites, ${c['blueCoins']} blue coins and ${c['lives']} lives; ${c['coins']} coins and ${c['redCoins']} red coins here`,
         wornLine(state),
@@ -140,4 +156,5 @@ export const sunshinePack: GamePack = {
     theme: { ...themeFromSeeds({ base: '#062a30', accent: '#ffb020', page: ['#c9f4ee', '#36b5b0'] }), logo: LOGO, tabTitles: { reference: 'Manual' } },
     catalogue,
     describeState,
+    ui: { statusStrip },
 };

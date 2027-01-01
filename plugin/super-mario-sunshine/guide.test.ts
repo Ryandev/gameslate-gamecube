@@ -1,10 +1,10 @@
-import { evaluate, findNextStep, type Condition, type GameState } from '@mabelguide/sdk';
+import { evaluate, findNextStep, actorFilterEntryProblems, type Condition, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { flagsOf, stateWith, steps, story } from './fixtures/story.js';
 import { whereEpisode, whereNext } from './fixtures/where.js';
 import { isTraded, NOZZLE, nozzleFlag, SHINES, visitedFlag } from './flags.js';
 import { FOUND } from './found.js';
-import { creatureFacts } from './guide/creature-notes.js';
+import { CREATURE_LIST, creatureFacts } from './guide/creature-notes.js';
 import { COURSES } from './guide/courses.js';
 import { STEP_EXTRAS } from './guide/step-extras.js';
 import { missions, sideMissions, storyGoals, TRADES } from './guide/missions.js';
@@ -68,11 +68,32 @@ describe('the Manual', () => {
     const page = (id: string) => catalogue.reference.find(s => s.id === id)?.entries ?? [];
 
     it('SUNSHINE-22: has the pad, the nozzles and the enemies, each with how it is beaten', () => {
-        expect(catalogue.manual?.sections.map(s => s.id)).toEqual(['story', 'people', 'controls', 'on_screen', 'nozzles', 'enemies']);
+        expect(catalogue.manual?.sections.map(s => s.id)).toEqual(['story', 'people', 'controls', 'moves', 'on_screen', 'nozzles', 'enemies']);
         const pressed = new Set(page('how_to_play').flatMap(e => e.rows ?? []).flatMap(r => r.buttons ?? []));
         for (const b of ['A', 'B', 'X', 'Y', 'Z', 'L', 'R', 'stick', 'cstick', 'start']) expect([...pressed]).toContain(b);
         expect(page('nozzles').map(e => e.id)).toEqual(['squirt', 'hover', 'rocket', 'turbo', 'yoshi']);
         for (const id of ['story', 'before', 'people', 'on_screen']) expect(page(id).filter(e => !e.summary).map(e => e.id), id).toEqual([]);
+    });
+
+    it('SUNSHINE-46: the enemies can be picked by place, where he is first, and the bosses by themselves', () => {
+        expect(actorFilterEntryProblems(CREATURE_LIST.filters, { actors: creatureFacts() })).toEqual([]);
+        const facts = Object.values(creatureFacts());
+        expect(facts.filter(c => (c.filters?.place ?? []).length === 0).map(c => c.name)).toEqual([]);
+        expect(facts.filter(c => c.filters?.kind)).toHaveLength(13);
+        const [place] = CREATURE_LIST.filters ?? [];
+        expect(place?.startsOnHere).toBe(true);
+        expect(place?.choices.filter(c => isShown(c.revealWhen, stateWith([]))).map(c => c.label)).toEqual(['Delfino Plaza']);
+    });
+
+    it('SUNSHINE-46: what came before the game is told from the start', () => {
+        expect(page('before').filter(e => e.revealWhen === undefined).map(e => e.title)).toEqual(['An island in the sun']);
+    });
+
+    it('SUNSHINE-44: each move shows its buttons, and its words don’t say them again', () => {
+        const moves = page('moves');
+        expect(moves.length).toBeGreaterThan(5);
+        expect(moves.filter(m => !(m.sequence ?? []).some(step => /(Button|Control Stick)/.test(step))).map(m => m.title)).toEqual([]);
+        expect(moves.filter(m => /Button|Stick|press/i.test(m.summary ?? '')).map(m => m.title)).toEqual([]);
     });
 });
 

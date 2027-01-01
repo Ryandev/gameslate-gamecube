@@ -127,7 +127,7 @@ function ownPin(thing: PlacedThing, place: Place): { key: string; pin: Pin } | u
         case 'NPCKinojii':
         case 'NPCRaccoonDog': {
             const person = PEOPLE[node.type];
-            return person && { key: `person_${person.label}`, pin: { ...person, category: PIN_CATEGORIES.people, ...(node.type === 'NPCRaccoonDog' && place.area === AREA.plaza ? { context: TRADER } : {}) } };
+            return person && { key: `person_${person.label}`, pin: { ...person, kind: 'npc', category: PIN_CATEGORIES.people, ...(node.type === 'NPCRaccoonDog' && place.area === AREA.plaza ? { context: TRADER } : {}) } };
         }
         case 'CoinRed':
             return { key: 'red', pin: { label: 'Red Coin', category: PIN_CATEGORIES.red, tint: 'red' } };

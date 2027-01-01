@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Mario Sunshine](README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), rivals/players | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (7), chips, hints, wayfind UI |
+| [Super Mario Sunshine](README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), rivals/players | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints |
 
-**4 stars: 82%**
+**4 stars: 78%**
 
-Map 19 of 32, Items 7 of 8, Missions 5 of 6, Manual 14 of 14, Chat 3 of 3
+Map 16 of 32, Items 7 of 8, Missions 6 of 6, Manual 11 of 14, Chat 3 of 3
 
-Not in this game: Level and experience (There are no levels or experience); Optional bosses (Every boss is part of the story); Timeline or best results (The game has no timetable of events)
+Not in this game: Level and experience (The game has no levels to gain); Optional bosses (Every boss is part of the story); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 

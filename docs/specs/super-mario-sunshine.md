@@ -92,3 +92,11 @@ What a player of Super Mario Sunshine gets. The game's README says what was seen
   as well; who sleeps where he isn't told of yet (SUNSHINE-27) has no mark at all. _(the lead, 2027-01-01)_
 - **SUNSHINE-42** A creature as dark as the ground of its mark has a thin pale rim there, and nowhere else: the Manual and its
   card show it as the game draws it. _(the lead, 2027-01-01)_
+- **SUNSHINE-43** Inventory opens with the episode he is in, in a course; it isn't there in the plaza or the menus. _(the lead,
+  2027-01-01)_
+- **SUNSHINE-44** Each move in the Manual shows the buttons it takes, in order, and its words don't say them again. _(the lead,
+  2027-01-01)_
+- **SUNSHINE-45** The support record's numbers are the pack's, the built maps' and those of memory recorded in running games, and
+  name what is missing. _(the lead, 2027-01-01)_
+- **SUNSHINE-46** The enemies of the Manual can be picked by place, starting where he is, and the bosses by themselves; a course is a
+  choice once he has been there. What came before the game is told from the start. _(the lead, 2027-01-01)_

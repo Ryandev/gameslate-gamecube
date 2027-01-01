@@ -54,7 +54,7 @@ describe('what is marked', () => {
 
     it('SUNSHINE-37: the people with a name or a trade, and who takes the blue coins in the plaza alone', () => {
         const person = (type: string, place = bianco) => one(type, ['name', ...Array.from({ length: 13 }, () => -1)], place);
-        expect(person('NPCPeach')).toMatchObject([{ id: 'person_peach_0', label: 'Peach', category: PIN_CATEGORIES.people }]);
+        expect(person('NPCPeach')).toMatchObject([{ id: 'person_peach_0', label: 'Peach', kind: 'npc', category: PIN_CATEGORIES.people }]);
         expect(person('NPCKinojii')[0]?.label).toBe('Toadsworth');
         expect(person('NPCRaccoonDog', plaza)[0]?.context).toContain('ten blue coins');
         expect(person('NPCRaccoonDog')[0]?.context).toBeUndefined();

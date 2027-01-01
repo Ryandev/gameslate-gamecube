@@ -1,0 +1,37 @@
+import fs from 'node:fs';
+import { parseSupportFile } from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { findLocalEnv } from '../../tools/local-env.mjs';
+import { momentsIn, readBuilt, recorded } from '../gamecube/fixtures/counted.js';
+import { ofTheMaps, ofTheMoments, ofThePack } from './counted.fixtures.js';
+import { fakeSunshineMemory } from './fixtures/fake-sunshine.js';
+import { readSunshineRaw, SUNSHINE_GAME_ID } from './source.js';
+
+/*
+ * The numbers support.json gives, held to the pack, to the maps your own Mabel built (GAMECUBE_MAPS) and to
+ * memory recorded in running games (GAMECUBE_MOMENTS): .env.local.example.
+ */
+const MAPS = findLocalEnv('GAMECUBE_MAPS');
+const MOMENTS = findLocalEnv('GAMECUBE_MOMENTS');
+const TIMEOUT_MS = 120_000;
+const { features } = parseSupportFile(fs.readFileSync(new URL('./support.json', import.meta.url), 'utf8'));
+
+describe('the counts of Super Mario Sunshine’s support record', () => {
+    it('SUNSHINE-45: are what the pack has, with what is missing by name', () => {
+        const counts = ofThePack();
+        expect(Object.keys(counts).length).toBeGreaterThan(25);
+        expect(recorded(features, counts)).toEqual(counts);
+    });
+
+    it.skipIf(!MAPS)('SUNSHINE-45: are what the built maps have', { timeout: TIMEOUT_MS }, () => {
+        const counts = ofTheMaps(readBuilt(MAPS ?? '', SUNSHINE_GAME_ID));
+        expect(recorded(features, counts)).toEqual(counts);
+    });
+
+    it.skipIf(!MAPS || !MOMENTS)('SUNSHINE-45: are what was recorded in the running game', { timeout: TIMEOUT_MS }, () => {
+        const moments = momentsIn(MOMENTS ?? '', SUNSHINE_GAME_ID, memory => readSunshineRaw(fakeSunshineMemory(memory)));
+        expect(moments.length).toBeGreaterThan(0);
+        const counts = ofTheMoments(moments, readBuilt(MAPS ?? '', SUNSHINE_GAME_ID));
+        expect(recorded(features, counts)).toEqual(counts);
+    });
+});

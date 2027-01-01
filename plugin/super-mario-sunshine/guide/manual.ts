@@ -1,4 +1,4 @@
-import type { Catalogue, ReferenceSection } from '@mabelguide/sdk';
+import type { Catalogue, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
 import { ICON, YOSHI_ITEM } from '../icons.js';
 import { nozzleMet, sinceYoshi } from './conditions.js';
 import { CREATURE_LIST } from './creature-notes.js';
@@ -36,19 +36,6 @@ const HOW_TO_PLAY: ReferenceSection = {
             ],
         },
         {
-            id: 'moves',
-            title: 'Jumps and moves',
-            summary: 'Ways to get higher and farther. Hover at the top of any of them to go farther still.',
-            rows: [
-                { label: 'Triple jump', detail: 'Keep running and press A as he lands, twice. The third is the highest.', buttons: ['A'], when: ['running'] },
-                { label: 'Side somersault', detail: 'Run one way, push the stick the other way and press A: high, with no run-up.', buttons: ['A'], when: ['with a direction'] },
-                { label: 'Spin jump', detail: 'Turn the stick right round and press A. He goes high and comes down slowly.', buttons: ['A'] },
-                { label: 'Wall kick', detail: 'Jump at a wall and press A as he slides down it. Between two walls, keep going.', buttons: ['A'], when: ['in the air'] },
-                { label: 'Spin and spray', detail: 'Press R during a spin jump to wash everything round you.', buttons: ['R'], when: ['in the air'] },
-                { label: 'Climb and swing', detail: 'Press A under a grate to hang from it. On a rope, press A as it springs back to go higher.', buttons: ['A'], when: ['at the right spot'] },
-            ],
-        },
-        {
             id: 'health',
             title: 'Health, coins and lives',
             summary: 'Eight parts of health, and what fills it.',
@@ -71,6 +58,24 @@ const HOW_TO_PLAY: ReferenceSection = {
     ],
 };
 
+/* the buttons stand apart from the words, which go on from them */
+const move = (id: string, title: string, sequence: string[], summary: string): ReferenceEntry => ({ id: `move-${id}`, title, sequence, summary });
+const MOVES: ReferenceSection = {
+    id: 'moves',
+    title: 'Jumps and moves',
+    intro: 'Ways to get higher and farther. Hover at the top of any of them to go farther still.',
+    entries: [
+        move('triple', 'Triple jump', ['A Button', 'A Button', 'A Button'], 'Keep running, and jump again each time he lands. The third is the highest.'),
+        move('somersault', 'Side somersault', ['Control Stick the other way', 'A Button'], 'Run one way, then turn back sharply as you jump: high, with no run-up.'),
+        move('spin', 'Spin jump', ['Control Stick right round', 'A Button'], 'He goes high and comes down slowly.'),
+        move('wall', 'Wall kick', ['A Button', 'A Button'], 'Jump at a wall, and again as he slides down it. Between two walls, keep going.'),
+        move('spin-spray', 'Spin and spray', ['Spin jump', 'R Button'], 'Washes everything round you.'),
+        move('dive', 'Dive', ['B Button'], 'While you run. On wet ground he slides fast.'),
+        move('pound', 'Ground pound', ['L Button'], 'In the air. He comes straight down, hard.'),
+        move('climb', 'Climb and swing', ['A Button'], 'Under a grate, to hang from it. On a rope, as it springs back, to go higher.'),
+    ],
+};
+
 const NOZZLES: ReferenceSection = {
     id: 'nozzles',
     title: 'Nozzles',
@@ -84,13 +89,14 @@ const NOZZLES: ReferenceSection = {
     ],
 };
 
-export const reference: ReferenceSection[] = [HOW_TO_PLAY, ON_SCREEN, NOZZLES, STORY, BACKSTORY, PEOPLE];
+export const reference: ReferenceSection[] = [HOW_TO_PLAY, MOVES, ON_SCREEN, NOZZLES, STORY, BACKSTORY, PEOPLE];
 
 export const manual: NonNullable<Catalogue['manual']> = {
     sections: [
         { id: 'story', title: 'Story', kind: 'story', ref: BACKSTORY.id, soFar: STORY.id },
         { id: 'people', title: 'People', kind: 'people', ref: PEOPLE.id },
         { id: 'controls', title: 'Controls', kind: 'controls', ref: HOW_TO_PLAY.id },
+        { id: 'moves', title: 'Moves', kind: 'moves', ref: MOVES.id },
         { id: 'on_screen', title: 'On the screen', kind: 'items', ref: ON_SCREEN.id },
         { id: 'nozzles', title: 'Nozzles', kind: 'items', ref: NOZZLES.id },
         { id: 'enemies', title: 'Enemies', kind: 'bestiary', ref: CREATURE_LIST.id },

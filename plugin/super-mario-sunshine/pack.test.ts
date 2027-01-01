@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { checkCatalogue, spoilerProblems, themeProblems } from '@mabelguide/sdk';
+import { checkCatalogue, spoilerProblems, themeProblems, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import live from '../live.js';
 import { fakeSunshineMem1, fakeSunshineMemory, type FakeSunshine } from './fixtures/fake-sunshine.js';
@@ -9,11 +9,12 @@ import { SHOWN_BY_THEN } from './shown-by-then.js';
 import { shineWords } from './shines.js';
 import { readSunshineRaw, sunshineState } from './source.js';
 
-const told = (f: FakeSunshine): string[] => {
+const stateOf = (f: FakeSunshine): GameState => {
     const raw = readSunshineRaw(fakeSunshineMemory(fakeSunshineMem1(f)));
     if (!raw) throw new Error('no read');
-    return sunshinePack.describeState?.(sunshineState(raw, 1)) ?? [];
+    return sunshineState(raw, 1);
 };
+const told = (f: FakeSunshine): string[] => sunshinePack.describeState?.(stateOf(f)) ?? [];
 
 describe('the pack', () => {
     it('is one the core takes, in a theme that reads', () => {
@@ -46,6 +47,13 @@ describe('the pack', () => {
         expect(told({ running: [7, 2] })[0]).toBe('In Hotel Delfino, episodes 4 and 5');
         expect(told({ running: null, going: [4, 0] })).toEqual(['Loading Gelato Beach']);
         expect(told({ app: 8 })).toEqual(['In the menus']);
+    });
+
+    it('SUNSHINE-43: Inventory opens with the episode in a course, and has no such line in the plaza or the menus', () => {
+        const line = (f: FakeSunshine) => sunshinePack.ui?.statusStrip?.(stateOf(f));
+        expect(line({ running: [2, 4] })).toEqual({ label: 'Episode 5' });
+        expect(line({ running: [7, 2] })).toEqual({ label: 'Episodes 4 and 5' });
+        expect([line({ running: [1, 7] }), line({ running: null, going: [4, 0] }), line({ app: 8 })]).toEqual([null, null, null]);
     });
 });
 
