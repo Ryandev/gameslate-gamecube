@@ -1,10 +1,11 @@
 import { actorLabelToSlug, ActorNotesFileSchema, evaluate, GameStateSchema, type Condition } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
+import { markOf } from '../gamecube/fixtures/map-mark.js';
 import { RE4_ENEMY, RE4_OFFSETS as O, RE4_SIZES, RE4_SYMBOLS } from './addresses.js';
 import { BOSSES, isBeaten } from './bosses.js';
 import { fakeRe4Mem1, fakeRe4Memory, type FakeFoe, type FakeRe4 } from './fixtures/fake-re4.js';
 import { CARRIES_SAW, foeOf, FOES, type FoeId } from './foes.js';
-import { buildEnemyNotes, pictureId, PICTURES_ON_THE_MAP, toldWhen } from './guide/enemies.js';
+import { buildEnemyNotes, DARK, pictureId, toldWhen } from './guide/enemies.js';
 import { STORY } from './guide/story.js';
 import { catalogue, re4Pack } from './pack.js';
 import { re4State, readRe4Raw } from './source.js';
@@ -164,9 +165,29 @@ describe('REFOUR-27: an enemy’s card', () => {
         expect(Object.keys(notes)).toHaveLength(FOES.length);
     });
 
-    it('REFOUR-35: keeps its picture off the Map, which looks for one by the name of the entry', () => {
-        expect(PICTURES_ON_THE_MAP).toBe(false);
-        for (const { picture } of Object.values(notes)) expect(notes[picture ?? '']).toBeUndefined();
+    /* everybody the game's numbers can mean, a kind at a time */
+    const upTo = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
+    const everybody = upTo(0x40).map(kind => decode({ room: 0x202, foes: upTo(25).flatMap(type => [0, CARRIES_SAW].map((carries): FakeFoe => ({ kind, type, carries, state: RE4_ENEMY.awake }))) }));
+    const pictures = FOES.map(f => actorLabelToSlug(f.name));
+
+    it('REFOUR-35: its picture is its mark on the Map', () => {
+        const marks = everybody.flatMap(s => s.enemies ?? []);
+        for (const e of marks) expect([e.label, markOf(e, notes, pictures)]).toEqual([e.label, actorLabelToSlug(e.label)]);
+        expect(FOES.map(f => f.name).filter(name => !marks.some(e => e.label === name))).toEqual([]);
+        /* with its picture not made, the plain mark */
+        expect(markOf(marks[0] ?? { id: '', label: '' }, notes, [])).toBeUndefined();
+    });
+
+    it('REFOUR-37: a dark one has a picture of its own for its mark, and its card keeps the other', () => {
+        for (const name of DARK) expect([name, notes[actorLabelToSlug(name)]?.picture]).toEqual([name, `card_${actorLabelToSlug(name)}`]);
+        expect(Object.entries(notes).filter(([id, { picture }]) => picture !== id)).toHaveLength(DARK.length);
+    });
+
+    it('REFOUR-36: nobody has a picture on the Map whose card is still held back, at any spoiler level', () => {
+        /* the level isn't asked for a live mark: what the state says is all the Map has */
+        for (const state of everybody) for (const e of state.enemies ?? []) expect([e.label, evaluate(notes[e.notes ?? '']?.seenWhen ?? { any: [] }, state)]).toEqual([e.label, 'met']);
+        expect(decode({ room: 0x221, foes: [] }).enemies).toEqual([]);
+        expect(decode({ room: 0x117, foes: [{ kind: 0x11, type: 7 }] }).enemies).toEqual([]);
     });
 
     it('is told from the moment the game has it before him, not before', () => {

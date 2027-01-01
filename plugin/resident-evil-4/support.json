@@ -112,7 +112,8 @@
         },
         "map.enemyPictures": {
             "state": "no",
-            "note": "Plain marks; each enemy's picture is on its card and in Ref."
+            "count": { "have": 24, "of": 24 },
+            "note": "Built for all 24 and tested, but the marks have not been seen beside the running game yet."
         },
         "map.enemyHealthBars": {
             "state": "no",

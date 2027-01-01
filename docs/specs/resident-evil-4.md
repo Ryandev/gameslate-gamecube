@@ -83,5 +83,9 @@ What a player of Resident Evil 4 gets, on the US version's two discs.
 - **REFOUR-33** A step that uses up one thing lists it, but where an easier game doesn't ask for it. Of the two paths past the cabin, Next asks for the key of the one he is on. The step is over in the moment the thing is used.
 - **REFOUR-34** Each step has a picture of its own: the thing its words name, over the built map of its place, or the place
   alone. None shows a person or a boss to come. _(the lead, 2027-01-01: "none may give away what is next")_
-- **REFOUR-35** An enemy's mark on the Map is a plain one. Its picture is on its card and in Ref. One switch
-  (`PICTURES_ON_THE_MAP`) puts it on the mark too; it is off until the maintainer has said. _(the lead, 2027-01-01)_
+- **REFOUR-35** An enemy's own picture is its mark on the Map, as well as on its card and in Ref. _(the maintainer, 2027-01-01: an enemy's own
+  picture is its mark on the Map in every game that has the pictures, but for The Wind Waker and Blasphemous)_
+- **REFOUR-36** At every spoiler level, an enemy has a mark, and so a picture, on the Map only once the game has it before him,
+  which is when its card is told too. One that waits for its scene has none. _(the lead, 2027-01-01)_
+- **REFOUR-37** An enemy as dark as the ground of its mark has a thin pale rim there, and nowhere else: Ref and its card show it
+  without. _(the lead, 2027-01-01)_

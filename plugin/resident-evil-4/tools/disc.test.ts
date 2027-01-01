@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import { isValidAssetOutput, meshProblem, type AssetOutput, type Condition, type InputFile, type MapLandmark } from '@mabelguide/sdk';
+import { actorLabelToSlug, isValidAssetOutput, meshProblem, type AssetOutput, type Condition, type InputFile, type MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { withRoomModule } from '../../testing/wasm.js';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
-import { pictureId } from '../guide/enemies.js';
+import { isDark } from '../../gamecube/rim.js';
+import { DARK, pictureId } from '../guide/enemies.js';
 import { STORY } from '../guide/story.js';
 import { catalogue } from '../pack.js';
 import { enteredFlag, RE4_US_BUILD, roomId, ROOMS, SEVERAL_MAPS, WITHOUT_MAP } from '../rooms.js';
@@ -108,12 +109,16 @@ describe.skipIf(inputs.length < 2)('the player’s own discs', () => {
         ALL_ROOMS_TIMEOUT_MS,
     );
 
-    it('REFOUR-27: hold a picture of every enemy, the same on either disc', () => {
+    it('REFOUR-27, REFOUR-37: hold a picture of every enemy, the same on either disc, and the dark ones’ marks another', () => {
         const [first, second] = openRe4Discs(inputs).map(buildEnemyPictures);
-        expect(first?.map(o => (o.kind === 'image' ? [o.id, o.purpose] : []))).toEqual(FOES.map(f => [pictureId(f.name), 'actor']));
+        expect(first?.map(o => (o.kind === 'image' ? [o.id, o.purpose] : []))).toEqual(FOES.flatMap(f => [[actorLabelToSlug(f.name), 'actor'], ...(DARK.includes(f.name) ? [[pictureId(f.name), 'actor']] : [])]));
+        /* as the game draws them, those with a rim on the Map are the dark ones */
+        const marks = DARK.map(actorLabelToSlug);
+        const drawn = first?.flatMap(o => (o.kind === 'image' && !marks.includes(o.id) ? [o] : [])) ?? [];
+        expect(drawn.filter(isDark).map(o => o.id).sort()).toEqual(DARK.map(pictureId).sort());
         expect(first?.every(isValidAssetOutput)).toBe(true);
         const pixels = (outputs?: readonly AssetOutput[]) => outputs?.map(o => (o.kind === 'image' ? createHash('sha1').update(o.pixels).digest('hex') : o.kind));
-        expect(new Set(pixels(first)).size).toBe(FOES.length);
+        expect(new Set(pixels(first)).size).toBe(FOES.length + DARK.length);
         expect(pixels(second)).toEqual(pixels(first));
         /* none a speck or a thin line: it takes most of the frame both ways, and enough of what is in it */
         const small = (first ?? []).flatMap(o => {

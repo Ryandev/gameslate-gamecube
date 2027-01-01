@@ -2,8 +2,9 @@
 import { guardNotNull, type AssetOutput } from '@mabelguide/sdk';
 import type { RgbaImage } from '../../gamecube/bti.js';
 import type { GcDisc } from '../../gamecube/disc.js';
+import { enemyPictures } from '../../gamecube/rim.js';
 import { FOES, type FoeId } from '../foes.js';
-import { pictureId } from '../guide/enemies.js';
+import { DARK } from '../guide/enemies.js';
 import { openDas, type ArchivePart } from './archive.js';
 import { lightened } from './item-pictures.js';
 import { readModel, type ModelCorner, type ModelPart } from './model.js';
@@ -212,8 +213,5 @@ export function buildEnemyPictures(disc: GcDisc): AssetOutput[] {
         archives.set(name, known);
         return known;
     };
-    return FOES.map(f => {
-        const { width, height, pixels } = drawFoe(open(DRAWN[f.id].archive), DRAWN[f.id]);
-        return { kind: 'image', id: pictureId(f.name), width, height, pixels, purpose: 'actor', encoding: { format: 'webp', lossless: true } };
-    });
+    return FOES.flatMap(f => enemyPictures(f.name, drawFoe(open(DRAWN[f.id].archive), DRAWN[f.id]), DARK));
 }
