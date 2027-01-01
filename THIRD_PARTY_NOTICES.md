@@ -403,6 +403,7 @@ https://github.com/projectPiki/pikmin2 (CC0 1.0 Universal), the decompilation of
 offsets, ids and file layouts:
 
 - `plugin/pikmin-2/addresses.ts`: the globals from `config/GPVE01/symbols.txt` and the fields of its classes.
+- `plugin/pikmin-2/best.ts`: where the best results hang (`PlayCommonData`, `Highscore`), what each counts and the order the High Scores screen lists them in (`THiScore`).
 - `plugin/pikmin-2/creatures.ts`, `plugin/pikmin-2/kind-names.ts`: the numbers and names of the kinds of creature.
 - `plugin/pikmin-2/foes.ts`: where each kind keeps the creatures that live (`EnemyMgrBase`) and the gauges over them (`LifeGaugeMgr`).
 - `plugin/pikmin-2/kept.ts`: how the game keeps an area between two visits (`GeneratorCache` and each thing's own).

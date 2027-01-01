@@ -3,6 +3,7 @@ import { seqlockSample, type GameMemory } from '@mabelguide/sdk/plugin';
 import { Mem1Reader, Unread } from '../gamecube/mem1.js';
 import { readFloat, readVec, type Vec } from '../pikmin/reads.js';
 import { COURSE, DEBT_PAID, EARNED, FIRST_SPRAY_TOLD, FOE_KINDS, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S, STATE, STORY_FUNCTIONS, STORY_MODE } from './addresses.js';
+import { readBest } from './best.js';
 import { readFoes, type LiveFoe } from './foes.js';
 import { GROWTH, SPRAYS } from './flags.js';
 import type { KeptWork } from './kept.js';
@@ -79,6 +80,8 @@ export interface Pikmin2Raw {
     readonly day: number;
     readonly story: Story | null;
     readonly place: Place | null;
+    /** the memory card's best results, as best.ts has them; not there when they weren't read this time */
+    readonly best?: readonly number[];
 }
 
 const NOWHERE: Pikmin2Raw = { state: null, film: false, day: 0, story: null, place: null };
@@ -189,7 +192,7 @@ function readPlace(r: Mem1Reader, system: number, section: number): Place | null
 }
 
 /** What only the story has: a battle, the challenge and the titles read as nothing at all. */
-function readSample(r: Mem1Reader, system: number): Pikmin2Raw {
+function readSample(r: Mem1Reader, system: number, withBest: boolean): Pikmin2Raw {
     const section = system === 0 || r.u32(S.treasures) === 0 ? 0 : r.u32(system + O.s_section);
     if (section === 0 || r.u32(section) !== STORY_FUNCTIONS) return NOWHERE;
     const now = r.u32(section + O.g_state);
@@ -205,11 +208,13 @@ function readSample(r: Mem1Reader, system: number): Pikmin2Raw {
         day: told ? r.u32(r.u32(system + O.s_time) + O.t_day) + 1 : 0,
         story: told && state !== STATE.load ? readStory(r) : null,
         place: playing ? readPlace(r, system, section) : null,
+        /* they change at the story's ends only, and an area is chosen after each */
+        ...(told && state !== STATE.load && (withBest || state === STATE.select) ? { best: readBest(r) } : {}),
     };
 }
 
-/** One consistent read of everything the pack decodes; null while memory can't be read. */
-export function readPikmin2Raw(memory: GameMemory): Pikmin2Raw | null {
+/** One consistent read of everything the pack decodes; null while memory can't be read. Without `withBest` the best results are read only while an area is chosen. */
+export function readPikmin2Raw(memory: GameMemory, withBest = true): Pikmin2Raw | null {
     const r = new Mem1Reader(memory, PIKMIN2_GAME_ID);
     try {
         const sampled = seqlockSample<Pikmin2Raw>(
@@ -218,7 +223,7 @@ export function readPikmin2Raw(memory: GameMemory): Pikmin2Raw | null {
                 /* before the first section is made there is nothing to count by */
                 return system === 0 ? 0 : r.u32(system + O.s_ticks);
             },
-            () => readSample(r, r.u32(S.system)),
+            () => readSample(r, r.u32(S.system), withBest),
         );
         return sampled?.value ?? null;
     } catch (e) {

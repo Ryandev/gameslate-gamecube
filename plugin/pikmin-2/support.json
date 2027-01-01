@@ -155,8 +155,8 @@
             "note": "A straight line to any mark, as in every game."
         },
         "items.carried": {
-            "state": "partial",
-            "note": "The kit’s three pieces as on the game’s Items screen; the sprays were not held against the game’s own."
+            "state": "yes",
+            "seen": "Beside the running game, 2026-12-31: day 80’s two sprays (1 and 9, the lead looked) and day 5’s three pieces of the kit."
         },
         "items.equipment": {
             "state": "yes",
@@ -218,7 +218,8 @@
             "note": "86 in 100 of the rows and steps open their place on the built maps; he stood beside one in the game."
         },
         "missions.timeline": {
-            "state": "no"
+            "state": "partial",
+            "note": "The High Scores list, as three shared saves hold it; not yet held against the game’s own screen."
         },
         "ref.controls": {
             "state": "yes",

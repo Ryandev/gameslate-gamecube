@@ -22,6 +22,8 @@ export const PIKMIN2_SYMBOLS = {
     /** Game::GameStat's alivePikis and mePikis: a pointer, then a count for each of seven colours */
     alive: 0x805125ec,
     seeds: 0x8051260c,
+    /** sys, which has what a memory card keeps beside its three saves */
+    card: 0x8051616c,
 } as const;
 
 /** The functions every SingleGameSection points at first: the story, and not the battle or the challenge. */
@@ -136,6 +138,14 @@ export const PIKMIN2_OFFSETS = {
     w_bridgeParts: 0x21c,
     w_bagPressed: 0x1fc,
     w_bagType: 0x228,
+    /* System, PlayCommonData and Highscore */
+    r_common: 0x60,
+    r_marks: 0x00,
+    r_paid: 0x04,
+    r_all: 0x08,
+    r_ranks: 0x04,
+    r_count: 0x08,
+    r_bytes: 0x0c,
 } as const;
 
 /** GameSystemMode */
@@ -144,6 +154,10 @@ export const STORY_MODE = 0;
 export const STATE = { file: 0, select: 1, load: 2, area: 3, cave: 4, dayEnd: 5, caveDayEnd: 6, areaResult: 7, caveResult: 8, film: 9, log: 10, ending: 11 } as const;
 /** PlayData's story mark: the debt is paid (STORY_DebtPaid) */
 export const DEBT_PAID = 1;
+/** PlayCommonData's mark: the debt was paid in one of the card's saves (CommonData_DebtRepayed). The High Scores screen is empty before. */
+export const CARD_DEBT_PAID = 1;
+/** GAME_HIGHSCORE_COUNT, and how many ranks each has */
+export const BEST = { kinds: 16, ranks: 3 } as const;
 /** PlayData's bits for an area */
 export const COURSE = { open: 1, visited: 4 } as const;
 /** KindCounter: the ship has it */

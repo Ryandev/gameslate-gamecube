@@ -149,3 +149,10 @@ and the four areas above ground; the caves, Missions and Ref come after.
   the big and surprising ones he has not met has "?" and no picture (PIKTWO-51), and a piece of the kit he hasn't got has none. _(the lead, 2026-12-31)_
 - **PIKTWO-68** Of the two numbers the game shows over a load, the Manual says the upper is how many it takes and the lower how many
   are at it, as the game draws them. _(from a run's picture, 2026-12-31)_
+- **PIKTWO-69** Missions lists the memory card's best results under Main Quests, as one list, in the order of the game's own High
+  Scores screen: days, the Pikmin lost and to what, the Pikmin born of each colour, and the time played. Each says its up to
+  three ranks, the fewest first, for the debt paid and for every treasure found. _(the lead, 2026-12-31)_
+- **PIKTWO-70** The list isn't there until the debt has been paid in one of the card's saves, as the game's own screen is empty
+  until then; a rank without a result, and a result without ranks, is not told. _(the lead, 2026-12-31)_
+- **PIKTWO-71** The best results are read once, and again each time an area is chosen, which comes after each of the story's ends.
+  In play they cost no reads. _(the lead, 2026-12-31)_

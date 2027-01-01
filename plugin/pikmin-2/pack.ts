@@ -1,4 +1,5 @@
 import { guard, themeFromSeeds, type Catalogue, type Condition, type GamePack, type GameState } from '@mabelguide/sdk';
+import { BEST_SET, bestResults } from './best.js';
 import { berryCounter, caveCounter, caveFlag, COLOUR_NAMES, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, hasBeen, hasMet, insideCounter, LEVEL_COUNTER, PARTNER_COUNTER, POD_COUNTER, POKOS_COUNTER, SHOWN_ORDER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER, type Spray } from './flags.js';
 import { kitGuide, kitItems, kitLayout } from './kit.js';
 import { CREATURE_NOTES, CREATURES } from './guide/creature-notes.js';
@@ -73,7 +74,7 @@ export const catalogue: Catalogue = {
         ...sprayCounters,
         ...areaCounters,
     ],
-    flagSets: [],
+    flagSets: [BEST_SET],
     inventoryLayouts: [
         { kind: 'counters', id: 'today', title: 'Today', counters: [DAY_COUNTER, 'dayLeft', LEVEL_COUNTER, POD_COUNTER, PARTNER_COUNTER], hideMissing: true },
         { kind: 'counters', id: 'ship', title: 'The ship', counters: [POKOS_COUNTER, DEBT_COUNTER, TREASURES_COUNTER], hideMissing: true },
@@ -140,4 +141,5 @@ export const pikmin2Pack: GamePack = {
     theme: themeFromSeeds({ base: '#16283a', accent: '#f0a03c', page: ['#dcecf5', '#7fae6a'] }),
     catalogue,
     describeState,
+    ui: { timelines: bestResults },
 };

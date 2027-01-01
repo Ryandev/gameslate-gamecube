@@ -4,7 +4,8 @@ import { Bytes, guard, type InputFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { openGcDisc } from '../gamecube/disc.js';
-import { FOE_KINDS, KEPT_BYTES } from './addresses.js';
+import { BEST, CARD_DEBT_PAID, FOE_KINDS, KEPT_BYTES } from './addresses.js';
+import { BEST_SET, bestResults } from './best.js';
 import { BIG_ONES, SURPRISES } from './creatures.js';
 import { KIND_NAMES } from './kind-names.js';
 import { workFlag } from './flags.js';
@@ -72,6 +73,27 @@ function logsIn(data: Buffer): number[][] {
     return logs;
 }
 
+/* PlayCommonData::write: which way of writing it is, a byte of marks, and the ranks as best.ts has them */
+const COMMON_VERSION = 2;
+const MARKS_MOST = 7;
+const RANKS_BYTES = BEST.kinds * 2 * BEST.ranks * 4;
+const NO_RESULT = -1;
+
+/** Every copy of the card's best results in a save, but for a card on which no debt was paid. */
+function bestIn(data: Buffer): number[][] {
+    const found: number[][] = [];
+    for (let at = 0; at + 5 + RANKS_BYTES <= data.length; at++) {
+        if (data.readUInt32BE(at) !== COMMON_VERSION || data.readUInt8(at + 4) > MARKS_MOST || (data.readUInt8(at + 4) & CARD_DEBT_PAID) === 0) continue;
+        const ranks = Array.from({ length: RANKS_BYTES / 4 }, (_, i) => data.readInt32BE(at + 5 + i * 4));
+        /* each list its fewest first, and what is empty at its end */
+        const inOrder = ranks.every((n, i) => n >= NO_RESULT && (i % BEST.ranks === 0 || n === NO_RESULT || (ranks[i - 1] ?? 0) <= n && ranks[i - 1] !== NO_RESULT));
+        if (inOrder && ranks.some(n => n > 0)) found.push([...data.subarray(at + 5, at + 5 + RANKS_BYTES)]);
+    }
+    return found;
+}
+
+const savesOf = (folder: string): Buffer[] => fs.readdirSync(folder).filter(f => f.endsWith('.gci')).map(f => fs.readFileSync(path.join(folder, f)));
+
 const savesIn = (folder: string): Kept[] => fs.readdirSync(folder).filter(f => f.endsWith('.gci')).flatMap(f => keptIn(path.join(folder, f)));
 
 function image(file: string): InputFile {
@@ -93,6 +115,25 @@ describe.skipIf(!SAVES)('the areas he has left, on shared saves', () => {
         const beaten = new Set(logs.flatMap(log => log.flatMap((n, kind) => (n > 0 ? [kind] : []))));
         expect([...SURPRISES, ...BIG_ONES].filter(s => !beaten.has(s.kind)).map(s => s.id)).toEqual([]);
         expect([...beaten].filter(k => !told.has(k)).map(k => KIND_NAMES[k]).sort()).toEqual(['Pelplant', 'ShijimiChou', 'Tyre']);
+    });
+
+    it('PIKTWO-69: the best results on the shared cards: with one run told of, the Pikmin lost to each thing and born of each colour come to its sums', () => {
+        const all = savesOf(SAVES ?? '').flatMap(bestIn);
+        expect(all.length).toBeGreaterThan(0);
+        let runs = 0;
+        for (const bytes of all) {
+            const rows = new Map(bestResults({ phase: 'menu', provenance: { source: 'ram', asOf: 1 }, locationId: 'menus', position: null, objectives: {}, flags: {}, flagSets: { [BEST_SET]: bytes } }).flatMap(l => l.entries.map(e => [e.title, e.when])));
+            expect(rows.size).toBe(BEST.kinds);
+            for (const list of ['Debt paid', 'All treasures']) {
+                const of = (title: string): number[] => (rows.get(title)?.split(' · ').find(s => s.startsWith(list)) ?? '').split(': ').slice(1).join().split(', ').filter(Boolean).map(Number);
+                if (of('Days spent').length !== 1) continue;
+                runs++;
+                const sum = (...titles: string[]): number => titles.flatMap(of).reduce((a, b) => a + b, 0);
+                expect(sum('Lost in battle', 'Lost to fire', 'Lost to water', 'Lost to electricity', 'Lost to explosions', 'Lost to poison', 'Left behind')).toBeLessThanOrEqual(sum('Pikmin lost'));
+                expect(sum(...['Red', 'Yellow', 'Blue', 'White', 'Purple'].map(c => `${c} Pikmin born`))).toBe(sum('Pikmin born'));
+            }
+        }
+        expect(runs).toBeGreaterThan(0);
     });
 
     it.skipIf(!DISC)('PIKTWO-30: each work kept has its pin on the Map, and each pin with a tick its work; but for a clog on a cave’s mouth, which the cave’s own pin tells of', { timeout: TIMEOUT_MS }, () => {

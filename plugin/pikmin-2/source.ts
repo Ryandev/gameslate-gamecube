@@ -1,5 +1,6 @@
 import type { GameState, NpcActor } from '@mabelguide/sdk';
 import type { GamePlugin } from '@mabelguide/sdk/plugin';
+import { BEST_SET } from './best.js';
 import { BIG_ONES, SURPRISES } from './creatures.js';
 import { enemiesOf } from './foes.js';
 import { kitHeld } from './kit.js';
@@ -143,11 +144,11 @@ function worksState({ story, place }: Pikmin2Raw, keep: Keeper): Flags {
 const MENU_STATES: ReadonlySet<number> = new Set([STATE.select, STATE.areaResult, STATE.caveResult, STATE.log]);
 const FILM_STATES: ReadonlySet<number> = new Set([STATE.dayEnd, STATE.caveDayEnd, STATE.film, STATE.ending]);
 
-export function pikmin2State(raw: Pikmin2Raw, asOf: number, keep: Keeper = keeper()): GameState {
+export function pikmin2State(raw: Pikmin2Raw, asOf: number, keep: Keeper = keeper(), best = raw.best ?? []): GameState {
     const { state, story, place } = raw;
     const { counters, flags: told } = story ? storyState(story, raw.day) : { counters: {}, flags: {} };
     const flags = { ...told, ...worksState(raw, keep), ...(story ? nextFlags(raw, story) : {}) };
-    const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN2_MENUS_ID, position: null, objectives: {}, flags, ...(story ? { inventory: kitHeld(story.treasures) } : {}) };
+    const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: PIKMIN2_MENUS_ID, position: null, objectives: {}, flags, ...(story ? { inventory: kitHeld(story.treasures), flagSets: { [BEST_SET]: [...best] } } : {}) };
     if (state === null || state === STATE.file) return { phase: 'title', ...nowhere };
     if (MENU_STATES.has(state)) return { phase: 'menu', ...nowhere, counters };
     if (FILM_STATES.has(state)) return { phase: 'cutscene', ...nowhere, counters };
@@ -170,10 +171,12 @@ export const pikmin2Source: GamePlugin = {
     executableHints: [],
     createSession: memory => {
         const keep = keeper();
+        let best: Pikmin2Raw['best'];
         return {
             poll: () => {
-                const raw = readPikmin2Raw(memory);
-                return raw ? pikmin2State(raw, Date.now(), keep) : null;
+                const raw = readPikmin2Raw(memory, best === undefined);
+                best = raw?.best ?? best;
+                return raw ? pikmin2State(raw, Date.now(), keep, best) : null;
             },
             close: () => undefined,
         };

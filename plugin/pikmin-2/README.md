@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, wayfind, notes | items (partial)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
+| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), timeline, chips, hints, wayfind UI |
 
-**3.5 stars: 72%**
+**3.5 stars: 74%**
 
-Map 13 of 31, Items 7 of 8, Missions 2 of 8, Manual 14 of 14, Chat 2 of 3
+Map 13 of 31, Items 8 of 8, Missions 2 of 8, Manual 14 of 14, Chat 2 of 3
 
 Not in this game: Rivals and other players (The story has no rivals and no other players); Level and experience (There are no levels or experience)
 
@@ -41,6 +41,7 @@ Decomp search (2026-12-31): one that builds this disc's own program byte for byt
 | the same in the areas he has left | `generatorCache`'s store, which the save holds byte for byte |
 | the creatures of the area, where each is and its health | each kind's own manager, and the gauges of `lifeGaugeMgr` |
 | Pikmin in the Onions and the ship, treasures, Pokos, areas, caves, sprays, the log of creatures | `playData`, which the save is written from |
+| The best results, for the debt paid and for every treasure | `sys->mPlayData`, which the memory card keeps beside its three saves; read once, and again when an area is chosen |
 
 At the titles the game keeps the last story in memory; what is gone there is `PelletOtakara::mgr`, so that is looked at first.
 
@@ -92,6 +93,7 @@ own disc's; only names are here.
 | What to do next | Next, on the Map and in Missions: one thing at a time, which his Pikmin can do now |
 | A nudge when he is stuck | the chat's own hints, in three steps, without an AI |
 | Where something big waits, and how the ones he knows are beaten | Missions, "The big ones": by sublevel until he has met it, then by name; ticked by the game's own log |
+| The best results of the game’s High Scores screen, once a debt has been paid | Missions, "Best results", last under Main Quests |
 | What a button does, what the screen shows, what a colour is good for, how a creature is beaten, the story so far | Manual |
 | Which pieces of the explorer's kit he has, what each does, and where the rest lie | Inventory, in the order of the game's own Items screen; one he hasn't got is "?" until he has it, or taps it and presses Reveal |
 | How deep he is down a cave, and what this trip has brought | Inventory |
@@ -126,7 +128,9 @@ treasures above ground is marked once, in the area the game counts it in, every 
 read. `saves.test.ts` reads five shared saves (`PIKMIN2_SAVES`; from the Internet Archive's copy of GameFAQs' saves):
 each area kept ends at its own sizes, and its gates, bridges, bags and clogs are the very ones the Map ticks, in all four
 areas; and every kind of creature beaten in them has its words in the Manual, but for the pellet plants, harmless flies
-and the wraith's rollers. `guide-disc.test.ts` holds the guide's numbers and places against the disc. What is read of the area he is in is held by the game's program (which functions each kind has) and by made-up
+and the wraith's rollers. `guide-disc.test.ts` holds the guide's numbers and places against the disc. The best results of the three
+cards that have any are read from the bytes the game wrote: with one finished run told of, the Pikmin born of the five colours come to the game’s own sum.
+What is read of the area he is in is held by the game's program (which functions each kind has) and by made-up
 memory. On 2026-12-31 the maps and pins were looked at as pictures by the agent that made them, and four of those pictures by the
 lead.
 
@@ -144,6 +148,7 @@ saves: day 5 (save 26831, sha1 `ce84fe48ee37a81b450ffe1404ae1d821c66b77c`) and d
 | Down the Citadel of Spiders, sublevel 1, 25 Pikmin | the cave by name, sublevel 1, nothing in the pod, 25 outside; no map, as said above |
 | All Pikmin lost down there: "Treasures Salvaged", no Pokos, 1452 so far | the menus; 1452 Pokos, 8 treasures |
 | Day 80, landed: 672 Pikmin in all, the debt paid | 153 red, 235 yellow, 194 blue, 68 purple, 22 white: 672; 201 of 201 treasures |
+| The same: the red spray ×1, the purple one ×9 | Ultra-spicy spray 1, Ultra-bitter spray 9 |
 
 It found one fault: full health was read from the wrong place, so Inventory showed an error for the other captain's health.
 It is read rightly now: on that run's own memory both captains are at 50 of 50, as their full gauges show.
@@ -175,4 +180,4 @@ the Awakening Wood. Mabel's side was drawn afterwards from the memory saved in t
 | The strawberry on its ledge in the Wood, he below it | the arrow beside that treasure's mark, which is where Next points |
 | "5" over "1" above the strawberry, one Pikmin at it: it stays | the Manual said the upper number is how many are at it. It is how many it takes, and the Manual now says so |
 
-**Still to be seen:** a "?" that turns to a name, the big ones that only come on some days, a big one hurt, a treasure carried to the ship or the pod, a gate or bridge done, Next moving on, a cave left by its geyser, a day's end.
+**Still to be seen:** the best results beside the game’s High Scores screen (its memory was only seen with no result in it), a "?" that turns to a name, the big ones that only come on some days, a big one hurt, a treasure carried to the ship or the pod, a gate or bridge done, Next moving on, a cave left by its geyser, a day's end.
