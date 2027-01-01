@@ -1,4 +1,4 @@
-import { ActorNotesFileSchema, actorLabelToSlug, type ActorFacts, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
+import { actorLabelToSlug, type ActorFacts, type ActorNotesFile, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
 import { BOSSES, isBeaten } from '../bosses.js';
 import { FOES, knownWhen, type FoeId, type Stage } from '../foes.js';
 import { anyIn, beenIn, FROM_THE_START } from '../marks.js';
@@ -65,4 +65,4 @@ export const enemyFacts = (): Record<string, ActorFacts> =>
         }),
     );
 
-export const buildEnemyNotes = (): AssetOutput => ({ kind: 'notes', id: ENEMY_NOTES, json: JSON.stringify(ActorNotesFileSchema.parse({ actors: enemyFacts() })) });
+export const buildEnemyNotes = (): AssetOutput => ({ kind: 'notes', id: ENEMY_NOTES, json: JSON.stringify({ actors: enemyFacts() } satisfies ActorNotesFile) });

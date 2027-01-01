@@ -69,7 +69,8 @@ How each address was checked before a game was run ("Verification" has the runs)
   each field was read from. Read out of the memory of the running game on
   1 January 2027: in the underground ruins two villagers stand on the screen where their marks say; suits of armour have no mark while they stand, and four
   have one each, which moves, once they walk; on the lake there is none before the fight. Nobody was hit or beaten in those runs, and no walking
-  armour was on the screen, so the Map's enemies still count as not seen in play.
+  armour was on the screen. In the village, after the call on the radio, three villagers closed in on him in memory while his health fell to
+  nothing, twice; no picture has one of them in it and none was hit. So the Map's enemies still count as not seen in play.
 - **A growth that comes out of somebody** is the same enemy with new health: each Ganado kind's own code on the retail discs writes 3000
   to what is left, leaves the full value as it was, and marks it at 0xA8E. So the Map goes on with the same mark under the growth's name.
   One that crawls on the floor is a kind of its own (0x25).
