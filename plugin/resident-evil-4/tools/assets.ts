@@ -2,6 +2,8 @@ import { guard, isCoreInput, type AssetList, type InputFile } from '@mabelguide/
 import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
 import { RE4_US_BUILD, roomId, ROOMS, WITHOUT_MAP } from '../rooms.js';
+import { buildEnemyNotes } from '../guide/enemies.js';
+import { buildEnemyPictures } from './enemy-pictures.js';
 import { buildItemPictures } from './item-pictures.js';
 import { readItemNames } from './names.js';
 import { buildRoomMap } from './room-map.js';
@@ -14,6 +16,7 @@ import { discOf, readRoom } from './room.js';
 
 const MAP = 'map.';
 const PICTURES = 'pictures';
+const ENEMIES = 'enemies';
 const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
 
 /** The discs of the game among the player's files: either, or both. */
@@ -30,6 +33,7 @@ export const re4Extractor = (): AssetExtractor => ({
             /* the list is seen before a room has been, so it gives the room's number, not its name */
             assets: [
                 { id: PICTURES, label: 'Pictures of weapons, keys and treasures', locations: [] },
+                { id: ENEMIES, label: 'Pictures of the enemies, and how to beat them', locations: [] },
                 ...here.map(r => ({ id: `${MAP}${roomId(r.no)}`, label: `Map: room ${roomId(r.no).slice(1)}`, locations: [roomId(r.no)] })),
             ],
             notes: here.length < mapped.length ? [`${mapped.length - here.length} rooms are on the other disc: put its image here too.`] : [],
@@ -40,6 +44,7 @@ export const re4Extractor = (): AssetExtractor => ({
         const [first] = discs;
         guard(first !== undefined, 'the Resident Evil 4 disc images are gone');
         if (id === PICTURES) return buildItemPictures(first);
+        if (id === ENEMIES) return [...buildEnemyPictures(first), buildEnemyNotes()];
         const room = ROOMS.find(r => id === `${MAP}${roomId(r.no)}`);
         guard(room !== undefined, `Resident Evil 4 has no part ${id}`);
         return buildRoomMap(readRoom(discs, room, readItemNames(first)));

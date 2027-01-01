@@ -1,4 +1,6 @@
 import type { Condition, MapLandmark } from '@mabelguide/sdk';
+import { bossPin, isBeaten, type Boss } from '../bosses.js';
+import { foeNamed, knownWhen } from '../foes.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import { enteredFlag, findRoom, flagBit, furnitureSet, roomId, roomTakenSet, shotBit, TAKEN_SET } from '../rooms.js';
 import { toMap } from '../units.js';
@@ -81,16 +83,29 @@ export interface RoomThings {
     readonly furniture: readonly Furniture[];
     /** where a merchant stands in the room, over the game's lists of who is about */
     readonly merchants: readonly Point3[];
+    readonly bosses: readonly { readonly boss: Boss; readonly at: Point3 }[];
     readonly itemNames: readonly string[];
 }
 
-export function roomPins(room: number, { areas, furniture, merchants, itemNames }: RoomThings): MapLandmark[] {
+/** A big fight: "?" until it is before him, and done once the game has it beaten. */
+const fightPin = ({ boss, at }: RoomThings['bosses'][number]): MapLandmark => ({
+    id: bossPin(boss.id),
+    label: foeNamed(boss.foe).name,
+    world: placed(at),
+    kind: 'poi',
+    category: PIN_CATEGORIES.bosses,
+    revealWhen: { any: [knownWhen(boss.foe), isBeaten(boss)] },
+    collectedBy: isBeaten(boss),
+});
+
+export function roomPins(room: number, { areas, furniture, merchants, bosses, itemNames }: RoomThings): MapLandmark[] {
     const spots = (kind: RoomArea['kind']) => areas.filter(a => a.kind === kind);
     return [
         ...areas.filter(a => a.kind === 'door').map(doorPin),
         ...spots('typewriter').map((a, i): MapLandmark => ({ id: `typewriter_${i}`, label: 'Typewriter', world: placed(a.at), kind: 'poi', category: PIN_CATEGORIES.typewriters, spoilerFree: true })),
         ...spots('ladder').map((a, i): MapLandmark => ({ id: `ladder_${i}`, label: 'Ladder', world: placed(a.at), kind: 'poi', category: PIN_CATEGORIES.ladders, spoilerFree: true })),
         ...merchants.slice(0, 1).map((p): MapLandmark => ({ id: 'merchant', label: 'Merchant', world: placed(p), kind: 'npc', category: PIN_CATEGORIES.merchant })),
+        ...bosses.map(fightPin),
         ...furniture
             .filter(f => f.model === MEDALLION)
             .map((f): MapLandmark => ({ id: `medallion_${f.no}`, label: 'Blue medallion', world: placed(f.at), kind: 'poi', category: PIN_CATEGORIES.medallions, collectedBy: { bit: { set: furnitureSet(room), ...shotBit(f.no) } } })),

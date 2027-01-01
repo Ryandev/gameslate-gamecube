@@ -742,6 +742,9 @@ formats and what fields mean:
   AssemblyScript and TypeScript.
 - `plugin/resident-evil-4/tools/archive.ts`: the archives (`tools/drs.py`, `tools/motion/archive.py`).
 - `plugin/resident-evil-4/tools/model.ts`: the model file (`tools/motion/meshbin.py`).
+- `plugin/resident-evil-4/foes.ts`: the numbers of the modules each kind of enemy is in (`config/`).
+- `plugin/resident-evil-4/tools/enemy-pictures.ts`: which of an enemy archive's files are its models and their
+  textures (`tools/arc_names.py`, `config/`).
 
 ## st4rwhx/Resident-Evil-4-Native-Port
 

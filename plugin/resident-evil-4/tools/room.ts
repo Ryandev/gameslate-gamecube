@@ -7,7 +7,7 @@ import { readAreas, readFurniture, type DoorArea, type RoomArea } from './areas.
 import { readCollision } from './collision.js';
 import { groundOf } from './ground.js';
 import { drawnGround, withoutBackdrop, withoutBlack } from './look.js';
-import { merchantsOf } from './people.js';
+import { bossPlaces, merchantsOf } from './people.js';
 import { roomPins } from './pins.js';
 import type { RoomView } from './room-map.js';
 import { readLooks, readScene } from './scene.js';
@@ -73,6 +73,6 @@ export function readRoom(discs: readonly GcDisc[], room: Room, itemNames: readon
         room,
         scenery: withoutBackdrop(scenery, walked),
         walked,
-        pins: roomPins(no, { areas, furniture: parts.filter(p => p.tag === 'ETS').flatMap(p => readFurniture(p.data)), merchants: merchantsOf(disc, no), itemNames }),
+        pins: roomPins(no, { areas, furniture: parts.filter(p => p.tag === 'ETS').flatMap(p => readFurniture(p.data)), merchants: merchantsOf(disc, no), bosses: bossPlaces(disc, no), itemNames }),
     };
 }

@@ -19,7 +19,7 @@
         "geometry": "3d_mesh",
         "layers": "multi_floor",
         "actors": {
-            "enemies": "none",
+            "enemies": "tokens",
             "npcs": "none",
             "rivalsOrPlayers": "none"
         }
@@ -33,8 +33,8 @@
     "reference": [
         "how_to_play",
         "weapons",
-        "enemies",
-        "treasure-sets"
+        "treasure-sets",
+        "enemies"
     ],
     "links": [],
     "features": {
@@ -64,26 +64,27 @@
             "seen": "Every map turns with two fingers, in every game."
         },
         "map.heightShading": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Every outline built from the discs is shaded by height."
         },
         "map.floors": {
             "state": "yes",
             "seen": "Rooms with floors over each other have a map of each, looked at in the app."
         },
         "map.floorNames": {
-            "state": "partial",
-            "note": "The game gives its floors no names: they are Upper level, Lower level or numbered."
+            "state": "yes",
+            "seen": "Upper level, North part and the like; fewer than one in ten has a number."
         },
         "map.floorsBelow": {
             "state": "no"
         },
         "map.wholeMap": {
-            "state": "partial",
+            "state": "no",
             "note": "Each room is a map of its own, as the game loads them; there is none of the whole village or castle."
         },
         "map.everyArea": {
-            "state": "partial",
-            "note": "All of the main story but the lorry tunnel, which has no ground of its own. Not the side games."
+            "state": "yes",
+            "seen": "104 of the story’s 105 rooms: not the lorry tunnel, which has no ground of its own."
         },
         "map.playerPosition": {
             "state": "yes",
@@ -101,32 +102,39 @@
             "note": "A room's name and pins wait until you have been there, but its outline shows."
         },
         "map.enemies": {
-            "state": "no"
+            "state": "no",
+            "note": "Built and tested, but not yet seen beside the running game."
         },
         "map.enemyPictures": {
-            "state": "no"
+            "state": "no",
+            "note": "Built and tested, but not yet seen beside the running game."
         },
         "map.enemyHealthBars": {
-            "state": "no"
+            "state": "no",
+            "note": "Built and tested, but not yet seen beside the running game."
         },
         "map.enemyTips": {
-            "state": "no"
+            "state": "no",
+            "note": "Built and tested, but not yet seen beside the running game."
         },
         "map.bosses": {
-            "state": "no"
+            "state": "yes",
+            "seen": "All eleven have a pin, built from the discs, and shared saves have each of them beaten but the last."
         },
         "map.bossTips": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Each boss’s card says how to beat it, checked by the plugin’s own tests."
         },
         "map.people": {
-            "state": "no"
+            "state": "partial",
+            "note": "The merchant only."
         },
         "map.rivals": {
             "state": "na"
         },
         "map.items": {
-            "state": "partial",
-            "note": "What lies in a room, but not what crates and enemies drop or a scene hands you."
+            "state": "yes",
+            "seen": "Every treasure, key and supply that lies in a room, built from the discs."
         },
         "map.exits": {
             "state": "yes",
@@ -148,7 +156,8 @@
             "note": "Seen moving on twice in the running game; most steps are still to be checked in play."
         },
         "map.routes": {
-            "state": "no"
+            "state": "partial",
+            "note": "A straight line to the pin."
         },
         "items.carried": {
             "state": "yes",
@@ -189,14 +198,15 @@
             "state": "no"
         },
         "missions.walkthrough": {
-            "state": "partial",
-            "note": "Every chapter from start to end. Two steps were seen in the running game, the rest rests on shared saves of the end."
+            "state": "yes",
+            "seen": "Start to end, each step ticked by the game’s own marks: shared saves of the end have them."
         },
         "missions.side": {
             "state": "yes"
         },
         "missions.optionalBosses": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The three that somebody left alone and still finished, in the shared saves."
         },
         "missions.requirements": {
             "state": "partial",
@@ -240,14 +250,16 @@
             "seen": "Written, and checked by the plugin's own tests."
         },
         "ref.enemyPictures": {
-            "state": "no"
+            "state": "yes",
+            "seen": "All 24, built from the discs."
         },
         "ref.enemyWeaknesses": {
             "state": "yes",
             "seen": "Written, and checked by the plugin's own tests."
         },
         "ref.enemyFilters": {
-            "state": "no"
+            "state": "yes",
+            "seen": "By place, starting where he is, and by kind."
         },
         "ref.storySoFar": {
             "state": "no"
@@ -263,8 +275,8 @@
             "seen": "Written, and checked by the plugin's own tests."
         },
         "chat.knowsYourGame": {
-            "state": "partial",
-            "note": "It is told the room, health, money and the next step, but not every gun and round."
+            "state": "yes",
+            "seen": "The room, health, what he carries and the next step."
         },
         "chat.suggestions": {
             "state": "partial",

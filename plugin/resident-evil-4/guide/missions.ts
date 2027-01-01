@@ -1,4 +1,6 @@
-import type { CatalogueMission } from '@mabelguide/sdk';
+import type { CatalogueMission, Condition } from '@mabelguide/sdk';
+import { beatenFlag, bossPin, type BossId } from '../bosses.js';
+import { foeNamed, type FoeId } from '../foes.js';
 import { allOf, anyOf, beenIn, chaptersBehind, LEFT_GARDEN, LEFT_VILLAGE, took } from '../marks.js';
 import { MEDALLIONS } from '../medallions.js';
 import { roomId } from '../rooms.js';
@@ -10,6 +12,25 @@ const COUNT = MEDALLIONS.length;
 const allShot = { counter: 'medallions', gte: COUNT } as const;
 const bothPaths = allOf(beenIn(0x11d), beenIn(0x11e));
 const seenChurch = anyOf(beenIn(0x108), beenIn(0x118));
+
+/** A big fight he may leave be: told once he has been where it is, kept once won, gone with the way back. */
+function optionalFight({ boss, foe, room, where, gone, reward }: { boss: BossId; foe: FoeId; room: number; where: string; gone: Condition; reward?: string }): CatalogueMission {
+    const won = { flag: beatenFlag(boss) };
+    const { name, tip } = foeNamed(foe);
+    return {
+        id: `beat-${boss}`,
+        title: name,
+        group: 'side',
+        where,
+        detail: `You can go on without beating it. ${tip}`,
+        ...(reward === undefined ? {} : { reward }),
+        done: won,
+        when: anyOf(won, { not: gone }),
+        availableWhen: beenIn(room),
+        revealWhen: beenIn(room),
+        pins: [{ pinId: bossPin(boss), locationId: roomId(room) }],
+    };
+}
 
 export const missions: CatalogueMission[] = [
     {
@@ -66,4 +87,8 @@ export const missions: CatalogueMission[] = [
         revealWhen: chaptersBehind(10),
         pins: [{ pinId: 'item_8', locationId: roomId(0x20a) }],
     },
+    optionalFight({ boss: 'bella-sisters', foe: 'bella-sisters', room: 0x11d, where: 'The left-hand path', gone: LEFT_VILLAGE }),
+    optionalFight({ boss: 'path-gigante', foe: 'el-gigante', room: 0x11e, where: 'The right-hand path', gone: LEFT_VILLAGE }),
+    /* the lift out of the drains goes one way */
+    optionalFight({ boss: 'verdugo', foe: 'verdugo', room: 0x221, where: 'The drains', gone: chaptersBehind(11), reward: 'The Crown Jewel, which fits a treasure.' }),
 ];

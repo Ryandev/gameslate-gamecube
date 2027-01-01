@@ -59,3 +59,15 @@ What a player of Resident Evil 4 gets, on the US version's two discs.
 - **REFOUR-25** Ref names an enemy once it is met, a gun once it is held or for sale, and what fits a treasure once it
   or a stone of it is found. How to Play is there from the start. _(the lead, 2026-12-30: "weapons and upgrades,
   enemies and how to beat them, medallions, How to Play")_
+- **REFOUR-26** The enemies of the room he is in are on the Map by name, each where the game has it and with what is
+  left of its health. None that the game doesn't draw, that is dead, or that only waits to be found: a suit of armour,
+  a body on a table, what lurks over a ceiling. Nobody who is no enemy is marked as one. _(the lead, 2027-01-01: "no mark on
+  what the game hasn't drawn or that is only waiting")_
+- **REFOUR-27** An enemy tapped, or looked up in Ref, has its picture from the player's own disc, its weak spot and
+  how to beat it. It is told from the moment it is before him, and Ref sorts them by place and kind. _(the lead,
+  2027-01-01)_
+- **REFOUR-28** Each boss has a pin where it waits: "?" until it is before him, and beaten by the game's own mark for
+  it. _(the lead, 2027-01-01)_
+- **REFOUR-29** A boss he may leave alone is listed once he has been where it is, and gone with the way back; only one that
+  somebody finished the game without. _(the lead, 2027-01-01: "only what the game lets one skip, proved from its
+  scripts or a save")_

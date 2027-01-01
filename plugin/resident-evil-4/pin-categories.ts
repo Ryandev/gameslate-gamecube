@@ -3,6 +3,7 @@
 export const PIN_CATEGORIES = {
     ways: 'ways',
     typewriters: 'typewriters',
+    bosses: 'bosses',
     merchant: 'merchant',
     ladders: 'ladders',
     medallions: 'medallions',

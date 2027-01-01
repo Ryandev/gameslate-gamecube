@@ -4,7 +4,10 @@ import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk
 import { Mem1Reader, Unread } from '../gamecube/mem1.js';
 import { TREASURE_LISTS } from './guide/treasures.js';
 import { RE4_OFFSETS as O, RE4_SIZES, RE4_STEP, RE4_SYMBOLS } from './addresses.js';
+import { beatenFlag, BOSSES, type Boss } from './bosses.js';
+import { facingFlag, FOES } from './foes.js';
 import { RE4_KEYS, RE4_SUPPLIES, RE4_TREASURES, RE4_WEAPONS, treasureCounter } from './items.js';
+import { enemiesOf, readLiveFoes, type LiveFoe } from './live-foes.js';
 import { DOORS_SET, STORY_SET } from './marks.js';
 import { MEDALLION_ROOMS, medallionsShot } from './medallions.js';
 import { enteredFlag, findRoom, flagBit, furnitureSet, RE4_US_BUILD, RE4_US_DISC_2, roomFlagsSet, roomId, ROOMS, roomTakenSet, SEVERAL_MAPS, TAKEN_SET } from './rooms.js';
@@ -54,6 +57,9 @@ export interface Re4Raw {
     /** what the story has marked, and the doors opened for good */
     readonly story: readonly number[];
     readonly doors: readonly number[];
+    /** a bit for each entry of the lists of who is about: it was beaten */
+    readonly beaten: readonly number[];
+    readonly foes: readonly LiveFoe[];
     readonly held: readonly HeldRaw[];
     readonly rooms: readonly RoomRaw[];
     /** where the player stands, in the game's own units, and the turn in radians */
@@ -116,6 +122,8 @@ export function readRe4Raw(memory: GameMemory): Re4Raw | 'no-game' | null {
                     taken: bytesOf(save, at(O.g_taken), RE4_SIZES.takenFlags),
                     story: bytesOf(save, at(O.g_story), RE4_SIZES.storyFlags),
                     doors: bytesOf(save, at(O.g_doors), RE4_SIZES.doorFlags),
+                    beaten: bytesOf(save, at(O.g_beaten), RE4_SIZES.beatenList * RE4_SIZES.beatenLists),
+                    foes: readLiveFoes(r),
                     held: readHeld(r),
                     rooms: readRooms(r),
                     player: readPlayer(r),
@@ -130,7 +138,7 @@ export function readRe4Raw(memory: GameMemory): Re4Raw | 'no-game' | null {
     }
 }
 
-function positionOf({ at, turn }: NonNullable<Re4Raw['player']>, room: number): Position3D {
+function positionOf(at: readonly [number, number, number], turn: number, room: number): Position3D {
     const [x, y, z] = toMap(at);
     const degrees = (turn * FULL_TURN_DEG) / (2 * Math.PI);
     return { x, y, z, headingDeg: ((degrees % FULL_TURN_DEG) + FULL_TURN_DEG) % FULL_TURN_DEG, roomId: SEVERAL_MAPS.has(room) ? spotId([x, y, z]) : room };
@@ -139,6 +147,13 @@ function positionOf({ at, turn }: NonNullable<Re4Raw['player']>, room: number): 
 function isTaken({ taken }: Re4Raw, flag: number): boolean {
     const { index, mask } = flagBit(flag);
     return ((taken[index] ?? 0) & mask) !== 0;
+}
+
+function isBossBeaten({ beaten }: Re4Raw, { list, entries }: Boss): boolean {
+    return entries.every(entry => {
+        const { index, mask } = flagBit(entry);
+        return ((beaten[list * RE4_SIZES.beatenList + index] ?? 0) & mask) !== 0;
+    });
 }
 
 function countersOf(raw: Re4Raw, held: readonly HeldRaw[]): Record<string, number> {
@@ -177,7 +192,15 @@ export function re4State(raw: Re4Raw | 'no-game', asOf: number): GameState {
     const known = raw.rooms.filter(r => findRoom(r.room));
     /* a door's load takes some seconds, and the game keeps all it knows meanwhile: without it the app
      * would forget what is told and held, and show every chapter by name */
-    const place = playing && raw.player ? { phase: raw.step === RE4_STEP.play ? ('in_stage' as const) : ('paused' as const), position: positionOf(raw.player, room.no) } : { phase: 'loading' as const };
+    const foes = playing && raw.player ? raw.foes : [];
+    const place =
+        playing && raw.player
+            ? {
+                  phase: raw.step === RE4_STEP.play ? ('in_stage' as const) : ('paused' as const),
+                  position: positionOf(raw.player.at, raw.player.turn, room.no),
+                  enemies: enemiesOf(foes, (at, turn) => positionOf(at, turn, room.no)),
+              }
+            : { phase: 'loading' as const };
     return {
         ...here,
         ...place,
@@ -190,7 +213,11 @@ export function re4State(raw: Re4Raw | 'no-game', asOf: number): GameState {
             ...Object.fromEntries(known.flatMap(r => [[roomTakenSet(r.room), [...r.taken]], [roomFlagsSet(r.room), [...r.flags]]])),
             ...Object.fromEntries(known.filter(isFurnitureSent).map(r => [furnitureSet(r.room), [...r.furniture]])),
         },
-        flags: Object.fromEntries(known.map(r => [enteredFlag(r.room), r.entered])),
+        flags: {
+            ...Object.fromEntries(known.map(r => [enteredFlag(r.room), r.entered])),
+            ...Object.fromEntries(BOSSES.map(b => [beatenFlag(b.id), isBossBeaten(raw, b)])),
+            ...Object.fromEntries(FOES.map(f => [facingFlag(f.id), foes.some(x => x.foe === f.id)])),
+        },
     };
 }
 

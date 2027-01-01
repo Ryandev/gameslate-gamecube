@@ -106,7 +106,8 @@ describe('what the save says of the rooms', () => {
     ];
 
     it('REFOUR-13: which were entered, by any of the ways in, and none that isn’t the story’s', () => {
-        expect(decode({ rooms }).flags).toEqual({ [enteredFlag(0x100)]: true, [enteredFlag(0x101)]: false });
+        const entered = Object.entries(decode({ rooms }).flags).filter(([flag]) => flag.startsWith('entered.'));
+        expect(Object.fromEntries(entered)).toEqual({ [enteredFlag(0x100)]: true, [enteredFlag(0x101)]: false });
     });
 
     it('REFOUR-14: an item with a bit of its own is taken by that bit alone', () => {
@@ -185,13 +186,13 @@ describe('REFOUR-24: the medallions’ list', () => {
 });
 
 describe('REFOUR-16: a read that fails drops the whole sample', () => {
-    const f: FakeRe4 = { rooms: [{ room: 0x101, entered: 0x80 }], held: [{ no: 4, count: 3 }] };
+    const f: FakeRe4 = { rooms: [{ room: 0x101, entered: 0x80 }], held: [{ no: 4, count: 3 }], foes: [{ kind: 0x12 }, { kind: 0x22 }] };
     const mem = fakeRe4Mem1(f);
     const addresses: number[] = [];
     readRe4Raw(fakeRe4Memory(mem, address => (addresses.push(address), false)));
 
-    it('reads the globals, the case, the rooms and the player', () => {
-        expect(new Set(addresses).size).toBeGreaterThanOrEqual(11);
+    it('reads the globals, the case, the rooms, the player and each enemy', () => {
+        expect(new Set(addresses).size).toBeGreaterThanOrEqual(18);
     });
 
     it.each([...new Set(addresses)].map(a => [`0x${a.toString(16)}`, a] as const))('%s', (_, blocked) => {

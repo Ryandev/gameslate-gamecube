@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Resident Evil 4](README.md) | `G4BE08.00` (unit), `G4BE08.00.d2` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (4), chips |
+| [Resident Evil 4](README.md) | `G4BE08.00` (unit), `G4BE08.00.d2` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (4), chips, wayfind UI |
 
-**3 stars: 56%**
+**3.5 stars: 70%**
 
-Map 13 of 31, Items 6 of 8, Missions 2 of 7, Manual 8 of 14, Chat 0 of 3
+Map 19 of 31, Items 6 of 8, Missions 4 of 7, Manual 10 of 14, Chat 1 of 3
 
 Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
 
@@ -61,6 +61,18 @@ How each address was checked before a game was run ("Verification" has the runs)
 - **A room's own marks:** four bytes at 4 in its record, where the decompilation has them, written by the room's script.
 - **The story's marks and the doors':** two more lists in the same block, 32 and 8 bytes. In all eight saves the mark of
   every step of the story behind them is set, but for the path not taken; read one byte out, many aren't.
+- **Who was beaten:** a bit for each entry of the lists of who is about, in the same block at 0x5028, 32 bytes a list. In ten
+  shared saves of the last chapter 780 to 905 bits are a real entry on the discs, all but 3 to 5 of those set; read four bytes to either
+  side, about a quarter of them aren't. Every boss the story asks for is beaten in all ten, but the last, which is fought after the last save.
+- **The enemies in the room:** the retail program's own code, in the discs' `main.dol` (sha1 above) and in what each kind
+  brings (`em/*.drs`). The manager is at 0x8027DF20 and its constructor sets 0xDE0 bytes an enemy; `addresses.ts` names the routine
+  each field was read from. None of it has been seen beside a running game yet.
+- **A growth that comes out of somebody** is the same enemy with new health: each Ganado kind's own code on the retail discs writes 3000
+  to what is left, leaves the full value as it was, and marks it at 0xA8E. So the Map goes on with the same mark under the growth's name.
+  One that crawls on the floor is a kind of its own (0x25).
+- **Who an enemy is:** every place the game writes a kind was listed: the maker, three routines that copy a list's entry, each
+  kind's own routine, which swaps a body it has no model for, and three rooms' scripts. `foes.ts` names all in the
+  story's lists or leaves them out on purpose (`tools/disc.test.ts`).
 - **The game's own list of taken items:** 222 of its 272 set marks are an item's on the discs; the others are handed
   out by scripts. The bit order rests on three key items the decompilation names, found under those numbers.
 
@@ -89,14 +101,20 @@ player's own disc's; only the rooms' names and numbers are here.
   mark is set by what), the discs (which thing lies in which room) and at least three guides, whose words aren't used.
 - **Pictures:** the game's Keys and Treasures screen has one for each of 105 things, and the pack uses those it names; guns,
   ammunition and herbs are models there, drawn flat on by `tools/item-pictures.ts`.
+- **Enemies** are drawn from their own models by `tools/enemy-pictures.ts`. The leader in red has the plain head, for his own
+  is raw flesh.
+- **The bosses he may leave alone** are three: each was left alone by somebody whose shared save is of the end.
 - **What the merchant sells and a gun's last tune-up** are from the guides, not read from the game.
 
 ## Limitations
 
-- **Not tracked:** enemies, what enemies and crates drop, items a scene hands out, how far a gun is tuned, the merchant's
+- **Not tracked:** what enemies and crates drop, items a scene hands out, how far a gun is tuned, the merchant's
   prices, and the shooting range's prizes.
 - **Not shown:** water, crates, doors, the lorry tunnel, which has no ground of its own, and a map of the whole village or
   castle. A break in a room where he jumps, falls or rides is a gap: the ground there is a piece that moves.
+- **Not shown:** an enemy that only waits (a suit of armour, a body on a table, what lurks over a ceiling), a growth while it
+  sits on somebody's neck, and the machines in the ruins that hide in the ground.
+- **Not shown:** the open lake, only its shores: what is out on the water has no mark there. Its boss's pin is at the boat.
 - **Can be wrong:** a map of the lower floor keeps rooms at another height that lie over nothing (the maze keeps two of the
   castle's rooms beside it). Fifteen square metres or less over other ground, a loft or a landing, stay on the one map,
   and what lies under them can't be seen on it. While the case or the game's map is open Mabel shows play going on.

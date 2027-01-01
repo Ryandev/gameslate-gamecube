@@ -1,14 +1,18 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import { isValidAssetOutput, meshProblem, type AssetOutput, type Condition, type InputFile, type MapLandmark } from '@mabelguide/sdk';
+import { actorLabelToSlug, isValidAssetOutput, meshProblem, type AssetOutput, type Condition, type InputFile, type MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { withRoomModule } from '../../testing/wasm.js';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { STORY } from '../guide/story.js';
 import { catalogue } from '../pack.js';
 import { enteredFlag, RE4_US_BUILD, roomId, ROOMS, SEVERAL_MAPS, WITHOUT_MAP } from '../rooms.js';
+import { BOSSES, bossPin } from '../bosses.js';
+import { foeOf, FOES } from '../foes.js';
 import { openRe4Discs, re4Extractor } from './assets.js';
+import { buildEnemyPictures } from './enemy-pictures.js';
 import { buildItemPictures } from './item-pictures.js';
+import { readPeople } from './people.js';
 import { layersOf } from './layers.js';
 import { readRoom } from './room.js';
 
@@ -20,6 +24,24 @@ const FILES = [findLocalEnv('RE4_DISC1'), findLocalEnv('RE4_DISC2')].filter(f =>
 /* a room takes seconds; the room is for a loaded machine, and all of them come in one test */
 const PICTURES_TIMEOUT_MS = 5 * 60_000;
 const ALL_ROOMS_TIMEOUT_MS = 30 * 60_000;
+
+/* the lists of the story; the two after them are the side games' */
+const STORY_LISTS = 8;
+/* from here on a number is a door, a crate or a trap */
+const FIRST_THING = 0x40;
+const MERCHANT_TYPE = 6;
+const isPerson = (kind: number): boolean => kind >= 0x10 && kind <= 0x20;
+/* who is about and no enemy to fight, by the game's number and, where only some are, their types */
+const LEFT_OUT: readonly (readonly [kind: number, types?: readonly number[]])[] = [
+    /* boats and lifts, a truck and carts, the helicopter */
+    [0x0e], [0x0f], [0x3b], [0x3d],
+    /* the merchant, the dog, crows, snakes, a cow, fish, hens, bats and traps */
+    [0x18], [0x21], [0x23], [0x24], [0x26], [0x27], [0x28], [0x29], [0x2a],
+    /* parts of one who is named by another: a tail, the legs left standing, tentacles, a body it rides */
+    [0x2c, [1]], [0x31, [1]], [0x35, [2]], [0x38, [0, 1, 2, 4]],
+    /* machines that hide until he is beside them */
+    [0x3a, [2]],
+];
 
 const inputs: InputFile[] = FILES.map((file, i) => ({
     name: `disc${i + 1}.gcm`,
@@ -53,7 +75,7 @@ describe.skipIf(inputs.length < 2)('the player’s own discs', () => {
     it('REFOUR-01: are both the US version, and hold every room between them', () => {
         expect(openRe4Discs(inputs)).toHaveLength(2);
         const { assets, notes } = re4Extractor().listAssets(inputs, 'folder');
-        expect(assets).toHaveLength(ROOMS.length - WITHOUT_MAP.size + 1);
+        expect(assets).toHaveLength(ROOMS.length - WITHOUT_MAP.size + 2);
         expect(notes).toEqual([]);
         expect(RE4_US_BUILD).toBe('G4BE08.00');
     });
@@ -63,10 +85,50 @@ describe.skipIf(inputs.length < 2)('the player’s own discs', () => {
         () => {
             const extractor = re4Extractor();
             const rooms = ROOMS.filter(r => !WITHOUT_MAP.has(r.no)).map(r => roomId(r.no));
-            expect(rooms.flatMap(id => problemsOf(id, extractor.buildAsset(`map.${id}`, inputs)))).toEqual([]);
+            const drawings = { all: 0, withHeights: 0 };
+            const names: string[] = [];
+            const problems = rooms.flatMap(id => {
+                const outputs = extractor.buildAsset(`map.${id}`, inputs);
+                const plans = outputs.filter(o => o.kind === 'floorplan');
+                drawings.all += plans.length;
+                drawings.withHeights += plans.filter(p => p.drawing.heights !== undefined).length;
+                const layers = outputs.flatMap(o => (o.kind === 'location' ? (o.location.map?.layers ?? []) : []));
+                if (layers.length > 1) names.push(...layers.map(l => l.name));
+                return problemsOf(id, outputs);
+            });
+            expect(problems).toEqual([]);
+            /* every outline is shaded by height, and a floor says where it is, seldom by a number */
+            expect(drawings.withHeights).toBe(drawings.all);
+            expect(names.filter(n => /\d/.test(n)).length / names.length).toBeLessThan(0.1);
         },
         ALL_ROOMS_TIMEOUT_MS,
     );
+
+    it('REFOUR-27: hold a picture of every enemy, the same on either disc', () => {
+        const [first, second] = openRe4Discs(inputs).map(buildEnemyPictures);
+        expect(first?.map(o => (o.kind === 'image' ? [o.id, o.purpose] : []))).toEqual(FOES.map(f => [actorLabelToSlug(f.name), 'actor']));
+        expect(first?.every(isValidAssetOutput)).toBe(true);
+        const pixels = (outputs?: readonly AssetOutput[]) => outputs?.map(o => (o.kind === 'image' ? createHash('sha1').update(o.pixels).digest('hex') : o.kind));
+        expect(new Set(pixels(first)).size).toBe(FOES.length);
+        expect(pixels(second)).toEqual(pixels(first));
+    }, PICTURES_TIMEOUT_MS);
+
+    it('REFOUR-26, REFOUR-28: name everybody in the story’s lists of who is about, or leave them out on purpose', () => {
+        const lists = openRe4Discs(inputs).map(d => Array.from({ length: STORY_LISTS }, (_, i) => readPeople(d.read(`etc/emleon0${i}.esl`))));
+        expect(lists[1]).toEqual(lists[0]);
+        const named = new Set(ROOMS.map(r => r.no));
+        const everybody = (lists[0] ?? []).flat().filter(p => named.has(p.room));
+        const unnamed = everybody.filter(p => p.kind < FIRST_THING && foeOf(p) === undefined && !LEFT_OUT.some(([kind, types]) => kind === p.kind && (types === undefined || types.includes(p.type))));
+        const withoutFoe = unnamed.filter(p => !(isPerson(p.kind) && p.type === MERCHANT_TYPE));
+        expect([...new Set(withoutFoe.map(p => `${p.kind.toString(16)} type ${p.type}`))]).toEqual([]);
+        expect(everybody.length).toBeGreaterThan(500);
+        /* every one of the big fights is that enemy, in that room */
+        const wrong = BOSSES.flatMap(b => b.entries.filter(no => {
+            const who = lists[0]?.[b.list]?.find(p => p.entry === no);
+            return who?.room !== b.room || foeOf(who) !== b.foe;
+        }).map(no => `${b.id} ${no}`));
+        expect(wrong).toEqual([]);
+    });
 
     it('REFOUR-23: hold a picture of everything the pack has a slot for, the same on either disc', () => {
         const [first, second] = openRe4Discs(inputs).map(buildItemPictures);
@@ -78,7 +140,7 @@ describe.skipIf(inputs.length < 2)('the player’s own discs', () => {
     }, PICTURES_TIMEOUT_MS);
 
     it(
-        'REFOUR-21, REFOUR-22: have every pin the guide names, in the room it names, and call it what the guide does',
+        'REFOUR-21, REFOUR-22, REFOUR-28: have every pin the guide names, in the room it names, and call it what the guide does',
         () => {
             const extractor = re4Extractor();
             const pins = new Map<string, readonly MapLandmark[]>();
@@ -91,7 +153,8 @@ describe.skipIf(inputs.length < 2)('the player’s own discs', () => {
             const quests = catalogue.missions.flatMap(m => (m.pins ?? []).map(p => ({ room: p.locationId ?? '', id: p.pinId })));
             const entries = catalogue.collectibles.flatMap(set => set.entries ?? []);
             const found = entries.map(e => ({ room: e.locationId ?? '', id: e.pinId ?? '' }));
-            expect([...steps, ...quests, ...found].filter(p => !pinOf(p.room, p.id)).map(p => `${p.room} ${p.id}`)).toEqual([]);
+            const fights = BOSSES.map(b => ({ room: roomId(b.room), id: bossPin(b.id) }));
+            expect([...steps, ...quests, ...found, ...fights].filter(p => !pinOf(p.room, p.id)).map(p => `${p.room} ${p.id}`)).toEqual([]);
             /* a step that ends by going on is marked at the door that leads there */
             const opened = (c: Condition): string[] => ('any' in c ? c.any.flatMap(opened) : 'all' in c ? c.all.flatMap(opened) : 'flag' in c ? [c.flag] : []);
             const astray = STORY.flatMap(c => c.steps).filter(s => {

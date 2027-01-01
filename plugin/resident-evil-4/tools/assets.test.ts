@@ -70,7 +70,7 @@ const layerOf = (outputs: readonly AssetOutput[]) => {
 describe('the list of parts', () => {
     it('REFOUR-04: has a map for each room on the discs that are here, and names none', () => {
         const { assets, notes } = re4Extractor().listAssets(discs, 'folder');
-        expect(assets.map(x => [x.id, x.label, x.locations])).toEqual([['pictures', 'Pictures of weapons, keys and treasures', []], ['map.r101', 'Map: room 101', ['r101']], ['map.r103', 'Map: room 103', ['r103']]]);
+        expect(assets.map(x => [x.id, x.label, x.locations])).toEqual([['pictures', 'Pictures of weapons, keys and treasures', []], ['enemies', 'Pictures of the enemies, and how to beat them', []], ['map.r101', 'Map: room 101', ['r101']], ['map.r103', 'Map: room 103', ['r103']]]);
         expect(notes).toEqual([`${ROOMS.length - WITHOUT_MAP.size - 2} rooms are on the other disc: put its image here too.`]);
     });
 
