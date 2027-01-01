@@ -28,6 +28,7 @@ function shineRow(no: number): CollectibleEntry {
 }
 
 export const checklists: readonly CollectibleSet[] = FOUND.flatMap(({ id, name, area, shines }): CollectibleSet[] => [
-    { id: `list_${shinesIn(id)}`, title: `Shine Sprites: ${name}`, noun: 'Shine Sprite', icon: ICON.shine, counter: shinesIn(id), revealWhen: sinceIn(area), entries: [...shines].sort((a, b) => Number(isTraded(a)) - Number(isTraded(b)) || a - b).map(shineRow) },
-    { id: `list_${blueCoinsIn(id)}`, title: `Blue Coins: ${name}`, noun: 'Blue Coin', icon: ICON.blueCoin, counter: blueCoinsIn(id), revealWhen: sinceIn(area), localSource: { file: `notes/${BLUE_COIN_LISTS}.json`, key: id } },
+    /* the noun isn't the pins' label: the chat offers a question for each list that shares one with a pin near him */
+    { id: `list_${shinesIn(id)}`, title: `Shine Sprites: ${name}`, noun: `${name} Shine Sprite`, icon: ICON.shine, counter: shinesIn(id), revealWhen: sinceIn(area), entries: [...shines].sort((a, b) => Number(isTraded(a)) - Number(isTraded(b)) || a - b).map(shineRow) },
+    { id: `list_${blueCoinsIn(id)}`, title: `Blue Coins: ${name}`, noun: `${name} Blue Coin`, icon: ICON.blueCoin, counter: blueCoinsIn(id), revealWhen: sinceIn(area), localSource: { file: `notes/${BLUE_COIN_LISTS}.json`, key: id } },
 ]);

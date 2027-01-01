@@ -122,6 +122,12 @@ describe('a step’s picture and needs', () => {
         for (const e of itemGuide) expect(e.revealWhen, e.id).toEqual(catalogue.items.find(i => i.id === e.item)?.revealWhen);
     });
 
+    it('SUNSHINE-36: no list takes the place of those questions, as one named like a pin does', () => {
+        const pins = (catalogue.pinRules ?? []).map(r => r.match.label);
+        expect(pins).toContain('Blue Coin');
+        expect(catalogue.collectibles.map(c => c.noun).filter(n => pins.includes(n))).toEqual([]);
+    });
+
     it('SUNSHINE-36: the questions for the chat are the game’s own, and wait for a game', () => {
         expect(catalogue.chips.length).toBeGreaterThanOrEqual(3);
         for (const c of catalogue.chips) expect(c.when, c.id).toBeDefined();
