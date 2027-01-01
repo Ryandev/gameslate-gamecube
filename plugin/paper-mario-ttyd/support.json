@@ -494,8 +494,8 @@
             "state": "yes",
             "seen": "Named from the disc. The four black chests do not say.",
             "count": {
-                "have": 87,
-                "of": 91,
+                "have": 86,
+                "of": 90,
                 "missing": [
                     "Chest, Pirate’s Grotto: black chest",
                     "Chest, Hooktail Castle: prison hall",
@@ -561,8 +561,8 @@
             "state": "yes",
             "seen": "Ways out, save and heart blocks, shops, Star Pieces, Shine Sprites, badges and items: each with a switch.",
             "count": {
-                "have": 369,
-                "of": 369
+                "have": 366,
+                "of": 366
             }
         },
         "map.clearsFound": {
@@ -578,8 +578,8 @@
                 }
             },
             "count": {
-                "have": 298,
-                "of": 298
+                "have": 295,
+                "of": 295
             }
         },
         "map.nextMarked": {
