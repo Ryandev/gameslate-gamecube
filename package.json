@@ -21,7 +21,7 @@
     "postinstall": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@mabelguide/sdk": "^0.63.0"
+    "@mabelguide/sdk": "^0.64.0"
   },
   "devDependencies": {
     "@eslint/js": "^9",
