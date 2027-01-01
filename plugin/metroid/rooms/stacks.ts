@@ -34,12 +34,12 @@ export function floorsOf<Room extends DrawnRoom>(rooms: readonly Room[], { depth
     return depths.map(depth => ({ rooms: rooms.filter(r => depthOf(r) === depth), around: rooms.filter(r => depthOf(r) !== depth) }));
 }
 
-/** The marks of the rooms round a floor: all of a room with nothing over it, and a lower one's lift where it shows. */
+/** The marks of the rooms round a floor: all of a room with nothing over it, and a lower one's lift where it shows. None opens the floor itself: its own room's mark stands there. */
 export const pinsRound = <Room extends DrawnRoom>(
-    around: readonly Room[],
+    { id, around }: { readonly id: string; readonly around: readonly Room[] },
     { depthOf, isUnder }: Stacks,
     { pinsOf, liftPins }: { readonly pinsOf: (rooms: readonly Room[]) => MapLandmark[]; readonly liftPins: (room: Room, shows: (at: Vec3) => boolean) => MapLandmark[] },
-): MapLandmark[] => [...pinsOf(around.filter(r => depthOf(r) === 0)), ...around.filter(r => depthOf(r) > 0).flatMap(room => liftPins(room, at => !isUnder(room, at)))];
+): MapLandmark[] => [...pinsOf(around.filter(r => depthOf(r) === 0)), ...around.filter(r => depthOf(r) > 0).flatMap(room => liftPins(room, at => !isUnder(room, at)))].filter(p => p.opensFloor !== id);
 
 const meet = (a: Window, b: Window): boolean => a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height;
 

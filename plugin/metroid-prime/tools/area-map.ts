@@ -3,7 +3,7 @@ import { areaBit } from '../../metroid/area-bits.js';
 import { toMapAxes } from '../../metroid/axes.js';
 import { pinCell, roomCell } from '../../metroid/cells.js';
 import { inWorld, type Affine3, type Vec3 } from '../../metroid/cursor.js';
-import { doorSides, type DoorSide } from '../../metroid/doors.js';
+import { doorSides, sidesRound, sidesWithMates, type DoorSide } from '../../metroid/doors.js';
 import { boxOf, drawLevel, frameOf, HYSTERESIS_MS, placeSurfaces, pointsOf, roundWorld, VIEW_H, VIEW_W, type DrawnRoom } from '../../metroid/draw.js';
 import type { Pak } from '../../metroid/pak.js';
 import type { RoomToRead } from '../../metroid/rooms/room-file.js';
@@ -203,24 +203,30 @@ export const DOOR_KEYS: Readonly<Partial<Record<DoorKind, { readonly item: strin
     plasma: { item: 'plasma-beam', how: 'The Plasma Beam opens it.' },
 };
 
+/** The rooms beside those marks are made for: the floor they are drawn round, or the world's other floors. */
+interface Beside {
+    readonly round?: readonly PlacedRoom[];
+    readonly elsewhere?: readonly PlacedRoom[];
+}
+const sidesIn = (rooms: readonly PlacedRoom[]): Array<DoorSide<DoorKind>> =>
+    rooms.flatMap(room => room.objects.flatMap((o, i) => (o.kind === 'door' ? [{ id: `door_${room.index}_${i}`, room: room.index, opens: o.opens, at: o.at }] : [])));
+
 /** A world's doors, each on the map once: of its two sides, one behind a shield or a beam's colour is drawn. */
-export function doorPins(world: PrimeWorld, rooms: readonly PlacedRoom[], off: WaysOff = waysOff([], new Map())): MapLandmark[] {
-    const sides = rooms.flatMap(room =>
-        room.objects.flatMap((o, i): Array<DoorSide<DoorKind>> => (o.kind === 'door' ? [{ id: `door_${room.index}_${i}`, room: room.index, opens: o.opens, at: o.at }] : [])),
-    );
-    const shown = (index: number) => roomShown(world, rooms.find(r => r.index === index) ?? { index, shownByStation: false });
+export function doorPins(world: PrimeWorld, rooms: readonly PlacedRoom[], off: WaysOff = waysOff([], new Map()), { round, elsewhere = [] }: Beside = {}): MapLandmark[] {
+    const sides = round ? sidesRound(sidesIn(rooms), sidesIn(round)) : sidesWithMates(sidesIn(rooms), sidesIn(elsewhere));
+    const shown = (index: number) => roomShown(world, [...rooms, ...elsewhere].find(r => r.index === index) ?? { index, shownByStation: false });
     return doorSides(sides, opens => opens === 'any', shown).flatMap(({ side, hidden }) => doorSidePins(world, side, hidden, off));
 }
 
 /* a door Samus can't open yet and one she can are two categories: the first is what's in her way */
 function doorSidePins(world: PrimeWorld, side: DoorSide<DoorKind>, hidden: readonly Condition[], off: WaysOff): MapLandmark[] {
     const key = DOOR_KEYS[side.opens];
-    const leads = doorLeads(off.door(side.room, side.at), levelsNamed(world));
+    const leads = doorLeads(off.door(side.from ?? side.room, side.at), levelsNamed(world));
     const pin = {
         id: side.id,
         label: `${DOOR_LABELS[side.opens]}${leads.says}`,
         world: roundWorld(side.at),
-        cell: pinCell(world.id, side.room),
+        cell: pinCell(world.id, side.from ?? side.room),
         kind: leads.kind,
         ...leads.opens,
     };
@@ -269,8 +275,8 @@ function goalPins(world: PrimeWorld, room: PlacedRoom): MapLandmark[] {
 const mapStationPin = (world: PrimeWorld, { index, name, mapStation }: PlacedRoom): MapLandmark[] =>
     mapStation ? [{ id: `map_${index}`, label: 'Map Station', world: roundWorld(mapStation), cell: pinCell(world.id, index), context: `In ${name}.`, kind: 'poi', category: 'stations', tint: 'grey' }] : [];
 
-const pinsOf = (world: PrimeWorld, rooms: readonly PlacedRoom[], off: WaysOff): MapLandmark[] => [
-    ...doorPins(world, rooms, off),
+const pinsOf = (world: PrimeWorld, rooms: readonly PlacedRoom[], off: WaysOff, beside: Beside): MapLandmark[] => [
+    ...doorPins(world, rooms, off, beside),
     ...rooms.flatMap(room => [
         ...goalPins(world, room),
         ...mapStationPin(world, room),
@@ -328,7 +334,7 @@ export function buildWorldMap(world: PrimeWorld, rooms: readonly PlacedRoom[], s
             worldId: world.id,
             ...floor,
             frame,
-            pins: [...pinsOf(world, floor.rooms, off), ...pinsRound(floor.around, stacks, { pinsOf: r => pinsOf(world, r, off), liftPins: (room, shows) => liftPins(world, room, shows) })],
+            pins: [...pinsOf(world, floor.rooms, off, { elsewhere: rooms.filter(r => !floor.rooms.includes(r)) }), ...pinsRound({ id, around: floor.around }, stacks, { pinsOf: r => pinsOf(world, r, off, { round: floor.rooms }), liftPins: (room, shows) => liftPins(world, room, shows) })],
             shown: room => roomShown(world, room),
         });
         return { layer, floor };

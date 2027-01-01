@@ -795,22 +795,22 @@
       }
     },
     "map.tapExit": {
-      "state": "partial",
+      "state": "no",
       "note": "A door to another floor opens it too, but this count takes in only the elevators",
       "count": {
         "have": 33,
-        "of": 291,
+        "of": 362,
         "missing": [
           "White door, to Level 2, Chozo Ruins",
           "White door, to Level 2, Chozo Ruins (2)",
-          "White door, to Level 1, Chozo Ruins",
-          "White door, to Level 1, Chozo Ruins (2)",
           "White door, to Level 2, Chozo Ruins (3)",
           "White door, to Level 2, Chozo Ruins (4)",
+          "White door, to Level 1, Chozo Ruins",
+          "White door, to Level 1, Chozo Ruins (2)",
+          "White door, to Level 1, Chozo Ruins (3)",
+          "White door, to Level 1, Chozo Ruins (4)",
           "Blue door, to Level 2, Magmoor Caverns",
-          "Blue door, to Level 2, Magmoor Caverns (2)",
-          "Blue door, to Level 2, Magmoor Caverns (3)",
-          "Purple door, to Level 2, Magmoor Caverns"
+          "Blue door, to Level 2, Magmoor Caverns (2)"
         ]
       }
     },

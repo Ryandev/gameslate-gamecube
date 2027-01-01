@@ -104,6 +104,38 @@ const levelsOf = (id: PrimeWorldId, shownByStation = false): MapLayer[] => {
 /* a floor marks the rooms drawn round it too, so a pin may be on several, the same on each */
 const pinsIn = (id: PrimeWorldId) => [...new Map(levelsOf(id).flatMap(l => l.landmarks).map(p => [p.id, p])).values()];
 
+describe('a door between two floors', () => {
+    /* the door of the upper room is plain, that of the lower one behind a shield; a third room shares the upper floor */
+    const ground = (r: PlacedRoom): PlacedRoom => ({ ...r, surfaces: [{ normal: [0, 1, 0], triangles: [[[0, 0, 0], [99, 0, 0], [0, 0, 99]]], outlines: [] }] });
+    const ruins = worldOf('chozo-ruins');
+    const rooms = [room(0, [['any', 10], ['any', 50]]), room(1, [['missile', 11]]), room(2, [['any', 51]])].map(ground);
+    const dock = (to: number, far: number, x: number) => ({ to: [{ room: to, dock: far }], at: [x, 0, 0] as Vec3 });
+    const ways = new Map([[dock(1, 0, 10), dock(2, 0, 50)], [dock(0, 0, 11)], [dock(0, 1, 51)]].map((docks, index) => [index, { index, docks, doors: [] }] as const));
+    const [upper, lower] = buildWorldMap(ruins, rooms, { depthOf: r => (r.index === 1 ? 1 : 0), isUnder: () => true }, ways).levels.map(l => l.layer);
+    const seen = (layer: MapLayer | undefined, rooms: readonly number[], inventory: string[] = []) =>
+        (layer?.landmarks ?? [])
+            .filter(p => p.id.startsWith('door_') && !isPinHidden({ id: p.id, label: p.label, ...(p.hiddenWhen ? { hiddenWhen: p.hiddenWhen } : {}) }, [], { ...visited('chozo-ruins', rooms), inventory }))
+            .map(p => [p.label, p.category, p.opensFloor, p.cell]);
+
+    it('PRIME-05, PRIME-24: is once on each, by the floor it leads to from there and by what either side asks for', () => {
+        const [up, down] = [pinCell('chozo-ruins', 0), pinCell('chozo-ruins', 1)];
+        const plain = ['Blue door', 'doors', undefined, up];
+        for (const layer of [upper, lower]) expect(layer?.landmarks.filter(p => p.opensFloor === layer.id || p.label.endsWith(layer.name))).toEqual([]);
+        expect(seen(upper, [0, 1, 2])).toEqual([plain, ['Door behind a missile shield, to Level 2', 'locked-doors', 'chozo-ruins-2', up]]);
+        expect(seen(lower, [0, 1, 2])).toEqual([['Door behind a missile shield, to Level 1', 'locked-doors', 'chozo-ruins-1', down], plain]);
+        /* and what holds her up is not told before the room behind it is on the game's map */
+        expect(seen(upper, [0])).toEqual([['Blue door, to Level 2', 'doors', 'chozo-ruins-2', up], plain]);
+        expect(seen(lower, [0, 1, 2], ['missile-launcher']).map(([, category]) => category)).toEqual(['doors', 'doors']);
+    });
+
+    it('PRIME-24: names the other floor where the room has two ways there, too', () => {
+        const two = [room(0, [['any', 10], ['any', 50]]), room(1, [['any', 11], ['any', 51]])].map(ground);
+        const both = new Map([[dock(1, 0, 10), dock(1, 1, 50)], [dock(0, 0, 11), dock(0, 1, 51)]].map((docks, index) => [index, { index, docks, doors: [] }] as const));
+        const [, below] = buildWorldMap(ruins, two, { depthOf: r => r.index, isUnder: () => true }, both).levels.map(l => l.layer);
+        expect(seen(below, [0, 1]).map(([label, , opens]) => [label, opens])).toEqual(Array.from({ length: 2 }, () => ['Blue door, to Level 1', undefined]));
+    });
+});
+
 describe("a room the game's own map doesn't show yet", () => {
     const viewsOf = (layer: MapLayer, cell: string, state: GameState) => LEVELS.map(level => cellViewFor(layer, state, level)(cell));
 

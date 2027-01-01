@@ -91,7 +91,8 @@ take the place of the shapes the game's own map screen has. When a room is on sh
   way out is marked. A way out opens what it leads to: an elevator its world, and a doorway changes the
   floor when its other room is on another floor, which its mark names. A door to a room on the same drawing
   opens nothing and isn't counted as a way out. Where a room has two ways to one floor, each keeps the tag of
-  the walk beside its mark: a mark alone would hide the other. _(the lead, 2027-01-01)_
+  the walk beside its mark: a mark alone would hide the other. One on the edge of two floors is once on
+  each, in the room she sees there, by the floor it leads to from it and by what either side asks for. _(the lead, 2027-01-01)_
 - **PRIME-25** Every Map Station is marked, in the rooms whose own script gives the map, as the Save and Missile Stations are.
   _(the lead, 2027-01-01)_
 - **PRIME-26** Every item has a page: what it does, a use a line, and where it lies or who gives it, and opens the

@@ -838,18 +838,18 @@
       "note": "A portal or a door to another floor opens it too, but this count takes in only the elevators",
       "count": {
         "have": 35,
-        "of": 449,
+        "of": 525,
         "missing": [
           "Blue door, to Aether 2, Agon Wastes",
           "Blue door, to Aether 2, Agon Wastes (2)",
           "Door behind a green blast shield, to Aether 2, Agon Wastes",
           "Door behind a green blast shield, to Aether 2, Agon Wastes (2)",
+          "Blue door, to Aether 2, Agon Wastes (3)",
+          "Blue door, to Aether 2, Agon Wastes (4)",
+          "Door behind a green blast shield, to Aether 2, Agon Wastes (3)",
+          "Door behind a green blast shield, to Aether 2, Agon Wastes (4)",
           "Portal, Agon Wastes",
-          "To Dark Aether 1, Agon Wastes",
-          "Portal, Agon Wastes (2)",
-          "To Dark Aether 1, Agon Wastes (2)",
-          "Portal, Agon Wastes (3)",
-          "To Dark Aether 1, Agon Wastes (3)"
+          "To Dark Aether 1, Agon Wastes"
         ]
       }
     },
@@ -1095,8 +1095,8 @@
         "name": "ECHOES-30: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 38,
-        "of": 38
+        "have": 39,
+        "of": 39
       }
     },
     "items.countOpensList": {

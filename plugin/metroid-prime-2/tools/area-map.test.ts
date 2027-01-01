@@ -105,6 +105,12 @@ describe('ECHOES-03: floors', () => {
 });
 
 describe('doors and elevators', () => {
+    it('ECHOES-24: a door of the other half at the same spot is another door', () => {
+        const [light, dark] = layersOf([room(0, { objects: [door('any', [5, 0, 5])] }), room(1, { dark: true, objects: [door('missile', [5, 0, 5])] })]);
+        const doors = (layer?: MapLayer) => layer?.landmarks.filter(p => p.id.startsWith('door_')).map(p => p.id);
+        expect([doors(light), doors(dark)]).toEqual([['door_0_0'], ['door_1_0', 'door_1_0_open']]);
+    });
+
     const pinsFor = (rooms: readonly PlacedRoom[], state: GameState) =>
         layersOf(rooms)
             .flatMap(l => l.landmarks)

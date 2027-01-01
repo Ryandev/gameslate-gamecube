@@ -69,7 +69,7 @@ const PAGES: ItemPages = {
     'sky-temple-key-9': [SKY_KEY, inCache('In the Accursed Lake in the Sky Temple Grounds')],
 };
 
-/* what the keepers give her is no pickup, so it has no mark */
+/* what she starts with, and the translators a keeper gives her, are no pickups, so they have no mark */
 const PINS: ReadonlyMap<string, ItemPin> = new Map(
     PRIME2_WORLD_IDS.flatMap(worldId =>
         pickupsIn(worldId).flatMap(p => {

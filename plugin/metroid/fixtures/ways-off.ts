@@ -23,6 +23,8 @@ export function wrongWaysOff(graphs: Readonly<Record<string, NavGraph>>, layers:
             const [spots, marked] = [new Set(ways.map(w => spot(w.a))), new Set(naming.map(placeOf))];
             if (naming.length > 0 && marked.size < spots.size) wrong.push(`${layer.id}: ${key} has ${spots.size} ways and ${marked.size} marks`);
         }
+        /* a tap on it would go nowhere, and the floor she looks at is no way off it */
+        for (const p of layer.landmarks) if (p.kind === 'exit' && (p.opensFloor === layer.id || p.label.endsWith(` to ${layer.name}`) || p.label === `To ${layer.name}`)) wrong.push(`${layer.id}: ${p.label} (${p.id}) leads to its own floor`);
         for (const p of marks) {
             const leads = layers.some(l => graphs[l.id]?.links.some(k => k.cell === p.cell && k.toLayer !== undefined && (p.opensFloor === undefined || k.toLayer === p.opensFloor)));
             /* one pair of portals is joined by no way */

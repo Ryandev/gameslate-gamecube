@@ -22,7 +22,7 @@ export const COUNTED: CountedGame = {
     numbers: ['Energy', 'Energy Tanks', 'Missiles', 'Dark ammo', 'Light ammo', 'Power Bombs', 'Keys', 'Scans'],
     spots: { marked: ['Save Stations', 'Map Stations', 'Ammo Stations'], not: ['The crystals and lights that make safe air on the dark side'] },
     given: [
-        'power-beam', 'charge-beam', 'combat-visor', 'scan-visor', 'varia-suit', 'morph-ball', 'light-suit', 'violet-translator', 'amber-translator', 'emerald-translator', 'cobalt-translator',
+        'power-beam', 'charge-beam', 'combat-visor', 'scan-visor', 'varia-suit', 'morph-ball', 'violet-translator', 'amber-translator', 'emerald-translator', 'cobalt-translator',
         'energy-transfer-module',
     ],
     cast: ['Samus Aran', 'U-Mos', 'The Luminoth', 'The Ing', 'The marines', 'The Space Pirates', 'Dark Samus'],
