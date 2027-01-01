@@ -25,3 +25,7 @@ private/
 
 # the module yarn build:wasm makes from tools/wasm/
 plugin/wasm/
+
+# what the check's disc and cartridge tests did on this machine (tools/gated-tests.mjs): the report names paths
+.gated-tests.json
+.gated-tests.report.json
