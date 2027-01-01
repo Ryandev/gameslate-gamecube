@@ -66,7 +66,10 @@ How each address was checked before a game was run ("Verification" has the runs)
   side, about a quarter of them aren't. Every boss the story asks for is beaten in all ten, but the last, which is fought after the last save.
 - **The enemies in the room:** the retail program's own code, in the discs' `main.dol` (sha1 above) and in what each kind
   brings (`em/*.drs`). The manager is at 0x8027DF20 and its constructor sets 0xDE0 bytes an enemy; `addresses.ts` names the routine
-  each field was read from. None of it has been seen beside a running game yet.
+  each field was read from. Read out of the memory of the running game on
+  1 January 2027: in the underground ruins two villagers stand on the screen where their marks say; suits of armour have no mark while they stand, and four
+  have one each, which moves, once they walk; on the lake there is none before the fight. Nobody was hit or beaten in those runs, and no walking
+  armour was on the screen, so the Map's enemies still count as not seen in play.
 - **A growth that comes out of somebody** is the same enemy with new health: each Ganado kind's own code on the retail discs writes 3000
   to what is left, leaves the full value as it was, and marks it at 0xA8E. So the Map goes on with the same mark under the growth's name.
   One that crawls on the floor is a kind of its own (0x25).

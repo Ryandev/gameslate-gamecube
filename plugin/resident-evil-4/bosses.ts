@@ -35,6 +35,13 @@ export const BOSSES = [
 ] as const satisfies readonly Boss[];
 export type BossId = (typeof BOSSES)[number]['id'];
 
+/** Who he first meets in a room that tells nothing by itself: once one of these is beaten, he knows the kind. */
+export const FIRST_OF_A_KIND = [
+    { id: 'first-saw', foe: 'dr-salvador', room: 0x101, list: 0, entries: [28] },
+    { id: 'second-saw', foe: 'dr-salvador', room: 0x101, list: 0, entries: [60] },
+    { id: 'first-garrador', foe: 'garrador', room: 0x201, list: 2, entries: [86] },
+] as const satisfies readonly Boss[];
+
 export const beatenFlag = (id: string): string => `beaten.${id}`;
 /* the last one's mark is made as the way out opens, and no save is made after it: being in the next room says it too */
 const AFTER_THE_LAST = 0x333;

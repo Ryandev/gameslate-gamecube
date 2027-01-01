@@ -4,8 +4,8 @@ import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk
 import { Mem1Reader, Unread } from '../gamecube/mem1.js';
 import { TREASURE_LISTS } from './guide/treasures.js';
 import { RE4_OFFSETS as O, RE4_SIZES, RE4_STEP, RE4_SYMBOLS } from './addresses.js';
-import { beatenFlag, BOSSES, type Boss } from './bosses.js';
-import { facingFlag, FOES } from './foes.js';
+import { beatenFlag, BOSSES, FIRST_OF_A_KIND, type Boss } from './bosses.js';
+import { facingFlag, FOES, isBeforeHisPlace } from './foes.js';
 import { RE4_KEYS, RE4_SUPPLIES, RE4_TREASURES, RE4_WEAPONS, treasureCounter } from './items.js';
 import { enemiesOf, readLiveFoes, type LiveFoe } from './live-foes.js';
 import { DOORS_SET, STORY_SET } from './marks.js';
@@ -150,7 +150,7 @@ function isTaken({ taken }: Re4Raw, flag: number): boolean {
     return ((taken[index] ?? 0) & mask) !== 0;
 }
 
-function isBossBeaten({ beaten }: Re4Raw, { list, entries }: Boss): boolean {
+function isBossBeaten({ beaten }: Re4Raw, { list, entries }: Pick<Boss, 'list' | 'entries'>): boolean {
     return entries.every(entry => {
         const { index, mask } = flagBit(entry);
         return ((beaten[list * RE4_SIZES.beatenList + index] ?? 0) & mask) !== 0;
@@ -193,7 +193,7 @@ export function re4State(raw: Re4Raw | 'no-game', asOf: number): GameState {
     const known = raw.rooms.filter(r => findRoom(r.room));
     /* a door's load takes some seconds, and the game keeps all it knows meanwhile: without it the app
      * would forget what is told and held, and show every chapter by name */
-    const foes = playing && raw.player ? raw.foes : [];
+    const foes = playing && raw.player ? raw.foes.filter(f => !isBeforeHisPlace(f.foe, room.no)) : [];
     const place =
         playing && raw.player
             ? {
@@ -216,7 +216,7 @@ export function re4State(raw: Re4Raw | 'no-game', asOf: number): GameState {
         },
         flags: {
             ...Object.fromEntries(known.map(r => [enteredFlag(r.room), r.entered])),
-            ...Object.fromEntries(BOSSES.map(b => [beatenFlag(b.id), isBossBeaten(raw, b)])),
+            ...Object.fromEntries([...BOSSES, ...FIRST_OF_A_KIND].map(b => [beatenFlag(b.id), isBossBeaten(raw, b)])),
             ...Object.fromEntries(FOES.map(f => [facingFlag(f.id), foes.some(x => x.foe === f.id)])),
         },
     };

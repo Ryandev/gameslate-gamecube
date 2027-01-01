@@ -1,6 +1,6 @@
 import type { Condition, MapLandmark } from '@mabelguide/sdk';
-import { bossPin, isBeaten, type Boss } from '../bosses.js';
-import { foeNamed, knownWhen } from '../foes.js';
+import { bossPin, BOSSES, isBeaten, type Boss } from '../bosses.js';
+import { facingFlag, foeNamed } from '../foes.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import { enteredFlag, findRoom, flagBit, furnitureSet, roomId, roomTakenSet, shotBit, TAKEN_SET } from '../rooms.js';
 import { toMap } from '../units.js';
@@ -87,14 +87,15 @@ export interface RoomThings {
     readonly itemNames: readonly string[];
 }
 
-/** A big fight: "?" until it is before him, and done once the game has it beaten. */
+/** A big fight: "?" until it is before him in that room, and done once the game has it beaten. Of a kind he meets more
+ * than once, having met one says nothing of the next. */
 const fightPin = ({ boss, at }: RoomThings['bosses'][number]): MapLandmark => ({
     id: bossPin(boss.id),
     label: foeNamed(boss.foe).name,
     world: placed(at),
     kind: 'poi',
     category: PIN_CATEGORIES.bosses,
-    revealWhen: { any: [knownWhen(boss.foe), isBeaten(boss)] },
+    revealWhen: { any: [{ all: [{ at: roomId(boss.room) }, { flag: facingFlag(boss.foe) }] }, ...(BOSSES.filter(b => b.foe === boss.foe).length === 1 ? [foeNamed(boss.foe).met] : []), isBeaten(boss)] },
     collectedBy: isBeaten(boss),
 });
 

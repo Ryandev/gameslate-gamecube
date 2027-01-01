@@ -128,7 +128,7 @@
         },
         "map.bossTips": {
             "state": "yes",
-            "seen": "Each boss’s card says how to beat it, checked by the plugin’s own tests."
+            "seen": "Each boss’s card says how to beat it, checked by the plugin’s own tests; Del Lago’s was opened from its pin in the app on 1 January 2027."
         },
         "map.people": {
             "state": "partial",
@@ -215,7 +215,7 @@
         },
         "missions.requirements": {
             "state": "yes",
-            "seen": "18 of the 22 steps that need something list it; the other four say it in words (REFOUR-33)."
+            "seen": "17 of the 23 steps that need something list it, and the other six say it in words (REFOUR-33)."
         },
         "missions.collectibles": {
             "state": "yes"

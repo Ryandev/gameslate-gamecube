@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { RE4_ENEMY, RE4_OFFSETS as O, RE4_SIZES, RE4_SYMBOLS } from './addresses.js';
 import { BOSSES, isBeaten } from './bosses.js';
 import { fakeRe4Mem1, fakeRe4Memory, type FakeFoe, type FakeRe4 } from './fixtures/fake-re4.js';
-import { CARRIES_SAW, foeOf, FOES } from './foes.js';
+import { CARRIES_SAW, foeOf, FOES, type FoeId } from './foes.js';
 import { buildEnemyNotes, toldWhen } from './guide/enemies.js';
+import { STORY } from './guide/story.js';
 import { catalogue, re4Pack } from './pack.js';
 import { re4State, readRe4Raw } from './source.js';
 import { roomPins } from './tools/pins.js';
@@ -66,7 +67,7 @@ describe('REFOUR-26: the enemies of the room', () => {
     });
 
     it('one a growth came out of is the same mark with the growth’s name and its new health', () => {
-        const [before, after] = ([{ health: [20, 1000] }, { health: [2400, 1000], growth: 1 }] satisfies Partial<FakeFoe>[]).map(f => marksOf({ kind: 0x11, type: 7, ...f })[0]);
+        const [before, after] = ([{ health: [20, 1000] }, { health: [2400, 1000], growth: 1 }] satisfies Partial<FakeFoe>[]).map(f => decode({ room: 0x202, foes: [{ kind: 0x11, type: 7, ...f }] }).enemies?.[0]);
         expect(before).toMatchObject({ label: 'Castle Ganado', health: { left: 20, full: 1000 } });
         /* the game leaves the 1000 as it was */
         expect(after).toMatchObject({ id: before?.id, label: 'Las Plagas', health: { left: 2400, full: 3000 } });
@@ -77,6 +78,14 @@ describe('REFOUR-26: the enemies of the room', () => {
     it('one with more left than its full value says has no bar', () => {
         const health = marksOf({ kind: 0x32, health: [1500, 1000] })[0]?.health;
         expect(health).toEqual({ left: 1500 });
+    });
+
+    it('the man with the chainsaw has none, and no name, while he keeps his post', () => {
+        const saw = { kind: 0x15, type: 4, carries: CARRIES_SAW } as const;
+        const [kept, left] = [1, 0].map(part => decode({ room: 0x101, foes: [{ kind: 0x15, type: 0, step: [1, part] }, { ...saw, step: [1, part] }] }));
+        expect(kept?.enemies?.map(e => e.label)).toEqual(['Village Ganado']);
+        expect(kept?.flags['facing.dr-salvador']).toBe(false);
+        expect(left?.enemies?.map(e => e.label)).toEqual(['Village Ganado', 'Dr. Salvador']);
     });
 
     it('what came down from the ceiling has one', () => {
@@ -129,6 +138,13 @@ describe('REFOUR-26: the enemies of the room', () => {
         const mem = fakeRe4Mem1({ foes: [{ kind: 0x12 }] });
         new DataView(mem.buffer).setUint32(RE4_SYMBOLS.enemies - 0x80000000 + O.em_stride, RE4_SIZES.enemy + 4);
         expect(() => readRe4Raw(fakeRe4Memory(mem))).toThrow(/places for enemies/);
+    });
+
+    it('two in robes in the village church tell nothing of the castle', () => {
+        const robed = { foes: [{ kind: 0x11, type: 7 }] };
+        expect(decode({ ...robed, room: 0x117 }).enemies).toEqual([]);
+        expect(decode({ ...robed, room: 0x117 }).flags['facing.castle-ganado']).toBe(false);
+        expect(decode({ ...robed, room: 0x202 }).enemies).toHaveLength(1);
     });
 
     it('tells the chat who is there, each kind once', () => {
@@ -185,7 +201,7 @@ describe('REFOUR-28: the bosses', () => {
     });
 
     it('have a pin where each waits: "?" until it is before him, and done once beaten', () => {
-        const [boss] = BOSSES;
+        const boss = BOSSES[0];
         const pin = roomPins(boss.room, { areas: [], furniture: [], merchants: [], itemNames: [], bosses: [{ boss, at: [5000, -200, -700] }] }).find(p => p.category === 'bosses');
         if (!pin?.revealWhen || !pin.collectedBy) throw new Error('no pin that waits and ticks');
         expect(pin).toMatchObject({ label: 'Del Lago', world: [500, -20, -70] });
@@ -195,6 +211,25 @@ describe('REFOUR-28: the bosses', () => {
         expect(is(pin.revealWhen, { ...at, foes: [{ kind: 0x2f, state: RE4_ENEMY.awake }] })).toBe(true);
         const won = { ...at, beaten: beaten(boss.list, ...boss.entries) };
         expect([is(pin.revealWhen, won), is(pin.collectedBy, won)]).toEqual([true, true]);
+    });
+
+    it.each(BOSSES.map(b => [b.id, b] as const))('%s: its pin tells nothing when he walks in, and no other one tells it', (_, boss) => {
+        const pin = roomPins(boss.room, { areas: [], furniture: [], merchants: [], itemNames: [], bosses: [{ boss, at: [0, 0, 0] }] })[0];
+        if (!pin?.revealWhen) throw new Error('no pin that waits');
+        const behind = { chapter: STORY.findIndex(c => c.steps.some(s => s.room === boss.room)) };
+        expect(is(pin.revealWhen, { ...behind, room: boss.room, rooms: [{ room: boss.room, entered: 0x80 }] })).toBe(false);
+        const others = BOSSES.filter(b => b.foe === boss.foe && b !== boss && b.room < boss.room).map(b => beaten(b.list, ...b.entries));
+        for (const won of others) expect(is(pin.revealWhen, { ...behind, room: boss.room, beaten: won })).toBe(false);
+    });
+
+    it('who he met once stays told, after the fight too', () => {
+        const told = (foe: FoeId, f: FakeRe4) => is(toldWhen(foe), f);
+        expect(told('garrador', { room: 0x201 })).toBe(false);
+        expect(told('garrador', { room: 0x201, foes: [{ kind: 0x1b, type: 10 }] })).toBe(true);
+        expect(told('garrador', { room: 0x201, beaten: beaten(2, 86) })).toBe(true);
+        expect(told('dr-salvador', { room: 0x101 })).toBe(false);
+        for (const entry of [28, 60]) expect(told('dr-salvador', { room: 0x101, beaten: beaten(0, entry) })).toBe(true);
+        expect(told('bella-sisters', { room: 0x11d, rooms: [{ room: 0x11d, entered: 0x80 }] })).toBe(false);
     });
 
     it('are marked as bosses while they are before him', () => {

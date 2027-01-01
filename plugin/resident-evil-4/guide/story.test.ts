@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { fakeRe4Mem1, fakeRe4Memory } from '../fixtures/fake-re4.js';
 import { RE4_KEYS, RE4_TREASURES, RE4_WEAPONS } from '../items.js';
 import { DOORS_SET, doneIn, doorOpened, holds, STORY_SET, told, took } from '../marks.js';
+import { nextFlag } from '../next-flag.js';
 import { catalogue } from '../pack.js';
 import { findRoom, roomFlagsSet, ROOMS, roomId, TAKEN_SET } from '../rooms.js';
 import { re4State, readRe4Raw } from '../source.js';
@@ -54,9 +55,12 @@ class Play {
         if (!raw) throw new Error('no read');
         return re4State(raw, 1);
     }
+    nextIn(room: number) {
+        const s = this.state(room);
+        return findNextStep(walkthrough, s, createEvaluationContext(catalogue, s))?.step;
+    }
     get next(): string | undefined {
-        const s = this.state();
-        return findNextStep(walkthrough, s, createEvaluationContext(catalogue, s))?.step.id;
+        return this.nextIn(0x100)?.id;
     }
 }
 
@@ -141,12 +145,12 @@ describe('REFOUR-21: a thing that is used up', () => {
         ['the eagle, set in the door before the last piece is won', 16, 'piece-of-the-holy-beast-eagle', doneIn(0x31c, 5), 'ruins-tower'],
         ['the last piece, set in the door before the others', 16, 'piece-of-the-holy-beast-serpent', doneIn(0x31c, 4), 'ruins-door'],
         ['the stone tablet, while the picture still opens the way', 9, 'stone-tablet', doneIn(0x20e, 4), 'tile-picture'],
-        ['the stone of sacrifice, while the door still opens', 12, 'stone-of-sacrifice', doneIn(0x225, 1), 'lion-door'],
-    ] as const)('%s', (_, chapter, item, mark, next) => {
+        ['the stone of sacrifice, in the lion’s door', 12, 'stone-of-sacrifice', doneIn(0x225, 1), 'lion-door', 'lion-lift'],
+    ] as const)('%s', (_, chapter, item, mark, next, then: string = next) => {
         const play = inChapter(chapter, holds(item));
         expect(play.next).toBe(next);
         use(play, item, mark);
-        expect(play.next).toBe(next);
+        expect(play.next).toBe(then);
     });
 
     it('nothing is asked for again as it is used: every step ended by holding a thing has a mark for its use', () => {
@@ -176,8 +180,12 @@ describe('REFOUR-21: what can be done in another order', () => {
             rooms.forEach(no => play.entered.add(no));
             return play;
         };
-        expect([at().next, at(0x11d).next, at(0x11e).next, at(0x11d, 0x11e).next]).toEqual(['two-paths', 'path-end-left', 'path-end-right', 'path-end-right']);
-        const past = at(0x11e);
+        const [LEVER, LEFT, RIGHT] = [0x11c, 0x11d, 0x11e];
+        expect(at().nextIn(LEVER)?.id).toBe('two-paths');
+        expect([at(LEFT), at(RIGHT), at(LEFT, RIGHT)].map(p => p.nextIn(LEVER)?.id)).toEqual(['path-end-left', 'path-end-right', 'path-end-right']);
+        /* he looked at one and came back for the other: where he stands says which */
+        expect([LEFT, RIGHT].map(no => at(LEFT, RIGHT).nextIn(no)?.id)).toEqual(['path-end-left', 'path-end-right']);
+        const past = at(RIGHT);
         past.make(doorOpened(15));
         expect(past.next).toBe('cable-car');
         const needs = (id: string) => walkthrough.chapters.flatMap(c => c.steps).find(s => s.id === id)?.needs;
@@ -205,7 +213,7 @@ describe('REFOUR-21: what can be done in another order', () => {
         play.entered.add(0x333);
         expect(play.next).toBe('sea-cave');
         play.make(doneIn(0x333, 0));
-        expect(play.next).toBe('sea-cave');
+        expect(play.next).toBe('ride-out');
         play.make(doneIn(0x333, 1));
         expect(play.next).toBeUndefined();
     });
@@ -232,18 +240,56 @@ describe('the steps', () => {
             'path-end-right': ['old-key'],
             'eye-gate': ['false-eye'],
             dungeon: ['prison-key'],
-            'gallery-pictures': ['gallery-key'],
-            'maze-door': ['blue-moonstone'],
+            'gallery-upstairs': ['gallery-key'],
             'tile-picture': ['stone-tablet'],
             'back-to-leon': ['salazar-family-insignia'],
             'mine-door': ['key-to-the-mine'],
             'lion-door': ['stone-of-sacrifice'],
             freezer: ['freezer-card-key'],
-            'waste-disposal': ['waste-disposal-card-key'],
+            'waste-door': ['waste-disposal-card-key'],
             'open-cell': ['storage-room-card-key'],
             'emergency-lock': ['emergency-lock-card-key'],
             'sea-cave': ['jet-ski-key'],
         });
+    });
+
+    /* the mark the game makes in the moment the thing is used and gone, by its own scripts: a door's or a room's */
+    const USED: Readonly<Record<string, Condition>> = {
+        'valley-gate': doorOpened(9),
+        'village-door': doorOpened(2),
+        'church-open': doorOpened(3),
+        'path-end-left': doorOpened(11),
+        'path-end-right': doorOpened(12),
+        'eye-gate': doorOpened(8),
+        dungeon: doorOpened(16),
+        'gallery-upstairs': doneIn(0x209, 2),
+        'tile-picture': told(124),
+        'back-to-leon': doneIn(0x20d, 3),
+        'mine-door': told(134),
+        'lion-door': doneIn(0x225, 1),
+        freezer: holds('waste-disposal-card-key'),
+        'waste-door': doorOpened(23),
+        'open-cell': doorOpened(19),
+        'emergency-lock': doorOpened(41),
+        'sea-cave': doneIn(0x333, 0),
+    };
+
+    it.each(STEPS.filter(s => s.needs).map(s => [s.id, s] as const))('REFOUR-33: %s: what it used up is not asked for again', (id, step) => {
+        const play = new Play();
+        play.chapter = STORY.findIndex(c => c.steps.some(s => s.id === id));
+        const before = STORY[play.chapter]?.steps ?? [];
+        before.slice(0, before.findIndex(s => s.id === id)).filter(s => s.id !== 'path-end-left').forEach(s => play.make(s.mark));
+        if (id === 'path-end-right') play.entered.add(0x11e);
+        step.needs?.forEach(n => play.held.add(n));
+        expect(play.next).toBe(id);
+        expect(play.state().flags[nextFlag(id)]).toBe(true);
+        const used = USED[id];
+        if (!used) throw new Error(`nothing says ${id}'s thing was used`);
+        play.make(used);
+        step.needs?.forEach(n => play.held.delete(n));
+        const next = play.nextIn(0x100);
+        expect(next?.id).not.toBe(id);
+        expect((next?.needs ?? []).filter(n => step.needs?.includes(n))).toEqual([]);
     });
 
     it('shows the thing it is to bring home', () => {

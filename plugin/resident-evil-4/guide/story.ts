@@ -1,5 +1,6 @@
 import type { Condition } from '@mabelguide/sdk';
 import { allOf, anyOf, beenIn, chaptersBehind, doneIn, doorOpened, holds, told, took } from '../marks.js';
+import { roomId } from '../rooms.js';
 
 /*
  * The story as Next shows it, by the game's own chapters: where to go, and the one trick there. A
@@ -31,7 +32,9 @@ export interface StoryChapter {
     readonly steps: readonly StoryStep[];
 }
 
-const RIGHT_PATH_ENTERED = beenIn(0x11e);
+const ON_LEFT_PATH: Condition = { at: roomId(0x11d) };
+/** Where he is, and off both paths the right-hand one once he has been on it: he can come back for the other. */
+const RIGHT_PATH_TAKEN = anyOf({ at: roomId(0x11e) }, allOf(beenIn(0x11e), { not: ON_LEFT_PATH }));
 const PATH_LEFT_BEHIND = anyOf(doorOpened(12), doorOpened(15), beenIn(0x10f));
 
 const VILLAGE: readonly StoryChapter[] = [
@@ -96,9 +99,8 @@ const VILLAGE: readonly StoryChapter[] = [
         title: 'Two ways to the cable cars',
         steps: [
             { id: 'two-paths', room: 0x11c, title: 'Choose a path at the lever', text: 'Outside the cabin, a lever opens one of two gates at a time. Each path has a hard fight and a gem of its own, and you can come back for the other until you go through the gate past the cable cars.', mark: anyOf(beenIn(0x11d), beenIn(0x11e)) },
-            /* the lever opened one of the two: once he has been on the right-hand path, that is the one to end */
-            { id: 'path-end-left', room: 0x11c, title: 'Get to the end of the path', text: 'The last door of the left-hand path needs a key. One of the pair with chainsaws carries it: get up high, and blow up the barrels beside them.', mark: PATH_LEFT_BEHIND, when: { not: RIGHT_PATH_ENTERED }, needs: ['camp-key'] },
-            { id: 'path-end-right', room: 0x11c, title: 'Get to the end of the path', text: 'The last door of the right-hand path needs a key. It is in the second hut, past a giant; a rock above the path can be shot down on him.', mark: PATH_LEFT_BEHIND, when: RIGHT_PATH_ENTERED, needs: ['old-key'] },
+            { id: 'path-end-left', room: 0x11c, title: 'Get to the end of the path', text: 'The last door of the left-hand path needs a key. One of the pair with chainsaws carries it: get up high, and blow up the barrels beside them.', mark: anyOf(doorOpened(11), PATH_LEFT_BEHIND), when: { not: RIGHT_PATH_TAKEN }, needs: ['camp-key'] },
+            { id: 'path-end-right', room: 0x11c, title: 'Get to the end of the path', text: 'The last door of the right-hand path needs a key. It is in the second hut, past a giant; a rock above the path can be shot down on him.', mark: PATH_LEFT_BEHIND, when: RIGHT_PATH_TAKEN, needs: ['old-key'] },
             { id: 'cable-car', room: 0x10f, title: 'Ride the cable car', text: 'At the cable cars, shoot the two on the ledges with the rifle before you get in. On the way, shoot at the cars that pass.', mark: beenIn(0x11f), pin: 'way_1' },
             { id: 'barn', room: 0x11f, title: 'Go into the barn', text: 'In the barn, press what the screen asks at once. Shoot the bent back, and the red barrel beside it. When only the upper half is left, bring it down from the beams and shoot close up. Take the eye it leaves.', mark: anyOf(holds('false-eye'), doorOpened(8), beenIn(0x200)), pin: 'item_0' },
             { id: 'eye-gate', room: 0x10f, title: 'Open the gate that reads an eye', text: 'Go back out of the barn to the gate up the hill and hold up the eye. There is no way back to the village after it, so finish its treasures first.', mark: anyOf(doorOpened(8), beenIn(0x200)), needs: ['false-eye'], pin: 'way_2' },
@@ -127,10 +129,11 @@ const CASTLE: readonly StoryChapter[] = [
         steps: [
             { id: 'sewer', room: 0x205, title: 'Find a way through the sewer', text: 'Down in the sewer, insects you can hardly see come at you: look for their shimmer. A valve drains the water, and the swinging blades let you by one at a time. The ladder leads up to the chandelier hall, and its red door to the gallery.', mark: beenIn(0x209) },
             { id: 'gallery-key', room: 0x209, title: 'Take the gallery key', text: 'In the gallery, the one in red has the key. He runs for the fixed gun: hide while it fires, and shoot when it stops.', mark: took(18) },
-            { id: 'gallery-pictures', room: 0x209, title: 'Set the gallery’s pictures right', text: 'The gallery key opens the door on its upper floor. Behind it, press each of the four switches once, then confirm.', mark: doneIn(0x209, 6), needs: ['gallery-key'] },
+            { id: 'gallery-upstairs', room: 0x209, title: 'Open the gallery’s upper door', text: 'The gallery key opens the door on the gallery’s upper floor.', mark: doneIn(0x209, 2), needs: ['gallery-key'] },
+            { id: 'gallery-pictures', room: 0x209, title: 'Set the gallery’s pictures right', text: 'Behind the gallery’s upper door, press each of the four switches once, then confirm.', mark: doneIn(0x209, 6) },
             { id: 'goat', room: 0x209, title: 'Reach the chest in the hall beyond', text: 'Past the pictures, one button by the upper door brings up a chest, and one under a vase in the side room puts out a bridge to it. Take the goat from the chest and keep it.', mark: anyOf(holds('goat-ornament'), doneIn(0x201, 7)), stands: true, pin: 'item_2' },
             { id: 'moonstone', room: 0x20b, title: 'Find both halves of the moonstone', text: 'In the hedge maze each half is at a fountain, one up on the terrace. Dogs hunt between the hedges: keep the shotgun out.', mark: anyOf(holds('blue-moonstone'), allOf(holds('moonstone-right-half'), holds('moonstone-left-half')), told(117)), pin: 'item_0' },
-            { id: 'maze-door', room: 0x20b, title: 'Open the door past the maze', text: 'Fit the two halves together and set the stone in the door at the far side of the hedge maze.', mark: chaptersBehind(8), needs: ['blue-moonstone'] },
+            { id: 'maze-door', room: 0x20b, title: 'Open the door past the maze', text: 'Fit the two halves together and set the stone in the door at the far side of the hedge maze. On Easy it may already be open.', mark: chaptersBehind(8) },
         ],
     },
     {
@@ -151,7 +154,8 @@ const CASTLE: readonly StoryChapter[] = [
             { id: 'stone-tablet', room: 0x20e, title: 'Find the stone tablet', text: 'In the dark rooms behind the library, one button is under a low table and another behind a cupboard you can push.', mark: anyOf(holds('stone-tablet'), doneIn(0x20e, 4), told(124)), pin: 'item_9' },
             { id: 'tile-picture', room: 0x20e, title: 'Mend the picture of tiles', text: 'Further on behind the library, slide the tiles until the crest is whole but for one place. The stone tablet is the last piece.', mark: told(124), needs: ['stone-tablet'] },
             { id: 'family-insignia', room: 0x20e, title: 'Take the family insignia', text: 'Past the picture of tiles, the insignia is in the statue. A chest comes up when you take it: the serpent inside is needed too. Then the suits of armour wake, so run and press what the screen asks.', mark: anyOf(took(17), told(38)), pin: 'item_0' },
-            { id: 'back-to-leon', room: 0x20d, title: 'Open the way behind the blue door', text: 'Back in the library, set the family insignia in the dial behind the blue door and turn it. The ladder it uncovers leads to Leon.', mark: chaptersBehind(10), needs: ['salazar-family-insignia'] },
+            { id: 'back-to-leon', room: 0x20d, title: 'Open the way behind the blue door', text: 'Back in the library, set the family insignia in the dial behind the blue door.', mark: anyOf(doneIn(0x20d, 3), chaptersBehind(10)), needs: ['salazar-family-insignia'] },
+            { id: 'ladder-to-leon', room: 0x20d, title: 'Go down to Leon', text: 'Turn the dial behind the library’s blue door until both pictures are right. The wall lifts, and the ladder behind it leads to Leon.', mark: chaptersBehind(10) },
         ],
     },
     {
@@ -187,7 +191,8 @@ const CASTLE: readonly StoryChapter[] = [
             { id: 'mine-key', room: 0x21a, title: 'Find the key to the mine', text: 'In the ruins, watch for wolf traps and go up the ladder. The key is on a stone there, and two with chainsaws come once you are near: keep your back to a wall.', mark: took(19), pin: 'item_0' },
             { id: 'mine-door', room: 0x21a, title: 'Open the back door of the ruins', text: 'The mine key opens the door at the back of the ruins. When the ceiling comes down in the next room, shoot its four red lights.', mark: told(134), needs: ['key-to-the-mine'] },
             { id: 'mine-carts', room: 0x21b, title: 'Ride the mine carts', text: 'On the mine railway, shoot the lever to set off. Duck when the screen says so, shoot whoever jumps on, and shoot the next lever when it stops. At the end, press to jump, then fast to climb. The stone is in the room after.', mark: anyOf(holds('stone-of-sacrifice'), doneIn(0x225, 1), told(133)), pin: 'item_0' },
-            { id: 'lion-door', room: 0x225, title: 'Open the door with the lion', text: 'Back at the camp above the mine, fit the stone of sacrifice into the lion’s door and take the lift.', mark: chaptersBehind(13), needs: ['stone-of-sacrifice'] },
+            { id: 'lion-door', room: 0x225, title: 'Open the door with the lion', text: 'Back at the camp above the mine, fit the stone of sacrifice into the lion’s door.', mark: anyOf(doneIn(0x225, 1), chaptersBehind(13)), needs: ['stone-of-sacrifice'] },
+            { id: 'lion-lift', room: 0x225, title: 'Take the lift behind the lion', text: 'Go through the lion’s door and take the lift up to the tower.', mark: chaptersBehind(13) },
         ],
     },
     {
@@ -212,10 +217,13 @@ const ISLAND: readonly StoryChapter[] = [
             { id: 'to-laboratory', room: 0x305, title: 'Find the laboratory', text: 'Go through the kitchen, past the wall of screens, to the hall with the shutter. When it drops, step back and shoot the men with dynamite through it.', mark: beenIn(0x306), pin: 'way_1' },
             { id: 'colour-lock', room: 0x307, title: 'Match the colours in the laboratory', text: 'Follow the signs to the operating room. On its panel, press blue once, green twice and red three times, and the inner door opens.', mark: anyOf(doorOpened(30), doorOpened(18)) },
             { id: 'freezer-card', room: 0x307, title: 'Take the freezer’s card', text: 'It lies by the body in the operating room. What gets up then grows back whatever you shoot off: run past it.', mark: anyOf(holds('freezer-card-key'), doorOpened(18)), pin: 'item_0' },
-            { id: 'freezer', room: 0x308, title: 'Search the freezer', text: 'In the freezer, the machine writes the card anew for the next door. Turn off the cold and take the infrared scope: on the rifle, it shows the growths to shoot in the ones that heal.', mark: anyOf(doorOpened(23), allOf(holds('waste-disposal-card-key'), took(26))), needs: ['freezer-card-key'], pin: 'item_0' },
-            { id: 'waste-disposal', room: 0x30b, title: 'Go through waste disposal', text: 'The new card opens the door at the back of the laboratory corridors. The crane inside can pick men up and drop them. The cells are past it.', mark: anyOf(told(76), beenIn(0x30e)), needs: ['waste-disposal-card-key'] },
+            { id: 'freezer', room: 0x308, title: 'Have the card written anew', text: 'In the freezer, the machine writes the card anew for the next door.', mark: anyOf(holds('waste-disposal-card-key'), doorOpened(23)), needs: ['freezer-card-key'] },
+            { id: 'infrared-scope', room: 0x308, title: 'Take the infrared scope', text: 'Turn off the cold in the freezer and take the infrared scope: on the rifle, it shows the growths to shoot in the ones that heal.', mark: anyOf(took(26), doorOpened(23)), pin: 'item_0' },
+            { id: 'waste-door', room: 0x306, title: 'Open waste disposal', text: 'The new card opens the door at the back of the laboratory corridors.', mark: anyOf(doorOpened(23), beenIn(0x30b)), needs: ['waste-disposal-card-key'] },
+            { id: 'waste-disposal', room: 0x30b, title: 'Go through waste disposal', text: 'The crane in waste disposal can pick men up and drop them. The cells are past it.', mark: anyOf(told(76), beenIn(0x30e)) },
             { id: 'cell-key', room: 0x309, title: 'Find the key to Ashley’s cell', text: 'The one with spikes in the research room carries it. Never let it hold you: shoot each growth the infrared scope shows, the last one on its back.', mark: anyOf(took(25), told(77)), pin: 'item_0' },
-            { id: 'open-cell', room: 0x30c, title: 'Open Ashley’s cell', text: 'Try the radio up in the tower, past the research room, then go back to the cells.', mark: chaptersBehind(15), needs: ['storage-room-card-key'] },
+            { id: 'open-cell', room: 0x30c, title: 'Open Ashley’s cell', text: 'Try the radio up in the tower, past the research room, then go back to the cells with the key.', mark: anyOf(doorOpened(19), chaptersBehind(15)), needs: ['storage-room-card-key'] },
+            { id: 'out-of-cell', room: 0x30c, title: 'Take Ashley with you', text: 'Go into the cell for her, then leave the cells together.', mark: chaptersBehind(15) },
         ],
     },
     {
@@ -262,7 +270,8 @@ const ISLAND: readonly StoryChapter[] = [
             { id: 'last-shop', room: 0x331, title: 'Get ready at the shore', text: 'On the shore under the tower stands the last merchant. Sell every treasure, fill every gun and save: past the lift there is no shop.', mark: beenIn(0x332), pin: 'way_1' },
             { id: 'building-site', room: 0x332, title: 'Win on the building site', text: 'On the building site, shoot the eyes on its legs until it falls, then climb on and use the knife on the big one, or a magnum. Barrels and swinging beams help. When a special rocket is thrown to you, fire it.', mark: told(54) },
             { id: 'jet-ski-key', room: 0x332, title: 'Pick up the key and get off the site', text: 'On the building site, take the key and the money, then run for the lift before the clock runs out.', mark: anyOf(told(85), beenIn(0x333)) },
-            { id: 'sea-cave', room: 0x333, title: 'Get down to the sea cave', text: 'From the lift, go on down to the cave under the island and start the jet-ski. Hold forward the whole way, press what the screen asks, and steer early for the ramps.', mark: doneIn(0x333, 1), needs: ['jet-ski-key'] },
+            { id: 'sea-cave', room: 0x333, title: 'Get down to the sea cave', text: 'From the lift, go on down to the cave under the island and start the jet-ski with its key.', mark: anyOf(doneIn(0x333, 0), doneIn(0x333, 1)), needs: ['jet-ski-key'] },
+            { id: 'ride-out', room: 0x333, title: 'Ride out to sea', text: 'On the jet-ski, hold forward the whole way out of the cave, press what the screen asks, and steer early for the ramps.', mark: doneIn(0x333, 1) },
         ],
     },
 ];

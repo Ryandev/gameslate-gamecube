@@ -61,14 +61,15 @@ What a player of Resident Evil 4 gets, on the US version's two discs.
   enemies and how to beat them, medallions, How to Play")_
 - **REFOUR-26** The enemies of the room he is in are on the Map by name, each where the game has it and with what is
   left of its health. None that the game doesn't draw, that is dead, or that only waits to be found: a suit of armour,
-  a body on a table, what lurks over a ceiling. Nobody who is no enemy is marked as one. _(the lead, 2027-01-01: "no mark on
+  a body on a table, what lurks over a ceiling, the man
+  with the chainsaw at the post he is called from. Nobody who is no enemy is marked as one. _(the lead, 2027-01-01: "no mark on
   what the game hasn't drawn or that is only waiting")_
 - **REFOUR-27** An enemy tapped, or looked up in Ref, has its picture from the player's own disc, its weak spot and
-  how to beat it. It is told from the moment it is before him, and Ref sorts them by place and kind. _(the lead,
+  how to beat it. It is told while it is before him, and for good once the game has it beaten or has marked that he met it. Ref sorts them by place and kind. _(the lead,
   2027-01-01)_
 - **REFOUR-28** Each boss has a pin where it waits: "?" until it is before him, and beaten by the game's own mark for
   it. _(the lead, 2027-01-01)_
-- **REFOUR-29** A boss he may leave alone is listed once he has been where it is, and gone with the way back; only one that
+- **REFOUR-29** A boss he may leave alone is listed by its place, never by its name, once he has been there, and gone with the way back; only one that
   somebody finished the game without. _(the lead, 2027-01-01: "only what the game lets one skip, proved from its
   scripts or a save")_
 - **REFOUR-30** The Manual tells how it came to this, the story so far and who is who. A chapter's part of the story is told once
@@ -78,4 +79,4 @@ What a player of Resident Evil 4 gets, on the US version's two discs.
   Next says. They answer only for the step Next is at, and name nobody he hasn't met.
 - **REFOUR-32** The chat offers a question about the treasures he holds, about being short of bullets, and, with money to spend
   once he has met the merchant, about what to buy.
-- **REFOUR-33** A step that uses up one thing lists it, but where an easier game doesn't ask for it. Of the two paths past the cabin, Next asks for the key of the one he is on.
+- **REFOUR-33** A step that uses up one thing lists it, but where an easier game doesn't ask for it. Of the two paths past the cabin, Next asks for the key of the one he is on. The step is over in the moment the thing is used.

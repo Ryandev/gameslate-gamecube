@@ -7,7 +7,7 @@ import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { STORY } from '../guide/story.js';
 import { catalogue } from '../pack.js';
 import { enteredFlag, RE4_US_BUILD, roomId, ROOMS, SEVERAL_MAPS, WITHOUT_MAP } from '../rooms.js';
-import { BOSSES, bossPin } from '../bosses.js';
+import { BOSSES, bossPin, FIRST_OF_A_KIND } from '../bosses.js';
 import { foeOf, FOES } from '../foes.js';
 import { openRe4Discs, re4Extractor } from './assets.js';
 import { buildEnemyPictures } from './enemy-pictures.js';
@@ -123,7 +123,7 @@ describe.skipIf(inputs.length < 2)('the player’s own discs', () => {
         expect([...new Set(withoutFoe.map(p => `${p.kind.toString(16)} type ${p.type}`))]).toEqual([]);
         expect(everybody.length).toBeGreaterThan(500);
         /* every one of the big fights is that enemy, in that room */
-        const wrong = BOSSES.flatMap(b => b.entries.filter(no => {
+        const wrong = [...BOSSES, ...FIRST_OF_A_KIND].flatMap(b => b.entries.filter(no => {
             const who = lists[0]?.[b.list]?.find(p => p.entry === no);
             return who?.room !== b.room || foeOf(who) !== b.foe;
         }).map(no => `${b.id} ${no}`));

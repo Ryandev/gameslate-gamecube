@@ -70,7 +70,7 @@ describe('REFOUR-31: the chat’s own hints', () => {
         expect(Object.keys(STEP_HINTS).filter(id => !STEPS.some(s => s.id === id))).toEqual([]);
     });
 
-    it('answer with a nudge, then more, then what Next says, wherever Next is', () => {
+    it('answer with a nudge, then more, then what Next says', () => {
         const graph = HintGraphSchema.parse(hintsFile);
         const answer = (s: GameState, tier: 1 | 2 | 3) => filterHintGraph(graph, s, tier, { shuffled: false, objectives: new Map() }).map(h => h.availableTiers[tier]);
         const atChapterStarts = STORY.map((c, chapter) => ({ step: c.steps[0], state: stateOf({ chapter, room: c.steps[0]?.room ?? 0 }) }));

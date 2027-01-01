@@ -1,6 +1,7 @@
 import { collectibleRowStatus, createEvaluationContext, evaluate, getMissionStatus, namesMatcher, unseenNames, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { fakeRe4Mem1, fakeRe4Memory, type FakeRe4 } from '../fixtures/fake-re4.js';
+import { FOES } from '../foes.js';
 import { RE4_SETS, RE4_TREASURES } from '../items.js';
 import { catalogue } from '../pack.js';
 import { ROOMS } from '../rooms.js';
@@ -110,6 +111,12 @@ describe('REFOUR-24: what can be left undone', () => {
         ['locked-house', 'past the way back', { chapter: 10, rooms: entered(0x20a, 0x214) }, false],
     ] as const)('%s, %s', (id, _, f, shown) => {
         expect(status(id, f).shown).toBe(shown);
+    });
+
+    it('a fight is named by its place, not by who waits there', () => {
+        const said = catalogue.missions.filter(m => m.id.startsWith('beat-')).map(m => `${m.title} ${m.detail}`);
+        expect(said).toHaveLength(3);
+        for (const { name } of FOES) for (const text of said) expect(text).not.toContain(name);
     });
 
     it('is done by the game’s own marks', () => {
