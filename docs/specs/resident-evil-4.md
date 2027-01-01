@@ -89,3 +89,8 @@ What a player of Resident Evil 4 gets, on the US version's two discs.
   which is when its card is told too. One that waits for its scene has none. _(the lead, 2027-01-01)_
 - **REFOUR-37** An enemy as dark as the ground of its mark has a thin pale rim there, and nowhere else: Ref and its card show it
   without. _(the lead, 2027-01-01)_
+- **REFOUR-38** Inventory opens with the chapter he is in, by its number alone.
+- **REFOUR-39** The Manual has a section of moves, each with its buttons.
+- **REFOUR-40** Each number the support record gives is counted from the pack, the built maps, moments of the running game
+  or shared saves, and names what is missing. _(the lead, 2027-01-01)_
+- **REFOUR-41** A page of the enemies says where the first of them is met, and no place after it.

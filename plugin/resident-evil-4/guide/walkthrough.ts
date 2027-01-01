@@ -1,4 +1,4 @@
-import type { Condition, Walkthrough, WalkthroughChapter, WalkthroughStep } from '@mabelguide/sdk';
+import { guardNotNull, type Condition, type Walkthrough, type WalkthroughChapter, type WalkthroughStep } from '@mabelguide/sdk';
 import { anyIn, chaptersBehind } from '../marks.js';
 import { roomId } from '../rooms.js';
 import { picturesOf } from './step-pictures.js';
@@ -32,11 +32,19 @@ function stepsOf({ steps }: StoryChapter, isOver: Condition): WalkthroughStep[] 
 
 const chapterId = (no: string): string => `chapter-${no.toLowerCase()}`;
 
+/** "Chapter 2-1", of the one after so many; past the last it is still the last. */
+export function chapterName(done: number): string {
+    const last = STORY.length - 1;
+    const chapter = STORY[Math.min(done, last)];
+    guardNotNull(chapter, () => `no chapter after ${done}`);
+    return done < last ? `Chapter ${chapter.no}` : `${chapter.no} chapter`;
+}
+
 function chapterOf(chapter: StoryChapter, i: number): WalkthroughChapter {
     const { no, title } = chapter;
     return {
         id: chapterId(no),
-        title: i < STORY.length - 1 ? `Chapter ${no}: ${title}` : `${no} chapter: ${title}`,
+        title: `${chapterName(i)}: ${title}`,
         ...(i > 0 ? { revealWhen: chaptersBehind(i) } : {}),
         steps: stepsOf(chapter, chaptersBehind(i + 1)),
     };

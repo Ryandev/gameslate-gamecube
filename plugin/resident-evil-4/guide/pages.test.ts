@@ -215,3 +215,12 @@ describe('REFOUR-25: Ref', () => {
         }
     });
 });
+
+describe('REFOUR-39: the moves', () => {
+    it('each show their buttons, and their words don’t say them again', () => {
+        const moves = catalogue.reference.find(r => r.id === 'moves')?.entries ?? [];
+        expect(moves.length).toBeGreaterThan(5);
+        expect(moves.filter(m => !(m.sequence ?? []).some(step => /button|Control Stick/i.test(step))).map(m => m.title)).toEqual([]);
+        expect(moves.filter(m => /Button|Stick|press/i.test(m.summary ?? '')).map(m => m.title)).toEqual([]);
+    });
+});

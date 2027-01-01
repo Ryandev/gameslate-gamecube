@@ -37,270 +37,1496 @@
         "on-screen",
         "goods",
         "how_to_play",
+        "moves",
         "weapons",
         "treasure-sets",
         "enemies"
     ],
     "links": [],
+    "pictures": [],
+    "featureList": 2,
+    "notInGameReasons": {
+        "map.areaNames": "Every drawing is of one named area",
+        "map.secretAreasHidden": "The game has no hidden rooms",
+        "map.rivals": "The game has no races and no rivals",
+        "map.partners": "The game is for one player",
+        "items.level": "The game has no levels to gain",
+        "missions.timeline": "The game has no timetable"
+    },
     "features": {
-        "map.follow": {
-            "state": "yes"
-        },
-        "map.notes": {
-            "state": "yes"
-        },
         "map.render": {
             "state": "yes",
-            "seen": "Every map built from the discs was looked at."
+            "seen": "Every map built from the discs was looked at.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 172,
+                "of": 172
+            }
         },
         "map.outline": {
             "state": "yes",
-            "seen": "Built from the game's own two discs, every room of it."
+            "seen": "Built from the game’s own two discs, every room of it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 172,
+                "of": 172
+            }
         },
         "map.hybrid": {
             "state": "yes",
-            "seen": "Built from the game's own two discs, every room of it."
+            "seen": "Built from the game’s own two discs, every room of it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 172,
+                "of": 172
+            }
         },
         "map.tilt3d": {
-            "state": "yes"
+            "state": "yes",
+            "seen": "Built from the game’s own two discs, every room of it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 172,
+                "of": 172
+            }
         },
         "map.rotate": {
             "state": "yes",
-            "seen": "Every map turns with two fingers, in every game."
+            "seen": "Every map turns with two fingers.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 172,
+                "of": 172
+            }
         },
         "map.heightShading": {
             "state": "yes",
-            "seen": "Every outline built from the discs is shaded by height."
+            "seen": "Every outline built from the discs is shaded by height.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 172,
+                "of": 172
+            }
         },
         "map.floors": {
             "state": "yes",
-            "seen": "Rooms with floors over each other have a map of each, looked at in the app."
+            "seen": "Rooms with floors over each other have a map of each, looked at in the app.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 46,
+                "of": 46
+            }
         },
         "map.floorNames": {
             "state": "yes",
-            "seen": "Upper level, North part and the like; fewer than one in ten has a number."
+            "seen": "Upper level, North part and the like; six have a number.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 108,
+                "of": 114,
+                "missing": [
+                    "Castle railway, first platform: Part 1",
+                    "Castle railway, first platform: Part 2",
+                    "Castle railway, first platform: Part 3",
+                    "Clock tower: Level 3",
+                    "Clock tower: Level 2",
+                    "Clock tower: Level 1"
+                ]
+            }
         },
         "map.floorsBelow": {
-            "state": "no"
+            "state": "no",
+            "note": "Only the floor he is on is drawn"
         },
         "map.wholeMap": {
             "state": "no",
-            "note": "Each room is a map of its own, as the game loads them; there is none of the whole village or castle."
+            "note": "Each room is a map of its own, as the game loads them"
+        },
+        "map.overworld": {
+            "state": "no",
+            "note": "The village, the castle and the island are never on one page"
         },
         "map.everyArea": {
             "state": "yes",
-            "seen": "104 of the story’s 105 rooms: not the lorry tunnel, which has no ground of its own."
+            "seen": "Not the lorry tunnel, which has no ground of its own.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 104,
+                "of": 105,
+                "from": "The disc’s own list of the rooms of the story",
+                "missing": [
+                    "Lorry tunnel"
+                ]
+            }
+        },
+        "map.areaNames": {
+            "state": "na"
+        },
+        "map.closeUp": {
+            "state": "no",
+            "note": "None; a big room is soft when zoomed right in",
+            "count": {
+                "have": 0,
+                "of": 172,
+                "missing": [
+                    "Forest road: Upper level",
+                    "Forest road: Lower level",
+                    "Village: Upper level",
+                    "Village: Lower level",
+                    "Tunnel to the church",
+                    "Farm",
+                    "Valley: Upper level",
+                    "Valley: Lower level",
+                    "Village chief's house: Upper level",
+                    "Village chief's house: Lower level"
+                ]
+            }
         },
         "map.playerPosition": {
-            "state": "yes",
-            "seen": "Seen in the running game."
+            "state": "no",
+            "note": "Seen in the running game in 5 of the 104 rooms. The others are read the same way",
+            "count": {
+                "have": 5,
+                "of": 104,
+                "missing": [
+                    "Forest road",
+                    "Tunnel to the church",
+                    "Farm",
+                    "Valley",
+                    "Village chief's house",
+                    "Ravine and house",
+                    "Path under the house",
+                    "Church and graveyard",
+                    "Quarry",
+                    "Swamp",
+                    "Waterfall",
+                    "Hut on the water",
+                    "Cable cars",
+                    "Village, by night",
+                    "Tunnel to the church, by night",
+                    "Farm, by night",
+                    "Inside the church",
+                    "Church and graveyard, by night",
+                    "Quarry, by night",
+                    "Swamp, by night",
+                    "Lake, by night",
+                    "Cabin and bridge",
+                    "Left-hand path",
+                    "Right-hand path",
+                    "Barn",
+                    "Castle gate",
+                    "Castle hall",
+                    "Ramparts",
+                    "Audience hall",
+                    "Chandelier hall",
+                    "Castle sewer",
+                    "Wall hall",
+                    "Rampart house",
+                    "Hall of water",
+                    "Gallery and halls",
+                    "Way to the garden",
+                    "Hedge maze",
+                    "Dining rooms",
+                    "Library",
+                    "Red halls",
+                    "Castle railway, first platform",
+                    "Hall of two statues",
+                    "Room of four switches",
+                    "Drawbridge hall",
+                    "Clock tower approach",
+                    "Throne room",
+                    "Knights’ hall",
+                    "Clock tower",
+                    "Tower corridor",
+                    "Castle railway, second platform",
+                    "Mine railway",
+                    "Caves of the seals",
+                    "Mine lift",
+                    "Drains",
+                    "Dragon hall",
+                    "Mine",
+                    "Furnace",
+                    "Way out of the mine",
+                    "Statue bridge",
+                    "Tower lift",
+                    "Top of the tower",
+                    "Lower drains",
+                    "Castle harbour",
+                    "Shooting range",
+                    "Island landing",
+                    "Island cliffs",
+                    "Kitchen",
+                    "Monitor room",
+                    "Shutter hall",
+                    "Laboratory corridors",
+                    "Operating room",
+                    "Freezer",
+                    "Research room",
+                    "Communications tower",
+                    "Waste disposal",
+                    "Cells",
+                    "Island tunnels",
+                    "Storage corridors",
+                    "Crate halls",
+                    "Wrecking hall",
+                    "Island store room",
+                    "House in the tunnel",
+                    "Furnace rooms",
+                    "Lift shaft",
+                    "Laser corridor",
+                    "Lift, upper floor",
+                    "Hanging cages",
+                    "Ruins",
+                    "Way to the ruins",
+                    "Island camp",
+                    "Camp, inner yard",
+                    "Island chapel",
+                    "Prison",
+                    "Prison yard",
+                    "Laboratory",
+                    "Laboratory tunnels",
+                    "Shore under the tower",
+                    "Building site",
+                    "Sea cave"
+                ]
+            }
         },
         "map.playerHeading": {
             "state": "yes",
-            "seen": "Seen in the running game."
+            "seen": "In each of the five rooms seen in the running game.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 5,
+                "of": 5
+            }
+        },
+        "map.follow": {
+            "state": "yes"
         },
         "map.fogOfWar": {
-            "state": "no"
+            "state": "no",
+            "note": "A room is drawn whole once he is in it"
         },
         "map.secretAreasHidden": {
-            "state": "partial",
-            "note": "A room's name and pins wait until you have been there, but its outline shows."
+            "state": "na"
+        },
+        "map.roomsLeft": {
+            "state": "no",
+            "note": "No list of the rooms he hasn’t been in"
         },
         "map.enemies": {
             "state": "no",
-            "note": "Built and tested, but not yet seen beside the running game."
+            "note": "Read in 3 of the 15 kinds; no mark has been looked at beside the running game yet",
+            "count": {
+                "have": 3,
+                "of": 15,
+                "from": "The ordinary kinds the game’s own numbers of its people mean",
+                "missing": [
+                    "Las Plagas",
+                    "Colmillos",
+                    "Castle Ganado",
+                    "Leader Zealot",
+                    "Garrador",
+                    "Novistador",
+                    "Soldier Ganado",
+                    "Hammer Ganado",
+                    "J.J.",
+                    "Regenerator",
+                    "Iron Maiden",
+                    "Flying machine"
+                ]
+            }
         },
         "map.enemyPictures": {
             "state": "no",
-            "count": { "have": 15, "of": 15 },
-            "note": "Built and tested, the nine bosses’ too, but the marks have not been seen beside the running game yet."
+            "note": "All are made, the bosses’ too; no mark has been looked at beside the running game yet",
+            "count": {
+                "have": 15,
+                "of": 15
+            }
+        },
+        "map.bossPictures": {
+            "state": "yes",
+            "seen": "On each one’s card, from the discs’ own models; one was opened from its pin in the app.",
+            "count": {
+                "have": 9,
+                "of": 9,
+                "from": "Who the story’s big fights are against, by the game’s lists of who is about"
+            }
         },
         "map.enemyHealthBars": {
             "state": "no",
-            "note": "Built and tested, but not yet seen beside the running game."
+            "note": "Read for the three kinds met; no bar has been looked at beside the running game yet",
+            "count": {
+                "have": 3,
+                "of": 3
+            }
         },
         "map.enemyTips": {
             "state": "no",
-            "note": "Built and tested, but not yet seen beside the running game."
+            "note": "Written for all; no card has been opened from a mark beside the running game yet",
+            "count": {
+                "have": 15,
+                "of": 15
+            }
         },
         "map.bosses": {
             "state": "yes",
-            "seen": "All eleven have a pin, built from the discs, and shared saves have each of them beaten but the last."
+            "seen": "All eleven fights have a pin, built from the discs; shared saves have each of them won but the last.",
+            "count": {
+                "have": 9,
+                "of": 9,
+                "from": "Who the story’s big fights are against, by the game’s lists of who is about"
+            }
         },
         "map.bossTips": {
             "state": "yes",
-            "seen": "Each boss’s card says how to beat it, checked by the plugin’s own tests; Del Lago’s was opened from its pin in the app on 1 January 2027."
+            "seen": "Each one’s card says how; one was opened from its pin in the app.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 9,
+                "of": 9,
+                "from": "Who the story’s big fights are against, by the game’s lists of who is about"
+            }
         },
         "map.people": {
-            "state": "partial",
-            "note": "The merchant only."
+            "state": "no",
+            "note": "The merchant alone. Ashley beside him has no mark",
+            "count": {
+                "have": 1,
+                "of": 11,
+                "from": "Who speaks or is spoken of in the game’s own films",
+                "missing": [
+                    "Leon S. Kennedy",
+                    "Ingrid Hunnigan",
+                    "Ashley Graham",
+                    "Luis Sera",
+                    "Bitores Mendez",
+                    "Osmund Saddler",
+                    "Ramon Salazar",
+                    "Ada Wong",
+                    "Jack Krauser",
+                    "Mike"
+                ]
+            }
+        },
+        "map.peoplePictures": {
+            "state": "no",
+            "note": "The merchant has a plain sign",
+            "count": {
+                "have": 0,
+                "of": 1,
+                "missing": [
+                    "Merchant"
+                ]
+            }
         },
         "map.rivals": {
             "state": "na"
         },
+        "map.partners": {
+            "state": "na"
+        },
         "map.items": {
             "state": "yes",
-            "seen": "Every treasure, key and supply that lies in a room, built from the discs."
+            "seen": "Built from the discs: every treasure, key and supply that lies in a room.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 5,
+                "of": 6,
+                "from": "The kinds of thing that lie in a room by the disc’s lists, and what its animals leave",
+                "missing": [
+                    "Eggs, fish and snakes"
+                ]
+            }
+        },
+        "map.itemPictures": {
+            "state": "no",
+            "note": "Each kind of thing has a plain sign; its picture is in Items",
+            "count": {
+                "have": 0,
+                "of": 1081,
+                "missing": [
+                    "Treasure Box (S), Forest road",
+                    "Handgun Ammo, Forest road",
+                    "Handgun Ammo, Forest road (2)",
+                    "Handgun Ammo, Forest road (3)",
+                    "Treasure Box (S), Forest road (2)",
+                    "Green Herb, Forest road",
+                    "Green Herb, Forest road (2)",
+                    "Red Herb, Forest road",
+                    "Treasure Box (S), Forest road (3)",
+                    "Handgun Ammo, Forest road (4)"
+                ]
+            }
+        },
+        "map.holds": {
+            "state": "no",
+            "note": "Crates and barrels have no mark"
         },
         "map.exits": {
             "state": "yes",
-            "seen": "Built from the game's own two discs, every room of it."
+            "seen": "Built from the discs; each says where it leads once he has been there.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 315,
+                "of": 315,
+                "from": "The ways out in the disc’s rooms that somebody walks to"
+            }
+        },
+        "map.tapExit": {
+            "state": "yes",
+            "seen": "Each way opens the map of its place.",
+            "count": {
+                "have": 315,
+                "of": 315
+            }
         },
         "map.stairLinks": {
-            "state": "no"
+            "state": "no",
+            "note": "Ladders are marked, but don’t open the floor they lead to"
+        },
+        "map.lockedDoors": {
+            "state": "no",
+            "note": "Doors have no mark; a step says what its door takes"
         },
         "map.pointsOfInterest": {
+            "state": "partial",
+            "note": "Typewriters, ladders and the merchant; no shooting ranges or levers",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 3,
+                "of": 5,
+                "from": "The kinds of thing that stand still in a room and that he uses",
+                "missing": [
+                    "Shooting ranges",
+                    "Levers and switches"
+                ]
+            }
+        },
+        "map.pinGroups": {
             "state": "yes",
-            "seen": "Typewriters, ladders and the merchant, built from the discs."
+            "seen": "Ten groups, each with a switch.",
+            "count": {
+                "have": 1270,
+                "of": 1270
+            }
         },
         "map.clearsFound": {
             "state": "yes",
-            "seen": "A key taken in the running game ticked its own pin."
+            "seen": "A key taken in the running game ticked its own pin; the rest by the same marks in shared saves.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 1081,
+                "of": 1081
+            }
         },
         "map.nextMarked": {
             "state": "partial",
-            "note": "Seen moving on twice in the running game; most steps are still to be checked in play."
+            "note": "Half the steps have a spot; for the rest the room alone is named",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 58,
+                "of": 116,
+                "missing": [
+                    "Reach the house in the ravine",
+                    "Open the iron gate in the valley",
+                    "Leave the chief’s bedroom",
+                    "Leave by the chief’s front door",
+                    "Go round by the quarry and the swamp",
+                    "Cross the lake",
+                    "Open the church",
+                    "Match the church’s coloured lights",
+                    "Leave the church",
+                    "Run for the cabin",
+                    "Hold the cabin",
+                    "Choose a path at the lever",
+                    "Get to the end of the path",
+                    "Get to the end of the path (2)",
+                    "Cross the drawbridge",
+                    "Put the two swords in their places",
+                    "Go on past the merchant’s room",
+                    "Find a way through the sewer",
+                    "Take the gallery key",
+                    "Open the gallery’s upper door",
+                    "Set the gallery’s pictures right",
+                    "Open the door past the maze",
+                    "Go into the hall at the end",
+                    "Shoot Ashley free",
+                    "Mend the picture of tiles",
+                    "Open the way behind the blue door",
+                    "Go down to Leon",
+                    "Set three ornaments in the castle hall",
+                    "Give each statue its grail",
+                    "Free the clock tower’s wheels",
+                    "Cross to the throne room",
+                    "Get out of the drains",
+                    "Press the switch in both caves",
+                    "Get past the crushers",
+                    "Open the back door of the ruins",
+                    "Open the door with the lion",
+                    "Take the lift behind the lion",
+                    "Go through the hall at the top",
+                    "Go down to the harbour",
+                    "Open the gate with the laser",
+                    "Match the colours in the laboratory",
+                    "Have the card written anew",
+                    "Open waste disposal",
+                    "Go through waste disposal",
+                    "Open Ashley’s cell",
+                    "Take Ashley with you",
+                    "Go down the rubbish chute",
+                    "Guard the lorry",
+                    "Go on past the furnace rooms",
+                    "Get past the lasers",
+                    "Win the last piece on the tower",
+                    "Set the three pieces in the door",
+                    "Find Ashley in the laboratory",
+                    "Go down through the last tunnels",
+                    "Win on the building site",
+                    "Get off the building site",
+                    "Get down to the sea cave",
+                    "Ride out to sea"
+                ]
+            }
         },
         "map.routes": {
-            "state": "partial",
-            "note": "A straight line to the pin."
+            "state": "no",
+            "note": "A straight line to any mark; no way to walk is drawn"
+        },
+        "map.notes": {
+            "state": "yes"
         },
         "items.carried": {
             "state": "yes",
-            "seen": "Compared with the game's own case in the running game."
+            "seen": "Compared with the game’s own case in the running game.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 120,
+                "of": 120,
+                "from": "The guns, keys and treasures in the game’s own list of things"
+            }
         },
         "items.equipment": {
-            "state": "yes",
-            "seen": "Compared with the game's own case in the running game."
+            "state": "partial",
+            "note": "His case, but not which gun is in his hands",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 1,
+                "of": 2,
+                "from": "Where the game keeps what he can use",
+                "missing": [
+                    "The gun in his hands"
+                ]
+            }
         },
         "items.counts": {
             "state": "yes",
-            "seen": "Rounds, herbs and money compared with the game's own screens."
+            "seen": "Rounds, herbs and money compared with the game’s own screens.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 6,
+                "of": 7,
+                "from": "The numbers on the game’s own screens",
+                "missing": [
+                    "Rounds left in the gun he holds"
+                ]
+            }
         },
         "items.vitals": {
-            "state": "yes",
-            "seen": "Health was watched falling in a fight in the running game."
+            "state": "partial",
+            "note": "Leon’s, or Ashley’s while she is played. Hers beside him isn’t shown",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 1,
+                "of": 2,
+                "from": "The rings at the bottom right of the game’s screen",
+                "missing": [
+                    "Ashley’s health"
+                ]
+            }
         },
         "items.level": {
             "state": "na"
         },
+        "items.statusLine": {
+            "state": "yes",
+            "seen": "The chapter, at the top of Items; looked at on a recorded moment.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/pack.test.ts",
+                "name": "REFOUR-38: Inventory opens with the chapter, by its number alone, and has no such line in the menus"
+            }
+        },
         "items.gamePictures": {
             "state": "yes",
-            "seen": "Built from the game's own discs."
+            "seen": "Built from the game’s own discs.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 120,
+                "of": 120
+            }
         },
         "items.details": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Written, and checked by the plugin's own tests.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 120,
+                "of": 120
+            }
         },
         "items.whereToFind": {
             "state": "partial",
-            "note": "Treasures, medallions and keys say where they are; guns say where they are sold or found."
+            "note": "Treasures and guns; no key or stone says where it lies",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 45,
+                "of": 120,
+                "missing": [
+                    "Emblem (Right half)",
+                    "Emblem (Left half)",
+                    "Hexagonal Emblem",
+                    "Insignia Key",
+                    "Round Insignia",
+                    "Camp Key",
+                    "Old Key",
+                    "False Eye",
+                    "Platinum Sword",
+                    "Golden Sword",
+                    "Castle Gate Key",
+                    "Prison Key",
+                    "Gallery Key",
+                    "Goat Ornament",
+                    "Moonstone (Right half)",
+                    "Moonstone (Left half)",
+                    "Blue Moonstone",
+                    "Stone Tablet",
+                    "Salazar Family Insignia",
+                    "Serpent Ornament",
+                    "Lion Ornament",
+                    "Queen’s Grail",
+                    "King’s Grail",
+                    "Dynamite",
+                    "Key to the Mine",
+                    "Stone of Sacrifice",
+                    "Freezer Card Key",
+                    "Waste Disposal Card Key",
+                    "Storage Room Card Key",
+                    "Piece of the Holy Beast, Panther",
+                    "Piece of the Holy Beast, Eagle",
+                    "Piece of the Holy Beast, Serpent",
+                    "Emergency Lock Card Key",
+                    "Jet-ski Key",
+                    "Beerstein w/ (G)",
+                    "Beerstein w/ (R)",
+                    "Beerstein w/ (Y)",
+                    "Beerstein w/ (G,R)",
+                    "Beerstein w/ (G,Y)",
+                    "Beerstein w/ (R,Y)",
+                    "Beerstein w/ (G,R,Y)",
+                    "Elegant Mask w/ (G)",
+                    "Elegant Mask w/ (R)",
+                    "Elegant Mask w/ (P)",
+                    "Elegant Mask w/ (G,R)",
+                    "Elegant Mask w/ (G,P)",
+                    "Elegant Mask w/ (R,P)",
+                    "Elegant Mask w/ (G,R,P)",
+                    "Butterfly Lamp w/ (G)",
+                    "Butterfly Lamp w/ (R)",
+                    "Butterfly Lamp w/ (B)",
+                    "Butterfly Lamp w/ (G,R)",
+                    "Butterfly Lamp w/ (G,B)",
+                    "Butterfly Lamp w/ (R,B)",
+                    "Butterfly Lamp w/ (G,R,B)",
+                    "Green Eye",
+                    "Red Eye",
+                    "Blue Eye",
+                    "Crown with Jewels",
+                    "Crown with an insignia",
+                    "Salazar Family Crown",
+                    "Crown Jewel",
+                    "Golden Lynx w/ (G)",
+                    "Golden Lynx w/ (R)",
+                    "Golden Lynx w/ (B)",
+                    "Golden Lynx w/ (G,R)",
+                    "Golden Lynx w/ (G,B)",
+                    "Golden Lynx w/ (R,B)",
+                    "Golden Lynx w/ (G,R,B)",
+                    "Spinel",
+                    "Velvet Blue",
+                    "Emerald",
+                    "Ruby",
+                    "Dirty Pearl Pendant",
+                    "Dirty Brass Pocket Watch"
+                ]
+            }
         },
         "items.showOnMap": {
-            "state": "partial",
-            "note": "The treasures and the medallions lead to their pins; keys and guns do not."
+            "state": "no",
+            "note": "Nothing in Items leads to its pin; the lists of treasures in Missions do",
+            "count": {
+                "have": 28,
+                "of": 62,
+                "missing": [
+                    "Emblem (Right half)",
+                    "Emblem (Left half)",
+                    "Hexagonal Emblem",
+                    "Insignia Key",
+                    "Round Insignia",
+                    "Camp Key",
+                    "Old Key",
+                    "False Eye",
+                    "Platinum Sword",
+                    "Golden Sword",
+                    "Castle Gate Key",
+                    "Prison Key",
+                    "Gallery Key",
+                    "Goat Ornament",
+                    "Moonstone (Right half)",
+                    "Moonstone (Left half)",
+                    "Blue Moonstone",
+                    "Stone Tablet",
+                    "Salazar Family Insignia",
+                    "Serpent Ornament",
+                    "Lion Ornament",
+                    "Queen’s Grail",
+                    "King’s Grail",
+                    "Dynamite",
+                    "Key to the Mine",
+                    "Stone of Sacrifice",
+                    "Freezer Card Key",
+                    "Waste Disposal Card Key",
+                    "Storage Room Card Key",
+                    "Piece of the Holy Beast, Panther",
+                    "Piece of the Holy Beast, Eagle",
+                    "Piece of the Holy Beast, Serpent",
+                    "Emergency Lock Card Key",
+                    "Jet-ski Key"
+                ]
+            }
+        },
+        "items.countOpensList": {
+            "state": "yes",
+            "seen": "Medallions and each of the three lists of treasures; tested.",
+            "count": {
+                "have": 4,
+                "of": 4
+            }
         },
         "missions.main": {
-            "state": "no"
+            "state": "partial",
+            "note": "The 19 chapters; no list of goals beside the steps",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 19
+            }
         },
         "missions.walkthrough": {
             "state": "yes",
-            "seen": "Start to end, each step ticked by the game’s own marks: shared saves of the end have them."
+            "seen": "Each step ticks by the game’s own marks: shared saves of the end have them all.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 116,
+                "of": 116
+            }
+        },
+        "missions.stepPictures": {
+            "state": "partial",
+            "note": "The thing it is about, for 43 of 116; the map of its place for the rest",
+            "count": {
+                "have": 43,
+                "of": 116,
+                "missing": [
+                    "Follow the forest road",
+                    "Get through the village",
+                    "Cross the farm",
+                    "Reach the house in the ravine",
+                    "Go under the old house",
+                    "Leave the chief’s bedroom",
+                    "Leave by the chief’s front door",
+                    "Take the tunnel to the church",
+                    "Try the church door",
+                    "Go round by the quarry and the swamp",
+                    "Cross the lake",
+                    "Take the boat to the waterfall",
+                    "Get behind the waterfall",
+                    "Go back through the quarry",
+                    "Match the church’s coloured lights",
+                    "Leave the church",
+                    "Go back under the graveyard",
+                    "Cross the village to the farm",
+                    "Open the farm’s barred gate",
+                    "Run for the cabin",
+                    "Hold the cabin",
+                    "Choose a path at the lever",
+                    "Ride the cable car",
+                    "Cross the drawbridge",
+                    "Break the ramparts’ red gate",
+                    "Put out the horse heads’ fire",
+                    "Get across the hall of water",
+                    "Go on past the merchant’s room",
+                    "Find a way through the sewer",
+                    "Set the gallery’s pictures right",
+                    "Open the door past the maze",
+                    "Go through the dining rooms",
+                    "Cross the red halls",
+                    "Go into the hall at the end",
+                    "Shoot Ashley free",
+                    "Get through the library as Ashley",
+                    "Go down to Leon",
+                    "Bring down the hall’s bridge",
+                    "Free the clock tower’s wheels",
+                    "Cross to the throne room",
+                    "Get out of the drains",
+                    "Get out of the furnace",
+                    "Press the switch in both caves",
+                    "Get past the crushers",
+                    "Find the way down to the ruins",
+                    "Take the lift behind the lion",
+                    "Raise the bridge past the statue",
+                    "Take the tower’s lift",
+                    "Go through the hall at the top",
+                    "Go down to the harbour",
+                    "Open the gate with the laser",
+                    "Climb to the base",
+                    "Find the laboratory",
+                    "Match the colours in the laboratory",
+                    "Take the infrared scope",
+                    "Go through waste disposal",
+                    "Take Ashley with you",
+                    "Go down the rubbish chute",
+                    "Break the wall in the wrecking hall",
+                    "Pull the tunnels’ two levers",
+                    "Go on past the furnace rooms",
+                    "Take the lift from the furnaces",
+                    "Get past the lasers",
+                    "Get out of the hanging cages",
+                    "Go through the camp to the ruins",
+                    "Open the gates of the camp",
+                    "Get out of the camp’s inner yard",
+                    "Go through the chapel and the prison",
+                    "Find Ashley in the laboratory",
+                    "Go down through the last tunnels",
+                    "Get ready at the shore",
+                    "Win on the building site",
+                    "Ride out to sea"
+                ]
+            }
         },
         "missions.side": {
-            "state": "yes"
+            "state": "partial",
+            "note": "Seven. The shooting range isn’t among them, and the game has no list of its own",
+            "count": {
+                "have": 7
+            }
         },
         "missions.optionalBosses": {
             "state": "yes",
-            "seen": "The three that somebody left alone and still finished, in the shared saves."
+            "seen": "Somebody left each of them alone and still finished, in the shared saves.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 3,
+                "of": 3,
+                "from": "Who somebody left alone and still finished, by shared saves"
+            }
         },
         "missions.requirements": {
             "state": "yes",
-            "seen": "17 of the 23 steps that need something list it, and the other six say it in words (REFOUR-33)."
+            "seen": "17 list the thing; the six that set one piece at a time say it in words.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 23,
+                "of": 23,
+                "from": "What the game’s doors, dials and altars take"
+            }
+        },
+        "missions.progress": {
+            "state": "partial",
+            "note": "The medallions show how many of how many; the two paths don’t",
+            "count": {
+                "have": 1,
+                "of": 2,
+                "from": "The quests with more than one part: fifteen medallions, two paths",
+                "missing": [
+                    "Both paths"
+                ]
+            }
+        },
+        "missions.rewards": {
+            "state": "yes",
+            "seen": "Not the giant on the right-hand path: what it pays isn’t known.",
+            "count": {
+                "have": 6,
+                "of": 7,
+                "missing": [
+                    "The fight on the right-hand path"
+                ]
+            }
         },
         "missions.collectibles": {
-            "state": "yes"
+            "state": "partial",
+            "note": "Medallions and treasures; no list of files or of the range’s bottle caps",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 2,
+                "of": 4,
+                "from": "What the game keeps of things to find",
+                "missing": [
+                    "Files",
+                    "Bottle caps"
+                ]
+            }
+        },
+        "missions.collectiblesOnMap": {
+            "state": "yes",
+            "seen": "Each row opens its place; tested.",
+            "count": {
+                "have": 53,
+                "of": 53
+            }
         },
         "missions.showOnMap": {
             "state": "partial",
-            "note": "Most steps and side quests have a spot on the Map; still to be checked in play."
+            "note": "Half the steps, and five of the seven side quests",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 63,
+                "of": 123,
+                "missing": [
+                    "Reach the house in the ravine",
+                    "Open the iron gate in the valley",
+                    "Leave the chief’s bedroom",
+                    "Leave by the chief’s front door",
+                    "Go round by the quarry and the swamp",
+                    "Cross the lake",
+                    "Open the church",
+                    "Match the church’s coloured lights",
+                    "Leave the church",
+                    "Run for the cabin",
+                    "Hold the cabin",
+                    "Choose a path at the lever",
+                    "Get to the end of the path",
+                    "Get to the end of the path (2)",
+                    "Cross the drawbridge",
+                    "Put the two swords in their places",
+                    "Go on past the merchant’s room",
+                    "Find a way through the sewer",
+                    "Take the gallery key",
+                    "Open the gallery’s upper door",
+                    "Set the gallery’s pictures right",
+                    "Open the door past the maze",
+                    "Go into the hall at the end",
+                    "Shoot Ashley free",
+                    "Mend the picture of tiles",
+                    "Open the way behind the blue door",
+                    "Go down to Leon",
+                    "Set three ornaments in the castle hall",
+                    "Give each statue its grail",
+                    "Free the clock tower’s wheels",
+                    "Cross to the throne room",
+                    "Get out of the drains",
+                    "Press the switch in both caves",
+                    "Get past the crushers",
+                    "Open the back door of the ruins",
+                    "Open the door with the lion",
+                    "Take the lift behind the lion",
+                    "Go through the hall at the top",
+                    "Go down to the harbour",
+                    "Open the gate with the laser",
+                    "Match the colours in the laboratory",
+                    "Have the card written anew",
+                    "Open waste disposal",
+                    "Go through waste disposal",
+                    "Open Ashley’s cell",
+                    "Take Ashley with you",
+                    "Go down the rubbish chute",
+                    "Guard the lorry",
+                    "Go on past the furnace rooms",
+                    "Get past the lasers",
+                    "Win the last piece on the tower",
+                    "Set the three pieces in the door",
+                    "Find Ashley in the laboratory",
+                    "Go down through the last tunnels",
+                    "Win on the building site",
+                    "Get off the building site",
+                    "Get down to the sea cave",
+                    "Ride out to sea",
+                    "Blue medallions",
+                    "The path you didn’t take"
+                ]
+            }
+        },
+        "missions.hiddenUntilReached": {
+            "state": "yes",
+            "seen": "Chapters, steps and quests wait for their place; tested.",
+            "count": {
+                "have": 140,
+                "of": 140
+            }
         },
         "missions.timeline": {
             "state": "na"
         },
+        "missions.results": {
+            "state": "no",
+            "note": "Hits, kills and time at a chapter’s end aren’t shown"
+        },
+        "look.logo": {
+            "state": "no",
+            "note": "The title is in plain letters"
+        },
+        "look.tabIcons": {
+            "state": "no",
+            "count": {
+                "have": 0,
+                "of": 5,
+                "missing": [
+                    "map",
+                    "inventory",
+                    "missions",
+                    "reference",
+                    "chat"
+                ]
+            }
+        },
+        "look.colours": {
+            "state": "yes",
+            "seen": "Parchment and old gold, as in the game’s own menus.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/pack.test.ts",
+                "name": "is one the core takes, in a theme that reads"
+            }
+        },
         "ref.controls": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Written, and checked by the plugin's own tests.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 10,
+                "of": 11,
+                "from": "Every button and stick of the pad",
+                "missing": [
+                    "Control Pad"
+                ]
+            }
         },
         "ref.controllerPicture": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Written, and checked by the plugin's own tests.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 13,
+                "of": 13
+            }
         },
         "ref.onScreen": {
-            "state": "yes",
-            "seen": "The dial, its colours, EMPTY and the button’s word held against pictures of the running game, 1 January 2027; the rest from the sources."
+            "state": "no",
+            "note": "Nine parts are told in words; there is no picture of the screen with each numbered"
         },
         "ref.howToPlay": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Written, and checked by the plugin's own tests.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 14
+            }
         },
         "ref.moves": {
-            "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "state": "partial",
+            "note": "Eight moves. The game has no list of its own to hold them to",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 8
+            }
         },
         "ref.moveButtons": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Each move shows its buttons; tested.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 8,
+                "of": 8
+            }
         },
         "ref.enemies": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Each has a page once he has met it; tested.",
+            "count": {
+                "have": 15,
+                "of": 15,
+                "from": "The ordinary kinds the game’s own numbers of its people mean"
+            }
         },
         "ref.enemyPictures": {
             "state": "yes",
-            "seen": "All 24, built from the discs."
+            "seen": "Made from the discs’ own models.",
+            "count": {
+                "have": 15,
+                "of": 15
+            }
+        },
+        "ref.bosses": {
+            "state": "yes",
+            "seen": "Each has its page in the same list, once it has been before him; tested.",
+            "count": {
+                "have": 9,
+                "of": 9,
+                "from": "Who the story’s big fights are against, by the game’s lists of who is about"
+            }
+        },
+        "ref.bossPictures": {
+            "state": "yes",
+            "seen": "Made from the discs’ own models.",
+            "count": {
+                "have": 9,
+                "of": 9,
+                "from": "Who the story’s big fights are against, by the game’s lists of who is about"
+            }
         },
         "ref.enemyWeaknesses": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Written, and checked by the plugin's own tests.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 24,
+                "of": 24
+            }
+        },
+        "ref.enemyStats": {
+            "state": "no",
+            "note": "Not told"
+        },
+        "ref.enemyDrops": {
+            "state": "no",
+            "note": "Not told"
+        },
+        "ref.enemyPlaces": {
+            "state": "yes",
+            "seen": "Each page says where it is first met; tested.",
+            "count": {
+                "have": 24,
+                "of": 24
+            }
         },
         "ref.enemyFilters": {
             "state": "yes",
-            "seen": "By place, starting where he is, and by kind."
+            "seen": "By place, where he is first, and by kind.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/live-foes.test.ts",
+                "name": "goes by place and kind in Ref"
+            }
         },
         "ref.storySoFar": {
             "state": "yes",
-            "seen": "A part for each chapter, told once it is over (REFOUR-30)."
+            "seen": "A part for each chapter, told once it is over (REFOUR-30).",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 20,
+                "of": 20
+            }
         },
         "ref.backstory": {
             "state": "yes",
-            "seen": "How it came to this, before the first step."
+            "seen": "How it came to this, before the first step.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/guide/told.test.ts",
+                "name": "has all its pages"
+            }
         },
         "ref.people": {
             "state": "yes",
-            "seen": "All eleven of the main cast, each once met (REFOUR-30)."
+            "seen": "All eleven of the main cast, each once met (REFOUR-30).",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 11,
+                "of": 11,
+                "from": "Who speaks or is spoken of in the game’s own films"
+            }
+        },
+        "ref.peoplePictures": {
+            "state": "no",
+            "count": {
+                "have": 0,
+                "of": 11,
+                "missing": [
+                    "Leon S. Kennedy",
+                    "Ingrid Hunnigan",
+                    "Ashley Graham",
+                    "The merchant",
+                    "Luis Sera",
+                    "Bitores Mendez",
+                    "Osmund Saddler",
+                    "Ramon Salazar",
+                    "Ada Wong",
+                    "Jack Krauser",
+                    "Mike"
+                ]
+            }
+        },
+        "ref.waysOn": {
+            "state": "no",
+            "note": "Doors, dials and gates are told of in the steps alone"
         },
         "ref.fillsInAsYouPlay": {
             "state": "yes",
-            "seen": "Written, and checked by the plugin's own tests."
+            "seen": "Not the four who are there from the first minute.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 51,
+                "of": 55,
+                "missing": [
+                    "Leon S. Kennedy",
+                    "Ingrid Hunnigan",
+                    "Ashley Graham",
+                    "The merchant"
+                ]
+            }
         },
         "chat.knowsYourGame": {
             "state": "yes",
-            "seen": "The room, health, what he carries and the next step."
+            "seen": "The room, health, what he carries and the next step; tested.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/live-foes.test.ts",
+                "name": "tells the chat who is there"
+            },
+            "count": {
+                "have": 4,
+                "of": 4
+            }
+        },
+        "chat.roomThings": {
+            "state": "no",
+            "note": "The chat isn’t told what is in the room to use"
         },
         "chat.suggestions": {
             "state": "yes",
-            "seen": "Three: what to sell, being short of bullets, and what to buy next (REFOUR-32)."
+            "seen": "What to sell, being short of bullets, and what to buy next.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 3
+            }
         },
         "chat.hints": {
             "state": "yes",
-            "seen": "A nudge, then more, then the answer, for every step of the story (REFOUR-31)."
+            "seen": "A nudge, then more, then the answer.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/resident-evil-4/counted.test.ts",
+                "name": "REFOUR-40: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 116,
+                "of": 116
+            }
         }
-    },
-    "pictures": [],
-    "notInGameReasons": {
-        "map.rivals": "There are no rivals and no other players",
-        "items.level": "There are no levels or experience",
-        "missions.timeline": "The game has no timetable of events"
     }
 }

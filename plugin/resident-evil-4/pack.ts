@@ -1,10 +1,10 @@
-import { guard, themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
+import { guard, themeFromSeeds, type Catalogue, type GamePack, type GameState, type StatusStripView } from '@mabelguide/sdk';
 import { chips } from './guide/chips.js';
 import { ENEMIES, ENEMY_NOTES } from './guide/enemies.js';
 import { missions } from './guide/missions.js';
 import { manual, reference } from './guide/reference.js';
 import { collectibles, treasureGuide } from './guide/treasures.js';
-import { walkthrough } from './guide/walkthrough.js';
+import { chapterName, walkthrough } from './guide/walkthrough.js';
 import { keyGuide, weaponGuide } from './guide/weapons.js';
 import { heldCounters, inventoryLayouts, items } from './inventory.js';
 import { roomId, ROOMS } from './rooms.js';
@@ -59,6 +59,12 @@ function describeState(state: GameState): string[] {
     return [`In ${room.name}`, `${c['health']} of ${c['healthMax']} health`, `${c['pesetas']} pesetas`, ...(near.length > 0 ? [`Enemies here: ${near.join(', ')}`] : [])];
 }
 
+/** The line at the top of Inventory: the chapter, by its number alone. */
+function statusStrip({ counters }: GameState): StatusStripView | null {
+    const done = counters?.['chaptersDone'];
+    return done === undefined ? null : { label: chapterName(done) };
+}
+
 export const re4Pack: GamePack = {
     id: RE4_GAME_ID,
     title: 'Resident Evil 4',
@@ -67,4 +73,5 @@ export const re4Pack: GamePack = {
     theme: themeFromSeeds({ base: '#1b1714', accent: '#d8a35c', page: ['#e2d6c4', '#a5917a'] }),
     catalogue,
     describeState,
+    ui: { statusStrip },
 };

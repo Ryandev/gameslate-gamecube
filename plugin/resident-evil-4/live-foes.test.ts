@@ -197,6 +197,12 @@ describe('REFOUR-27: an enemy’s card', () => {
         expect(told({ chapter: 11 })).toBe(true);
     });
 
+    it('REFOUR-41: says where the first of them is met, and no place after it', () => {
+        const where = (name: string) => notes[actorLabelToSlug(name)]?.where;
+        expect([where('Village Ganado'), where('Soldier Ganado'), where('Del Lago')]).toEqual([['First met in the village.'], ['First met on the island.'], ['Lake']]);
+        expect(Object.values(notes).filter(card => card.where?.length !== 1)).toEqual([]);
+    });
+
     it('goes by place and kind in Ref', () => {
         const filters = catalogue.actorNotes?.reference?.filters ?? [];
         expect(filters.map(f => f.label)).toEqual(['Place', 'Kind']);

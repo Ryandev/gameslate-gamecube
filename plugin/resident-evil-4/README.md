@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Resident Evil 4](README.md) | `G4BE08.00` (unit), `G4BE08.00.d2` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9), chips, hints, wayfind UI |
+| [Resident Evil 4](README.md) | `G4BE08.00` (unit), `G4BE08.00.d2` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | enemies (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints |
 
-**4 stars: 78%**
+**3.5 stars: 69%**
 
-Map 19 of 31, Items 6 of 8, Missions 5 of 7, Manual 14 of 14, Chat 3 of 3
+Map 17 of 30, Items 4 of 8, Missions 3 of 7, Manual 12 of 14, Chat 3 of 3
 
-Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
+Not in this game: Secret areas hidden until found (The game has no hidden rooms); Rivals and other players (The game has no races and no rivals); Level and experience (The game has no levels to gain); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 

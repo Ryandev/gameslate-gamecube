@@ -1,4 +1,4 @@
-import type { ReferenceEntry } from '@mabelguide/sdk';
+import type { Condition, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
 import { beenIn, chaptersBehind } from '../marks.js';
 
 /* How the GameCube version is played: its pad, then what the game leaves a player to find out. */
@@ -67,3 +67,22 @@ export const HOW_TO_PLAY: readonly ReferenceEntry[] = [
         notes: ['A typewriter saves the game, as often as you like. The Map marks each.', 'When you die you start again from the last door or scene, with what you had there.'],
     },
 ];
+
+/* the buttons stand apart from the words, which go on from them */
+const move = (id: string, title: string, sequence: string[], summary: string, revealWhen?: Condition): ReferenceEntry => ({ id: `move-${id}`, title, sequence, summary, ...(revealWhen ? { revealWhen } : {}) });
+export const MOVES: ReferenceSection = {
+    id: 'moves',
+    title: 'Moves',
+    badge: '',
+    intro: 'What Leon can do with a gun up, a knife out or his feet.',
+    entries: [
+        move('run', 'Run', ['Hold B Button', 'Control Stick forward'], 'They walk until they are close: run past them, or to where they come one at a time.'),
+        move('turn', 'Turn round', ['Control Stick back', 'B Button'], 'He faces the other way at once. Do it to run from a chainsaw.'),
+        move('shoot', 'Aim and shoot', ['Hold R Button', 'Control Stick', 'A Button'], 'The red dot is where it hits. He stands still while he aims.'),
+        move('reload', 'Reload', ['Hold R Button', 'B Button'], 'Do it while none is near, before the gun is empty.'),
+        move('knife', 'Knife', ['Hold L Button', 'A Button'], 'Costs no bullets. Good on crates, snakes and whoever lies on the ground.'),
+        move('kick', 'Kick', ['A Button'], 'Beside one who reels from a shot to the head or the knee. It knocks him down and saves bullets.'),
+        move('dodge', 'Dodge and shake off', ['The two buttons on the screen'], 'Both at once, the moment they show.'),
+        move('ashley', 'Tell Ashley to wait or follow', ['X Button'], 'Leave her where none can come, and call her when it is quiet.', chaptersBehind(4)),
+    ],
+};

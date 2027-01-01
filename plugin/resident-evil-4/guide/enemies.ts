@@ -1,7 +1,7 @@
-import { actorLabelToSlug, type ActorFacts, type ActorNotesFile, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
+import { actorLabelToSlug, guardNotNull, type ActorFacts, type ActorNotesFile, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
 import { cardPicture } from '../../gamecube/rim.js';
 import { BOSSES, isBeaten } from '../bosses.js';
-import { FOES, knownWhen, type FoeId, type Stage } from '../foes.js';
+import { FOES, knownWhen, type Foe, type FoeId, type Stage } from '../foes.js';
 import { anyIn, beenIn, FROM_THE_START } from '../marks.js';
 import { roomId, ROOMS, stageOf } from '../rooms.js';
 
@@ -55,11 +55,22 @@ export const ENEMIES: ActorNotesReference = {
 export const toldWhen = (foe: FoeId): Condition => anyIn([knownWhen(foe), ...BOSSES.filter(b => b.foe === foe).map(isBeaten)]);
 export const ANY_FOE_MET: Condition = anyIn(FOES.map(f => toldWhen(f.id)));
 
+const FIRST_MET: Readonly<Record<Stage, string>> = { village: 'First met in the village.', castle: 'First met in the castle.', island: 'First met on the island.' };
+/* one he has met tells of nothing to come: the first place only, and a boss by its room */
+function whereMet({ id, stages }: Foe): string {
+    const fight = BOSSES.find(b => b.foe === id);
+    const room = ROOMS.find(r => r.no === fight?.room);
+    if (room) return room.name;
+    const [stage] = stages;
+    guardNotNull(stage, () => `${id} is met nowhere`);
+    return FIRST_MET[stage];
+}
+
 export const enemyFacts = (): Record<string, ActorFacts> =>
     Object.fromEntries(
         FOES.map(f => {
             const slug = actorLabelToSlug(f.name);
-            return [slug, { name: f.name, picture: pictureId(f.name), seenWhen: toldWhen(f.id), weakTo: [f.weak], tip: f.tip, filters: { place: [...f.stages], kind: [f.sort] } }];
+            return [slug, { name: f.name, picture: pictureId(f.name), seenWhen: toldWhen(f.id), weakTo: [f.weak], tip: f.tip, where: [whereMet(f)], filters: { place: [...f.stages], kind: [f.sort] } }];
         }),
     );
 

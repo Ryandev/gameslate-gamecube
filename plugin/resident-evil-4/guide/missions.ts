@@ -86,7 +86,7 @@ export const missions: CatalogueMission[] = [
         revealWhen: chaptersBehind(10),
         pins: [{ pinId: 'item_8', locationId: roomId(0x20a) }],
     },
-    optionalFight({ boss: 'bella-sisters', title: 'The fight on the left-hand path', room: 0x11d, where: 'The left-hand path', gone: LEFT_VILLAGE }),
+    optionalFight({ boss: 'bella-sisters', title: 'The fight on the left-hand path', room: 0x11d, where: 'The left-hand path', gone: LEFT_VILLAGE, reward: 'The key to the last door of the path.' }),
     optionalFight({ boss: 'path-gigante', title: 'The fight on the right-hand path', room: 0x11e, where: 'The right-hand path', gone: LEFT_VILLAGE }),
     /* the lift out of the drains goes one way */
     optionalFight({ boss: 'verdugo', title: 'The fight in the drains', room: 0x221, where: 'The drains', gone: chaptersBehind(11), reward: 'The Crown Jewel, which fits a treasure.' }),
