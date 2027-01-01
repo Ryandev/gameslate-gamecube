@@ -6,7 +6,7 @@ import { BOSSES, bossOf, FOES, ORDINARY_KIND } from './guide/foes.js';
 import { PEOPLE, personId } from './guide/people.js';
 import { catalogue, ttydPack } from './pack.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
-import { BADGES, BOOTS, HAMMERS, wornId } from './items.js';
+import { BADGES, BOOTS, HAMMERS, PARTNERS, wornId } from './items.js';
 import { findRoom, getRoom, ROOMS } from './rooms.js';
 import { ON_SCREEN } from './guide/screen.js';
 import { WAYS_ON } from './guide/ways-on.js';
@@ -91,13 +91,17 @@ export function ofTheMaps(built: Built): Counts {
     };
 }
 
-/* what shows each in the state the decoder makes of a running game */
-const IN_USE: readonly { readonly name: string; readonly isRead: (seen: { held: (id: string) => boolean; states: readonly GameState[] }) => boolean }[] = [
-    { name: 'Badges', isRead: ({ held }) => BADGES.some(b => held(wornId(b))) },
-    { name: 'Boots', isRead: ({ held }) => BOOTS.some(b => held(b.id)) },
-    { name: 'Hammer', isRead: ({ held }) => HAMMERS.some(h => held(h.id)) },
-    { name: 'The partner who is out', isRead: ({ states }) => states.some(s => (s.equipped ?? []).length > 0) },
+/* what shows each on the page, for the state the decoder makes of a running game */
+const IN_USE: readonly { readonly name: string; readonly isShown: (seen: { shown: (id: string) => boolean; states: readonly GameState[] }) => boolean }[] = [
+    { name: 'Badges', isShown: ({ shown }) => BADGES.some(b => shown(wornId(b))) },
+    { name: 'Boots', isShown: ({ shown }) => BOOTS.some(b => shown(b.id)) },
+    { name: 'Hammer', isShown: ({ shown }) => HAMMERS.some(h => shown(h.id)) },
+    /* the app marks nobody in the grid of partners, so it is the first line that says it */
+    { name: 'The partner who is out', isShown: ({ states }) => states.some(s => PARTNERS.some(p => ttydPack.ui?.statusStrip?.(s)?.right === `Out now: ${p.name}`)) },
 ];
+/* the places and the gauges Inventory draws */
+const DRAWN = new Set((catalogue.inventoryLayouts ?? []).flatMap(l => (l.kind === 'counters' ? l.counters : l.kind === 'slotGrid' ? l.slots.flatMap(s => (typeof s === 'string' ? [s] : 'chain' in s ? s.chain : [s.id])) : [])));
+const isGauge = ({ id, role }: { id: string; role?: string | undefined }): boolean => DRAWN.has(id) || role === 'health';
 const GAUGES = [
     { name: 'Heart Points', id: 'hp', of: 'hpMax' },
     { name: 'Flower Points', id: 'fp', of: 'fpMax' },
@@ -116,11 +120,11 @@ export function ofTheMoments(moments: readonly TtydRaw[], built: Built): Counts 
     const ordinary = readCards(built).filter(isOrdinary).flatMap(c => c.name ?? []);
     const states = moments.map(raw => ttydState(raw, 1));
     const { 'map.enemyHealthBars': health, ...ofGame } = ofMoments(states, built, { all: ordinary, from: TATTLE_LOG });
-    const held = (id: string): boolean => states.some(s => s.inventory?.includes(id));
+    const shown = (id: string): boolean => DRAWN.has(id) && states.some(s => s.inventory?.includes(id));
     const counts = {
         ...ofGame,
-        'items.equipment': share(IN_USE, { has: ({ isRead }) => isRead({ held, states }), name: ({ name }) => name, from: 'What the game’s own menu marks as in use' }),
-        'items.vitals': share(GAUGES, { has: ({ id, of }) => states.some(s => s.counters?.[id] !== undefined && s.counters[of] !== undefined) && catalogue.counters.some(c => c.id === id && c.max === of), name: ({ name }) => name, from: 'The gauges at the top of the game’s screen' }),
+        'items.equipment': share(IN_USE, { has: ({ isShown }) => isShown({ shown, states }), name: ({ name }) => name, from: 'What the game’s own menu marks as in use' }),
+        'items.vitals': share(GAUGES, { has: ({ id, of }) => states.some(s => s.counters?.[id] !== undefined && s.counters[of] !== undefined) && catalogue.counters.some(c => c.id === id && c.max === of && isGauge(c)), name: ({ name }) => name, from: 'The gauges at the top of the game’s screen' }),
         'chat.knowsYourGame': share(KNOWN, { has: ({ isSent }) => states.some(isSent), name: ({ name }) => name }),
     };
     /* with no ordinary foe in what was recorded there is none to have a health */

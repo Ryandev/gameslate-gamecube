@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { TTYD_CHARACTER, TTYD_SEQUENCE as SEQ } from './addresses.js';
 import { fakeTtydMem1, fakeTtydMemory, type FakeTtyd } from './fixtures/fake-ttyd.js';
 import { flagOf, flagSet } from './flags.js';
+import { ttydPack } from './pack.js';
 import { readTtydRaw, ttydSource, ttydState } from './source.js';
 import { facingOnMap, toMap } from './units.js';
 
@@ -83,11 +84,20 @@ describe('the player', () => {
     it('TTYD-55: who is out, at their rank, with their points, and in a battle the battle’s own', () => {
         const out = { partners: [2, 6], ranks: { 6: 1 }, out: 6, partnerHp: [7, 15] } as const;
         expect(decode(out)).toMatchObject({ equipped: 'vivian-super', counters: { partnerHp: 7, partnerHpMax: 15 } });
+        /* the page says it in words, by the name the partner goes by */
+        expect(ttydPack.ui?.statusStrip?.(decode(out))?.right).toBe('Out now: Vivian');
         /* he swapped them in the fight: the one in it is out */
         const fight = { ...out, sequence: SEQ.battle, battle: { hp: 4, fp: 9, partner: { kind: 0xe1, hp: 3 } } } as const;
         expect(decode(fight)).toMatchObject({ equipped: 'koops', counters: { hp: 4, partnerHp: 3, partnerHpMax: 15 } });
+        expect(ttydPack.ui?.statusStrip?.(decode(fight))?.right).toBe('Out now: Koops');
+        /* a phone has no room for a chapter's two places, its number and a partner */
+        const strip = ttydPack.ui?.statusStrip?.({ ...decode(out), counters: { ...decode(out)?.counters, story: 54 } });
+        expect(strip).toMatchObject({ label: 'Chapter 1', detail: 'Petal Meadows and Hooktail Castle', detailShort: 'Petal Meadows' });
+        /* one he hasn't got yet is not named */
+        expect(ttydPack.ui?.statusStrip?.({ ...decode(fight), inventory: [] })).not.toHaveProperty('right');
         for (const nobody of [{}, { out: 0 }, { out: 9 }]) {
             const state = decode({ partners: [2], ...nobody });
+            expect(ttydPack.ui?.statusStrip?.(state)).not.toHaveProperty('right');
             expect(state.equipped).toBeNull();
             expect(state.counters).not.toHaveProperty('partnerHp');
         }

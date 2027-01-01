@@ -7,10 +7,11 @@ import { findLocalEnv } from '../../tools/local-env.mjs';
 import { momentsIn, readBuilt, recorded } from '../gamecube/fixtures/counted.js';
 import { ofTheMaps, ofTheMoments, ofThePack, readCards } from './counted.fixtures.js';
 import { openGcDisc } from '../gamecube/disc.js';
-import { ofTheDisc } from './counted-disc.fixtures.js';
+import { ofTheDisc, roomsPutting } from './counted-disc.fixtures.js';
 import { fakeTtydMemory } from './fixtures/fake-ttyd.js';
 import { FOE_TITLES } from './guide/foe-names.js';
 import { FOES } from './guide/foes.js';
+import { KEY_LIES } from './guide/locked-doors.js';
 import { ttydPack } from './pack.js';
 import { readTtydRaw, TTYD_GAME_ID } from './source.js';
 
@@ -57,6 +58,13 @@ describe('the counts of The Thousand-Year Door’s support record', () => {
         const built = readBuilt(MAPS ?? '', TTYD_GAME_ID);
         const counts = ofTheDisc(openGcDisc(image), image, built, readCards(built));
         expect(recorded(features, counts)).toEqual(counts);
+    });
+
+    it.skipIf(!DISC)('TTYD-56: each lock’s key lies in the one room whose script puts it there', { timeout: TIMEOUT_MS }, () => {
+        const keys = Object.entries(KEY_LIES);
+        expect(keys.length).toBeGreaterThan(0);
+        const found = roomsPutting(openGcDisc(imageOf(DISC ?? '')), keys.map(([no]) => Number(no)));
+        expect(Object.fromEntries(found)).toEqual(Object.fromEntries(keys.map(([no, room]) => [no, [room]])));
     });
 
     it.skipIf(!MAPS)('TTYD-29: are what the sdk’s own count finds', { timeout: TIMEOUT_MS }, () => {

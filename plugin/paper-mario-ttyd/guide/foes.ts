@@ -87,7 +87,7 @@ const KNOWN: ReadonlyMap<number, string> = new Map([
     [145, 'She heals and strengthens both of them: beat her first.'],
     [146, 'With four small ones round him nothing hurts him. Break one at least, then strike.'],
     [147, 'Break these first: with four of them about, nothing hurts Grodus.'],
-    [150, 'Part of the way through nothing you do hurts her. Guard, heal and hold out: it ends by itself.'],
+    [150, 'Part of the way through nothing you do hurts her. Guard, heal and hold out: that part ends by itself, and then the fight goes on.'],
     [171, 'Its breath can freeze, confuse, shrink or send you to sleep: Feeling Fine stops all but the freezing. It can heal itself a few times.'],
 ]);
 

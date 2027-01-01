@@ -15,7 +15,7 @@ import { callsFrom, isTarget, plainPlace, type Asked, type Call, type Word } fro
 export const WAY = 'way_';
 
 /* the functions that put something in a room, by where the main program has them */
-const PUTS = {
+export const PUTS = {
     exits: 0x8007a50c,
     item: 0x800aa400,
     save: 0x80066dd4,

@@ -329,7 +329,18 @@
             }
         },
         "map.follow": {
-            "state": "yes"
+            "state": "yes",
+            "seen": "Off, the Map stays where it was. On, he is in the middle, and again after he moved.",
+            "proof": {
+                "kind": "look",
+                "date": "2027-01-01",
+                "on": {
+                    "point": "Hooktail Castle in chapter 1, and Twilight Trail after the story",
+                    "device": "iPad and phone"
+                },
+                "by": "A reader who did not build it",
+                "pluginVersion": "0.19.0"
+            }
         },
         "map.fogOfWar": {
             "state": "no"
@@ -834,7 +845,18 @@
             "state": "no"
         },
         "map.notes": {
-            "state": "yes"
+            "state": "yes",
+            "seen": "Written, on the Map, and still there after a reload. On a phone its words show once the Map is zoomed in.",
+            "proof": {
+                "kind": "look",
+                "date": "2027-01-01",
+                "on": {
+                    "point": "Hooktail Castle in chapter 1, and Twilight Trail after the story",
+                    "device": "iPad and phone"
+                },
+                "by": "A reader who did not build it",
+                "pluginVersion": "0.19.0"
+            }
         },
         "items.carried": {
             "state": "yes",
@@ -862,7 +884,7 @@
         },
         "items.equipment": {
             "state": "yes",
-            "seen": "The partner too, in memory recorded from the running game.",
+            "seen": "Badges, boots and the hammer in their places, and who is out in the first line, in words.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",

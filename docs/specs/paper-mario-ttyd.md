@@ -100,8 +100,8 @@ README, under Verification.
 - **TTYD-52** Ref lists each kind of thing that stops Mario and what gets him past, once the story has come to one or he has what it takes.
 - **TTYD-53** Ref shows the game's points display, from the disc's own pictures, with what each part says.
 - **TTYD-54** The chat offers a question when it fits: low health, a badge that could be worn, Shine Sprites to spend, a level close by.
-- **TTYD-55** Inventory shows who is out and the health of that partner, in a fight the fight's own, Star Power once he has any, and how
-  many Star Points the next level takes.
+- **TTYD-55** Inventory says who is out in its first line ("Out now: Koops"; a phone then names the first of the chapter's places only), once he has that partner, and shows the health of that
+  partner, in a fight the fight's own, Star Power once he has any, and how many Star Points the next level takes.
 - **TTYD-56** Each door that takes a key is on the Map with what opens it, never by a name he hasn't met, in the color of its key where that has one, and is
   marked unlocked once it is.
 - **TTYD-57** The Map has one page more, the painted map of the game's own journal. A place is marked on it, with its name, once the

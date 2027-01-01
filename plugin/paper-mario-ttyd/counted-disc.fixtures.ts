@@ -14,6 +14,7 @@ import { fightsOf } from './tools/foe-battle.js';
 import { readFoes, type Foe } from './tools/foe-notes.js';
 import { plainText, readItems, readMessages, readText } from './tools/names.js';
 import { readRel, textAt, type Rel } from './tools/rel.js';
+import { PUTS } from './tools/pins.js';
 import { callsFrom } from './tools/scripts.js';
 
 /*
@@ -90,6 +91,13 @@ function asksOf(disc: GcDisc): Ask[] {
         return KEY_ITEMS.filter(item => asked.has(item.no)).map(item => ({ room: id, item }));
     });
 }
+function putIn(disc: GcDisc, room: string): ReadonlySet<unknown> {
+    const { rel, script } = scriptOf(disc, room, folderOf(room).slice(2));
+    return new Set(callsFrom(rel, script).flatMap(({ fn, args }) => (!fn.own && fn.at === PUTS.item ? [args[1]] : [])));
+}
+/** The rooms whose scripts put each of these things there, by its number. */
+export const roomsPutting = (disc: GcDisc, things: readonly number[]): Map<number, string[]> =>
+    new Map(things.map(no => [no, ROOMS.flatMap(({ id }) => (putIn(disc, id).has(no) ? [id] : []))]));
 const areaOf = (room: string): string => room.slice(0, room.indexOf('_'));
 /* the shop looks which of the books to sell next; nobody asks for one */
 const NOT_NEEDED = /^Super Luigi/;

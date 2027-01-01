@@ -112,14 +112,23 @@ export const catalogue: Catalogue = {
     ],
 };
 
-/** The line at the top of Inventory: the chapter he is in, by its number and name. */
-function statusStrip({ counters: c }: GameState): StatusStripView | null {
-    const story = c?.[STORY];
+/** Who is out with him, in words: the grid of partners has no mark for it. Only somebody he has is named. */
+function outNow({ equipped, inventory }: GameState): Pick<StatusStripView, 'right'> {
+    const who = PARTNERS.find(p => RANKS.some((_, i) => rankId(p, i) === equipped && inventory?.includes(rankId(p, i))));
+    return who ? { right: `Out now: ${who.name}` } : {};
+}
+
+/** The line at the top of Inventory: the chapter he is in, by its number and name, and who is out. */
+function statusStrip(state: GameState): StatusStripView | null {
+    const story = state.counters?.[STORY];
     if (story === undefined) return null;
     const chapter = STORY_PARTS.find(part => part.steps.some(s => s.done > story));
-    if (!chapter) return { label: 'After the story' };
+    if (!chapter) return { label: 'After the story', ...outNow(state) };
     const [label = chapter.title, detail] = chapter.title.split(': ');
-    return { label, ...(detail === undefined ? {} : { detail }) };
+    const out = outNow(state);
+    /* on a phone both places and a partner leave no room for the chapter's number */
+    const detailShort = out.right === undefined ? undefined : detail?.split(' and ')[0];
+    return { label, ...(detail === undefined ? {} : { detail }), ...(detailShort === undefined ? {} : { detailShort }), ...out };
 }
 
 function describeState(state: GameState): string[] {
