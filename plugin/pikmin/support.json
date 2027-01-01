@@ -104,7 +104,7 @@
         "map.enemyPictures": {
             "state": "partial",
             "count": { "have": 15, "of": 17, "missing": ["Sheargrubs", "Wollywogs"] },
-            "note": "Those two pages are of two kinds each, and each kind has its own. Of the bosses, Goolix has none."
+            "note": "Those two pages are of two kinds, each with its own. Goolix has none; Candypop Buds never have a mark."
         },
         "map.enemyHealthBars": {
             "state": "yes",

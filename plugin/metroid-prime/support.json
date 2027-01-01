@@ -339,7 +339,7 @@
         "name": "PRIME-30: say a place is seen only where a recorded state stands in it",
         "ranWithPlayersDisc": {
           "date": "2027-01-01",
-          "pluginVersion": "0.17.0"
+          "pluginVersion": "0.18.0"
         }
       },
       "count": {
@@ -361,7 +361,7 @@
         "name": "PRIME-30: say a place is seen only where a recorded state stands in it",
         "ranWithPlayersDisc": {
           "date": "2027-01-01",
-          "pluginVersion": "0.17.0"
+          "pluginVersion": "0.18.0"
         }
       },
       "count": {
@@ -394,7 +394,7 @@
         "name": "PRIME-30: are what the disc has",
         "ranWithPlayersDisc": {
           "date": "2027-01-01",
-          "pluginVersion": "0.17.0"
+          "pluginVersion": "0.18.0"
         }
       },
       "count": {
@@ -412,7 +412,7 @@
         "name": "PRIME-30: are what the disc has",
         "ranWithPlayersDisc": {
           "date": "2027-01-01",
-          "pluginVersion": "0.17.0"
+          "pluginVersion": "0.18.0"
         }
       },
       "count": {
@@ -756,7 +756,7 @@
         "name": "PRIME-30: are what the disc has",
         "ranWithPlayersDisc": {
           "date": "2027-01-01",
-          "pluginVersion": "0.17.0"
+          "pluginVersion": "0.18.0"
         }
       },
       "count": {
@@ -785,7 +785,7 @@
         "name": "PRIME-30: are what the disc has",
         "ranWithPlayersDisc": {
           "date": "2027-01-01",
-          "pluginVersion": "0.17.0"
+          "pluginVersion": "0.18.0"
         }
       },
       "count": {
@@ -823,7 +823,7 @@
         "name": "PRIME-30: are what the disc has",
         "ranWithPlayersDisc": {
           "date": "2027-01-01",
-          "pluginVersion": "0.17.0"
+          "pluginVersion": "0.18.0"
         }
       },
       "count": {
@@ -840,7 +840,7 @@
         "name": "PRIME-30: are what the disc has",
         "ranWithPlayersDisc": {
           "date": "2027-01-01",
-          "pluginVersion": "0.17.0"
+          "pluginVersion": "0.18.0"
         }
       },
       "count": {
@@ -880,7 +880,7 @@
         "name": "PRIME-30: are what the disc has",
         "ranWithPlayersDisc": {
           "date": "2027-01-01",
-          "pluginVersion": "0.17.0"
+          "pluginVersion": "0.18.0"
         }
       },
       "count": {
@@ -1480,7 +1480,7 @@
           "device": "laptop"
         },
         "by": "the lead",
-        "pluginVersion": "0.17.0"
+        "pluginVersion": "0.18.0"
       },
       "count": {
         "have": 63,
@@ -1507,7 +1507,7 @@
           "device": "laptop"
         },
         "by": "the lead",
-        "pluginVersion": "0.17.0"
+        "pluginVersion": "0.18.0"
       },
       "count": {
         "have": 9,
