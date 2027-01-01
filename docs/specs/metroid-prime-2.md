@@ -77,7 +77,8 @@ place of the shapes the game's own map screen has.
   changes the floor when its other room is on another floor, which its mark names. A door to a room on the same
   drawing opens nothing and isn't counted as a way out. Where a room has two ways to one floor, each keeps the
   tag of the walk beside its mark: a mark alone would hide the other. One on the edge of two floors is once on
-  each, in the room she sees there, by the floor it leads to from it and by what either side asks for. A portal is where the game's own map has
+  each, in the room she sees there, by the floor it leads to from it and by what bars it from there:
+  a shield from either side, a beam's colour from its own. A portal is where the game's own map has
   one: a room she only comes out in has no way back. _(the lead, 2027-01-01)_
 - **ECHOES-25** Every Map Station is marked, in the rooms whose own script gives the map, as the Save and Ammo Stations are.
   _(the lead, 2027-01-01)_

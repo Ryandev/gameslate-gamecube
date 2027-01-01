@@ -3,7 +3,7 @@ import { areaBit } from '../../metroid/area-bits.js';
 import { toMapAxes } from '../../metroid/axes.js';
 import { pinCell } from '../../metroid/cells.js';
 import { inWorld, type Vec3 } from '../../metroid/cursor.js';
-import { doorSides, sidesRound, sidesWithMates, type DoorSide } from '../../metroid/doors.js';
+import { doorSides, sidesRound, sidesWithShields, type DoorSide } from '../../metroid/doors.js';
 import { boxOf, drawLevel, ORANGE, frameOf, HYSTERESIS_MS, placeSurfaces, pointsOf, roundWorld, VIEW_H, VIEW_W, type DrawnRoom, type Frame, type Palette } from '../../metroid/draw.js';
 import type { Pak } from '../../metroid/pak.js';
 import type { RoomToRead } from '../../metroid/rooms/room-file.js';
@@ -192,6 +192,10 @@ function doorSidePins({ world, off, floors }: Leads, side: DoorSide<Opens>, hidd
     ];
 }
 
+const SHIELDS: ReadonlySet<string> = new Set(['missile', 'super-missile', 'seeker', 'power-bomb']);
+/** A shield stops her from either side; a door of a beam's colour only from its own. */
+export const barsBothWays = (opens: Opens): boolean => SHIELDS.has(opens);
+
 /** The rooms beside those marks are made for: the floor they are drawn round, or the half's other floors. */
 interface Beside {
     readonly round?: readonly PlacedRoom[];
@@ -203,7 +207,7 @@ const sidesIn = (rooms: readonly PlacedRoom[]): Array<DoorSide<Opens>> =>
 /** A floor's doors, each on the map once: of its two sides, one that asks for more than a beam is drawn. */
 function doorPins(leads: Leads, rooms: readonly PlacedRoom[], { round, elsewhere = [] }: Beside): MapLandmark[] {
     const { world } = leads;
-    const sides = round ? sidesRound(sidesIn(rooms), sidesIn(round)) : sidesWithMates(sidesIn(rooms), sidesIn(elsewhere));
+    const sides = round ? sidesRound(sidesIn(rooms), sidesIn(round)) : sidesWithShields(sidesIn(rooms), sidesIn(elsewhere), barsBothWays);
     const shown = (index: number) => roomShown(world, [...rooms, ...elsewhere].find(r => r.index === index) ?? { index, shownByStation: false });
     return doorSides(sides, opens => opens === 'any', shown).flatMap(({ side, hidden }) => doorSidePins(leads, side, hidden));
 }

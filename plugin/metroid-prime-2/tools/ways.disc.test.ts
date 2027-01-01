@@ -1,8 +1,8 @@
-import { LocationMetaSchema, navGraphProblems, navLinkCellProblems, navReturnProblems, type NavGraph } from '@mabelguide/sdk';
+import { LocationMetaSchema, navGraphProblems, navLinkCellProblems, navReturnProblems, type GameState, type NavGraph } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { withMetroidModule } from '../../testing/wasm.js';
 import { itemsIn, strayShare } from '../../metroid/fixtures/links.js';
-import { wrongWaysOff } from '../../metroid/fixtures/ways-off.js';
+import { wrongLocks, wrongWaysOff } from '../../metroid/fixtures/ways-off.js';
 import { SIGNS } from '../../metroid/pictures.js';
 import { BUILD_TIMEOUT_MS, DISC, discInput, openDisc } from '../fixtures/disc.js';
 import { readWays } from '../fixtures/ways.js';
@@ -11,6 +11,7 @@ import { ERRANDS, STORY } from '../guide/story.js';
 import { catalogue } from '../pack.js';
 import { pickupId, pickupsIn } from '../pickups.js';
 import { PICTURED } from '../pictures.js';
+import { visitedSet } from '../source.js';
 import { PRIME2_WORLDS } from '../worlds.js';
 import { prime2Extractor } from './assets.js';
 import { readRooms } from './area-map.js';
@@ -27,6 +28,8 @@ describe.runIf(DISC)("the player's disc", () => {
     let doors: Rooms | undefined;
     const oracle = () => (doors ??= readWays(open));
 
+    /* a world whose floors no door joins has none to compare */
+    let doorsCompared = 0;
     it.each(PRIME2_WORLDS)(
         'ECHOES-24: $name: the Map goes by the same doors as the walk the story is checked with, and back',
         world => {
@@ -41,6 +44,11 @@ describe.runIf(DISC)("the player's disc", () => {
             expect(navLinkCellProblems('metroid-prime-2', graphs, layers)).toEqual([]);
             /* a mark that opens a floor is that way's only sign */
             expect(wrongWaysOff(graphs, layers).wrong).toEqual([]);
+            /* and asks for what that way asks for, from this side */
+            const allSeen: GameState = { phase: 'in_stage', provenance: { source: 'ram', asOf: 1 }, locationId: world.id, position: null, objectives: {}, flags: {}, inventory: [], flagSets: { [visitedSet(world.id)]: Array.from({ length: 32 }, () => 0xff) } };
+            const locks = wrongLocks(graphs, layers, allSeen);
+            expect(locks.wrong).toEqual([]);
+            doorsCompared += locks.compared;
             /* each area's room, by the cell its links wait for */
             const roomAt = new Map(Object.entries(graphs).flatMap(([id, g]) => g.links.map(l => [`${id}:${l.from}`, l.cell?.split('_').at(-1) ?? ''] as const)));
             const ways = Object.entries(graphs).flatMap(([id, g]) =>
@@ -55,6 +63,10 @@ describe.runIf(DISC)("the player's disc", () => {
         },
         BUILD_TIMEOUT_MS,
     );
+
+    it('ECHOES-24: the doors between floors were there to compare', () => {
+        expect(doorsCompared).toBeGreaterThan(20);
+    });
 
     it('ECHOES-09, ECHOES-24: each place lists what every door into it asks for', () => {
         const ways = [...oracle().values()].flatMap(r => r.ways);

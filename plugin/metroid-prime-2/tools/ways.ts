@@ -6,13 +6,12 @@ import type { Pak } from '../../metroid/pak.js';
 import { nearestDock, type DoorThere, type Lock, type RoomWays, type WorldDock } from '../../metroid/ways.js';
 import { visitedSet } from '../source.js';
 import { findPrime2World, type Prime2World } from '../worlds.js';
-import { DOOR_KEYS, DOOR_LABELS, type PlacedObject, type PlacedRoom } from './area-map.js';
+import { barsBothWays, DOOR_KEYS, DOOR_LABELS, type PlacedObject, type PlacedRoom } from './area-map.js';
 import { readTeleporters } from './script.js';
 import { parseMlvl, type WorldFile } from './world-files.js';
 
 type Door = Extract<PlacedObject, { readonly kind: 'door' }>;
 
-const SHIELDS: ReadonlySet<string> = new Set(['missile', 'super-missile', 'seeker', 'power-bomb']);
 const GATES: ReadonlySet<string> = new Set(['violet', 'amber', 'emerald', 'cobalt']);
 
 /* a gate is the nearest doorway's, but the Transport Area's stands nearer the one to the Industrial Site, which is open: it bars the way to the ship */
@@ -39,7 +38,7 @@ function gatesOf(world: Prime2World, index: number, docks: readonly WorldDock[],
     );
 }
 
-const doorThere = (door: Door): DoorThere => ({ at: door.at, lock: lockOf(door), barsBothWays: SHIELDS.has(door.opens) });
+const doorThere = (door: Door): DoorThere => ({ at: door.at, lock: lockOf(door), barsBothWays: barsBothWays(door.opens) });
 
 /** Where a room's elevators go that stay in the world. */
 function innerLifts(pak: Pak, world: Prime2World, { rooms: file }: WorldFile, { index }: PlacedRoom, rooms: readonly PlacedRoom[]): { at: Vec3; to: number; dest: Vec3 }[] {

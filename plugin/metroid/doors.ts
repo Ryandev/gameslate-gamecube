@@ -22,12 +22,12 @@ const isSameDoor = (a: DoorSide<unknown>, b: DoorSide<unknown>): boolean => a.ro
 export const sidesRound = <Side extends DoorSide<unknown>>(around: readonly Side[], own: readonly Side[]): Side[] => around.filter(side => !own.some(o => isSameDoor(side, o)));
 
 /**
- * A floor's own sides, and with each the other room's where that is on another floor: it says what the door asks for,
- * but stands at the floor's own side and leads where that leads.
+ * A floor's own sides, and with each a shield that is on its other side, in a room of another floor: it stands at the
+ * floor's own side and leads where that leads. A beam's colour there bars only whoever comes from there.
  */
-export const sidesWithMates = <Kind>(own: ReadonlyArray<DoorSide<Kind>>, elsewhere: ReadonlyArray<DoorSide<Kind>>): Array<DoorSide<Kind>> => [
+export const sidesWithShields = <Kind>(own: ReadonlyArray<DoorSide<Kind>>, elsewhere: ReadonlyArray<DoorSide<Kind>>, barsBothWays: (opens: Kind) => boolean): Array<DoorSide<Kind>> => [
     ...own,
-    ...own.flatMap(side => elsewhere.filter(o => isSameDoor(side, o)).map(o => ({ ...o, at: side.at, from: side.room }))),
+    ...own.flatMap(side => elsewhere.filter(o => barsBothWays(o.opens) && o.opens !== side.opens && isSameDoor(side, o)).map(o => ({ ...o, at: side.at, from: side.room }))),
 ];
 
 /**

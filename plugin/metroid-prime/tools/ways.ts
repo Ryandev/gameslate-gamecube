@@ -4,13 +4,13 @@ import { inWorld } from '../../metroid/cursor.js';
 import type { Pak } from '../../metroid/pak.js';
 import type { DoorThere, RoomWays } from '../../metroid/ways.js';
 import type { PrimeWorld } from '../worlds.js';
-import { DOOR_KEYS, DOOR_LABELS, type PlacedRoom } from './area-map.js';
+import { barsBothWays, DOOR_KEYS, DOOR_LABELS, type PlacedRoom } from './area-map.js';
 import type { DoorKind, MapObject } from './mapa.js';
 import { parseMlvl } from './pak.js';
 
 function doorThere({ opens, at }: Extract<MapObject, { readonly kind: 'door' }>): DoorThere {
     const key = DOOR_KEYS[opens];
-    return { at, lock: key && { opens: { has: key.item }, label: lookOf(opens) }, barsBothWays: opens === 'missile' };
+    return { at, lock: key && { opens: { has: key.item }, label: lookOf(opens) }, barsBothWays: barsBothWays(opens) };
 }
 
 const lookOf = (opens: DoorKind): string => `a ${DOOR_LABELS[opens].toLowerCase()}`;

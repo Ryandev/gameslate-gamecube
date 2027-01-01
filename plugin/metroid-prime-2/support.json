@@ -838,18 +838,18 @@
       "note": "A portal or a door to another floor opens it too, but this count takes in only the elevators",
       "count": {
         "have": 35,
-        "of": 525,
+        "of": 402,
         "missing": [
           "Blue door, to Aether 2, Agon Wastes",
           "Blue door, to Aether 2, Agon Wastes (2)",
           "Door behind a green blast shield, to Aether 2, Agon Wastes",
           "Door behind a green blast shield, to Aether 2, Agon Wastes (2)",
-          "Blue door, to Aether 2, Agon Wastes (3)",
-          "Blue door, to Aether 2, Agon Wastes (4)",
-          "Door behind a green blast shield, to Aether 2, Agon Wastes (3)",
-          "Door behind a green blast shield, to Aether 2, Agon Wastes (4)",
           "Portal, Agon Wastes",
-          "To Dark Aether 1, Agon Wastes"
+          "To Dark Aether 1, Agon Wastes",
+          "Portal, Agon Wastes (2)",
+          "To Dark Aether 1, Agon Wastes (2)",
+          "Portal, Agon Wastes (3)",
+          "To Dark Aether 1, Agon Wastes (3)"
         ]
       }
     },

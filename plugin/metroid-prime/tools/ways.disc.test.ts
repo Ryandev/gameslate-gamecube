@@ -1,8 +1,8 @@
-import { LocationMetaSchema, navGraphProblems, navLinkCellProblems, navReturnProblems, type NavGraph } from '@mabelguide/sdk';
+import { LocationMetaSchema, navGraphProblems, navLinkCellProblems, navReturnProblems, type GameState, type NavGraph } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { withMetroidModule } from '../../testing/wasm.js';
 import { itemsIn, strayShare } from '../../metroid/fixtures/links.js';
-import { wrongWaysOff } from '../../metroid/fixtures/ways-off.js';
+import { wrongLocks, wrongWaysOff } from '../../metroid/fixtures/ways-off.js';
 import { SIGNS } from '../../metroid/pictures.js';
 import { navsOf } from '../../metroid/ways.js';
 import { BUILD_TIMEOUT_MS, DISC, discInput, openDisc } from '../fixtures/disc.js';
@@ -10,6 +10,7 @@ import { ERRANDS, STORY } from '../guide/story.js';
 import { catalogue } from '../pack.js';
 import { pickupId, PRIME_PICKUPS } from '../pickups.js';
 import { PICTURED } from '../pictures.js';
+import { visitedSet } from '../source.js';
 import { PRIME_WORLDS } from '../worlds.js';
 import { primeExtractor } from './assets.js';
 import { DOOR_KEYS, levelsNamed, readRooms } from './area-map.js';
@@ -21,6 +22,8 @@ withMetroidModule();
 
 /* what Build makes of the ways, the Map Stations and the pictures, on the player's own disc */
 describe.runIf(DISC)("the player's disc", () => {
+    /* a world whose floors no door joins has none to compare */
+    let doorsCompared = 0;
     it.each(PRIME_WORLDS)(
         'PRIME-24: $name: every way leads somewhere and back, and every floor has a way off it',
         world => {
@@ -36,11 +39,20 @@ describe.runIf(DISC)("the player's disc", () => {
             expect(navLinkCellProblems('metroid-prime', graphs, layers)).toEqual([]);
             /* a mark that opens a floor is that way's only sign */
             expect(wrongWaysOff(graphs, layers).wrong).toEqual([]);
+            /* and asks for what that way asks for, from this side */
+            const allSeen: GameState = { phase: 'in_stage', provenance: { source: 'ram', asOf: 1 }, locationId: world.id, position: null, objectives: {}, flags: {}, inventory: [], flagSets: { [visitedSet(world.id)]: Array.from({ length: 32 }, () => 0xff) } };
+            const locks = wrongLocks(graphs, layers, allSeen);
+            expect(locks.wrong).toEqual([]);
+            doorsCompared += locks.compared;
             const ids = Object.keys(graphs);
             if (ids.length > 1) for (const id of ids) expect(graphs[id]?.links.some(l => l.toLayer !== undefined), id).toBe(true);
         },
         BUILD_TIMEOUT_MS,
     );
+
+    it('PRIME-24: the doors between floors were there to compare', () => {
+        expect(doorsCompared).toBeGreaterThan(20);
+    });
 
     it('PRIME-12, PRIME-24: each place lists what every door into it asks for, and every locked door on the disc bars a way', () => {
         const missing: string[] = [];

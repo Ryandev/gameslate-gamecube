@@ -128,6 +128,12 @@ describe('a door between two floors', () => {
         expect(seen(lower, [0, 1, 2], ['missile-launcher']).map(([, category]) => category)).toEqual(['doors', 'doors']);
     });
 
+    it('PRIME-05, PRIME-24: a beam’s colour on the far side asks nothing of whoever comes from this one', () => {
+        const [near, far] = buildWorldMap(ruins, [room(0, [['any', 10]]), room(1, [['wave', 11]])].map(ground), { depthOf: r => r.index, isUnder: () => true }, new Map([[dock(1, 0, 10)], [dock(0, 0, 11)]].map((docks, index) => [index, { index, docks, doors: [] }] as const))).levels.map(l => l.layer);
+        expect(seen(near, [0, 1]).map(([label]) => label)).toEqual(['Blue door, to Level 2']);
+        expect(seen(far, [0, 1]).map(([label]) => label)).toEqual(['Purple door, to Level 1']);
+    });
+
     it('PRIME-24: names the other floor where the room has two ways there, too', () => {
         const two = [room(0, [['any', 10], ['any', 50]]), room(1, [['any', 11], ['any', 51]])].map(ground);
         const both = new Map([[dock(1, 0, 10), dock(1, 1, 50)], [dock(0, 0, 11), dock(0, 1, 51)]].map((docks, index) => [index, { index, docks, doors: [] }] as const));
