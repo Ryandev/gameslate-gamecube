@@ -117,14 +117,14 @@ describe.skipIf(!SAVES)('the areas he has left, on shared saves', () => {
         expect([...beaten].filter(k => !told.has(k)).map(k => KIND_NAMES[k]).sort()).toEqual(['Pelplant', 'ShijimiChou', 'Tyre']);
     });
 
-    it('PIKTWO-69: the best results on the shared cards: with one run told of, the Pikmin lost to each thing and born of each colour come to its sums', () => {
+    it('PIKTWO-69: the best results on the shared cards: with one run told of, the Pikmin born of each colour are its sum, and those lost to each thing no more than all it lost', () => {
         const all = savesOf(SAVES ?? '').flatMap(bestIn);
         expect(all.length).toBeGreaterThan(0);
         let runs = 0;
         for (const bytes of all) {
-            const rows = new Map(bestResults({ phase: 'menu', provenance: { source: 'ram', asOf: 1 }, locationId: 'menus', position: null, objectives: {}, flags: {}, flagSets: { [BEST_SET]: bytes } }).flatMap(l => l.entries.map(e => [e.title, e.when])));
+            const rows = new Map(bestResults({ phase: 'menu', provenance: { source: 'ram', asOf: 1 }, locationId: 'menus', position: null, objectives: {}, flags: { 'met-purple': true, 'met-white': true }, flagSets: { [BEST_SET]: bytes } }).flatMap(l => l.entries.map(e => [e.title, e.when.replaceAll('\u00a0', ' ')])));
             expect(rows.size).toBe(BEST.kinds);
-            for (const list of ['Debt paid', 'All treasures']) {
+            for (const list of ['To pay the debt', 'To find every treasure']) {
                 const of = (title: string): number[] => (rows.get(title)?.split(' · ').find(s => s.startsWith(list)) ?? '').split(': ').slice(1).join().split(', ').filter(Boolean).map(Number);
                 if (of('Days spent').length !== 1) continue;
                 runs++;

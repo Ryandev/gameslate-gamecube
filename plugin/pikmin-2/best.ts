@@ -2,6 +2,7 @@
 import type { GameState, PackViews } from '@mabelguide/sdk';
 import { Unread, type Mem1Reader } from '../gamecube/mem1.js';
 import { BEST, CARD_DEBT_PAID, PIKMIN2_OFFSETS as O, PIKMIN2_SYMBOLS as S } from './addresses.js';
+import { metFlag } from './flags.js';
 import { PIKMIN2_GAME_ID } from './read.js';
 
 /*
@@ -47,7 +48,17 @@ const SHOWN: readonly (readonly [kind: number, title: string])[] = [
     [12, 'Purple Pikmin born'],
     [TIME_PLAYED, 'Time played'],
 ];
-const LISTS = ['Debt paid', 'All treasures'] as const;
+const LISTS = ['To pay the debt', 'To find every treasure'] as const;
+
+/* another save's results don't tell this one of the colours nobody expects; nor does their sum, which the others fall short of */
+const NEEDS_MET: Readonly<Partial<Record<number, readonly string[]>>> = {
+    12: [metFlag('purple')],
+    13: [metFlag('white')],
+    14: [metFlag('purple'), metFlag('white')],
+};
+
+/* a phone breaks the line between the two lists, never between a list and its numbers */
+const unbroken = (text: string): string => text.replaceAll(' ', '\u00a0');
 
 const asTime = (minutes: number): string => `${Math.floor(minutes / HOUR)}:${String(minutes % HOUR).padStart(2, '0')}`;
 
@@ -60,15 +71,15 @@ function ranksOf(bytes: readonly number[], kind: number, list: number): string[]
 }
 
 /** The list under Missions; none before there is a result. */
-export function bestResults({ flagSets }: GameState): PackViews['timelines'] {
+export function bestResults({ flags, flagSets }: GameState): PackViews['timelines'] {
     const bytes = flagSets?.[BEST_SET] ?? [];
     if (bytes.length === 0) return [];
-    const entries = SHOWN.flatMap(([kind, title]) => {
+    const entries = SHOWN.filter(([kind]) => (NEEDS_MET[kind] ?? []).every(flag => flags[flag] === true)).flatMap(([kind, title]) => {
         const when = LISTS.flatMap((name, list) => {
             const ranks = ranksOf(bytes, kind, list);
-            return ranks.length === 0 ? [] : [`${name}: ${ranks.join(', ')}`];
+            return ranks.length === 0 ? [] : [unbroken(`${name}: ${ranks.join(', ')}`)];
         });
         return when.length === 0 ? [] : [{ id: `best-${kind}`, title, when: when.join(' · '), status: 'done' as const }];
     });
-    return entries.length === 0 ? [] : [{ id: BEST_SET, title: 'Best results', subtitle: 'The fewest first', group: 'main', entries }];
+    return entries.length === 0 ? [] : [{ id: BEST_SET, title: 'Best results', subtitle: 'Every save on this memory card, the fewest first', group: 'main', entries }];
 }
