@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { buildArea, call, wall, type FakeCommand } from '../fixtures/fake-files.js';
 import { state } from '../fixtures/fake-state.js';
 import { flagSet } from '../flags.js';
-import { KEYED_DOORS } from '../guide/locked-doors.js';
+import { KEY_LIES, KEYED_DOORS, whereKeyLies } from '../guide/locked-doors.js';
 import { ROOM_THINGS } from '../guide/room-things.js';
 import { KEY_ITEMS } from '../items.js';
 import { ttydPack } from '../pack.js';
-import { ROOMS } from '../rooms.js';
+import { areaOf, ROOMS } from '../rooms.js';
 import { toMap } from '../units.js';
 import type { Joint } from './map-file.js';
 import { lockPins, PUTS_LOCK } from './lock-pins.js';
@@ -46,6 +46,24 @@ describe('the doors that take a key', () => {
     it('TTYD-56: a door is marked in the color of its key', () => {
         const pins = lockPins(roomOf('mri_03', [lock('mobj_lock00', 16, flag(2832)), lock('mobj_lock01', -30000000, flag(2834))]));
         expect(pins.map(p => [p.tint, p.context])).toEqual([['red', 'A key as red as the door opens it. It is somewhere in this area.'], ['blue', 'A key as blue as the door opens it. It is somewhere in this area.']]);
+    });
+
+    it('TTYD-56: a lock says its key is in this area only where it is', () => {
+        const [shop] = lockPins(roomOf('usu_01', [lock('usu_00_lock', 21, flag(1926))]));
+        expect(areaOf('usu_01')).not.toBe(areaOf(KEY_LIES[21] ?? ''));
+        expect(shop?.context).toBe('A key opens it. It isn’t in this town: look along the way out of it.');
+        for (const [key, room] of Object.entries(KEY_LIES)) {
+            expect(whereKeyLies(room, Number(key))).toBe('It is somewhere in this area.');
+            /* a lock of another area has words of its own, or stops the build */
+            if (key === '21') continue;
+            expect(() => whereKeyLies(areaOf(room) === 'Palace of Shadow' ? 'gor_00' : 'las_00', Number(key))).toThrow('not where its lock');
+        }
+    });
+
+    it('TTYD-56: a lift the princess rides before him has no mark until Mario himself is there', () => {
+        const pins = lockPins(roomOf('aji_01', [], ['A_ekagi1', 'A_kagi1', 'A_ekagi4'].map(name => shapeAt(name, 0))));
+        expect(pins).toHaveLength(3);
+        for (const { hiddenWhen } of pins) expect([0, 168, 264, 360, 361].map(n => hiddenWhen && evaluate(hiddenWhen, state(n)))).toEqual(['met', 'met', 'met', 'met', 'unmet']);
     });
 
     it('TTYD-56: a lock whose place is written with fractions is found, and one with no known key stops the build', () => {

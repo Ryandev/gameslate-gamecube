@@ -283,9 +283,19 @@
             }
         },
         "map.playerPosition": {
-            "state": "no",
+            "state": "partial",
+            "note": "Looked at beside the game’s own picture in the rooms where the running game was recorded",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
             "count": {
-                "have": 7,
+                "have": 25,
                 "of": 239,
                 "missing": [
                     "X-Naut Fortress: entrance corridor",
@@ -314,8 +324,8 @@
                 }
             },
             "count": {
-                "have": 7,
-                "of": 7
+                "have": 25,
+                "of": 25
             }
         },
         "map.follow": {
@@ -331,18 +341,25 @@
             "state": "na"
         },
         "map.enemies": {
-            "state": "no",
+            "state": "partial",
+            "note": "The kinds recorded in the running game, by name and in their place. The rest were not met there",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
             "count": {
-                "have": 0,
+                "have": 21,
                 "of": 102,
                 "from": "The game’s own Tattle Log",
                 "missing": [
                     "Goomba",
                     "Spiky Goomba",
-                    "Paragoomba",
-                    "Koopa Troopa",
                     "Paratroopa",
-                    "Fuzzy",
                     "Dull Bones",
                     "Bald Cleft",
                     "Bristle",
@@ -356,9 +373,6 @@
                     "Spinia",
                     "Spania",
                     "Spunia",
-                    "Hyper Goomba",
-                    "H. S. Goomba",
-                    "H. Paragoomba",
                     "Gloomba",
                     "Spiky Gloomba",
                     "Paragloomba",
@@ -366,9 +380,7 @@
                     "D. Paratroopa",
                     "Shady Koopa",
                     "S. Paratroopa",
-                    "Koopatrol",
                     "Moon Cleft",
-                    "Cleft",
                     "H. Bald Cleft",
                     "Hyper Cleft",
                     "Iron Cleft",
@@ -376,11 +388,8 @@
                     "Swooper",
                     "Swoopula",
                     "Green Fuzzy",
-                    "Flower Fuzzy",
                     "Dry Bones",
                     "Dark Bones",
-                    "Putrid Piranha",
-                    "Frost Piranha",
                     "Buzzy Beetle",
                     "Spike Top",
                     "Parabuzzy",
@@ -388,15 +397,11 @@
                     "Boo",
                     "Dark Boo",
                     "Pokey",
-                    "Poison Pokey",
                     "Bullet Bill",
                     "Bombshell Bill",
                     "Bill Blaster",
                     "B. Bill Blaster",
                     "Bob-omb",
-                    "Bulky Bob-omb",
-                    "Ruff Puff",
-                    "Ice Puff",
                     "Hammer Bro",
                     "Boomerang Bro",
                     "Fire Bro",
@@ -408,19 +413,14 @@
                     "Elite X-Naut",
                     "Bandit",
                     "Badge Bandit",
-                    "Chain-Chomp",
-                    "Lava Bubble",
                     "Ember",
-                    "Crazee Dayzee",
                     "Amazy Dayzee",
                     "Lakitu",
                     "Spiny",
-                    "Magikoopa",
                     "Grodus X",
                     "R. Magikoopa",
                     "W. Magikoopa",
                     "G. Magikoopa",
-                    "Dark Puff",
                     "S. Blue Spiny",
                     "Dark Bristle",
                     "D. Koopatrol",
@@ -429,7 +429,6 @@
                     "Phantom Ember",
                     "X-Yux",
                     "Mini-X-Yux",
-                    "Pale Piranha",
                     "Bob-ulk",
                     "Elite Wizzerd",
                     "Dark Craw",
@@ -448,19 +447,63 @@
             "count": {
                 "have": 102,
                 "of": 102
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "map.bossPictures": {
             "state": "yes",
-            "seen": "All 22 in the disc’s own pictures, on the card of each mark.",
+            "seen": "The disc’s own, on the card of each mark.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
             "count": {
                 "have": 26,
-                "of": 26,
-                "from": "The game’s own Tattle Log"
+                "of": 31,
+                "from": "The fights with a boss’s music on the disc",
+                "missing": [
+                    "Hooktail Castle: Red Bones and Dull Bones",
+                    "Glitzville: Iron Cleft and Iron Cleft 2",
+                    "Keelhaul Key: Ember",
+                    "X-Naut Fortress: Elite X-Naut",
+                    "Palace of Shadow: Dry Bones and Dark Bones"
+                ]
             }
         },
         "map.enemyHealthBars": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Under each foe of a fight, and shorter after a blow, as on the game’s own screen.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 18,
+                "of": 21,
+                "missing": [
+                    "Flower Fuzzy",
+                    "Frost Piranha",
+                    "Ruff Puff"
+                ]
+            }
         },
         "map.enemyTips": {
             "state": "yes",
@@ -497,10 +540,26 @@
         "map.bosses": {
             "state": "yes",
             "seen": "Each where the room’s own script sets up the fight.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
             "count": {
                 "have": 26,
-                "of": 26,
-                "from": "The game’s own Tattle Log"
+                "of": 31,
+                "from": "The fights with a boss’s music on the disc",
+                "missing": [
+                    "Hooktail Castle: Red Bones and Dull Bones",
+                    "Glitzville: Iron Cleft and Iron Cleft 2",
+                    "Keelhaul Key: Ember",
+                    "X-Naut Fortress: Elite X-Naut",
+                    "Palace of Shadow: Dry Bones and Dark Bones"
+                ]
             }
         },
         "map.bossTips": {
@@ -509,21 +568,22 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
-                "name": "TTYD-29: are what the built maps have",
+                "name": "TTYD-29: are of as many as the disc itself has",
                 "ranWithPlayersDisc": {
                     "date": "2027-01-01",
                     "pluginVersion": "0.17.0"
                 }
             },
             "count": {
-                "have": 18,
-                "of": 22,
-                "from": "Who the story, or a way off it, has him fight alone",
+                "have": 26,
+                "of": 31,
+                "from": "The fights with a boss’s music on the disc",
                 "missing": [
-                    "Beldam",
                     "Vivian",
+                    "Creepy Steeple: ?????",
                     "Doopliss",
-                    "Shadow Queen"
+                    "Beldam 2",
+                    "X-Naut Fortress: Elite X-Naut"
                 ]
             }
         },
@@ -533,18 +593,26 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
-                "name": "TTYD-29: are what the pack has, with what is missing by name"
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             },
             "count": {
                 "have": 119,
-                "of": 124,
-                "from": "Who has a name in the rooms’ scripts",
+                "of": 128,
+                "from": "Whom the disc’s own words on the people call by name",
                 "missing": [
-                    "Thriff T.",
+                    "TEC",
+                    "Thriff T",
                     "Plenn T.",
-                    "Freddy",
-                    "Ronnie",
-                    "The Iron Adonis Twins"
+                    "Pine T. Sr.",
+                    "Bow",
+                    "Bootler",
+                    "Pine T. Jr.",
+                    "Hamma Jamma",
+                    "Master Crash"
                 ]
             }
         },
@@ -595,6 +663,15 @@
             "count": {
                 "have": 295,
                 "of": 295
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "map.holds": {
@@ -609,6 +686,15 @@
                     "Chest, Rogueport Sewers: black chest",
                     "Chest, Twilight Town: east side"
                 ]
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "map.exits": {
@@ -635,6 +721,15 @@
             "count": {
                 "have": 544,
                 "of": 544
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "map.stairLinks": {
@@ -646,20 +741,21 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
-                "name": "TTYD-29: are what the built maps have",
+                "name": "TTYD-29: are of as many as the disc itself has",
                 "ranWithPlayersDisc": {
                     "date": "2027-01-01",
                     "pluginVersion": "0.17.0"
                 }
             },
             "count": {
-                "have": 26,
+                "have": 25,
                 "of": 29,
-                "from": "The padlocks the rooms’ scripts hang, and what else takes a key item",
+                "from": "The ways the rooms’ scripts open for a key or the like",
                 "missing": [
-                    "The ruin in Petal Meadows: its two gates",
-                    "Keelhaul Key: the rock with the skull’s face",
-                    "Pirate’s Grotto: the floodgate"
+                    "Petal Meadows: stone faces: Moon Stone",
+                    "Petal Meadows: stone faces: Sun Stone",
+                    "Keelhaul Key: skull rock: Skull Gem",
+                    "Pirate’s Grotto: floodgate: Gate Handle"
                 ]
             }
         },
@@ -687,6 +783,15 @@
             "count": {
                 "have": 475,
                 "of": 475
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "map.clearsFound": {
@@ -737,12 +842,22 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
-                "name": "TTYD-29: are what the pack has, with what is missing by name"
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             },
             "count": {
                 "have": 392,
-                "of": 392,
-                "from": "The game’s own table of things, and the ranks of a partner"
+                "of": 396,
+                "from": "The disc’s own table of things, and the ranks of a partner",
+                "missing": [
+                    "Ultra Stone",
+                    "Gold Bar",
+                    "Gold Bar x 3",
+                    "Koopa Curse"
+                ]
             }
         },
         "items.equipment": {
@@ -751,7 +866,11 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
-                "name": "TTYD-29: are what the pack has, with what is missing by name"
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             },
             "count": {
                 "have": 4,
@@ -782,7 +901,11 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
-                "name": "TTYD-29: are what the pack has, with what is missing by name"
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             },
             "count": {
                 "have": 4,
@@ -905,6 +1028,15 @@
             "count": {
                 "have": 3,
                 "of": 3
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "missions.main": {
@@ -962,6 +1094,15 @@
                     "Follow the lit torches",
                     "Fight through the main hall"
                 ]
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "missions.side": {
@@ -971,6 +1112,15 @@
                 "have": 33,
                 "of": 33,
                 "from": "The board of the Trouble Center, and the fights the story goes past"
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "missions.optionalBosses": {
@@ -984,7 +1134,7 @@
             "count": {
                 "have": 3,
                 "of": 3,
-                "from": "Who the story’s own counter goes past without"
+                "from": "The bosses whose end the story’s own counter doesn’t wait for"
             }
         },
         "missions.requirements": {
@@ -993,17 +1143,33 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
-                "name": "TTYD-29: are what the pack has, with what is missing by name"
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             },
             "count": {
-                "have": 113,
-                "of": 113,
-                "from": "What the locks, blocks and people of the rooms’ scripts take, read step by step"
+                "have": 52,
+                "of": 62,
+                "from": "What the rooms’ scripts look for among his things",
+                "missing": [
+                    "Rogueport: east side: Up Arrow",
+                    "Rogueport: west side: Lottery Pick",
+                    "Glitzville: minor-league locker room: Champ’s Belt",
+                    "Glitzville: minor-league locker room: Dubious Paper",
+                    "Excess Express: cabins 1 and 2: Gold Ring",
+                    "Excess Express: dining car: Shell Earrings",
+                    "Poshley Heights: station: Train Ticket",
+                    "Poshley Heights: station: Gold Ring",
+                    "X-Naut Fortress: crane room: Cog",
+                    "X-Naut Fortress: storage room: Data Disk"
+                ]
             }
         },
         "missions.progress": {
             "state": "yes",
-            "seen": "By the flags the game keeps of the trouble in hand.",
+            "seen": "By the flags the game keeps of the trouble in hand. One was seen to tick in the running game.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
@@ -1027,6 +1193,15 @@
                 "missing": [
                     "The toll on the way to the east side"
                 ]
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "missions.collectibles": {
@@ -1117,6 +1292,15 @@
                     "Dishes: Koopa Bun",
                     "Dishes: Fresh Juice"
                 ]
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "missions.showOnMap": {
@@ -1144,6 +1328,15 @@
             "count": {
                 "have": 258,
                 "of": 258
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "missions.timeline": {
@@ -1154,7 +1347,16 @@
         },
         "look.logo": {
             "state": "yes",
-            "seen": "The title screen’s own, from the disc."
+            "seen": "The title screen’s own, from the disc.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: find the logo, the colours and a filter for the foes",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            }
         },
         "look.tabIcons": {
             "state": "yes",
@@ -1162,11 +1364,29 @@
             "count": {
                 "have": 5,
                 "of": 5
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "look.colours": {
             "state": "yes",
-            "seen": "Gold on deep purple, and pages like old paper."
+            "seen": "Gold on deep purple, and pages like old paper.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: find the logo, the colours and a filter for the foes",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            }
         },
         "ref.controls": {
             "state": "yes",
@@ -1261,6 +1481,15 @@
                 "have": 102,
                 "of": 102,
                 "from": "The game’s own Tattle Log"
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "ref.enemyPictures": {
@@ -1269,24 +1498,65 @@
             "count": {
                 "have": 102,
                 "of": 102
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "ref.bosses": {
             "state": "yes",
-            "seen": "All of the log’s, with the two or three times some are fought.",
+            "seen": "All the story and its side ways set up by name. Five more fights have a boss’s music and an ordinary foe.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
             "count": {
                 "have": 26,
-                "of": 26,
-                "from": "The game’s own Tattle Log"
+                "of": 31,
+                "from": "The fights with a boss’s music on the disc",
+                "missing": [
+                    "Hooktail Castle: Red Bones and Dull Bones",
+                    "Glitzville: Iron Cleft and Iron Cleft 2",
+                    "Keelhaul Key: Ember",
+                    "X-Naut Fortress: Elite X-Naut",
+                    "Palace of Shadow: Dry Bones and Dark Bones"
+                ]
             }
         },
         "ref.bossPictures": {
             "state": "yes",
             "seen": "The disc’s own, in the pose of the game’s log.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
             "count": {
                 "have": 26,
-                "of": 26,
-                "from": "The game’s own Tattle Log"
+                "of": 31,
+                "from": "The fights with a boss’s music on the disc",
+                "missing": [
+                    "Hooktail Castle: Red Bones and Dull Bones",
+                    "Glitzville: Iron Cleft and Iron Cleft 2",
+                    "Keelhaul Key: Ember",
+                    "X-Naut Fortress: Elite X-Naut",
+                    "Palace of Shadow: Dry Bones and Dark Bones"
+                ]
             }
         },
         "ref.enemyWeaknesses": {
@@ -1302,7 +1572,7 @@
                 }
             },
             "count": {
-                "have": 108,
+                "have": 111,
                 "of": 128,
                 "missing": [
                     "Goomba",
@@ -1317,14 +1587,11 @@
                     "Fire Bro",
                     "Dark Wizzerd",
                     "Elite X-Naut",
-                    "Beldam",
                     "Beldam 2",
                     "Vivian",
                     "Creepy Steeple: ?????",
                     "Doopliss",
-                    "Shadow Queen",
-                    "G. Magikoopa",
-                    "Bowser"
+                    "G. Magikoopa"
                 ]
             }
         },
@@ -1353,6 +1620,15 @@
                 "have": 74,
                 "of": 74,
                 "from": "The foes whose fights on the disc have a table of things to leave"
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "ref.enemyPlaces": {
@@ -1361,11 +1637,29 @@
             "count": {
                 "have": 128,
                 "of": 128
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "ref.enemyFilters": {
             "state": "yes",
-            "seen": "By place, and bosses apart. A place shows once the story is there."
+            "seen": "By place, and bosses apart. A place shows once the story is there.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: find the logo, the colours and a filter for the foes",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            }
         },
         "ref.storySoFar": {
             "state": "yes",
@@ -1395,15 +1689,19 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
-                "name": "TTYD-29: are what the pack has, with what is missing by name"
+                "name": "TTYD-29: are of as many as the disc itself has",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             },
             "count": {
                 "have": 71,
                 "of": 73,
-                "from": "The story’s own people",
+                "from": "Who is spoken of in ten or more of the game’s messages",
                 "missing": [
-                    "The Shadow Queen",
-                    "The Traveling Sisters 3"
+                    "Cleftor",
+                    "Eve"
                 ]
             }
         },
@@ -1416,6 +1714,15 @@
                 "missing": [
                     "TEC"
                 ]
+            },
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the sdk’s own count finds",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             }
         },
         "ref.waysOn": {
@@ -1442,11 +1749,24 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
-                "name": "TTYD-29: are what the pack has, with what is missing by name"
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             },
             "count": {
-                "have": 3,
-                "of": 3
+                "have": 204,
+                "of": 211,
+                "missing": [
+                    "Princess Peach",
+                    "Goombella",
+                    "Zess T.",
+                    "Merlon",
+                    "Merluvlee",
+                    "Dazzle",
+                    "Luigi"
+                ]
             }
         },
         "chat.knowsYourGame": {
@@ -1455,7 +1775,11 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
-                "name": "TTYD-29: are what the pack has, with what is missing by name"
+                "name": "TTYD-29: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
             },
             "count": {
                 "have": 4,

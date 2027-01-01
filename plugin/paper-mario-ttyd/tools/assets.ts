@@ -49,7 +49,7 @@ export function texturesOf(disc: GcDisc, folder: string, names: readonly string[
 }
 
 /** A room's script, from its area's program; Glitzville's arena has one of its own. */
-function scriptOf(disc: GcDisc, id: string, map: string): { rel: Rel; script: number } {
+export function scriptOf(disc: GcDisc, id: string, map: string): { rel: Rel; script: number } {
     const area = id.slice(0, id.indexOf('_'));
     for (const file of [`rel/${area}.rel`, `rel/${area}2.rel`].filter(f => disc.files.has(f))) {
         const rel = readRel(disc.read(file));

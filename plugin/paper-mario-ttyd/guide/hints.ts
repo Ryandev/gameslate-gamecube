@@ -217,7 +217,7 @@ export const HINTS: Readonly<Record<string, readonly [string, string]>> = {
     's-391-las_09': ['You have eight of them.', 'The tower. Then be ready for somebody you know.'],
     's-392-las_19': ['There is more below.', 'Right of the tower, something on the floor is only covered.'],
     's-394-las_22': ['Something is stuck that ought to turn.', 'Right through two halls, then the lower door on the left.'],
-    's-395-las_20': ['Seven lights, and only the right ones move the wheel.', 'Each switch lights more than one. You need four of the six.'],
+    's-395-las_20': ['Seven lights, and only the right ones move the wheel.', 'Each switch has the star above it. You need four of the seven.'],
     's-397-las_24': ['It is turning. Ride it.', 'The lower right door, and then mind the floor of the next hall.'],
     's-398-las_25': ['You will have to fly, and then be small.', 'The door is at the lower right of the gap.'],
     's-400-las_28': ['He has been waiting for you.', 'The small things that float round him keep him safe.'],

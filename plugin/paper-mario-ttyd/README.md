@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | 3D mesh + 2D · per-room | pan/zoom, 2D rotate, 3D tilt | enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints |
+| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | 3D mesh + 2D · per-room | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints |
 
-**3.5 stars: 77%**
+**4 stars: 81%**
 
-Map 18 of 31, Items 8 of 9, Missions 6 of 7, Manual 14 of 14, Chat 3 of 3
+Map 19 of 31, Items 8 of 9, Missions 6 of 7, Manual 14 of 14, Chat 3 of 3
 
 Not in this game: Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -88,7 +88,7 @@ disc's; only the rooms' names and numbers are here.
   and their costs were checked against the decompilation's weapon tables.
 - **Chat:** three hints for each step of the story, a nudge first, and questions that fit the moment.
 - **Ref:** how to play, the buttons, every badge, and a card with a picture for each of 128 foes, told by the game's own Tattle
-  Log or, for a boss, by its defeat. 108 of them say what to do about the foe: ours where the disc's numbers or the game's code
+  Log or, for a boss, by its defeat. 111 of them say what to do about the foe: ours where the disc's numbers or the game's code
   give something to use, the log's own words otherwise. The list narrows to bosses and to a place.
 - **Bosses on the Map:** 26 marks, where each fight starts, from when the boss has been met. Smorg, a swarm with no model of
   its own, is drawn as the log draws it: 500 small ones hung on a body that isn't shown.
@@ -136,6 +136,15 @@ said was laid beside the game's own screen, live and from memory dumps (`snapsho
 - **Not seen in play:** a badge, an item, a Shine Sprite, a chest or coins ticking; a level gained; a fight won; Next moving on
   by a step done; the other rooms; a new game's start; the end.
 
+**Again on 2027-01-01,** headless and silent, 28 runs on two shared saves set down beside a room's foes, laid beside the
+screen the same way:
+
+- **Seen right:** his place in 18 rooms more, each looked at on the Map beside the game's own picture of it (in the other nine a
+  foe was quicker, and the curtain was down in the picture); foes walking about a room, where the picture has them; 19 fights, each
+  with its foes by name and in their order, and the health left where the screen had a number, in two of them after a blow; and
+  one job of the Trouble Center, whose first part ticked when its client had been heard out, with one flag set.
+- **Not seen then:** the job's later parts, a foe beaten, and a fight in five rooms, where the foe was missed.
+
 **What that confirms.** By the rule for this console (the game's screen three times, on two saves, once after a change the
 game made itself): the room, his place, the way he faces, his health, and the Star Pieces with their flags. Flower and Badge
 Points, coins, level, Star Points and Shine Sprites matched the menu of two saves and were not seen changing. Items, badges
@@ -149,6 +158,7 @@ in this repo.
 | Save | sha1 as found | Story |
 |---|---|---|
 | 24577 | `8000c6646992c8305b55f0d238add2c47d481bd1` | 346 |
+| 18722 | `2320c50507352e2fce8ceacedcb93bedf03d7341` | 405 |
 | 25392 | `66804b858a3a23a42123e3642b3343908c705fe2` | 280 |
 | 25399 | `1dbabd4b7663a86d30d3b067d2e97ce0612e8526` | 110 |
 | 25407 | `86bb7fec781eeda0e52e04fff4bb85f6306b07d9` | 54 |
@@ -170,6 +180,10 @@ the room each card names.
 | plane, left | 25392 | the great door | as it was | `c578a271080d689e36b4ee26d273186fc92e34ba` |
 | princess | 25399 | her room | 114 | `3111d2c422090ab04ad6d2457d120a46a4e9bf44` |
 | Bowser | 25399 | the meadow | 114 | `39e091447f0812c81972b5839c44716a4f916dc7` |
+
+The cards of 2027-01-01 were made the same way: the 27 rooms from 18722, with only the room's name, his place and the sums
+written, and the job's from 24577, in Rogueport's main square, with job 4 in hand and the small flags of a job cleared
+(1 byte at 0xb0c, 1 at 0xb3d and the 17 flags from 5405), as the game itself does when one is taken.
 
 The health that fell in a fight is the tower card's, whose slot is as it was found; the Star Piece was picked up in the game
 itself. The image's sha1 on that PC was the pin's.

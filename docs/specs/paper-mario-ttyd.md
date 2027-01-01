@@ -108,6 +108,9 @@ README, under Verification.
   story has come to it; before that nothing is there, not even a question mark. A tap opens the place. What the journal
   paints there later is that place's own mark. The page never opens by itself. _(the lead, 2027-01-01: "an extra page if the
   story stage decides which one is drawn, but the Map itself stays the real place")_
+  _(the maintainer, 2027-01-01: "sure, use the games own painted map unless there is a more suitable image? otherwise sure")_
+  This is for this game's World page only: the normal Map stays the real rooms. The disc holds no better picture of the
+  world: its three copies of this one (the journal, the opening letter, the turning page) are the same size, frame and all.
 - **TTYD-58** A room can be tipped over and turned: the same shapes in the same textures as its picture, with the pins at their own
   height.
 - **TTYD-59** The chat knows what there is to use in the room he is in: switches, blocks, springs, gaps, chests and locks, each with what

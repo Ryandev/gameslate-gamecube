@@ -77,7 +77,7 @@ describe('a step’s mark on the Map', () => {
     });
 
     it('TTYD-38: reads a lock’s place past the number of its key', () => {
-        expect(() => pinsOf([call(LOCK, 'bg_switch', 20, 30, 40, 50), ...script.slice(1)])).not.toThrow();
-        expect(pinsOf([call(LOCK, 'bg_switch', 20, 30, 40, 50), ...script.slice(1)]).find(p => turn && p.id === stepPinId(turn))?.world).toEqual(toMap('hei_01', [30, 40, 50]).map(n => Math.round(n * 10) / 10));
+        expect(() => pinsOf([call(LOCK, 'bg_switch', 21, 30, 40, 50), ...script.slice(1)])).not.toThrow();
+        expect(pinsOf([call(LOCK, 'bg_switch', 21, 30, 40, 50), ...script.slice(1)]).find(p => turn && p.id === stepPinId(turn))?.world).toEqual(toMap('hei_01', [30, 40, 50]).map(n => Math.round(n * 10) / 10));
     });
 });

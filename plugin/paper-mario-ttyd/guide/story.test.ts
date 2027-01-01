@@ -127,9 +127,15 @@ describe('TTYD-21: the troubles', () => {
         }
     });
 
+    it('a job in a part of the town he can’t get to yet is told once he can, or has taken it', () => {
+        const lahla = troubleMissions.find(t => t.id === 'trouble-11');
+        const told = (story: number, job: number) => lahla?.revealWhen && evaluate(lahla.revealWhen, { ...at(story), counters: { story, job } });
+        expect([told(112, 0), told(112, 10), told(112, 11), told(122, 0)]).toEqual(['unmet', 'unmet', 'met', 'met']);
+    });
+
     it('are listed only once the board has them', () => {
         const listed = (story: number): number => troubleMissions.filter(m => m.when && evaluate(m.when, at(story)) === 'met').length;
-        expect([22, 23, 56, 112, 164, 215, 261, 281, 339, 373, 401].map(listed)).toEqual([0, 6, 9, 12, 15, 18, 20, 21, 24, 27, 30]);
+        expect([22, 23, 56, 112, 122, 164, 215, 261, 281, 339, 373, 401].map(listed)).toEqual([0, 6, 9, 11, 12, 15, 18, 20, 21, 24, 27, 30]);
     });
 });
 

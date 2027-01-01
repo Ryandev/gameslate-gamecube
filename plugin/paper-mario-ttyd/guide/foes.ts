@@ -59,12 +59,14 @@ const KNOWN: ReadonlyMap<number, string> = new Map([
     [20, 'Once he is hurt enough he calls a huge crowd. Keep hitting him and leave the crowd alone: it runs off when he falls.'],
     [23, 'Wear the Attack FX R badge: the sound of your blows weakens her. Near the end she begs for mercy. Don’t believe her.'],
     [29, MINIS_FIRST],
+    [31, 'Once a third of her health is gone she brings a blizzard down on both of you, and her powders shrink you: beat her first.'],
     [34, 'When his fists come off they wait a turn before they strike: knock them down first.'],
     [43, 'A blow that doesn’t beat it lights its fuse: finish it before its next turn.'],
     [61, 'Nothing you have hurts him but his brother: let your Yoshi swallow one and spit it at the other.'],
     [62, 'Nothing you have hurts him but his brother: let your Yoshi swallow one and spit it at the other.'],
     [49, 'It makes the others stronger: beat it first.'],
     [51, 'It heals itself and the others: beat it first.'],
+    [63, 'His first three blows always come in this order: fire on both of you, a bite that may poison, and a jump on top of you.'],
     [64, 'Late in the fight he hangs from the frame above, where neither jump nor hammer reaches him, and heals. Keep something in your bag for that.'],
     [65, 'Later on he poses to gather strength. His next blow is far heavier: guard.'],
     [66, 'When it gathers strength, beat it before its next turn.'],
@@ -85,7 +87,8 @@ const KNOWN: ReadonlyMap<number, string> = new Map([
     [145, 'She heals and strengthens both of them: beat her first.'],
     [146, 'With four small ones round him nothing hurts him. Break one at least, then strike.'],
     [147, 'Break these first: with four of them about, nothing hurts Grodus.'],
-    [171, 'Its breath can freeze, confuse, shrink or send you to sleep: wear Feeling Fine. It can heal itself a few times.'],
+    [150, 'Part of the way through nothing you do hurts her. Guard, heal and hold out: it ends by itself.'],
+    [171, 'Its breath can freeze, confuse, shrink or send you to sleep: Feeling Fine stops all but the freezing. It can heal itself a few times.'],
 ]);
 
 /* the log's own words say what to do about these, so ours would only say it twice */

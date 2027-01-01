@@ -79,8 +79,8 @@ describe('who is who', () => {
 
     it('TTYD-35: nobody is told of before the story has come to where they are', () => {
         const early = PEOPLE.filter(p => p.room !== undefined && p.met < (REACHED_AT.get(p.room) ?? 0)).map(p => p.name);
-        /* the town under the town can be walked into long before the story goes there, and a job on the board names her */
-        expect(early).toEqual(['Eddie the Mask', 'Lahla']);
+        /* the town under the town can be walked into long before the story goes there */
+        expect(early).toEqual(['Eddie the Mask']);
     });
 });
 

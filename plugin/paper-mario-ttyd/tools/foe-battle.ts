@@ -90,6 +90,8 @@ export interface Group {
 }
 /** A fight's line-ups, one of which is drawn by lot, and whether it can leave anything behind. */
 export interface Fight {
+    /** where its record is */
+    readonly at: number;
     readonly groups: readonly Group[];
     readonly leavesThings: boolean;
 }
@@ -119,7 +121,7 @@ function fightsAt(rel: Rel, table: number): Fight[] {
             if (group === undefined) break;
             groups.push(groupAt(rel, group));
         }
-        fights.push({ groups, leavesThings: (bytes.readUInt32BE(at + FIGHT.flags) & NO_ITEM) === 0 });
+        fights.push({ at, groups, leavesThings: (bytes.readUInt32BE(at + FIGHT.flags) & NO_ITEM) === 0 });
     }
     return fights;
 }

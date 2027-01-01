@@ -102,7 +102,7 @@ export const PEOPLE: readonly Person[] = [
     { name: 'Vinny', rows: [71], room: 'gor_03', called: '837d8374834283418250', met: 122, where: WEST },
     { name: 'Tony', rows: [71], room: 'gor_03', called: '837d8374834283418251', met: 122, where: WEST },
     { name: 'Rocko', rows: [71], room: 'gor_03', called: '837d8374834283418252', met: 122, where: WEST },
-    { name: 'Lahla', rows: [27], room: 'gor_03', called: '836f836a815b8365838c8354', met: 112, who: 'She runs the games at the Pianta Parlor.', where: WEST },
+    { name: 'Lahla', rows: [27], room: 'gor_03', called: '836f836a815b8365838c8354', met: 122, who: 'She runs the games at the Pianta Parlor.', where: WEST },
     { name: 'Peeka', rows: [27], room: 'gor_03', called: '935888f5', met: 122, where: WEST },
     { name: 'Lucky', rows: [92], met: 122, page: 'Lucky the Bob-omb', who: 'He draws the lottery. Look in once a day with your ticket.', where: WEST },
     { name: 'Goomez', rows: [87], room: 'gor_03', called: '834e838a837b815b8250', met: 122, where: WEST },
