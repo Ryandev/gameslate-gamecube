@@ -33,19 +33,26 @@ const STAGE_ALONE = 15 | (12 << 5) | (8 << 10) | (15 << 15);
 const PLACE_AND_COORDINATES = 3 | (3 << 8);
 const material = (blend: number) => [0, 1, 0, PLACE_AND_COORDINATES, 0, blend, 0, 1, STAGE_ALONE, 0, 0, 0, 0, 0, 1, 4 << 4];
 
-/** A model (CMDL) of one surface of triangles. */
-function modelOf(corners: readonly number[], order: readonly number[], blend = 0): Bytes {
-    const list = [0x90, 0, order.length, ...order.flatMap(c => [0, c, 0, c])];
-    const surface = new Uint8Array(64 + list.length);
-    new DataView(surface.buffer).setUint32(16, list.length);
-    surface.set(list, 64);
+/** A model (CMDL) of triangles, a surface for each list of them. */
+function modelWith(corners: readonly number[], lists: readonly { readonly order: readonly number[]; readonly blend: number }[]): Bytes {
+    const surfaces = lists.map(({ order }, material) => {
+        const list = [0x90, 0, order.length, ...order.flatMap(c => [0, c, 0, c])];
+        const surface = new Uint8Array(64 + list.length);
+        const v = new DataView(surface.buffer);
+        v.setUint32(12, material);
+        v.setUint32(16, list.length);
+        surface.set(list, 64);
+        return surface;
+    });
     const none = words(0);
-    const made = material(blend);
+    const made = lists.map(({ blend }) => material(blend));
+    const ends = (sizes: readonly number[]) => sizes.map((_, i) => sizes.slice(0, i + 1).reduce((a, b) => a + b, 0));
     const places = floats(...corners);
-    const sections = [words(1, 1, 1, made.length * 4, ...made), places, none, none, floats(...corners.flatMap((_, i) => (i % 3 === 0 ? [0, 0] : []))), words(1, surface.length), surface].map(padded);
+    const sections = [words(1, 1, made.length, ...ends(made.map(m => m.length * 4)), ...made.flat()), places, none, none, floats(...corners.flatMap((_, i) => (i % 3 === 0 ? [0, 0] : []))), words(surfaces.length, ...ends(surfaces.map(f => f.length))), ...surfaces].map(padded);
     const head = padded(new Uint8Array([...words(0xdeadbabe, 2, 0), ...new Uint8Array(24), ...words(sections.length, 1, ...sections.map(s => s.length))]));
     return new Bytes(new Uint8Array([...head, ...sections.flatMap(s => [...s])]));
 }
+const modelOf = (corners: readonly number[], order: readonly number[], blend = 0): Bytes => modelWith(corners, [{ order, blend }]);
 
 /* wide as it is high, facing the eye, which looks from low y */
 const square = (blend = 0): Bytes => modelOf([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1], [0, 1, 2, 0, 2, 3], blend);
@@ -95,6 +102,14 @@ describe('PRIME-23, ECHOES-23: a thing’s model as a picture', () => {
         expect(red(16) / red(8)).toBeLessThan(2.1);
         expect(red(16)).toBeGreaterThan(180);
         expect(red(31)).toBeLessThanOrEqual(255);
+    });
+
+    it('draws a thing by its light where nothing else of it shows', () => {
+        const facing = [0, 1, 2, 0, 2, 3];
+        const away = [...facing].reverse();
+        const made = modelPicture(pak, modelWith([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1], [{ order: away, blend: 0 }, { order: facing, blend: ADDS }]), { format: FORMAT, view: { round: 0, up: 0 } });
+        const [r = 0, , , a] = dot(made, 128, 128);
+        expect([r > 60, a]).toEqual([true, 255]);
     });
 
     it('refuses a model seen from behind, with nothing to draw', () => {

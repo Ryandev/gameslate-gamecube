@@ -7,7 +7,11 @@ import { missions, missionSections } from './guide/missions.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { prime2Items, prime2Layouts, SKY_KEYS_TOLD, TEMPLE_KEYS_TOLD } from './inventory.js';
 import { pickupSet, pickupsOf } from './pickups.js';
-import { mappedSet, PRIME2_GAME_ID, PRIME2_MENUS_ID, visitedSet } from './source.js';
+import { LOG_COUNT, mappedSet, PRIME2_GAME_ID, PRIME2_MENUS_ID, visitedSet } from './source.js';
+import { anyArea } from '../metroid/area-bits.js';
+import { LOG_SET } from '../metroid/log-book.js';
+import { CREATURES_ID, creatureList } from '../metroid/log/creature-pages.js';
+import { LOG_BOOK_ID } from '../metroid/log/log-list.js';
 import { LISTED_ROOMS, PRIME2_WORLD_IDS, PRIME2_WORLDS } from './worlds.js';
 
 const LISTS_FILE = 'notes/lists.json';
@@ -25,6 +29,7 @@ const collectibles: CollectibleSet[] = [
     { id: 'beam-ammo', title: 'Beam Ammo Expansions', noun: 'Beam Ammo Expansion', counter: 'beamAmmoExpansions', revealWhen: HAS_BEAM_AMMO, ...fromDisc('beam-ammo') },
     { id: 'temple-keys', title: 'Dark temple keys', noun: 'dark temple key', counter: 'templeKeys', revealWhen: TEMPLE_KEYS_TOLD, ...fromDisc('temple-keys') },
     { id: 'sky-temple-keys', title: 'Sky Temple Keys', noun: 'Sky Temple Key', counter: 'skyTempleKeys', revealWhen: SKY_KEYS_TOLD, ...fromDisc('sky-temple-keys') },
+    { id: LOG_BOOK_ID, title: 'Log book', noun: 'scan', counter: 'logBook', rows: 'left', ...fromDisc(LOG_BOOK_ID) },
     { id: 'rooms', title: 'Rooms', noun: 'room', counter: 'rooms', rows: 'left', ...fromDisc('rooms') },
 ];
 
@@ -48,9 +53,10 @@ export const catalogue: Catalogue = {
         { id: 'beamAmmoExpansions', label: 'Beam Ammo Expansions', max: pickupsOf('beam-ammo'), revealWhen: HAS_BEAM_AMMO },
         { id: 'templeKeys', label: 'Dark temple keys', max: pickupsOf('temple-keys'), revealWhen: TEMPLE_KEYS_TOLD },
         { id: 'skyTempleKeys', label: 'Sky Temple Keys', max: pickupsOf('sky-temple-keys'), revealWhen: SKY_KEYS_TOLD },
+        { id: 'logBook', label: 'Log book', max: LOG_COUNT },
         { id: 'rooms', label: 'Rooms', max: LISTED_ROOMS },
     ],
-    flagSets: [HINTS_SET, ...PRIME2_WORLD_IDS.flatMap(id => [visitedSet(id), mappedSet(id), pickupSet(id)])],
+    flagSets: [HINTS_SET, LOG_SET, ...PRIME2_WORLD_IDS.flatMap(id => [visitedSet(id), mappedSet(id), pickupSet(id)])],
     inventoryLayouts: prime2Layouts(),
     counterRow: [
         { kind: 'count', counter: 'missiles' },
@@ -64,6 +70,7 @@ export const catalogue: Catalogue = {
     collectibles,
     reference: [],
     itemGuide: [...itemGuide],
+    actorNotes: { file: `notes/${CREATURES_ID}.json`, reference: creatureList(PRIME2_WORLDS.map(w => ({ id: w.id, name: w.name, revealWhen: anyArea(visitedSet(w.id), w.rooms) }))) },
     chips: [],
     pinRules: pictureRules(PICKUP_PICTURES),
     pinCategories: [

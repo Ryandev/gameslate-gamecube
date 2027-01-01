@@ -36,7 +36,7 @@ export const primeItems = (): CatalogueItem[] =>
     withPictures([...PRIME_UPGRADES.map(i => withShort(i, shorts.get(i.id))), ...PRIME_ARTIFACTS.map(i => withShort(i, i.name.replace(ARTIFACT_WORD, '')))], PICTURED);
 
 export const primeLayouts = (): CatalogueLayout[] => [
-    { kind: 'counters', id: 'found', title: 'Found so far', counters: ['energyTanks', 'missileExpansions', 'powerBombExpansions', 'rooms'] },
+    { kind: 'counters', id: 'found', title: 'Found so far', counters: ['energyTanks', 'missileExpansions', 'powerBombExpansions', 'logBook', 'rooms'] },
     ...GROUPS.map(g => ({ kind: 'slotGrid' as const, id: g.id, title: g.title, columns: g.columns, slots: Object.keys(g.slots) })),
     { kind: 'slotGrid', id: 'artifacts', title: 'Chozo Artifacts', columns: 6, slots: PRIME_ARTIFACTS.map(a => a.id), revealWhen: ARTIFACTS_TOLD },
 ];

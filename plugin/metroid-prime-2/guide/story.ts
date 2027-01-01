@@ -57,8 +57,8 @@ export interface StoryPlace {
     readonly doneOnceTaken?: true;
     /** the next place's hint, when it is raised here before what lies here is taken: no sign that she has it */
     readonly raisesFirst?: number;
-    /** Next between the fight won there and its prize taken */
-    readonly prize?: string;
+    /** Next between the fight won there and its prize taken, and the boss's page (creatures.ts) for its picture */
+    readonly prize?: { readonly title: string; readonly boss: string };
     readonly errands?: readonly Errand[];
 }
 

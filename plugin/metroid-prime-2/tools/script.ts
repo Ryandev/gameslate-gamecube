@@ -87,11 +87,11 @@ function eachObject(room: ByteRange, visit: (kind: string, c: Cursor) => void): 
     }
 }
 
-/** Every object of the wanted kinds in a room's script, on any of its layers. */
-export function readObjects(room: ByteRange, wanted: readonly string[]): ScriptObject[] {
+/** Every object of the wanted kinds in a room's script, on any of its layers; with none named, of them all. */
+export function readObjects(room: ByteRange, wanted?: readonly string[]): ScriptObject[] {
     const found: ScriptObject[] = [];
     eachObject(room, (kind, c) => {
-        if (wanted.includes(kind)) found.push(readObject(c, kind));
+        if (wanted?.includes(kind) ?? true) found.push(readObject(c, kind));
     });
     return found;
 }
@@ -140,7 +140,8 @@ function editorOf({ id, properties }: ScriptObject): Properties {
     return readProperties(new Cursor(editor));
 }
 
-function placeOf(o: ScriptObject): Vec3 {
+/** Where an object is, in the game's axes. */
+export function placeOf(o: ScriptObject): Vec3 {
     const { id } = o;
     const transform = editorOf(o).get(PROPERTY.transform);
     guardNotNull(transform, () => `object 0x${id.toString(16)} has no place`);

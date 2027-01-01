@@ -11,7 +11,10 @@ import { PRIME_US_BUILD } from '../source.js';
 import { PRIME_WORLDS, type PrimeWorld } from '../worlds.js';
 import { buildWorldMap, levelsNamed, readRoomPlaces, readRooms, roomsToRead } from './area-map.js';
 import { buildLists, LISTS_ID } from './lists.js';
+import { CREATURES_ID } from '../../metroid/log/creature-pages.js';
+import { LOG_BOOK_ID } from '../../metroid/log/log-list.js';
 import { PICTURES_ID } from '../../metroid/models/item-pictures.js';
+import { buildCreatures, logBookRows } from './book.js';
 import { buildPictures } from './pictures.js';
 import { openPrimePak } from './pak.js';
 
@@ -50,10 +53,12 @@ function buildMarks(disc: GcDisc, world: PrimeWorld): AssetOutput[] {
     return [{ kind: 'location', id: world.id, location }, ...navsOf(world.id, floors, readWays(pak, world, placed), walkAreas(rooms, frame))];
 }
 
-const buildListsFile = (disc: GcDisc): AssetOutput => ({
+const namedWorlds = (disc: GcDisc) => PRIME_WORLDS.map(world => ({ world, rooms: readRoomPlaces(openPrimePak(disc.open(world.pak)), world) }));
+
+const buildListsFile = (disc: GcDisc, named = namedWorlds(disc)): AssetOutput => ({
     kind: 'notes',
     id: LISTS_ID,
-    json: JSON.stringify(buildLists(PRIME_WORLDS.map(world => ({ world, rooms: readRoomPlaces(openPrimePak(disc.open(world.pak)), world) })))),
+    json: JSON.stringify({ ...buildLists(named), [LOG_BOOK_ID]: logBookRows(disc, named) }),
 });
 
 export const primeExtractor = (): AssetExtractor => ({
@@ -66,8 +71,9 @@ export const primeExtractor = (): AssetExtractor => ({
                     ...levelsNamed(w).map(l => ({ id: `${FLOOR}${l.id}`, label: `Map: ${w.name}, ${l.name}`, locations: [w.id] })),
                     { id: `${MAP}${w.id}`, label: `Map: ${w.name}, its marks`, locations: [w.id] },
                 ]),
-                { id: LISTS_ID, label: 'Lists: rooms, tanks, expansions and artifacts' },
+                { id: LISTS_ID, label: 'Lists: rooms, tanks, expansions, artifacts and the log book' },
                 { id: PICTURES_ID, label: 'Pictures: what there is to pick up' },
+                { id: CREATURES_ID, label: 'Creatures: where each lives, and its picture' },
             ],
             notes: [],
         };
@@ -78,6 +84,7 @@ export const primeExtractor = (): AssetExtractor => ({
         const disc = openGcDisc(file);
         if (id === LISTS_ID) return [buildListsFile(disc)];
         if (id === PICTURES_ID) return buildPictures(disc);
+        if (id === CREATURES_ID) return buildCreatures(disc, namedWorlds(disc));
         const world = PRIME_WORLDS.find(w => id === `${MAP}${w.id}` || levelsNamed(w).some(l => id === `${FLOOR}${l.id}`));
         guard(world !== undefined, `Metroid Prime has no part ${id}`);
         if (id.startsWith(FLOOR)) return buildFloor(disc, world, id.slice(FLOOR.length));

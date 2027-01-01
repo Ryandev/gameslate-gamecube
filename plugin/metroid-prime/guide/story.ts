@@ -1,5 +1,5 @@
 import { guardNotNull, type Condition } from '@mabelguide/sdk';
-import { areaBit } from '../../metroid/area-bits.js';
+import { anyArea, areaBit } from '../../metroid/area-bits.js';
 import { hintDone, hintRaised, hintShown } from '../../metroid/hints.js';
 import type { Sign } from '../../metroid/pictures.js';
 import { visitedSet } from '../source.js';
@@ -19,9 +19,6 @@ import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
  * not have met.
  */
 
-const ANY_BIT = 0xff;
-const BITS_PER_BYTE = 8;
-
 function worldOf(id: PrimeWorldId): PrimeWorld {
     const world = PRIME_WORLDS.find(w => w.id === id);
     guardNotNull(world, `metroid-prime: no world ${id}`);
@@ -33,7 +30,7 @@ export const beenIn = (world: PrimeWorldId, room: number): Condition => ({ bit: 
 
 /** Samus has been in any room of that world. */
 export function beenTo(id: PrimeWorldId): Condition {
-    return { any: Array.from({ length: Math.ceil(worldOf(id).rooms / BITS_PER_BYTE) }, (_, index): Condition => ({ bit: { set: visitedSet(id), index, mask: ANY_BIT } })) };
+    return anyArea(visitedSet(id), worldOf(id).rooms);
 }
 
 export type StoryChapterId = 'ruins' | 'fire-and-snow' | 'further-in' | 'under-water' | 'mines' | 'last-doors' | 'artifacts';
@@ -85,7 +82,7 @@ export interface StoryPlace {
      */
     readonly later?: readonly number[];
     /** the hint that the fall of the place's boss raises, and Next until what it left is picked up */
-    readonly fightWon?: { readonly hint: number; readonly title: string };
+    readonly fightWon?: { readonly hint: number; readonly title: string; /** the boss's page (creatures.ts), for its picture */ readonly boss: string };
     /** Next once the place is named, until each is held or the place is done with without it */
     readonly errands?: readonly Errand[];
     /** every upgrade its text asks for, and no more than the way there takes */
@@ -94,7 +91,7 @@ export interface StoryPlace {
     readonly upgrade?: { readonly item: string; readonly object: number };
 }
 
-const has = (item: string): Condition => ({ has: item });
+export const has = (item: string): Condition => ({ has: item });
 
 /* true with the game's hints switched off too, which would show none */
 const WAIT = 'If you haven’t found the way after a while, this page names the place.';
@@ -169,7 +166,7 @@ export const STORY: readonly StoryPlace[] = [
         done: has('varia-suit'),
         /* not 11: the boss's fall raises it before the prize, and the caverns' other elevator drops it */
         later: [13],
-        fightWon: { hint: 11, title: 'Take what you won in the ruins' },
+        fightWon: { hint: 11, title: 'Take what you won in the ruins', boss: 'flaahgra' },
         needs: ['morph-ball-bomb'],
         upgrade: { item: 'varia-suit', object: 0x2528ee },
     },
@@ -269,7 +266,7 @@ export const STORY: readonly StoryPlace[] = [
         text: 'A door on the way has no power. A worn statue over it hides the conduit: break it with a Super Missile, which the Charge Beam fires. Then see the conduit with the Thermal Visor and charge it with the Wave Beam. A big fight waits in the cave.',
         done: has('spider-ball'),
         later: [21],
-        fightWon: { hint: 20, title: 'Take what you won in the ice' },
+        fightWon: { hint: 20, title: 'Take what you won in the ice', boss: 'thardus' },
         errands: [
             {
                 id: 'observatory',
@@ -428,7 +425,7 @@ export const STORY: readonly StoryPlace[] = [
         text: 'It is at the bottom of the mines. Melt the ice off the lock over the door with the Plasma Beam. Save first, for a very hard fight waits inside.',
         /* the next hint comes as the boss falls, before the suit is hers, so it says nothing */
         done: { any: [has('phazon-suit'), beenTo('impact-crater')] },
-        fightWon: { hint: 31, title: 'Take what you won in the mines' },
+        fightWon: { hint: 31, title: 'Take what you won in the mines', boss: 'omega_pirate' },
         needs: ['power-bomb', 'plasma-beam', 'x-ray-visor'],
         upgrade: { item: 'phazon-suit', object: 0x1a04b8 },
     },

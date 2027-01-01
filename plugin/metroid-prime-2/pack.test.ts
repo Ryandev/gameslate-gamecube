@@ -1,4 +1,5 @@
-import { checkCatalogue, evaluate, layoutCounterIds, spoilerProblems, spoilerView, type LocationMeta } from '@mabelguide/sdk';
+import { CREATURES } from './guide/creatures.js';
+import { actorLabelToSlug, checkCatalogue, evaluate, layoutCounterIds, spoilerProblems, spoilerView, type LocationMeta } from '@mabelguide/sdk';
 import { playAsNext } from '@mabelguide/sdk/testing';
 import { describe, expect, it } from 'vitest';
 import { fakePrime2Mem1, fakePrime2Memory, type FakePrime2 } from './fixtures/fake-prime2.js';
@@ -57,7 +58,7 @@ describe('ECHOES-16: the catalogue', () => {
     });
 
     it('lists only the missiles and rooms still to find', () => {
-        expect(catalogue.collectibles.filter(set => set.rows === 'left').map(set => set.id)).toEqual(['missiles', 'rooms']);
+        expect(catalogue.collectibles.filter(set => set.rows === 'left').map(set => set.id)).toEqual(['missiles', 'log-book', 'rooms']);
     });
 
     it('draws every item once, each with a short name', () => {
@@ -170,8 +171,9 @@ describe('ECHOES-23, ECHOES-26, ECHOES-27: pictures and pages', () => {
     });
 
     it('most steps have a picture, and each picture is one Build makes', () => {
+        const bosses = CREATURES.flatMap(w => (w.isBoss && !w.noPicture ? [actorLabelToSlug(w.title ?? w.of[0] ?? '')] : []));
         const steps = (catalogue.walkthrough?.chapters ?? []).flatMap(c => c.steps);
         expect(steps.filter(s => s.shows).length / steps.length).toBeGreaterThanOrEqual(0.69);
-        for (const s of steps) for (const show of s.shows ?? []) expect('item' in show ? icons.get(show.item) : 'icon' in show && show.icon in SIGNS, s.id).toBeTruthy();
+        for (const s of steps) for (const show of s.shows ?? []) expect('item' in show ? icons.get(show.item) : 'actor' in show ? bosses.includes(show.actor) : show.icon in SIGNS, s.id).toBeTruthy();
     });
 });

@@ -22,7 +22,7 @@ const picture = (of: Parameters<typeof stepShows>[0]) => stepShows(of, PICTURED)
 const lookId = (id: string): string => `before-${id}`;
 
 /** What is left to do where the boss has fallen and its prize still lies. */
-function prizeStep(p: StoryPlace, title: string, won: Condition, behind: Condition): WalkthroughStep {
+function prizeStep(p: StoryPlace, { title, boss }: NonNullable<StoryPlace['fightWon']>, won: Condition, behind: Condition): WalkthroughStep {
     return {
         id: `${p.id}-prize`,
         title,
@@ -31,6 +31,7 @@ function prizeStep(p: StoryPlace, title: string, won: Condition, behind: Conditi
         pinId: storyPin(p).pinId,
         done: behind,
         revealWhen: won,
+        shows: [{ actor: boss }],
     };
 }
 
@@ -68,7 +69,7 @@ function placeSteps(p: StoryPlace): WalkthroughStep[] {
             ...(p.needs ? { needs: [...p.needs] } : {}),
             ...picture({ sign: storyPin(p).kind === 'lift' ? 'elevator' : undefined, items: p.needs ?? [] }),
         },
-        ...(p.fightWon && won ? [prizeStep(p, p.fightWon.title, won, behind)] : []),
+        ...(p.fightWon && won ? [prizeStep(p, p.fightWon, won, behind)] : []),
     ];
 }
 

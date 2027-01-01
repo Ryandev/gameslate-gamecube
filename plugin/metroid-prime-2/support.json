@@ -35,10 +35,13 @@
         "beamAmmoExpansions",
         "templeKeys",
         "skyTempleKeys",
+        "logBook",
         "rooms"
     ],
     "icons": "rom",
-    "reference": [],
+    "reference": [
+        "creatures"
+    ],
     "links": [],
     "features": {
         "map.follow": {
@@ -211,8 +214,8 @@
             "seen": "Every place of the story lists what each door into it asks for, held to the disc; its text says the rest."
         },
         "missions.collectibles": {
-            "state": "partial",
-            "note": "Tanks, expansions, keys and rooms, but not the scans of the log book."
+            "state": "yes",
+            "seen": "Tanks, expansions, keys, rooms and the log book: as many scans tick as the game itself counts, on a shared save."
         },
         "missions.showOnMap": {
             "state": "partial",
@@ -240,16 +243,20 @@
             "state": "no"
         },
         "ref.enemies": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Every creature of the game’s own log book (the disc tests)."
         },
         "ref.enemyPictures": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Their own models, built from the disc; each was looked at beside its name."
         },
         "ref.enemyWeaknesses": {
-            "state": "no"
+            "state": "yes",
+            "seen": "In each creature’s own line."
         },
         "ref.enemyFilters": {
-            "state": "no"
+            "state": "yes",
+            "seen": "By area, starting where she is, and the bosses by themselves."
         },
         "ref.storySoFar": {
             "state": "no"
@@ -261,7 +268,8 @@
             "state": "no"
         },
         "ref.fillsInAsYouPlay": {
-            "state": "no"
+            "state": "yes",
+            "seen": "A creature gets its name once she has been where it lives, or has scanned it."
         },
         "chat.knowsYourGame": {
             "state": "yes",

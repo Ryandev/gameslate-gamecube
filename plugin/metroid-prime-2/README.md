@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Metroid Prime 2: Echoes](README.md) | `G2ME01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | wayfind UI |
+| [Metroid Prime 2: Echoes](README.md) | `G2ME01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (1), wayfind UI |
 
-**2.5 stars: 51%**
+**3 stars: 58%**
 
-Map 15 of 31, Items 7 of 8, Missions 1 of 7, Manual 0 of 14, Chat 1 of 3
+Map 15 of 31, Items 7 of 8, Missions 2 of 7, Manual 5 of 14, Chat 1 of 3
 
 Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
 
@@ -111,11 +111,15 @@ doors, Samus's place and the reads of the game's own lists.
 - **Missions:** eight chapters. Next is the place the game's own hints send Samus to, read from its record
   of them, and goes on when the record or the item she won says so.
 - **Side Quests:** what she passed by, and the nine Sky Temple Keys with their count.
-- **Reference** is not written yet.
+- **Creatures, in Ref:** how each is beaten, the rooms it lives in, its health and its picture, and the bosses by
+  themselves. One gets its name once Samus has been where it lives, or has scanned it. Ten of the 81 have no picture, and
+  42 no health: bosses of several forms, and where the disc gives more than one number or none that beats it.
+- **The log book**, on the Items tab: what is left to scan and where. As many tick as the game itself counts.
 
 ## Limitations
 
-- **Not tracked:** bosses and enemies, scans, and the doors and gates already opened.
+- **Not tracked:** bosses and enemies while she plays, and the doors and gates already opened.
+- **Not shown:** in Ref, the buttons, the moves and the story so far, which aren’t written yet.
 - **Not shown:** five rooms of the ending, one with nothing to stand in, and three copies of the Main Energy
   Controller that only cutscenes use. While one plays, the Map has no room to put Samus in.
 - **Not shown:** the levels inside one tall room (the Main Energy Controller): the highest ground is drawn, over
@@ -167,6 +171,8 @@ follows rests on that one and on a new game. A second save, with a change the ga
   those state checked by the compiler (`addresses.test.ts`, 2026-12-30).
 - **The disc:** every room of the five worlds read on the disc above, the pickups' table compared with it
   row by row, each one's record found in the list the game saves (`tools/disc.test.ts`, 2026-12-30).
+- **The log book:** on that save and the new game as many scans tick as the game itself counts, and every creature
+  has its page (`tools/book.disc.test.ts`, 2027-01-01).
 - **The ways between rooms, the Map Stations and the pictures** as Build makes them (`tools/ways.disc.test.ts`,
   2027-01-01): the doors a route goes by are those of the walk below.
 - **The way to each place:** walked room by room over the disc's own doorways, portals and elevators, from the

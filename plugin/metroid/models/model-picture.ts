@@ -1,4 +1,4 @@
-import { guard, type Bytes } from '@mabelguide/sdk';
+import { guardNotNull, type Bytes } from '@mabelguide/sdk';
 import type { RgbaImage } from '../../gamecube/bti.js';
 import type { Vec3 } from '../cursor.js';
 import type { Pak } from '../pak.js';
@@ -46,33 +46,37 @@ function facing({ round, up }: View): (points: Float32Array) => void {
 
 /** The model whole in a square, clear round it. */
 export function modelPicture(pak: Pak, file: Bytes, { format, view = VIEW }: { readonly format: RoomFormat; readonly view?: View }): RgbaImage {
-    return scratch(() => {
-        const plain = readObjectModel(file, format, facing(view));
-        /* a thing made of light alone is drawn by it */
-        const shapes = plain.of.length > 0 ? plain : readObjectModel(file, format, facing(view), true);
-        guard(shapes.of.length > 0, 'a model with nothing to see');
-        const [low, high]: [[number, number, number], [number, number, number]] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
-        for (let i = 0; i < shapes.corners.length; i += CORNER_VALUES)
-            for (const axis of [0, 1, 2] as const) {
-                low[axis] = Math.min(low[axis], shapes.corners[i + axis] ?? 0);
-                high[axis] = Math.max(high[axis], shapes.corners[i + axis] ?? 0);
-            }
-        const light = lightPiece(shapes, LAMPS);
-        const model: RoomModel = { ...shapes, materials: shapes.materials.map(m => m && { ...m, light: { texture: -1, coordinates: 0 } }) };
-        const shared = textureCache(pak);
-        const own: TextureOf = () => ({ at: put(light.pixels), width: light.width, height: light.height });
-        /** What is in a box of the picture's plane, as large as it goes. */
-        const draw = (box: Box): RgbaImage => {
-            const scale = (SIDE - 2 * EDGE) / Math.max(box.right - box.left, box.top - box.bottom);
-            const window = { left: 0, top: 0, width: SIDE, height: SIDE, scale, tx: SIDE / 2 - ((box.left + box.right) / 2) * scale, ty: SIDE / 2 + ((box.bottom + box.top) / 2) * scale };
-            const canvas = { pixels: blank(SIDE * SIDE * 4), owner: blank(SIDE * SIDE), width: SIDE };
-            drawRoom(window, { model, ground: overAll(low, high), shared, own }, [{ canvas, rank: 1 }]);
-            return { width: SIDE, height: SIDE, pixels: read(canvas.pixels, SIDE * SIDE * 4) };
-        };
-        const whole: Box = { left: low[0], right: high[0], bottom: low[1], top: high[1] };
-        /* a part that isn't seen takes room too: the second drawing is of what the first shows */
-        return lightened(draw(seenIn(draw(whole), whole)));
-    });
+    /* a thing made of light alone, or of light over what is clear, is drawn by its light */
+    const picture = scratch(() => drawn(pak, readObjectModel(file, format, facing(view)))) ?? scratch(() => drawn(pak, readObjectModel(file, format, facing(view), true)));
+    guardNotNull(picture, 'a model with nothing to see');
+    return picture;
+}
+
+/** A model's shapes in a square; none where nothing of them shows. */
+function drawn(pak: Pak, shapes: RoomModel): RgbaImage | undefined {
+    if (shapes.of.length === 0) return undefined;
+    const [low, high]: [[number, number, number], [number, number, number]] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
+    for (let i = 0; i < shapes.corners.length; i += CORNER_VALUES)
+        for (const axis of [0, 1, 2] as const) {
+            low[axis] = Math.min(low[axis], shapes.corners[i + axis] ?? 0);
+            high[axis] = Math.max(high[axis], shapes.corners[i + axis] ?? 0);
+        }
+    const light = lightPiece(shapes, LAMPS);
+    const model: RoomModel = { ...shapes, materials: shapes.materials.map(m => m && { ...m, light: { texture: -1, coordinates: 0 } }) };
+    const shared = textureCache(pak);
+    const own: TextureOf = () => ({ at: put(light.pixels), width: light.width, height: light.height });
+    /** What is in a box of the picture's plane, as large as it goes. */
+    const draw = (box: Box): RgbaImage => {
+        const scale = (SIDE - 2 * EDGE) / Math.max(box.right - box.left, box.top - box.bottom);
+        const window = { left: 0, top: 0, width: SIDE, height: SIDE, scale, tx: SIDE / 2 - ((box.left + box.right) / 2) * scale, ty: SIDE / 2 + ((box.bottom + box.top) / 2) * scale };
+        const canvas = { pixels: blank(SIDE * SIDE * 4), owner: blank(SIDE * SIDE), width: SIDE };
+        drawRoom(window, { model, ground: overAll(low, high), shared, own }, [{ canvas, rank: 1 }]);
+        return { width: SIDE, height: SIDE, pixels: read(canvas.pixels, SIDE * SIDE * 4) };
+    };
+    const whole: Box = { left: low[0], right: high[0], bottom: low[1], top: high[1] };
+    /* a part that isn't seen takes room too: the second drawing is of what the first shows */
+    const seen = seenIn(draw(whole), whole);
+    return seen && lightened(draw(seen));
 }
 
 /** A box of the plane the picture is on, in the model's units, up the picture. */
@@ -83,15 +87,15 @@ interface Box {
     readonly top: number;
 }
 
-/** The part of the box a picture of it shows anything in. */
-function seenIn({ pixels }: RgbaImage, box: Box): Box {
+/** The part of the box a picture of it shows anything in, if it shows any. */
+function seenIn({ pixels }: RgbaImage, box: Box): Box | undefined {
     let [left, right, top, bottom] = [SIDE, -1, SIDE, -1];
     for (let i = 0; i < SIDE * SIDE; i++) {
         if (!pixels[i * 4 + 3]) continue;
         const [x, y] = [i % SIDE, Math.floor(i / SIDE)];
         [left, right, top, bottom] = [Math.min(left, x), Math.max(right, x), Math.min(top, y), Math.max(bottom, y)];
     }
-    guard(right >= 0, 'a model with nothing to see');
+    if (right < 0) return undefined;
     const unit = Math.max(box.right - box.left, box.top - box.bottom) / (SIDE - 2 * EDGE);
     const [midX, midY] = [(box.left + box.right) / 2, (box.bottom + box.top) / 2];
     const [acrossAt, upAt] = [(x: number) => midX + (x - SIDE / 2) * unit, (y: number) => midY - (y - SIDE / 2) * unit];

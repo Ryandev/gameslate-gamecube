@@ -49,11 +49,11 @@ export interface ScriptObject {
     /** its id in its room, its layer among its bits */
     readonly id: number;
     readonly links: readonly ScriptLink[];
-    /** at the first of its properties after its editor name */
+    /** at the first of its properties after its editor name, and ending with them */
     readonly properties: Cursor;
 }
 
-function readObject(kind: number, c: Cursor): ScriptObject {
+function readObject(kind: number, c: Cursor, end: number): ScriptObject {
     const id = c.u32();
     const links = c.list(c.u32(), () => {
         c.skip(4);
@@ -62,8 +62,7 @@ function readObject(kind: number, c: Cursor): ScriptObject {
     c.u32();
     const nameEnd = c.bytes.indexOf(0, c.at);
     guard(nameEnd >= 0, "an object's name has no end");
-    c.at = nameEnd + 1;
-    return { kind, id, links, properties: c };
+    return { kind, id, links, properties: new Cursor(c.bytes.subarray(0, end), nameEnd + 1) };
 }
 
 /** What `read` makes of every object of the wanted kinds in a room's script, on any of its layers. */
@@ -83,7 +82,7 @@ export function readObjects<T>(room: ByteRange, wanted: (kind: number) => boolea
             c.skip(1);
             const next = c.u32();
             const end = c.at + next;
-            if (wanted(kind)) found.push(read(readObject(kind, c)));
+            if (wanted(kind)) found.push(read(readObject(kind, c, end)));
             c.at = end;
         }
         layerAt += size;

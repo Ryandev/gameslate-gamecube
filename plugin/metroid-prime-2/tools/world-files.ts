@@ -1,5 +1,5 @@
 /*! Derived from PrimeDecomp/echoes (CC0-1.0): the MLVL, MAPA and string-table layouts as its CWorld, CMapArea and CStringTable read them */
-import { guard, type Bytes } from '@mabelguide/sdk';
+import { guard, guardNotNull, type Bytes } from '@mabelguide/sdk';
 import type { ByteRange } from '../../gamecube/disc.js';
 import { Cursor, type Affine3, type Vec3 } from '../../metroid/cursor.js';
 import { openPak, type Pak } from '../../metroid/pak.js';
@@ -15,14 +15,14 @@ const MLVL_VERSION = 23;
 /** One of this game's archives: its packed resources are LZO's. */
 export const openPrime2Pak = (file: ByteRange): Pak => openPak(file, LZO_CHUNKS);
 
-/** A string table's first string in its first language (a room's or a world's name). */
-export function firstString(strg: Bytes): string {
+/** A string table's strings in its first language. */
+export function stringsOf(strg: Bytes): string[] {
     const c = new Cursor(strg);
     guard(c.u32() === STRG_MAGIC, 'not a string table');
     const version = c.u32();
     guard(version <= 1, () => `a string table of version ${version}`);
     const languages = c.u32();
-    c.skip(4);
+    const count = c.u32();
     /* a language's entry is {code, offset, size}, without the size in version 0 */
     c.skip(4);
     const offset = c.u32();
@@ -36,10 +36,20 @@ export function firstString(strg: Bytes): string {
     /* version 0's strings start with their size */
     if (version === 0) c.skip(4);
     const strings = c.at;
-    c.at = strings + c.u32();
-    let text = '';
-    for (let unit = c.u16(); unit !== 0; unit = c.u16()) text += String.fromCharCode(unit);
-    return text;
+    return Array.from({ length: count }, (_, i) => {
+        c.at = strings + i * 4;
+        c.at = strings + c.u32();
+        let text = '';
+        for (let unit = c.u16(); unit !== 0; unit = c.u16()) text += String.fromCharCode(unit);
+        return text;
+    });
+}
+
+/** The first of them: a room's or a world's name. */
+export function firstString(strg: Bytes): string {
+    const [first] = stringsOf(strg);
+    guardNotNull(first, 'a string table of no strings');
+    return first;
 }
 
 export interface WorldRoom {

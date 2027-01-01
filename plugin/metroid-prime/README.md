@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Metroid Prime](README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | wayfind UI |
+| [Metroid Prime](README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (1), wayfind UI |
 
-**2.5 stars: 53%**
+**3 stars: 59%**
 
-Map 16 of 30, Items 8 of 8, Missions 1 of 7, Manual 0 of 14, Chat 1 of 3
+Map 16 of 30, Items 8 of 8, Missions 2 of 7, Manual 5 of 14, Chat 1 of 3
 
 Not in this game: People (There is nobody to talk to); Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
 
@@ -72,12 +72,17 @@ fast PC; on four cores, more time and less memory.
   artifacts with their count, two Energy Tanks and the Charge Beam, which the game's hints lead to,
   and any upgrade the story went on without. The Charge Beam isn't optional: the way to the
   Quarantine Cave needs it, so Next marks its room, and the Super Missile's, before the cave (PRIME-17).
-- **Reference** is not written yet.
+- **Creatures, in Ref:** how each is beaten, the rooms it lives in, its health and its picture, and the bosses by
+  themselves. One gets its name once Samus has been where it lives, or has scanned it. Five have no picture, and 20 of the 72
+  no health: where the disc gives more than one number, or none that beats it.
+- **The log book**, on the Items tab: what is left to scan and where, and what can't be had later: the frigate's, and a boss's
+  outside its fight. As many tick as the game itself counts.
 
 ## Limitations
 
-- **Not tracked:** scans and the log book, bosses and enemies, doors already opened, and pickups on
-  the frigate, which has none that last.
+- **Not tracked:** bosses and enemies while she plays, doors already opened, and pickups on the frigate, which
+  has none that last.
+- **Not shown:** in Ref, the buttons, the moves and the story so far, which aren’t written yet.
 - **Not shown:** the name of the room Samus is in.
 - **Not shown:** the levels inside one tall room: the highest ground is drawn, over whatever is under it. Nor
   what comes and goes: doors, crates, gates, water, and a bridge the story raises.
@@ -119,7 +124,8 @@ fast PC; on four cores, more time and less memory.
 - **Run before release:** the tests that need the player's own files, which CI skips:
   `tools/disc.test.ts` (`PRIME_DISC`: every pickup, elevator, and which room each hint names and
   what raises and drops it), `tools/ways.disc.test.ts` (the ways between rooms, the Map Stations and the
-  pictures), `tools/real-rooms.disc.test.ts` (every room's ground at its doorways, and every
+  pictures), `tools/book.disc.test.ts` (the log book and the creatures: with `PRIME_SNAPSHOTS`, that as many scans tick
+  as the game counts), `tools/real-rooms.disc.test.ts` (every room's ground at its doorways, and every
   floor's picture), `snapshots.test.ts` (`PRIME_SNAPSHOTS`: the saves above) and
   `addresses.test.ts` (`PRIME_DECOMP` and `PRIME_CLANG`: the struct offsets).
 - **Not seen in play:** the Map with the rooms themselves (2026-12-30), which has only been looked at beside

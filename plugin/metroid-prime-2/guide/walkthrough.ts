@@ -57,7 +57,7 @@ function placeSteps(p: StoryPlace): WalkthroughStep[] {
             ...pictureOf(p),
         },
         ...(won && p.prize !== undefined
-            ? [{ id: `${p.id}-prize`, title: p.prize, text: 'The fight here is won. What it was for is still in the room: pick it up before you go.', locationId: p.world, pinId, done: behind, revealWhen: won }]
+            ? [{ id: `${p.id}-prize`, title: p.prize.title, text: 'The fight here is won. What it was for is still in the room: pick it up before you go.', locationId: p.world, pinId, done: behind, revealWhen: won, shows: [{ actor: p.prize.boss }] }]
             : []),
     ];
 }

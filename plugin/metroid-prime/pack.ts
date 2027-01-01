@@ -6,7 +6,11 @@ import { walkthrough } from './guide/walkthrough.js';
 import { HINTS_SET } from '../metroid/hints.js';
 import { pictureRules } from '../metroid/pictures.js';
 import { PICKUP_PICTURES } from './pictures.js';
-import { mappedSet, PRIME_GAME_ID, PRIME_MENUS_ID, visitedSet } from './source.js';
+import { LOG_COUNT, mappedSet, PRIME_GAME_ID, PRIME_MENUS_ID, visitedSet } from './source.js';
+import { anyArea } from '../metroid/area-bits.js';
+import { LOG_SET } from '../metroid/log-book.js';
+import { CREATURES_ID, creatureList } from '../metroid/log/creature-pages.js';
+import { LOG_BOOK_ID } from '../metroid/log/log-list.js';
 import { pickupSet, pickupsOf } from './pickups.js';
 import { LISTED_ROOMS, PRIME_WORLD_IDS, PRIME_WORLDS } from './worlds.js';
 
@@ -20,6 +24,7 @@ const collectibles: CollectibleSet[] = [
     { id: 'missiles', title: 'Missile Expansions', noun: 'Missile Expansion', counter: 'missileExpansions', rows: 'left', ...fromDisc('missiles') },
     { id: 'power-bombs', title: 'Power Bomb Expansions', noun: 'Power Bomb Expansion', counter: 'powerBombExpansions', ...fromDisc('power-bombs') },
     { id: 'artifacts', title: 'Chozo Artifacts', noun: 'Chozo Artifact', counter: 'artifacts', revealWhen: ARTIFACTS_TOLD, ...fromDisc('artifacts') },
+    { id: LOG_BOOK_ID, title: 'Log book', noun: 'scan', counter: 'logBook', rows: 'left', ...fromDisc(LOG_BOOK_ID) },
     { id: 'rooms', title: 'Rooms', noun: 'room', counter: 'rooms', rows: 'left', ...fromDisc('rooms') },
 ];
 
@@ -37,9 +42,10 @@ export const catalogue: Catalogue = {
         { id: 'missileExpansions', label: 'Missile Expansions', max: pickupsOf('missiles') },
         { id: 'powerBombExpansions', label: 'Power Bomb Expansions', max: pickupsOf('power-bombs'), revealWhen: { has: 'power-bomb' } },
         { id: 'artifacts', label: 'Chozo Artifacts', max: pickupsOf('artifacts'), revealWhen: ARTIFACTS_TOLD },
+        { id: 'logBook', label: 'Log book', max: LOG_COUNT },
         { id: 'rooms', label: 'Rooms', max: LISTED_ROOMS },
     ],
-    flagSets: [HINTS_SET, ...PRIME_WORLD_IDS.flatMap(id => [visitedSet(id), mappedSet(id), pickupSet(id)])],
+    flagSets: [HINTS_SET, LOG_SET, ...PRIME_WORLD_IDS.flatMap(id => [visitedSet(id), mappedSet(id), pickupSet(id)])],
     inventoryLayouts: primeLayouts(),
     counterRow: [
         { kind: 'count', counter: 'missiles' },
@@ -52,6 +58,7 @@ export const catalogue: Catalogue = {
     collectibles,
     reference: [],
     itemGuide: [...itemGuide],
+    actorNotes: { file: `notes/${CREATURES_ID}.json`, reference: creatureList(PRIME_WORLDS.map(w => ({ id: w.id, name: w.name, revealWhen: anyArea(visitedSet(w.id), w.rooms) }))) },
     chips: [],
     pinRules: pictureRules(PICKUP_PICTURES),
     pinCategories: [

@@ -1,9 +1,10 @@
 /*! Derived from PrimeDecomp/prime (CC0-1.0): field meanings from its CStateManager, CGameState, CWorldState, CMapWorldInfo and CPlayerState headers */
 import { guard, type Bytes, type GameState } from '@mabelguide/sdk';
 import type { GameMemory, GamePlugin } from '@mabelguide/sdk/plugin';
-import { countBits, wordBytes } from '../metroid/area-bits.js';
+import { countBits, packBits, wordBytes } from '../metroid/area-bits.js';
 import { positionOf, TRANSFORM_BYTES } from '../metroid/axes.js';
 import { HINTS_SET, readHints } from '../metroid/hints.js';
+import { LOG_SET, readScans } from '../metroid/log-book.js';
 import { Reader, RSTL, sampleWhole } from '../metroid/reader.js';
 import { PRIME_CONSTANTS, PRIME_OFFSETS as O, PRIME_SIZES, PRIME_SYMBOLS } from './addresses.js';
 import { PRIME_ARTIFACTS, PRIME_ENERGY_TANKS, PRIME_MISSILES, PRIME_POWER_BOMBS, PRIME_UPGRADES } from './items.js';
@@ -20,6 +21,9 @@ const MAX_WORLDS = 32;
 const MAX_RELAYS = 512;
 /** The disc's list of hints is this long, and the save's is made from it. */
 export const HINT_COUNT = 32;
+/** So are its list of scans, and the log book's own, which the game's count is of. */
+export const SCAN_COUNT = 846;
+export const LOG_COUNT = 115;
 const TANK_ENERGY = 100;
 
 export interface PrimeWorldSave {
@@ -43,6 +47,8 @@ export interface PrimeRaw {
     readonly player: Bytes;
     /** how far each of the game's hints has got, a HINT_STATE each */
     readonly hints: readonly number[];
+    /** whether each scan is complete, in the order of the game's list */
+    readonly scans: readonly boolean[];
     /** the world being played, once it runs and Samus is in it */
     readonly play: { readonly area: number; readonly transform: Bytes } | null;
 }
@@ -93,14 +99,17 @@ export function readPrimeRaw(memory: GameMemory): PrimeRaw | 'no-game' | null {
         guard(count <= MAX_WORLDS, () => `metroid-prime: ${count} worlds in the save`);
         const playerState = shared(r, gameState + O.gs_playerState);
         const hints = readHints(r, gameState + O.gs_hints, { game: PRIME_GAME_ID, hintBytes: PRIME_SIZES.SHintState });
+        const scans = readScans(r, playerState + O.ps_scans, (scan, at) => scan.readFloatBE(at) >= 1);
         const play = readPlay(r, playerState, mlvl);
         /* a short list reads as hints never raised or unknown, and Next would name a place far along */
         guard(play === null || !findPrimeWorld(mlvl) || hints.length === HINT_COUNT, () => `metroid-prime: ${hints.length} hints in play, not ${HINT_COUNT}`);
+        guard(play === null || !findPrimeWorld(mlvl) || scans.length === SCAN_COUNT, () => `metroid-prime: ${scans.length} scans in play, not ${SCAN_COUNT}`);
         return {
             mlvl,
             worlds: Array.from({ length: count }, (_, i) => readWorld(r, first + i * PRIME_SIZES.CWorldState)),
             player: r.bytes(playerState, PRIME_SIZES.CPlayerState),
             hints,
+            scans,
             play,
         };
     });
@@ -144,6 +153,7 @@ function primeCounters(player: Bytes, worlds: readonly KnownWorld[]): Record<str
         powerBombExpansions: countTaken(worlds, 'power-bombs'),
         artifacts: countTaken(worlds, 'artifacts'),
         rooms: countRooms(worlds),
+        logBook: player.readUInt32BE(O.ps_logDone),
     };
 }
 
@@ -174,6 +184,7 @@ export function primeState(raw: PrimeRaw | 'no-game', asOf: number): GameState {
         counters: primeCounters(raw.player, worlds),
         flagSets: Object.fromEntries([
             [HINTS_SET, [...raw.hints]],
+            [LOG_SET, packBits(raw.scans)],
             ...worlds.flatMap(({ id, save }): Array<[string, number[]]> => [
                 [visitedSet(id), wordBytes(save.visited)],
                 [mappedSet(id), wordBytes(save.mapped)],

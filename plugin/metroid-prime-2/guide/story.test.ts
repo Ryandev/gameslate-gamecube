@@ -262,7 +262,7 @@ describe('ECHOES-11: words that wait', () => {
                 check(e.id, [e.title, e.text]);
                 play.fetch(e);
             }
-            check(p.id, [p.title, p.text, ...(p.prize ? [p.prize] : []), ...(p.before ? [p.before.title, p.before.text] : [])]);
+            check(p.id, [p.title, p.text, ...(p.prize ? [p.prize.title] : []), ...(p.before ? [p.before.title, p.before.text] : [])]);
             play.reach(p);
         }
     });

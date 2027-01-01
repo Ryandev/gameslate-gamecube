@@ -348,7 +348,7 @@ export const STORY_PLACES: readonly StoryPlace[] = [
         needs: ['dark-torvus-key-1', 'dark-torvus-key-2', 'dark-torvus-key-3', 'grapple-beam'],
         upgrade: { item: 'dark-visor', object: 0x382000b3 },
         doneOnceTaken: true,
-        prize: 'Take what you won in the bog',
+        prize: { title: 'Take what you won in the bog', boss: 'chykka' },
     },
     {
         id: 'dark-torvus-energy',
@@ -501,7 +501,7 @@ export const STORY_PLACES: readonly StoryPlace[] = [
         needs: ['ing-hive-key-1', 'ing-hive-key-2', 'ing-hive-key-3', 'echo-visor', 'seeker-launcher', 'spider-ball'],
         upgrade: { item: 'annihilator-beam', object: 0x14350117 },
         doneOnceTaken: true,
-        prize: 'Take what you won in the fortress',
+        prize: { title: 'Take what you won in the fortress', boss: 'quadraxis' },
     },
     {
         id: 'hive-energy',

@@ -60,7 +60,7 @@ export const prime2Items = (): CatalogueItem[] =>
     );
 
 export const prime2Layouts = (): CatalogueLayout[] => [
-    { kind: 'counters', id: 'found', title: 'Found so far', counters: ['energyTanks', 'missileExpansions', 'powerBombExpansions', 'beamAmmoExpansions', 'skyTempleKeys', 'rooms'] },
+    { kind: 'counters', id: 'found', title: 'Found so far', counters: ['energyTanks', 'missileExpansions', 'powerBombExpansions', 'beamAmmoExpansions', 'skyTempleKeys', 'logBook', 'rooms'] },
     ...GROUPS.map(({ slots, ...g }): CatalogueLayout => ({ kind: 'slotGrid', ...g, slots: Object.keys(slots) })),
     ...DARK_TEMPLES.map((t): CatalogueLayout => ({ kind: 'slotGrid', id: `${t.id}-keys`, title: t.title, columns: 3, slots: t.keys.map(k => k.id), revealWhen: t.told })),
     /* the state has the count only once all three are told of (source.ts): a key held would draw it sooner. The row has
