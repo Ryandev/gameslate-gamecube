@@ -1,0 +1,80 @@
+import { ActorNotesFileSchema, type ActorFacts } from '@mabelguide/sdk';
+import fs from 'node:fs';
+import path from 'node:path';
+import { ofMaps, ofMoments, ofPack, share, stepsOf, written, type Built, type Counts } from '../gamecube/fixtures/counted.js';
+import { FOES } from './guide/reference.js';
+import { catalogue, ttydPack } from './pack.js';
+import { ROOMS } from './rooms.js';
+import { TTYD_GAME_ID, ttydState, type TtydRaw } from './source.js';
+
+/* How many of how many, for support.json: what is The Thousand-Year Door's own. Tests only. */
+
+const TATTLE_LOG = 'The game’s own Tattle Log';
+/* who the story, or a way off it, has him fight alone: the log lists them among the rest */
+const BOSSES = [
+    'Gus', 'Blooper', 'Gold Fuzzy', 'Hooktail', 'Beldam', 'Marilyn', 'Vivian', 'Magnus', 'Macho Grubba', 'Rawk Hawk', 'Doopliss', 'Atomic Boo', 'Cortez', 'Lord Crump', 'Smorg',
+    'Magnus 2.0', 'Gloomtail', 'Bowser', 'Kammy Koopa', 'Grodus', 'Shadow Queen', 'Bonetail',
+];
+const SKIPPED = ['Gus', 'Atomic Boo', 'Bonetail'];
+/* read one by one: the log's other entries say what a foe is like, not what to do about it */
+const SAYS_HOW = [
+    'Paragoomba', 'Koopa Troopa', 'Paratroopa', 'Yux', 'Mini-Yux', 'Dark Koopa', 'D. Paratroopa', 'Moon Cleft', 'Buzzy Beetle', 'Parabuzzy', 'Putrid Piranha', 'Frost Piranha', 'Bulky Bob-omb',
+    'Bullet Bill', 'Bombshell Bill', 'B. Bill Blaster', 'Z-Yux', 'Mini-Z-Yux', 'Bandit', 'Badge Bandit', 'Chain-Chomp', 'Lava Bubble', 'Ember', 'Magikoopa', 'Marilyn', 'Marilyn 2', 'Hooktail',
+    'Mini-X-Yux', 'Bob-ulk', 'KP Paratroopa', 'Big Bandit',
+];
+const BOWSER_ONLY = Array.from({ length: 4 }, () => 'A place Bowser is only seen in');
+
+const pageOf = (id: string) => catalogue.reference.find(r => r.id === id)?.entries ?? [];
+const areaOf = (room: string): string => room.slice(0, room.indexOf(':'));
+const areas = [...new Set(ROOMS.map(r => areaOf(r.name)))];
+const noHints = { gameId: TTYD_GAME_ID, schemaVersion: 1 as const, hints: [] };
+
+/** What the pack alone shows. Who is in the log is on the player's disc: `ofTheMaps` counts them. */
+export function ofThePack(): Counts {
+    const { 'ref.fillsInAsYouPlay': _pages, 'ref.enemyWeaknesses': _cards, 'ref.storySoFar': _story, ...counts } = ofPack(ttydPack, { actors: {}, hints: noHints, isHintFor: () => false });
+    return {
+        ...counts,
+        'map.everyArea': share([...ROOMS.map(r => r.name), ...BOWSER_ONLY], { has: name => !BOWSER_ONLY.includes(name), name: name => name, from: 'The disc’s own folders of rooms, the makers’ tests left out' }),
+        'map.wholeMap': share(areas, { has: area => ROOMS.filter(r => areaOf(r.name) === area).length === 1, name: area => area, from: 'The areas the disc’s rooms are in' }),
+        'map.items': written(['Items in blocks and chests', 'Items that lie about', 'Badges', 'Star Pieces', 'Shine Sprites'], ['Coins in blocks and bushes', 'What is there only while a job is on'], 'The kinds of thing to pick up that the rooms’ scripts place'),
+        'map.pointsOfInterest': written(['Save blocks', 'Heart blocks', 'Shops'], ['Inns', 'The Trouble Center', 'Cooking', 'Making a partner stronger', 'Star Piece trading'], 'What stands still in a room and serves him'),
+        'items.carried': written(catalogue.items.map(i => i.label), [], 'The game’s own table of things, and the ranks of a partner'),
+        'items.equipment': written(['Badges', 'Boots', 'Hammer'], ['The partner who is out'], 'What the game’s own menu marks as in use'),
+        'items.counts': written(['Coins', 'Star Points', 'Star Pieces', 'Shine Sprites', 'Badge Points', 'How many of each thing'], ['Time played'], 'The numbers on the game’s own menu'),
+        'items.vitals': written(['Heart Points', 'Flower Points'], ['Star Power', 'The partner’s Heart Points'], 'The gauges at the top of the game’s screen'),
+        'items.showOnMap': share(catalogue.items, { has: i => (catalogue.itemGuide ?? []).some(e => e.item === i.id && (e.pins ?? []).length > 0), name: i => i.label }),
+        'missions.main': { have: catalogue.walkthrough?.chapters.length ?? 0 },
+        'missions.optionalBosses': written([], SKIPPED, 'Who the story’s own counter goes past without'),
+        'missions.requirements': { have: stepsOf(ttydPack).filter(s => 'needs' in s).length },
+        'missions.collectibles': written(['Star Pieces', 'Shine Sprites', 'Dishes', 'Badges'], ['The Tattle Log'], 'What the game’s own journal and menus keep count of'),
+        'ref.fillsInAsYouPlay': written(['Enemies'], ['People', 'The story so far']),
+        'ref.controls': written(['Control Stick', 'A Button', 'B Button', 'X Button', 'Y Button', 'R Button', 'Z Button', 'Control Pad', 'START'], [], 'Every button the game uses'),
+        'ref.howToPlay': { have: pageOf('how_to_play').length - 1 },
+        'ref.moves': written(['Moves a badge gives'], ['Partners’ moves', 'Moves of the Crystal Stars', 'Tricks outside a fight'], 'The kinds of move in the game’s own menus'),
+        'chat.knowsYourGame': written(['The place', 'His health', 'What he carries', 'The next step'], []),
+        'chat.suggestions': { have: catalogue.chips.length },
+    };
+}
+
+export const readCards = ({ folder }: Built): ActorFacts[] => Object.values(ActorNotesFileSchema.parse(JSON.parse(fs.readFileSync(path.join(folder, `notes/${FOES.id}.json`), 'utf8'))).actors);
+
+export function ofTheMaps(built: Built): Counts {
+    const pins = built.places.flatMap(p => (p.map?.layers ?? []).flatMap(l => l.landmarks));
+    const cards = readCards(built);
+    const named = { name: (card: ActorFacts): string => card.name ?? '' };
+    return {
+        ...ofMaps(ttydPack, built),
+        'map.clearsFound': share(pins.filter(p => ['stars', 'shines', 'badges', 'items'].includes(p.category ?? '')), { has: p => p.collectedBy !== undefined, name: p => p.label }),
+        'map.exits': share(pins.filter(p => p.category === 'ways'), { has: p => p.opensPlace !== undefined, name: p => p.label, from: 'The ways out in the rooms’ scripts' }),
+        'ref.enemyWeaknesses': share(cards, { has: c => SAYS_HOW.includes(c.name ?? ''), ...named }),
+        'ref.enemyStats': share(cards, { has: c => c.hp !== undefined, ...named, from: TATTLE_LOG }),
+        'map.bossTips': share(BOSSES, { has: () => false, name: name => name, from: 'Who the story, or a way off it, has him fight alone' }),
+    };
+}
+
+export function ofTheMoments(moments: readonly TtydRaw[], built: Built): Counts {
+    const ordinary = readCards(built).flatMap(c => (c.name === undefined || BOSSES.includes(c.name) ? [] : [c.name]));
+    /* no foe is read live yet, so there are none to have a health */
+    const { 'map.enemyHealthBars': _none, ...counts } = ofMoments(moments.map(raw => ttydState(raw, 1)), built, { all: ordinary, from: TATTLE_LOG });
+    return counts;
+}

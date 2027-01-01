@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (partial)+gear+game icons; missions (side+collectibles) | ref (3) |
+| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | — | exits, items, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (3) |
 
-**2.5 stars: 47%**
+**2 stars: 42%**
 
-Map 10 of 31, Items 4 of 9, Missions 2 of 7, Manual 8 of 14, Chat 0 of 3
+Map 10 of 31, Items 3 of 9, Missions 3 of 7, Manual 4 of 14, Chat 1 of 3
 
-Not in this game: Rivals and other players (There are no rivals and no other players); Timeline or best results (The game has no timetable of events)
+Not in this game: Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 

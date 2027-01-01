@@ -47,3 +47,6 @@ README, under Verification.
   give among them, and every dish with how it is made. A row waits for its place, a dish until it was cooked once. _(the lead, 2026-12-30)_
 - **TTYD-28** Ref has a card for each foe of the Tattle Log in the disc's own words, told once the log has it.
   _(the lead, 2026-12-30)_
+- **TTYD-29** The support record answers every feature of the full list. Each number in it is counted by code from the pack, from
+  the maps built from the player's disc or from memory recorded in the running game, and what is missing is named; the game's
+  own totals say where they are from. _(the lead, 2027-01-01)_
