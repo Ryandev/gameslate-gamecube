@@ -1,286 +1,1768 @@
 {
-    "gameId": "metroid-prime",
-    "title": "Metroid Prime",
-    "builds": [
-        {
-            "id": "GM8E01.00",
-            "label": "US disc, first revision (GM8E01)",
-            "verification": "shared_save"
-        }
-    ],
-    "map": {
-        "status": "partial",
-        "assetSource": "local_rom",
-        "geometry": "3d_mesh",
-        "layers": "multi_floor",
-        "actors": {
-            "enemies": "none",
-            "npcs": "none",
-            "rivalsOrPlayers": "none"
-        }
-    },
-    "vitals": [
-        "energy",
-        "missiles",
-        "missilesMax",
-        "powerBombs",
-        "powerBombsMax",
-        "energyTanks",
-        "missileExpansions",
-        "powerBombExpansions",
-        "artifacts",
-        "logBook",
-        "rooms"
-    ],
-    "icons": "rom",
-    "reference": [
-        "creatures"
-    ],
-    "links": [],
-    "features": {
-        "map.follow": {
-            "state": "yes"
-        },
-        "map.notes": {
-            "state": "yes"
-        },
-        "map.render": {
-            "state": "yes",
-            "seen": "The rooms' own shapes, textures and light, from the disc; looked at in the app, from saved states."
-        },
-        "map.outline": {
-            "state": "yes",
-            "seen": "The ground she can get to, from the disc; looked at in the app, from saved states."
-        },
-        "map.hybrid": {
-            "state": "no"
-        },
-        "map.tilt3d": {
-            "state": "yes",
-            "seen": "Looked at in the app, from saved states, on maps built from the disc."
-        },
-        "map.rotate": {
-            "state": "yes",
-            "seen": "Every map turns with two fingers, in every game."
-        },
-        "map.heightShading": {
-            "state": "no"
-        },
-        "map.floors": {
-            "state": "yes",
-            "seen": "Two to four where a room lies under another, the Mines and the Crater three; looked at in the app, from saved states."
-        },
-        "map.floorNames": {
-            "state": "no",
-            "note": "The levels are numbered, as the game gives them no names."
-        },
-        "map.floorsBelow": {
-            "state": "no"
-        },
-        "map.wholeMap": {
-            "state": "yes",
-            "seen": "A world is one map, and each floor draws the rest around it, but in the Mines and the Crater, where a level is its own rooms."
-        },
-        "map.everyArea": {
-            "state": "yes",
-            "seen": "Every room of every world was built from the disc."
-        },
-        "map.playerPosition": {
-            "state": "yes",
-            "seen": "Seen in the running game on shared saves."
-        },
-        "map.playerHeading": {
-            "state": "yes",
-            "seen": "Seen in the running game on shared saves."
-        },
-        "map.fogOfWar": {
-            "state": "partial",
-            "note": "A room is grey until the game's own map shows it; the tilted map leaves it out."
-        },
-        "map.secretAreasHidden": {
-            "state": "partial",
-            "note": "A room the game's map doesn't show yet is grey, so its shape shows."
-        },
-        "map.enemies": {
-            "state": "no"
-        },
-        "map.enemyPictures": {
-            "state": "no"
-        },
-        "map.enemyHealthBars": {
-            "state": "no"
-        },
-        "map.enemyTips": {
-            "state": "no"
-        },
-        "map.bosses": {
-            "state": "no"
-        },
-        "map.bossTips": {
-            "state": "no"
-        },
-        "map.people": {
-            "state": "na"
-        },
-        "map.rivals": {
-            "state": "na"
-        },
-        "map.items": {
-            "state": "yes",
-            "seen": "Every item of every world is read from the disc."
-        },
-        "map.exits": {
-            "state": "yes",
-            "seen": "Every door and elevator is read from the disc, an elevator with the world it goes to."
-        },
-        "map.stairLinks": {
-            "state": "yes",
-            "seen": "Every doorway between the disc’s rooms is a way; one to a room on another floor is a tag that opens it (the disc tests)."
-        },
-        "map.pointsOfInterest": {
-            "state": "yes",
-            "seen": "Save, Map and Missile Stations, each found in the disc’s own rooms."
-        },
-        "map.clearsFound": {
-            "state": "yes",
-            "seen": "An Energy Tank picked up in the running game ticked its own pin and no other."
-        },
-        "map.nextMarked": {
-            "state": "partial",
-            "note": "Once the game's own hint for the place is due; not seen in play."
-        },
-        "map.routes": {
-            "state": "partial",
-            "note": "From door to door; what a room itself asks for, a jump or a tunnel, it can’t know."
-        },
-        "items.carried": {
-            "state": "yes",
-            "seen": "Read from shared saves and compared with the game's own screens."
-        },
-        "items.equipment": {
-            "state": "yes",
-            "seen": "Read from shared saves and compared with the game's own screens."
-        },
-        "items.counts": {
-            "state": "yes",
-            "seen": "Two of the game's own records of its pickups agree on both shared saves run."
-        },
-        "items.vitals": {
-            "state": "yes",
-            "seen": "Compared with the energy, missiles and Power Bombs the game itself draws."
-        },
-        "items.level": {
-            "state": "na"
-        },
-        "items.gamePictures": {
-            "state": "yes",
-            "seen": "Drawn from the models on the disc, but for the two visors she starts with, which have none."
-        },
-        "items.details": {
-            "state": "yes",
-            "seen": "Every item has its page: what it does, a use a line (the pack’s tests)."
-        },
-        "items.whereToFind": {
-            "state": "yes",
-            "seen": "Every item says who gives it or where it lies; a test holds each page to the disc’s room."
-        },
-        "items.showOnMap": {
-            "state": "yes",
-            "seen": "Every item that is picked up opens the Map at its pin (the pack’s tests)."
-        },
-        "missions.main": {
-            "state": "partial",
-            "note": "The story’s chapters stand in for it."
-        },
-        "missions.walkthrough": {
-            "state": "partial",
-            "note": "Tested on made-up memory: no shared save from the middle of the story was found."
-        },
-        "missions.side": {
-            "state": "partial",
-            "note": "The artifacts, two Energy Tanks, the Charge Beam and any upgrade gone past, not every secret."
-        },
-        "missions.optionalBosses": {
-            "state": "no"
-        },
-        "missions.requirements": {
-            "state": "yes",
-            "seen": "Every place, and every quest left behind, lists what each door into it asks for, held to the disc."
-        },
-        "missions.collectibles": {
-            "state": "yes",
-            "seen": "Tanks, expansions, artifacts, rooms and the log book: as many scans tick as the game itself counts, on two shared saves."
-        },
-        "missions.showOnMap": {
-            "state": "partial",
-            "note": "Once the game's own map shows the room."
-        },
-        "missions.timeline": {
-            "state": "na"
-        },
-        "ref.controls": {
-            "state": "no"
-        },
-        "ref.controllerPicture": {
-            "state": "no"
-        },
-        "ref.onScreen": {
-            "state": "no"
-        },
-        "ref.howToPlay": {
-            "state": "no"
-        },
-        "ref.moves": {
-            "state": "no"
-        },
-        "ref.moveButtons": {
-            "state": "no"
-        },
-        "ref.enemies": {
-            "state": "yes",
-            "seen": "Every creature of the game’s own log book (the disc tests)."
-        },
-        "ref.enemyPictures": {
-            "state": "yes",
-            "seen": "Their own models, built from the disc; each was looked at beside its name."
-        },
-        "ref.enemyWeaknesses": {
-            "state": "yes",
-            "seen": "In each creature’s own line."
-        },
-        "ref.enemyFilters": {
-            "state": "yes",
-            "seen": "By area, starting where she is, and the bosses by themselves."
-        },
-        "ref.storySoFar": {
-            "state": "no"
-        },
-        "ref.backstory": {
-            "state": "no"
-        },
-        "ref.people": {
-            "state": "no"
-        },
-        "ref.fillsInAsYouPlay": {
-            "state": "yes",
-            "seen": "A creature gets its name once she has been where it lives, or has scanned it."
-        },
-        "chat.knowsYourGame": {
-            "state": "yes",
-            "seen": "It is told the world, energy, missiles, what was found and the next step."
-        },
-        "chat.suggestions": {
-            "state": "no"
-        },
-        "chat.hints": {
-            "state": "no"
-        }
-    },
-    "pictures": [],
-    "notInGameReasons": {
-        "map.rivals": "There are no rivals and no other players",
-        "items.level": "There are no levels or experience",
-        "missions.timeline": "The game has no timetable of events",
-        "map.people": "There is nobody to talk to"
+  "gameId": "metroid-prime",
+  "title": "Metroid Prime",
+  "builds": [
+    {
+      "id": "GM8E01.00",
+      "label": "US disc, first revision (GM8E01)",
+      "verification": "shared_save"
     }
+  ],
+  "map": {
+    "status": "partial",
+    "assetSource": "local_rom",
+    "geometry": "3d_mesh",
+    "layers": "multi_floor",
+    "actors": {
+      "enemies": "none",
+      "npcs": "none",
+      "rivalsOrPlayers": "none"
+    }
+  },
+  "vitals": [
+    "energy",
+    "missiles",
+    "missilesMax",
+    "powerBombs",
+    "powerBombsMax",
+    "energyTanks",
+    "missileExpansions",
+    "powerBombExpansions",
+    "artifacts",
+    "logBook",
+    "rooms"
+  ],
+  "icons": "rom",
+  "reference": [
+    "creatures"
+  ],
+  "links": [],
+  "features": {
+    "map.render": {
+      "state": "yes",
+      "seen": "The rooms' own shapes, textures and light, from the disc; looked at in the app, from saved states.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 19,
+        "of": 19
+      }
+    },
+    "map.outline": {
+      "state": "yes",
+      "seen": "The ground she can get to, from the disc; looked at in the app, from saved states.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 19,
+        "of": 19
+      }
+    },
+    "map.hybrid": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 19,
+        "missing": [
+          "Space Pirate Frigate: Level 1",
+          "Space Pirate Frigate: Level 2",
+          "Chozo Ruins: Level 1",
+          "Chozo Ruins: Level 2",
+          "Phendrana Drifts: Level 1",
+          "Phendrana Drifts: Level 2",
+          "Phendrana Drifts: Level 3",
+          "Phendrana Drifts: Level 4",
+          "Tallon Overworld: Level 1",
+          "Tallon Overworld: Level 2",
+          "Tallon Overworld: Level 3",
+          "Phazon Mines: Level 1",
+          "Phazon Mines: Level 2",
+          "Phazon Mines: Level 3",
+          "Magmoor Caverns: Level 1",
+          "Magmoor Caverns: Level 2",
+          "Impact Crater: Level 1",
+          "Impact Crater: Level 2",
+          "Impact Crater: Level 3"
+        ]
+      }
+    },
+    "map.tilt3d": {
+      "state": "yes",
+      "seen": "Looked at in the app, from saved states, on maps built from the disc.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 19,
+        "of": 19
+      }
+    },
+    "map.rotate": {
+      "state": "yes",
+      "seen": "Every map turns with two fingers, in every game.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 19,
+        "of": 19
+      }
+    },
+    "map.heightShading": {
+      "state": "no",
+      "note": "Every room’s height is known; the drawing isn’t shaded by it",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 19,
+        "missing": [
+          "Space Pirate Frigate: Level 1",
+          "Space Pirate Frigate: Level 2",
+          "Chozo Ruins: Level 1",
+          "Chozo Ruins: Level 2",
+          "Phendrana Drifts: Level 1",
+          "Phendrana Drifts: Level 2",
+          "Phendrana Drifts: Level 3",
+          "Phendrana Drifts: Level 4",
+          "Tallon Overworld: Level 1",
+          "Tallon Overworld: Level 2",
+          "Tallon Overworld: Level 3",
+          "Phazon Mines: Level 1",
+          "Phazon Mines: Level 2",
+          "Phazon Mines: Level 3",
+          "Magmoor Caverns: Level 1",
+          "Magmoor Caverns: Level 2",
+          "Impact Crater: Level 1",
+          "Impact Crater: Level 2",
+          "Impact Crater: Level 3"
+        ]
+      }
+    },
+    "map.floors": {
+      "state": "yes",
+      "seen": "Two to four where a room lies under another, the Mines and the Crater three; looked at in the app, from saved states.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 7,
+        "of": 7
+      }
+    },
+    "map.floorNames": {
+      "state": "no",
+      "note": "The levels are numbered, as the game gives them no names",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 19,
+        "missing": [
+          "Space Pirate Frigate: Level 1",
+          "Space Pirate Frigate: Level 2",
+          "Chozo Ruins: Level 1",
+          "Chozo Ruins: Level 2",
+          "Phendrana Drifts: Level 1",
+          "Phendrana Drifts: Level 2",
+          "Phendrana Drifts: Level 3",
+          "Phendrana Drifts: Level 4",
+          "Tallon Overworld: Level 1",
+          "Tallon Overworld: Level 2",
+          "Tallon Overworld: Level 3",
+          "Phazon Mines: Level 1",
+          "Phazon Mines: Level 2",
+          "Phazon Mines: Level 3",
+          "Magmoor Caverns: Level 1",
+          "Magmoor Caverns: Level 2",
+          "Impact Crater: Level 1",
+          "Impact Crater: Level 2",
+          "Impact Crater: Level 3"
+        ]
+      }
+    },
+    "map.floorsBelow": {
+      "state": "no"
+    },
+    "map.wholeMap": {
+      "state": "partial",
+      "note": "The Mines and the Crater are drawn a level at a time",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 5,
+        "of": 7,
+        "from": "The worlds on the disc, without the ones of the credits and of several players",
+        "missing": [
+          "Phazon Mines",
+          "Impact Crater"
+        ]
+      }
+    },
+    "map.overworld": {
+      "state": "no",
+      "note": "The worlds stand apart; an elevator’s mark opens the next one",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 7,
+        "from": "The worlds on the disc, without the ones of the credits and of several players",
+        "missing": [
+          "Space Pirate Frigate",
+          "Chozo Ruins",
+          "Phendrana Drifts",
+          "Tallon Overworld",
+          "Phazon Mines",
+          "Magmoor Caverns",
+          "Impact Crater"
+        ]
+      }
+    },
+    "map.everyArea": {
+      "state": "yes",
+      "seen": "Every room of every world was built from the disc.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 7,
+        "of": 7,
+        "from": "The worlds on the disc, without the ones of the credits and of several players"
+      }
+    },
+    "map.areaNames": {
+      "state": "no",
+      "note": "A room is named where its mark is tapped, not across the map",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 19,
+        "missing": [
+          "Space Pirate Frigate: Level 1",
+          "Space Pirate Frigate: Level 2",
+          "Chozo Ruins: Level 1",
+          "Chozo Ruins: Level 2",
+          "Phendrana Drifts: Level 1",
+          "Phendrana Drifts: Level 2",
+          "Phendrana Drifts: Level 3",
+          "Phendrana Drifts: Level 4",
+          "Tallon Overworld: Level 1",
+          "Tallon Overworld: Level 2",
+          "Tallon Overworld: Level 3",
+          "Phazon Mines: Level 1",
+          "Phazon Mines: Level 2",
+          "Phazon Mines: Level 3",
+          "Magmoor Caverns: Level 1",
+          "Magmoor Caverns: Level 2",
+          "Impact Crater: Level 1",
+          "Impact Crater: Level 2",
+          "Impact Crater: Level 3"
+        ]
+      }
+    },
+    "map.closeUp": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 19,
+        "missing": [
+          "Space Pirate Frigate: Level 1",
+          "Space Pirate Frigate: Level 2",
+          "Chozo Ruins: Level 1",
+          "Chozo Ruins: Level 2",
+          "Phendrana Drifts: Level 1",
+          "Phendrana Drifts: Level 2",
+          "Phendrana Drifts: Level 3",
+          "Phendrana Drifts: Level 4",
+          "Tallon Overworld: Level 1",
+          "Tallon Overworld: Level 2",
+          "Tallon Overworld: Level 3",
+          "Phazon Mines: Level 1",
+          "Phazon Mines: Level 2",
+          "Phazon Mines: Level 3",
+          "Magmoor Caverns: Level 1",
+          "Magmoor Caverns: Level 2",
+          "Impact Crater: Level 1",
+          "Impact Crater: Level 2",
+          "Impact Crater: Level 3"
+        ]
+      }
+    },
+    "map.playerPosition": {
+      "state": "partial",
+      "note": "Seen in the running game in these worlds alone",
+      "seen": "Seen in the running game on shared saves.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: say a place is seen only where a recorded state stands in it",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 4,
+        "of": 7,
+        "missing": [
+          "Phazon Mines",
+          "Magmoor Caverns",
+          "Impact Crater"
+        ]
+      }
+    },
+    "map.playerHeading": {
+      "state": "yes",
+      "seen": "Seen in the running game on shared saves.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: say a place is seen only where a recorded state stands in it",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 4,
+        "of": 4
+      }
+    },
+    "map.follow": {
+      "state": "yes"
+    },
+    "map.fogOfWar": {
+      "state": "partial",
+      "note": "A room is grey until the game's own map shows it; the tilted map leaves it out.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 19,
+        "of": 19
+      }
+    },
+    "map.secretAreasHidden": {
+      "state": "partial",
+      "note": "A room the game's map doesn't show yet is grey, so its shape shows.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 35,
+        "of": 35,
+        "from": "The rooms the Map Stations of the game leave out"
+      }
+    },
+    "map.roomsLeft": {
+      "state": "yes",
+      "seen": "On the Items tab, with the count of those seen; the frigate, which she can’t go back to, is left out.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 247,
+        "of": 275,
+        "missing": [
+          "Space Pirate Frigate: room 1",
+          "Space Pirate Frigate: room 2",
+          "Space Pirate Frigate: room 3",
+          "Space Pirate Frigate: room 4",
+          "Space Pirate Frigate: room 5",
+          "Space Pirate Frigate: room 6",
+          "Space Pirate Frigate: room 7",
+          "Space Pirate Frigate: room 8",
+          "Space Pirate Frigate: room 9",
+          "Space Pirate Frigate: room 10"
+        ]
+      }
+    },
+    "map.enemies": {
+      "state": "no",
+      "note": "Who is in the room is not read yet",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 63,
+        "from": "The scans of the log book on the disc, and the creatures they are of",
+        "missing": [
+          "Parasite",
+          "Auto Turret",
+          "Beetle",
+          "War Wasp",
+          "Hive",
+          "Plated Beetle",
+          "Scarab",
+          "Plazmite",
+          "Chozo Ghost",
+          "Eyon",
+          "Shriekbat",
+          "Reaper Vine",
+          "Venom Weed",
+          "Tangle Weed",
+          "Plated Puffer",
+          "Puffer",
+          "Oculus",
+          "Blastcap",
+          "Pulse Bombu",
+          "Scatter Bombu",
+          "Ram War Wasp",
+          "Stone Toad",
+          "Barbed War Wasp",
+          "Plated Parasite",
+          "Baby Sheegoth",
+          "Flickerbat",
+          "Crystallite",
+          "Sheegoth",
+          "Ice Burrower",
+          "Sentry Drone",
+          "Ice Parasite",
+          "Ice Shriekbat",
+          "Flying Pirate",
+          "Shadow Pirate",
+          "Space Pirate",
+          "Elite Pirate",
+          "Metroid",
+          "Hunter Metroid",
+          "Fission Metroid",
+          "Jelzap",
+          "Ice Beetle",
+          "Glider",
+          "Aqua Reaper",
+          "Zoomer",
+          "Geemer",
+          "Sap Sac",
+          "Aqua Sac",
+          "Seedling",
+          "Bloodflower",
+          "Tallon Crab",
+          "Aqua Pirate",
+          "Aqua Drone",
+          "Mega Turret",
+          "Power Trooper",
+          "Wave Trooper",
+          "Ice Trooper",
+          "Plasma Trooper",
+          "Burrower",
+          "Grizby",
+          "Magmoor",
+          "Triclops",
+          "Puddle Spore",
+          "Lumigek"
+        ]
+      }
+    },
+    "map.enemyPictures": {
+      "state": "no",
+      "count": {
+        "have": 0,
+        "of": 63,
+        "missing": [
+          "Parasite",
+          "Auto Turret",
+          "Beetle",
+          "War Wasp",
+          "Hive",
+          "Plated Beetle",
+          "Scarab",
+          "Plazmite",
+          "Chozo Ghost",
+          "Eyon",
+          "Shriekbat",
+          "Reaper Vine",
+          "Venom Weed",
+          "Tangle Weed",
+          "Plated Puffer",
+          "Puffer",
+          "Oculus",
+          "Blastcap",
+          "Pulse Bombu",
+          "Scatter Bombu",
+          "Ram War Wasp",
+          "Stone Toad",
+          "Barbed War Wasp",
+          "Plated Parasite",
+          "Baby Sheegoth",
+          "Flickerbat",
+          "Crystallite",
+          "Sheegoth",
+          "Ice Burrower",
+          "Sentry Drone",
+          "Ice Parasite",
+          "Ice Shriekbat",
+          "Flying Pirate",
+          "Shadow Pirate",
+          "Space Pirate",
+          "Elite Pirate",
+          "Metroid",
+          "Hunter Metroid",
+          "Fission Metroid",
+          "Jelzap",
+          "Ice Beetle",
+          "Glider",
+          "Aqua Reaper",
+          "Zoomer",
+          "Geemer",
+          "Sap Sac",
+          "Aqua Sac",
+          "Seedling",
+          "Bloodflower",
+          "Tallon Crab",
+          "Aqua Pirate",
+          "Aqua Drone",
+          "Mega Turret",
+          "Power Trooper",
+          "Wave Trooper",
+          "Ice Trooper",
+          "Plasma Trooper",
+          "Burrower",
+          "Grizby",
+          "Magmoor",
+          "Triclops",
+          "Puddle Spore",
+          "Lumigek"
+        ]
+      }
+    },
+    "map.bossPictures": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 9,
+        "from": "The scans of the log book on the disc, and the creatures they are of",
+        "missing": [
+          "Parasite Queen",
+          "Hive Mecha",
+          "Flaahgra",
+          "Incinerator Drone",
+          "Thardus",
+          "Meta Ridley",
+          "Phazon Elite",
+          "Omega Pirate",
+          "Metroid Prime"
+        ]
+      }
+    },
+    "map.enemyHealthBars": {
+      "state": "no"
+    },
+    "map.enemyTips": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 63,
+        "missing": [
+          "Parasite",
+          "Auto Turret",
+          "Beetle",
+          "War Wasp",
+          "Hive",
+          "Plated Beetle",
+          "Scarab",
+          "Plazmite",
+          "Chozo Ghost",
+          "Eyon",
+          "Shriekbat",
+          "Reaper Vine",
+          "Venom Weed",
+          "Tangle Weed",
+          "Plated Puffer",
+          "Puffer",
+          "Oculus",
+          "Blastcap",
+          "Pulse Bombu",
+          "Scatter Bombu",
+          "Ram War Wasp",
+          "Stone Toad",
+          "Barbed War Wasp",
+          "Plated Parasite",
+          "Baby Sheegoth",
+          "Flickerbat",
+          "Crystallite",
+          "Sheegoth",
+          "Ice Burrower",
+          "Sentry Drone",
+          "Ice Parasite",
+          "Ice Shriekbat",
+          "Flying Pirate",
+          "Shadow Pirate",
+          "Space Pirate",
+          "Elite Pirate",
+          "Metroid",
+          "Hunter Metroid",
+          "Fission Metroid",
+          "Jelzap",
+          "Ice Beetle",
+          "Glider",
+          "Aqua Reaper",
+          "Zoomer",
+          "Geemer",
+          "Sap Sac",
+          "Aqua Sac",
+          "Seedling",
+          "Bloodflower",
+          "Tallon Crab",
+          "Aqua Pirate",
+          "Aqua Drone",
+          "Mega Turret",
+          "Power Trooper",
+          "Wave Trooper",
+          "Ice Trooper",
+          "Plasma Trooper",
+          "Burrower",
+          "Grizby",
+          "Magmoor",
+          "Triclops",
+          "Puddle Spore",
+          "Lumigek"
+        ]
+      }
+    },
+    "map.bosses": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 9,
+        "from": "The scans of the log book on the disc, and the creatures they are of",
+        "missing": [
+          "Parasite Queen",
+          "Hive Mecha",
+          "Flaahgra",
+          "Incinerator Drone",
+          "Thardus",
+          "Meta Ridley",
+          "Phazon Elite",
+          "Omega Pirate",
+          "Metroid Prime"
+        ]
+      }
+    },
+    "map.bossTips": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 9,
+        "from": "The scans of the log book on the disc, and the creatures they are of",
+        "missing": [
+          "Parasite Queen",
+          "Hive Mecha",
+          "Flaahgra",
+          "Incinerator Drone",
+          "Thardus",
+          "Meta Ridley",
+          "Phazon Elite",
+          "Omega Pirate",
+          "Metroid Prime"
+        ]
+      }
+    },
+    "map.people": {
+      "state": "na"
+    },
+    "map.peoplePictures": {
+      "state": "na"
+    },
+    "map.rivals": {
+      "state": "na"
+    },
+    "map.partners": {
+      "state": "na"
+    },
+    "map.items": {
+      "state": "yes",
+      "seen": "Every item of every world is read from the disc.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 100,
+        "of": 100,
+        "from": "The pickups in the script of the rooms on the disc"
+      }
+    },
+    "map.itemPictures": {
+      "state": "yes",
+      "seen": "Drawn from the models on the disc; looked at in the app, from saved states.",
+      "count": {
+        "have": 232,
+        "of": 232
+      }
+    },
+    "map.holds": {
+      "state": "na"
+    },
+    "map.exits": {
+      "state": "yes",
+      "seen": "Every door and elevator is read from the disc, an elevator with the world it goes to.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 18,
+        "of": 18,
+        "from": "The elevators and portals on the disc"
+      }
+    },
+    "map.tapExit": {
+      "state": "partial",
+      "note": "A door to another floor opens it too, but this count takes in only the elevators",
+      "count": {
+        "have": 33,
+        "of": 291,
+        "missing": [
+          "White door, to Level 2, Chozo Ruins",
+          "White door, to Level 2, Chozo Ruins (2)",
+          "White door, to Level 1, Chozo Ruins",
+          "White door, to Level 1, Chozo Ruins (2)",
+          "White door, to Level 2, Chozo Ruins (3)",
+          "White door, to Level 2, Chozo Ruins (4)",
+          "Blue door, to Level 2, Magmoor Caverns",
+          "Blue door, to Level 2, Magmoor Caverns (2)",
+          "Blue door, to Level 2, Magmoor Caverns (3)",
+          "Purple door, to Level 2, Magmoor Caverns"
+        ]
+      }
+    },
+    "map.stairLinks": {
+      "state": "yes",
+      "seen": "Every doorway between the disc’s rooms is a way; one to a room on another floor is a tag that opens it (the disc tests).",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 90,
+        "of": 90
+      }
+    },
+    "map.lockedDoors": {
+      "state": "partial",
+      "note": "Named by its colour or shield; what opens it is said once she holds it",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 242,
+        "of": 242,
+        "from": "The doors on the maps of the disc that ask for more than a beam"
+      }
+    },
+    "map.pointsOfInterest": {
+      "state": "yes",
+      "seen": "Save, Map and Missile Stations, each found in the disc’s own rooms.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 3,
+        "of": 3,
+        "from": "What the script of the rooms on the disc puts there to use"
+      }
+    },
+    "map.pinGroups": {
+      "state": "yes",
+      "seen": "Each kind of mark has its name and its switch.",
+      "count": {
+        "have": 1712,
+        "of": 1712
+      }
+    },
+    "map.clearsFound": {
+      "state": "yes",
+      "seen": "An Energy Tank picked up in the running game ticked its own pin and no other.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 100,
+        "of": 100
+      }
+    },
+    "map.nextMarked": {
+      "state": "partial",
+      "note": "Once the game's own hint for the place is due; not seen in play.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 32,
+        "of": 55,
+        "missing": [
+          "Look around where you landed",
+          "Go into the ruins",
+          "Try your missiles on shielded doors",
+          "Roll through the low openings",
+          "Bomb the cracked walls",
+          "Find a way out of the ruins",
+          "Cross the caverns",
+          "Look around in the snow",
+          "Try the half-pipes",
+          "Jump to what was out of reach",
+          "Try the purple doors",
+          "Get out through the dark",
+          "Climb the magnetic tracks",
+          "Try the white doors",
+          "Explore under water",
+          "Go through the wreck",
+          "Work your way down the mines",
+          "Blow up what bombs couldn’t",
+          "Swing where you couldn’t cross",
+          "Try the red doors",
+          "Go deeper into the mines",
+          "Look for what you have missed",
+          "Find the Chozo Artifacts"
+        ]
+      }
+    },
+    "map.routes": {
+      "state": "partial",
+      "note": "From door to door; what a room itself asks for, a jump or a tunnel, it can’t know.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 19,
+        "of": 19
+      }
+    },
+    "map.notes": {
+      "state": "yes"
+    },
+    "items.carried": {
+      "state": "yes",
+      "seen": "Read from shared saves and compared with the game's own screens.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 37,
+        "of": 37,
+        "from": "The list of items the game keeps for Samus"
+      }
+    },
+    "items.equipment": {
+      "state": "no",
+      "note": "What she holds is listed; which beam, visor and suit are in use isn’t",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 3,
+        "from": "The pause screen of the game and what it draws on the visor",
+        "missing": [
+          "The beam in hand",
+          "The visor in use",
+          "The suit worn"
+        ]
+      }
+    },
+    "items.counts": {
+      "state": "yes",
+      "seen": "Two of the game's own records of its pickups agree on both shared saves run.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 6,
+        "of": 6,
+        "from": "What the game itself counts on its screens"
+      }
+    },
+    "items.vitals": {
+      "state": "partial",
+      "note": "The gauge of how near danger is isn’t shown",
+      "seen": "Compared with the energy, missiles and Power Bombs the game itself draws.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 2,
+        "of": 3,
+        "from": "The pause screen of the game and what it draws on the visor",
+        "missing": [
+          "How near danger is"
+        ]
+      }
+    },
+    "items.level": {
+      "state": "na"
+    },
+    "items.statusLine": {
+      "state": "na"
+    },
+    "items.gamePictures": {
+      "state": "yes",
+      "seen": "Drawn from the models on the disc, but for the two visors she starts with, which have none.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 35,
+        "of": 37,
+        "missing": [
+          "Scan Visor",
+          "Combat Visor"
+        ]
+      }
+    },
+    "items.details": {
+      "state": "yes",
+      "seen": "Every item has its page: what it does, a use a line (the pack’s tests).",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 37,
+        "of": 37
+      }
+    },
+    "items.whereToFind": {
+      "state": "yes",
+      "seen": "Every item says who gives it or where it lies; a test holds each page to the disc’s room.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 37,
+        "of": 37
+      }
+    },
+    "items.showOnMap": {
+      "state": "yes",
+      "seen": "Every item that is picked up opens the Map at its pin (the pack’s tests).",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 33,
+        "of": 33
+      }
+    },
+    "items.countOpensList": {
+      "state": "yes",
+      "seen": "Each list the count is of opens (the sdk’s own count).",
+      "count": {
+        "have": 6,
+        "of": 6
+      }
+    },
+    "missions.main": {
+      "state": "partial",
+      "note": "The story’s chapters stand in for it.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 9
+      }
+    },
+    "missions.walkthrough": {
+      "state": "partial",
+      "note": "Tested on made-up memory: no shared save from the middle of the story was found.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 54,
+        "of": 55,
+        "missing": [
+          "Win the last fight"
+        ]
+      }
+    },
+    "missions.stepPictures": {
+      "state": "yes",
+      "seen": "Held by the tests: each picture is one Build makes.",
+      "count": {
+        "have": 46,
+        "of": 55,
+        "missing": [
+          "Get back to your ship",
+          "Look around where you landed",
+          "Go into the ruins",
+          "Go to the Hive Totem",
+          "Look around in the snow",
+          "Go to Phendrana Canyon",
+          "Go back to the Observatory",
+          "Look for what you have missed",
+          "Go to the Artifact Temple"
+        ]
+      }
+    },
+    "missions.side": {
+      "state": "partial",
+      "note": "The artifacts, two Energy Tanks, the Charge Beam and any upgrade gone past, not every secret.",
+      "count": {
+        "have": 24
+      }
+    },
+    "missions.optionalBosses": {
+      "state": "no",
+      "note": "Whether any can be passed by was not checked against the disc yet"
+    },
+    "missions.requirements": {
+      "state": "yes",
+      "seen": "Every place, and every quest left behind, lists what each door into it asks for, held to the disc.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 23,
+        "of": 23,
+        "from": "The doors on the disc: what each on the way asks for"
+      }
+    },
+    "missions.progress": {
+      "state": "partial",
+      "note": "One quest in parts shows its count",
+      "count": {
+        "have": 1
+      }
+    },
+    "missions.rewards": {
+      "state": "partial",
+      "note": "The prize is behind “Show how”, and on the line once it is found",
+      "count": {
+        "have": 3,
+        "of": 24,
+        "missing": [
+          "Chozo Artifacts",
+          "Transport Access North",
+          "Furnace",
+          "Watery Hall",
+          "Hive Totem",
+          "Ruined Shrine",
+          "Burn Dome",
+          "Sunchamber",
+          "Phendrana Canyon",
+          "Tallon Canyon",
+          "Chapel of the Elders",
+          "Research Core",
+          "Quarantine Cave",
+          "Antechamber",
+          "Gravity Chamber",
+          "Central Dynamo",
+          "Ore Processing",
+          "Geothermal Core",
+          "Life Grove",
+          "Elite Quarters",
+          "Chozo Artifacts (2)"
+        ]
+      }
+    },
+    "missions.collectibles": {
+      "state": "yes",
+      "seen": "Tanks, expansions, artifacts, rooms and the log book: as many scans tick as the game itself counts, on two shared saves.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 6,
+        "of": 6,
+        "from": "What the game itself counts as found"
+      }
+    },
+    "missions.collectiblesOnMap": {
+      "state": "yes",
+      "seen": "Each row opens its room or its mark; one scanned in several rooms has no one place.",
+      "count": {
+        "have": 382,
+        "of": 441,
+        "missing": [
+          "Log book: Auto Turret",
+          "Log book: Parasite",
+          "Log book: Plated Parasite",
+          "Log book: Pulse Bombu",
+          "Log book: Scarab",
+          "Log book: Beetle",
+          "Log book: Tangle Weed",
+          "Log book: War Wasp",
+          "Log book: Reaper Vine",
+          "Log book: Plazmite",
+          "Log book: Blastcap",
+          "Log book: Eyon",
+          "Log book: Oculus",
+          "Log book: Plated Beetle",
+          "Log book: Stone Toad",
+          "Log book: Venom Weed",
+          "Log book: Chozo Ghost",
+          "Log book: Shriekbat",
+          "Log book: Hive",
+          "Log book: Plated Puffer",
+          "Log book: Aqua Reaper",
+          "Log book: Glider",
+          "Log book: Jelzap",
+          "Log book: Flying Pirate",
+          "Log book: Ice Beetle",
+          "Log book: Flickerbat",
+          "Log book: Sentry Drone",
+          "Log book: Scatter Bombu",
+          "Log book: Space Pirate",
+          "Log book: Baby Sheegoth",
+          "Log book: Sheegoth",
+          "Log book: Metroid",
+          "Log book: Ice Burrower",
+          "Log book: Elite Pirate",
+          "Log book: Hunter Metroid",
+          "Log book: Shadow Pirate",
+          "Log book: Ice Parasite",
+          "Log book: Crystallite",
+          "Log book: Zoomer",
+          "Log book: Bloodflower",
+          "Log book: Aqua Drone",
+          "Log book: Sap Sac",
+          "Log book: Aqua Pirate",
+          "Log book: Seedling",
+          "Log book: Geemer",
+          "Log book: Mega Turret",
+          "Log book: Puffer",
+          "Log book: Ice Trooper",
+          "Log book: Wave Trooper",
+          "Log book: Burrower",
+          "Log book: Plasma Trooper",
+          "Log book: Power Trooper",
+          "Log book: Grizby",
+          "Log book: Triclops",
+          "Log book: Puddle Spore",
+          "Log book: Magmoor",
+          "Log book: Lumigek",
+          "Log book: Fission Metroid",
+          "Log book: Metroid Prime"
+        ]
+      }
+    },
+    "missions.showOnMap": {
+      "state": "partial",
+      "note": "Once the game's own map shows the room.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 51,
+        "of": 75,
+        "missing": [
+          "Look around where you landed",
+          "Go into the ruins",
+          "Try your missiles on shielded doors",
+          "Roll through the low openings",
+          "Bomb the cracked walls",
+          "Find a way out of the ruins",
+          "Cross the caverns",
+          "Look around in the snow",
+          "Try the half-pipes",
+          "Jump to what was out of reach",
+          "Try the purple doors",
+          "Get out through the dark",
+          "Climb the magnetic tracks",
+          "Try the white doors",
+          "Explore under water",
+          "Go through the wreck",
+          "Work your way down the mines",
+          "Blow up what bombs couldn’t",
+          "Swing where you couldn’t cross",
+          "Try the red doors",
+          "Go deeper into the mines",
+          "Look for what you have missed",
+          "Find the Chozo Artifacts",
+          "Chozo Artifacts"
+        ]
+      }
+    },
+    "missions.hiddenUntilReached": {
+      "state": "yes",
+      "seen": "Held by the tests of the story, in its own order.",
+      "count": {
+        "have": 86,
+        "of": 86
+      }
+    },
+    "missions.timeline": {
+      "state": "na"
+    },
+    "missions.results": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 2,
+        "from": "The screens of a finished game",
+        "missing": [
+          "The time played",
+          "The percent found"
+        ]
+      }
+    },
+    "look.logo": {
+      "state": "no"
+    },
+    "look.tabIcons": {
+      "state": "no",
+      "count": {
+        "have": 0,
+        "of": 5,
+        "missing": [
+          "map",
+          "inventory",
+          "missions",
+          "reference",
+          "chat"
+        ]
+      }
+    },
+    "look.colours": {
+      "state": "yes",
+      "seen": "Looked at in the app, from saved states."
+    },
+    "ref.controls": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 11,
+        "from": "The buttons of the controller and what they do in the game",
+        "missing": [
+          "Control Stick",
+          "C-Stick",
+          "D-pad",
+          "A",
+          "B",
+          "X",
+          "Y",
+          "Z",
+          "L",
+          "R",
+          "Start"
+        ]
+      }
+    },
+    "ref.controllerPicture": {
+      "state": "no"
+    },
+    "ref.onScreen": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 8,
+        "from": "The pause screen of the game and what it draws on the visor",
+        "missing": [
+          "Energy and tanks",
+          "Missiles",
+          "How near danger is",
+          "The small map",
+          "The beams",
+          "The visors",
+          "The aim",
+          "The energy of a boss"
+        ]
+      }
+    },
+    "ref.howToPlay": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0
+      }
+    },
+    "ref.moves": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 21,
+        "from": "What the item pages and the running game have her do",
+        "missing": [
+          "Jump",
+          "Second jump",
+          "Lock on",
+          "Dash to the side",
+          "Look about",
+          "Scan",
+          "Charged shot",
+          "Missile",
+          "Super Missile",
+          "Wavebuster",
+          "Ice Spreader",
+          "Flamethrower",
+          "Change beam",
+          "Change visor",
+          "Morph Ball",
+          "Bomb",
+          "Jump off a bomb",
+          "Boost",
+          "Climb a track",
+          "Power Bomb",
+          "Swing on a hook"
+        ]
+      }
+    },
+    "ref.moveButtons": {
+      "state": "no"
+    },
+    "ref.enemies": {
+      "state": "yes",
+      "seen": "Every creature of the game’s own log book (the disc tests).",
+      "count": {
+        "have": 63,
+        "of": 63,
+        "from": "The scans of the log book on the disc, and the creatures they are of"
+      }
+    },
+    "ref.enemyPictures": {
+      "state": "yes",
+      "seen": "Their own models, built from the disc; each was looked at beside its name.",
+      "proof": {
+        "kind": "look",
+        "date": "2027-01-01",
+        "on": {
+          "point": "Every picture on one sheet, each beside its name",
+          "device": "laptop"
+        },
+        "by": "the lead",
+        "pluginVersion": "0.17.0"
+      },
+      "count": {
+        "have": 63,
+        "of": 63
+      }
+    },
+    "ref.bosses": {
+      "state": "yes",
+      "seen": "Every boss of the game’s own log book (the disc tests).",
+      "count": {
+        "have": 9,
+        "of": 9,
+        "from": "The scans of the log book on the disc, and the creatures they are of"
+      }
+    },
+    "ref.bossPictures": {
+      "state": "yes",
+      "seen": "Their own models, built from the disc; each was looked at beside its name.",
+      "proof": {
+        "kind": "look",
+        "date": "2027-01-01",
+        "on": {
+          "point": "Every picture on one sheet, each beside its name",
+          "device": "laptop"
+        },
+        "by": "the lead",
+        "pluginVersion": "0.17.0"
+      },
+      "count": {
+        "have": 9,
+        "of": 9,
+        "from": "The scans of the log book on the disc, and the creatures they are of"
+      }
+    },
+    "ref.enemyWeaknesses": {
+      "state": "yes",
+      "seen": "In each creature’s own line.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 72,
+        "of": 72
+      }
+    },
+    "ref.enemyStats": {
+      "state": "partial",
+      "note": "The others are bosses of several forms, or ones whose number isn’t what beats them",
+      "count": {
+        "have": 43,
+        "of": 72,
+        "from": "The scans of the log book on the disc, and the creatures they are of",
+        "missing": [
+          "Auto Turret",
+          "Hive",
+          "Scarab",
+          "Eyon",
+          "Shriekbat",
+          "Venom Weed",
+          "Tangle Weed",
+          "Oculus",
+          "Blastcap",
+          "Hive Mecha",
+          "Flaahgra",
+          "Stone Toad",
+          "Incinerator Drone",
+          "Baby Sheegoth",
+          "Crystallite",
+          "Sheegoth",
+          "Ice Shriekbat",
+          "Thardus",
+          "Metroid",
+          "Hunter Metroid",
+          "Fission Metroid",
+          "Glider",
+          "Zoomer",
+          "Geemer",
+          "Seedling",
+          "Grizby",
+          "Triclops",
+          "Puddle Spore",
+          "Metroid Prime"
+        ]
+      }
+    },
+    "ref.enemyDrops": {
+      "state": "no",
+      "note": "What falls comes by chance and by what she lacks; no page says so"
+    },
+    "ref.enemyPlaces": {
+      "state": "yes",
+      "seen": "Each page names the rooms, in the order the story comes to them (the disc tests).",
+      "count": {
+        "have": 72,
+        "of": 72
+      }
+    },
+    "ref.enemyFilters": {
+      "state": "yes",
+      "seen": "By area, starting where she is, and the bosses by themselves."
+    },
+    "ref.storySoFar": {
+      "state": "no"
+    },
+    "ref.backstory": {
+      "state": "no"
+    },
+    "ref.people": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 3,
+        "from": "Who the log book and the story on the disc tell of by name",
+        "missing": [
+          "Samus Aran",
+          "The Chozo",
+          "The Space Pirates"
+        ]
+      }
+    },
+    "ref.peoplePictures": {
+      "state": "no"
+    },
+    "ref.waysOn": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 17,
+        "from": "What the script and the ground of the rooms on the disc put in the way",
+        "missing": [
+          "Coloured doors",
+          "Shields on doors",
+          "Doors with no power",
+          "Bomb slots",
+          "Low tunnels",
+          "Half-pipes",
+          "Spinners",
+          "Magnetic tracks",
+          "Hooks to swing on",
+          "Heat",
+          "Deep water",
+          "Weak walls and floors",
+          "Rubble for a Power Bomb",
+          "Worn statues",
+          "Ice",
+          "Platforms nobody sees",
+          "Phazon"
+        ]
+      }
+    },
+    "ref.fillsInAsYouPlay": {
+      "state": "yes",
+      "seen": "A creature gets its name once she has been where it lives, or has scanned it.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 72,
+        "of": 72
+      }
+    },
+    "chat.knowsYourGame": {
+      "state": "yes",
+      "seen": "It is told the world, energy, missiles, what was found and the next step.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 4,
+        "of": 4
+      }
+    },
+    "chat.roomThings": {
+      "state": "no"
+    },
+    "chat.suggestions": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0
+      }
+    },
+    "chat.hints": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime/counted.test.ts",
+        "name": "PRIME-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 55,
+        "missing": [
+          "Find out what happened on the frigate",
+          "Get back to your ship",
+          "Look around where you landed",
+          "Find the Transport to Chozo Ruins West",
+          "Go into the ruins",
+          "Go to the Hive Totem",
+          "Try your missiles on shielded doors",
+          "Go to the Ruined Shrine",
+          "Roll through the low openings",
+          "Go to the Burn Dome",
+          "Bomb the cracked walls",
+          "Go to the Sunchamber",
+          "Take what you won in the ruins",
+          "Find a way out of the ruins",
+          "Take the Transport to Magmoor Caverns North",
+          "Cross the caverns",
+          "Take the Transport to Phendrana Drifts North",
+          "Look around in the snow",
+          "Go to Phendrana Canyon",
+          "Try the half-pipes",
+          "Go back to Tallon Canyon",
+          "Jump to what was out of reach",
+          "Go to the Chapel of the Elders",
+          "Try the purple doors",
+          "Go to the Research Core",
+          "Get out through the dark",
+          "Go back to the Observatory",
+          "Go back to the Chozo Ruins",
+          "Go to the Quarantine Cave",
+          "Take what you won in the ice",
+          "Climb the magnetic tracks",
+          "Go to the Antechamber",
+          "Try the white doors",
+          "Go to the Gravity Chamber",
+          "Explore under water",
+          "Go to the Frigate Crash Site",
+          "Go through the wreck",
+          "Take the Transport to Phazon Mines East",
+          "Work your way down the mines",
+          "Go to the Central Dynamo",
+          "Blow up what bombs couldn’t",
+          "Go back to Ore Processing",
+          "Swing where you couldn’t cross",
+          "Go to the Geothermal Core",
+          "Try the red doors",
+          "Go to the Life Grove",
+          "Go deeper into the mines",
+          "Go to the Elite Quarters",
+          "Take what you won in the mines",
+          "Look for what you have missed",
+          "Go to the Artifact Temple",
+          "Find the Chozo Artifacts",
+          "Bring them to the Artifact Temple",
+          "Find the way down",
+          "Win the last fight"
+        ]
+      }
+    }
+  },
+  "pictures": [],
+  "notInGameReasons": {
+    "map.people": "There is nobody to meet",
+    "map.peoplePictures": "There is nobody to meet",
+    "map.rivals": "The game has no races and no rivals",
+    "map.partners": "The game is for one player",
+    "map.holds": "The game has no closed chests or boxes",
+    "items.level": "The game has no levels to gain",
+    "items.statusLine": "The game shows no clock, day or chapter",
+    "missions.timeline": "The game has no timetable"
+  },
+  "featureList": 2
 }

@@ -68,7 +68,7 @@ export function readWays(pak: Pak, world: Prime2World, rooms: readonly PlacedRoo
             const doors = objects.filter(o => o.kind === 'door');
             return [
                 index,
-                { index, dark, docks, doors: doors.filter(d => !GATES.has(d.opens)).map(doorThere), gates: gatesOf(world, index, docks, doors), lifts: innerLifts(pak, world, file, placed, rooms) },
+                { index, dark, portals: objects.flatMap(o => (o.kind === 'portal' ? [o.at] : [])), docks, doors: doors.filter(d => !GATES.has(d.opens)).map(doorThere), gates: gatesOf(world, index, docks, doors), lifts: innerLifts(pak, world, file, placed, rooms) },
             ] as const;
         }),
     );

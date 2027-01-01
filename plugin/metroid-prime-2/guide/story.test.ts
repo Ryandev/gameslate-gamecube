@@ -1,5 +1,6 @@
 import { createEvaluationContext, evaluate, findNextStep, getMissionStatus, isMissionAvailable, namesMatcher, type Condition, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
+import { HOW_TO_WIN } from '../../metroid/fixtures/fights.js';
 import { HINT_STATE } from '../../metroid/hints.js';
 import { HINT_TURNS } from '../fixtures/hint-turns.js';
 import { errandOf, placeOf, Play } from '../fixtures/play.js';
@@ -8,6 +9,7 @@ import { catalogue } from '../pack.js';
 import { namePickup, pickupsIn } from '../pickups.js';
 import { HINT_COUNT } from '../source.js';
 import { PRIME2_WORLDS } from '../worlds.js';
+import { CREATURES } from './creatures.js';
 import { ERRANDS, laterHints, placeNamed, SAVE_STATION_HINTS, STORY } from './story.js';
 import { walkthrough } from './walkthrough.js';
 
@@ -157,6 +159,19 @@ describe('ECHOES-08: Next names a place once the game has sent her there', () =>
         expect(play.hints[3]).toBe(HINT_STATE.waiting);
         expect(next(play)).toBe('gfmc-compound');
         expect(next(play.take('temple-grounds', 0x242b01ec))).toBe('great-temple');
+    });
+});
+
+describe('ECHOES-11: the last fights', () => {
+    it('are told of by the bosses’ own pages, and by no step on the way there', () => {
+        const last = walkthrough.chapters.at(-1)?.steps.filter(s => ['sanctum', 'way-out'].includes(s.id)) ?? [];
+        expect(last).toHaveLength(2);
+        for (const s of last) expect(s.text, s.id).not.toMatch(HOW_TO_WIN);
+        const pages = CREATURES.filter(c => c.isBoss && ['Emperor Ing 1', 'Dark Samus 4'].some(key => c.of.includes(key)));
+        expect(pages).toHaveLength(2);
+        for (const p of pages) expect(p.how).toMatch(HOW_TO_WIN);
+        /* and the page she reads from the reactor on doesn't tell of the end */
+        expect(CREATURES.find(c => c.of.includes('Dark Samus 1'))?.how).not.toMatch(/charge:|draws? in/);
     });
 });
 

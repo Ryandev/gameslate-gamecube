@@ -36,7 +36,8 @@ function layOut(disc: GcDisc, world: PrimeWorld) {
     const placed = readRooms(pak, world);
     const rooms = readGround(pak, placed, roomsToRead(pak, world));
     const frame = frameOf(placed);
-    return { pak, placed, rooms, frame, ...buildWorldMap(world, placed, stacksOf(rooms, frame)) };
+    const ways = readWays(pak, world, placed);
+    return { pak, rooms, frame, ways, ...buildWorldMap(world, placed, stacksOf(rooms, frame), ways) };
 }
 
 function buildFloor(disc: GcDisc, world: PrimeWorld, id: string): AssetOutput[] {
@@ -48,9 +49,9 @@ function buildFloor(disc: GcDisc, world: PrimeWorld, id: string): AssetOutput[] 
 
 /** A world's marks, and the ways between its rooms on each of its floors. */
 function buildMarks(disc: GcDisc, world: PrimeWorld): AssetOutput[] {
-    const { pak, placed, rooms, frame, location, levels } = layOut(disc, world);
+    const { rooms, frame, ways, location, levels } = layOut(disc, world);
     const floors = levels.map(l => ({ id: l.layer.id, rooms: l.floor.rooms.map(r => r.index) }));
-    return [{ kind: 'location', id: world.id, location }, ...navsOf(world.id, floors, readWays(pak, world, placed), walkAreas(rooms, frame))];
+    return [{ kind: 'location', id: world.id, location }, ...navsOf(world.id, floors, ways, walkAreas(rooms, frame))];
 }
 
 const namedWorlds = (disc: GcDisc) => PRIME_WORLDS.map(world => ({ world, rooms: readRoomPlaces(openPrimePak(disc.open(world.pak)), world) }));

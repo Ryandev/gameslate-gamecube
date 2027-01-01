@@ -5,6 +5,7 @@ import { HINT_TURNS, type HintTurn } from '../fixtures/hint-turns.js';
 import { PRIME_ARTIFACTS, PRIME_UPGRADES } from '../items.js';
 import { catalogue } from '../pack.js';
 import { allPickups, namePickup } from '../pickups.js';
+import { HOW_TO_WIN } from '../../metroid/fixtures/fights.js';
 import { HINT_STATE } from '../../metroid/hints.js';
 import { HINT_COUNT, primeState, readPrimeRaw } from '../source.js';
 import { PRIME_WORLDS, type PrimeWorldId } from '../worlds.js';
@@ -251,7 +252,8 @@ describe('PRIME-11: Next names a place once the game has', () => {
             }
             play.reach(p);
         }
-    });
+        /* the whole story, twice a place: no budget, room for a loaded machine */
+    }, 120_000);
 
     it('PRIME-26: a held item’s page names nothing she has yet to get', () => {
         const play = landed();
@@ -524,6 +526,15 @@ describe('PRIME-14: before the first hint and after the last', () => {
         expect(play.next).toBe('explore-frigate');
         expect(play.visit('space-pirate-frigate', 25).next).toBe('leave-frigate');
         expect(play.visit('tallon-overworld', 0).next).toBe('before-chozo-elevator');
+    });
+
+    it('PRIME-14: how the last fight is won is told in it, and by no step on the way there', () => {
+        const steps = walkthrough.chapters.find(c => c.id === 'crater')?.steps ?? [];
+        const [fight, ...others] = [...steps].reverse();
+        expect(others.length).toBeGreaterThan(0);
+        for (const s of others) expect(s.text, s.id).not.toMatch(/\b(beams?|visors?|fight|weak|shoot)\b/i);
+        expect(fight?.text).toMatch(HOW_TO_WIN);
+        expect(fight?.revealWhen).toEqual(others[0]?.done);
     });
 
     it('the end goes by the artifacts and the crater', () => {

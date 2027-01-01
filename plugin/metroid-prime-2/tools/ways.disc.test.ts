@@ -2,6 +2,7 @@ import { LocationMetaSchema, navGraphProblems, navLinkCellProblems, navReturnPro
 import { describe, expect, it } from 'vitest';
 import { withMetroidModule } from '../../testing/wasm.js';
 import { itemsIn, strayShare } from '../../metroid/fixtures/links.js';
+import { wrongWaysOff } from '../../metroid/fixtures/ways-off.js';
 import { SIGNS } from '../../metroid/pictures.js';
 import { BUILD_TIMEOUT_MS, DISC, discInput, openDisc } from '../fixtures/disc.js';
 import { readWays } from '../fixtures/ways.js';
@@ -38,6 +39,8 @@ describe.runIf(DISC)("the player's disc", () => {
             const layers = out.flatMap(o => (o.kind === 'location' ? (LocationMetaSchema.parse(o.location).map?.layers ?? []) : []));
             expect(layers.length).toBeGreaterThan(0);
             expect(navLinkCellProblems('metroid-prime-2', graphs, layers)).toEqual([]);
+            /* a mark that opens a floor is that way's only sign */
+            expect(wrongWaysOff(graphs, layers).wrong).toEqual([]);
             /* each area's room, by the cell its links wait for */
             const roomAt = new Map(Object.entries(graphs).flatMap(([id, g]) => g.links.map(l => [`${id}:${l.from}`, l.cell?.split('_').at(-1) ?? ''] as const)));
             const ways = Object.entries(graphs).flatMap(([id, g]) =>

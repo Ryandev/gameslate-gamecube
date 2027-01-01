@@ -554,7 +554,7 @@ export const STORY_PLACES: readonly StoryPlace[] = [
         room: 11,
         name: 'Sanctum',
         title: 'Go up to the Sanctum',
-        text: 'Save where the elevator sets you down, two rooms before it, and fill up on everything. The fight changes more than once, and there is no way out in between. In its middle part you are the Morph Ball: cling to what you fight by its tracks, and bomb it. At the end its weak spot turns light or dark: fire the opposite beam.',
+        text: 'Save where the elevator sets you down, two rooms before it, and fill up on everything: once the fight begins there is no way out of it.',
         needs: ['dark-beam', 'light-beam', 'morph-ball', 'spider-ball', 'morph-ball-bomb'],
     },
 ];

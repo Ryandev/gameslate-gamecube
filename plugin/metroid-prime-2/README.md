@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Metroid Prime 2: Echoes](README.md) | `G2ME01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (1), wayfind UI |
+| [Metroid Prime 2: Echoes](README.md) | `G2ME01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+game icons; missions (main+side+collectibles) | ref (1), wayfind UI |
 
-**3 stars: 58%**
+**2.5 stars: 53%**
 
-Map 15 of 31, Items 7 of 8, Missions 2 of 7, Manual 5 of 14, Chat 1 of 3
+Map 13 of 31, Items 5 of 8, Missions 2 of 7, Manual 5 of 14, Chat 1 of 3
 
-Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
+Not in this game: Rivals and other players (The game has no races and no rivals); Level and experience (The game has no levels to gain); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 
@@ -93,9 +93,10 @@ doors, Samus's place and the reads of the game's own lists.
 - **Which half:** Aether is orange and Dark Aether violet, over the same ground, so a place keeps its
   spot from one to the other. Dark Aether's floors are offered once she has been there or is sent there.
 - **Doors, translator gates, portals, elevators, Save, Map and Ammo Stations.** A gate names the translator it
-  takes. A portal says which half it leads to, and its tag opens it. An elevator opens its world's map.
-- **Routes** go from room to room by the doorways, portals and elevators of a world. A door she can't open yet is
-  named by its look.
+  takes. A portal goes by the floor it opens, and a tap opens it; until Samus has been told of the dark side it is a
+  portal and no more. An elevator opens its world's map.
+- **Routes** go from room to room by the doorways, portals and elevators of a world, and never back through a
+  portal she can only come out of. A door she can't open yet is named by its look.
 - **Pictures of the pickups** on their pins, drawn from the disc's own models.
 
 ## Vitals, Inventory, Missions & Reference
@@ -112,7 +113,7 @@ doors, Samus's place and the reads of the game's own lists.
   of them, and goes on when the record or the item she won says so.
 - **Side Quests:** what she passed by, and the nine Sky Temple Keys with their count.
 - **Creatures, in Ref:** how each is beaten, the rooms it lives in where the story first meets it, its health and its picture, and the bosses by
-  themselves. One gets its name once Samus has been where it lives, or has scanned it. 42 of the 81 have
+  themselves. One gets its name once Samus has been where it lives, or has scanned it. 43 of the 82 have
   no health: bosses of several forms, and where the disc gives more than one number or none that beats it.
 - **The log book**, on the Items tab: what is left to scan and where, and what may not be there later: a
   boss's outside its fight, and what the disc's own scripts take away for good. As many tick as the game itself counts.

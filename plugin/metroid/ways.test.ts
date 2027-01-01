@@ -1,7 +1,7 @@
 import type { NavArea, NavLink } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from './cursor.js';
-import { nearestDock, navsOf, type DoorThere, type Lock, type RoomWays } from './ways.js';
+import { doorLeads, nearestDock, navsOf, waysOff, type DoorThere, type Lock, type RoomWays } from './ways.js';
 
 /* rooms by hand, each a doorway wide apart */
 const AREA: NavArea = { floor: 0, loops: [[0, 0, 1, 0, 1, 1]] };
@@ -45,10 +45,28 @@ describe('PRIME-24, ECHOES-24: the ways between rooms', () => {
         ]);
     });
 
-    it('a portal and an elevator of the same world set her down where the other end is', () => {
+    it('a portal goes from where it stands to the same spot of the other half, and there is no way by the doorway the halves are joined at', () => {
+        const mark: Vec3 = [30, 0, 40];
+        const portal = linksOf([room(0, { docks: [dock(at, 1)], portals: [mark] }), room(1, { dark: true, docks: [dock(at, 0)], portals: [mark] })], [[0], [1]]);
+        expect(portal.map(l => [l.kind, l.a, l.dest, l.toLayer])).toEqual([['teleport', [30, 40], [30, 40], 'here-1'], ['teleport', [30, 40], [30, 40], 'here-0']]);
+    });
+
+    it('a room she only comes out in has no way back', () => {
+        const rooms = [room(0, { docks: [dock(at, 1)], portals: [at] }), room(1, { dark: true, docks: [dock(at, 0)] })];
+        expect(linksOf(rooms, [[0], [1]]).map(l => l.toLayer)).toEqual(['here-1']);
+    });
+
+    it('a portal no doorway joins to the other half is no way, and its mark opens the floor of the one at its own spot; two rooms at once are refused', () => {
+        const alone = [room(0, { portals: [at] }), room(1, { dark: true, portals: [[12, 0, 20]] }), room(2, { dark: true, portals: [[90, 0, 20]] })];
+        expect(linksOf(alone, [[0], [1], [2]])).toEqual([]);
+        expect(waysOff([0, 1, 2].map(i => ({ id: `here-${i}`, rooms: [i] })), new Map(alone.map(r => [r.index, r]))).portal(0)).toBe('here-1');
+        expect(() => linksOf([room(0, { docks: [dock(at, 1), dock(at, 2)], portals: [at] }), room(1, { dark: true, docks: [dock(at, 0)] }), room(2, { dark: true, docks: [dock(at, 0)] })], [[0], [1, 2]])).toThrow(/lead to rooms 1 and 2/);
+        /* one with no portal of its own may be joined to several: she only comes out there */
+        expect(linksOf([room(0, { docks: [dock(at, 1), dock(at, 2)] }), room(1, { dark: true, docks: [dock(at, 0)] }), room(2, { dark: true, docks: [dock(at, 0)] })], [[0], [1, 2]])).toEqual([]);
+    });
+
+    it('an elevator of the same world sets her down where the other end is', () => {
         const there: Vec3 = [90, 0, 80];
-        const portal = linksOf([room(0, { docks: [dock(at, 1)] }), room(1, { dark: true, docks: [dock(there, 0)] })], [[0], [1]]);
-        expect(portal.map(l => [l.kind, l.dest, l.toLayer])).toEqual([['teleport', [90, 80], 'here-1'], ['teleport', [10, 20], 'here-0']]);
         expect(linksOf([room(0, { lifts: [{ at, to: 1, dest: there }] }), room(1, {})], [[0, 1]])).toMatchObject([{ kind: 'lift', a: [10, 20], dest: [90, 80] }]);
     });
 
@@ -59,6 +77,31 @@ describe('PRIME-24, ECHOES-24: the ways between rooms', () => {
     it('refuses a doorway whose other end isn’t there, and a room without ground', () => {
         expect(() => linksOf([room(0, { docks: [dock(at, 1, 3)] }), room(1, {})], [[0, 1]])).toThrow(/room 1 has no doorway 3/);
         expect(() => navsOf('here', [{ id: 'a', rooms: [0] }], new Map([[0, room(0, {})]]), new Map())).toThrow(/room 0 has no ground/);
+    });
+
+    describe('where the ways off a floor lead', () => {
+        const far: Vec3 = [90, 0, 80];
+        const FLOORS = [{ id: 'up', rooms: [0, 1] }, { id: 'down', rooms: [2, 3] }, { id: 'dark', rooms: [4] }];
+        const NAMES = [{ id: 'up', name: 'Level 1' }, { id: 'down', name: 'Level 2' }];
+        const off = (docks: RoomWays['docks'], of: Partial<RoomWays> = {}) => waysOff(FLOORS, new Map([room(0, { docks, ...of }), room(1, {}), room(2, {}), room(3, {}), room(4, { dark: true })].map(r => [r.index, r])));
+
+        it('a door to a room on the same drawing opens nothing and is no way out; one to another floor opens it by its name', () => {
+            const ways = off([dock(at, 1), dock(far, 2)]);
+            expect(doorLeads(ways.door(0, at), NAMES)).toEqual({ kind: 'poi', says: '', opens: {} });
+            expect(doorLeads(ways.door(0, far), NAMES)).toEqual({ kind: 'exit', says: ', to Level 2', opens: { opensFloor: 'down' } });
+            /* a door that stands at no doorway leads nowhere the disc says */
+            expect(ways.door(0, [50, 0, 50])).toBeUndefined();
+        });
+
+        it('of two ways from a room to one floor neither takes the tag away', () => {
+            expect(doorLeads(off([dock(at, 2), dock(far, 3)]).door(0, at), NAMES)).toEqual({ kind: 'exit', says: ', to Level 2', opens: {} });
+            expect(off([dock(at, 2)], { lifts: [{ at: far, to: 3, dest: far }] }).door(0, at)?.isOnlyWay).toBe(false);
+        });
+
+        it('a portal and an elevator open theirs, and a doorway joined to the other half is no door there', () => {
+            const ways = off([dock(at, 4)], { portals: [far], lifts: [{ at: far, to: 2, dest: far }] });
+            expect([ways.portal(0), ways.lift(0), ways.door(0, at), ways.portal(1), ways.lift(1)]).toEqual(['dark', 'down', undefined, undefined, undefined]);
+        });
     });
 
     it('finds the doorway nearest a gate', () => {

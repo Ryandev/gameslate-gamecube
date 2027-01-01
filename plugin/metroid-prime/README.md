@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Metroid Prime](README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (1), wayfind UI |
+| [Metroid Prime](README.md) | `GM8E01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+game icons; missions (main+side+collectibles) | ref (1), wayfind UI |
 
-**3 stars: 59%**
+**2.5 stars: 55%**
 
-Map 16 of 30, Items 8 of 8, Missions 2 of 7, Manual 5 of 14, Chat 1 of 3
+Map 14 of 30, Items 6 of 8, Missions 2 of 7, Manual 5 of 14, Chat 1 of 3
 
-Not in this game: People (There is nobody to talk to); Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
+Not in this game: People (There is nobody to meet); Rivals and other players (The game has no races and no rivals); Level and experience (The game has no levels to gain); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 
@@ -48,8 +48,8 @@ fast PC; on four cores, more time and less memory.
 - **Doors**, named by their colour. The Map starts with the ones Samus can't open yet; those she can
   are a switch in its options.
 - **Elevators, Save, Map and Missile Stations.** An elevator says which world it goes to, and opens its map.
-- **Routes** go from room to room by the doorways. A door she can't open yet is named by its look. A doorway
-  to a room on another floor has a tag that opens that floor.
+- **Routes** go from room to room by the doorways. A door she can't open yet is named by its look. A door to a
+  room on another floor says which, and a tap opens it; where it has no mark of its own, a tag does.
 - **Pictures of the pickups** on their pins, drawn from the disc's own models.
 - **A pin waits for its room:** below "Everything" nothing marks a room the game's own map doesn't
   show yet. The Items tab still counts what is left.

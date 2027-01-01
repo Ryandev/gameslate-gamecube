@@ -13,6 +13,7 @@ import { namePickup, pickupId, PRIME_PICKUPS, takenWhen, type PickupKind } from 
 import { beenTo, ERRANDS, NEXT_MARKS, STORY, storyPin, type NextMark } from '../guide/story.js';
 import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 import { parseMapa, type DoorKind, type MapObject, type RoomMap } from './mapa.js';
+import { doorLeads, waysOff, type RoomWays, type WaysOff } from '../../metroid/ways.js';
 import { parseMapw } from '../../metroid/room-map.js';
 import { firstString, parseMlvl, type WorldRoom } from './pak.js';
 import { openRoom } from './room-file.js';
@@ -203,23 +204,25 @@ export const DOOR_KEYS: Readonly<Partial<Record<DoorKind, { readonly item: strin
 };
 
 /** A world's doors, each on the map once: of its two sides, one behind a shield or a beam's colour is drawn. */
-export function doorPins(world: PrimeWorld, rooms: readonly PlacedRoom[]): MapLandmark[] {
+export function doorPins(world: PrimeWorld, rooms: readonly PlacedRoom[], off: WaysOff = waysOff([], new Map())): MapLandmark[] {
     const sides = rooms.flatMap(room =>
         room.objects.flatMap((o, i): Array<DoorSide<DoorKind>> => (o.kind === 'door' ? [{ id: `door_${room.index}_${i}`, room: room.index, opens: o.opens, at: o.at }] : [])),
     );
     const shown = (index: number) => roomShown(world, rooms.find(r => r.index === index) ?? { index, shownByStation: false });
-    return doorSides(sides, opens => opens === 'any', shown).flatMap(({ side, hidden }) => doorSidePins(world, side, hidden));
+    return doorSides(sides, opens => opens === 'any', shown).flatMap(({ side, hidden }) => doorSidePins(world, side, hidden, off));
 }
 
 /* a door Samus can't open yet and one she can are two categories: the first is what's in her way */
-function doorSidePins(world: PrimeWorld, side: DoorSide<DoorKind>, hidden: readonly Condition[]): MapLandmark[] {
+function doorSidePins(world: PrimeWorld, side: DoorSide<DoorKind>, hidden: readonly Condition[], off: WaysOff): MapLandmark[] {
     const key = DOOR_KEYS[side.opens];
+    const leads = doorLeads(off.door(side.room, side.at), levelsNamed(world));
     const pin = {
         id: side.id,
-        label: DOOR_LABELS[side.opens],
+        label: `${DOOR_LABELS[side.opens]}${leads.says}`,
         world: roundWorld(side.at),
         cell: pinCell(world.id, side.room),
-        kind: 'exit' as const,
+        kind: leads.kind,
+        ...leads.opens,
     };
     const when = (extra: readonly Condition[]) => ([...hidden, ...extra].length > 0 ? { hiddenWhen: { any: [...hidden, ...extra] } } : {});
     if (key === undefined) return [{ ...pin, category: 'doors', context: 'Any beam opens it.', ...when([]) }];
@@ -266,8 +269,8 @@ function goalPins(world: PrimeWorld, room: PlacedRoom): MapLandmark[] {
 const mapStationPin = (world: PrimeWorld, { index, name, mapStation }: PlacedRoom): MapLandmark[] =>
     mapStation ? [{ id: `map_${index}`, label: 'Map Station', world: roundWorld(mapStation), cell: pinCell(world.id, index), context: `In ${name}.`, kind: 'poi', category: 'stations', tint: 'grey' }] : [];
 
-const pinsOf = (world: PrimeWorld, rooms: readonly PlacedRoom[]): MapLandmark[] => [
-    ...doorPins(world, rooms),
+const pinsOf = (world: PrimeWorld, rooms: readonly PlacedRoom[], off: WaysOff): MapLandmark[] => [
+    ...doorPins(world, rooms, off),
     ...rooms.flatMap(room => [
         ...goalPins(world, room),
         ...mapStationPin(world, room),
@@ -310,11 +313,12 @@ export interface BuiltWorld {
  * each but the game's own levels with the other floors' rooms drawn round its own. The rooms' names aren't on it: the sdk's
  * `placeNames` take no cell, so a room the player hasn't found would still be named.
  */
-export function buildWorldMap(world: PrimeWorld, rooms: readonly PlacedRoom[], stacks: Stacks = FLAT): BuiltWorld {
+export function buildWorldMap(world: PrimeWorld, rooms: readonly PlacedRoom[], stacks: Stacks = FLAT, ways: ReadonlyMap<number, RoomWays> = new Map()): BuiltWorld {
     const frame = frameOf(rooms);
     const floors = floorsIn(world, rooms, stacks);
     const named = levelsNamed(world);
     guard(floors.length === named.length, () => `${world.name} has ${floors.length} floors, not ${named.length}`);
+    const off = waysOff(floors.map((f, i) => ({ id: named[i]?.id ?? world.id, rooms: f.rooms.map(r => r.index) })), ways);
     const levels = floors.map((floor, i): WorldLevel => {
         const { id, name } = named[i] ?? { id: world.id, name: world.name };
         const layer = drawLevel({
@@ -324,7 +328,7 @@ export function buildWorldMap(world: PrimeWorld, rooms: readonly PlacedRoom[], s
             worldId: world.id,
             ...floor,
             frame,
-            pins: [...pinsOf(world, floor.rooms), ...pinsRound(floor.around, stacks, { pinsOf: r => pinsOf(world, r), liftPins: (room, shows) => liftPins(world, room, shows) })],
+            pins: [...pinsOf(world, floor.rooms, off), ...pinsRound(floor.around, stacks, { pinsOf: r => pinsOf(world, r, off), liftPins: (room, shows) => liftPins(world, room, shows) })],
             shown: room => roomShown(world, room),
         });
         return { layer, floor };

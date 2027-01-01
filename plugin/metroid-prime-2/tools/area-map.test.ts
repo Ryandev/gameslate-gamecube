@@ -8,6 +8,8 @@ import { HINT_COUNT, mappedSet, stationFlag, visitedSet } from '../source.js';
 import { pickupsIn } from '../pickups.js';
 import { PRIME2_WORLDS } from '../worlds.js';
 import { STORY, storyPin } from '../guide/story.js';
+import { FLAT } from '../../metroid/rooms/stacks.js';
+import type { RoomWays } from '../../metroid/ways.js';
 import { buildWorldMap, type PlacedObject, type PlacedRoom } from './area-map.js';
 
 /* hand-made rooms, a flat triangle each */
@@ -42,11 +44,15 @@ const stateOf = (o: { hints?: readonly number[]; visited?: readonly number[]; ma
         flagSets: { [HINTS_SET]: [...(o.hints ?? NO_HINTS)], [visitedSet(world.id)]: set(o.visited), [mappedSet(world.id)]: set(o.mapped) },
     };
 };
-const layersOf = (rooms: readonly PlacedRoom[]): MapLayer[] => buildWorldMap(world, rooms).levels.map(l => l.layer);
+const layersOf = (rooms: readonly PlacedRoom[], ways?: ReadonlyMap<number, RoomWays>): MapLayer[] => buildWorldMap(world, rooms, FLAT, ways).levels.map(l => l.layer);
+/* an Aether room and a dark one, a portal in each */
+const joined = (light: number, dark: number): ReadonlyMap<number, RoomWays> =>
+    new Map([[light, dark], [dark, light]].map(([index = 0, to = 0]) => [index, { index, dark: index === dark, docks: [{ at: [0, 0, 0], to: [{ room: to, dock: 0 }] }], doors: [], portals: [[5, 0, 5]] }]));
+const JOINED = joined(0, 1);
 
 describe('ECHOES-01: Aether and Dark Aether', () => {
     const portal = (at: Vec3): PlacedObject => ({ kind: 'portal', at });
-    const layers = layersOf([room(0, { objects: [portal([5, 0, 5])] }), room(2), room(1, { dark: true, objects: [portal([5, 0, 5])] })]);
+    const layers = layersOf([room(0, { objects: [portal([5, 0, 5])] }), room(2), room(1, { dark: true, objects: [portal([5, 0, 5])] })], JOINED);
 
     it('are maps of their own, each with its rooms, and the same place is the same spot on both', () => {
         expect(layers.map(l => [l.name, l.rooms])).toEqual([
@@ -55,8 +61,9 @@ describe('ECHOES-01: Aether and Dark Aether', () => {
         ]);
         const [light, dark] = layers;
         expect(light?.affine).toEqual(dark?.affine);
-        const portals = layers.map(l => l.landmarks.find(p => p.category === 'portals'));
-        expect(portals.map(p => p?.label)).toEqual(['Portal', 'Portal to Aether']);
+        const portals = layers.map(l => l.landmarks.filter(p => p.category === 'portals').at(-1));
+        /* ECHOES-24: each goes by the half it opens */
+        expect(portals.map(p => [p?.label, p?.opensFloor, p?.kind])).toEqual([['To Dark Aether', 'temple-grounds-dark', 'exit'], ['To Aether', 'temple-grounds-aether', 'exit']]);
         expect(portals[0]?.world).toEqual(portals[1]?.world);
     });
 });
@@ -136,7 +143,7 @@ describe('doors and elevators', () => {
 });
 
 describe('ECHOES-11, ECHOES-12: Dark Aether on the page', () => {
-    const [light, dark] = layersOf([room(0, { objects: [{ kind: 'portal', at: [5, 0, 5] }] }), room(42, { dark: true })]);
+    const [light, dark] = layersOf([room(0, { objects: [{ kind: 'portal', at: [5, 0, 5] }] }), room(42, { dark: true })], joined(0, 42));
     const raised = (no: number) => NO_HINTS.map((state, i) => (i === no ? 1 : state));
     const told = (state: GameState) => dark?.revealWhen && evaluate(dark.revealWhen, state);
 
@@ -148,12 +155,12 @@ describe('ECHOES-11, ECHOES-12: Dark Aether on the page', () => {
         expect(told(stateOf({ hints: raised(30) }))).toBe('unmet');
     });
 
-    it('a portal says where it leads once she has been told', () => {
-        const portal = light?.landmarks.find(p => p.category === 'portals');
-        expect([portal?.label, portal?.context]).toEqual(['Portal', expect.stringContaining('Dark Aether')]);
-        const when = portal?.contextRevealWhen;
-        if (!when) throw new Error('told at once');
-        expect([stateOf(), stateOf({ hints: raised(4) })].map(s => evaluate(when, s))).toEqual(['unmet', 'met']);
+    it('a portal is a portal and no more until she has been told of the other half or has been there, and one mark at any time', () => {
+        const drawn = (state: GameState) =>
+            light?.landmarks.filter(p => p.category === 'portals' && !isPinHidden({ id: p.id, label: p.label, ...(p.hiddenWhen ? { hiddenWhen: p.hiddenWhen } : {}) }, [], state)).map(p => [p.label, p.opensFloor, p.context]);
+        const plain = [['Portal', undefined, 'In Room 0.']];
+        const known = [['To Dark Aether', 'temple-grounds-dark', 'In Room 0.']];
+        expect([stateOf(), stateOf({ visited: [0], station: true }), stateOf({ hints: raised(4) }), stateOf({ visited: [42] })].map(drawn)).toEqual([plain, plain, known, known]);
     });
 });
 

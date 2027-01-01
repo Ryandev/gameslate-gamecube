@@ -32,6 +32,8 @@ itself (its panels, missions and hints) comes after, with criteria of its own.
   one quest with a count, which doesn't fall as they are given back. _(the maintainer, 2026-12-30)_
 - **ECHOES-11** Nothing drawn below Everything names an item, a boss, a dark world or a later place before
   she has met it: played in story order, and with every room visited and nothing held. _(the maintainer, 2026-12-30)_
+  How a last fight is won is told once it is met, by the boss's own page; the step before it says only what to do
+  before going. _(the lead, 2027-01-01)_
 - **ECHOES-22** The dark temples' nine keys are counted together only once the game has told of all three temples:
   a count of nine at the first would tell of the other two. Each temple's own slots go on as they do.
   _(the lead, 2027-01-01)_
@@ -70,9 +72,12 @@ place of the shapes the game's own map screen has.
   drawn on the player's PC from their disc. What she is given or starts with has no model of its own, and no picture: nine of fifty. _(the lead, 2027-01-01)_
 - **ECHOES-24** A route goes from room to room by the doorways the disc has, and says what it asks for by
   the look of the door, never by an upgrade she may not have met. In a room the map doesn’t show yet no
-  way out is marked. A way out opens what it leads to: an elevator its world, a portal the other half,
-  and a doorway changes the floor when its other room is on another floor. A door to a room on the same
-  drawing opens nothing and isn't counted as a way out. _(the lead, 2027-01-01)_
+  way out is marked. A way out opens what it leads to: an elevator its world, a portal the floor of the other
+  half it goes to, by which it is named once she has been told of that half or has been there, and a doorway
+  changes the floor when its other room is on another floor, which its mark names. A door to a room on the same
+  drawing opens nothing and isn't counted as a way out. Where a room has two ways to one floor, each keeps the
+  tag of the walk beside its mark: a mark alone would hide the other. A portal is where the game's own map has
+  one: a room she only comes out in has no way back. _(the lead, 2027-01-01)_
 - **ECHOES-25** Every Map Station is marked, in the rooms whose own script gives the map, as the Save and Ammo Stations are.
   _(the lead, 2027-01-01)_
 - **ECHOES-26** Every item has a page: what it does, a use a line, and where it lies or who gives it, and opens the
@@ -93,3 +98,6 @@ place of the shapes the game's own map screen has.
   going back for it: in a boss's fight, and where the disc's own scripts take all of it away for good. One that is in a
   single room opens the Map there.
   _(the lead, 2027-01-01)_
+- **ECHOES-30** The support record answers every feature of the full list with so many of so many, and names what is missing.
+  Each number is held to the pack, to the player's own disc or to the recorded states, and a place is only said to be
+  seen where a recorded state stands in it. _(the lead, 2027-01-01)_

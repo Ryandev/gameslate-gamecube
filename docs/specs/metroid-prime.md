@@ -46,7 +46,8 @@ artifacts).
   a place she left behind takes, are named only behind "Show how", as the last lines of the directions. _(the lead, 2026-12-29; the prize, 2027-01-01)_
 - **PRIME-14** The frigate, before the first hint, goes by the rooms visited; the end, after the
   last, by the artifacts held and the crater's rooms. The crater's way down is marked from the start,
-  and back in Tallon the temple is marked as the way there. _(the lead, 2026-12-29)_
+  and back in Tallon the temple is marked as the way there. _(the lead, 2026-12-29)_ How the last fight is won is
+  told once she is in its room. _(the lead, 2027-01-01)_
 - **PRIME-15** Every place a hint sends her to is the one the player's own disc gives that hint, by
   the room's own name. _(the lead, 2026-12-29)_
 - **PRIME-16** The lists of Missile Expansions and of rooms name only what is left, by world and room, so
@@ -88,8 +89,9 @@ take the place of the shapes the game's own map screen has. When a room is on sh
 - **PRIME-24** A route goes from room to room by the doorways the disc has, and says what it asks for by
   the look of the door, never by an upgrade she may not have met. In a room the map doesn’t show yet no
   way out is marked. A way out opens what it leads to: an elevator its world, and a doorway changes the
-  floor when its other room is on another floor. A door to a room on the same drawing opens nothing and
-  isn't counted as a way out. _(the lead, 2027-01-01)_
+  floor when its other room is on another floor, which its mark names. A door to a room on the same drawing
+  opens nothing and isn't counted as a way out. Where a room has two ways to one floor, each keeps the tag of
+  the walk beside its mark: a mark alone would hide the other. _(the lead, 2027-01-01)_
 - **PRIME-25** Every Map Station is marked, in the rooms whose own script gives the map, as the Save and Missile Stations are.
   _(the lead, 2027-01-01)_
 - **PRIME-26** Every item has a page: what it does, a use a line, and where it lies or who gives it, and opens the
@@ -110,3 +112,6 @@ take the place of the shapes the game's own map screen has. When a room is on sh
   going back for it: on the frigate, in a fight, and where the disc's own scripts take all of it away for good. One that
   is in a single room opens the Map there.
   _(the lead, 2027-01-01)_
+- **PRIME-30** The support record answers every feature of the full list with so many of so many, and names what is missing.
+  Each number is held to the pack, to the player's own disc or to the recorded states, and a place is only said to be
+  seen where a recorded state stands in it. _(the lead, 2027-01-01)_

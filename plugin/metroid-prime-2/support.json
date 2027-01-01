@@ -1,291 +1,1846 @@
 {
-    "gameId": "metroid-prime-2",
-    "title": "Metroid Prime 2: Echoes",
-    "builds": [
-        {
-            "id": "G2ME01.00",
-            "label": "US disc, first revision (G2ME01); may stay black as it starts: start it again",
-            "verification": "unit_only"
-        }
-    ],
-    "map": {
-        "status": "partial",
-        "assetSource": "local_rom",
-        "geometry": "3d_mesh",
-        "layers": "multi_floor",
-        "actors": {
-            "enemies": "none",
-            "npcs": "none",
-            "rivalsOrPlayers": "none"
-        }
-    },
-    "vitals": [
-        "energy",
-        "missiles",
-        "missilesMax",
-        "darkAmmo",
-        "darkAmmoMax",
-        "lightAmmo",
-        "lightAmmoMax",
-        "powerBombs",
-        "powerBombsMax",
-        "energyTanks",
-        "missileExpansions",
-        "powerBombExpansions",
-        "beamAmmoExpansions",
-        "templeKeys",
-        "skyTempleKeys",
-        "logBook",
-        "rooms"
-    ],
-    "icons": "rom",
-    "reference": [
-        "creatures"
-    ],
-    "links": [],
-    "features": {
-        "map.follow": {
-            "state": "yes"
-        },
-        "map.notes": {
-            "state": "yes"
-        },
-        "map.render": {
-            "state": "yes",
-            "seen": "The rooms' own shapes, textures and light, from the disc; looked at in the app, from saved states."
-        },
-        "map.outline": {
-            "state": "yes",
-            "seen": "The ground she can get to, from the disc; looked at in the app, from saved states."
-        },
-        "map.hybrid": {
-            "state": "no"
-        },
-        "map.tilt3d": {
-            "state": "yes",
-            "seen": "Looked at in the app, from saved states, on maps built from the disc."
-        },
-        "map.rotate": {
-            "state": "yes",
-            "seen": "Every map turns with two fingers, in every game."
-        },
-        "map.heightShading": {
-            "state": "no"
-        },
-        "map.floors": {
-            "state": "yes",
-            "seen": "A half has two where a room lies under another, Torvus Bog four; looked at in the app, from saved states."
-        },
-        "map.floorNames": {
-            "state": "partial",
-            "note": "Aether and Dark Aether by name; the levels within them are numbered, as the game gives them no names."
-        },
-        "map.floorsBelow": {
-            "state": "no"
-        },
-        "map.wholeMap": {
-            "state": "yes",
-            "seen": "Each half of a world is one map, and each floor draws the rest around it."
-        },
-        "map.everyArea": {
-            "state": "yes",
-            "seen": "Every room of every world was built from the disc."
-        },
-        "map.playerPosition": {
-            "state": "yes",
-            "seen": "Seen in the running game: the room its map screen names, on a finished save, after an elevator ride and in a new game."
-        },
-        "map.playerHeading": {
-            "state": "yes",
-            "seen": "Seen in the running game: twice she walked the way the reader said she faced."
-        },
-        "map.fogOfWar": {
-            "state": "partial",
-            "note": "A room is grey until the game's own map shows it; the tilted map leaves it out."
-        },
-        "map.secretAreasHidden": {
-            "state": "partial",
-            "note": "A room the game's map doesn't show yet is grey, so its shape shows."
-        },
-        "map.enemies": {
-            "state": "no"
-        },
-        "map.enemyPictures": {
-            "state": "no"
-        },
-        "map.enemyHealthBars": {
-            "state": "no"
-        },
-        "map.enemyTips": {
-            "state": "no"
-        },
-        "map.bosses": {
-            "state": "no"
-        },
-        "map.bossTips": {
-            "state": "no"
-        },
-        "map.people": {
-            "state": "no"
-        },
-        "map.rivals": {
-            "state": "na"
-        },
-        "map.items": {
-            "state": "yes",
-            "seen": "Every item of every world is read from the disc."
-        },
-        "map.exits": {
-            "state": "yes",
-            "seen": "Every door, translator gate, portal and elevator is read from the disc, a portal with the half it leads to."
-        },
-        "map.stairLinks": {
-            "state": "yes",
-            "seen": "Every doorway, portal and elevator of the disc is a way; one to a room on another floor is a tag that opens it (the disc tests)."
-        },
-        "map.pointsOfInterest": {
-            "state": "yes",
-            "seen": "Save, Map and Ammo Stations, each found in the disc’s own rooms."
-        },
-        "map.clearsFound": {
-            "state": "partial",
-            "note": "By the game’s own record: all taken on a finished save, none in a new game. No pickup was watched being taken."
-        },
-        "map.nextMarked": {
-            "state": "partial",
-            "note": "Once the game’s own hint for the place is due; not seen in play."
-        },
-        "map.routes": {
-            "state": "partial",
-            "note": "From door to door; what a room itself asks for, a jump or a tunnel, it can’t know."
-        },
-        "items.carried": {
-            "state": "yes",
-            "seen": "A finished save, 100% on its own screen, reads as holding everything."
-        },
-        "items.equipment": {
-            "state": "yes",
-            "seen": "A finished save, 100% on its own screen, reads as holding everything."
-        },
-        "items.counts": {
-            "state": "yes",
-            "seen": "A finished save, 100% on its own screen, reads as every pickup taken; a new game as none."
-        },
-        "items.vitals": {
-            "state": "yes",
-            "seen": "Energy, missiles, both ammos and Power Bombs matched the game’s own screen."
-        },
-        "items.level": {
-            "state": "na"
-        },
-        "items.gamePictures": {
-            "state": "yes",
-            "seen": "Drawn from the models on the disc: 41 of 50. What she is given or starts with has none."
-        },
-        "items.details": {
-            "state": "yes",
-            "seen": "Every item has its page: what it does, a use a line (the pack’s tests)."
-        },
-        "items.whereToFind": {
-            "state": "yes",
-            "seen": "Every item says who gives it or where it lies; a test holds each page to the disc’s room."
-        },
-        "items.showOnMap": {
-            "state": "partial",
-            "note": "The 39 items she picks up; what she is given or starts with has no mark."
-        },
-        "missions.main": {
-            "state": "partial",
-            "note": "The story’s chapters stand in for it."
-        },
-        "missions.walkthrough": {
-            "state": "partial",
-            "note": "Tested on made-up memory; not seen in play."
-        },
-        "missions.side": {
-            "state": "partial",
-            "note": "What she went past, not every secret."
-        },
-        "missions.optionalBosses": {
-            "state": "no"
-        },
-        "missions.requirements": {
-            "state": "yes",
-            "seen": "Every place of the story lists what each door into it asks for, held to the disc; its text says the rest."
-        },
-        "missions.collectibles": {
-            "state": "yes",
-            "seen": "Tanks, expansions, keys, rooms and the log book: as many scans tick as the game itself counts, on a shared save."
-        },
-        "missions.showOnMap": {
-            "state": "partial",
-            "note": "Once the game's own map shows the room."
-        },
-        "missions.timeline": {
-            "state": "na"
-        },
-        "ref.controls": {
-            "state": "no"
-        },
-        "ref.controllerPicture": {
-            "state": "no"
-        },
-        "ref.onScreen": {
-            "state": "no"
-        },
-        "ref.howToPlay": {
-            "state": "no"
-        },
-        "ref.moves": {
-            "state": "no"
-        },
-        "ref.moveButtons": {
-            "state": "no"
-        },
-        "ref.enemies": {
-            "state": "yes",
-            "seen": "Every creature of the game’s own log book (the disc tests)."
-        },
-        "ref.enemyPictures": {
-            "state": "yes",
-            "seen": "Their own models, built from the disc; each was looked at beside its name."
-        },
-        "ref.enemyWeaknesses": {
-            "state": "yes",
-            "seen": "In each creature’s own line."
-        },
-        "ref.enemyFilters": {
-            "state": "yes",
-            "seen": "By area, starting where she is, and the bosses by themselves."
-        },
-        "ref.storySoFar": {
-            "state": "no"
-        },
-        "ref.backstory": {
-            "state": "no"
-        },
-        "ref.people": {
-            "state": "no"
-        },
-        "ref.fillsInAsYouPlay": {
-            "state": "yes",
-            "seen": "A creature gets its name once she has been where it lives, or has scanned it."
-        },
-        "chat.knowsYourGame": {
-            "state": "yes",
-            "seen": "It is told the world, energy, missiles, what was found and the next step."
-        },
-        "chat.suggestions": {
-            "state": "no"
-        },
-        "chat.hints": {
-            "state": "no"
-        }
-    },
-    "pictures": [],
-    "notInGameReasons": {
-        "map.rivals": "There are no rivals and no other players",
-        "items.level": "There are no levels or experience",
-        "missions.timeline": "The game has no timetable of events"
+  "gameId": "metroid-prime-2",
+  "title": "Metroid Prime 2: Echoes",
+  "builds": [
+    {
+      "id": "G2ME01.00",
+      "label": "US disc, first revision (G2ME01); may stay black as it starts: start it again",
+      "verification": "unit_only"
     }
+  ],
+  "map": {
+    "status": "partial",
+    "assetSource": "local_rom",
+    "geometry": "3d_mesh",
+    "layers": "multi_floor",
+    "actors": {
+      "enemies": "none",
+      "npcs": "none",
+      "rivalsOrPlayers": "none"
+    }
+  },
+  "vitals": [
+    "energy",
+    "missiles",
+    "missilesMax",
+    "darkAmmo",
+    "darkAmmoMax",
+    "lightAmmo",
+    "lightAmmoMax",
+    "powerBombs",
+    "powerBombsMax",
+    "energyTanks",
+    "missileExpansions",
+    "powerBombExpansions",
+    "beamAmmoExpansions",
+    "templeKeys",
+    "skyTempleKeys",
+    "logBook",
+    "rooms"
+  ],
+  "icons": "rom",
+  "reference": [
+    "creatures"
+  ],
+  "links": [],
+  "features": {
+    "map.render": {
+      "state": "yes",
+      "seen": "The rooms' own shapes, textures and light, from the disc; looked at in the app, from saved states.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 23,
+        "of": 23
+      }
+    },
+    "map.outline": {
+      "state": "yes",
+      "seen": "The ground she can get to, from the disc; looked at in the app, from saved states.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 23,
+        "of": 23
+      }
+    },
+    "map.hybrid": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 23,
+        "missing": [
+          "Temple Grounds: Aether 1",
+          "Temple Grounds: Aether 2",
+          "Temple Grounds: Dark Aether",
+          "Great Temple: Aether 1",
+          "Great Temple: Aether 2",
+          "Great Temple: Dark Aether 1",
+          "Great Temple: Dark Aether 2",
+          "Agon Wastes: Aether 1",
+          "Agon Wastes: Aether 2",
+          "Agon Wastes: Dark Aether 1",
+          "Agon Wastes: Dark Aether 2",
+          "Torvus Bog: Aether 1",
+          "Torvus Bog: Aether 2",
+          "Torvus Bog: Aether 3",
+          "Torvus Bog: Aether 4",
+          "Torvus Bog: Dark Aether 1",
+          "Torvus Bog: Dark Aether 2",
+          "Torvus Bog: Dark Aether 3",
+          "Torvus Bog: Dark Aether 4",
+          "Sanctuary Fortress: Aether 1",
+          "Sanctuary Fortress: Aether 2",
+          "Sanctuary Fortress: Dark Aether 1",
+          "Sanctuary Fortress: Dark Aether 2"
+        ]
+      }
+    },
+    "map.tilt3d": {
+      "state": "yes",
+      "seen": "Looked at in the app, from saved states, on maps built from the disc.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 23,
+        "of": 23
+      }
+    },
+    "map.rotate": {
+      "state": "yes",
+      "seen": "Every map turns with two fingers, in every game.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 23,
+        "of": 23
+      }
+    },
+    "map.heightShading": {
+      "state": "no",
+      "note": "Every room’s height is known; the drawing isn’t shaded by it",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 23,
+        "missing": [
+          "Temple Grounds: Aether 1",
+          "Temple Grounds: Aether 2",
+          "Temple Grounds: Dark Aether",
+          "Great Temple: Aether 1",
+          "Great Temple: Aether 2",
+          "Great Temple: Dark Aether 1",
+          "Great Temple: Dark Aether 2",
+          "Agon Wastes: Aether 1",
+          "Agon Wastes: Aether 2",
+          "Agon Wastes: Dark Aether 1",
+          "Agon Wastes: Dark Aether 2",
+          "Torvus Bog: Aether 1",
+          "Torvus Bog: Aether 2",
+          "Torvus Bog: Aether 3",
+          "Torvus Bog: Aether 4",
+          "Torvus Bog: Dark Aether 1",
+          "Torvus Bog: Dark Aether 2",
+          "Torvus Bog: Dark Aether 3",
+          "Torvus Bog: Dark Aether 4",
+          "Sanctuary Fortress: Aether 1",
+          "Sanctuary Fortress: Aether 2",
+          "Sanctuary Fortress: Dark Aether 1",
+          "Sanctuary Fortress: Dark Aether 2"
+        ]
+      }
+    },
+    "map.floors": {
+      "state": "yes",
+      "seen": "A half has two where a room lies under another, Torvus Bog four; looked at in the app, from saved states.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 5,
+        "of": 5
+      }
+    },
+    "map.floorNames": {
+      "state": "no",
+      "note": "A half with one floor has its name; the floors within a half are numbered, as the game gives them no names",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 1,
+        "of": 23,
+        "missing": [
+          "Temple Grounds: Aether 1",
+          "Temple Grounds: Aether 2",
+          "Great Temple: Aether 1",
+          "Great Temple: Aether 2",
+          "Great Temple: Dark Aether 1",
+          "Great Temple: Dark Aether 2",
+          "Agon Wastes: Aether 1",
+          "Agon Wastes: Aether 2",
+          "Agon Wastes: Dark Aether 1",
+          "Agon Wastes: Dark Aether 2",
+          "Torvus Bog: Aether 1",
+          "Torvus Bog: Aether 2",
+          "Torvus Bog: Aether 3",
+          "Torvus Bog: Aether 4",
+          "Torvus Bog: Dark Aether 1",
+          "Torvus Bog: Dark Aether 2",
+          "Torvus Bog: Dark Aether 3",
+          "Torvus Bog: Dark Aether 4",
+          "Sanctuary Fortress: Aether 1",
+          "Sanctuary Fortress: Aether 2",
+          "Sanctuary Fortress: Dark Aether 1",
+          "Sanctuary Fortress: Dark Aether 2"
+        ]
+      }
+    },
+    "map.floorsBelow": {
+      "state": "no"
+    },
+    "map.wholeMap": {
+      "state": "yes",
+      "seen": "Each half of a world is one map, and each floor draws the rest around it.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 5,
+        "of": 5,
+        "from": "The worlds on the disc, without the ones of the credits and of several players"
+      }
+    },
+    "map.overworld": {
+      "state": "no",
+      "note": "The worlds stand apart; an elevator’s mark opens the next one",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 5,
+        "from": "The worlds on the disc, without the ones of the credits and of several players",
+        "missing": [
+          "Temple Grounds",
+          "Great Temple",
+          "Agon Wastes",
+          "Torvus Bog",
+          "Sanctuary Fortress"
+        ]
+      }
+    },
+    "map.everyArea": {
+      "state": "yes",
+      "seen": "Every room of every world was built from the disc.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 5,
+        "of": 5,
+        "from": "The worlds on the disc, without the ones of the credits and of several players"
+      }
+    },
+    "map.areaNames": {
+      "state": "no",
+      "note": "A room is named where its mark is tapped, not across the map",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 23,
+        "missing": [
+          "Temple Grounds: Aether 1",
+          "Temple Grounds: Aether 2",
+          "Temple Grounds: Dark Aether",
+          "Great Temple: Aether 1",
+          "Great Temple: Aether 2",
+          "Great Temple: Dark Aether 1",
+          "Great Temple: Dark Aether 2",
+          "Agon Wastes: Aether 1",
+          "Agon Wastes: Aether 2",
+          "Agon Wastes: Dark Aether 1",
+          "Agon Wastes: Dark Aether 2",
+          "Torvus Bog: Aether 1",
+          "Torvus Bog: Aether 2",
+          "Torvus Bog: Aether 3",
+          "Torvus Bog: Aether 4",
+          "Torvus Bog: Dark Aether 1",
+          "Torvus Bog: Dark Aether 2",
+          "Torvus Bog: Dark Aether 3",
+          "Torvus Bog: Dark Aether 4",
+          "Sanctuary Fortress: Aether 1",
+          "Sanctuary Fortress: Aether 2",
+          "Sanctuary Fortress: Dark Aether 1",
+          "Sanctuary Fortress: Dark Aether 2"
+        ]
+      }
+    },
+    "map.closeUp": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 23,
+        "missing": [
+          "Temple Grounds: Aether 1",
+          "Temple Grounds: Aether 2",
+          "Temple Grounds: Dark Aether",
+          "Great Temple: Aether 1",
+          "Great Temple: Aether 2",
+          "Great Temple: Dark Aether 1",
+          "Great Temple: Dark Aether 2",
+          "Agon Wastes: Aether 1",
+          "Agon Wastes: Aether 2",
+          "Agon Wastes: Dark Aether 1",
+          "Agon Wastes: Dark Aether 2",
+          "Torvus Bog: Aether 1",
+          "Torvus Bog: Aether 2",
+          "Torvus Bog: Aether 3",
+          "Torvus Bog: Aether 4",
+          "Torvus Bog: Dark Aether 1",
+          "Torvus Bog: Dark Aether 2",
+          "Torvus Bog: Dark Aether 3",
+          "Torvus Bog: Dark Aether 4",
+          "Sanctuary Fortress: Aether 1",
+          "Sanctuary Fortress: Aether 2",
+          "Sanctuary Fortress: Dark Aether 1",
+          "Sanctuary Fortress: Dark Aether 2"
+        ]
+      }
+    },
+    "map.playerPosition": {
+      "state": "partial",
+      "note": "Seen in the running game in these worlds alone",
+      "seen": "Seen in the running game: the room its map screen names, on a finished save, after an elevator ride and in a new game.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: say a place is seen only where a recorded state stands in it",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 2,
+        "of": 5,
+        "missing": [
+          "Agon Wastes",
+          "Torvus Bog",
+          "Sanctuary Fortress"
+        ]
+      }
+    },
+    "map.playerHeading": {
+      "state": "yes",
+      "seen": "Seen in the running game: twice she walked the way the reader said she faced.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: say a place is seen only where a recorded state stands in it",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 2,
+        "of": 2
+      }
+    },
+    "map.follow": {
+      "state": "yes"
+    },
+    "map.fogOfWar": {
+      "state": "partial",
+      "note": "A room is grey until the game's own map shows it; the tilted map leaves it out.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 23,
+        "of": 23
+      }
+    },
+    "map.secretAreasHidden": {
+      "state": "partial",
+      "note": "A room the game's map doesn't show yet is grey, so its shape shows.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 112,
+        "of": 112,
+        "from": "The rooms the Map Stations of the game leave out"
+      }
+    },
+    "map.roomsLeft": {
+      "state": "yes",
+      "seen": "On the Items tab, with the count of those seen.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 275,
+        "of": 275
+      }
+    },
+    "map.enemies": {
+      "state": "no",
+      "note": "Who is in the room is not read yet",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 65,
+        "from": "The scans of the log book on the disc, and the creatures they are of",
+        "missing": [
+          "Minor Ing",
+          "Ing Swarm",
+          "Medium Ing",
+          "Warrior Ing",
+          "Bacteria Swarm",
+          "Wisp Tentacle",
+          "Dark Trooper",
+          "Dark Splinter",
+          "Dark Flyer",
+          "Dark War Wasp",
+          "Dark Space Pirate",
+          "Dark Commando",
+          "Dark Metroid",
+          "Dark Preed",
+          "Dark Blogg",
+          "Dark Shredder",
+          "Dark Grenchler",
+          "Dark Puddlespore",
+          "Dark Ingsmasher",
+          "Dark Beta Atomic",
+          "Dark Quad",
+          "Death Eyes",
+          "Splinter",
+          "Worker Splinter",
+          "War Wasp",
+          "Sandbats",
+          "Lumite",
+          "Green Kralee",
+          "Kralee",
+          "Glowbug",
+          "Metaree",
+          "Brizgee",
+          "Sandworm",
+          "Pillbug",
+          "Crystallite",
+          "Krocuss",
+          "Plant Swarm",
+          "Sporb",
+          "Shrieker",
+          "Shredder",
+          "Grenchler",
+          "Blogg",
+          "Baby Blogg",
+          "Swimmer Swarm",
+          "Atomic",
+          "Beta Atomic",
+          "Digital Scrubber",
+          "Digital WallWalker",
+          "Octopede",
+          "Mechlops",
+          "Elite Pirate",
+          "Quad",
+          "Rezbit",
+          "Stone Toad",
+          "Heavy Pirate Turret",
+          "Space Pirate",
+          "Grenadier Pirate",
+          "Flying Pirate",
+          "Commando Pirate",
+          "Puffer",
+          "Metroid",
+          "Baby Metroid",
+          "Pirate Turret",
+          "Manned Turret",
+          "GF Turret"
+        ]
+      }
+    },
+    "map.enemyPictures": {
+      "state": "no",
+      "count": {
+        "have": 0,
+        "of": 65,
+        "missing": [
+          "Inglet",
+          "Ing Larva Swarm",
+          "Hunter Ing",
+          "Warrior Ing",
+          "Ingstorm",
+          "Darkling Tentacle",
+          "Dark Trooper",
+          "Dark Splinter",
+          "Nightbarb",
+          "Dark War Wasp",
+          "Dark Pirate Trooper",
+          "Dark Pirate Commando",
+          "Dark Tallon Metroid",
+          "Dark Preed",
+          "Dark Blogg",
+          "Dark Shredder",
+          "Dark Grenchler",
+          "Phlogus",
+          "Dark Ingsmasher",
+          "Dark \"Diligence\" Drone",
+          "Dark Quad",
+          "Corrupted Sentreye",
+          "Splinter",
+          "Worker Splinter",
+          "War Wasp",
+          "Sandbats",
+          "Lumite",
+          "Green Kralee",
+          "Kralee",
+          "Lightflyer",
+          "Shriekbat",
+          "Brizgee",
+          "Sandigger",
+          "Pillbug",
+          "Lightbringer",
+          "Krocuss",
+          "Seedburster",
+          "Sporb",
+          "Shrieker",
+          "Shredder",
+          "Grenchler",
+          "Blogg",
+          "Bloggling",
+          "Hydlings",
+          "\"Harmony\" Class Drone",
+          "\"Diligence\" Class Drone",
+          "\"Serenity\" Class Drone",
+          "Mekenobite",
+          "Octopede",
+          "Mechlops",
+          "Ingsmasher",
+          "Quad",
+          "Rezbit",
+          "Watchdrone",
+          "Luminoth Turret",
+          "Pirate Trooper",
+          "Pirate Grenadier",
+          "Pirate Aerotrooper",
+          "Pirate Commando",
+          "Preed",
+          "Tallon Metroid",
+          "Infant Tallon Metroid",
+          "\"Humility\" Class Turret",
+          "\"Vigilance\" Class Turret",
+          "\"Growler\" Class Turret"
+        ]
+      }
+    },
+    "map.bossPictures": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 17,
+        "from": "The scans of the log book on the disc, and the creatures they are of",
+        "missing": [
+          "Dark Missile Trooper",
+          "Alpha Splinter",
+          "Alpha Sandworm",
+          "Mega Blogg",
+          "Jump Guardian",
+          "Bomb Guardian",
+          "Amorbis",
+          "Boost Guardian",
+          "Grapple Guardian",
+          "Chykka",
+          "Power Bomb Guardian",
+          "Spider Guardian",
+          "Contraption",
+          "Quadraxis",
+          "Dark Samus",
+          "Dark Samus, at the end",
+          "Emperor Ing"
+        ]
+      }
+    },
+    "map.enemyHealthBars": {
+      "state": "no"
+    },
+    "map.enemyTips": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 65,
+        "missing": [
+          "Minor Ing",
+          "Ing Swarm",
+          "Medium Ing",
+          "Warrior Ing",
+          "Bacteria Swarm",
+          "Wisp Tentacle",
+          "Dark Trooper",
+          "Dark Splinter",
+          "Dark Flyer",
+          "Dark War Wasp",
+          "Dark Space Pirate",
+          "Dark Commando",
+          "Dark Metroid",
+          "Dark Preed",
+          "Dark Blogg",
+          "Dark Shredder",
+          "Dark Grenchler",
+          "Dark Puddlespore",
+          "Dark Ingsmasher",
+          "Dark Beta Atomic",
+          "Dark Quad",
+          "Death Eyes",
+          "Splinter",
+          "Worker Splinter",
+          "War Wasp",
+          "Sandbats",
+          "Lumite",
+          "Green Kralee",
+          "Kralee",
+          "Glowbug",
+          "Metaree",
+          "Brizgee",
+          "Sandworm",
+          "Pillbug",
+          "Crystallite",
+          "Krocuss",
+          "Plant Swarm",
+          "Sporb",
+          "Shrieker",
+          "Shredder",
+          "Grenchler",
+          "Blogg",
+          "Baby Blogg",
+          "Swimmer Swarm",
+          "Atomic",
+          "Beta Atomic",
+          "Digital Scrubber",
+          "Digital WallWalker",
+          "Octopede",
+          "Mechlops",
+          "Elite Pirate",
+          "Quad",
+          "Rezbit",
+          "Stone Toad",
+          "Heavy Pirate Turret",
+          "Space Pirate",
+          "Grenadier Pirate",
+          "Flying Pirate",
+          "Commando Pirate",
+          "Puffer",
+          "Metroid",
+          "Baby Metroid",
+          "Pirate Turret",
+          "Manned Turret",
+          "GF Turret"
+        ]
+      }
+    },
+    "map.bosses": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 17,
+        "from": "The scans of the log book on the disc, and the creatures they are of",
+        "missing": [
+          "Dark Missile Trooper",
+          "Alpha Splinter",
+          "Alpha Sandworm",
+          "Mega Blogg",
+          "Jump Guardian",
+          "Bomb Guardian",
+          "Amorbis",
+          "Boost Guardian",
+          "Grapple Guardian",
+          "Chykka",
+          "Power Bomb Guardian",
+          "Spider Guardian",
+          "Contraption",
+          "Quadraxis",
+          "Dark Samus",
+          "Dark Samus, at the end",
+          "Emperor Ing"
+        ]
+      }
+    },
+    "map.bossTips": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 17,
+        "from": "The scans of the log book on the disc, and the creatures they are of",
+        "missing": [
+          "Dark Missile Trooper",
+          "Alpha Splinter",
+          "Alpha Sandworm",
+          "Mega Blogg",
+          "Jump Guardian",
+          "Bomb Guardian",
+          "Amorbis",
+          "Boost Guardian",
+          "Grapple Guardian",
+          "Chykka",
+          "Power Bomb Guardian",
+          "Spider Guardian",
+          "Contraption",
+          "Quadraxis",
+          "Dark Samus",
+          "Dark Samus, at the end",
+          "Emperor Ing"
+        ]
+      }
+    },
+    "map.people": {
+      "state": "no",
+      "note": "The one who can be talked to has no mark"
+    },
+    "map.peoplePictures": {
+      "state": "no"
+    },
+    "map.rivals": {
+      "state": "na"
+    },
+    "map.partners": {
+      "state": "no",
+      "note": "The game of several players is apart from the story and isn’t read"
+    },
+    "map.items": {
+      "state": "yes",
+      "seen": "Every item of every world is read from the disc.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 114,
+        "of": 114,
+        "from": "The pickups in the script of the rooms on the disc"
+      }
+    },
+    "map.itemPictures": {
+      "state": "yes",
+      "seen": "Drawn from the models on the disc; looked at in the app, from saved states.",
+      "count": {
+        "have": 253,
+        "of": 253
+      }
+    },
+    "map.holds": {
+      "state": "na"
+    },
+    "map.exits": {
+      "state": "yes",
+      "seen": "Every door, translator gate, portal and elevator is read from the disc, a portal with the half it leads to.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 77,
+        "of": 77,
+        "from": "The elevators and portals on the disc"
+      }
+    },
+    "map.tapExit": {
+      "state": "no",
+      "note": "A portal or a door to another floor opens it too, but this count takes in only the elevators",
+      "count": {
+        "have": 35,
+        "of": 449,
+        "missing": [
+          "Blue door, to Aether 2, Agon Wastes",
+          "Blue door, to Aether 2, Agon Wastes (2)",
+          "Door behind a green blast shield, to Aether 2, Agon Wastes",
+          "Door behind a green blast shield, to Aether 2, Agon Wastes (2)",
+          "Portal, Agon Wastes",
+          "To Dark Aether 1, Agon Wastes",
+          "Portal, Agon Wastes (2)",
+          "To Dark Aether 1, Agon Wastes (2)",
+          "Portal, Agon Wastes (3)",
+          "To Dark Aether 1, Agon Wastes (3)"
+        ]
+      }
+    },
+    "map.stairLinks": {
+      "state": "yes",
+      "seen": "Every doorway, portal and elevator of the disc is a way; one to a room on another floor is a tag that opens it (the disc tests).",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 153,
+        "of": 153
+      }
+    },
+    "map.lockedDoors": {
+      "state": "partial",
+      "note": "Named by its colour or shield; what opens it is said once she holds it",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 235,
+        "of": 235,
+        "from": "The doors on the maps of the disc that ask for more than a beam"
+      }
+    },
+    "map.pointsOfInterest": {
+      "state": "partial",
+      "note": "The lights that make safe air on the dark side have no mark",
+      "seen": "Save, Map and Ammo Stations, each found in the disc’s own rooms.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 3,
+        "of": 4,
+        "from": "What the script of the rooms on the disc puts there to use",
+        "missing": [
+          "The crystals and lights that make safe air on the dark side"
+        ]
+      }
+    },
+    "map.pinGroups": {
+      "state": "yes",
+      "seen": "Each kind of mark has its name and its switch.",
+      "count": {
+        "have": 1872,
+        "of": 1872
+      }
+    },
+    "map.clearsFound": {
+      "state": "partial",
+      "note": "By the game’s own record: all taken on a finished save, none in a new game. No pickup was watched being taken.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the disc has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.17.0"
+        }
+      },
+      "count": {
+        "have": 114,
+        "of": 114
+      }
+    },
+    "map.nextMarked": {
+      "state": "partial",
+      "note": "Once the game’s own hint for the place is due; not seen in play.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 50,
+        "of": 53,
+        "missing": [
+          "Look for the missing marines",
+          "Break the red shield",
+          "Find the Sky Temple Keys"
+        ]
+      }
+    },
+    "map.routes": {
+      "state": "partial",
+      "note": "From door to door; what a room itself asks for, a jump or a tunnel, it can’t know.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 23,
+        "of": 23
+      }
+    },
+    "map.notes": {
+      "state": "yes"
+    },
+    "items.carried": {
+      "state": "yes",
+      "seen": "A finished save, 100% on its own screen, reads as holding everything.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 50,
+        "of": 50,
+        "from": "The list of items the game keeps for Samus"
+      }
+    },
+    "items.equipment": {
+      "state": "no",
+      "note": "What she holds is listed; which beam, visor and suit are in use isn’t",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 3,
+        "from": "The pause screen of the game and what it draws on the visor",
+        "missing": [
+          "The beam in hand",
+          "The visor in use",
+          "The suit worn"
+        ]
+      }
+    },
+    "items.counts": {
+      "state": "yes",
+      "seen": "A finished save, 100% on its own screen, reads as every pickup taken; a new game as none.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 8,
+        "of": 8,
+        "from": "What the game itself counts on its screens"
+      }
+    },
+    "items.vitals": {
+      "state": "partial",
+      "note": "The gauge of how near danger is isn’t shown",
+      "seen": "Energy, missiles, both ammos and Power Bombs matched the game’s own screen.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 2,
+        "of": 3,
+        "from": "The pause screen of the game and what it draws on the visor",
+        "missing": [
+          "How near danger is"
+        ]
+      }
+    },
+    "items.level": {
+      "state": "na"
+    },
+    "items.statusLine": {
+      "state": "na"
+    },
+    "items.gamePictures": {
+      "state": "yes",
+      "seen": "Drawn from the models on the disc: 41 of 50. What she is given or starts with has none.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 41,
+        "of": 50,
+        "missing": [
+          "Combat Visor",
+          "Scan Visor",
+          "Varia Suit",
+          "Charge Beam",
+          "Violet Translator",
+          "Amber Translator",
+          "Emerald Translator",
+          "Cobalt Translator",
+          "Energy Transfer Module"
+        ]
+      }
+    },
+    "items.details": {
+      "state": "yes",
+      "seen": "Every item has its page: what it does, a use a line (the pack’s tests).",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 50,
+        "of": 50
+      }
+    },
+    "items.whereToFind": {
+      "state": "yes",
+      "seen": "Every item says who gives it or where it lies; a test holds each page to the disc’s room.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 50,
+        "of": 50
+      }
+    },
+    "items.showOnMap": {
+      "state": "partial",
+      "note": "The 39 items she picks up; what she is given or starts with has no mark.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 38,
+        "of": 38
+      }
+    },
+    "items.countOpensList": {
+      "state": "yes",
+      "seen": "Each list the count is of opens (the sdk’s own count).",
+      "count": {
+        "have": 8,
+        "of": 8
+      }
+    },
+    "missions.main": {
+      "state": "partial",
+      "note": "The story’s chapters stand in for it.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 8
+      }
+    },
+    "missions.walkthrough": {
+      "state": "partial",
+      "note": "Tested on made-up memory; not seen in play.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 52,
+        "of": 53,
+        "missing": [
+          "Get out"
+        ]
+      }
+    },
+    "missions.stepPictures": {
+      "state": "partial",
+      "note": "The others have a sign of their own or none",
+      "count": {
+        "have": 39,
+        "of": 53,
+        "missing": [
+          "Go to the GFMC Compound",
+          "Go to the Portal Terminal",
+          "Go to the Judgment Pit",
+          "Take back Agon’s energy",
+          "Bring the energy to the Agon Energy Controller",
+          "Report to the Great Temple",
+          "Go to Meditation Vista",
+          "Take back Torvus’s energy",
+          "Bring the energy to the Torvus Energy Controller",
+          "Take the news to the Great Temple",
+          "Go to the Sanctuary Energy Controller",
+          "Bring the energy to the Sanctuary Energy Controller",
+          "Go to the Great Temple once more",
+          "Get out"
+        ]
+      }
+    },
+    "missions.side": {
+      "state": "partial",
+      "note": "What she went past, not every secret.",
+      "count": {
+        "have": 29
+      }
+    },
+    "missions.optionalBosses": {
+      "state": "no",
+      "note": "Whether any can be passed by was not checked against the disc yet"
+    },
+    "missions.requirements": {
+      "state": "yes",
+      "seen": "Every place of the story lists what each door into it asks for, held to the disc; its text says the rest.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 32,
+        "of": 32,
+        "from": "The doors on the disc: what each on the way asks for"
+      }
+    },
+    "missions.progress": {
+      "state": "partial",
+      "note": "One quest in parts shows its count",
+      "count": {
+        "have": 1
+      }
+    },
+    "missions.rewards": {
+      "state": "no",
+      "note": "What a quest gives isn’t said beforehand",
+      "count": {
+        "have": 0,
+        "of": 29,
+        "missing": [
+          "Sky Temple Keys",
+          "Go back to the GFMC Compound",
+          "Go back to the Judgment Pit",
+          "Go back to Storage D",
+          "Go back to Ing Cache 1",
+          "Go back to the Doomed Entry",
+          "Go back to the Battleground",
+          "Go back to the Trial Tunnel",
+          "Go back to the Dark Agon Temple",
+          "Go back to the Dark Torvus Arena",
+          "Go back to the Hall of Honored Dead",
+          "Go back to Hydrochamber Storage",
+          "Go back to the Sacrificial Chamber",
+          "Fetch the key in the Dark Torvus Arena",
+          "Go back to Undertemple Access",
+          "Go back to the Venomous Pond",
+          "Go back to the Dark Torvus Temple",
+          "Go back to Dynamo Works",
+          "Go back to the Undertemple",
+          "Go back to the Aerie",
+          "Go back to the Vault",
+          "Go back to the Culling Chamber",
+          "Go back to the Hive Gyro Chamber",
+          "Go back to the Aerial Training Site",
+          "Go back to the Hive Temple",
+          "Go back to the Great Temple once more",
+          "Go back to the Agon Temple",
+          "Go back to the Torvus Temple",
+          "Sky Temple Keys (2)"
+        ]
+      }
+    },
+    "missions.collectibles": {
+      "state": "yes",
+      "seen": "Tanks, expansions, keys, rooms and the log book: as many scans tick as the game itself counts, on a shared save.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 8,
+        "of": 8,
+        "from": "What the game itself counts as found"
+      }
+    },
+    "missions.collectiblesOnMap": {
+      "state": "yes",
+      "seen": "Each row opens its room or its mark; one scanned in several rooms has no one place.",
+      "count": {
+        "have": 485,
+        "of": 579,
+        "missing": [
+          "Log book: Inglet",
+          "Log book: Darkling Tentacle",
+          "Log book: Pirate Commando",
+          "Log book: Grapple Point",
+          "Log book: Mk VI Gate",
+          "Log book: Hunter Ing",
+          "Log book: Nullified Beacon",
+          "Log book: Dark Splinter",
+          "Log book: Spinner",
+          "Log book: Worker Splinter",
+          "Log book: Bomb Slot",
+          "Log book: Super Crystal",
+          "Log book: Sandbats",
+          "Log book: Ingclaw",
+          "Log book: Dormant Ingclaw",
+          "Log book: Ingstorm",
+          "Log book: Splinter Cocoon",
+          "Log book: Lumite",
+          "Log book: Dark Pirate Commando",
+          "Log book: Dark Portal",
+          "Log book: War Wasp Hive",
+          "Log book: Luminoth Light Crystal",
+          "Log book: Warrior Ing",
+          "Log book: Ing Flying Cache",
+          "Log book: War Wasp",
+          "Log book: Pirate Aerotrooper",
+          "Log book: Dark Pirate Trooper",
+          "Log book: Bladepod",
+          "Log book: Luminoth Turret",
+          "Log book: Dark Tallon Metroid",
+          "Log book: Energized Crystal",
+          "Log book: Phazon",
+          "Log book: Green Kralee",
+          "Log book: Energized Beacon",
+          "Log book: Dark Trooper",
+          "Log book: Pirate Grenadier",
+          "Log book: Nullified Crystal",
+          "Log book: Kinetic Orb Cannon",
+          "Log book: Corrupted Sentreye",
+          "Log book: \"Shrike\" Class Assault Skiff",
+          "Log book: Splinter",
+          "Log book: Pirate Trooper",
+          "Log book: Super Beacon",
+          "Log book: Nightbarb",
+          "Log book: Luminoth Light Beacon",
+          "Log book: Dark War Wasp",
+          "Log book: Light Portal",
+          "Log book: \"Harmony\" Class Drone",
+          "Log book: Generator",
+          "Log book: Lightflyer",
+          "Log book: Ingworm Cache",
+          "Log book: Wall Jump Surface",
+          "Log book: Agon Bearerpod",
+          "Log book: Tallon Metroid",
+          "Log book: Light Lift Crystal",
+          "Log book: Pillbug",
+          "Log book: Sandgrass",
+          "Log book: Shriekbat",
+          "Log book: Brizgee",
+          "Log book: Spider Ball Track",
+          "Log book: Sandigger",
+          "Log book: \"Humility\" Class Turret",
+          "Log book: Blueroot Tree",
+          "Log book: Dark Lift Crystal",
+          "Log book: Dark Preed",
+          "Log book: Alpha Blogg",
+          "Log book: Shrieker",
+          "Log book: Hydlings",
+          "Log book: Liftvine Crystal",
+          "Log book: Dark Sentinel Crystal",
+          "Log book: Dark Blogg",
+          "Log book: Sporb",
+          "Log book: Bloggling",
+          "Log book: Preed",
+          "Log book: Seedburster",
+          "Log book: Ingsphere Cache",
+          "Log book: Grenchler",
+          "Log book: Torvus Hanging Pod",
+          "Log book: Luminoth Sentinel Crystal",
+          "Log book: Shredder",
+          "Log book: Blogg",
+          "Log book: Phlogus",
+          "Log book: Torvus Bearerpod",
+          "Log book: Quad MB",
+          "Log book: Dark Ingsmasher",
+          "Log book: Ingsmasher",
+          "Log book: Dark Quad MB",
+          "Log book: Dark Quad CM",
+          "Log book: Mekenobite",
+          "Log book: \"Diligence\" Class Drone",
+          "Log book: Quad CM",
+          "Log book: Octopede",
+          "Log book: Rezbit",
+          "Log book: Dark Samus"
+        ]
+      }
+    },
+    "missions.showOnMap": {
+      "state": "partial",
+      "note": "Once the game's own map shows the room.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 77,
+        "of": 81,
+        "missing": [
+          "Look for the missing marines",
+          "Break the red shield",
+          "Find the Sky Temple Keys",
+          "Sky Temple Keys"
+        ]
+      }
+    },
+    "missions.hiddenUntilReached": {
+      "state": "yes",
+      "seen": "Held by the tests of the story, in its own order.",
+      "count": {
+        "have": 88,
+        "of": 88
+      }
+    },
+    "missions.timeline": {
+      "state": "na"
+    },
+    "missions.results": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 2,
+        "from": "The screens of a finished game",
+        "missing": [
+          "The time played",
+          "The percent found"
+        ]
+      }
+    },
+    "look.logo": {
+      "state": "no"
+    },
+    "look.tabIcons": {
+      "state": "no",
+      "count": {
+        "have": 0,
+        "of": 5,
+        "missing": [
+          "map",
+          "inventory",
+          "missions",
+          "reference",
+          "chat"
+        ]
+      }
+    },
+    "look.colours": {
+      "state": "yes",
+      "seen": "Looked at in the app, from saved states."
+    },
+    "ref.controls": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 11,
+        "from": "The buttons of the controller and what they do in the game",
+        "missing": [
+          "Control Stick",
+          "C-Stick",
+          "D-pad",
+          "A",
+          "B",
+          "X",
+          "Y",
+          "Z",
+          "L",
+          "R",
+          "Start"
+        ]
+      }
+    },
+    "ref.controllerPicture": {
+      "state": "no"
+    },
+    "ref.onScreen": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 9,
+        "from": "The pause screen of the game and what it draws on the visor",
+        "missing": [
+          "Energy and tanks",
+          "Missiles",
+          "Ammo of the two beams",
+          "How near danger is",
+          "The small map",
+          "The beams",
+          "The visors",
+          "The aim",
+          "The energy of a boss"
+        ]
+      }
+    },
+    "ref.howToPlay": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0
+      }
+    },
+    "ref.moves": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 25,
+        "from": "What the item pages and the running game have her do",
+        "missing": [
+          "Jump",
+          "Second jump",
+          "Lock on",
+          "Dash to the side",
+          "Look about",
+          "Scan",
+          "Charged shot",
+          "Missile",
+          "Five missiles at once",
+          "Super Missile",
+          "Darkburst",
+          "Sunburst",
+          "Sonic Boom",
+          "Change beam",
+          "Change visor",
+          "Morph Ball",
+          "Bomb",
+          "Jump off a bomb",
+          "Boost",
+          "Climb a track",
+          "Power Bomb",
+          "Swing on a hook",
+          "Rise through water",
+          "Screw Attack",
+          "Jump from wall to wall"
+        ]
+      }
+    },
+    "ref.moveButtons": {
+      "state": "no"
+    },
+    "ref.enemies": {
+      "state": "yes",
+      "seen": "Every creature of the game’s own log book (the disc tests).",
+      "count": {
+        "have": 65,
+        "of": 65,
+        "from": "The scans of the log book on the disc, and the creatures they are of"
+      }
+    },
+    "ref.enemyPictures": {
+      "state": "yes",
+      "seen": "Their own models, built from the disc; each was looked at beside its name.",
+      "proof": {
+        "kind": "look",
+        "date": "2027-01-01",
+        "on": {
+          "point": "Every picture on one sheet, each beside its name",
+          "device": "laptop"
+        },
+        "by": "the lead",
+        "pluginVersion": "0.17.0"
+      },
+      "count": {
+        "have": 65,
+        "of": 65
+      }
+    },
+    "ref.bosses": {
+      "state": "yes",
+      "seen": "Every boss of the game’s own log book (the disc tests).",
+      "count": {
+        "have": 17,
+        "of": 17,
+        "from": "The scans of the log book on the disc, and the creatures they are of"
+      }
+    },
+    "ref.bossPictures": {
+      "state": "yes",
+      "seen": "Their own models, built from the disc; each was looked at beside its name.",
+      "proof": {
+        "kind": "look",
+        "date": "2027-01-01",
+        "on": {
+          "point": "Every picture on one sheet, each beside its name",
+          "device": "laptop"
+        },
+        "by": "the lead",
+        "pluginVersion": "0.17.0"
+      },
+      "count": {
+        "have": 17,
+        "of": 17,
+        "from": "The scans of the log book on the disc, and the creatures they are of"
+      }
+    },
+    "ref.enemyWeaknesses": {
+      "state": "yes",
+      "seen": "In each creature’s own line.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 82,
+        "of": 82
+      }
+    },
+    "ref.enemyStats": {
+      "state": "partial",
+      "note": "The others are bosses of several forms, or ones whose number isn’t what beats them",
+      "count": {
+        "have": 39,
+        "of": 82,
+        "from": "The scans of the log book on the disc, and the creatures they are of",
+        "missing": [
+          "Darkling Tentacle",
+          "Dark Splinter",
+          "Alpha Splinter",
+          "Nightbarb",
+          "Dark Pirate Trooper",
+          "Dark Tallon Metroid",
+          "Dark Preed",
+          "Dark Blogg",
+          "Phlogus",
+          "Dark \"Diligence\" Drone",
+          "Dark Quad",
+          "Corrupted Sentreye",
+          "Lumite",
+          "Green Kralee",
+          "Kralee",
+          "Sandigger",
+          "Pillbug",
+          "Lightbringer",
+          "Sporb",
+          "Shredder",
+          "Alpha Blogg",
+          "\"Diligence\" Class Drone",
+          "Mekenobite",
+          "Mechlops",
+          "Quad",
+          "Watchdrone",
+          "Luminoth Turret",
+          "Preed",
+          "Tallon Metroid",
+          "\"Humility\" Class Turret",
+          "\"Vigilance\" Class Turret",
+          "\"Growler\" Class Turret",
+          "Bomb Guardian",
+          "Amorbis",
+          "Boost Guardian",
+          "Chykka",
+          "Power Bomb Guardian",
+          "Spider Guardian",
+          "\"Caretaker\" Class Drone",
+          "Quadraxis",
+          "Dark Samus",
+          "Dark Samus, at the end",
+          "Emperor Ing"
+        ]
+      }
+    },
+    "ref.enemyDrops": {
+      "state": "no",
+      "note": "What falls comes by chance and by what she lacks; no page says so"
+    },
+    "ref.enemyPlaces": {
+      "state": "yes",
+      "seen": "Each page names the rooms, in the order the story comes to them (the disc tests).",
+      "count": {
+        "have": 82,
+        "of": 82
+      }
+    },
+    "ref.enemyFilters": {
+      "state": "yes",
+      "seen": "By area, starting where she is, and the bosses by themselves."
+    },
+    "ref.storySoFar": {
+      "state": "no"
+    },
+    "ref.backstory": {
+      "state": "no"
+    },
+    "ref.people": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 7,
+        "from": "Who the log book and the story on the disc tell of by name",
+        "missing": [
+          "Samus Aran",
+          "U-Mos",
+          "The Luminoth",
+          "The Ing",
+          "The marines",
+          "The Space Pirates",
+          "Dark Samus"
+        ]
+      }
+    },
+    "ref.peoplePictures": {
+      "state": "no"
+    },
+    "ref.waysOn": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 19,
+        "from": "What the script and the ground of the rooms on the disc put in the way",
+        "missing": [
+          "Coloured doors",
+          "Shields on doors",
+          "Translator gates",
+          "Portals to wake",
+          "The air of the dark side",
+          "Dark water",
+          "Bomb slots",
+          "Low tunnels",
+          "Half-pipes",
+          "Wheels to turn",
+          "Magnetic tracks",
+          "Hooks to swing on",
+          "Deep water",
+          "Weak walls and floors",
+          "Rubble for a Power Bomb",
+          "Locks made of sound",
+          "Locks that come five at a time",
+          "Platforms nobody sees",
+          "Gaps for the Screw Attack"
+        ]
+      }
+    },
+    "ref.fillsInAsYouPlay": {
+      "state": "yes",
+      "seen": "A creature gets its name once she has been where it lives, or has scanned it.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 82,
+        "of": 82
+      }
+    },
+    "chat.knowsYourGame": {
+      "state": "yes",
+      "seen": "It is told the world, energy, missiles, what was found and the next step.",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 4,
+        "of": 4
+      }
+    },
+    "chat.roomThings": {
+      "state": "no"
+    },
+    "chat.suggestions": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0
+      }
+    },
+    "chat.hints": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/metroid-prime-2/counted.test.ts",
+        "name": "ECHOES-30: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 53,
+        "missing": [
+          "Look for the missing marines",
+          "Go to the GFMC Compound",
+          "Break the red shield",
+          "Go up to the Great Temple",
+          "Take the Transport to Agon Wastes",
+          "Go to the Agon Temple",
+          "Go to the Agon Energy Controller",
+          "Go to the Portal Terminal",
+          "Go to the Judgment Pit",
+          "Go to Storage D",
+          "Go back to the Command Center",
+          "Go to Ing Cache 1",
+          "Go to the Doomed Entry",
+          "Go to the Battleground",
+          "Go to the Trial Tunnel",
+          "Go to the Dark Agon Temple",
+          "Take back Agon’s energy",
+          "Bring the energy to the Agon Energy Controller",
+          "Report to the Great Temple",
+          "Take the Transport to Torvus Bog",
+          "Go to the Torvus Temple",
+          "Go to the Torvus Energy Controller",
+          "Go to Meditation Vista",
+          "Go to the Dark Torvus Arena",
+          "Go to the Hall of Honored Dead",
+          "Go to Hydrochamber Storage",
+          "Go to the Sacrificial Chamber",
+          "Fetch the key in the Dark Torvus Arena",
+          "Go to Undertemple Access",
+          "Go to the Venomous Pond",
+          "Go to the Dark Torvus Temple",
+          "Take what you won in the bog",
+          "Take back Torvus’s energy",
+          "Bring the energy to the Torvus Energy Controller",
+          "Take the news to the Great Temple",
+          "Take the Transport to Sanctuary Fortress",
+          "Go to the Sanctuary Energy Controller",
+          "Go back to Dynamo Works",
+          "Go to the Undertemple",
+          "Go to the Aerie",
+          "Go to the Vault",
+          "Go to the Culling Chamber",
+          "Go to the Hive Gyro Chamber",
+          "Go to the Aerial Training Site",
+          "Go to the Hive Temple",
+          "Take what you won in the fortress",
+          "Take back Sanctuary’s energy",
+          "Bring the energy to the Sanctuary Energy Controller",
+          "Go to the Great Temple once more",
+          "Find the Sky Temple Keys",
+          "Go to the Sky Temple Gateway",
+          "Go up to the Sanctum",
+          "Get out"
+        ]
+      }
+    }
+  },
+  "pictures": [],
+  "notInGameReasons": {
+    "map.rivals": "The game has no races and no rivals",
+    "map.holds": "The game has no closed chests or boxes",
+    "items.level": "The game has no levels to gain",
+    "items.statusLine": "The game shows no clock, day or chapter",
+    "missions.timeline": "The game has no timetable"
+  },
+  "featureList": 2
 }

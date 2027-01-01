@@ -4,7 +4,7 @@ import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
 import { frameOf } from '../../metroid/draw.js';
 import { PRIME2_US_BUILD } from '../source.js';
 import { PRIME2_WORLDS, type Prime2World } from '../worlds.js';
-import { buildWorldMap, floorsNamed, readRooms, roomsToRead, type PlacedRoom } from './area-map.js';
+import { buildWorldMap, floorsNamed, readRooms, roomsToRead } from './area-map.js';
 import { buildLists, LISTS_ID } from './lists.js';
 import { CREATURES_ID } from '../../metroid/log/creature-pages.js';
 import { LOG_BOOK_ID } from '../../metroid/log/log-list.js';
@@ -13,7 +13,7 @@ import { buildCreatures, logBookRows } from './book.js';
 import { buildPictures } from './pictures.js';
 import { drawFloor, readGround } from '../../metroid/rooms/real-rooms.js';
 import { walkAreas } from '../../metroid/rooms/walk-area.js';
-import { navsOf } from '../../metroid/ways.js';
+import { navsOf, type RoomWays } from '../../metroid/ways.js';
 import { readWays } from './ways.js';
 import { stacksOf } from '../../metroid/rooms/stacks.js';
 import { openPrime2Pak } from './world-files.js';
@@ -32,29 +32,30 @@ export const findPrime2Disc = (inputs: readonly InputFile[]): InputFile | undefi
 
 const roomsOf = (disc: GcDisc, world: Prime2World) => readRooms(openPrime2Pak(disc.open(world.pak)), world);
 
-/** A world's rooms, the ground of those `wanted`, and its map's floors, which hold for the halves wanted. */
-function layOut(disc: GcDisc, world: Prime2World, wanted: (room: PlacedRoom) => boolean) {
+/** A world's rooms, their ground and its map's floors; of one half alone, its marks don't say where its ways lead. */
+function layOut(disc: GcDisc, world: Prime2World, half?: { readonly dark: boolean }) {
     const pak = openPrime2Pak(disc.open(world.pak));
     const placed = readRooms(pak, world);
-    const rooms = readGround(pak, placed.filter(wanted), roomsToRead(pak, world));
+    const rooms = readGround(pak, half ? placed.filter(r => r.dark === half.dark) : placed, roomsToRead(pak, world));
     const frame = frameOf(placed);
-    return { pak, placed, rooms, frame, ...buildWorldMap(world, placed, stacksOf(rooms, frame)) };
+    const ways = half ? new Map<number, RoomWays>() : readWays(pak, world, placed);
+    return { pak, rooms, frame, ways, ...buildWorldMap(world, placed, stacksOf(rooms, frame), ways) };
 }
 
 /** A world's marks, and the ways between its rooms on each of its floors. */
 function buildMarks(disc: GcDisc, world: Prime2World): AssetOutput[] {
-    const map = layOut(disc, world, () => true);
+    const map = layOut(disc, world);
     const [built, named] = [map.levels.map(l => l.layer.id), floorsNamed(world).map(f => f.id)];
     guard(built.join() === named.join(), () => `${world.name}’s floors are ${built.join(', ')}, not ${named.join(', ')}`);
     const floors = map.levels.map(l => ({ id: l.layer.id, rooms: l.floor.rooms.map(r => r.index) }));
-    return [{ kind: 'location', id: world.id, location: map.location }, ...navsOf(world.id, floors, readWays(map.pak, world, map.placed), walkAreas(map.rooms, map.frame))];
+    return [{ kind: 'location', id: world.id, location: map.location }, ...navsOf(world.id, floors, map.ways, walkAreas(map.rooms, map.frame))];
 }
 
 function buildFloor(disc: GcDisc, world: Prime2World, id: string): AssetOutput[] {
     const half = floorsNamed(world).find(f => f.id === id);
     guardNotNull(half, () => `${world.name} has no floor ${id}`);
     /* the other half's rooms are never on it, and a room's ground takes a second to read */
-    const { pak, rooms, frame, levels } = layOut(disc, world, r => r.dark === half.dark);
+    const { pak, rooms, frame, levels } = layOut(disc, world, half);
     const level = levels.find(l => l.layer.id === id);
     guardNotNull(level, () => `${world.name} has no floor ${id}`);
     return drawFloor(pak, rooms, { id, worldId: world.id, floor: level.floor, palette: level.palette, frame });

@@ -89,7 +89,7 @@ const findKeys: WalkthroughStep = {
 const wayOut: WalkthroughStep = {
     id: WAY_OUT.id,
     title: 'Get out',
-    text: 'It is all coming down, and there is a clock on it. Run back the way you came: one more fight stands between you and the way home. At its end, hold a charge to draw in what floats about, and fire it back.',
+    text: 'It is all coming down, and there is a clock on it. Run back the way you came: one more fight stands between you and the way home.',
     needs: ['charge-beam'],
     locationId: WAY_OUT.world,
     pinId: storyPin(WAY_OUT),
