@@ -2,10 +2,10 @@
 import { guard, guardNotNull, type Bytes } from '@mabelguide/sdk';
 import type { GcDisc } from '../../gamecube/disc.js';
 import { Cursor } from '../../metroid/cursor.js';
-import { filesIn, joinLog, parseSavedScans, placesOf, plainText, readWorldLog, textOf, type LogEntry, type LogScan, type ScannedRoom, type WorldLog } from '../../metroid/log/read-log.js';
+import { filesIn, joinLog, parseSavedScans, placesOf, plainText, readWorldLog, textOf, type LogEntry, type LogScan, type ScannedRoom, type ScannedThing, type WorldLog } from '../../metroid/log/read-log.js';
 import type { Pak } from '../../metroid/pak.js';
 import { PRIME2_WORLDS, type Prime2World, type Prime2WorldId } from '../worlds.js';
-import { placeOf, readObjects, switchesIn, type ScriptObject } from './script.js';
+import { placeOf, readObjects, standsAt, switchesIn, type ScriptObject } from './script.js';
 import { stringsOf, openPrime2Pak, parseMlvl } from './world-files.js';
 
 /** The log book's own parts, by the names of the tree's branches. */
@@ -96,6 +96,10 @@ export function titleIn(strings: readonly string[], name: string): string {
     return plainText(named ?? name);
 }
 
+const thingOf = (o: ScriptObject): ScannedThing => ({ id: o.id, at: () => placeOf(o), stands: () => standsAt(o), properties: [...o.properties.values()], health: () => healthIn(o) });
+/** What a room's script places, to look for scans in. */
+export const thingsIn = (pak: Pak, areaId: number): ScannedThing[] => readObjects(pak.open('MREA', areaId)).map(thingOf);
+
 /** What of the log is scanned in one world. */
 export function readLogIn(pak: Pak, world: Prime2World, scans: ReadonlyMap<number, LogScan<Prime2LogGroup>>): WorldLog<Prime2WorldId> {
     const files = filesIn(pak);
@@ -103,7 +107,7 @@ export function readLogIn(pak: Pak, world: Prime2World, scans: ReadonlyMap<numbe
     function* scripts(): Generator<ScannedRoom> {
         for (const { key, startsOn, areaId } of rooms) {
             const objects = readObjects(pak.open('MREA', areaId));
-            yield { key, startsOn, things: objects.map(o => ({ id: o.id, at: () => placeOf(o), properties: [...o.properties.values()], health: () => healthIn(o) })), switches: switchesIn(objects) };
+            yield { key, startsOn, things: objects.map(thingOf), switches: switchesIn(objects) };
         }
     }
     return readWorldLog(world.id, files, { scans, rooms: scripts(), titleOf: ({ id, name = '' }) => titleIn(stringsOf(textOf(files, id)), name) });

@@ -1,6 +1,7 @@
 import { guardNotNull, type Bytes } from '@mabelguide/sdk';
 import type { GcDisc } from '../../gamecube/disc.js';
 import { filesIn, joinLog, parseSavedScans, placesOf, plainText, readWorldLog, textOf, type LogEntry, type LogScan, type ScannedRoom, type ScannedThing, type WorldLog } from '../../metroid/log/read-log.js';
+import type { Vec3 } from '../../metroid/cursor.js';
 import type { Pak } from '../../metroid/pak.js';
 import { PRIME_WORLDS, type PrimeWorld, type PrimeWorldId } from '../worlds.js';
 import { openPrimePak, parseMlvl, stringOf } from './pak.js';
@@ -41,13 +42,15 @@ export function readScans(disc: GcDisc): Map<number, LogScan<PrimeLogGroup>> {
     );
 }
 
-const thingsIn = (pak: Pak, areaId: number): ScannedThing[] =>
+/** What a room's script places, to look for scans in. */
+export const thingsIn = (pak: Pak, areaId: number): ScannedThing[] =>
     readObjects(
         pak.open('MREA', areaId),
         () => true,
         ({ id, properties: c }) => {
             const own = c.bytes.subarray(c.at);
-            return { id, at: () => [own.readFloatBE(0), own.readFloatBE(WORD), own.readFloatBE(2 * WORD)], properties: [own], health: () => healthIn(own) };
+            const vec = (no: number): Vec3 => [own.readFloatBE(no * WORD), own.readFloatBE((no + 1) * WORD), own.readFloatBE((no + 2) * WORD)];
+            return { id, at: () => vec(0), stands: () => ({ at: vec(0), turn: vec(3), size: vec(6) }), properties: [own], health: () => healthIn(own) };
         },
     );
 

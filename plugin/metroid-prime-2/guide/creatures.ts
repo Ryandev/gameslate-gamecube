@@ -1,4 +1,4 @@
-import { boss, creature, keptBack, shielded, unpictured, type CreatureWords } from '../../metroid/log/creature-pages.js';
+import { boss, creature, drawnBy, keptBack, shielded, type CreatureWords } from '../../metroid/log/creature-pages.js';
 import { beenIn } from './story.js';
 
 /* rooms of a boss: at the top of the fortress and in its middle, and under Torvus */
@@ -15,13 +15,22 @@ const MAIN_HYDROCHAMBER = 57;
 const both = (title: string, of: readonly string[], how: string): CreatureWords => ({ title, of, how });
 const bossOf = (title: string, of: readonly string[], how: string): CreatureWords => ({ ...both(title, of, how), isBoss: true });
 
+/* made of light, with at most a few solid spots: both are drawn */
+const LIT = { lit: true } as const;
+/* flat, or a swimmer seen best from over its side; of a swarm, one */
+const FROM_ABOVE = { round: 210, up: 40 } as const;
+/* what is scanned stands by itself in the air: the things of its room that are it. The Contraption hangs on a pole as
+   long as the room is high, with a head, four arms and three feelers */
+const GUN_STAND = 0x1d024b;
+const CONTRAPTION = [0xb01aa, 0xb01c3, 0xb015e, 0xb0119, 0xb012e, 0xb01cc, 0xb0070, 0xb0151, 0xb0096];
+
 export const CREATURES: readonly CreatureWords[] = [
     /* the Ing, and what they have taken */
     creature('Minor Ing', 'It spits from afar and comes in groups. Light kills it quickly.'),
-    unpictured(creature('Ing Swarm', 'Weak, but there are many. Light or a Bomb clears them.')),
+    drawnBy(creature('Ing Swarm', 'Weak, but there are many. Light or a Bomb clears them.'), { lit: true, view: FROM_ABOVE }),
     creature('Medium Ing', 'It goes through you and out of sight before it strikes. Wait until it is solid, then shoot; light is best.'),
     creature('Warrior Ing', 'It melts into a puddle and jumps at you. Step aside, and hit it with a charged shot as it stands up; light is best.'),
-    unpictured(creature('Bacteria Swarm', 'It is a cloud that eats at you. Go round it until your suit keeps it out.')),
+    drawnBy(creature('Bacteria Swarm', 'It is a cloud that eats at you. Go round it until your suit keeps it out.'), { spark: { file: 0xf573179e, colour: [1 / 3, 0.5, 1] } }),
     shielded('Wisp Tentacle', 'Nothing kills it. A shot of light sends it away for a while.'),
     creature('Dark Trooper', 'Slow and weak. Keep your distance and shoot; it sometimes gets up again.'),
     boss('Dark Missile Trooper', 'As the other troopers, but it fires Missiles and takes far more. Keep moving sideways, and use what stands about as cover.'),
@@ -46,11 +55,11 @@ export const CREATURES: readonly CreatureWords[] = [
     creature('Splinter', 'It jumps at you from its cocoon. Step aside, then shoot; a charged shot kills it.'),
     creature('Worker Splinter', 'It means no harm. One shot does.'),
     creature('War Wasp', 'Shoot it as it hangs still before it dives. Break the hive, and no more come.'),
-    unpictured(creature('Sandbats', 'They pass over in a cloud. Shoot into it, or wait until it has gone.')),
+    drawnBy(creature('Sandbats', 'They pass over in a cloud. Shoot into it, or wait until it has gone.'), { view: FROM_ABOVE }),
     creature('Lumite', 'In the light you can’t see it and it fires hard. Out of the light it is weak: shoot it there. Dark shots hurt it most.'),
     creature('Green Kralee', 'It walks along floors and walls and does nothing but hurt at a touch. Any shot does.'),
     creature('Kralee', 'It comes and goes between the two worlds. Shoot it while it is there.'),
-    unpictured(creature('Glowbug', 'It is bright, so it is easy to see. Dark shots hurt it most.')),
+    drawnBy(creature('Glowbug', 'It is bright, so it is easy to see. Dark shots hurt it most.'), { spark: { file: 0xf18711d7, colour: [1, 1, 0.5], adds: true } }),
     creature('Metaree', 'It drops from the ceiling as you pass below. Shoot it up there first.'),
     creature('Brizgee', 'A shell of sand turns weak shots. Break it with a Missile or a charged shot, and mind the tail.'),
     creature('Sandworm', 'Its hide turns shots. Aim at the eyes of its two heads as they open.'),
@@ -66,18 +75,18 @@ export const CREATURES: readonly CreatureWords[] = [
     creature('Blogg', 'Only the inside of the mouth is soft. Fire as it opens it to ram you, then get aside.'),
     creature('Baby Blogg', 'Quick, but weak all over. Any shot does.'),
     keptBack(boss('Mega Blogg', 'It opens its three jaws before it rams you: put Missiles in then. Jump or dash aside straight after.'), beenIn('torvus-bog', MAIN_HYDROCHAMBER)),
-    unpictured(creature('Swimmer Swarm', 'They bite in a swarm. Shoot into it, or swim on.')),
+    drawnBy(creature('Swimmer Swarm', 'They bite in a swarm. Shoot into it, or swim on.'), { lit: true, view: FROM_ABOVE }),
 
     /* the Luminoth's machines */
-    unpictured(creature('Atomic', 'It sends out waves and a beam. Jump the waves and shoot it as it stands still.')),
-    unpictured(shielded('Beta Atomic', 'Most shots do nothing to it. A charged dark shot does, or watch where its beam turns and go by behind it.')),
+    drawnBy(creature('Atomic', 'It sends out waves and a beam. Jump the waves and shoot it as it stands still.'), LIT),
+    drawnBy(shielded('Beta Atomic', 'Most shots do nothing to it. A charged dark shot does, or watch where its beam turns and go by behind it.'), LIT),
     creature('Digital Scrubber', 'It only cleans. Leave it be.'),
     creature('Digital WallWalker', 'A shot won’t shake it off the wall. Roll up and lay Bombs beside it from both sides.'),
     creature('Octopede', 'It follows its path and blows up when shot. Shoot one, and the rest of the row goes too.'),
     creature('Mechlops', 'It picks you up when you are rolled up. Lay a Bomb as it comes, and it swallows that.'),
     creature('Elite Pirate', 'Its shield changes: black lets light through, white lets dark. Jump the waves from its fists.'),
     both('Quad', ['Splitter Body', 'Splitter Head'], 'The head flies and the body runs, and each goes on without the other. Roll under the body when its vent is open and lay a Bomb. The head has a shield the beam of the other colour breaks.'),
-    unpictured(creature('Rezbit', 'It can fill your suit with a virus: hold both triggers and press the button shown to start it again. A charged dark shot and a Missile breaks it.')),
+    drawnBy(creature('Rezbit', 'It can fill your suit with a virus: hold both triggers and press the button shown to start it again. A charged dark shot and a Missile breaks it.'), LIT),
     shielded('Stone Toad', 'Nothing breaks it. A charged shot of light makes it move off for a while: go past then.'),
     creature('Heavy Pirate Turret', 'It turns slowly. Keep moving sideways, and a Missile or two breaks it.'),
 
@@ -90,7 +99,7 @@ export const CREATURES: readonly CreatureWords[] = [
     shielded('Metroid', 'Dark shots freeze it: then break it with a Missile. If it holds on to you, roll up and lay a Bomb.'),
     creature('Baby Metroid', 'Harmless while it is small. Shoot it before it grows.'),
     creature('Pirate Turret', 'It can’t follow you if you keep moving. A Missile breaks it.'),
-    creature('Manned Turret', 'A pirate sits behind it. Shoot the pirate, and it is still.'),
+    drawnBy(creature('Manned Turret', 'A pirate sits behind it. Shoot the pirate, and it is still.'), { things: [GUN_STAND] }),
     creature('GF Turret', 'It can’t follow you if you keep moving. A Missile breaks it.'),
 
     /* the fights that end a part of the story */
@@ -103,7 +112,7 @@ export const CREATURES: readonly CreatureWords[] = [
     boss('Power Bomb Guardian', 'It sits over the room and drops Power Bombs. Stay rolled up, use the tracks, and lay a Bomb in each of the slots round it.'),
     keptBack(boss('Spider Guardian', 'Nothing but Bombs hurts it. It rolls along its tracks: lay one in its path where the wall is charged, and it is knocked off.'), { has: 'spider-ball' }),
     /* it is fought along the tracks: without the ball for them she may only have gone by */
-    keptBack(unpictured(boss('Contraption', 'It can’t see without the eye it puts out now and then. Shoot that, and it is helpless for a while.')), { all: [beenIn('sanctuary-fortress', MAIN_RESEARCH), { has: 'spider-ball' }] }),
+    keptBack(drawnBy(boss('Contraption', 'It can’t see without the eye it puts out now and then. Shoot that, and it is helpless for a while.'), { things: CONTRAPTION, height: 24 }), { all: [beenIn('sanctuary-fortress', MAIN_RESEARCH), { has: 'spider-ball' }] }),
     bossOf('Quadraxis', ['Digital Guardian 1', 'Digital Guardian 2', 'Digital Guardian 3', 'Digital Guardian 4', 'Digital Guardian 5'], 'Fire at the knees until each leg breaks, and jump its waves. Then look with your other visors for what links the head to the body: shoot that, then the dishes on the head. Last, ride up a leg along its tracks, boost across to the head and lay a Bomb in its two weak spots.'),
     /* her page tells of no fight but the first. The last is in the room before the gate with the keys, which the story
        passes early on, and comes after another fight: only its scans say she has met it */

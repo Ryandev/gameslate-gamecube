@@ -2,7 +2,7 @@ import { CollectibleEntrySchema, evaluate, type ActorFacts, type GameState } fro
 import { describe, expect, it } from 'vitest';
 import { toldByBook, type BookWorld } from '../fixtures/told-by-book.js';
 import { LOG_SET, scanned } from '../log-book.js';
-import { boss, creature, creaturePages, healthOf, roomsLine, shielded, unpictured, withBoss, type CreatureWords } from './creature-pages.js';
+import { boss, creature, creaturePages, healthOf, roomsLine, shielded, withBoss, type CreatureWords } from './creature-pages.js';
 import { logRows, type LogPlaces } from './log-list.js';
 import type { LogEntry, LogPlace } from './read-log.js';
 
@@ -44,7 +44,6 @@ describe('PRIME-28, ECHOES-28: a creature’s page', () => {
 
     it('gives no health where the disc’s is not what beats it, and no picture where it shows nothing', () => {
         expect(creaturePages(WORDS, LOG, PLACES)['core']).not.toHaveProperty('hp');
-        expect(creaturePages([unpictured(creature('Bat', 'x'))], LOG, PLACES)['bat']).not.toHaveProperty('picture');
     });
 
     it.each([

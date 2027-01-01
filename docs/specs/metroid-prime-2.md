@@ -82,8 +82,9 @@ place of the shapes the game's own map screen has.
   beaten. _(the lead, 2027-01-01)_
 - **ECHOES-28** Every creature of the game's log book has a page in Ref: how it is beaten, in our own words; where
   it lives, its health and its picture, from the player's own disc. A page is named once she has been to a room
-  it lives in, or has scanned it. Health is left out where the disc's number isn't what beats it, and a picture
-  where its model alone doesn't show it. A boss fought in a room she walks
+  it lives in, or has scanned it. Health is left out where the disc's number isn't what beats it. None is without its
+  picture, and Build stops at one there is nothing to draw of: what is made of light is drawn by it, one the script puts
+  together by its parts as they stand, and a cloud by one of its sparks. A boss fought in a room she walks
   through before keeps its name until she has scanned it or the fight is past, and a page tells of no later fight with the same one.
   A form met only after another fight in the same room waits for its own scan. A page is drawn whole once it is named, so it
   tells of nothing that comes after: no upgrade, no later world or dark half (only that there are places further on). _(the lead, 2027-01-01)_

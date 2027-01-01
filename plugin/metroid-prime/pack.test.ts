@@ -87,7 +87,7 @@ describe('PRIME-23, PRIME-26, PRIME-27: pictures and pages', () => {
     });
 
     it('most steps have a picture, and each picture is one Build makes', () => {
-        const bosses = CREATURES.flatMap(w => (w.isBoss && !w.noPicture ? [actorLabelToSlug(w.title ?? w.of[0] ?? '')] : []));
+        const bosses = CREATURES.flatMap(w => (w.isBoss ? [actorLabelToSlug(w.title ?? w.of[0] ?? '')] : []));
         const steps = (catalogue.walkthrough?.chapters ?? []).flatMap(c => c.steps);
         expect(steps.filter(s => s.shows).length / steps.length).toBeGreaterThanOrEqual(0.78);
         for (const s of steps) for (const show of s.shows ?? []) expect('item' in show ? icons.get(show.item) : 'actor' in show ? bosses.includes(show.actor) : show.icon in SIGNS, s.id).toBeTruthy();

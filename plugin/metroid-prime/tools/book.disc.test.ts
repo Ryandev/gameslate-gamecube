@@ -54,6 +54,7 @@ describe.runIf(DISC)('the log book on the disc', () => {
             expect(p.tip, p.name).toBeTruthy();
         }
         const drawn = made.flatMap(m => (m.kind === 'image' ? [m] : []));
+        expect(pages.filter(p => !p.picture).map(p => p.name), 'pages with no picture').toEqual([]);
         expect(drawn.map(m => m.id).sort()).toEqual(pages.flatMap(p => p.picture ?? []).sort());
         for (const m of drawn) expect(m.pixels.some((n, i) => i % 4 === 3 && n > 0), m.id).toBe(true);
         /* a step of the story shows a boss by its page */

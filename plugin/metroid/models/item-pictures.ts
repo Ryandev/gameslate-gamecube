@@ -35,7 +35,7 @@ export const pictureOf = (id: string, { pak, model }: ModelAt, format: RoomForma
     kind: 'image',
     id,
     purpose: 'icon',
-    ...modelPicture(pak, pak.read('CMDL', model), { format }),
+    ...modelPicture(pak, [{ file: pak.read('CMDL', model) }], { format }),
     encoding: { format: 'webp', quality: 90 },
 });
 

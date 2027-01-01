@@ -5,10 +5,11 @@ import type { Pak } from '../pak.js';
 import { lightPiece } from '../rooms/pieces.js';
 import type { Lamp } from '../rooms/lamps.js';
 import type { RoomFormat } from '../rooms/room-file.js';
-import { CORNER_VALUES, readObjectModel, type RoomModel } from '../rooms/room-model.js';
+import { CORNER_VALUES, readObjectModel, type Material, type RoomModel } from '../rooms/room-model.js';
 import { textureCache } from '../rooms/textures.js';
 import { drawRoom, type TextureOf } from '../rooms/top-view.js';
 import { blank, put, read, scratch } from '../rooms/wasm.js';
+import { withSheen } from './sheen.js';
 
 /*
  * A thing's own model as a picture: turned so that the eye is where a room's drawing has the sky, then
@@ -44,16 +45,108 @@ function facing({ round, up }: View): (points: Float32Array) => void {
     };
 }
 
-/** The model whole in a square, clear round it. */
-export function modelPicture(pak: Pak, file: Bytes, { format, view = VIEW }: { readonly format: RoomFormat; readonly view?: View }): RgbaImage {
-    /* a thing made of light alone, or of light over what is clear, is drawn by its light */
-    const picture = scratch(() => drawn(pak, readObjectModel(file, format, facing(view)))) ?? scratch(() => drawn(pak, readObjectModel(file, format, facing(view), true)));
-    guardNotNull(picture, 'a model with nothing to see');
-    return picture;
+/** One of a thing's models, and where it stands among the others. */
+export interface Part {
+    readonly file: Bytes;
+    readonly place?: (points: Float32Array) => void;
 }
 
-/** A model's shapes in a square; none where nothing of them shows. */
-function drawn(pak: Pak, shapes: RoomModel): RgbaImage | undefined {
+export interface Drawn {
+    readonly format: RoomFormat;
+    readonly view?: View | undefined;
+    /** what is made of light is drawn over the rest: without it such a thing shows only its solid parts */
+    readonly lit?: boolean | undefined;
+    /** only so much of it from its foot up, in its own units: for a thing at the end of a long pole */
+    readonly height?: number | undefined;
+}
+
+/** The thing whole in a square, clear round it. */
+export function modelPicture(pak: Pak, parts: readonly Part[], { format, view = VIEW, lit = false, height }: Drawn): RgbaImage {
+    const turn = facing(view);
+    const shapes = (glows: boolean) =>
+        together(
+            parts.map(({ file, place }) =>
+                readObjectModel(
+                    file,
+                    format,
+                    points => {
+                        place?.(points);
+                        turn(points);
+                    },
+                    glows,
+                ),
+            ),
+        );
+    const solid = lit ? undefined : scratch(() => drawn(pak, shapes(false), [() => true], height));
+    /* a thing made of light alone, or of panes, has nothing solid to see */
+    const layers = solid ?? scratch(() => drawn(pak, withSheen(shapes(true)), [m => !m.adds, m => m.adds === true], height));
+    const [under, light] = layers ?? [];
+    guardNotNull(under, 'a model with nothing to see');
+    if (!light) return lightened(under);
+    /* one made of nothing but light is as faint as it is dark: it is put in more light first, or a small picture hides it */
+    const isAllLight = under.pixels.every((n, i) => i % 4 !== 3 || n === 0);
+    return isAllLight ? withLight(under, lightened(light)) : lightened(withLight(under, light));
+}
+
+/** Several models as one. */
+function together(models: readonly RoomModel[]): RoomModel {
+    const corners = new Float32Array(models.reduce((n, m) => n + m.corners.length, 0));
+    const of = new Uint16Array(models.reduce((n, m) => n + m.of.length, 0));
+    let [corner, triangle, material] = [0, 0, 0];
+    for (const m of models) {
+        corners.set(m.corners, corner);
+        of.set(m.of.map(no => no + material), triangle);
+        corner += m.corners.length;
+        triangle += m.of.length;
+        material += m.materials.length;
+    }
+    return { materials: models.flatMap(m => m.materials), corners, of };
+}
+
+/** Light over a thing, and over nothing: there it is as clear as it is dark. */
+function withLight({ width, height, pixels: under }: RgbaImage, { pixels: light }: RgbaImage): RgbaImage {
+    const pixels = new Uint8Array(under.length);
+    for (let i = 0; i < pixels.length; i += 4) {
+        const isLit = (light[i + 3] ?? 0) > 0;
+        const solid = (under[i + 3] ?? 0) / 255;
+        const alpha = Math.max(solid, isLit ? Math.max(light[i] ?? 0, light[i + 1] ?? 0, light[i + 2] ?? 0) / 255 : 0);
+        if (alpha === 0) continue;
+        for (const c of [0, 1, 2]) pixels[i + c] = Math.min(255, Math.round(((under[i + c] ?? 0) * solid + (isLit ? (light[i + c] ?? 0) : 0)) / alpha));
+        pixels[i + 3] = Math.round(alpha * 255);
+    }
+    return { width, height, pixels };
+}
+
+/* so many times finer, at most */
+const FINEST = 8;
+
+/**
+ * Textures with their dots run into each other, as the console draws one that is larger on the screen than
+ * it was made. The module takes the nearest dot, which a room's map never shows and a picture does.
+ */
+function smoothed(textures: TextureOf): TextureOf {
+    return (id, wanted) => {
+        const made = textures(id, wanted);
+        const times = Math.min(FINEST, 2 ** Math.floor(Math.log2(Math.max(1, wanted / Math.max(made.width, made.height)))));
+        if (times === 1) return made;
+        const [width, height] = [made.width * times, made.height * times];
+        const from = read(made.at, made.width * made.height * 4).slice();
+        const pixels = new Uint8Array(width * height * 4);
+        for (let y = 0; y < height; y++)
+            for (let x = 0; x < width; x++) {
+                const [u, v] = [(x + 0.5) / times - 0.5, (y + 0.5) / times - 0.5];
+                const [left, top] = [Math.floor(u), Math.floor(v)];
+                /* past an edge it starts again */
+                const dot = (dx: number, dy: number, c: number) => from[(((top + dy + made.height) % made.height) * made.width + ((left + dx + made.width) % made.width)) * 4 + c] ?? 0;
+                const [right, down] = [u - left, v - top];
+                for (let c = 0; c < 4; c++) pixels[(y * width + x) * 4 + c] = Math.round((dot(0, 0, c) * (1 - right) + dot(1, 0, c) * right) * (1 - down) + (dot(0, 1, c) * (1 - right) + dot(1, 1, c) * right) * down);
+            }
+        return { at: put(pixels), width, height };
+    };
+}
+
+/** A model's shapes in a square, a picture for each of some parts of its materials; none where nothing of them shows. */
+function drawn(pak: Pak, shapes: RoomModel, layers: readonly ((m: Material) => boolean)[], height = Infinity): RgbaImage[] | undefined {
     if (shapes.of.length === 0) return undefined;
     const [low, high]: [[number, number, number], [number, number, number]] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
     for (let i = 0; i < shapes.corners.length; i += CORNER_VALUES)
@@ -62,21 +155,23 @@ function drawn(pak: Pak, shapes: RoomModel): RgbaImage | undefined {
             high[axis] = Math.max(high[axis], shapes.corners[i + axis] ?? 0);
         }
     const light = lightPiece(shapes, LAMPS);
-    const model: RoomModel = { ...shapes, materials: shapes.materials.map(m => m && { ...m, light: { texture: -1, coordinates: 0 } }) };
-    const shared = textureCache(pak);
+    const shared = smoothed(textureCache(pak));
     const own: TextureOf = () => ({ at: put(light.pixels), width: light.width, height: light.height });
+    const models = layers.map((isOn): RoomModel => ({ ...shapes, materials: shapes.materials.map(m => m && isOn(m) ? { ...m, light: m.adds ? undefined : { texture: -1, coordinates: 0 } } : undefined) }));
     /** What is in a box of the picture's plane, as large as it goes. */
-    const draw = (box: Box): RgbaImage => {
+    const draw = (model: RoomModel, box: Box): RgbaImage => {
         const scale = (SIDE - 2 * EDGE) / Math.max(box.right - box.left, box.top - box.bottom);
         const window = { left: 0, top: 0, width: SIDE, height: SIDE, scale, tx: SIDE / 2 - ((box.left + box.right) / 2) * scale, ty: SIDE / 2 + ((box.bottom + box.top) / 2) * scale };
         const canvas = { pixels: blank(SIDE * SIDE * 4), owner: blank(SIDE * SIDE), width: SIDE };
         drawRoom(window, { model, ground: overAll(low, high), shared, own }, [{ canvas, rank: 1 }]);
-        return { width: SIDE, height: SIDE, pixels: read(canvas.pixels, SIDE * SIDE * 4) };
+        return { width: SIDE, height: SIDE, pixels: read(canvas.pixels, SIDE * SIDE * 4).slice() };
     };
-    const whole: Box = { left: low[0], right: high[0], bottom: low[1], top: high[1] };
+    const whole: Box = { left: low[0], right: high[0], bottom: low[1], top: Math.min(high[1], low[1] + height) };
     /* a part that isn't seen takes room too: the second drawing is of what the first shows */
-    const seen = seenIn(draw(whole), whole);
-    return seen && lightened(draw(seen));
+    const seen = models.flatMap(m => seenIn(draw(m, whole), whole) ?? []);
+    if (seen.length === 0) return undefined;
+    const round = seen.reduce((a, b) => ({ left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), bottom: Math.min(a.bottom, b.bottom), top: Math.max(a.top, b.top) }));
+    return models.map(m => draw(m, round));
 }
 
 /** A box of the plane the picture is on, in the model's units, up the picture. */

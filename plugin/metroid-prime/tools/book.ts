@@ -1,4 +1,4 @@
-import { guard, type AssetOutput } from '@mabelguide/sdk';
+import { guard, guardNotNull, type AssetOutput } from '@mabelguide/sdk';
 import type { GcDisc } from '../../gamecube/disc.js';
 import { areaBit } from '../../metroid/area-bits.js';
 import { creatureNotes } from '../../metroid/log/creature-pages.js';
@@ -8,8 +8,8 @@ import { CREATURES } from '../guide/creatures.js';
 import { visitedSet } from '../source.js';
 import { PRIME_WORLDS, type PrimeWorldId } from '../worlds.js';
 import type { NamedWorld } from './lists.js';
-import { readLog, type PrimeLogGroup } from './log.js';
-import { openPrimePak } from './pak.js';
+import { readLog, thingsIn, type PrimeLogGroup } from './log.js';
+import { openPrimePak, parseMlvl } from './pak.js';
 import { FORMAT } from './room-file.js';
 
 /* what the game's editor gives a thing nobody set a health for */
@@ -45,7 +45,18 @@ export function buildCreatures(disc: GcDisc, named: readonly NamedWorld[]): Asse
     const wanted = portraits(CREATURES, log);
     const pictures = PRIME_WORLDS.flatMap(world => {
         const here = wanted.filter(p => p.world === world.id);
-        return here.length > 0 ? drawPortraits(openPrimePak(disc.open(world.pak)), here, FORMAT) : [];
+        if (here.length === 0) return [];
+        const pak = openPrimePak(disc.open(world.pak));
+        const { rooms } = parseMlvl(pak.read('MLVL', world.mlvl));
+        return drawPortraits(here, {
+            pak,
+            format: FORMAT,
+            thingsIn: no => {
+                const room = rooms[no];
+                guardNotNull(room, () => `${world.id} has no room ${no}`);
+                return thingsIn(pak, room.areaId);
+            },
+        });
     });
     return [creatureNotes(CREATURES, log, placesOf(named)), ...pictures];
 }

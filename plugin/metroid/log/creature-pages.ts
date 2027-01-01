@@ -1,11 +1,26 @@
 import { actorLabelToSlug, guard, type ActorFacts, type ActorNotesFile, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
 import { scanned } from '../log-book.js';
+import type { View } from '../models/model-picture.js';
+import type { Spark } from '../models/spark-picture.js';
 import type { LogEntry, LogPlace } from './read-log.js';
 
 /*
  * Ref's pages of what Samus fights: the disc says what each is called, where it is met and how much it takes,
  * and the guide how it is beaten, in our own words.
  */
+
+/** How a creature is drawn that its own model, solid and from the front, doesn't show. */
+export interface PictureWords {
+    readonly view?: View;
+    /** what of it is light is drawn too */
+    readonly lit?: true;
+    /** the things of its room that are it, by their ids there: what it is scanned by has no shape, or is one part of it */
+    readonly things?: readonly number[];
+    /** only so much of it from its foot up, in the game's metres */
+    readonly height?: number;
+    /** it has no shape: one of the sparks it is made of */
+    readonly spark?: Spark;
+}
 
 /** The guide's words for one page. */
 export interface CreatureWords {
@@ -17,8 +32,8 @@ export interface CreatureWords {
     readonly isBoss?: true;
     /** the disc's number is not what it takes to beat it */
     readonly noHealth?: true;
-    /** its model alone doesn't show it: made of light, or of parts the game puts together */
-    readonly noPicture?: true;
+    /** how its picture is made, where its own model alone doesn't show it */
+    readonly picture?: PictureWords;
     /** by its key, an entry to keep back though she has been to its room, or a later fight's: what says she has met it, or its own scan alone */
     readonly late?: Readonly<Record<string, Condition | 'scanned'>>;
     /** fought along with a boss, and scanned nowhere else */
@@ -31,7 +46,7 @@ export const shielded = (key: string, how: string): CreatureWords => ({ of: [key
 export const withBoss = (key: string, how: string): CreatureWords => ({ of: [key], how, withBoss: true });
 /** Kept back until `met`, though she has walked through its room before. */
 export const keptBack = (words: CreatureWords, met: Condition): CreatureWords => ({ ...words, late: Object.fromEntries(words.of.map(key => [key, met])) });
-export const unpictured = (words: CreatureWords): CreatureWords => ({ ...words, noPicture: true });
+export const drawnBy = (words: CreatureWords, picture: PictureWords): CreatureWords => ({ ...words, picture });
 
 export interface CreaturePlaces<WorldId extends string> {
     /** in the order the story comes to them */
@@ -129,7 +144,7 @@ export function creaturePages<WorldId extends string>(words: readonly CreatureWo
                 tip: w.how,
                 filters: { area: areas, ...(w.isBoss ? { kind: ['boss'] } : {}) },
                 ...(hp === undefined ? {} : { hp }),
-                ...(!w.noPicture && met.some(p => p.look) ? { picture: pagePicture(title) } : {}),
+                ...(w.picture || met.some(p => p.look) ? { picture: pagePicture(title) } : {}),
             },
         ];
     });

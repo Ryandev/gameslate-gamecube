@@ -123,10 +123,7 @@ export function readStanding(room: ByteRange, startsOn: (layer: number) => boole
         const [model, collision] = [fileOf(o, PROPERTY.model), fileOf(o, PROPERTY.collision)];
         const editor = editorOf(o);
         if (removed.has(withoutLayer(o.id)) || model === undefined || editor.get(PROPERTY.active)?.readUInt8(0) === 0) return [];
-        const place = editor.get(PROPERTY.transform);
-        guardNotNull(place, () => `object 0x${o.id.toString(16)} has no place`);
-        const vec = (at: number): Vec3 => [place.readFloatBE(at), place.readFloatBE(at + 4), place.readFloatBE(at + 8)];
-        return [{ model, collision: collision === undefined ? undefined : { file: collision }, at: vec(0), turn: vec(12), size: vec(24) }];
+        return [{ model, collision: collision === undefined ? undefined : { file: collision }, ...standsAt(o) }];
     });
 }
 
@@ -138,13 +135,16 @@ function editorOf({ id, properties }: ScriptObject): Properties {
     return readProperties(new Cursor(editor));
 }
 
-/** Where an object is, in the game's axes. */
-export function placeOf(o: ScriptObject): Vec3 {
-    const { id } = o;
-    const transform = editorOf(o).get(PROPERTY.transform);
-    guardNotNull(transform, () => `object 0x${id.toString(16)} has no place`);
-    return [transform.readFloatBE(0), transform.readFloatBE(4), transform.readFloatBE(8)];
+/** How an object stands, in the game's axes: where, its turn and its size. */
+export function standsAt(o: ScriptObject): Pick<PlacedThing, 'at' | 'turn' | 'size'> {
+    const place = editorOf(o).get(PROPERTY.transform);
+    guardNotNull(place, () => `object 0x${o.id.toString(16)} has no place`);
+    const vec = (at: number): Vec3 => [place.readFloatBE(at), place.readFloatBE(at + 4), place.readFloatBE(at + 8)];
+    return { at: vec(0), turn: vec(12), size: vec(24) };
 }
+
+/** Where an object is, in the game's axes. */
+export const placeOf = (o: ScriptObject): Vec3 => standsAt(o).at;
 
 export interface PickupObject {
     readonly id: number;

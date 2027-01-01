@@ -99,8 +99,9 @@ take the place of the shapes the game's own map screen has. When a room is on sh
   beaten. _(the lead, 2027-01-01)_
 - **PRIME-28** Every creature of the game's log book has a page in Ref: how it is beaten, in our own words; where
   it lives, its health and its picture, from the player's own disc. A page is named once she has been to a room
-  it lives in, or has scanned it. Health is left out where the disc's number isn't what beats it, and a picture
-  where its model alone doesn't show it. A boss fought in a room she walks
+  it lives in, or has scanned it. Health is left out where the disc's number isn't what beats it. None is without its
+  picture, and Build stops at one there is nothing to draw of: what is made of light is drawn by it, one the script puts
+  together by its parts as they stand, and a cloud by one of its sparks. A boss fought in a room she walks
   through long before keeps its name until she has scanned it or the fight is past, and so does a text of the log book called by it.
   A page is drawn whole once it is named, so it tells of nothing that comes after: no upgrade, no later world (only that
   there are places further on) and no room called by a boss but on his own. _(the lead, 2027-01-01)_

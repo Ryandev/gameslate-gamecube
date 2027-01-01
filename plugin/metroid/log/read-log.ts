@@ -2,6 +2,7 @@ import { guard, guardNotNull, type Bytes } from '@mabelguide/sdk';
 import { toMapAxes } from '../axes.js';
 import { layerOf } from '../area-bits.js';
 import { Cursor, type Vec3 } from '../cursor.js';
+import type { PlacedThing } from '../rooms/room-file.js';
 import type { Pak } from '../pak.js';
 import { goesForGood, type LayerSwitch, type RoomLayer } from './layer-switches.js';
 
@@ -91,6 +92,8 @@ export interface ScannedThing {
     readonly id: number;
     /** in the game's axes */
     readonly at: () => Vec3;
+    /** how it stands there: for a thing that is drawn, as no other has a turn and a size */
+    readonly stands: () => Pick<PlacedThing, 'at' | 'turn' | 'size'>;
     readonly properties: readonly Bytes[];
     readonly health: () => number | undefined;
 }
@@ -106,7 +109,7 @@ export interface ArchiveFiles {
 export const filesIn = (pak: Pak): ArchiveFiles => ({ pak, characters: wanted(pak.ids('ANCS')), models: wanted(pak.ids('CMDL')), skins: wanted(pak.ids('CSKR')), texts: wanted(pak.ids('STRG')) });
 
 /** What a thing's properties name as its looks. */
-function lookOf(properties: readonly Bytes[], { characters, models }: ArchiveFiles): Look | undefined {
+export function lookOf(properties: readonly Bytes[], { characters, models }: ArchiveFiles): Look | undefined {
     const first = (properties: readonly Bytes[], files: Wanted) =>
         properties.flatMap(bytes => findIds(bytes, files).map(({ id, at }) => ({ id, bytes, at })))[0];
     const character = first(properties, characters);

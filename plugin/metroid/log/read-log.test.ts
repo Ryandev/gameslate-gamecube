@@ -63,7 +63,7 @@ describe('PRIME-28, ECHOES-28: the log book as the disc has it', () => {
     it('leaves out the marks in a text', () => expect(plainText('&just=center;Age of\n &push;Anxiety&pop; ')).toBe('Age of Anxiety'));
 
     const scans = new Map([[BEAST, scan(BEAST, 1, 'Ing 1')]]);
-    const thing = (...words: number[]) => ({ id: 2 << 26, at: () => [1, 2, 3] as const, properties: [bytesOf(...words)], health: () => 30 });
+    const thing = (...words: number[]) => ({ id: 2 << 26, at: () => [1, 2, 3] as const, stands: () => expect.unreachable('nothing here is drawn'), properties: [bytesOf(...words)], health: () => 30 });
     const room = (things: ScannedRoom['things'], switches: ScannedRoom['switches'] = []): ScannedRoom => ({ key: 7, startsOn: layer => layer === 2, things, switches });
     const world = (switches: ScannedRoom['switches'] = []) => readWorldLog('ruins', filesIn(pak), { scans, rooms: [room([thing(1)]), room([thing(BEAST, CHARACTER, 3), thing(MODEL, BEAST)], switches)], titleOf: () => 'Ing' });
 

@@ -7,7 +7,7 @@ import { call, put, read, scratch } from './wasm.js';
  * A room's shapes as the game draws them: surfaces, each a list of strips and fans in one material.
  * The game lights a room by a picture of its light (a lightmap) times the surface's own texture, and
  * adds what glows; those three are what a material gives here. A sheen that moves with the eye is
- * left out: seen from above it would be a guess.
+ * left out: seen from above it would be a guess. A thing's own picture can have both its light and its sheen.
  */
 
 /** A texture on a surface, and which of its vertices' coordinates place it. */
@@ -21,7 +21,12 @@ export interface Material {
     readonly light: Paint | undefined;
     readonly surface: Paint | undefined;
     readonly glow: Paint | undefined;
+    /** it only adds light to what is behind it */
+    readonly adds?: boolean;
 }
+
+/** The coordinates of a sheen: no vertex has them, for they go by where the eye is (withSheen). */
+export const SHEEN = -1;
 
 /** Coordinates a triangle's corner keeps: x and y from above, its height, then light, surface and glow. */
 export const CORNER_VALUES = 9;
@@ -47,8 +52,9 @@ const STAGE_ALONE = inputs(15, 12, 8, 15);
 /* a thing the script places: its texture by what the room's lamps throw on it */
 const STAGE_BY_LAMPS = inputs(15, 10, 8, 15);
 const NO_MAP = 0xff;
-/* a coordinate made of a vertex's own: the first of them is source 4 */
+/* a coordinate made of a vertex's own: the first of them is source 4; of which way it faces, source 1 */
 const FIRST_SOURCE = 4;
+const FACING_SOURCE = 1;
 const STAGE_WORDS = 5;
 
 const viewOf = ({ data }: Bytes): DataView => new DataView(data.buffer, data.byteOffset, data.byteLength);
@@ -84,6 +90,7 @@ function readMaterial(v: DataView, start: number, { textures, groupBytes, glows 
         const [coordinate, map] = [order & 0xff, (order >> 8) & 0xff];
         if (map === NO_MAP) return undefined;
         const source = (v.getUint32(sources + coordinate * 4) >> 4) & 0x1f;
+        if (glows && source === FACING_SOURCE) return { texture: maps[map] ?? 0, coordinates: SHEEN };
         return source < FIRST_SOURCE ? undefined : { texture: maps[map] ?? 0, coordinates: source - FIRST_SOURCE };
     };
     const paints: { light?: Paint | undefined; surface?: Paint | undefined; glow?: Paint | undefined } = {};
@@ -93,8 +100,11 @@ function readMaterial(v: DataView, start: number, { textures, groupBytes, glows 
         else if (mix === STAGE_SURFACE || mix === STAGE_ALONE || mix === STAGE_BY_LAMPS) paints.surface = paintOf(i);
         else if (mix === STAGE_GLOW) paints.glow = paintOf(i);
     }
-    const look = blend === BLEND_ADDS ? 'solid' : flags & FLAG.holes ? 'holes' : flags & FLAG.seeThrough ? 'see-through' : 'solid';
-    return { look, light: paints.light, surface: paints.surface, glow: paints.glow, vertex, packedLight: (flags & FLAG.packedLight) !== 0 };
+    const adds = blend === BLEND_ADDS;
+    /* a pane shows what is behind it; with nothing there it is the thing itself */
+    const pane = glows ? 'holes' : 'see-through';
+    const look = adds ? 'solid' : flags & FLAG.holes ? 'holes' : flags & FLAG.seeThrough ? pane : 'solid';
+    return { look, adds, light: paints.light, surface: paints.surface, glow: paints.glow, vertex, packedLight: (flags & FLAG.packedLight) !== 0 };
 }
 
 function readMaterials(v: DataView, { groupBytes }: RoomFormat, glows = false): { textures: number[]; materials: (RawMaterial | undefined)[] } {
@@ -209,7 +219,7 @@ const OBJECT_MAGIC = 0xdeadbabe;
 const OBJECT = { flags: 8, sections: 36, looks: 40, sizes: 44, packed: 4 } as const;
 const ALIGN = 32;
 
-/** The same of an object a script places (CMDL). */
+/** The same of an object a script places (CMDL); with `glows`, what is made of light too, its sheens and its panes. */
 export function readObjectModel(file: Bytes, format: RoomFormat, place: (points: Float32Array) => void, glows = false): RoomModel {
     guard(file.readUInt32BE(0) === OBJECT_MAGIC, 'not an object’s model (CMDL)');
     const looks = file.readUInt32BE(OBJECT.looks);
@@ -264,7 +274,7 @@ function addSurface(v: DataView, { material, no, positions, coordinates, packed 
         const a = FIRST_COORDINATES + (paint?.coordinates ?? 0);
         const list = material.packedLight && paint?.coordinates === 0 ? packed : coordinates;
         /* the middle one is the module's own, for how many there are */
-        work.surfaces.push(paint && bytes[a] === 2 ? list : NO_LIST, 0, places[a] ?? 0);
+        work.surfaces.push(paint && paint.coordinates !== SHEEN && bytes[a] === 2 ? list : NO_LIST, 0, places[a] ?? 0);
     }
     work.most += Math.ceil(length / size);
 }
