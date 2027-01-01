@@ -103,7 +103,8 @@
         },
         "map.enemyPictures": {
             "state": "partial",
-            "note": "On the card of every kind but Goolix, built from the disc's own models; the marks on the Map are plain."
+            "count": { "have": 25, "of": 26, "missing": ["Goolix"] },
+            "note": "Each kind's mark is its own picture, built from the disc's models. Goolix, clear as water, keeps the plain mark."
         },
         "map.enemyHealthBars": {
             "state": "yes",

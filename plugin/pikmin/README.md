@@ -108,7 +108,9 @@ to the ship, no way round a stone wall asks for yellow, none round deep water fo
 
 **The creatures' pictures** are each creature's own model as it stands at rest, drawn from the side by Build: in Ref and on the card of its
 mark. The shine the game's light puts on them is left out. Goolix has none: it is clear as water, and its two balls are put in place by the
-game's program. The marks on the Map stay plain; `ON_THE_MAP` in `guide/creature-notes.ts` puts the pictures there.
+game's program. The same picture is its mark on the Map, where Mabel adds a thin pale rim round the seven
+darkest, which the game has not (`../gamecube/rim.ts`); Goolix keeps the plain
+mark, and one he has not met has "?" and no picture.
 
 **What Pikmin 2 has too** (nine moves, three parts of the screen, four of the chat's questions, how a hint and a creature's page are made) is
 written once, in `guide/both-games.ts`.
