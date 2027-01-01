@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Super Mario Sunshine](README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), rivals/players | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (7), chips, hints, wayfind UI |
 
-**4 stars: 82%**
+**4 stars: 84%**
 
-Map 19 of 32, Items 6 of 8, Missions 5 of 6, Manual 14 of 14, Chat 3 of 3
+Map 20 of 32, Items 7 of 8, Missions 5 of 6, Manual 14 of 14, Chat 3 of 3
 
 Not in this game: Level and experience (There are no levels or experience); Optional bosses (Every boss is part of the story); Timeline or best results (The game has no timetable of events)
 
@@ -88,13 +88,13 @@ What ships before a screen has shown it. The decompilation names each read; two 
 screen, and not every value changed there. [Limitations](#limitations) has the rest, [Verification](#verification) what was seen.
 
 - **Pins ticking (untested):** a blue coin, a Shine Sprite or a nozzle box as it is had. The flags agree with 13 shared
-  saves, and the counts with the screen on two; none was seen to change in a running game.
-- **Health and coins (untested):** health going down, coins and red coins going up. Only full health and no coins were seen.
+  saves, and the counts with the screen on three; none was seen to change in a running game.
+- **Coins (untested):** coins and red coins going up. Only none of either was seen.
 - **Turbo and Yoshi (untested):** Inventory's Turbo Nozzle, and Yoshi with his juice.
-- **Enemies and bosses (untested):** their marks were right in Bianco Hills' third episode, and there alone. No boss, no bar and
-  no runner has been on a screen yet.
-- **Places (untested):** every place but Delfino Plaza and Bianco Hills, and the episode inside the park, the hotel and
-  the casino.
+- **Bosses (untested):** the piranha made of slime at the plaza's dock stood where its mark is, unhurt; no boss's bar has been
+  seen to go down, and no other boss and no runner has been on a screen. Other enemies were right in three places.
+- **Places (untested):** every place but Delfino Plaza, Bianco Hills, Ricco Harbor and Gelato Beach, and the episode inside the
+  park, the hotel and the casino.
 - **The story's steps (untested):** Next past the first courses, the plaza under water included. It was played through on
   made-up saves and laid over the shared ones.
 
@@ -115,8 +115,8 @@ screen, and not every value changed there. [Limitations](#limitations) has the r
 
 The label is unit tests alone: an address counts once it matches the game's screen in three snapshots from two saves,
 one a change the game made itself. Mario's place and turn, the water and what the tank holds, his two nozzles, the stage and
-its episode have that. Shine Sprites and blue coins match on two saves but changed in neither; lives, health, coins and red
-coins were seen at one value alone.
+its episode have that, and his health. Shine Sprites and blue coins match on three saves but changed in none; lives, coins and
+red coins were seen at one value alone.
 
 **The runs:** headless on the gaming PC in RetroArch's Dolphin core, 2026-12-30, on the image pinned above and one shared
 save, with 4 Shine Sprites and 2 blue coins. What Mabel said was laid beside the game's own screen, live and from 13
@@ -139,11 +139,22 @@ Sprites and 52 blue coins, 30 of them traded:
 - **Tried and not got:** a blue coin from the pair of painted marks, by the statue and on the west dock. The dock's was washed
   off whole in one run; no coin was at the statue when he got there, some 20 seconds later.
 
+**A third night** (2027-01-01, the same way, six runs, 7 more dumps in the same test) added a third save, with 3 Shine Sprites and
+1 blue coin, for the boss at the plaza's dock:
+
+- **Seen right:** his health, 7, 6, 5, 4 and 2 of 8 as the sun on the screen has as many rays, down to none as he falls, and 8
+  again after; the piranha made of slime at the dock, before it rises and as it does, and two Swoopin' Stus beside him; on Gelato
+  Beach's episode 4, six Cataquacks each within 8 pixels of where it is drawn; Ricco Harbor's episode 2, and its painted M on
+  the wall where the pin is; 4 Shine Sprites and 2 blue coins there, 41 and 22 to trade on the beach.
+- **Tried and not got:** a hit on the piranha, which beat him; the harbor's blue coin, its M hit by too little water.
+
 **The first night's save** is `20747` below without its first 272 bytes, a card file as Dolphin takes it (sha1
 `5b5769e58f9bf7d978577b5760c10bfbc35c6609`), with its third file copied over its first so that a blind start opens it: a
 script put bytes 0xA040 to 0xE03F over 0x2040 to 0x603F, 188 of them different, sums included (sha1 after
 `46c93f4c1662d6b70f9bd5e178a7c9c4abbcddb4`). The second night's is that card file with the first file of save 2152 below,
-unchanged, in place of its own: bytes 0x2040 to 0x603F (sha1 after `0e384f143c8b0feeadcefac79a0ccd90c3a89f55`).
+unchanged, in place of its own: bytes 0x2040 to 0x603F (sha1 after `0e384f143c8b0feeadcefac79a0ccd90c3a89f55`). The third's is
+save 14258's second file, put there in the same way
+(sha1 after `c8152b4f944e2ac3d0f025d9952ff022ae60c6c9`).
 
 **The saves read without the game** (`saves.test.ts`, SUNSHINE_SAVES). The first twelve are numbered as on GameFAQs, from
 the Internet Archive's copy of its saves (`gamefaqs-saves-2021-12-22`, folder `533287-super-mario-sunshine`); the last is

@@ -106,8 +106,8 @@
       "note": "A place's name and pins wait until you have been there, but its outline shows."
     },
     "map.enemies": {
-      "state": "partial",
-      "note": "Right in Bianco Hills in the running game. Most other places, and every boss, are not seen in play."
+      "state": "yes",
+      "seen": "Seen in the running game in three places, each where it stands."
     },
     "map.enemyPictures": {
       "state": "yes",
@@ -121,7 +121,8 @@
       "seen": "Each kind the Map marks opens a card that says how it is beaten."
     },
     "map.bosses": {
-      "state": "no"
+      "state": "partial",
+      "note": "Live, while the fight is on. One was seen right in the running game; the others are not seen in play."
     },
     "map.bossTips": {
       "state": "yes",
@@ -174,8 +175,8 @@
       "note": "Shine Sprites, blue coins and lives match the game's own screen on two shared saves; none was picked up in the runs."
     },
     "items.vitals": {
-      "state": "partial",
-      "note": "Water was watched going down in the running game. Health was read full; losing it is not seen in play."
+      "state": "yes",
+      "seen": "Health and water seen going down in the running game, beside its own gauges."
     },
     "items.level": {
       "state": "na"
