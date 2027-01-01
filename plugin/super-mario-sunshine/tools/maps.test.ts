@@ -197,7 +197,7 @@ describe('a place, built', () => {
         new DataView(whole.buffer).setUint32(0x420, at);
         const inputs = [inputFile('game.iso', whole)];
         const extractor = sunshineExtractor();
-        expect(extractor.listAssets(inputs, 'folder').assets.map(a => a.label)).toEqual(['Pictures: coins, Shine Sprites and nozzles', 'Map: Delfino Airstrip', 'Map: Bianco Hills', 'Map: stage 52']);
+        expect(extractor.listAssets(inputs, 'folder').assets.map(a => a.label)).toEqual(['Pictures: coins, Shine Sprites and nozzles', 'How to beat each enemy', 'Pictures of the enemies', 'Map: Delfino Airstrip', 'Map: Bianco Hills', 'Map: stage 52']);
         expect(mapsOf(extractor.buildAsset('map.bianco-hills', inputs))).toHaveLength(1);
         expect(() => extractor.buildAsset('map.nowhere', inputs)).toThrow(/no part map.nowhere/);
         expect(extractor.listAssets([inputFile('other.iso', buildDisc('GMSP01.00', disc))], 'folder')).toMatchObject({ assets: [], notes: [expect.stringContaining('US version')] });

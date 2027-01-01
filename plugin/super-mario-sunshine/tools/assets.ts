@@ -2,7 +2,9 @@ import { guard, guardNotNull, isCoreInput, type AssetList, type AssetOutput, typ
 import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
 import { readArchive } from '../../gamecube/rarc.js';
+import { buildCreatureNotes, CREATURE_NOTES } from '../guide/creature-notes.js';
 import { episodesIn, PLACES, SUNSHINE_US_BUILD, type Place } from '../stages.js';
+import { buildCreaturePictures } from './creature-pictures.js';
 import { readDol } from './dol.js';
 import { buildIcons } from './icons.js';
 import { buildPlace } from './maps.js';
@@ -11,12 +13,13 @@ import { stageScenes } from './scene.js';
 import { placedThings, type ModelTables, type PlacedThing } from './scenery.js';
 
 /*
- * What Build makes from the player's own disc image: a map for each place. Nothing here is
+ * What Build makes from the player's own disc image: a map for each place, and the enemies' cards and pictures. Nothing here is
  * committed: every shape, picture and place is the disc's.
  */
 
 const MAP = 'map.';
 const ICONS = 'icons';
+const CREATURE_PICTURES = 'enemy-pictures';
 const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
 /* where a disc says its program starts; every other file on it lies past the program */
 const PROGRAM_AT = 0x420;
@@ -56,11 +59,13 @@ export const sunshineExtractor = (): AssetExtractor => ({
         if (!image) return { assets: [], notes: ['No Super Mario Sunshine disc image here: a plain .iso or .gcm of the US version (GMSE01).'] };
         const scenes = scenesOf(openGcDisc(image));
         /* the list is seen before a place has been, so a hidden one gives its number, not its name */
-        return { assets: [{ id: ICONS, label: 'Pictures: coins, Shine Sprites and nozzles' }, ...PLACES.filter(p => scenes[p.stage]?.[p.drawn] !== undefined).map(p => ({ id: `${MAP}${p.id}`, label: p.secret ? `Map: stage ${p.stage}` : `Map: ${p.name}`, locations: [p.id] }))], notes: [] };
+        return { assets: [{ id: ICONS, label: 'Pictures: coins, Shine Sprites and nozzles' }, { id: CREATURE_NOTES, label: 'How to beat each enemy' }, { id: CREATURE_PICTURES, label: 'Pictures of the enemies' }, ...PLACES.filter(p => scenes[p.stage]?.[p.drawn] !== undefined).map(p => ({ id: `${MAP}${p.id}`, label: p.secret ? `Map: stage ${p.stage}` : `Map: ${p.name}`, locations: [p.id] }))], notes: [] };
     },
     buildAsset(id, inputs) {
         const image = findImage(inputs);
         guardNotNull(image, 'the Super Mario Sunshine disc image is gone');
+        if (id === CREATURE_NOTES) return [buildCreatureNotes()];
+        if (id === CREATURE_PICTURES) return buildCreaturePictures(openGcDisc(image));
         if (id === ICONS) return buildIcons(openGcDisc(image));
         const place = PLACES.find(p => id === `${MAP}${p.id}`);
         guard(place !== undefined, () => `Super Mario Sunshine has no part ${id}`);

@@ -3,10 +3,11 @@ import type { GameState } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import { Mem1Reader, Unread } from '../gamecube/mem1.js';
 import { APP_STATE, FILE_STAGE, HEALTH_MAX, NOZZLES, NOZZLE_COUNT, SUNSHINE_OFFSETS as O, SUNSHINE_SYMBOLS, WEARS_TANK } from './addresses.js';
+import { enemiesOf, readCreatures, rivalOf, type Creatures } from './foes.js';
 import { foundIn } from './found.js';
 import { EPISODE_COUNTER, FLAG_BYTES, FLAG_SET } from './flags.js';
 import { ICON, YOSHI_ITEM } from './icons.js';
-import { findPlace, SUNSHINE_US_BUILD } from './stages.js';
+import { AREA, findPlace, SUNSHINE_US_BUILD } from './stages.js';
 
 export const SUNSHINE_GAME_ID = 'super-mario-sunshine';
 export const SUNSHINE_MENUS_ID = 'menus';
@@ -34,6 +35,8 @@ export interface SunshineRaw {
         /** the nozzle in use and the one it swaps with; null without the tank */
         readonly nozzles: readonly [number, number] | null;
     } | null;
+    /** the stage's creatures; undefined until it has made them */
+    readonly creatures: Creatures | undefined;
 }
 
 function readRunning(r: Mem1Reader): SunshineRaw['running'] {
@@ -93,12 +96,14 @@ export function readSunshineRaw(memory: GameMemory): SunshineRaw | null {
                 const state = app.readUInt8(O.a_state);
                 /* what the last stage left behind is no stage: its pointers lead to freed memory */
                 const running = state === APP_STATE.play ? readRunning(r) : null;
+                const played = running !== null && running[0] !== FILE_STAGE;
                 return {
                     app: state,
                     going: [app.readUInt8(O.a_stage), app.readUInt8(O.a_episode)],
                     running,
                     saved: running ? readSaved(r) : null,
-                    mario: running && running[0] !== FILE_STAGE ? readMario(r) : null,
+                    mario: played ? readMario(r) : null,
+                    creatures: played ? readCreatures(r) : undefined,
                 };
             },
         );
@@ -132,7 +137,7 @@ export function sunshineState(raw: SunshineRaw, asOf: number): GameState {
     /* the stages no game reaches have no map */
     if (!place) return { phase: 'menu', ...nowhere };
     const here = { ...nowhere, locationId: place.id };
-    const { mario, saved } = raw;
+    const { mario, saved, creatures } = raw;
     if (!raw.running || !mario || !saved) return { phase: 'loading', ...here };
     const [x, y, z] = mario.at;
     const { inventory, water } = wornNow(mario);
@@ -154,6 +159,7 @@ export function sunshineState(raw: SunshineRaw, asOf: number): GameState {
         },
         inventory,
         flagSets: { [FLAG_SET]: [...saved.flags] },
+        ...(creatures ? { enemies: enemiesOf(creatures, { peteyWaits: place.area === AREA.bianco && episode === 0 }), npcs: rivalOf(creatures) } : {}),
     };
 }
 

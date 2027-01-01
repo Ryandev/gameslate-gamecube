@@ -15,7 +15,34 @@ const MARIO = 0x80700000;
 const TANK = 0x80800000;
 const NOZZLE = 0x80900000;
 
+const CONDUCTOR = 0x80a00000;
+const MANAGERS = 0x80a10000;
+const CREATURE_AT = 0x80b00000;
+const CREATURE_BYTES = 0x1000;
+const RUNNERS = 0x80c00000;
+const RUNNER_BYTES = 0x5000;
+const NODE_BYTES = 0x10;
+
+/** A creature in the stage's lists, as its class's table, its marks and its counts say. */
+export interface FakeFoe {
+    table: number;
+    at?: readonly [number, number, number];
+    marks?: number;
+    hits?: number;
+    /** the hit points its manager's settings give; null: it has no manager, and is in the other list */
+    full?: number | null;
+    broken?: number;
+    /** how often it has split */
+    split?: number;
+    /** the points of its eight teeth */
+    teeth?: readonly number[];
+    /** Shadow Mario's own record */
+    runner?: { doing?: number; water?: number; full?: number; looks?: boolean };
+}
+
 export interface FakeSunshine {
+    /** the stage's creatures, each with a manager of its own; null: the stage has made none of its lists yet */
+    foes?: readonly FakeFoe[] | null;
     app?: number;
     /** where the application is or goes, when it isn't the stage that runs */
     going?: readonly [number, number];
@@ -41,6 +68,59 @@ export interface FakeSunshine {
     nozzle?: number;
     /** the nozzle the X button swaps to */
     second?: number;
+}
+
+/** The lists as the game keeps them: a ring of nodes, and room in a manager for one it hasn't made. */
+function writeFoes(mem: Uint8Array, foes: readonly FakeFoe[]): void {
+    const v = new DataView(mem.buffer);
+    const u32 = (at: number, value: number) => v.setUint32(at - MEM1_START, value);
+    const list = (at: number, nodes: number, values: readonly number[]) => {
+        const node = (i: number) => (i < values.length ? nodes + i * NODE_BYTES : at + O.l_ring);
+        u32(at, values.length);
+        u32(at + O.l_ring, node(0));
+        values.forEach((value, i) => {
+            u32(node(i), node(i + 1));
+            u32(node(i) + O.l_value, value);
+        });
+    };
+    u32(SUNSHINE_SYMBOLS.conductor, CONDUCTOR);
+    const foeAt = (i: number) => CREATURE_AT + i * CREATURE_BYTES;
+    const managerAt = (i: number) => MANAGERS + i * 0x100;
+    const kept = foes.flatMap((f, i) => (f.full === null ? [] : [i]));
+    /* the last one keeps nothing */
+    list(CONDUCTOR + O.k_enemies, CONDUCTOR + 0x1000, [...kept.map(managerAt), managerAt(foes.length)]);
+    list(CONDUCTOR + O.k_alone, CONDUCTOR + 0x8000, foes.flatMap((f, i) => (f.full === null ? [foeAt(i)] : [])));
+    for (const i of kept) {
+        const [array, settings] = [managerAt(i) + 0x80, managerAt(i) + 0xa0 - O.s_hits];
+        u32(managerAt(i) + O.g_count, 2);
+        u32(managerAt(i) + O.g_array, array);
+        u32(array, foeAt(i));
+        u32(managerAt(i) + O.g_settings, settings);
+        v.setUint8(settings + O.s_hits - MEM1_START, foes[i]?.full ?? 0);
+    }
+    foes.forEach((f, i) => {
+        const at = foeAt(i);
+        u32(at, f.table);
+        (f.at ?? [1, 2, 3]).forEach((n, k) => v.setFloat32(at + O.c_position + k * 4 - MEM1_START, n));
+        u32(at + O.c_marks, f.marks ?? 0);
+        v.setUint8(at + O.c_hits - MEM1_START, f.hits ?? 0);
+        if (f.broken !== undefined) u32(at + O.b_broken, f.broken);
+        if (f.split !== undefined) u32(at + O.b_split, f.split);
+        f.teeth?.forEach((points, k) => {
+            const tooth = at + 0x400 + k * 0x80;
+            u32(at + O.b_teeth + k * 4, tooth);
+            u32(tooth + O.t_points, points);
+        });
+        if (!f.runner) return;
+        const own = RUNNERS + i * RUNNER_BYTES;
+        const settings = own + 0x4800;
+        u32(at + O.e_own, own);
+        v.setUint16(own + O.r_doing - MEM1_START, f.runner.doing ?? 1);
+        v.setInt16(own + O.r_doing + 2 - MEM1_START, f.runner.water ?? 0);
+        u32(own + O.r_look, f.runner.looks ? 1 : 0);
+        u32(own + O.r_settings, settings);
+        v.setInt16(settings + O.r_waterMost - MEM1_START, f.runner.full ?? 0);
+    });
 }
 
 export function fakeSunshineMem1(f: FakeSunshine = {}): Uint8Array {
@@ -71,6 +151,7 @@ export function fakeSunshineMem1(f: FakeSunshine = {}): Uint8Array {
         u32(FLAGS + O.f_coins, f.coins ?? 4);
         u32(FLAGS + O.f_redCoins, f.redCoins ?? 0);
     }
+    if (f.foes !== null) writeFoes(mem, f.foes ?? []);
     if (f.at === null) return mem;
     u32(SUNSHINE_SYMBOLS.mario, MARIO);
     (f.at ?? [100, 20, -30]).forEach((n, i) => v.setFloat32(MARIO + O.m_position + i * 4 - MEM1_START, n));

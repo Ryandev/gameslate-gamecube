@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Mario Sunshine](README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side) | ref (3) |
+| [Super Mario Sunshine](README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), rivals/players | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side) | ref (7) |
 
-**2.5 stars: 52%**
+**3 stars: 66%**
 
-Map 14 of 31, Items 5 of 8, Missions 1 of 7, Manual 8 of 14, Chat 0 of 3
+Map 17 of 32, Items 5 of 8, Missions 1 of 7, Manual 14 of 14, Chat 0 of 3
 
-Not in this game: Rivals and other players (There are no rivals and no other players); Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
+Not in this game: Level and experience (There are no levels or experience); Timeline or best results (The game has no timetable of events)
 
 <!-- mabel:game-support:end -->
 
@@ -40,6 +40,10 @@ How each address was checked before a game was run ("Verification" has the runs)
 - **On shared saves** (`saves.test.ts`): the 13 files under "Verification", US, European and Japanese, laid out alike.
   Each save's own sum is right; it has as many Shine Sprite flags as the count beside them says; it has blue coins only
   in areas it has been to (read one byte out, it doesn't); a finished one ticks every blue coin and Shine Sprite marked.
+- **The creatures** (`foes.ts`): each class's table of functions by its address in the decompilation's symbols, and each count
+  again in the disc's own program, where the boss's own code lowers it. 20 memory dumps of the runs below give only
+  what the disc places there: in Bianco Hills four kinds and no Pokey, which stands as a flower till Mario is near; in the
+  plaza none.
 - **On the disc's own places:** all 240 blue coins are marked, each by a flag of its own, once in any one scene and had the
   same way in all of them. Each step's pin stands in the place, and the scene, the game is in while that step is Next.
 
@@ -66,7 +70,12 @@ only the places' names and numbers are here.
 - **An episode's title** is our own words with the game's number, not the game's name for it.
 - **Inventory:** the nozzles on now, Yoshi, water, lives and coins; Shine Sprites and blue coins by place, once been there;
   blue coins left to trade.
-- **Manual:** the pad, the moves, the nozzles, and 30 enemies and bosses, each once it can be met.
+- **Enemies and bosses:** marked on the Map where the game has them now, known by the class the game makes each of: 44 kinds,
+  13 of them bosses. Seven bosses, Shadow Mario and the slime that rises have a bar, from the count the game keeps; the rest go
+  in one blow or by a trick, and their cards say so.
+- **Manual:** the pad, the moves, the nozzles and the screen; the story so far, what came before and who is who; and the 45
+  kinds of enemy and boss by place, each with how it is beaten and, but for one, a picture drawn from the disc's own
+  model. Each waits until an episode that has it is open, by the episodes the disc places it in.
 
 ## Caveats
 
@@ -77,6 +86,8 @@ screen, and not every value changed there. [Limitations](#limitations) has the r
   saves, and the counts with the screen on two; none was seen to change in a running game.
 - **Health and coins (untested):** health going down, coins and red coins going up. Only full health and no coins were seen.
 - **Turbo and Yoshi (untested):** Inventory's Turbo Nozzle, and Yoshi with his juice.
+- **Enemies and bosses (untested):** their marks were right in Bianco Hills' third episode, and there alone. No boss, no bar and
+  no runner has been on a screen yet.
 - **Places (untested):** every place but Delfino Plaza and Bianco Hills, and the episode inside the park, the hotel and
   the casino.
 - **The story's steps (untested):** Next past the first courses, the plaza under water included. It was played through on

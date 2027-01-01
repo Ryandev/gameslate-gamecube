@@ -1,6 +1,6 @@
 import type { CatalogueCounter } from '@mabelguide/sdk';
-import { blueCoinFlag, BLUE_COINS_AN_AREA, flagSet, isTraded, SHINES, visitedFlag } from './flags.js';
-import { boathouseCleaned } from './guide/conditions.js';
+import { blueCoinFlag, BLUE_COINS_AN_AREA, isTraded, SHINES, visitedFlag } from './flags.js';
+import { LAST_SHINE, sinceBoathouse, sinceIn } from './guide/conditions.js';
 import { TRADED } from './guide/missions.js';
 import { extraOf, hundredOf } from './shines.js';
 import { AREA } from './stages.js';
@@ -10,7 +10,6 @@ import { AREA } from './stages.js';
  * has no count: its name waits.
  */
 
-const LAST_SHINE = 0x77;
 const FOR_A_SHINE = 10;
 const COURSES = 7;
 const inAll = Array.from({ length: SHINES }, (_, no) => no);
@@ -62,8 +61,8 @@ export function foundIn(flags: readonly number[]): Record<string, number> {
 }
 
 export const foundCounters: readonly CatalogueCounter[] = [
-    ...FOUND.map(({ id, name, area, shines }): CatalogueCounter => ({ id: shinesIn(id), label: name, icon: 'shine', max: shines.length, amount: true, revealWhen: flagSet(visitedFlag(area)) })),
-    ...FOUND.map(({ id, name, area, blueCoins }): CatalogueCounter => ({ id: blueCoinsIn(id), label: name, icon: 'blue-coin', max: blueCoins, amount: true, revealWhen: flagSet(visitedFlag(area)) })),
-    { id: TRADED, label: 'Shine Sprites from blue coins', icon: 'shine', amount: true, revealWhen: boathouseCleaned },
-    { id: TO_TRADE, label: 'Blue Coins to trade', icon: 'blue-coin', amount: true, revealWhen: boathouseCleaned },
+    ...FOUND.map(({ id, name, area, shines }): CatalogueCounter => ({ id: shinesIn(id), label: name, icon: 'shine', max: shines.length, amount: true, revealWhen: sinceIn(area) })),
+    ...FOUND.map(({ id, name, area, blueCoins }): CatalogueCounter => ({ id: blueCoinsIn(id), label: name, icon: 'blue-coin', max: blueCoins, amount: true, revealWhen: sinceIn(area) })),
+    { id: TRADED, label: 'Shine Sprites from blue coins', icon: 'shine', amount: true, revealWhen: sinceBoathouse },
+    { id: TO_TRADE, label: 'Blue Coins to trade', icon: 'blue-coin', amount: true, revealWhen: sinceBoathouse },
 ];

@@ -2,8 +2,9 @@ import { evaluate, findNextStep, type Condition, type GameState } from '@mabelgu
 import { describe, expect, it } from 'vitest';
 import { flagsOf, stateWith, steps, story } from './fixtures/story.js';
 import { whereEpisode, whereNext } from './fixtures/where.js';
-import { isTraded, SHINES, visitedFlag } from './flags.js';
+import { isTraded, NOZZLE, nozzleFlag, SHINES, visitedFlag } from './flags.js';
 import { FOUND } from './found.js';
+import { creatureFacts } from './guide/creature-notes.js';
 import { COURSES } from './guide/courses.js';
 import { missions, TRADES } from './guide/missions.js';
 import { allChasesWon, walkthrough } from './guide/walkthrough.js';
@@ -58,11 +59,11 @@ describe('the Manual', () => {
     const page = (id: string) => catalogue.reference.find(s => s.id === id)?.entries ?? [];
 
     it('SUNSHINE-22: has the pad, the nozzles and the enemies, each with how it is beaten', () => {
-        expect(catalogue.manual?.sections.map(s => s.id)).toEqual(['controls', 'nozzles', 'enemies']);
+        expect(catalogue.manual?.sections.map(s => s.id)).toEqual(['story', 'people', 'controls', 'on_screen', 'nozzles', 'enemies']);
         const pressed = new Set(page('how_to_play').flatMap(e => e.rows ?? []).flatMap(r => r.buttons ?? []));
         for (const b of ['A', 'B', 'X', 'Y', 'Z', 'L', 'R', 'stick', 'cstick', 'start']) expect([...pressed]).toContain(b);
         expect(page('nozzles').map(e => e.id)).toEqual(['squirt', 'hover', 'rocket', 'turbo', 'yoshi']);
-        expect(page('enemies').filter(e => !e.summary || !e.where).map(e => e.id)).toEqual([]);
+        for (const id of ['story', 'before', 'people', 'on_screen']) expect(page(id).filter(e => !e.summary).map(e => e.id), id).toEqual([]);
     });
 });
 
@@ -73,6 +74,7 @@ describe('what a new player reads', () => {
         return [
             ...missions.filter(m => isShown(m.revealWhen, state) && !hidden.has(m.section ?? '')).flatMap(m => [m.title, String(m.detail ?? '')]),
             ...catalogue.reference.flatMap(s => s.entries).filter(e => isShown(e.revealWhen, state)).flatMap(e => [e.title, e.summary ?? '', e.where ?? '', ...(e.notes ?? [])]),
+            ...Object.values(creatureFacts()).filter(c => isShown(c.seenWhen, state)).flatMap(c => [c.name ?? '', c.tip ?? '', ...(c.where ?? [])]),
             ...catalogue.counters.filter(c => isShown(c.revealWhen, state)).map(c => c.label),
             ...catalogue.items.filter(i => isShown(i.revealWhen, state)).map(i => i.label),
             ...walkthrough.chapters.filter(c => isShown(c.revealWhen, state)).flatMap(c => c.steps).filter(s => s.revealWhen && isShown(s.revealWhen, state)).map(s => s.title),
@@ -83,7 +85,18 @@ describe('what a new player reads', () => {
     it.each([
         ['Yoshi', 'pinna-beach-5'],
         ['Turbo Nozzle', 'rocket-nozzle'],
-        ['Bowser and his son', 'finish'],
+        ['Mecha Bowser', 'pinna-beach-1'],
+        ['Bowser Jr.', 'pinna-beach-2'],
+        ['Bowser’s son', 'pinna-beach-2'],
+        ['Leave Bowser be', 'finish'],
+        ['Il Piantissimo', 'gelato-beach-5'],
+        ['Gooper Blooper', 'ricco-harbor-1'],
+        ['Wiggler', 'gelato-beach-3'],
+        ['Ricco Harbor', 'enter-ricco'],
+        ['Gelato Beach', 'enter-gelato'],
+        ['Pinna', 'enter-pinna'],
+        ['Sirena Beach', 'enter-sirena'],
+        ['Noki', 'noki-bay-1'],
         ['King Boo', 'sirena-beach-5'],
         ['Petey', 'bianco-hills-2'],
         ['Eely-Mouth', 'noki-bay-4'],
@@ -95,6 +108,17 @@ describe('what a new player reads', () => {
         const early = story.slice(0, reached(step)).flatMap(({ state, step: at }) => shownIn(state).filter(t => t.includes(name)).map(t => `${at.id}: ${t}`));
         expect(early).toEqual([]);
         expect(shownIn(stateWith([visitedFlag(AREA.corona), ...steps.flatMap(s => flagsOf(s.done))])).some(t => t.includes(name))).toBe(true);
+    });
+
+    it('SUNSHINE-29: nothing he has read goes again when the game takes one mark back', () => {
+        const all = [visitedFlag(AREA.plaza), ...steps.flatMap(s => flagsOf(s.done))];
+        const whole = shownIn(stateWith(all));
+        /* nothing in the game's code takes a Shine Sprite or a nozzle back */
+        const kept = [...Array.from({ length: SHINES }, (_, no) => no), nozzleFlag(AREA.plaza, NOZZLE.rocket), nozzleFlag(AREA.plaza, NOZZLE.turbo)];
+        for (const lost of all.filter(f => !kept.includes(f))) {
+            const left = new Set(shownIn(stateWith(all.filter(f => f !== lost))));
+            expect({ lost, gone: whole.filter(t => !left.has(t)) }).toEqual({ lost, gone: [] });
+        }
     });
 
     it('SUNSHINE-19: a Shine Sprite is named once it can be had, and no course before it is entered', () => {

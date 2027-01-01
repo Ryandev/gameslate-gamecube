@@ -51,6 +51,9 @@ const placeOf = (name: string) => {
     return position;
 };
 
+/* what the disc places there in that episode, by hand from its scene (creatures.test.ts holds the kinds) */
+const BIANCO_3 = { 'Pokey head': 14, Pondskater: 4, Plurp: 2, 'Seedy Pod': 4, 'Wire Trap': 1 } as const;
+
 describe.runIf(DIR)('against the screen', () => {
     it('has dumps to check', () => expect(names.length).toBeGreaterThan(0));
 
@@ -69,6 +72,16 @@ describe.runIf(DIR)('against the screen', () => {
         const set = (from: number, count: number) => Array.from({ length: count }, (_, i) => from + i).filter(f => ((bits[f >> 3] ?? 0) >> (f & 7)) & 1).length;
         expect(set(0, SHINE_FLAGS)).toBe(state.counters?.['shines']);
         expect(set(FIRST_BLUE, AREAS_WITH_BLUE * BLUE_COINS_AN_AREA)).toBe(state.counters?.['blueCoins']);
+    });
+
+    it.each(names.filter(n => seenIn(n).phase === 'in_stage'))('SUNSHINE-24: %s: no creature the episode has none of, and no more than it has', name => {
+        const { enemies, locationId, counters } = stateIn(name);
+        const found = new Map<string, number>();
+        for (const { label } of enemies ?? []) found.set(label, (found.get(label) ?? 0) + 1);
+        const has: Readonly<Record<string, number>> = locationId === 'bianco-hills' && counters?.['episode'] === 2 ? BIANCO_3 : {};
+        for (const [label, some] of found) expect(some, label).toBeLessThanOrEqual(has[label] ?? 0);
+        if (locationId === 'bianco-hills') expect([...found.keys()]).toEqual(expect.arrayContaining(['Pondskater', 'Seedy Pod', 'Plurp', 'Wire Trap']));
+        expect(enemies, 'the stage has made its creatures').toBeDefined();
     });
 
     it.each(names.filter(n => seenIn(n).sprayedSince))('SUNSHINE-12: %s: the water went down, and what the tank holds did not', name => {

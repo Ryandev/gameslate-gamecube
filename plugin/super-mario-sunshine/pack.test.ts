@@ -56,7 +56,7 @@ describe('the README', () => {
         const caveats = readme.slice(readme.indexOf('\n## Caveats'), readme.indexOf('\n## Limitations'));
         expect(caveats).toContain('](#limitations)');
         const named = [...caveats.matchAll(/^- \*\*(.+?):\*\*/gm)].map(m => m[1]);
-        expect(named).toEqual(['Pins ticking', 'Health and coins', 'Turbo and Yoshi', 'Places', "The story's steps"].map(t => `${t} (untested)`));
+        expect(named).toEqual(['Pins ticking', 'Health and coins', 'Turbo and Yoshi', 'Enemies and bosses', 'Places', "The story's steps"].map(t => `${t} (untested)`));
     });
 });
 

@@ -1,0 +1,154 @@
+import { ActorNotesFileSchema, evaluate, GameStateSchema, type GameState } from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { RUNNER, UNSEEN } from './addresses.js';
+import { CREATURE_OF, CREATURES, PETEY, RUNNER_TABLE, SHADOW_MARIO } from './creatures.js';
+import { fakeSunshineMem1, fakeSunshineMemory, type FakeFoe, type FakeSunshine } from './fixtures/fake-sunshine.js';
+import { visitedFlag } from './flags.js';
+import { buildCreatureNotes, creatureFacts, NO_MARK, PAGES } from './guide/creature-notes.js';
+import { shineOf } from './shines.js';
+import { readSunshineRaw, sunshineState } from './source.js';
+import { AREA } from './stages.js';
+import { stateWith } from './fixtures/story.js';
+
+function decode(f: FakeSunshine): GameState {
+    const raw = readSunshineRaw(fakeSunshineMemory(fakeSunshineMem1(f)));
+    if (!raw) throw new Error('no read');
+    const state = sunshineState(raw, 1);
+    GameStateSchema.parse(state);
+    return state;
+}
+const tableOf = (name: string): number => {
+    const table = CREATURES.find(c => c.name === name)?.tables[0];
+    if (table === undefined) throw new Error(`no creature ${name}`);
+    return table;
+};
+const live = (...foes: FakeFoe[]) => decode({ foes, running: [2, 1] }).enemies?.map(({ id: _, ...e }) => e);
+const one = (name: string, more: Omit<FakeFoe, 'table'> = {}) => live({ table: tableOf(name), ...more })?.[0];
+
+describe('the creatures of the stage', () => {
+    it('SUNSHINE-24: each is where the game has it, by its own name, with the card of that name', () => {
+        expect(live({ table: tableOf('Pokey'), at: [10, 20, -30] }, { table: tableOf('Blooper'), at: [4, 5, 6], full: null })).toEqual([
+            { label: 'Pokey', notes: 'pokey', x: 10, y: 20, z: -30 },
+            { label: 'Blooper', notes: 'blooper', x: 4, y: 5, z: 6 },
+        ]);
+    });
+
+    it('SUNSHINE-24: none is not the same as not made yet', () => {
+        expect(live()).toEqual([]);
+        expect(decode({ foes: null })).not.toHaveProperty('enemies');
+        expect(decode({ foes: null })).not.toHaveProperty('npcs');
+    });
+
+    it('SUNSHINE-24: one that is gone, unseen or still passes for a flower is left out, each by its own mark', () => {
+        const marks = Array.from({ length: 32 }, (_, i) => (1 << i) >>> 0).filter(m => (UNSEEN & m) !== 0);
+        expect(marks).toEqual([0x1, 0x2, 0x40]);
+        for (const m of marks) expect(live({ table: tableOf('Pokey'), marks: m }), String(m)).toEqual([]);
+        expect(live({ table: tableOf('Pokey'), marks: ~UNSEEN >>> 0 })).toHaveLength(1);
+    });
+
+    it('SUNSHINE-24: what is no creature, a crate or a bird, is none', () => {
+        expect(live({ table: 0x803a0000 }, { table: 0 })).toEqual([]);
+    });
+
+    it('SUNSHINE-24: no two kinds share a class', () => {
+        const tables = CREATURES.flatMap(c => c.tables);
+        expect(new Set(tables).size).toBe(tables.length);
+        expect(CREATURE_OF.has(RUNNER_TABLE)).toBe(false);
+    });
+});
+
+describe('what is left of one', () => {
+    it.each([
+        [PETEY, { hits: 2, full: 3 }, { left: 2, full: 3 }],
+        ['King Boo', { hits: 1, full: 5 }, { left: 1, full: 5 }],
+        ['Wiggler', { hits: 2, full: 9 }, { left: 2, full: 3 }],
+        ['Piranha made of slime', { hits: 1, full: 9 }, { left: 1, full: 3 }],
+        ['Mecha Bowser', { broken: 1, hits: 9, full: 9 }, { left: 3, full: 4 }],
+        ['Eely-Mouth', { teeth: [5, 1, 1, 0, 30, 2, 1, -1], full: 9 }, { left: 3, full: 8 }],
+    ] as const)('SUNSHINE-25: %s, by its own count', (name, more, health) => {
+        expect(one(name, more)?.health).toEqual(health);
+    });
+
+    it('SUNSHINE-25: one that goes in one blow has no health, whatever its manager says', () => {
+        expect(one('Pokey', { hits: 1, full: 3 })).not.toHaveProperty('health');
+        expect(one('Chain Chomp', { hits: 1, full: 3 })).toMatchObject({ boss: true });
+        expect(one('Chain Chomp', { hits: 1, full: 3 })).not.toHaveProperty('health');
+    });
+
+    it('SUNSHINE-25: beaten, it is gone; a count the game can’t mean is no count', () => {
+        expect(live({ table: tableOf(PETEY), hits: 0, full: 3 }, { table: tableOf('Mecha Bowser'), broken: 4 }, { table: tableOf('Eely-Mouth'), teeth: [1, 1, 1, 1, 1, 1, 1, 1] })).toEqual([]);
+        expect(one(PETEY, { hits: 4, full: 3 })).not.toHaveProperty('health');
+        expect(one(PETEY, { hits: 2, full: null })).not.toHaveProperty('health');
+    });
+
+    it('SUNSHINE-25: a split one is marked while it is large, and has no bar', () => {
+        const manta = (split: number) => live({ table: tableOf('Phantamanta'), split });
+        expect([0, 1, 2, 3, 6].map(s => manta(s)?.length)).toEqual([1, 1, 1, 0, 0]);
+        expect(manta(0)?.[0]).not.toHaveProperty('health');
+    });
+
+    it('SUNSHINE-25: bosses are told as bosses, and a heap of slime isn’t one', () => {
+        expect(one(PETEY, { hits: 3, full: 3 })?.boss).toBe(true);
+        expect(one('Piranha made of slime', { hits: 3 })).not.toHaveProperty('boss');
+    });
+});
+
+describe('who runs', () => {
+    const runner = (r: NonNullable<FakeFoe['runner']>) => decode({ running: [1, 1], foes: [{ table: RUNNER_TABLE, at: [7, 8, 9], full: null, runner: r }] });
+
+    it('SUNSHINE-26: Shadow Mario, with the water he can still take', () => {
+        expect(runner({ water: 120, full: 300 }).enemies).toMatchObject([{ label: SHADOW_MARIO, notes: 'shadow_mario', x: 7, y: 8, z: 9, health: { left: 120, full: 300 }, boss: true }]);
+        /* lying there to be touched, he is still to be caught */
+        expect(runner({ water: 0, full: 300 }).enemies?.[0]).toMatchObject({ label: SHADOW_MARIO });
+        expect(runner({ water: 0, full: 300 }).enemies?.[0]).not.toHaveProperty('health');
+    });
+
+    it('SUNSHINE-26: not while he hides or has left', () => {
+        for (const doing of RUNNER.away) expect(runner({ doing, water: 5, full: 9 }).enemies, String(doing)).toEqual([]);
+    });
+
+    it('SUNSHINE-26: who races Mario is a person, not an enemy', () => {
+        const state = runner({ looks: true });
+        expect(state.enemies).toEqual([]);
+        expect(state.npcs).toMatchObject([{ label: 'Il Piantissimo', x: 7, y: 8, z: 9 }]);
+        expect(runner({ water: 1, full: 1 }).npcs).toEqual([]);
+    });
+});
+
+describe('what the Map keeps to itself', () => {
+    it('SUNSHINE-27: who sleeps on the windmill in the first episode', () => {
+        const foes = [{ table: tableOf(PETEY), hits: 3, full: 3 }];
+        expect(decode({ foes, running: [2, 0] }).enemies).toEqual([]);
+        expect(decode({ foes, running: [2, 1] }).enemies).toHaveLength(1);
+    });
+});
+
+describe('the cards', () => {
+    it('SUNSHINE-28: each creature the Map marks has one that says how it is beaten, and each card is marked or said not to be', () => {
+        const made = buildCreatureNotes();
+        if (made.kind !== 'notes') throw new Error('no notes');
+        const { actors } = ActorNotesFileSchema.parse(JSON.parse(made.json));
+        expect(Object.values(actors).filter(a => !a.tip || !a.where?.length)).toEqual([]);
+        /* only what waits before the first course is told from the start */
+        expect(Object.values(actors).filter(a => !a.seenWhen).map(a => a.name)).toEqual(['Piranha made of slime', 'Swoopin’ Stu']);
+        expect(PAGES.map(p => p.name).filter(n => !NO_MARK.includes(n)).sort()).toEqual(CREATURES.map(c => c.name).sort());
+        expect(PAGES.filter(p => p.boss).map(p => p.name).sort()).toEqual(CREATURES.filter(c => c.boss).map(c => c.name).sort());
+        for (const c of CREATURES) expect(Object.keys(actors), c.name).toContain(one(c.name, { hits: 1, full: 3, teeth: [9, 9, 9, 9, 9, 9, 9, 9], broken: 0, split: 0 })?.notes ?? 'nothing');
+    });
+
+    it('SUNSHINE-28: one is named once an episode that has it is open, and stays so if that mark is lost', () => {
+        const facts = creatureFacts();
+        const named = (id: string, flags: readonly number[]) => {
+            const when = facts[id]?.seenWhen;
+            return when === undefined || evaluate(when, stateWith(flags)) === 'met';
+        };
+        const start = [visitedFlag(AREA.plaza), visitedFlag(AREA.bianco)];
+        expect(named('swoopin_stu', [])).toBe(true);
+        expect(named('petey_piranha', start)).toBe(false);
+        expect(named('petey_piranha', [...start, shineOf(0, 1)])).toBe(true);
+        expect(named('petey_piranha', [shineOf(0, 6)])).toBe(true);
+        expect(named('king_boo', [...start, shineOf(0, 1)])).toBe(false);
+        expect(named('bowser', [visitedFlag(AREA.corona)])).toBe(true);
+        expect(named('bowser', start)).toBe(false);
+    });
+});

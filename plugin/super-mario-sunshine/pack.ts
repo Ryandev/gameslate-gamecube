@@ -1,6 +1,7 @@
 import { guard, themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
 import { FOUND, foundCounters, shinesIn, blueCoinsIn, TO_TRADE } from './found.js';
-import { beenTo, nozzleMet, yoshiFound } from './guide/conditions.js';
+import { nozzleMet, sinceIn, sinceYoshi } from './guide/conditions.js';
+import { CREATURE_LIST, CREATURE_NOTES } from './guide/creature-notes.js';
 import { manual, reference } from './guide/manual.js';
 import { missions, missionSections } from './guide/missions.js';
 import { walkthrough } from './guide/walkthrough.js';
@@ -17,11 +18,11 @@ const BLUE_COINS_IN_ALL = 240;
 export const catalogue: Catalogue = {
     items: [
         /* had from the start: faded while another is on, never a question mark */
-        { id: ICON.squirt, label: 'Squirt Nozzle', icon: ICON.squirt, revealWhen: beenTo(AREA.plaza) },
-        { id: ICON.hover, label: 'Hover Nozzle', icon: ICON.hover, revealWhen: beenTo(AREA.plaza) },
+        { id: ICON.squirt, label: 'Squirt Nozzle', icon: ICON.squirt, revealWhen: sinceIn(AREA.plaza) },
+        { id: ICON.hover, label: 'Hover Nozzle', icon: ICON.hover, revealWhen: sinceIn(AREA.plaza) },
         { id: ICON.rocket, label: 'Rocket Nozzle', icon: ICON.rocket, revealWhen: nozzleMet('rocket') },
         { id: ICON.turbo, label: 'Turbo Nozzle', icon: ICON.turbo, revealWhen: nozzleMet('turbo') },
-        { id: YOSHI_ITEM, label: 'Yoshi', short: 'Yoshi', revealWhen: yoshiFound },
+        { id: YOSHI_ITEM, label: 'Yoshi', short: 'Yoshi', revealWhen: sinceYoshi },
     ],
     counters: [
         { id: 'health', label: 'Health', role: 'health', max: 'healthMax' },
@@ -55,6 +56,7 @@ export const catalogue: Catalogue = {
     reference,
     manual,
     walkthrough,
+    actorNotes: { file: `notes/${CREATURE_NOTES}.json`, reference: CREATURE_LIST },
     chips: [],
     /* the game's own picture of each, on a pale plate that shows on dark water */
     pinRules: [

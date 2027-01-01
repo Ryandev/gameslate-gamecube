@@ -15,6 +15,8 @@ export const steps = walkthrough.chapters.flatMap(c => c.steps);
 export function flagsOf(c: Condition | undefined): number[] {
     if (!c) return [];
     if ('all' in c) return c.all.flatMap(flagsOf);
+    /* a thing done, or whatever only comes after it: he does the thing */
+    if ('any' in c) return flagsOf(c.any[0]);
     if ('bit' in c && c.bit.set === FLAG_SET) return Array.from({ length: 1000 }, (_, no) => no).filter(no => JSON.stringify(flagSet(no)) === JSON.stringify(c));
     return [];
 }

@@ -14,9 +14,9 @@
         "geometry": "3d_mesh",
         "layers": "multi_floor",
         "actors": {
-            "enemies": "none",
+            "enemies": "tokens",
             "npcs": "none",
-            "rivalsOrPlayers": "none"
+            "rivalsOrPlayers": "dots"
         }
     },
     "vitals": [
@@ -33,8 +33,12 @@
     "icons": "rom",
     "reference": [
         "how_to_play",
+        "on_screen",
         "nozzles",
-        "enemies"
+        "story",
+        "before",
+        "people",
+        "creatures"
     ],
     "links": [],
     "features": {
@@ -101,28 +105,35 @@
             "note": "A place's name and pins wait until you have been there, but its outline shows."
         },
         "map.enemies": {
-            "state": "no"
+            "state": "partial",
+            "note": "Right in Bianco Hills in the running game. Most other places, and every boss, are not seen in play."
         },
         "map.enemyPictures": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Drawn from the disc’s own models: 44 of the 45 kinds."
         },
         "map.enemyHealthBars": {
-            "state": "no"
+            "state": "partial",
+            "note": "Only the bosses and the slime that rises have any health in this game; no bar is seen in play."
         },
         "map.enemyTips": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Each kind the Map marks opens a card that says how it is beaten."
         },
         "map.bosses": {
-            "state": "no"
+            "state": "partial",
+            "note": "All 13 by the class the game makes each of; none is seen in play."
         },
         "map.bossTips": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Each of the 13 has a card that says how it is beaten."
         },
         "map.people": {
             "state": "no"
         },
         "map.rivals": {
-            "state": "na"
+            "state": "partial",
+            "note": "The one who races Mario is marked where he runs. He is not seen in play yet."
         },
         "map.items": {
             "state": "partial",
@@ -221,7 +232,8 @@
             "seen": "Written, and checked by the plugin's own tests."
         },
         "ref.onScreen": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
         },
         "ref.howToPlay": {
             "state": "yes",
@@ -240,23 +252,28 @@
             "seen": "Written, and checked by the plugin's own tests."
         },
         "ref.enemyPictures": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Drawn from the disc’s own models: 44 of the 45 kinds."
         },
         "ref.enemyWeaknesses": {
             "state": "yes",
             "seen": "Written, and checked by the plugin's own tests."
         },
         "ref.enemyFilters": {
-            "state": "no"
+            "state": "yes",
+            "seen": "By place, starting where he is, and the bosses by themselves."
         },
         "ref.storySoFar": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Told by the Shine Sprites and places he has."
         },
         "ref.backstory": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Written, and checked by the plugin's own tests."
         },
         "ref.people": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Eleven, each once he has met them."
         },
         "ref.fillsInAsYouPlay": {
             "state": "yes",
@@ -275,7 +292,6 @@
     },
     "pictures": [],
     "notInGameReasons": {
-        "map.rivals": "There are no rivals and no other players",
         "items.level": "There are no levels or experience",
         "missions.timeline": "The game has no timetable of events"
     }

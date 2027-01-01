@@ -1118,6 +1118,12 @@ Followed for RAM addresses, fields, file layouts, and stage and flag numbers:
 - `plugin/super-mario-sunshine/tools/scenery.ts`: which models a stage draws and where an object stands (`TMapObjBase`,
   `TMapModelManager`).
 - `plugin/super-mario-sunshine/tools/pins.ts`: what each kind of thing's data says it holds.
+- `plugin/super-mario-sunshine/creatures.ts` and `plugin/super-mario-sunshine/foes.ts`: each creature's class and the address
+  of its table (`config/GMSE01/symbols.txt`), the lists a stage keeps them in (`TConductor`, `TObjManager`), what its marks say
+  (`TLiveActor`), and how a boss and Shadow Mario count what is left of them (`TBossPakkun`, `TBossGesso`, `TBossTelesa`,
+  `TBossHanachan`, `TBiancoGateKeeper`, `TTinKoopa`, `TBossEel`, `TCannon`, `TEMario`, `TEnemyMario`).
+- `plugin/super-mario-sunshine/tools/creature-models.ts`: which model each creature is made of, and the colours the program gives
+  some (`namekuri.cpp`, `wireTrap.cpp`, `hamukuri.cpp`, `elecNokonoko.cpp`).
 - `plugin/super-mario-sunshine/fixtures/where.ts`: which scene of the plaza and of an inside the game opens
   (`MarDirectorDirect.cpp`).
 
