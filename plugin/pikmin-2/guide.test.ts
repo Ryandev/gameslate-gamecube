@@ -222,6 +222,16 @@ describe('Ref', () => {
         expect(area?.choices.filter(c => holds(c.revealWhen, stateOf({ areas: [{ open: true, visited: true }, { open: true }, {}, {}] }))).map(c => c.label)).toEqual(['Valley of Repose']);
     });
 
+    it('PIKTWO-79: each page says how many areas and caves it lives in, and names none', () => {
+        const facts = Object.values(creatureFacts()).filter(c => c.name !== undefined);
+        const where = (name: string): readonly string[] | undefined => facts.find(c => c.name === name)?.where;
+        expect(where('Burrowing Snagret')).toEqual(['Lives above ground in 2 areas, and down 3 caves.']);
+        expect(where('Bulborb Larva')).toEqual(['Lives down one cave.']);
+        expect(where('Toady Bloyster')).toEqual(['Lives above ground in one area.']);
+        const names = AREAS.flatMap(a => [a.name, ...a.caves.map(c => c.name)]);
+        expect(facts.filter(c => c.where?.length !== 1 || names.some(name => c.where?.[0]?.includes(name)))).toEqual([]);
+    });
+
     it('PIKTWO-59: the story grows as he plays it, and says who is who', () => {
         const told = (f: FakePikmin2): number => refTitles(stateOf(f), 'story').length;
         expect(told({ areas: NOWHERE, onions: 0, met: 0 })).toBe(0);

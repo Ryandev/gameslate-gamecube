@@ -175,3 +175,7 @@ and the four areas above ground; the caves, Missions and Ref come after.
 - **PIKTWO-76** Each move in Ref shows the buttons it takes, in order, and its words don't say them again. _(the lead, 2027-01-01)_
 - **PIKTWO-77** Inventory opens with a line that says the day, and down a cave the sublevel; it isn't there in the menus. _(the
   lead, 2027-01-01)_
+- **PIKTWO-78** The support record's numbers are the pack's, the built maps' and those of memory recorded in running games, and
+  name what is missing. _(the lead, 2027-01-01)_
+- **PIKTWO-79** Each creature's page says in how many areas and caves it lives, and names none: he may not have been there.
+  _(the lead, 2027-01-01)_

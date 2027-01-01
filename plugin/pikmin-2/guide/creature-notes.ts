@@ -100,7 +100,15 @@ export const CREATURES: ActorNotesReference = {
 
 /* the areas it lives in, or down whose caves it does */
 const areasOf = (codes: readonly string[]): string[] => [...new Set(PLACES.filter(p => codes.includes(p.code)).map(p => p.area))];
-const page = (title: string, own: string | undefined, how: string, codes: readonly string[], seenWhen: Condition, isBoss: boolean) => creaturePage({ title, picture: own === undefined ? undefined : actorLabelToSlug(own), how, areas: areasOf(codes), seenWhen, isBoss });
+/* in numbers: a name would tell of an area or a cave he hasn't been to */
+const many = (n: number, one: string): string => (n === 1 ? `one ${one}` : `${n} ${one}s`);
+function whereText(codes: readonly string[]): string {
+    const above = AREAS.filter(a => codes.includes(a.folder)).length;
+    const down = codes.length - above;
+    const parts = [...(above === 0 ? [] : [`above ground in ${many(above, 'area')}`]), ...(down === 0 ? [] : [`down ${many(down, 'cave')}`])];
+    return `Lives ${parts.join(', and ')}.`;
+}
+const page = (title: string, own: string | undefined, how: string, codes: readonly string[], seenWhen: Condition, isBoss: boolean) => creaturePage({ title, picture: own === undefined ? undefined : actorLabelToSlug(own), how, areas: areasOf(codes), where: whereText(codes), seenWhen, isBoss });
 
 /* Mamuta is no boss of the game's, so it has no row in Missions to say where it waits */
 const MAMUTA_LIVES = ['t_03', 'l_01', 'l_02'];

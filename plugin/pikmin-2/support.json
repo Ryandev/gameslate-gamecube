@@ -36,266 +36,1426 @@
         "creatures"
     ],
     "links": [],
+    "pictures": [],
+    "featureList": 2,
+    "notInGameReasons": {
+        "map.areaNames": "Every drawing is of one named area",
+        "map.secretAreasHidden": "The game has no hidden rooms",
+        "map.roomsLeft": "The game keeps no record of rooms walked, or has none to miss",
+        "map.holds": "The game has no closed chests or boxes",
+        "map.lockedDoors": "Nothing in the game is locked",
+        "items.level": "The game has no levels to gain",
+        "missions.timeline": "The game has no timetable"
+    },
     "features": {
-        "map.follow": {
-            "state": "yes"
-        },
-        "map.notes": {
-            "state": "yes"
-        },
         "map.render": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every area above ground."
+            "seen": "Built from the game's own disc, every area above ground.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 4,
+                "of": 4
+            }
         },
         "map.outline": {
             "state": "yes",
-            "seen": "Built from the game's own disc, every area above ground."
+            "seen": "Built from the game's own disc, every area above ground.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 4,
+                "of": 4
+            }
         },
         "map.hybrid": {
             "state": "yes",
-            "seen": "On the built maps of the areas, 2026-12-31: the outline’s lines lie on the picture’s edges."
+            "seen": "On the built maps of the areas, 2026-12-31: the outline’s lines lie on the picture’s edges.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 4,
+                "of": 4
+            }
         },
         "map.tilt3d": {
-            "state": "yes"
+            "state": "yes",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 4,
+                "of": 4
+            }
         },
         "map.rotate": {
             "state": "yes",
-            "seen": "Every map turns with two fingers, in every game."
+            "seen": "Every map turns with two fingers, in every game.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 4,
+                "of": 4
+            }
         },
         "map.heightShading": {
             "state": "yes",
-            "seen": "A test reads two pieces of ground back from the drawing, the higher one higher; every area has them."
+            "seen": "A test reads two pieces of ground back from the drawing, the higher one higher; every area has them.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 4,
+                "of": 4
+            }
         },
         "map.floors": {
-            "state": "no"
+            "state": "no",
+            "note": "The caves’ sublevels have no map: the game puts each together anew"
         },
         "map.floorNames": {
-            "state": "no"
+            "state": "no",
+            "note": "The caves’ sublevels have no map"
         },
         "map.floorsBelow": {
-            "state": "no"
+            "state": "no",
+            "note": "The caves’ sublevels have no map"
         },
         "map.wholeMap": {
             "state": "partial",
-            "note": "The four areas above ground; a cave's floors are put together anew each time."
+            "note": "The four areas above ground; a cave’s floors are put together anew each time",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 4,
+                "of": 18,
+                "from": "The four areas and the 14 caves of the disc",
+                "missing": [
+                    "Emergence Cave",
+                    "Subterranean Complex",
+                    "Frontier Cavern",
+                    "Hole of Beasts",
+                    "White Flower Garden",
+                    "Bulblax Kingdom",
+                    "Snagret Hole",
+                    "Citadel of Spiders",
+                    "Glutton’s Kitchen",
+                    "Shower Room",
+                    "Submerged Castle",
+                    "Cavern of Chaos",
+                    "Hole of Heroes",
+                    "Dream Den"
+                ]
+            }
+        },
+        "map.overworld": {
+            "state": "no",
+            "note": "He picks an area on the globe; no such picture is drawn"
         },
         "map.everyArea": {
             "state": "partial",
-            "note": "The four areas above ground; a cave's floors are put together anew each time."
+            "note": "The four areas above ground; a cave’s floors are put together anew each time",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 4,
+                "of": 18,
+                "from": "The four areas and the 14 caves of the disc",
+                "missing": [
+                    "Emergence Cave",
+                    "Subterranean Complex",
+                    "Frontier Cavern",
+                    "Hole of Beasts",
+                    "White Flower Garden",
+                    "Bulblax Kingdom",
+                    "Snagret Hole",
+                    "Citadel of Spiders",
+                    "Glutton’s Kitchen",
+                    "Shower Room",
+                    "Submerged Castle",
+                    "Cavern of Chaos",
+                    "Hole of Heroes",
+                    "Dream Den"
+                ]
+            }
+        },
+        "map.areaNames": {
+            "state": "na"
+        },
+        "map.closeUp": {
+            "state": "no",
+            "count": {
+                "have": 0,
+                "of": 4,
+                "missing": [
+                    "Awakening Wood",
+                    "Perplexing Pool",
+                    "Valley of Repose",
+                    "Wistful Wild"
+                ]
+            }
         },
         "map.playerPosition": {
-            "state": "yes",
-            "seen": "In the Perplexing Pool, by the ship and at a cave’s mouth."
+            "state": "partial",
+            "note": "Seen in the running game in 2 of the 4 areas",
+            "seen": "In the Perplexing Pool, by the ship and at a cave’s mouth, and in the Awakening Wood.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 2,
+                "of": 4,
+                "missing": [
+                    "Valley of Repose",
+                    "Wistful Wild"
+                ]
+            }
         },
         "map.playerHeading": {
             "state": "yes",
-            "seen": "At the START menu’s pause in the Perplexing Pool, 2026-12-31: his arrow points as it does on the game’s radar."
+            "seen": "At the START menu’s pause in the Perplexing Pool, 2026-12-31: his arrow points as it does on the game’s radar.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 2,
+                "of": 2
+            }
+        },
+        "map.follow": {
+            "state": "yes"
         },
         "map.fogOfWar": {
             "state": "no"
         },
         "map.secretAreasHidden": {
-            "state": "partial",
-            "note": "Names and marks wait until he has been there; the outline shows."
+            "state": "na"
+        },
+        "map.roomsLeft": {
+            "state": "na"
         },
         "map.enemies": {
             "state": "partial",
-            "note": "Above ground, each where the running game had it; none down a cave, which has no map."
+            "note": "Seen in the running game: 12 of the 48 kinds, above ground. None down a cave, which has no map",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 12,
+                "of": 48,
+                "from": "The kinds the disc places above ground and down the caves, bosses and flowers counted apart",
+                "missing": [
+                    "Dwarf Red Bulborb",
+                    "Dwarf Orange Bulborb",
+                    "Snow Bulborb",
+                    "Red Bulborb",
+                    "Orange Bulborb",
+                    "Hairy Bulborb",
+                    "Spotty Bulbear",
+                    "Bulborb Larva",
+                    "Bulbmin",
+                    "Male Sheargrub",
+                    "Cloaking Burrow-nit",
+                    "Creeping Chrysanthemum",
+                    "Iridescent Flint Beetle",
+                    "Iridescent Glint Beetle",
+                    "Doodlebug",
+                    "Honeywisp",
+                    "Wollywog",
+                    "Hermit Crawmad",
+                    "Watery Blowhog",
+                    "Puffy Blowhog",
+                    "Bumbling Snitchbug",
+                    "Careening Dirigibug",
+                    "Armored Cannon Beetle Larva",
+                    "Decorated Cannon Beetle",
+                    "Anode Beetle",
+                    "Fiery Dweevil",
+                    "Caustic Dweevil",
+                    "Munge Dweevil",
+                    "Anode Dweevil",
+                    "Volatile Dweevil",
+                    "Lesser Spotted Jellyfloat",
+                    "Greater Spotted Jellyfloat",
+                    "Gatling Groink",
+                    "Antenna Beetle",
+                    "Breadbug",
+                    "Mitite"
+                ]
+            }
         },
         "map.enemyPictures": {
             "state": "partial",
-            "count": { "have": 15, "of": 31, "missing": ["Dwarf Bulborbs", "Full-grown Bulborbs", "Spotty and Dwarf Bulbears", "The Bulbmin family", "Sheargrubs and Shearwigs", "Flint and Glint Beetles, Doodlebug", "Wollywogs", "Fiery and Watery Blowhogs", "Puffy and Withering Blowhogs", "Swooping and Bumbling Snitchbugs", "Cannon Beetle Larvae", "Dweevils", "Jellyfloats", "Breadbugs", "Mitites", "Candypop Buds"] },
-            "note": "Pages of several kinds, each kind with its own picture; Candypop Buds are no enemy. Caves have no map."
+            "note": "On the Map each kind has its own. Pages that tell of several kinds have no one picture",
+            "count": {
+                "have": 15,
+                "of": 31,
+                "missing": [
+                    "Dwarf Bulborbs",
+                    "Full-grown Bulborbs",
+                    "Spotty and Dwarf Bulbears",
+                    "The Bulbmin family",
+                    "Sheargrubs and Shearwigs",
+                    "Flint and Glint Beetles, Doodlebug",
+                    "Wollywogs",
+                    "Fiery and Watery Blowhogs",
+                    "Puffy and Withering Blowhogs",
+                    "Swooping and Bumbling Snitchbugs",
+                    "Cannon Beetle Larvae",
+                    "Dweevils",
+                    "Jellyfloats",
+                    "Breadbugs",
+                    "Mitites",
+                    "Candypop Buds"
+                ]
+            }
+        },
+        "map.bossPictures": {
+            "state": "partial",
+            "note": "The two with marks. The others wait down caves, which have no map",
+            "count": {
+                "have": 2,
+                "of": 13,
+                "from": "The 13 kinds the game itself runs as bosses",
+                "missing": [
+                    "Empress Bulblax",
+                    "Giant Breadbug",
+                    "Emperor Bulblax",
+                    "Beady Long Legs",
+                    "Man-at-Legs",
+                    "Raging Long Legs",
+                    "Pileated Snagret",
+                    "Ranging Bloyster",
+                    "Titan Dweevil",
+                    "Segmented Crawbster",
+                    "Waterwraith"
+                ]
+            }
         },
         "map.enemyHealthBars": {
-            "state": "partial",
-            "note": "Above ground, where a bar fell as the game’s own gauge did; none down a cave, which has no map."
+            "state": "yes",
+            "seen": "Above ground a bar fell as the game’s own gauge did, 2026-12-31.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what was recorded in the running game",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 12,
+                "of": 12
+            }
         },
         "map.enemyTips": {
-            "state": "partial",
-            "note": "Every creature’s card says how to beat it, above ground only."
+            "state": "yes",
+            "seen": "Written for every kind and tested. Creatures have marks above ground only.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 31,
+                "of": 31
+            }
         },
         "map.bosses": {
             "state": "partial",
-            "note": "Four of the 13: two marked for good, two on the days they come. The others wait down caves."
+            "note": "Two have marks for good, one more shows on the days it comes. The others wait down caves",
+            "count": {
+                "have": 2,
+                "of": 13,
+                "from": "The 13 kinds the game itself runs as bosses",
+                "missing": [
+                    "Empress Bulblax",
+                    "Giant Breadbug",
+                    "Emperor Bulblax",
+                    "Beady Long Legs",
+                    "Man-at-Legs",
+                    "Raging Long Legs",
+                    "Pileated Snagret",
+                    "Ranging Bloyster",
+                    "Titan Dweevil",
+                    "Segmented Crawbster",
+                    "Waterwraith"
+                ]
+            }
         },
         "map.bossTips": {
             "state": "partial",
-            "note": "On the cards of those four, once he has met them."
+            "note": "On the cards of the three that come above ground, once he has met them",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 3,
+                "of": 13,
+                "from": "The 13 kinds the game itself runs as bosses",
+                "missing": [
+                    "Empress Bulblax",
+                    "Giant Breadbug",
+                    "Emperor Bulblax",
+                    "Man-at-Legs",
+                    "Raging Long Legs",
+                    "Pileated Snagret",
+                    "Ranging Bloyster",
+                    "Titan Dweevil",
+                    "Segmented Crawbster",
+                    "Waterwraith"
+                ]
+            }
         },
         "map.people": {
-            "state": "yes",
-            "seen": "The other captain by the ship, while the first walked off."
+            "state": "no",
+            "note": "The other captain shows live where he walks; nobody has a mark of their own on the built maps"
+        },
+        "map.peoplePictures": {
+            "state": "no",
+            "note": "The other captain has a plain mark"
         },
         "map.rivals": {
-            "state": "na"
+            "state": "no",
+            "note": "The battle for two players isn’t read: Mabel says it is at the titles"
+        },
+        "map.partners": {
+            "state": "no",
+            "note": "The battle and the challenge for two players aren’t read"
         },
         "map.items": {
             "state": "partial",
-            "note": "The 26 treasures above ground; the caves have no map, and Inventory lists theirs by sublevel."
+            "note": "The 26 treasures above ground. Inventory lists those of the caves, by sublevel",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 1,
+                "of": 4,
+                "from": "The kinds of thing to carry home that the disc places",
+                "missing": [
+                    "Treasures down the caves",
+                    "Berries",
+                    "Pellets on their flowers"
+                ]
+            }
+        },
+        "map.itemPictures": {
+            "state": "no",
+            "note": "A treasure has a plain sign",
+            "count": {
+                "have": 0,
+                "of": 52,
+                "missing": [
+                    "A treasure, Awakening Wood",
+                    "Geographic Projection, Awakening Wood",
+                    "A treasure, Awakening Wood (2)",
+                    "Sunseed Berry, Awakening Wood",
+                    "A treasure, Awakening Wood (3)",
+                    "Chance Totem, Awakening Wood",
+                    "A treasure, Awakening Wood (4)",
+                    "Air Brake, Awakening Wood",
+                    "A treasure, Awakening Wood (5)",
+                    "Decorative Goo, Awakening Wood",
+                    "A treasure, Awakening Wood (6)",
+                    "Healing Cask, Awakening Wood",
+                    "A treasure, Awakening Wood (7)",
+                    "Pilgrim Bulb, Awakening Wood",
+                    "A treasure, Perplexing Pool",
+                    "Aquatic Mine, Perplexing Pool",
+                    "A treasure, Perplexing Pool (2)",
+                    "Massage Girdle, Perplexing Pool",
+                    "A treasure, Perplexing Pool (3)",
+                    "Gherkin Gate, Perplexing Pool",
+                    "A treasure, Perplexing Pool (4)",
+                    "Optical Illustration, Perplexing Pool",
+                    "A treasure, Perplexing Pool (5)",
+                    "Impediment Scourge, Perplexing Pool",
+                    "A treasure, Perplexing Pool (6)",
+                    "Fortified Delicacy, Perplexing Pool",
+                    "A treasure, Perplexing Pool (7)",
+                    "Onion Replica, Perplexing Pool",
+                    "A treasure, Valley of Repose",
+                    "Fossilized Ursidae, Valley of Repose",
+                    "A treasure, Valley of Repose (2)",
+                    "Spiny Alien Treat, Valley of Repose",
+                    "A treasure, Valley of Repose (3)",
+                    "Courage Reactor, Valley of Repose",
+                    "A treasure, Valley of Repose (4)",
+                    "Unspeakable Wonder, Valley of Repose",
+                    "A treasure, Valley of Repose (5)",
+                    "Temporal Mechanism, Valley of Repose",
+                    "A treasure, Valley of Repose (6)",
+                    "Pink Menace, Valley of Repose",
+                    "A treasure, Valley of Repose (7)",
+                    "Utter Scrap, Valley of Repose",
+                    "A treasure, Wistful Wild",
+                    "Doomsday Apparatus, Wistful Wild",
+                    "A treasure, Wistful Wild (2)",
+                    "Conifer Spire, Wistful Wild",
+                    "A treasure, Wistful Wild (3)",
+                    "Armored Nut, Wistful Wild",
+                    "A treasure, Wistful Wild (4)",
+                    "Seed of Greed, Wistful Wild",
+                    "A treasure, Wistful Wild (5)",
+                    "Anti-hiccup Fungus, Wistful Wild"
+                ]
+            }
+        },
+        "map.holds": {
+            "state": "na"
         },
         "map.exits": {
             "state": "yes",
-            "seen": "Every cave's mouth, built from the disc."
+            "seen": "Every cave’s mouth, built from the disc.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 14,
+                "of": 14,
+                "from": "The mouths of the caves on the disc"
+            }
+        },
+        "map.tapExit": {
+            "state": "no",
+            "note": "A cave has no map to open"
         },
         "map.stairLinks": {
-            "state": "no"
+            "state": "no",
+            "note": "The caves’ sublevels have no map"
+        },
+        "map.lockedDoors": {
+            "state": "na"
         },
         "map.pointsOfInterest": {
             "state": "yes",
-            "seen": "The ship, Onions, caves, gates and bridges, built from the disc."
+            "seen": "The ship, Onions, caves, gates and bridges, built from the disc.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 8,
+                "of": 8,
+                "from": "The kinds of thing that stand still in an area on the disc and that he uses"
+            }
+        },
+        "map.pinGroups": {
+            "state": "yes",
+            "seen": "Treasures, caves, ship and Onions, gates and bridges, bosses: each with a switch.",
+            "count": {
+                "have": 146,
+                "of": 146
+            }
         },
         "map.clearsFound": {
-            "state": "partial",
-            "note": "Above ground: a treasure carried to the ship, 2027-01-01, and its mark ticked. A cave’s have no map to tick on."
+            "state": "yes",
+            "seen": "A treasure was carried to the ship in the running game, 2027-01-01, and its mark ticked.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 26,
+                "of": 26
+            }
         },
         "map.nextMarked": {
-            "state": "partial",
-            "note": "85 in 100 of the steps have a mark; in the Awakening Wood it ringed the treasure he stood under in the game."
+            "state": "yes",
+            "seen": "In the Awakening Wood it ringed the treasure he stood under in the running game.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 180,
+                "of": 212,
+                "missing": [
+                    "While you are down here",
+                    "While you are down here (2)",
+                    "While you are down here (3)",
+                    "While you are down here (4)",
+                    "While you are down here (5)",
+                    "While you are down here (6)",
+                    "While you are down here (7)",
+                    "While you are down here (8)",
+                    "While you are down here (9)",
+                    "While you are down here (10)",
+                    "While you are down here (11)",
+                    "While you are down here (12)",
+                    "While you are down here (13)",
+                    "While you are down here (14)",
+                    "Valley of Repose next",
+                    "On to the new area",
+                    "Land in Valley of Repose",
+                    "Land in the area you haven’t been to",
+                    "Awakening Wood next",
+                    "On to the new area (2)",
+                    "Land in Awakening Wood",
+                    "Land in the area you haven’t been to (2)",
+                    "Perplexing Pool next",
+                    "On to the new area (3)",
+                    "Land in Perplexing Pool",
+                    "Land in the area you haven’t been to (3)",
+                    "Wistful Wild next",
+                    "On to the new area (4)",
+                    "Land in Wistful Wild",
+                    "Land in the area you haven’t been to (4)",
+                    "Grow more Pikmin",
+                    "A day for growing Pikmin"
+                ]
+            }
         },
         "map.routes": {
-            "state": "partial",
-            "note": "A straight line to any mark, as in every game."
+            "state": "no",
+            "note": "A straight line to any mark; no way to walk is drawn"
+        },
+        "map.notes": {
+            "state": "yes"
         },
         "items.carried": {
             "state": "yes",
-            "seen": "Beside the running game, 2026-12-31: day 80’s two sprays (1 and 9, the lead looked) and day 5’s three pieces of the kit."
+            "seen": "Beside the running game, 2026-12-31: day 80’s two sprays (1 and 9, the lead looked) and day 5’s three pieces of the kit.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 14,
+                "of": 14,
+                "from": "The game’s own Items screen: the two sprays and the explorer’s kit"
+            }
         },
         "items.equipment": {
             "state": "yes",
-            "seen": "Beside the game’s own Items screen, 2026-12-31: what the ship has made, for both captains."
+            "seen": "Beside the game’s own Items screen, 2026-12-31: what the ship has made, for both captains.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 12,
+                "of": 12,
+                "from": "The pieces of the kit on the game’s own Items screen"
+            }
         },
         "items.counts": {
             "state": "yes",
-            "seen": "Pikmin outside and at home, treasures, Pokos and the debt, on two saves in the running game, and after a treasure came in."
+            "seen": "Pikmin outside and at home, treasures, Pokos and the debt, on two saves in the running game, and after a treasure came in.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 12,
+                "of": 14,
+                "from": "The numbers on the game’s own screen, its screen of the area and its page at the end of a day",
+                "missing": [
+                    "Pikmin with him",
+                    "Pikmin lost"
+                ]
+            }
         },
         "items.vitals": {
             "state": "yes",
-            "seen": "Beside the game’s gauge, the lead’s look, 2026-12-31: it settles at 78 in 100 where 39 of 50 is read; the page says 80 for 40."
+            "seen": "Beside the game’s gauge, the lead’s look, 2026-12-31: it settles at 78 in 100 where 39 of 50 is read; the page says 80 for 40.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 2,
+                "of": 2,
+                "from": "The two circles beside the faces on the game’s screen"
+            }
         },
         "items.level": {
             "state": "na"
         },
+        "items.statusLine": {
+            "state": "yes",
+            "seen": "The day, and the sublevel down a cave, at the top of Inventory; looked at on a recorded moment.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/pack.test.ts",
+                "name": "PIKTWO-77: Inventory opens with the day, and the sublevel down a cave, and has no such line in the menus"
+            }
+        },
         "items.gamePictures": {
             "state": "yes",
-            "seen": "All twelve pieces of the kit, built from the disc: the lead’s look at every one beside its name, and at the pages, 2026-12-31."
+            "seen": "All twelve pieces of the kit, built from the disc: the lead’s look at every one beside its name, and at the pages, 2026-12-31.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 12,
+                "of": 12
+            }
         },
         "items.details": {
             "state": "yes",
-            "seen": "A tap on a piece he has, or has revealed, says what it does, from the game's program: all twelve."
+            "seen": "A tap on a piece he has, or has revealed, says what it does, from the game's program: all twelve.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 12,
+                "of": 12
+            }
         },
         "items.whereToFind": {
             "state": "yes",
-            "seen": "All twelve, by cave and sublevel, held against the disc: on the page of a piece he has, or has revealed once he has been to its area."
+            "seen": "All twelve, by cave and sublevel, held against the disc: on the page of a piece he has, or has revealed once he has been to its area.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 12,
+                "of": 12
+            }
         },
         "items.showOnMap": {
             "state": "yes",
-            "seen": "All twelve open the cave or the spot they lie in, from the page of a piece he has, or has revealed once he has been to its area."
+            "seen": "All twelve open the cave or the spot they lie in, from the page of a piece he has, or has revealed once he has been to its area.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 12,
+                "of": 12
+            }
+        },
+        "items.countOpensList": {
+            "state": "yes",
+            "seen": "An area’s count, a cave’s and the pink flowers’ each open their list.",
+            "count": {
+                "have": 19,
+                "of": 19
+            }
         },
         "missions.main": {
-            "state": "partial",
-            "note": "Every treasure above ground, every cave and the debt; four done on a day 5 save, no row seen ticking in play."
+            "state": "yes",
+            "seen": "The debt, every treasure above ground and every cave; what comes after the debt has no row of its own.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 41,
+                "of": 42,
+                "from": "The story’s own two goals, and the treasures and caves of the disc",
+                "missing": [
+                    "What is asked once the debt is paid"
+                ]
+            }
         },
         "missions.walkthrough": {
             "state": "yes",
-            "seen": "In the Awakening Wood, 2027-01-01: a treasure came home in the running game, and Next went on to another by itself."
+            "seen": "In the Awakening Wood, 2027-01-01: a treasure came home in the running game, and Next went on to another by itself.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 212,
+                "of": 212
+            }
+        },
+        "missions.stepPictures": {
+            "state": "no",
+            "note": "No step has a picture",
+            "count": {
+                "have": 0,
+                "of": 212,
+                "missing": [
+                    "Find the Red Onion",
+                    "A treasure west of the ship, past the first paper bag",
+                    "Courage Reactor",
+                    "A treasure at the west end, past the second paper bag",
+                    "Utter Scrap",
+                    "A treasure on a height in the west",
+                    "Fossilized Ursidae",
+                    "A treasure in the north-west, where a big one sleeps",
+                    "Temporal Mechanism",
+                    "A treasure on the heights in the far north"
+                ]
+            }
         },
         "missions.side": {
             "state": "yes",
-            "seen": "Challenge Mode's 30 levels, on shared cards with all cleared and with none, by the disc's names; and the big ones."
+            "seen": "Challenge Mode's 30 levels, on shared cards with all cleared and with none, by the disc's names; and the big ones.",
+            "count": {
+                "have": 68,
+                "of": 68,
+                "from": "The 30 levels of Challenge Mode and the 13 bosses, each boss by where it waits until he has met it"
+            }
         },
         "missions.optionalBosses": {
             "state": "yes",
-            "seen": "All 13, ticked by the game’s own log: between them, five shared saves have every one beaten."
+            "seen": "All 13, ticked by the game’s own log: between them, five shared saves have every one beaten.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 13,
+                "of": 13,
+                "from": "The 13 kinds the game itself runs as bosses"
+            }
         },
         "missions.requirements": {
             "state": "yes",
-            "seen": "How many Pikmin, of which colours, and what is in the way, held against the disc."
+            "seen": "How many Pikmin, of which colours, and what is in the way, held against the disc.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 40,
+                "of": 40,
+                "from": "The weight of each treasure above ground, and what keeps him out of each cave, on the disc"
+            }
+        },
+        "missions.progress": {
+            "state": "no"
+        },
+        "missions.rewards": {
+            "state": "no",
+            "note": "No row says what one gets",
+            "count": {
+                "have": 0,
+                "of": 68,
+                "missing": [
+                    "Something big in Valley of Repose on some days",
+                    "Something big on sublevel 9 of Subterranean Complex",
+                    "Something big on sublevel 8 of Frontier Cavern",
+                    "Something big in Awakening Wood",
+                    "Something big on sublevel 5 of Hole of Beasts",
+                    "Something big on sublevel 5 of White Flower Garden",
+                    "Something big on sublevel 7 of Bulblax Kingdom",
+                    "Something big on sublevels 3 and 6 of Snagret Hole",
+                    "Something big on sublevel 7 of Snagret Hole",
+                    "Something big in Perplexing Pool on some days",
+                    "Something big in Perplexing Pool",
+                    "Something big on sublevel 5 of Citadel of Spiders",
+                    "Something big on sublevel 6 of Glutton’s Kitchen",
+                    "Something big on sublevel 7 of Shower Room",
+                    "Something big on sublevels 1, 2, 3, 4 and 5 of Submerged Castle",
+                    "Something big on sublevel 4 of Cavern of Chaos",
+                    "Something big on sublevel 10 of Cavern of Chaos",
+                    "Something big on sublevel 11 of Hole of Heroes",
+                    "Something big on sublevel 4 of Hole of Heroes",
+                    "Something big on sublevel 10 of Hole of Heroes",
+                    "Something big on sublevel 14 of Hole of Heroes",
+                    "Something big on sublevel 13 of Hole of Heroes",
+                    "Something big on sublevel 15 of Hole of Heroes",
+                    "Something big on sublevel 7 of Hole of Heroes",
+                    "Something big on sublevel 14 of Dream Den",
+                    "Empress Bulblax",
+                    "Burrowing Snagret",
+                    "Giant Breadbug",
+                    "Emperor Bulblax",
+                    "Beady Long Legs",
+                    "Man-at-Legs",
+                    "Raging Long Legs",
+                    "Pileated Snagret",
+                    "Ranging Bloyster",
+                    "Titan Dweevil",
+                    "Segmented Crawbster",
+                    "Waterwraith",
+                    "Toady Bloyster",
+                    "Explorer’s Cave",
+                    "Novice Training",
+                    "Lost Toy Box",
+                    "Creator’s Garden",
+                    "Green Hole",
+                    "Hot House",
+                    "Brawny Abyss",
+                    "Red Chasm",
+                    "Trampled Garden",
+                    "Twilight Garden",
+                    "Cryptic Cavern",
+                    "Concrete Maze",
+                    "Collector’s Room",
+                    "Dweevil Nest",
+                    "Cavernous Abyss",
+                    "Snack Pit",
+                    "Three Color Training",
+                    "Hazard Training",
+                    "Cave of Snarls",
+                    "The Giant’s Bath",
+                    "Rumbling Grotto",
+                    "Subterranean Lair",
+                    "Hidden Garden",
+                    "Abduction Den",
+                    "Secret Testing Range",
+                    "Breeding Ground",
+                    "Cave of Pain",
+                    "Bully Den",
+                    "Sniper Room",
+                    "Emperor’s Realm"
+                ]
+            }
         },
         "missions.collectibles": {
             "state": "yes",
-            "note": "All 201 treasures, by area and by cave, and the pink flowers, each list on its count in Inventory."
+            "note": "All 201 treasures, by area and by cave, and the pink flowers, each list on its count in Inventory.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 2,
+                "of": 2,
+                "from": "What the game counts of things to find"
+            }
+        },
+        "missions.collectiblesOnMap": {
+            "state": "partial",
+            "note": "Those above ground open their mark. The caves have no map; their rows say the sublevel",
+            "count": {
+                "have": 59,
+                "of": 409,
+                "missing": [
+                    "Treasures: Emergence Cave: A treasure on sublevel 1",
+                    "Treasures: Emergence Cave: Citrus Lump",
+                    "Treasures: Emergence Cave: A treasure on sublevel 1 (2)",
+                    "Treasures: Emergence Cave: Quenching Emblem",
+                    "Treasures: Emergence Cave: A treasure on sublevel 2",
+                    "Treasures: Emergence Cave: Spherical Atlas",
+                    "Treasures: Subterranean Complex: A treasure on sublevel 1",
+                    "Treasures: Subterranean Complex: Nouveau Table",
+                    "Treasures: Subterranean Complex: A treasure on sublevel 1 (2)",
+                    "Treasures: Subterranean Complex: Exhausted Superstick"
+                ],
+                "leftOut": 30
+            }
         },
         "missions.showOnMap": {
             "state": "partial",
-            "note": "86 in 100 of the rows and steps open their place on the built maps; he stood beside one in the game."
+            "note": "Landing, growing, the levels of Challenge Mode and what is down a cave have no mark",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 292,
+                "of": 368,
+                "missing": [
+                    "While you are down here",
+                    "While you are down here (2)",
+                    "While you are down here (3)",
+                    "While you are down here (4)",
+                    "While you are down here (5)",
+                    "While you are down here (6)",
+                    "While you are down here (7)",
+                    "While you are down here (8)",
+                    "While you are down here (9)",
+                    "While you are down here (10)",
+                    "While you are down here (11)",
+                    "While you are down here (12)",
+                    "While you are down here (13)",
+                    "While you are down here (14)",
+                    "Valley of Repose next",
+                    "On to the new area",
+                    "Land in Valley of Repose",
+                    "Land in the area you haven’t been to",
+                    "Awakening Wood next",
+                    "On to the new area (2)",
+                    "Land in Awakening Wood",
+                    "Land in the area you haven’t been to (2)",
+                    "Perplexing Pool next",
+                    "On to the new area (3)",
+                    "Land in Perplexing Pool",
+                    "Land in the area you haven’t been to (3)",
+                    "Wistful Wild next",
+                    "On to the new area (4)",
+                    "Land in Wistful Wild",
+                    "Land in the area you haven’t been to (4)",
+                    "Grow more Pikmin",
+                    "A day for growing Pikmin",
+                    "Pay the company’s debt of 10,000 Pokos",
+                    "Something big in Valley of Repose on some days",
+                    "Something big in Perplexing Pool on some days",
+                    "Empress Bulblax",
+                    "Giant Breadbug",
+                    "Emperor Bulblax",
+                    "Beady Long Legs",
+                    "Man-at-Legs",
+                    "Raging Long Legs",
+                    "Pileated Snagret",
+                    "Ranging Bloyster",
+                    "Titan Dweevil",
+                    "Segmented Crawbster",
+                    "Waterwraith",
+                    "Explorer’s Cave",
+                    "Novice Training",
+                    "Lost Toy Box",
+                    "Creator’s Garden",
+                    "Green Hole",
+                    "Hot House",
+                    "Brawny Abyss",
+                    "Red Chasm",
+                    "Trampled Garden",
+                    "Twilight Garden",
+                    "Cryptic Cavern",
+                    "Concrete Maze",
+                    "Collector’s Room",
+                    "Dweevil Nest",
+                    "Cavernous Abyss",
+                    "Snack Pit",
+                    "Three Color Training",
+                    "Hazard Training",
+                    "Cave of Snarls",
+                    "The Giant’s Bath",
+                    "Rumbling Grotto",
+                    "Subterranean Lair",
+                    "Hidden Garden",
+                    "Abduction Den",
+                    "Secret Testing Range",
+                    "Breeding Ground",
+                    "Cave of Pain",
+                    "Bully Den",
+                    "Sniper Room",
+                    "Emperor’s Realm"
+                ]
+            }
+        },
+        "missions.hiddenUntilReached": {
+            "state": "yes",
+            "seen": "A treasure and a cave have no name until he has found them; tested.",
+            "count": {
+                "have": 370,
+                "of": 370
+            }
         },
         "missions.timeline": {
+            "state": "na"
+        },
+        "missions.results": {
             "state": "yes",
-            "seen": "Beside the game’s own High Scores screen, 2027-01-01: all sixteen results the same, in both lists."
+            "seen": "Beside the game’s own High Scores screen, 2027-01-01: all sixteen the same, in both lists.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 16,
+                "of": 16,
+                "from": "The game’s own High Scores screen"
+            }
+        },
+        "look.logo": {
+            "state": "no"
+        },
+        "look.tabIcons": {
+            "state": "no",
+            "count": {
+                "have": 0,
+                "of": 5,
+                "missing": [
+                    "map",
+                    "inventory",
+                    "missions",
+                    "reference",
+                    "chat"
+                ]
+            }
+        },
+        "look.colours": {
+            "state": "yes",
+            "seen": "Dark blue and orange; its text reads on both.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/pack.test.ts",
+                "name": "is one the core takes, in a theme that reads"
+            }
         },
         "ref.controls": {
             "state": "yes",
-            "seen": "The game's own buttons, from its program."
+            "seen": "The game's own buttons, from its program.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 10,
+                "of": 10,
+                "from": "The buttons the game’s program reads, and its page of the controls"
+            }
         },
         "ref.controllerPicture": {
             "state": "yes",
-            "seen": "The GameCube pad."
+            "seen": "The GameCube pad.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 10,
+                "of": 10
+            }
         },
         "ref.onScreen": {
-            "state": "yes",
-            "seen": "All nine parts were seen on the game’s screen; the lead’s look at the page, 2026-12-31."
+            "state": "no",
+            "note": "Nine parts are told in words; there is no picture of the screen with each numbered"
         },
         "ref.howToPlay": {
             "state": "yes",
-            "seen": "A day, carrying, caves, the five colours and the two sprays."
+            "seen": "A day, carrying, caves, the five colours and the two sprays.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 23
+            }
         },
         "ref.moves": {
             "state": "yes",
-            "seen": "13 moves, with what each does."
+            "seen": "13 moves, with what each does.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 13,
+                "of": 13,
+                "from": "What the game’s own pages of the controls let one do"
+            }
         },
         "ref.moveButtons": {
             "state": "yes",
-            "seen": "The button is in each move’s own line."
+            "seen": "Each move shows its buttons; tested.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 13,
+                "of": 13
+            }
         },
         "ref.enemies": {
             "state": "yes",
-            "seen": "Every kind the disc places has its words, but for harmless flies and pellet plants."
+            "seen": "Every kind the disc places has its words, but for harmless flies and pellet plants.",
+            "count": {
+                "have": 31,
+                "of": 31,
+                "from": "The kinds the disc places above ground and down the caves, a page for each or for a few alike"
+            }
         },
         "ref.enemyPictures": {
             "state": "yes",
-            "seen": "Every creature’s, built from the disc: the lead’s look at every one beside its name, and at the pages, 2026-12-31."
+            "seen": "Every creature’s, built from the disc: the lead’s look at every one beside its name, and at the pages, 2026-12-31.",
+            "count": {
+                "have": 30,
+                "of": 31,
+                "missing": [
+                    "Candypop Buds"
+                ]
+            }
+        },
+        "ref.bosses": {
+            "state": "yes",
+            "seen": "Each has its page in the same list, once he has met it; tested.",
+            "count": {
+                "have": 13,
+                "of": 13,
+                "from": "The 13 kinds the game itself runs as bosses"
+            }
+        },
+        "ref.bossPictures": {
+            "state": "yes",
+            "seen": "Made from the disc’s own models.",
+            "count": {
+                "have": 13,
+                "of": 13,
+                "from": "The 13 kinds the game itself runs as bosses"
+            }
         },
         "ref.enemyWeaknesses": {
             "state": "yes",
-            "seen": "In each creature's own line."
+            "seen": "In each creature's own line.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 44,
+                "of": 44
+            }
+        },
+        "ref.enemyStats": {
+            "state": "no",
+            "note": "Not told"
+        },
+        "ref.enemyDrops": {
+            "state": "no"
+        },
+        "ref.enemyPlaces": {
+            "state": "yes",
+            "seen": "In how many areas and caves, in numbers, so that no cave is named too soon; tested.",
+            "count": {
+                "have": 44,
+                "of": 44
+            }
         },
         "ref.enemyFilters": {
             "state": "yes",
-            "seen": "By area, starting where he is, and the bosses by themselves."
+            "seen": "By area, starting where he is, and the bosses by themselves.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/guide.test.ts",
+                "name": "PIKTWO-58: the creatures can be picked by area, where he is first, and the bosses by themselves"
+            }
         },
         "ref.storySoFar": {
             "state": "yes",
-            "seen": "Told by the areas, Pikmin and treasures he has."
+            "seen": "Told by the areas, Pikmin and treasures he has.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 12,
+                "of": 12
+            }
         },
         "ref.backstory": {
             "state": "yes",
-            "seen": "Why they fly out at all."
+            "seen": "Two parts, there from the start.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/guide.test.ts",
+                "name": "PIKTWO-59: the story grows as he plays it, and says who is who"
+            }
         },
         "ref.people": {
             "state": "yes",
-            "seen": "The captains, the ship and the president."
+            "seen": "The captains, the ship and the president.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 4,
+                "of": 4,
+                "from": "Who is in the opening film and writes in the game’s own mail"
+            }
+        },
+        "ref.peoplePictures": {
+            "state": "no",
+            "count": {
+                "have": 0,
+                "of": 5,
+                "missing": [
+                    "Captain Olimar",
+                    "Louie",
+                    "The ship",
+                    "The president",
+                    "The president, in a space suit"
+                ]
+            }
+        },
+        "ref.waysOn": {
+            "state": "yes",
+            "seen": "Eleven kinds, each with what gets him past and a tick once he has that; tested.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 11,
+                "of": 11,
+                "from": "The kinds of gate, bridge, bag, block and clog the disc places, and what kills on the way"
+            }
         },
         "ref.fillsInAsYouPlay": {
-            "state": "yes",
-            "seen": "A creature appears once he has been where it lives, or has met it; the story as he plays it."
+            "state": "partial",
+            "note": "Creatures and the story wait; who is who is there from the start",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 57,
+                "of": 61,
+                "missing": [
+                    "Captain Olimar",
+                    "Louie",
+                    "The ship",
+                    "The president"
+                ]
+            }
         },
         "chat.knowsYourGame": {
             "state": "yes",
-            "seen": "The place, his health, the Pikmin, sprays, kit and Next go with a question; tested."
+            "seen": "The place, his health, the Pikmin, sprays, kit and Next go with a question; tested.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/pack.test.ts",
+                "name": "PIKTWO-73: with a question go where he is, his health, all he has on him and at home, and the step that is next"
+            },
+            "count": {
+                "have": 4,
+                "of": 4
+            }
+        },
+        "chat.roomThings": {
+            "state": "no"
         },
         "chat.suggestions": {
             "state": "yes",
-            "seen": "Five of the game’s own."
+            "seen": "Five of the game’s own.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 5
+            }
         },
         "chat.hints": {
             "state": "yes",
-            "seen": "Three steps for everything Next can say above ground."
+            "seen": "Three steps for everything Next can say; landing in an area has none; tested.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 203,
+                "of": 212,
+                "missing": [
+                    "Land in Valley of Repose",
+                    "Land in the area you haven’t been to",
+                    "Land in Awakening Wood",
+                    "Land in the area you haven’t been to (2)",
+                    "Land in Perplexing Pool",
+                    "Land in the area you haven’t been to (3)",
+                    "Land in Wistful Wild",
+                    "Land in the area you haven’t been to (4)",
+                    "A day for growing Pikmin"
+                ]
+            }
         }
-    },
-    "pictures": [],
-    "notInGameReasons": {
-        "map.rivals": "The story has no rivals and no other players",
-        "items.level": "There are no levels or experience"
     }
 }

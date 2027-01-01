@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (9), timeline, chips, hints, wayfind UI |
+| [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (9), chips, hints |
 
-**4 stars: 79%**
+**3.5 stars: 77%**
 
-Map 13 of 31, Items 8 of 8, Missions 6 of 8, Manual 14 of 14, Chat 3 of 3
+Map 15 of 31, Items 8 of 8, Missions 6 of 7, Manual 12 of 14, Chat 3 of 3
 
-Not in this game: Rivals and other players (The story has no rivals and no other players); Level and experience (There are no levels or experience)
+Not in this game: Secret areas hidden until found (The game has no hidden rooms); Level and experience (The game has no levels to gain); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 
