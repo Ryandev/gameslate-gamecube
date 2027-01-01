@@ -5,7 +5,7 @@ import { readArchive } from '../../gamecube/rarc.js';
 import { buildCreatureNotes, CREATURE_NOTES } from '../guide/creature-notes.js';
 import { episodesIn, PLACES, SUNSHINE_US_BUILD, type Place } from '../stages.js';
 import { BLUE_COIN_LISTS, blueCoinLists } from './blue-coins.js';
-import { buildCreaturePictures } from './creature-pictures.js';
+import { buildCreaturePictures, yoshiPicture } from './creature-pictures.js';
 import { readDol } from './dol.js';
 import { buildIcons } from './icons.js';
 import { buildPlace } from './maps.js';
@@ -66,7 +66,7 @@ export const sunshineExtractor = (): AssetExtractor => ({
         if (!image) return { assets: [], notes: ['No Super Mario Sunshine disc image here: a plain .iso or .gcm of the US version (GMSE01).'] };
         const scenes = scenesOf(openGcDisc(image));
         /* the list is seen before a place has been, so a hidden one gives its number, not its name */
-        return { assets: [{ id: ICONS, label: 'Pictures: coins, Shine Sprites and nozzles' }, { id: CREATURE_NOTES, label: 'How to beat each enemy' }, { id: CREATURE_PICTURES, label: 'Pictures of the enemies' }, { id: BLUE_COIN_LISTS, label: 'The blue coins by place' }, ...PLACES.filter(p => scenes[p.stage]?.[p.drawn] !== undefined).map(p => ({ id: `${MAP}${p.id}`, label: p.secret ? `Map: stage ${p.stage}` : `Map: ${p.name}`, locations: [p.id] }))], notes: [] };
+        return { assets: [{ id: ICONS, label: 'Pictures: coins, Shine Sprites, nozzles and Yoshi' }, { id: CREATURE_NOTES, label: 'How to beat each enemy' }, { id: CREATURE_PICTURES, label: 'Pictures of the enemies' }, { id: BLUE_COIN_LISTS, label: 'The blue coins by place' }, ...PLACES.filter(p => scenes[p.stage]?.[p.drawn] !== undefined).map(p => ({ id: `${MAP}${p.id}`, label: p.secret ? `Map: stage ${p.stage}` : `Map: ${p.name}`, locations: [p.id] }))], notes: [] };
     },
     buildAsset(id, inputs) {
         const image = findImage(inputs);
@@ -78,7 +78,10 @@ export const sunshineExtractor = (): AssetExtractor => ({
             const scenes = scenesOf(disc);
             return [blueCoinLists(place => scenesPut(disc, place, scenes[place.stage] ?? []))];
         }
-        if (id === ICONS) return buildIcons(openGcDisc(image));
+        if (id === ICONS) {
+            const disc = openGcDisc(image);
+            return [...buildIcons(disc), yoshiPicture(disc)];
+        }
         const place = PLACES.find(p => id === `${MAP}${p.id}`);
         guard(place !== undefined, () => `Super Mario Sunshine has no part ${id}`);
         return buildFromDisc(openGcDisc(image), image, place);

@@ -61,8 +61,8 @@ What a player of Super Mario Sunshine gets. The game's README says what was seen
 - **SUNSHINE-27** The bosses asleep on the windmill and on the beach aren't named before they are fought; where the first is
   fought, he is marked. _(the lead, 2027-01-01)_
 - **SUNSHINE-28** Each of them has a card in the Manual and on the Map that says how it is beaten, with a picture from the disc for
-  every one but one, whose model is only bones. It is named once an episode that has it is open, by the episodes the disc
-  places it in. The list is chosen by place, starting where he is, and by boss. _(the lead, 2027-01-01)_
+  every one but one, whose model is only bones. On the Map the marks stay plain. It is named once an episode that has it is
+  open, by the episodes the disc places it in. The list is chosen by place, starting where he is, and by boss. _(the lead, 2027-01-01)_
 - **SUNSHINE-29** Nothing he has read goes again when the game takes one of its story marks back: a later step counts as well. The
   Manual tells the story so far, what came before, who is who and what the game's own screen shows. _(the lead, 2027-01-01)_
 - **SUNSHINE-30** The chat has three hints for each step of the story, a nudge, the place or the one trick, and the step's own
@@ -84,3 +84,5 @@ What a player of Super Mario Sunshine gets. The game's README says what was seen
   _(the lead, 2027-01-01)_
 - **SUNSHINE-39** Missions has the story as eight things to do, the seven courses and the mountain, each ticked by the Shine Sprite that
   ends it and named once its place is open. _(the lead, 2027-01-01)_
+- **SUNSHINE-40** Who stands in a place has met each creature the disc has there, so its card never holds back where it lives.
+  _(the lead, 2027-01-01)_

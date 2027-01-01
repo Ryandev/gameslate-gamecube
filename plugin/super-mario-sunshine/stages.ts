@@ -7,6 +7,8 @@ import { guard } from '@mabelguide/sdk';
  */
 
 export const SUNSHINE_US_BUILD = 'GMSE01.00';
+/** Where he is while no game is played. */
+export const SUNSHINE_MENUS_ID = 'menus';
 
 /** The ten areas the save keeps a "been here" flag for; blue coins are counted by the same number. */
 export const AREA = { airstrip: 0, plaza: 1, bianco: 2, ricco: 3, gelato: 4, pinna: 5, sirena: 6, pianta: 7, noki: 8, corona: 9 } as const;

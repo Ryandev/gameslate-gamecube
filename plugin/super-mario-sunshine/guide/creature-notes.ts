@@ -1,6 +1,7 @@
 import { ActorNotesFileSchema, actorLabelToSlug, guard, type ActorFacts, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
 import { CREATURES } from '../creatures.js';
-import { AREA, PLACES } from '../stages.js';
+import { EPISODE_COUNTER } from '../flags.js';
+import { AREA, PLACES, SUNSHINE_MENUS_ID } from '../stages.js';
 import { episodeOpen, sinceEverySeventh, sinceIn, sinceSquare } from './conditions.js';
 import { COURSES } from './courses.js';
 
@@ -20,42 +21,53 @@ export interface CreaturePage {
     readonly lives: Lives;
     /** it isn't a course's to tell */
     readonly met?: Condition;
-    /** it is met before any course */
-    readonly first?: true;
+    /** where it stands outside the episodes above, which may be before any of them: who is there has met it */
+    readonly sighted?: readonly string[];
     /** outside the courses too */
     readonly also?: 'plaza' | 'corona';
     readonly boss?: true;
 }
 
-const page = (name: string, where: string, lives: Lives, tip: string, more: Pick<CreaturePage, 'met' | 'first' | 'also' | 'boss'> = {}): CreaturePage => ({ name, tip, where, lives, ...more });
+const page = (name: string, where: string, lives: Lives, tip: string, more: Pick<CreaturePage, 'met' | 'sighted' | 'also' | 'boss'> = {}): CreaturePage => ({ name, tip, where, lives, ...more });
 const boss = (name: string, where: string, lives: Lives, tip: string, more: Pick<CreaturePage, 'met' | 'also'> = {}): CreaturePage => page(name, where, lives, tip, { ...more, boss: true });
 
-const ON_THE_MOUNTAIN: Condition = { all: [sinceEverySeventh, sinceIn(AREA.corona)] };
+const PLAZA = 'delfino-plaza';
+const CORONA = 'corona-mountain';
+const placesOf = (...areas: readonly number[]): string[] => PLACES.filter(p => areas.includes(p.area)).map(p => p.id);
+
+/* to stand in a place is to have been there: when the game sets its own mark for that isn't known */
+const inOneOf = (ids: readonly string[]): Condition[] => ids.map(at => ({ at }));
+/* the first heap of slime is on the airstrip */
+const FROM_THE_START: Condition = { not: { at: SUNSHINE_MENUS_ID } };
+const ON_THE_MOUNTAIN: Condition = { any: [...inOneOf(placesOf(AREA.corona)), { all: [sinceEverySeventh, sinceIn(AREA.corona)] }] };
+/* the plaza's first scene is the one before he shows himself */
+const AFTER_THE_FIRST_SCENE: Condition = { all: [{ at: PLAZA }, { counter: EPISODE_COUNTER, gte: 1 }] };
+const HE_RUNS: Condition = { any: [AFTER_THE_FIRST_SCENE, { at: 'delfino-plaza-flooded' }, sinceSquare] };
 
 export const PAGES: readonly CreaturePage[] = [
-    page('Piranha made of slime', 'Wherever a heap of slime sits', { bianco: 1 }, 'It rises from a heap of slime as you wash it. Wait for its mouth to open and spray right in. Three times, and it is gone.', { first: true, also: 'plaza' }),
-    page('Swoopin’ Stu', 'Wherever there is slime', { bianco: 1, ricco: 1, noki: 1, pianta: 3 }, 'A blob that jumps out of slime at you. One squirt ends it. Wash the slime away and no more come.', { first: true, also: 'plaza' }),
-    page('Strollin’ Stu', 'Bianco Hills, and farther on', { bianco: 1, pinna: 1 }, 'Jump on it. Water tips it over, but doesn’t finish it. Where they stand in a tower, jump on the top one and go down through the rest.'),
-    page('Soarin’ Stu', 'Pinna Beach and secret courses', { pinna: 3 }, 'It flies round and round on one way, and comes down on you from above. Jump on it, or spray it to the ground first.'),
+    page('Piranha made of slime', 'Wherever a heap of slime sits', { bianco: 1 }, 'It rises from a heap of slime as you wash it. Wait for its mouth to open and spray right in. Three times, and it is gone.', { met: FROM_THE_START, also: 'plaza' }),
+    page('Swoopin’ Stu', 'Wherever there is slime', { bianco: 1, ricco: 1, noki: 1, pianta: 3 }, 'A blob that jumps out of slime at you. One squirt ends it. Wash the slime away and no more come.', { met: FROM_THE_START, also: 'plaza' }),
+    page('Strollin’ Stu', 'Bianco Hills, and farther on', { bianco: 1, pinna: 1, sirena: 5 }, 'Jump on it. Water tips it over, but doesn’t finish it. Where they stand in a tower, jump on the top one and go down through the rest.', { sighted: ['airstrip-secret-1', 'pianta-secret-1', 'sirena-secret-1'] }),
+    page('Soarin’ Stu', 'Pinna Beach and secret courses', { pinna: 3 }, 'It flies round and round on one way, and comes down on you from above. Jump on it, or spray it to the ground first.', { sighted: ['airstrip-secret-1', 'sirena-secret-1'] }),
     page('Swipin’ Stu', 'Pinna Beach, from episode 5', { pinna: 5 }, 'It swoops down for Mario’s cap. Spray it to the ground and stomp it, and the cap comes back. Get it quickly: the sun hurts him without it.'),
     page('Smolderin’ Stu', 'Pinna Beach, episode 1', { pinna: 1 }, 'It is on fire: don’t touch it. Spray it until the flames are out, then jump on it before they come back.'),
     page('Piranha Plant', 'Bianco Hills', { bianco: 1 }, 'It spits slime. Keep the water on its belly: it swells until it bursts.'),
     page('Piranhabon', 'Bianco Hills, episodes 1 and 2', { bianco: 1 }, 'A great ball that rolls down the slope and over you, and leaves slime behind. Step aside. A jump on it ends it in a puddle, and so does any pond.'),
     page('Pokey', 'Bianco Hills, and courses after it', { bianco: 3, pinna: 4, pianta: 3 }, 'It passes for a flower until you come near. Let it fall at you, then jump on it as it lies there.'),
-    page('Pokey head', 'Bianco Hills, and courses after it', { bianco: 1, pinna: 4, pianta: 3 }, 'Stomp it for one coin, or spray it so that it rolls into a wall for three.'),
-    page('Seedy Pod', 'Bianco Hills', { bianco: 3 }, 'It spits seeds and ducks into the ground when you get close. Stun it with water from a distance, then jump on it.'),
-    page('Poink', 'Bianco Hills, episodes 4 and 5', { bianco: 4 }, 'It sticks to the nozzle. Hold the spray button to fill it and let go to fire it: a full one hits far and hard.'),
+    page('Pokey head', 'Bianco Hills, and courses after it', { bianco: 1, pinna: 4, pianta: 3 }, 'Stomp it for one coin, or spray it so that it rolls into a wall for three.', { sighted: ['plaza-secret-3'] }),
+    page('Seedy Pod', 'Bianco Hills, and a secret course', { bianco: 3 }, 'It spits seeds and ducks into the ground when you get close. Stun it with water from a distance, then jump on it.', { sighted: ['plaza-secret-3'] }),
+    page('Poink', 'Bianco Hills, episodes 4 and 5, and farther on', { bianco: 4, sirena: 5 }, 'It sticks to the nozzle. Hold the spray button to fill it and let go to fire it: a full one hits far and hard.'),
     page('Wind Duppy', 'High up, on ropes and roofs', { bianco: 4, ricco: 1, pianta: 3 }, 'A gust that blows you off ropes and roofs. Listen for it and jump as it strikes, or spray it away.'),
     page('Bees', 'Where a hive hangs, by a tree or a roof', { bianco: 8, gelato: 6, pianta: 1 }, 'Keep away from the hive, or knock it down with water and jump into the nearest pond.'),
-    page('Blooper', 'Ricco Harbor, and farther on', { ricco: 1, noki: 2 }, 'Stomp it, and it leaves a coin. A few squirts first and it only staggers about.'),
+    page('Blooper', 'Ricco Harbor, and farther on', { ricco: 1, noki: 2, sirena: 5 }, 'Stomp it, and it leaves a coin. A few squirts first and it only staggers about.'),
     page('Bloopad', 'Ricco Harbor, episodes 1 and 2', { ricco: 1 }, 'A small one that leaps out of the water. Sprayed, it lies flat and floats: a step to stand on.'),
     page('Klamber', 'Ricco Harbor, and farther on', { ricco: 3, pianta: 3 }, 'It crawls on wire and on walls, and knocks you off the wire. On the wire, hit the grate under it from the other side. Water only holds it still, and on a wall it is out of reach: keep away.'),
     page('Pondskater', 'The lake in Bianco Hills', { bianco: 1 }, 'It can’t be beaten, and needn’t be: land on its back and it throws you as high as a rocket. Water holds it still for that.'),
     page('Plurp', 'Bianco Hills, and farther on', { bianco: 3, pianta: 3 }, 'A fat bird that drops slime on you. Spray it until it falls, then jump on it. Every spray shakes coins out of it.'),
     page('Wire Trap', 'On the ropes of Bianco Hills, and farther on', { bianco: 3, noki: 1 }, 'It runs along the rope and shocks you. Nothing ends it: jump over it, or slow it with water first.'),
-    page('Cheep-Cheep', 'In and over water, in many places', { ricco: 3, gelato: 1, noki: 1 }, 'The one that leaps out of the water leaves you alone. The one that swims below comes after you, holds on and pulls you down: keep out of its way.'),
+    page('Cheep-Cheep', 'In and over water, in many places', { ricco: 3, gelato: 1, noki: 1 }, 'The one that leaps out of the water leaves you alone. The one that swims below comes after you, holds on and pulls you down: keep out of its way.', { sighted: ['airstrip-secret-1'] }),
     page('Lava Cheep-Cheep', 'Corona Mountain', {}, 'It leaps out of the lava in an arc, always at the same spot. Watch one leap, then go.', { met: ON_THE_MOUNTAIN, also: 'corona' }),
-    page('Bob-omb', 'Pinna Beach, and farther on', { pinna: 2, noki: 1 }, 'It is thrown at you and ticks. Spray it and it stops: then pick it up and throw it back.'),
+    page('Bob-omb', 'Pinna Beach, and farther on', { pinna: 2, noki: 1, sirena: 5 }, 'It is thrown at you and ticks. Spray it and it stops: then pick it up and throw it back.'),
     page('Bullet Bill', 'Pinna Beach and Pinna Park', { pinna: 1 }, 'It flies at you. Spray it in the air and it turns into coins.'),
     page('Snooza Koopa', 'Pinna Beach, episode 4', { pinna: 4 }, 'It looks like an egg in the sand. Wake it with water, dodge its leap and ground pound its belly while it is stuck.'),
     page('Electro-Koopa', 'Pinna Park, and wire grates farther on', { pinna: 1, pianta: 3 }, 'Never touch the shell. On wire, hit it from the other side. On the ground, jump on it after it throws its shell.'),
@@ -75,7 +87,7 @@ export const PAGES: readonly CreaturePage[] = [
     boss('King Boo', 'Under the casino, episode 5', { sirena: 5 }, 'Spray him to spin the reels. Of the fruit that comes, throw a hot pepper first, then any other while he gasps. Three times.'),
     boss('Eely-Mouth', 'Noki Bay, episode 4', { noki: 4 }, 'Clean, don’t fight: hover over each black tooth until it is white. Eight teeth. When he hides, gather coins for air.'),
     boss('Chain Chomp', 'Pianta Village, episode 4', { pianta: 4 }, 'Cool him with water, or a water barrel, and drag him by the tail into the hot spring.'),
-    boss('Shadow Mario', 'The plaza, and wherever he wants to be chased', {}, 'Spray him as he runs. He waits when you fall behind and goes nowhere you can’t. After enough water he drops: touch him.', { met: sinceSquare, also: 'plaza' }),
+    boss('Shadow Mario', 'The plaza, and wherever he wants to be chased', {}, 'Spray him as he runs. He waits when you fall behind and goes nowhere you can’t. After enough water he drops: touch him.', { met: HE_RUNS, also: 'plaza' }),
     boss('Bowser', 'The top of Corona Mountain', {}, 'Leave Bowser be. Blast off from each of the five marks round the tub with the Rocket Nozzle and ground pound as you fall.', { met: ON_THE_MOUNTAIN, also: 'corona' }),
     boss('Bowser Jr.', 'The top of Corona Mountain', {}, 'He shoots bullets at you from his boat in the tub. Spray them out of the air.', { met: ON_THE_MOUNTAIN, also: 'corona' }),
 ];
@@ -85,17 +97,15 @@ const courseOf = (area: number) => {
     guard(course !== undefined, () => `super-mario-sunshine: no course in area ${area}`);
     return course;
 };
-const openings = (lives: Lives): { area: number; episode: number }[] => Object.entries(AREA).flatMap(([id, area]) => {
+export const openings = (lives: Lives): { area: number; episode: number }[] => Object.entries(AREA).flatMap(([id, area]) => {
     const episode = Object.entries(lives).find(([at]) => at === id)?.[1];
     return episode === undefined ? [] : [{ area, episode }];
 });
 
-/** When a player can have met it; undefined: from the start. */
-export const metWhen = ({ met, first, lives }: CreaturePage): Condition | undefined => (first ? undefined : met ?? { any: openings(lives).map(({ area, episode }) => episodeOpen(courseOf(area).course, area, episode)) });
+/** When a player can have met it. Every page has one: the app takes a creature without for one not met, and holds its place back. */
+export const metWhen = ({ met, lives, sighted = [] }: CreaturePage): Condition =>
+    met ?? { any: openings(lives).flatMap(({ area, episode }) => [episodeOpen(courseOf(area).course, area, episode), ...(episode === 1 ? inOneOf(placesOf(area)) : [])]).concat(inOneOf(sighted)) };
 
-const PLAZA = 'delfino-plaza';
-const CORONA = 'corona-mountain';
-const placesOf = (...areas: readonly number[]): string[] => PLACES.filter(p => areas.includes(p.area)).map(p => p.id);
 const alsoIn = (also: CreaturePage['also']): string[] => (also === undefined ? [] : [also === 'plaza' ? PLAZA : CORONA]);
 
 /** The file of cards a tapped creature opens, and the Manual's list, made with the maps. */
@@ -122,19 +132,23 @@ export const CREATURE_LIST: ActorNotesReference = {
 /** Its model is only bones: the game draws it as a shade on the floor. */
 export const NO_PICTURE: readonly string[] = ['Phantamanta'];
 
+/**
+ * Whether a creature's picture also stands on the Map, in place of the plain mark. The Map takes the
+ * picture that has the creature's own id, so this one word is the switch: the cards and the Manual have it either way.
+ */
+export const ON_THE_MAP: boolean = false;
+export const pictureId = (name: string): string => (ON_THE_MAP ? actorLabelToSlug(name) : `card_${actorLabelToSlug(name)}`);
+
 export const creatureFacts = (): Record<string, ActorFacts> =>
     Object.fromEntries(
-        PAGES.map((p): [string, ActorFacts] => {
-            const seenWhen = metWhen(p);
-            return [actorLabelToSlug(p.name), {
-                name: p.name,
-                ...(NO_PICTURE.includes(p.name) ? {} : { picture: actorLabelToSlug(p.name) }),
-                ...(seenWhen ? { seenWhen } : {}),
-                where: [p.where],
-                tip: p.tip,
-                filters: { place: [...alsoIn(p.also), ...openings(p.lives).map(o => courseOf(o.area).id)], ...(p.boss ? { kind: ['boss'] } : {}) },
-            }];
-        }),
+        PAGES.map((p): [string, ActorFacts] => [actorLabelToSlug(p.name), {
+            name: p.name,
+            ...(NO_PICTURE.includes(p.name) ? {} : { picture: pictureId(p.name) }),
+            seenWhen: metWhen(p),
+            where: [p.where],
+            tip: p.tip,
+            filters: { place: [...alsoIn(p.also), ...openings(p.lives).map(o => courseOf(o.area).id)], ...(p.boss ? { kind: ['boss'] } : {}) },
+        }]),
     );
 
 /** The creatures the Map names and the pages that tell of them are one list, but for two that the game keeps as parts of the scenery, in none of the lists read. */

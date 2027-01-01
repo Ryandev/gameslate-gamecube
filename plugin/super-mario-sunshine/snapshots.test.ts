@@ -85,7 +85,7 @@ describe.runIf(DIR)('against the screen', () => {
         expect(set(FIRST_BLUE, AREAS_WITH_BLUE * BLUE_COINS_AN_AREA)).toBe(state.counters?.['blueCoins']);
     });
 
-    it.each(names.filter(n => seenIn(n).phase === 'in_stage'))('SUNSHINE-24: %s: no creature the episode has none of, and no more than it has', name => {
+    it.each(names.filter(n => seenIn(n).phase === 'in_stage'))('SUNSHINE-24: %s: no kind of creature the episode has none of, and in Bianco Hills’ third no more of one than it has', name => {
         const { enemies, locationId, counters } = stateIn(name);
         const found = new Map<string, number>();
         for (const { label } of enemies ?? []) found.set(label, (found.get(label) ?? 0) + 1);
@@ -104,7 +104,7 @@ describe.runIf(DIR)('against the screen', () => {
         expect((stateIn(name).enemies ?? []).map(e => e.label)).toEqual(expect.arrayContaining(seenIn(name).foes ?? []));
     });
 
-    it.each(names.filter(n => seenIn(n).drawn))('SUNSHINE-24: %s: each one drawn stands where it is read, seen from behind him', name => {
+    it.each(names.filter(n => seenIn(n).drawn))('SUNSHINE-24: %s: each one drawn is in the direction one is read, seen from behind him', name => {
         const { drawn } = seenIn(name);
         if (!drawn) throw new Error(`${name} has nothing drawn`);
         const him = placeOf(name);
@@ -123,6 +123,13 @@ describe.runIf(DIR)('against the screen', () => {
         let least = Infinity;
         for (let turn = 0; turn < 360; turn++) for (let back = 300; back <= 1300; back += 100) for (let lens = 500; lens <= 1400; lens += 50) least = Math.min(least, offBy(turn, back, lens));
         expect(least).toBeLessThan(CLOSE_PX);
+    });
+
+    it('SUNSHINE-25: the support table says a boss was seen only if one the Map counts as a boss was', () => {
+        const bosses = names.filter(n => (stateIn(n).enemies ?? []).some(e => e.boss && (seenIn(n).foes ?? []).includes(e.label)));
+        const { features } = z.object({ features: z.object({ 'map.bosses': z.object({ state: z.string() }) }) }).parse(JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'support.json'), 'utf8')));
+        if (features['map.bosses'].state !== 'no') expect(bosses).not.toEqual([]);
+        else expect(bosses).toEqual([]);
     });
 
     it.each(names.filter(n => seenIn(n).sprayedSince))('SUNSHINE-12: %s: the water went down, and what the tank holds did not', name => {

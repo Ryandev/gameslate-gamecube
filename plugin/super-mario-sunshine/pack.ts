@@ -10,21 +10,23 @@ import { walkthrough } from './guide/walkthrough.js';
 import { ICON, LOGO, plateOf, YOSHI_ITEM } from './icons.js';
 import { EPISODE_COUNTER, FLAG_SET } from './flags.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
-import { SUNSHINE_GAME_ID, SUNSHINE_MENUS_ID } from './source.js';
-import { AREA, episodesOf, PLACES } from './stages.js';
+import { SUNSHINE_GAME_ID } from './source.js';
+import { AREA, episodesOf, PLACES, SUNSHINE_MENUS_ID } from './stages.js';
 import { episodeWords } from './words.js';
 
 const SHINES_IN_ALL = 120;
 const BLUE_COINS_IN_ALL = 240;
 
 const PLAYING: Condition = { not: { at: SUNSHINE_MENUS_ID } };
-/** Questions of the game's own for the chat; none in the menus. */
+/**
+ * Questions of the game's own for the chat; none in the menus. The app shows four at most, its own "Next step here" last:
+ * the one with a time of its own comes first, and only three always hold.
+ */
 const CHIPS: Catalogue['chips'] = [
-    { id: 'how-here', label: 'How do I get on here?', prompt: 'In Super Mario Sunshine I am in {location}. What do I do here for my next Shine Sprite, one hint at a time?', when: PLAYING },
+    { id: 'trade', label: 'Are my blue coins worth a trip?', prompt: 'In Super Mario Sunshine I have {counter:blueCoinsToTrade} blue coins to trade. What do I get for them, where, and what else can I do on the way?', when: { counter: TO_TRADE, gte: 10 } },
     { id: 'blue-coins-here', label: 'Where do I look for blue coins here?', prompt: 'In Super Mario Sunshine I am in {location}. What kinds of place hide blue coins here, and which of those haven’t I found? Please name one at a time.', when: PLAYING },
     { id: 'beat-it', label: 'How do I beat what is near me?', prompt: 'In Super Mario Sunshine I am in {location}. How do I beat the enemies near me with the nozzle I have?', when: PLAYING },
     { id: 'hundred', label: 'Where do 100 coins come easiest?', prompt: 'In Super Mario Sunshine I am in {location} and have {counter:coins} coins. Where do I find enough here for the Shine Sprite for 100 coins?', when: PLAYING },
-    { id: 'trade', label: 'Are my blue coins worth a trip?', prompt: 'In Super Mario Sunshine I have {counter:blueCoinsToTrade} blue coins to trade. What do I get for them, where, and what else can I do on the way?', when: { counter: TO_TRADE, gte: 10 } },
 ];
 
 export const catalogue: Catalogue = {
@@ -34,7 +36,7 @@ export const catalogue: Catalogue = {
         { id: ICON.hover, label: 'Hover Nozzle', icon: ICON.hover, revealWhen: sinceIn(AREA.plaza) },
         { id: ICON.rocket, label: 'Rocket Nozzle', icon: ICON.rocket, revealWhen: nozzleMet('rocket') },
         { id: ICON.turbo, label: 'Turbo Nozzle', icon: ICON.turbo, revealWhen: nozzleMet('turbo') },
-        { id: YOSHI_ITEM, label: 'Yoshi', short: 'Yoshi', revealWhen: sinceYoshi },
+        { id: YOSHI_ITEM, label: 'Yoshi', icon: YOSHI_ITEM, revealWhen: sinceYoshi },
     ],
     counters: [
         { id: 'health', label: 'Health', role: 'health', max: 'healthMax' },

@@ -110,8 +110,8 @@
       "seen": "Seen in the running game in three places, each where it stands."
     },
     "map.enemyPictures": {
-      "state": "yes",
-      "seen": "Drawn from the disc’s own models: 44 of the 45 kinds."
+      "state": "partial",
+      "note": "Drawn from the disc’s own models, 44 of the 45 kinds, on the cards and in the Manual. The marks on the Map stay plain."
     },
     "map.enemyHealthBars": {
       "state": "no"
@@ -121,8 +121,7 @@
       "seen": "Each kind the Map marks opens a card that says how it is beaten."
     },
     "map.bosses": {
-      "state": "partial",
-      "note": "Live, while the fight is on. One was seen right in the running game; the others are not seen in play."
+      "state": "no"
     },
     "map.bossTips": {
       "state": "yes",
@@ -289,7 +288,7 @@
     },
     "chat.suggestions": {
       "state": "yes",
-      "seen": "Five questions of the game’s own."
+      "seen": "Four questions of the game’s own, one of them while there are ten blue coins to trade."
     },
     "chat.hints": {
       "state": "yes",

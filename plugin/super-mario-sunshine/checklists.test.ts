@@ -2,7 +2,7 @@ import { evaluate, getCounterView, progressCountProblems, type Condition, type S
 import { describe, expect, it } from 'vitest';
 import { stateWith, steps, story } from './fixtures/story.js';
 import { blueCoinFlag, flagSet, SHINES, visitedFlag } from './flags.js';
-import { FOUND } from './found.js';
+import { FOUND, TO_TRADE } from './found.js';
 import { checklists } from './guide/checklists.js';
 import { creatureFacts } from './guide/creature-notes.js';
 import { itemGuide } from './guide/item-guide.js';
@@ -131,5 +131,16 @@ describe('a step’s picture and needs', () => {
     it('SUNSHINE-36: the questions for the chat are the game’s own, and wait for a game', () => {
         expect(catalogue.chips.length).toBeGreaterThanOrEqual(3);
         for (const c of catalogue.chips) expect(c.when, c.id).toBeDefined();
+    });
+
+    it('SUNSHINE-36: the one with a time of its own is the first of four, and without it the app’s own "Next step here" has a place', () => {
+        const SHOWN_AT_MOST = 4;
+        const offered = (toTrade: number) => {
+            const state = stateWith([]);
+            return catalogue.chips.filter(c => c.when && evaluate(c.when, { ...state, counters: { ...state.counters, [TO_TRADE]: toTrade } }) === 'met').map(c => c.id);
+        };
+        expect(offered(10)).toHaveLength(SHOWN_AT_MOST);
+        expect(offered(10)[0]).toBe('trade');
+        expect(offered(9)).toHaveLength(SHOWN_AT_MOST - 1);
     });
 });

@@ -1,5 +1,5 @@
 import type { Catalogue, ReferenceSection } from '@mabelguide/sdk';
-import { ICON } from '../icons.js';
+import { ICON, YOSHI_ITEM } from '../icons.js';
 import { nozzleMet, sinceYoshi } from './conditions.js';
 import { CREATURE_LIST } from './creature-notes.js';
 import { ON_SCREEN } from './screen.js';
@@ -80,7 +80,7 @@ const NOZZLES: ReferenceSection = {
         { id: 'hover', title: 'Hover Nozzle', icon: ICON.hover, summary: 'Holds Mario up for a moment, to cross a gap or put a landing right. It wets what is under him as well.', where: 'Blue boxes. You start with it.' },
         { id: 'rocket', title: 'Rocket Nozzle', icon: ICON.rocket, summary: 'Hold the spray button until it goes: a blast straight up. It works in the air and under water too, and takes a good part of the tank.', where: 'Red boxes.', revealWhen: nozzleMet('rocket') },
         { id: 'turbo', title: 'Turbo Nozzle', icon: ICON.turbo, summary: 'A dash across ground or water, fast enough to break through doors. Jump during it to fly far.', where: 'Grey boxes.', revealWhen: nozzleMet('turbo') },
-        { id: 'yoshi', title: 'Yoshi', summary: 'Eats enemies and fruit, flutters when you hold the jump button, and spits juice that clears orange slime, which water can’t. He vanishes in deep water and when his juice runs out, so keep him fed.', notes: ['Bananas and coconuts turn him pink, pineapples and papayas orange, durians and peppers purple. A sprayed fish becomes a block: a pink one rises, a purple one goes sideways and an orange one stays where it is.'], where: 'An egg wants the fruit shown over it.', revealWhen: sinceYoshi },
+        { id: 'yoshi', title: 'Yoshi', icon: YOSHI_ITEM, summary: 'Eats enemies and fruit, flutters when you hold the jump button, and spits juice that clears orange slime, which water can’t. He vanishes in deep water and when his juice runs out, so keep him fed.', notes: ['Bananas and coconuts turn him pink, pineapples and papayas orange, durians and peppers purple. A sprayed fish becomes a block: a pink one rises, a purple one goes sideways and an orange one stays where it is.'], where: 'An egg wants the fruit shown over it.', revealWhen: sinceYoshi },
     ],
 };
 

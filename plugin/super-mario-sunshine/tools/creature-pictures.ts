@@ -1,4 +1,4 @@
-import { actorLabelToSlug, Bytes, guard, guardNotNull, type AssetOutput } from '@mabelguide/sdk';
+import { Bytes, guard, guardNotNull, type AssetOutput } from '@mabelguide/sdk';
 import { decodeBti, type RgbaImage } from '../../gamecube/bti.js';
 import type { GcDisc } from '../../gamecube/disc.js';
 import { readJ3d, type J3dModel, type ModelMaterial, type ModelVertex } from '../../gamecube/j3d.js';
@@ -7,6 +7,8 @@ import { untexturedColour, type Rgba, type TevSetup } from '../../gamecube/tev.j
 import { bakedTexture, meanTexel } from '../../wind-waker/tools/scenery.js';
 import { renderStill } from '../../wind-waker/tools/still.js';
 import { litEnd, type ActorModel } from '../../wind-waker/tools/token.js';
+import { pictureId } from '../guide/creature-notes.js';
+import { YOSHI_ITEM } from '../icons.js';
 import { CREATURE_MODELS, type CreatureModel } from './creature-models.js';
 
 /*
@@ -76,7 +78,7 @@ function plainColour(model: J3dModel, mat: ModelMaterial, tev: TevSetup, light: 
     });
 }
 
-function creatureModel(model: J3dModel, look: CreatureModel): ActorModel {
+function creatureModel(model: J3dModel, look: Omit<CreatureModel, 'scene'>): ActorModel {
     const level = look.light ?? LIGHT;
     const light: Rgba = [level, level, level, 255];
     const looks = model.materials.map(mat => {
@@ -106,7 +108,7 @@ function creatureModel(model: J3dModel, look: CreatureModel): ActorModel {
 }
 
 /** One creature's picture, from the files of a stage it is in. */
-export function drawCreature(files: RarcFiles, look: CreatureModel): RgbaImage {
+export function drawCreature(files: RarcFiles, look: Omit<CreatureModel, 'scene'>): RgbaImage {
     const own = getArchiveFile(files, `${look.model}.bmd`);
     const file = look.wears === undefined ? own : dressed(own, getArchiveFile(files, look.wears));
     /* a model that can be dirty looks its slime up first and its own picture second */
@@ -119,7 +121,10 @@ export function drawCreature(files: RarcFiles, look: CreatureModel): RgbaImage {
     return still;
 }
 
-const output = (name: string, { width, height, pixels }: RgbaImage): AssetOutput => ({ kind: 'image', id: actorLabelToSlug(name), width, height, pixels, purpose: 'actor', encoding: { format: 'webp', lossless: true } });
+const output = (id: string, purpose: 'actor' | 'icon', { width, height, pixels }: RgbaImage): AssetOutput => ({ kind: 'image', id, width, height, pixels, purpose, encoding: { format: 'webp', lossless: true } });
+
+/** Yoshi, for what Mario has with him and the Manual: the disc has no small picture of him, but it has his model. */
+export const yoshiPicture = (disc: GcDisc): AssetOutput => output(YOSHI_ITEM, 'icon', drawCreature(readArchive(disc.read('data/yoshi.szs')), { model: 'yoshi_model' }));
 
 export function buildCreaturePictures(disc: GcDisc): AssetOutput[] {
     const archive = (scene: string): RarcFiles => readArchive(disc.read(`data/scene/${scene}.szs`));
@@ -127,6 +132,6 @@ export function buildCreaturePictures(disc: GcDisc): AssetOutput[] {
     /* a stage's file at a time: together they don't fit */
     return [...scenes].flatMap(scene => {
         const files = archive(scene);
-        return Object.entries(CREATURE_MODELS).flatMap(([name, look]) => (look.scene === scene ? [output(name, drawCreature(files, look))] : []));
+        return Object.entries(CREATURE_MODELS).flatMap(([name, look]) => (look.scene === scene ? [output(pictureId(name), 'actor', drawCreature(files, look))] : []));
     });
 }

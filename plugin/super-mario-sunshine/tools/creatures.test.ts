@@ -1,13 +1,17 @@
 import fs from 'node:fs';
-import { actorLabelToSlug, type InputFile } from '@mabelguide/sdk';
+import { evaluate, type InputFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../../tools/local-env.mjs';
 import { openGcDisc } from '../../gamecube/disc.js';
 import { getArchiveFile, readArchive } from '../../gamecube/rarc.js';
-import { NO_PICTURE, PAGES } from '../guide/creature-notes.js';
+import { stateWith } from '../fixtures/story.js';
+import { COURSES } from '../guide/courses.js';
+import { metWhen, NO_PICTURE, PAGES, pictureId } from '../guide/creature-notes.js';
+import { shineOf } from '../shines.js';
+import { YOSHI_ITEM } from '../icons.js';
 import { AREA, episodesOf, findPlace } from '../stages.js';
 import { CREATURE_MODELS, type CreatureModel } from './creature-models.js';
-import { buildCreaturePictures, dressed, painted } from './creature-pictures.js';
+import { buildCreaturePictures, dressed, painted, yoshiPicture } from './creature-pictures.js';
 import { sceneNodes, stageScenes } from './scene.js';
 
 const DISC = findLocalEnv('SUNSHINE_DISC');
@@ -85,12 +89,19 @@ const NOT_TOLD: Readonly<Record<string, string>> = {
     DemoCannon: 'the cannon Mario rides',
     LimitKoopaJr: 'the same son of Bowser’s',
 };
+/** The plaza's step that comes before any course. */
+const SQUARE_CLEANED = 0x384;
 /** Fought in a stage of its own, which the disc gives no episode: the episode its way opens in, by the guide. */
 const IN_AN_ARENA: Readonly<Record<string, Readonly<Record<string, number>>>> = {
     'Petey Piranha': { bianco: 2 },
     'Gooper Blooper': { ricco: 1 },
     'Mecha Bowser': { pinna: 1 },
     'King Boo': { sirena: 5 },
+    /* what his reels send */
+    'Strollin’ Stu': { sirena: 5 },
+    Poink: { sirena: 5 },
+    Blooper: { sirena: 5 },
+    'Bob-omb': { sirena: 5 },
     'Eely-Mouth': { noki: 4 },
 };
 
@@ -154,9 +165,41 @@ describe.skipIf(!DISC)('the player’s own disc', () => {
         expect(unknown).toEqual([]);
     });
 
+    it('SUNSHINE-40: whoever stands in a scene has met each creature it has', { timeout: TIMEOUT_MS }, () => {
+        const image = disc();
+        const arena = new Map(Object.values(IN_AN_ARENA).flatMap(at => Object.entries(at)));
+        const idOf = new Map<number, string>(Object.entries(AREA).map(([id, area]) => [area, id]));
+        let looked = 0;
+        const unmet = stageScenes(image.read('data/stageArc.bin')).flatMap((scenes, stage) => scenes.flatMap((scene, n) => {
+            const place = findPlace(stage, n);
+            if (!scene || !place) return [];
+            const types = new Set(sceneNodes(getArchiveFile(readArchive(image.read(`data/scene/${scene}.szs`)), 'map/scene.bin')).map(x => x.type));
+            const course = COURSES.find(c => c.area === place.area);
+            /* what the episode asks for, and nothing more: not even the mark of having been here */
+            const first = (episodesOf(place, n)?.[0] ?? (place.id.endsWith('-arena') ? (arena.get(idOf.get(place.area) ?? '') ?? 1) - 1 : 0));
+            const won = course ? [SQUARE_CLEANED, ...Array.from({ length: first }, (_, i) => shineOf(course.course, i + 1))] : [];
+            const state = stateWith(won, [stage, n]);
+            return PAGES.filter(p => SCENE_NAMES[p.name]?.some(t => types.has(t))).flatMap(p => {
+                looked++;
+                return evaluate(metWhen(p), state) === 'met' ? [] : [`${place.id} ${n}: ${p.name}`];
+            });
+        }));
+        expect(looked).toBeGreaterThan(PAGES.length);
+        expect(unmet).toEqual([]);
+    });
+
+    it('SUNSHINE-14: has Yoshi’s model, which makes his picture', () => {
+        const made = yoshiPicture(disc());
+        if (made.kind !== 'image') throw new Error('no picture');
+        expect(made).toMatchObject({ id: YOSHI_ITEM, purpose: 'icon' });
+        const pixels = Array.from({ length: made.width * made.height }, (_, i) => made.pixels.subarray(i * 4, i * 4 + 4)).filter(p => (p[3] ?? 0) > 200);
+        const green = pixels.filter(([r = 0, g = 0, b = 0]) => g > r * 1.3 && g > b * 1.3);
+        expect(green.length / pixels.length).toBeGreaterThan(0.3);
+    });
+
     it('SUNSHINE-28: gives every picture, each with something on it', { timeout: TIMEOUT_MS }, () => {
         const made = buildCreaturePictures(disc());
-        expect(made.map(o => o.id).sort()).toEqual(PAGES.filter(p => !NO_PICTURE.includes(p.name)).map(p => actorLabelToSlug(p.name)).sort());
+        expect(made.map(o => o.id).sort()).toEqual(PAGES.filter(p => !NO_PICTURE.includes(p.name)).map(p => pictureId(p.name)).sort());
         for (const o of made) {
             if (o.kind !== 'image') throw new Error(`${o.id} is no picture`);
             const drawn = o.pixels.filter((v, i) => i % 4 === 3 && v > 200).length;

@@ -8,10 +8,9 @@ import { foundIn } from './found.js';
 import { nextFlags } from './guide/next.js';
 import { EPISODE_COUNTER, FLAG_BYTES, FLAG_SET } from './flags.js';
 import { ICON, YOSHI_ITEM } from './icons.js';
-import { findPlace, SUNSHINE_US_BUILD } from './stages.js';
+import { findPlace, SUNSHINE_US_BUILD, SUNSHINE_MENUS_ID } from './stages.js';
 
 export const SUNSHINE_GAME_ID = 'super-mario-sunshine';
-export const SUNSHINE_MENUS_ID = 'menus';
 
 const VEC_BYTES = 12;
 const WORD_BYTES = 4;

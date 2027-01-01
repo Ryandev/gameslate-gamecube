@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Super Mario Sunshine](README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), rivals/players | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (7), chips, hints, wayfind UI |
 
-**4 stars: 84%**
+**4 stars: 82%**
 
-Map 20 of 32, Items 7 of 8, Missions 5 of 6, Manual 14 of 14, Chat 3 of 3
+Map 19 of 32, Items 7 of 8, Missions 5 of 6, Manual 14 of 14, Chat 3 of 3
 
 Not in this game: Level and experience (There are no levels or experience); Optional bosses (Every boss is part of the story); Timeline or best results (The game has no timetable of events)
 
@@ -59,7 +59,8 @@ only the places' names and numbers are here.
   objects.
 - **Which file each episode is** comes from the disc's own list, read as Build runs; none of it is here.
 - **How a map opens:** its page ends a little past where Mario can go and the pins, so the place fills the Map.
-- **Pictures:** coins, Shine Sprites, nozzles and the title are the disc's, each pin's on a pale plate.
+- **Pictures:** coins, Shine Sprites, nozzles and the title are the disc's, each pin's on a pale plate. Yoshi has no small
+  picture there, so his is drawn from his model.
 
 ## Vitals, Inventory, Missions & Reference
 
@@ -72,7 +73,8 @@ only the places' names and numbers are here.
   blue coins left to trade.
 - **Lists:** each count by place opens what is left of it. The blue coins' are made from the disc as the maps are, under the
   episodes that have them ("Bianco Hills, episodes 3 to 8"); below the Everything level a coin left to find is a "?" there.
-- **Hints and questions:** three hints for each step of the story, for the chat, and five questions of the game's own.
+- **Hints and questions:** three hints for each step of the story, for the chat, and four questions of the game's own, one of
+  them while there are ten blue coins to trade.
 - **People:** Peach, Toadsworth and the raccoons who take blue coins have a pin; the islanders don't.
 - **Enemies and bosses:** marked on the Map where the game has them now, known by the class the game makes each of: 43 kinds,
   12 of them bosses; the Great Electro-Koopa, which the game keeps as a part of the Ferris wheel, has its card alone. Seven
@@ -80,7 +82,8 @@ only the places' names and numbers are here.
   in one blow or by a trick, and their cards say so.
 - **Manual:** the pad, the moves, the nozzles and the screen; the story so far, what came before and who is who; and the 45
   kinds of enemy and boss by place, each with how it is beaten and, but for one, a picture drawn from the disc's own
-  model. Each waits until an episode that has it is open, by the episodes the disc places it in.
+  model. The marks on the Map stay plain; `ON_THE_MAP` in `guide/creature-notes.ts` puts the pictures there. Each waits
+  until an episode that has it is open, by the episodes the disc places it in.
 
 ## Caveats
 
@@ -91,8 +94,8 @@ screen, and not every value changed there. [Limitations](#limitations) has the r
   saves, and the counts with the screen on three; none was seen to change in a running game.
 - **Coins (untested):** coins and red coins going up. Only none of either was seen.
 - **Turbo and Yoshi (untested):** Inventory's Turbo Nozzle, and Yoshi with his juice.
-- **Bosses (untested):** the piranha made of slime at the plaza's dock stood where its mark is, unhurt; no boss's bar has been
-  seen to go down, and no other boss and no runner has been on a screen. Other enemies were right in three places.
+- **Bosses (untested):** none of the 12 the Map marks has been on a screen, nor has a bar been seen to go down. Ordinary
+  enemies were right in three places, the piranha made of slime at the plaza's dock among them.
 - **Places (untested):** every place but Delfino Plaza, Bianco Hills, Ricco Harbor and Gelato Beach, and the episode inside the
   park, the hotel and the casino.
 - **The story's steps (untested):** Next past the first courses, the plaza under water included. It was played through on
@@ -140,12 +143,12 @@ Sprites and 52 blue coins, 30 of them traded:
   off whole in one run; no coin was at the statue when he got there, some 20 seconds later.
 
 **A third night** (2027-01-01, the same way, six runs, 7 more dumps in the same test) added a third save, with 3 Shine Sprites and
-1 blue coin, for the boss at the plaza's dock:
+1 blue coin, for the piranha made of slime at the plaza's dock:
 
 - **Seen right:** his health, 7, 6, 5, 4 and 2 of 8 as the sun on the screen has as many rays, down to none as he falls, and 8
   again after; the piranha made of slime at the dock, before it rises and as it does, and two Swoopin' Stus beside him; on Gelato
-  Beach's episode 4, six Cataquacks each within 8 pixels of where it is drawn; Ricco Harbor's episode 2, and its painted M on
-  the wall where the pin is; 4 Shine Sprites and 2 blue coins there, 41 and 22 to trade on the beach.
+  Beach's episode 4, six Cataquacks, each in the direction one is read, within 8 pixels across the picture (how far off and
+  how high isn't checked); Ricco Harbor's episode 2, and its painted M on the wall where the pin is; 4 Shine Sprites and 2 blue coins there, 41 and 22 to trade on the beach.
 - **Tried and not got:** a hit on the piranha, which beat him; the harbor's blue coin, its M hit by too little water.
 
 **The first night's save** is `20747` below without its first 272 bytes, a card file as Dolphin takes it (sha1

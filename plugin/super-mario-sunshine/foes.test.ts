@@ -4,10 +4,11 @@ import { RUNNER, UNSEEN } from './addresses.js';
 import { CREATURE_OF, CREATURES, PETEY, RUNNER_TABLE, SHADOW_MARIO } from './creatures.js';
 import { fakeSunshineMem1, fakeSunshineMemory, type FakeFoe, type FakeSunshine } from './fixtures/fake-sunshine.js';
 import { visitedFlag } from './flags.js';
-import { buildCreatureNotes, creatureFacts, NO_MARK, PAGES } from './guide/creature-notes.js';
+import { buildCreatureNotes, creatureFacts, metWhen, NO_MARK, NO_PICTURE, ON_THE_MAP, openings, PAGES } from './guide/creature-notes.js';
+import { COURSES } from './guide/courses.js';
 import { shineOf } from './shines.js';
 import { readSunshineRaw, sunshineState } from './source.js';
-import { AREA } from './stages.js';
+import { AREA, PLACES } from './stages.js';
 import { stateWith } from './fixtures/story.js';
 
 function decode(f: FakeSunshine): GameState {
@@ -142,8 +143,8 @@ describe('the cards', () => {
         if (made.kind !== 'notes') throw new Error('no notes');
         const { actors } = ActorNotesFileSchema.parse(JSON.parse(made.json));
         expect(Object.values(actors).filter(a => !a.tip || !a.where?.length)).toEqual([]);
-        /* only what waits before the first course is told from the start */
-        expect(Object.values(actors).filter(a => !a.seenWhen).map(a => a.name)).toEqual(['Piranha made of slime', 'Swoopin’ Stu']);
+        /* the app takes one without for a creature not met, and asks before it says where it lives */
+        expect(Object.values(actors).filter(a => !a.seenWhen).map(a => a.name)).toEqual([]);
         expect(PAGES.map(p => p.name).filter(n => !NO_MARK.includes(n)).sort()).toEqual(CREATURES.map(c => c.name).sort());
         expect(PAGES.filter(p => p.boss && !NO_MARK.includes(p.name)).map(p => p.name).sort()).toEqual(CREATURES.filter(c => c.boss).map(c => c.name).sort());
         for (const c of CREATURES) expect(Object.keys(actors), c.name).toContain(one(c.name, { hits: 1, full: 3, teeth: [9, 9, 9, 9, 9, 9, 9, 9], broken: 0, split: 0 })?.notes ?? 'nothing');
@@ -153,15 +154,37 @@ describe('the cards', () => {
         const facts = creatureFacts();
         const named = (id: string, flags: readonly number[]) => {
             const when = facts[id]?.seenWhen;
-            return when === undefined || evaluate(when, stateWith(flags)) === 'met';
+            return when !== undefined && evaluate(when, stateWith(flags)) === 'met';
         };
         const start = [visitedFlag(AREA.plaza), visitedFlag(AREA.bianco)];
-        expect(named('swoopin_stu', [])).toBe(true);
+        expect(named('swoopin_stu', start)).toBe(true);
         expect(named('petey_piranha', start)).toBe(false);
         expect(named('petey_piranha', [...start, shineOf(0, 1)])).toBe(true);
         expect(named('petey_piranha', [shineOf(0, 6)])).toBe(true);
         expect(named('king_boo', [...start, shineOf(0, 1)])).toBe(false);
         expect(named('bowser', [visitedFlag(AREA.corona)])).toBe(true);
         expect(named('bowser', start)).toBe(false);
+    });
+
+    it('SUNSHINE-40: who stands where one lives has met it, before the save says a word', () => {
+        const where = (page: (typeof PAGES)[number], flags: readonly number[], running: readonly [number, number]) => [page.name, evaluate(metWhen(page), stateWith(flags, running))];
+        for (const page of PAGES) for (const { area, episode } of openings(page.lives)) {
+            const stage = PLACES.find(p => p.area === area)?.stage ?? -1;
+            const course = COURSES.find(c => c.area === area)?.course ?? -1;
+            const won = Array.from({ length: episode - 1 }, (_, i) => shineOf(course, i + 1));
+            expect(where(page, won, [stage, episode - 1]), `${area}, ${episode}`).toEqual([page.name, 'met']);
+        }
+        const [AIRSTRIP_STAGE, PLAZA_STAGE, MOUNTAIN_STAGE, TOP_STAGE] = [0, 1, 52, 60];
+        const met = (name: string, stage: number, scene: number) => evaluate(creatureFacts()[name]?.seenWhen ?? { any: [] }, stateWith([], [stage, scene]));
+        for (const stage of [AIRSTRIP_STAGE, PLAZA_STAGE]) expect(met('piranha_made_of_slime', stage, 0)).toBe('met');
+        expect([met('shadow_mario', PLAZA_STAGE, 0), met('shadow_mario', PLAZA_STAGE, 1)]).toEqual(['unmet', 'met']);
+        expect([met('lava_cheep_cheep', MOUNTAIN_STAGE, 0), met('bowser', TOP_STAGE, 0), met('bowser', PLAZA_STAGE, 8)]).toEqual(['met', 'met', 'unmet']);
+    });
+
+    it('SUNSHINE-28: the Map draws the picture that has a creature’s own id, so none has it while the switch is off', () => {
+        const ids = Object.entries(creatureFacts()).flatMap(([id, { picture }]) => (picture === undefined ? [] : [[id, picture]]));
+        expect(ids).toHaveLength(PAGES.length - NO_PICTURE.length);
+        expect(new Set(ids.map(([, picture]) => picture)).size).toBe(ids.length);
+        expect(ids.filter(([id, picture]) => id === picture)).toHaveLength(ON_THE_MAP ? ids.length : 0);
     });
 });
