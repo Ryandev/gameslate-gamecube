@@ -103,8 +103,8 @@
         },
         "map.enemyPictures": {
             "state": "partial",
-            "count": { "have": 25, "of": 26, "missing": ["Goolix"] },
-            "note": "Each kind's mark is its own picture, built from the disc's models. Goolix, clear as water, keeps the plain mark."
+            "count": { "have": 15, "of": 17, "missing": ["Sheargrubs", "Wollywogs"] },
+            "note": "Those two pages are of two kinds each, and each kind has its own. Of the bosses, Goolix has none."
         },
         "map.enemyHealthBars": {
             "state": "yes",

@@ -111,8 +111,8 @@
     },
     "map.enemyPictures": {
       "state": "partial",
-      "count": { "have": 42, "of": 45, "missing": ["Phantamanta", "Bees", "Great Electro-Koopa"] },
-      "note": "Each mark is its own picture. Phantamanta’s model is only bones: a plain mark. The other two have no mark at all."
+      "count": { "have": 32, "of": 32 },
+      "note": "Bees never have a mark. Of the bosses Phantamanta has no picture. Not seen beside the running game."
     },
     "map.enemyHealthBars": {
       "state": "no"

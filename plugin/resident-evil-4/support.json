@@ -112,8 +112,8 @@
         },
         "map.enemyPictures": {
             "state": "no",
-            "count": { "have": 24, "of": 24 },
-            "note": "Built for all 24 and tested, but the marks have not been seen beside the running game yet."
+            "count": { "have": 15, "of": 15 },
+            "note": "Built and tested, the nine bosses’ too, but the marks have not been seen beside the running game yet."
         },
         "map.enemyHealthBars": {
             "state": "no",
