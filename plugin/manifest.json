@@ -2,7 +2,7 @@
   "id": "gamecube",
   "name": "GameCube",
   "author": "Ryandev",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "minSdk": "0.65.0",
   "sdkApi": 5,
   "credits": [
@@ -242,7 +242,7 @@
     },
     {
       "id": "paper-mario-ttyd",
-      "mapsSince": "0.9.1",
+      "mapsSince": "0.19.0",
       "title": "Paper Mario: The Thousand-Year Door",
       "aliases": [
         "ttyd"
