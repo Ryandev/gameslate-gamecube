@@ -43,6 +43,8 @@ export interface FakeTtyd {
     sequence?: number;
     map?: string;
     story?: number;
+    /** the Trouble Center's job in hand, and its count */
+    job?: readonly [no: number, count: number];
     /** the numbers of the saved flags that are set */
     flags?: readonly number[];
     /** null: no player object yet */
@@ -116,6 +118,7 @@ export function fakeTtydMem1(f: FakeTtyd = {}): Uint8Array {
         u32(SAVE + O.s_retraces, 4321);
         [...(f.map ?? 'gor_01')].forEach((c, i) => v.setUint8(SAVE + O.s_map + i - MEM1_START, c.charCodeAt(0)));
         u32(SAVE + O.s_story, f.story ?? 0);
+        (f.job ?? [0, 0]).forEach((n, i) => v.setUint8(SAVE + (i === 0 ? O.s_job : O.s_jobWork) - MEM1_START, n));
         for (const flag of f.flags ?? []) {
             const word = SAVE + O.s_flags + Math.floor(flag / 32) * 4;
             u32(word, (v.getUint32(word - MEM1_START) | (1 << flag % 32)) >>> 0);

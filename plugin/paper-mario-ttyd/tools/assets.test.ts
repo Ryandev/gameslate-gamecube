@@ -6,6 +6,7 @@ import { ttydPack } from '../pack.js';
 import { ROOMS } from '../rooms.js';
 import { toMap } from '../units.js';
 import { ttydExtractor } from './assets.js';
+import { inBytes } from './step-pins.js';
 
 const [WAYS, ITEM, SAVE, HEART, CHEST, PANEL, SHINE, BLOCK, BRICK, SHOP, HIDE] = [
     0x8007a50c, 0x800aa400, 0x80066dd4, 0x800670e4, 0x80067a4c, 0x80064944, 0x80066238, 0x8006663c, 0x8006598c, 0x800ef604, 0x80038468,
@@ -27,6 +28,7 @@ const DRAWN: FakeShape[] = [
 ];
 const WALKED: FakeShape[] = [street, back, house, door, { name: 'net', strip: floor(-2000, 2000, -3000, 0, 100) }];
 
+const STANDS = 0x80053158;
 const AREA: FakeArea = {
     rooms: { nok_00: 'enter', nok_01: 'enter2' },
     scripts: {
@@ -51,6 +53,8 @@ const AREA: FakeArea = {
             call(BLOCK, 'b2', -90, 60, 70, 121, 0, flag(54)),
             call(BRICK, 'k', -95, 60, 70, 50, 0, 0, flag(55)),
             call(SHOP, { own: 'shelf' }),
+            /* whose job is his room's */
+            call(STANDS, inBytes('836d8352836d835246'), 140, 0, 60),
             /* what only a job of the Trouble Center keeps track of, in the first and the last of its flags */
             call(ITEM, 'j0', 3, 300, 0, 50, 16, flag(5405), 0),
             call(CHEST, 'j1', 310, 0, 60, 0, 0, { own: 'gives' }, flag(5421)),

@@ -3,8 +3,9 @@ import type { Bytes, GameState } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import { Mem1Reader, Unread } from '../gamecube/mem1.js';
 import { TTYD_FIGHTERS, TTYD_OFFSETS as O, TTYD_PLANE, TTYD_SEQUENCE, TTYD_SIZES, TTYD_SYMBOLS } from './addresses.js';
-import { COOKED, countSet, FLAG_BYTES, FLAG_SET, SHINE_SPRITE_FLAGS, STAR_PIECE_FLAGS } from './flags.js';
+import { COOKED, countSet, FLAG_BYTES, FLAG_SET, JOB_WORK, SHINE_SPRITE_FLAGS, STAR_PIECE_FLAGS } from './flags.js';
 import { STORY } from './guide/story.js';
+import { COUNTED_JOBS, JOB, jobCountId, SOLVED } from './guide/troubles.js';
 import { BADGES, BOOTS, countId, CRYSTAL_STARS, HAMMERS, ITEMS, KEY_ITEMS, PARTNERS, rankId, TRICKS, wornId, type Named } from './items.js';
 import { foesIn, peopleIn, readBattle, readCharacters, type Battle, type Character } from './live.js';
 import { findRoom, TTYD_US_BUILD } from './rooms.js';
@@ -26,6 +27,8 @@ export interface TtydRaw {
     readonly story: number;
     /** the saved flags, eight to a byte, the first in the lowest bit */
     readonly flags: readonly number[];
+    /** the job of the Trouble Center he has taken, 0 for none, and how far its count is */
+    readonly job: { readonly no: number; readonly count: number };
     readonly player: { readonly at: Point3; readonly direction: number } | null;
     /** whoever is set up in the room, and while he fights, the fight */
     readonly characters: readonly Character[];
@@ -136,6 +139,7 @@ export function readTtydRaw(memory: GameMemory): TtydRaw | null {
                     map: mapNameIn(block),
                     story: block.readInt32BE(O.s_story),
                     flags: flagBytesIn(block),
+                    job: { no: block.readUInt8(O.s_job), count: block.readUInt8(O.s_jobWork) },
                     player: readPlayer(r),
                     characters: PLAYED.has(sequence) ? readCharacters(r) : [],
                     battle: sequence === TTYD_SEQUENCE.battle ? readBattle(r, save) : null,
@@ -166,6 +170,14 @@ function inventoryOf({ partners, keyItems, items, badges, worn }: Carried): stri
     });
     const carried = [...held(TRICKS, keyItems), ...upTo(BOOTS, keyItems), ...upTo(HAMMERS, keyItems), ...held(CRYSTAL_STARS, keyItems), ...held(KEY_ITEMS, keyItems), ...held(ITEMS, items), ...held(BADGES, badges)];
     return [...new Set([...joined, ...carried.map(t => t.id), ...held(BADGES, worn).map(wornId)])];
+}
+
+/** The jobs that ask for so many of a thing: the game counts only for the one in hand, and keeps that a job is done. */
+function jobCounts({ job, flags }: TtydRaw): Record<string, number> {
+    return Object.fromEntries([...COUNTED_JOBS].map(([no, target]) => {
+        const done = countSet(flags, { first: SOLVED + no, count: 1 }) === 1;
+        return [jobCountId(no), done ? target : job.no === no ? Math.min(job.count, target) : 0];
+    }));
 }
 
 const BEFORE_PLAY: ReadonlySet<number> = new Set([TTYD_SEQUENCE.logo, TTYD_SEQUENCE.title, TTYD_SEQUENCE.load, TTYD_SEQUENCE.demo]);
@@ -203,9 +215,11 @@ export function ttydState(raw: TtydRaw, asOf: number): GameState {
             shinesFound: countSet(raw.flags, SHINE_SPRITE_FLAGS),
             dishesCooked: countSet(raw.flags, COOKED),
             [STORY]: raw.story,
+            [JOB]: raw.job.no,
+            ...jobCounts(raw),
             ...Object.fromEntries(held(ITEMS, carried.items).map(item => [countId(item), carried.items.filter(no => no === item.no).length])),
         },
-        flagSets: { [FLAG_SET]: [...raw.flags] },
+        flagSets: { [FLAG_SET]: [...raw.flags], [JOB_WORK]: [raw.job.count] },
     };
     return { ...state, npcs: raw.battle ? [] : peopleIn(room.id, raw.characters, raw.story), enemies: foesIn(room.id, raw, { state, player: player.at }) };
 }

@@ -9,4 +9,5 @@ export const PIN_CATEGORIES = {
     shines: 'shines',
     badges: 'badges',
     items: 'items',
+    jobs: 'jobs',
 } as const;

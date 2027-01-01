@@ -22,8 +22,8 @@ export interface FakeFoes {
     fighters?: Readonly<Record<string, FakeFighter>>;
     /** each fight's groups, one of which is drawn by lot, and the fighters of each */
     fights?: readonly (readonly (readonly string[])[])[];
-    /** those set up in a room: their name, and the script they run when spoken to */
-    people?: Readonly<Record<string, readonly (readonly [name: string, talk: string])[]>>;
+    /** those set up in a room: their name, the script they run when spoken to, and the one they run as they are made */
+    people?: Readonly<Record<string, readonly (readonly [name: string, talk: string, first?: string])[]>>;
 }
 
 type TextOf = (value: string) => string;
@@ -73,9 +73,10 @@ export function placeFoes(b: Blob, textOf: TextOf, { fighters = {}, fights = [],
     b.w.u32(0);
     for (const [id, all] of Object.entries(people)) {
         b.place(id);
-        all.forEach(([name, talk], i) => {
+        all.forEach(([name, talk, first], i) => {
             const at = b.of(id) + i * 0x5c;
-            b.ref(textOf(name)).w.pad(at + 0x10);
+            b.ref(textOf(name)).w.pad(at + 0xc);
+            b.ref(first).w.pad(at + 0x10);
             b.ref(talk).w.pad(at + 0x5c);
         });
         b.w.u32(0);

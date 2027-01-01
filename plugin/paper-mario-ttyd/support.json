@@ -906,19 +906,18 @@
         },
         "map.pointsOfInterest": {
             "state": "partial",
-            "note": "Save blocks, heart blocks and shops. Inns, the cook, Merlon and the traders have no mark",
+            "note": "Save blocks, heart blocks, shops and the Trouble Center. Inns, the cook, Merlon and the traders have no mark",
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
                 "name": "TTYD-29: are what the pack has, with what is missing by name"
             },
             "count": {
-                "have": 3,
+                "have": 4,
                 "of": 8,
                 "from": "What stands still in a room and serves him",
                 "missing": [
                     "Inns",
-                    "The Trouble Center",
                     "Cooking",
                     "Making a partner stronger",
                     "Star Piece trading"
@@ -929,8 +928,8 @@
             "state": "yes",
             "seen": "Ways out, save and heart blocks, shops, Star Pieces, Shine Sprites, badges and items: each with a switch.",
             "count": {
-                "have": 392,
-                "of": 392
+                "have": 423,
+                "of": 423
             }
         },
         "map.clearsFound": {
@@ -951,21 +950,21 @@
             }
         },
         "map.nextMarked": {
-            "state": "no",
+            "state": "yes",
+            "seen": "Each found on the disc by what the step is about; all looked at on the rooms’ own pictures, 110 of them.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
             "count": {
-                "have": 13,
+                "have": 214,
                 "of": 218,
                 "missing": [
-                    "Walk to the back of the harbor",
-                    "Visit the professor on the east side",
-                    "Go down the pipe the professor uncovers",
-                    "Hit the blue switch in the big sewer room",
-                    "Glide to the great door",
-                    "Bring the map to the professor",
-                    "Cross the water to the first pipe",
-                    "Turn the bridge over",
-                    "Talk to the mayor of Petalburg",
-                    "Have the east gate opened"
+                    "Walk Bowser along his hall",
+                    "Run Bowser’s first stage",
+                    "Swim through Bowser’s second stage",
+                    "Run Bowser’s last stage"
                 ]
             }
         },
@@ -1171,275 +1170,100 @@
             }
         },
         "missions.stepPictures": {
-            "state": "no",
+            "state": "yes",
+            "seen": "The thing, the partner or the person it is about, from the disc.",
             "count": {
-                "have": 0,
+                "have": 196,
                 "of": 218,
                 "missing": [
-                    "Walk to the back of the harbor",
-                    "Visit the professor on the east side",
-                    "Go down the pipe the professor uncovers",
-                    "Hit the blue switch in the big sewer room",
-                    "Open the talking black chest",
-                    "Glide to the great door",
-                    "Bring the map to the professor",
-                    "Cross the water to the first pipe",
-                    "Turn the bridge over",
-                    "Talk to the mayor of Petalburg",
-                    "Have the east gate opened",
-                    "Beat the guard of the first gate",
-                    "Beat the two guards of the second gate",
-                    "Answer the stone statue",
-                    "Fetch a stone from each end of the passage",
-                    "Go back through the village to the bridge",
-                    "Put the stones in the two stone faces",
-                    "Go into Hooktail Castle",
-                    "Get through the hall of bones",
-                    "Unfold the stairs in the great hall",
-                    "Take the Black Key and get out",
-                    "Find the next key among the bones",
-                    "Unfold both bridges high in the great hall",
-                    "Look for a key in the storeroom",
-                    "Take the key over the stairwell",
-                    "Climb the tower and win the fight at its top",
-                    "Look round the princess’s room",
-                    "See who is behind the open door",
-                    "Walk Bowser along his hall",
-                    "Leave Petalburg by its left end",
-                    "Hold the star up before the great door",
-                    "Have the professor read the map",
                     "Follow the little stranger in the sewers",
-                    "Slip after him through the grate",
-                    "Take the pipe at the end of the hidden way",
-                    "Walk to the great tree",
-                    "Look for the house deep in the woods",
-                    "Find the lost Necklace",
-                    "Bring the Necklace to the house",
-                    "Blow the hidden door free",
-                    "Go into the tree",
-                    "Find where the elder is held",
-                    "Open the red cell",
-                    "Set the orb down in the pipe room",
-                    "Bring them through the bubbles to the next key",
-                    "Open the blue cell",
-                    "Set the orb down in the cage room",
-                    "Match the four rolling walls",
-                    "Break the floor of the cage room",
-                    "Ride the big platform down",
-                    "Get back to the entrance before time is up",
-                    "Stop the machine",
-                    "Let the princess answer the computer",
-                    "Run Bowser’s first stage",
-                    "Hold the second star up before the great door",
-                    "Ask the professor about the next star",
-                    "Get the cook to clear the way west",
-                    "Get in to see the boss of the west side",
-                    "Find the couple at the harbor",
-                    "Go back to the boss for your ticket",
-                    "Board the blimp",
                     "Sign up as a fighter",
                     "Win your first match",
-                    "Chase the runaway egg",
-                    "Fight your way up to the majors",
-                    "Look for the friend of a letter writer",
-                    "Go back to your first locker room and smash its big block",
-                    "Keep climbing the major league",
-                    "Look for a key on the plaza",
-                    "Search the storage room",
-                    "Listen in on the office",
-                    "Look behind a poster in the lobby",
-                    "Open the back of the storage room",
-                    "Fight for the title",
-                    "Go through the vent",
                     "Look in the manager’s desk",
-                    "Settle it in the ring",
-                    "Dress the princess up",
-                    "Ask the leader in disguise",
-                    "Take the news back to the computer",
-                    "Ask about the star as Bowser",
-                    "Fly back to Rogueport",
-                    "Hold the third star up before the great door",
-                    "Have the professor name the next place",
-                    "Get your name written on your clothes",
-                    "Go through the pipe to the dark village",
-                    "Get past the gatekeeper",
-                    "Find the shop’s lost key",
-                    "Open the black chest in the storeroom",
-                    "Blow the straw off the shed",
-                    "Clear the fallen tree",
-                    "Get past the boulder",
                     "Enter the steeple",
                     "Push the star-marked statue aside",
-                    "Get the key from the Boos",
                     "Climb to the bell",
-                    "Help the one who is crying",
-                    "Give her back what she lost",
-                    "Go in under the steeple",
-                    "Take the letter from the parrot’s room",
-                    "Tell him his name",
-                    "Finish it in the belfry",
-                    "Let the princess take the quiz",
-                    "Swim through Bowser’s second stage",
-                    "Leave Twilight Town",
-                    "Hold the fourth star up before the great door",
-                    "Hear what the professor has found out",
-                    "Talk to the rich man in the main square",
-                    "Meet him at the harbor",
                     "Ask the old sailor on the east side",
-                    "Ask the innkeeper about him",
-                    "Take the letter to the old sailor",
-                    "Set sail",
-                    "Join the others at the camp",
-                    "Help the sailor at the rope bridge",
-                    "Trade for a last drink",
-                    "Bring him the cola",
-                    "Tell Flavio about the skull rock",
-                    "Open the skull rock",
-                    "Raise the door in the waterfall room",
-                    "Find the Grotto Key",
-                    "Open the last black chest",
-                    "Open the floodgate",
-                    "Sail out through the waves",
                     "Board the black ship",
-                    "Blow a way out to the beach",
-                    "Get the ghost ship to sail",
-                    "Win the battle at sea",
-                    "Steal the disk as the princess",
-                    "Go back to the computer as the princess",
-                    "Look round Twilight Town as Bowser",
-                    "Sail home",
-                    "Hold the fifth star up before the great door",
-                    "Ask the professor where the train goes",
-                    "Ask the boss for a train ticket",
-                    "Fetch the couple from the island",
-                    "Find the lost ring",
-                    "Bring them to the boss",
-                    "Take the train",
-                    "Speak to the conductor",
-                    "Hear the cook’s complaint",
-                    "Look at the stain on the carpet",
-                    "Question the big Toad in cabin three",
-                    "Report to the detective",
-                    "Promise the birthday boy a present",
-                    "Ask how to get to the engineer",
-                    "Get the autograph",
-                    "Give the boy his autograph",
-                    "Help the conductor in the evening",
-                    "Meet the guest nobody sees",
-                    "Get the diary from the baggage car",
-                    "Bring the ghost her diary",
-                    "Take the conductor his blanket",
                     "Go to bed",
-                    "See what the businessman is missing",
-                    "Find a scrap of paper in the first cabins",
-                    "Show it to the businessman",
-                    "Wait for the thief in hiding",
                     "Catch him",
-                    "Get into the station",
-                    "Unfold the paper stairs by the entrance",
-                    "Find the key among the gears",
-                    "Look behind the poster",
-                    "Hit three switches the right number of times",
-                    "Open the chest over the office",
-                    "Take the Elevator Key",
-                    "Ride the lift and shake off the swarm",
                     "Lower the bridge",
                     "Sleep a second night",
                     "Look for the others in the morning",
-                    "Free the two in the baggage car",
                     "Clear the roof",
-                    "Read the notice in the square",
-                    "Go into the sanctum",
-                    "Look for the real star",
-                    "Tell the detective",
-                    "Go to the computer once more",
-                    "Run Bowser’s last stage",
-                    "Ride home",
-                    "Hold the sixth star up before the great door",
-                    "Give the professor some time",
-                    "Get the strongest hammer",
-                    "Go to the village in the snow",
-                    "Bring Bobbery to the mayor",
-                    "Get the rich man to agree",
                     "Get the general to agree",
-                    "Get into the cannon",
-                    "Find the hidden pipe",
                     "Enter the base",
-                    "Find the first Elevator Key",
                     "Find today’s password",
                     "Open the password door",
-                    "Take the quiz one floor down from the top",
-                    "Start the second lift",
-                    "Fill the three card slots",
-                    "Turn the belts",
-                    "Unlock the last door",
-                    "Break the machine for good",
-                    "Get into the sanctum as Bowser",
-                    "Look into the princess’s room and the computer room",
                     "Take the teleporter",
-                    "Talk to the professor underground",
-                    "Open the great door",
-                    "Beat the bones past the fire bridge",
-                    "Unlock the tall hall",
                     "Follow the lit torches",
-                    "Take the way past the tower to the dome",
-                    "Bring the Star Key to the tower",
-                    "Solve the eight riddle rooms",
-                    "Put the eight keys in",
-                    "Find the lower way",
-                    "Open the door of the gear room",
-                    "Light the right stars",
-                    "Take the key under the clouds",
-                    "Unlock the wide gap’s lower door",
-                    "Fight through the main hall",
-                    "Go down the last stairs",
-                    "Watch it end"
+                    "Fight through the main hall"
                 ]
             }
         },
         "missions.side": {
             "state": "yes",
-            "seen": "The Trouble Center’s 30 jobs, each by its own flag, right on shared saves.",
+            "seen": "The Trouble Center’s 30 jobs and three fights the story goes past, each by its own flag, right on shared saves.",
             "count": {
-                "have": 30,
-                "of": 30,
-                "from": "The board of the Trouble Center"
+                "have": 33,
+                "of": 33,
+                "from": "The board of the Trouble Center, and the fights the story goes past"
             }
         },
         "missions.optionalBosses": {
-            "state": "no",
-            "count": {
-                "have": 0,
-                "of": 3,
-                "from": "Who the story’s own counter goes past without",
-                "missing": [
-                    "Gus",
-                    "Atomic Boo",
-                    "Bonetail"
-                ]
-            }
-        },
-        "missions.requirements": {
-            "state": "partial",
-            "note": "A step names the partner or trick it needs, but not every one does",
+            "state": "yes",
+            "seen": "Ticked by the save’s own flags.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
                 "name": "TTYD-29: are what the pack has, with what is missing by name"
             },
             "count": {
-                "have": 81
+                "have": 3,
+                "of": 3,
+                "from": "Who the story’s own counter goes past without"
+            }
+        },
+        "missions.requirements": {
+            "state": "yes",
+            "seen": "Read step by step beside the scripts of its room.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 113,
+                "of": 113,
+                "from": "What the locks, blocks and people of the rooms’ scripts take, read step by step"
             }
         },
         "missions.progress": {
-            "state": "no"
+            "state": "yes",
+            "seen": "By the flags the game keeps of the trouble in hand.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 22,
+                "of": 23,
+                "from": "The troubles whose scripts keep what is behind, and one with two parts that keeps none",
+                "missing": [
+                    "Toodles wants her magazine back"
+                ]
+            }
         },
         "missions.rewards": {
             "state": "yes",
-            "seen": "Each job of the Trouble Center.",
+            "seen": "Each job of the Trouble Center, and two of the three fights.",
             "count": {
-                "have": 30,
-                "of": 30
+                "have": 32,
+                "of": 33,
+                "missing": [
+                    "The toll on the way to the east side"
+                ]
             }
         },
         "missions.collectibles": {
@@ -1533,21 +1357,21 @@
             }
         },
         "missions.showOnMap": {
-            "state": "no",
+            "state": "yes",
+            "seen": "A trouble opens the board first, then whoever has it.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
             "count": {
-                "have": 15,
-                "of": 248,
+                "have": 247,
+                "of": 251,
                 "missing": [
-                    "Walk to the back of the harbor",
-                    "Visit the professor on the east side",
-                    "Go down the pipe the professor uncovers",
-                    "Hit the blue switch in the big sewer room",
-                    "Glide to the great door",
-                    "Bring the map to the professor",
-                    "Cross the water to the first pipe",
-                    "Turn the bridge over",
-                    "Talk to the mayor of Petalburg",
-                    "Have the east gate opened"
+                    "Walk Bowser along his hall",
+                    "Run Bowser’s first stage",
+                    "Swim through Bowser’s second stage",
+                    "Run Bowser’s last stage"
                 ]
             }
         },
@@ -1555,8 +1379,8 @@
             "state": "yes",
             "seen": "Held to shared saves at 30 points of the story.",
             "count": {
-                "have": 255,
-                "of": 255
+                "have": 258,
+                "of": 258
             }
         },
         "missions.timeline": {

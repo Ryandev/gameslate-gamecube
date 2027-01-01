@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { openGcDisc } from '../../gamecube/disc.js';
 import { buildCharacter, type FakeFighter, type FakeRow } from '../fixtures/fake-foes.js';
 import { buildArea, buildMap, buildTextures, call, floor, ttydDisc, wall } from '../fixtures/fake-files.js';
-import { FLAG_BYTES, FLAG_SET, TATTLED } from '../flags.js';
+import { state } from '../fixtures/fake-state.js';
+import { TATTLED } from '../flags.js';
 import { bossOf } from '../guide/foes.js';
 import { CAST, PEOPLE, personId, type Person } from '../guide/people.js';
-import { STORY } from '../guide/story.js';
 import { toMap } from '../units.js';
 import { ttydExtractor } from './assets.js';
 import { BODY, readBattles, readFights, TOUCH } from './foe-battle.js';
@@ -15,20 +15,15 @@ import { buildPeoplePictures, drawCharacter } from './foe-pictures.js';
 import { readPaperModel } from './paper-model.js';
 import { readRel } from './rel.js';
 
-const state = (story: number, ...flags: number[]): GameState => {
-    const bytes = Array.from({ length: FLAG_BYTES }, (_, i) => flags.filter(f => f >> 3 === i).reduce((n, f) => n | (1 << (f & 7)), 0));
-    return { phase: 'in_stage', locationId: 'gor_01', position: null, objectives: {}, flags: {}, provenance: { source: 'ram', asOf: 1 }, counters: { [STORY]: story }, flagSets: { [FLAG_SET]: bytes } };
-};
-
 const [SETS_FIGHT, STANDS, SETS_UP] = [0x8004f090, 0x80053158, 0x8005323c];
 const IF_EQUAL = 24;
 const END_IF = 33;
-const BEATEN = 1213;
+const BEATEN = 5085;
 const soft = { defense: [0, 0, 0, 0, 0], takes: [0, 0, 0, 0, 0] };
-/* 7 is Gus, whose fight is in gor_02; 1 and 16 are nobody's boss */
+/* 171 is the boss at the bottom of the pit, a room with no step and no job; 1 and 16 are nobody's boss */
 const FIGHTERS: Record<string, FakeFighter> = {
     /* the first part is a shield no blow is aimed at: the second is the one that counts */
-    guard: { unit: 7, parts: [{ defense: [9, 9, 9, 9, 9], takes: [0, 0, 0, 0, 0], body: 0 }, { defense: [1, 0, 0, 0, 255], takes: [0, 1, 3, 0, 2], body: BODY.main, touch: TOUCH.spikyTop }] },
+    guard: { unit: 171, parts: [{ defense: [9, 9, 9, 9, 9], takes: [0, 0, 0, 0, 0], body: 0 }, { defense: [1, 0, 0, 0, 255], takes: [0, 1, 3, 0, 2], body: BODY.main, touch: TOUCH.spikyTop }] },
     lump: { unit: 1, flags: 0x10002, parts: [{ ...soft, body: BODY.main | BODY.noHammer }] },
     feet: { unit: 16, parts: [{ ...soft, body: BODY.main | BODY.noHammer }, { ...soft, body: BODY.alsoAimedAt }] },
 };
@@ -36,40 +31,40 @@ const FIGHTS = [[['lump', 'lump'], ['lump', 'feet']], [['guard']]];
 const street = [{ name: 'street', strip: floor(-500, 500, 0, -100, 200) }, { name: 'back', strip: wall(-500, 500, 0, 300, -100) }];
 
 const area = (script: Parameters<typeof buildArea>[0]['scripts'][string], talk: typeof script = []): Uint8Array =>
-    buildArea({ rooms: { gor_02: 'enter' }, scripts: { enter: script, talk }, foes: { fighters: FIGHTERS, fights: FIGHTS, people: { crowd: [['passer', 'nothing'], ['guard_man', 'talk']] } } , tables: { nothing: [] } });
+    buildArea({ rooms: { jon_06: 'enter' }, scripts: { enter: script, talk }, foes: { fighters: FIGHTERS, fights: FIGHTS, people: { crowd: [['passer', 'nothing'], ['guard_man', 'talk']] } } , tables: { nothing: [] } });
 
 const SHEET = [[0, 0, 0], [40, 0, 0], [0, 40, 0]] as const;
 const row = (name: string, order: number, told = 'Max HP is 20,\nAttack is 2,\nDefense is 0.\nIt guards.'): FakeRow => ({ name, order, place: 'Rogueport', told, model: 'c_one', pose: 'S_1' });
 function extractorOn(program: Uint8Array) {
     const disc = ttydDisc(
-        { 'm/gor_02/d': buildMap({ drawn: street, walked: street }), 'rel/gor.rel': program, 'a/c_one': buildCharacter('skin_one', SHEET), 'a/skin_one-': buildTextures([0xffff]) },
-        { foes: { 1: row('Lump', 2), 7: row('Gate Man', 1) } },
+        { 'm/jon_06/d': buildMap({ drawn: street, walked: street }), 'rel/jon.rel': program, 'a/c_one': buildCharacter('skin_one', SHEET), 'a/skin_one-': buildTextures([0xffff]) },
+        { foes: { 1: row('Lump', 2), 171: row('Gate Man', 1) } },
     );
     return (part: string) => ttydExtractor().buildAsset(part, [disc]);
 }
 const pinsOf = (program: Uint8Array) =>
-    extractorOn(program)('map.gor_02').flatMap(o => (o.kind === 'location' ? (o.location.map?.layers ?? []).flatMap(l => l.landmarks.filter(p => p.category === 'bosses')) : []));
+    extractorOn(program)('map.jon_06').flatMap(o => (o.kind === 'location' ? (o.location.map?.layers ?? []).flatMap(l => l.landmarks.filter(p => p.category === 'bosses')) : []));
 
 describe('an area’s fighters and fights', () => {
     const rel = readRel(area([]));
 
     it('TTYD-31: each foe’s Defense, what hurts it and how it can be reached, from the part that is aimed at', () => {
         const battles = readBattles(rel);
-        expect([...battles.keys()].sort((a, b) => a - b)).toEqual([1, 7, 16]);
-        expect(battles.get(7)).toEqual({ defense: [1, 0, 0, 0, -1], takes: [0, 1, 3, 0, 2], ceiling: false, risesAgain: false, hammerReaches: true, touch: TOUCH.spikyTop, body: BODY.main });
+        expect([...battles.keys()].sort((a, b) => a - b)).toEqual([1, 16, 171]);
+        expect(battles.get(171)).toEqual({ defense: [1, 0, 0, 0, -1], takes: [0, 1, 3, 0, 2], ceiling: false, risesAgain: false, hammerReaches: true, touch: TOUCH.spikyTop, body: BODY.main });
         expect(battles.get(1)).toMatchObject({ ceiling: true, risesAgain: true, hammerReaches: false });
         /* the hammer finds its feet */
         expect(battles.get(16)?.hammerReaches).toBe(true);
     });
 
     it('TTYD-33: who may be in each fight, in the scripts’ own numbers', () => {
-        expect(readFights(rel)).toEqual([[1, 16], [7]]);
+        expect(readFights(rel)).toEqual([[1, 16], [171]]);
         expect(readFights(readRel(buildArea({ rooms: { aaa_00: 'e' }, scripts: { e: [] } })))).toEqual([]);
     });
 });
 
 describe('a boss’s mark on the Map', () => {
-    const world = (x: number, y: number, z: number) => toMap('gor_02', [x, y, z]).map(n => Math.round(n * 10) / 10);
+    const world = (x: number, y: number, z: number) => toMap('jon_06', [x, y, z]).map(n => Math.round(n * 10) / 10);
 
     it('TTYD-32: stands where the script of its fight stands it', () => {
         const [pin, ...more] = pinsOf(area([call(STANDS, 'other', 1, 0, 1), call(STANDS, 'guard_man', 120, 0, 30), call(SETS_FIGHT, 'other', 0), call(SETS_FIGHT, 'guard_man', 1)]));
@@ -92,7 +87,7 @@ describe('a boss’s mark on the Map', () => {
         const [pin] = pinsOf(area([call(STANDS, 'passer', 0, 0, 0)]));
         const seen = (s: GameState) => [pin?.revealWhen && evaluate(pin.revealWhen, s), pin?.hiddenWhen && evaluate(pin.hiddenWhen, s), pin?.collectedBy && evaluate(pin.collectedBy, s)];
         expect(seen(state(405))).toEqual(['unmet', 'met', 'unmet']);
-        expect(seen(state(0, TATTLED + 7))).toEqual(['met', 'unmet', 'unmet']);
+        expect(seen(state(0, TATTLED + 171))).toEqual(['met', 'unmet', 'unmet']);
         expect(seen(state(0, BEATEN))).toEqual(['met', 'unmet', 'met']);
     });
 });
@@ -174,7 +169,7 @@ describe('the foes’ cards', () => {
         const shown = (all: typeof cards, s: GameState) => Object.values(all).filter(c => c.seenWhen && evaluate(c.seenWhen, s) === 'met').map(c => c.name);
         expect(shown(cards, state(0, TATTLED + 9))).toEqual(['Dame 2']);
         expect(shown(cards, state(405, TATTLED))).toEqual([]);
-        const boss = foeCards(titled([foe(7, 'Gate Man', '')]), nothing);
+        const boss = foeCards(titled([foe(171, 'Gate Man', '')]), nothing);
         expect(shown(boss, state(405))).toEqual([]);
         expect(shown(boss, state(0, BEATEN))).toEqual(['Gate Man']);
     });

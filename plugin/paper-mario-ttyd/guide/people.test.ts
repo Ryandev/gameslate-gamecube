@@ -1,9 +1,9 @@
 import { evaluate, namesMatcher, type Condition, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from '../pack.js';
-import { CAST, WHO_IS_WHO } from './people.js';
+import { CAST, personId, WHO_IS_WHO } from './people.js';
 import { STORY } from './story.js';
-import { TROUBLES } from './troubles.js';
+import { storyBefore } from './walkthrough.js';
 import { STORY_PARTS } from './story-steps.js';
 
 const LAST = 405;
@@ -15,11 +15,19 @@ interface Text {
     readonly shown: Condition | undefined;
 }
 const texts: Text[] = [
-    ...catalogue.missions.map(m => ({ of: m.id, words: TROUBLES.filter(t => m.id === `trouble-${t.no}`).map(t => [t.title, t.detail, t.needs, t.reward].join(' ')).join(), shown: m.revealWhen })),
+    ...catalogue.missions.map(m => ({ of: m.id, words: [m.title, m.detail, m.needsText, m.reward, ...(m.steps ?? []).map(s => s.label)].filter(w => typeof w === 'string').join(' '), shown: m.revealWhen })),
     ...catalogue.reference.flatMap(s => s.entries.map(e => ({ of: `${s.id} ${e.id}`, words: [e.title, e.summary, e.where, ...(e.notes ?? [])].join(' '), shown: e.revealWhen }))),
     /* a step shows once all before it are behind */
     ...STORY_PARTS.flatMap(p => p.steps).map((s, i, all) => ({ of: `step ${s.done}`, words: `${s.title} ${s.text}`, shown: { counter: STORY, gte: Math.max(0, ...all.slice(0, i).map(b => b.done)) } })),
 ];
+
+describe('who is pictured when', () => {
+    it('TTYD-39: no step pictures anybody before the story has brought Mario to them', () => {
+        const pictured = STORY_PARTS.flatMap(p => p.steps).flatMap(s => (s.shows ?? []).filter(id => id.startsWith('who-')).map(id => ({ step: s.done, before: storyBefore(s), id, who: CAST.find(p => `who-${personId(p.name)}` === id) })));
+        expect(pictured.length).toBeGreaterThan(60);
+        expect(pictured.filter(p => p.who === undefined || p.who.met > p.before).map(p => `${p.step} ${p.id} ${p.who?.met}`)).toEqual([]);
+    });
+});
 
 describe('who is named when', () => {
     /** Who a text that shows already names before their own page does. */

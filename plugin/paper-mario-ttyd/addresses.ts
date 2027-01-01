@@ -24,14 +24,17 @@ export const TTYD_SYMBOLS = {
 } as const;
 
 export const TTYD_OFFSETS = {
-    /* the save's block, up to the end of its flags */
+    /* the save's block, up to the job's count */
     s_retraces: 0x1c,
     s_map: 0x12c,
     /** a pointer to the fight he ran into */
     s_fight: 0x168,
     s_story: 0x174,
     s_flags: 0x178,
-    s_end: 0x578,
+    /** the scripts' own small numbers, a byte each: the job in hand is 1420, its count 1469 */
+    s_job: 0xb04,
+    s_jobWork: 0xb35,
+    s_end: 0xb36,
     /* the player */
     p_position: 0x8c,
     p_direction: 0x1a0,

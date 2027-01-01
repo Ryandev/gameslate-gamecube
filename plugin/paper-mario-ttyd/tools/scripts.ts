@@ -56,7 +56,7 @@ export interface Call {
 export const isTarget = (w: Word | undefined): w is Target => typeof w === 'object';
 
 /* what a scene will bring is kept this far under the floor until then */
-const OFF_STAGE = -500;
+export const OFF_STAGE = -500;
 
 /** Three plain numbers a script puts something at; none for a place it works out as it runs. */
 export function plainPlace(args: readonly Word[], from: number): Point3 | undefined {
@@ -83,7 +83,7 @@ export function roomScripts(rel: Rel): Map<string, number> {
 }
 
 /** The commands of the script at `at`, or nothing when there is no script there. */
-function commandsOf(rel: Rel, at: number): { kind: number; args: Word[] }[] {
+export function commandsOf(rel: Rel, at: number): { kind: number; args: Word[] }[] {
     const out: { kind: number; args: Word[] }[] = [];
     for (let p = at; p + 4 <= rel.bytes.length && out.length < COMMANDS_MAX; ) {
         const head = rel.bytes.readUInt32BE(p);

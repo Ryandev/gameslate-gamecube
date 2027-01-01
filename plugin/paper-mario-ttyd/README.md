@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | enemies (tokens), NPCs (tokens) | exits, items, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (4) |
+| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (4) |
 
-**2.5 stars: 53%**
+**3 stars: 60%**
 
-Map 15 of 31, Items 3 of 9, Missions 3 of 7, Manual 8 of 14, Chat 1 of 3
+Map 16 of 31, Items 3 of 9, Missions 6 of 7, Manual 8 of 14, Chat 1 of 3
 
 Not in this game: Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -59,7 +59,10 @@ disc's; only the rooms' names and numbers are here.
 ## Vitals, Inventory, Missions & Reference
 
 - **Missions:** the story in 218 steps, the Princess's and Bowser's parts among them, each done by the game's own story counter,
-  a flag, or the hammer in hand. The Trouble Center's 30 jobs are side quests, each by its own flag.
+  a flag, or the hammer in hand. 214 have a mark on the Map, drawn while the step is Next: what each is about is written here by
+  the game's own name for it, and the Build reads from the disc where the room's scripts have it at that point of the story.
+- **Side quests:** the Trouble Center's 30 jobs, each by its own flag, 22 with their parts: the save keeps small flags and a count for
+  the one job in hand. The three fights the story can go past are listed too.
 - **The Princess and Bowser:** the game moves one and the same player, whoever is played, so the Map follows the Princess through
   the fortress and Bowser through the towns he visits. His side-scrolling stages have no way out to mark, and four of the
   places he is seen in have no map.

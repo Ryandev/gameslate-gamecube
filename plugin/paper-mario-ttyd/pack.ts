@@ -1,10 +1,11 @@
 import { guard, themeFromSeeds, type Catalogue, type CatalogueItem, type CollectibleSet, type GamePack, type GameState } from '@mabelguide/sdk';
-import { COOKED, FLAG_SET, flagSet, SHINE_SPRITE_FLAGS, STAR_PIECE_FLAGS } from './flags.js';
+import { COOKED, FLAG_SET, flagSet, JOB_WORK, SHINE_SPRITE_FLAGS, STAR_PIECE_FLAGS } from './flags.js';
 import { FOES } from './guide/foes.js';
 import { WHO_IS_WHO } from './guide/people.js';
 import { BADGE_BOOK, HOW_TO_PLAY, ITEM_GUIDE, MANUAL } from './guide/reference.js';
 import { past, STORY } from './guide/story.js';
-import { TROUBLES_SECTION, troubleMissions } from './guide/troubles.js';
+import { skippedFights } from './guide/skipped.js';
+import { COUNTED_JOBS, JOB, jobCountId, TROUBLES_SECTION, troubleMissions } from './guide/troubles.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { BADGES, BOOTS, costOf, countId, CRYSTAL_STARS, HAMMERS, ITEMS, KEY_ITEMS, PARTNERS, rankId, RANKS, TRICKS, wornId, type Named } from './items.js';
 import { findRoom } from './rooms.js';
@@ -57,9 +58,11 @@ export const catalogue: Catalogue = {
         { id: 'shinesFound', label: 'Shine Sprites found', max: SHINE_SPRITE_FLAGS.count, opens: { checklist: 'shine-sprites' } },
         { id: 'dishesCooked', label: 'Dishes cooked', max: COOKED.count, opens: { checklist: 'recipes' } },
         { id: STORY, label: 'How far the story is' },
+        { id: JOB, label: 'The trouble in hand' },
+        ...[...COUNTED_JOBS].map(([no, max]) => ({ id: jobCountId(no), label: `How far trouble ${no} is`, max })),
         ...ITEMS.map(i => ({ id: countId(i), label: i.name, amount: true as const })),
     ],
-    flagSets: [FLAG_SET],
+    flagSets: [FLAG_SET, JOB_WORK],
     inventoryLayouts: [
         { kind: 'counters', id: 'points', title: 'Mario', counters: ['coins', 'level', 'fp', 'bp', 'starPoints', 'starPiecesFound', 'starPieces', 'shinesFound', 'shineSprites', 'dishesCooked'] },
         { kind: 'slotGrid', id: 'partners', title: 'Partners', columns: 4, slots: PARTNERS.map(p => chain(ranked(p))) },
@@ -71,7 +74,7 @@ export const catalogue: Catalogue = {
         { kind: 'slotGrid', id: 'key-items', title: 'Important things', columns: 5, count: false, slots: keyItems.map(k => heldNow(k.id)) },
     ],
     walkthrough,
-    missions: troubleMissions,
+    missions: [...troubleMissions, ...skippedFights],
     missionSections: [{ section: TROUBLES_SECTION, note: 'Take one at a time from the board in the Trouble Center, on Rogueport’s east side. Giving one up costs 30 coins.', revealWhen: past(23) }],
     collectibles,
     reference: [HOW_TO_PLAY, BADGE_BOOK, WHO_IS_WHO],
@@ -85,6 +88,7 @@ export const catalogue: Catalogue = {
         { id: 'ways', label: 'Ways out', shownByDefault: true, icon: 'exit' },
         { id: 'saves', label: 'Save blocks', shownByDefault: true, icon: 'start' },
         { id: 'hearts', label: 'Heart blocks', shownByDefault: true, icon: 'health' },
+        { id: 'jobs', label: 'Troubles', shownByDefault: true, icon: 'npc' },
         { id: 'shops', label: 'Shops', shownByDefault: true, icon: 'npc' },
         { id: 'stars', label: 'Star Pieces', shownByDefault: true, icon: 'bonus', doneWord: 'Found' },
         { id: 'shines', label: 'Shine Sprites', shownByDefault: true, icon: 'powerup', doneWord: 'Found' },

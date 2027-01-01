@@ -69,3 +69,12 @@ README, under Verification.
   picture, only that it is there. _(the lead, 2027-01-01)_
 - **TTYD-37** In a battle the Map shows its foes, each with the health it has left of all it has, where the one Mario ran
   into stood. _(the lead, 2027-01-01)_
+- **TTYD-38** The step that is Next has a mark on the Map: the thing, the person or the way out it is about, where the room's own
+  scripts have it at that point of the story, or the middle of a room a fight fills. No other step's mark shows. Next can show it on the Map.
+  _(the lead, 2027-01-01)_
+- **TTYD-39** A step shows a picture or two of what it is about: an item, a partner, or somebody the story has brought Mario to
+  by then, never somebody still to come. _(the lead, 2027-01-01)_
+- **TTYD-40** A trouble shows its parts, and ticks those the game keeps while it is in hand; two show how many of how many. On the
+  Map it leads to the board until Mario takes it, then to whoever has it. _(the lead, 2027-01-01)_
+- **TTYD-41** The three fights the story can go past are listed with the side quests once the way there is open, and ticked by
+  the save. None is named before it is met. _(the lead, 2027-01-01)_

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { ofMaps, ofMoments, ofPack, share, stepsOf, written, type Built, type Counts } from '../gamecube/fixtures/counted.js';
 import { FOES, ORDINARY_KIND } from './guide/foes.js';
 import { CAST, PEOPLE, personId } from './guide/people.js';
+import { SKIPPED_SECTION } from './guide/skipped.js';
 import { catalogue, ttydPack } from './pack.js';
 import { ROOMS } from './rooms.js';
 import { TTYD_GAME_ID, ttydState, type TtydRaw } from './source.js';
@@ -16,7 +17,6 @@ const BOSSES = [
     'Gus', 'Blooper', 'Gold Fuzzy', 'Hooktail', 'Beldam', 'Marilyn', 'Vivian', 'Magnus', 'Macho Grubba', 'Rawk Hawk', 'Doopliss', 'Atomic Boo', 'Cortez', 'Lord Crump', 'Smorg',
     'Magnus 2.0', 'Gloomtail', 'Bowser', 'Kammy Koopa', 'Grodus', 'Shadow Queen', 'Bonetail',
 ];
-const SKIPPED = ['Gus', 'Atomic Boo', 'Bonetail'];
 /* neither the disc's numbers nor the log say anything of use against these: read one by one */
 const NOTHING_TO_SAY = [
     'Goomba', 'Gloomba', 'Fuzzy', 'Flower Fuzzy', 'X-Naut', 'Elite X-Naut', 'Spinia', 'Boo', 'Hammer Bro', 'Boomerang Bro', 'Fire Bro', 'Dark Wizzerd', 'G. Magikoopa',
@@ -45,15 +45,16 @@ export function ofThePack(): Counts {
         'map.people': written(MARKED, NOT_TOLD_APART, 'Who has a name in the rooms’ scripts'),
         'ref.people': written(CAST.map(p => p.name), NO_PAGE, 'The story’s own people'),
         'map.items': written(['Items in blocks and chests', 'Items that lie about', 'Badges', 'Star Pieces', 'Shine Sprites'], ['Coins in blocks and bushes', 'What is there only while a job is on'], 'The kinds of thing to pick up that the rooms’ scripts place'),
-        'map.pointsOfInterest': written(['Save blocks', 'Heart blocks', 'Shops'], ['Inns', 'The Trouble Center', 'Cooking', 'Making a partner stronger', 'Star Piece trading'], 'What stands still in a room and serves him'),
+        'map.pointsOfInterest': written(['Save blocks', 'Heart blocks', 'Shops', 'The Trouble Center'], ['Inns', 'Cooking', 'Making a partner stronger', 'Star Piece trading'], 'What stands still in a room and serves him'),
         'items.carried': written(catalogue.items.map(i => i.label), [], 'The game’s own table of things, and the ranks of a partner'),
         'items.equipment': written(['Badges', 'Boots', 'Hammer'], ['The partner who is out'], 'What the game’s own menu marks as in use'),
         'items.counts': written(['Coins', 'Star Points', 'Star Pieces', 'Shine Sprites', 'Badge Points', 'How many of each thing'], ['Time played'], 'The numbers on the game’s own menu'),
         'items.vitals': written(['Heart Points', 'Flower Points'], ['Star Power', 'The partner’s Heart Points'], 'The gauges at the top of the game’s screen'),
         'items.showOnMap': share(catalogue.items, { has: i => (catalogue.itemGuide ?? []).some(e => e.item === i.id && (e.pins ?? []).length > 0), name: i => i.label }),
         'missions.main': { have: catalogue.walkthrough?.chapters.length ?? 0 },
-        'missions.optionalBosses': written([], SKIPPED, 'Who the story’s own counter goes past without'),
-        'missions.requirements': { have: stepsOf(ttydPack).filter(s => 'needs' in s).length },
+        'missions.optionalBosses': written(catalogue.missions.filter(m => m.section === SKIPPED_SECTION).map(m => m.title), [], 'Who the story’s own counter goes past without'),
+        'missions.requirements': written([...stepsOf(ttydPack).filter(s => 'needs' in s), ...catalogue.missions.filter(m => m.needsText !== undefined)].map(m => m.title), [], 'What the locks, blocks and people of the rooms’ scripts take, read step by step'),
+        'missions.progress': written(catalogue.missions.filter(m => (m.steps?.length ?? 0) > 1).map(m => m.title), ['Toodles wants her magazine back'], 'The troubles whose scripts keep what is behind, and one with two parts that keeps none'),
         'missions.collectibles': written(['Star Pieces', 'Shine Sprites', 'Dishes', 'Badges'], ['The Tattle Log'], 'What the game’s own journal and menus keep count of'),
         'ref.fillsInAsYouPlay': written(['Enemies', 'People'], ['The story so far']),
         'ref.controls': written(['Control Stick', 'A Button', 'B Button', 'X Button', 'Y Button', 'R Button', 'Z Button', 'Control Pad', 'START'], [], 'Every button the game uses'),

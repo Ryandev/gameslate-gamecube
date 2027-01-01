@@ -66,7 +66,7 @@ export function middleOf(joints: readonly Joint[]): Point3 | undefined {
 }
 
 /** The middle of a shape's foot, with everything that hangs from it. */
-function footOf(joints: readonly Joint[], name: string): Point3 | undefined {
+export function footOf(joints: readonly Joint[], name: string): Point3 | undefined {
     const top = joints.find(j => j.name === name);
     if (!top) return undefined;
     const under = (j: Joint | undefined): boolean => j === top || (j !== undefined && under(j.parent));

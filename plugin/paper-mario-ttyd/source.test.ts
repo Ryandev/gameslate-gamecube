@@ -66,7 +66,7 @@ describe('the player', () => {
     it('TTYD-12: his points, coins, level and what he has found, each its own', () => {
         const f = { hp: [21, 35], fp: [12, 40], bp: [2, 18], coins: 654, level: 9, starPoints: 77, starPieces: 13, shineSprites: 4, story: 210, flags: [5525, 5566, 5567, 5600, 5666, 5524, 5667, 64, 65, 121, 122] } as const;
         expect(decode(f).counters).toEqual({
-            hp: 21, hpMax: 35, fp: 12, fpMax: 40, bp: 2, bpMax: 18, coins: 654, level: 9, starPoints: 77, starPieces: 13, shineSprites: 4, starPiecesFound: 3, shinesFound: 2, dishesCooked: 2, story: 210,
+            hp: 21, hpMax: 35, fp: 12, fpMax: 40, bp: 2, bpMax: 18, coins: 654, level: 9, starPoints: 77, starPieces: 13, shineSprites: 4, starPiecesFound: 3, shinesFound: 2, dishesCooked: 2, story: 210, job: 0, job9Count: 0, job28Count: 0,
         });
     });
 
