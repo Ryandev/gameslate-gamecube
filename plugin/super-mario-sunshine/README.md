@@ -105,6 +105,8 @@ screen, and not every value changed there. [Limitations](#limitations) has the r
 
 - **Not tracked:** which red coins were taken. The save keeps no flag for one, only the count in this episode.
 - **Not tracked:** which nozzle boxes were opened. A box ticks as unlocked for its area.
+- **Not tracked:** that an enemy was met early in a secret course. The game has no mark for it, so after he leaves, its page waits
+  again until an episode that has it is open (the Seedy Pod, above all).
 - **Not shown:** a Shine Sprite that a fight, a race or 100 coins brings out: only those a scene places have a pin.
 - **Not shown:** the ground of the passages under the plaza and the harbor, which the game paints nearly black: they have an
   outline alone.

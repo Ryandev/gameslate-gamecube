@@ -1,4 +1,4 @@
-import { ActorNotesFileSchema, actorLabelToSlug, guard, type ActorFacts, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
+import { actorLabelToSlug, guard, type ActorFacts, type ActorNotesFile, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
 import { CREATURES } from '../creatures.js';
 import { EPISODE_COUNTER } from '../flags.js';
 import { AREA, PLACES, SUNSHINE_MENUS_ID } from '../stages.js';
@@ -155,4 +155,4 @@ export const creatureFacts = (): Record<string, ActorFacts> =>
 export const NO_MARK: readonly string[] = ['Bees', 'Great Electro-Koopa'];
 export const creatureNames = (): string[] => CREATURES.map(c => c.name);
 
-export const buildCreatureNotes = (): AssetOutput => ({ kind: 'notes', id: CREATURE_NOTES, json: JSON.stringify(ActorNotesFileSchema.parse({ actors: creatureFacts() })) });
+export const buildCreatureNotes = (): AssetOutput => ({ kind: 'notes', id: CREATURE_NOTES, json: JSON.stringify({ actors: creatureFacts() } satisfies ActorNotesFile) });
