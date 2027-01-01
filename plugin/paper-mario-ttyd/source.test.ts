@@ -1,6 +1,6 @@
 import { evaluate, GameStateSchema } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
-import { TTYD_SEQUENCE as SEQ } from './addresses.js';
+import { TTYD_CHARACTER, TTYD_SEQUENCE as SEQ } from './addresses.js';
 import { fakeTtydMem1, fakeTtydMemory, type FakeTtyd } from './fixtures/fake-ttyd.js';
 import { flagOf, flagSet } from './flags.js';
 import { readTtydRaw, ttydSource, ttydState } from './source.js';
@@ -141,9 +141,10 @@ describe('the saved flags', () => {
 });
 
 describe.each([
-    ['on foot', {}, 10],
-    ['as a plane', { plane: 'left' }, 11],
-    ['in a battle', { sequence: SEQ.battle, battle: { hp: 5, fp: 5 } }, 16],
+    ['on foot', {}, 12],
+    ['as a plane', { plane: 'left' }, 13],
+    ['with a foe about', { characters: [{ at: [0, 0, 0], flags: TTYD_CHARACTER.enemy, unit: 1 }] }, 15],
+    ['in a battle', { sequence: SEQ.battle, battle: { hp: 5, fp: 5 }, foes: [{ unit: 1, hp: [1, 2] }], metAs: 0 }, 24],
 ] as const)('TTYD-16: a read that fails %s drops the whole sample', (_, how, reads) => {
     const mem = fakeTtydMem1({ coins: 31, partners: [2], ...how });
     const addresses: number[] = [];

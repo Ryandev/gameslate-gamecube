@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ofMaps, ofMoments, ofPack, share, stepsOf, written, type Built, type Counts } from '../gamecube/fixtures/counted.js';
 import { FOES, ORDINARY_KIND } from './guide/foes.js';
+import { CAST, PEOPLE, personId } from './guide/people.js';
 import { catalogue, ttydPack } from './pack.js';
 import { ROOMS } from './rooms.js';
 import { TTYD_GAME_ID, ttydState, type TtydRaw } from './source.js';
@@ -21,6 +22,12 @@ const NOTHING_TO_SAY = [
     'Goomba', 'Gloomba', 'Fuzzy', 'Flower Fuzzy', 'X-Naut', 'Elite X-Naut', 'Spinia', 'Boo', 'Hammer Bro', 'Boomerang Bro', 'Fire Bro', 'Dark Wizzerd', 'G. Magikoopa',
     'Vivian', 'Beldam', 'Beldam 2', 'Creepy Steeple: ?????', 'Doopliss', 'Bowser', 'Shadow Queen',
 ];
+/* the named people, whose marks are live: the sdk's own tool counts only marks that are built, and finds none */
+const MARKED = PEOPLE.filter(p => p.rows.length > 0).map(p => p.name);
+/* named in the rooms' scripts, and nothing there tells them from others of their kind */
+const NOT_TOLD_APART = ['Thriff T.', 'Plenn T.', 'Freddy', 'Ronnie', 'The Iron Adonis Twins'];
+/* of the story's own people, those the game never has as somebody in a room */
+const NO_PAGE = ['The Shadow Queen', 'The Traveling Sisters 3'];
 const BOWSER_ONLY = Array.from({ length: 4 }, () => 'A place Bowser is only seen in');
 
 const pageOf = (id: string) => catalogue.reference.find(r => r.id === id)?.entries ?? [];
@@ -35,6 +42,8 @@ export function ofThePack(): Counts {
         ...counts,
         'map.everyArea': share([...ROOMS.map(r => r.name), ...BOWSER_ONLY], { has: name => !BOWSER_ONLY.includes(name), name: name => name, from: 'The disc’s own folders of rooms, the makers’ tests left out' }),
         'map.wholeMap': share(areas, { has: area => ROOMS.filter(r => areaOf(r.name) === area).length === 1, name: area => area, from: 'The areas the disc’s rooms are in' }),
+        'map.people': written(MARKED, NOT_TOLD_APART, 'Who has a name in the rooms’ scripts'),
+        'ref.people': written(CAST.map(p => p.name), NO_PAGE, 'The story’s own people'),
         'map.items': written(['Items in blocks and chests', 'Items that lie about', 'Badges', 'Star Pieces', 'Shine Sprites'], ['Coins in blocks and bushes', 'What is there only while a job is on'], 'The kinds of thing to pick up that the rooms’ scripts place'),
         'map.pointsOfInterest': written(['Save blocks', 'Heart blocks', 'Shops'], ['Inns', 'The Trouble Center', 'Cooking', 'Making a partner stronger', 'Star Piece trading'], 'What stands still in a room and serves him'),
         'items.carried': written(catalogue.items.map(i => i.label), [], 'The game’s own table of things, and the ranks of a partner'),
@@ -46,7 +55,7 @@ export function ofThePack(): Counts {
         'missions.optionalBosses': written([], SKIPPED, 'Who the story’s own counter goes past without'),
         'missions.requirements': { have: stepsOf(ttydPack).filter(s => 'needs' in s).length },
         'missions.collectibles': written(['Star Pieces', 'Shine Sprites', 'Dishes', 'Badges'], ['The Tattle Log'], 'What the game’s own journal and menus keep count of'),
-        'ref.fillsInAsYouPlay': written(['Enemies'], ['People', 'The story so far']),
+        'ref.fillsInAsYouPlay': written(['Enemies', 'People'], ['The story so far']),
         'ref.controls': written(['Control Stick', 'A Button', 'B Button', 'X Button', 'Y Button', 'R Button', 'Z Button', 'Control Pad', 'START'], [], 'Every button the game uses'),
         'ref.howToPlay': { have: pageOf('how_to_play').length - 1 },
         'ref.moves': written(['Moves a badge gives'], ['Partners’ moves', 'Moves of the Crystal Stars', 'Tricks outside a fight'], 'The kinds of move in the game’s own menus'),
@@ -66,9 +75,11 @@ export function ofTheMaps(built: Built): Counts {
     /* one fought twice has a card for each time */
     const cardsOf = (boss: string): ActorFacts[] => cards.filter(c => c.name?.replace(/ 2$/, '').endsWith(boss));
     const named = { name: (card: ActorFacts): string => card.name ?? '' };
+    const pictures = new Set(fs.readdirSync(path.join(built.folder, 'actors')).map(file => path.parse(file).name));
     return {
         ...ofMaps(ttydPack, built),
         'map.clearsFound': share(pins.filter(p => ['stars', 'shines', 'badges', 'items'].includes(p.category ?? '')), { has: p => p.collectedBy !== undefined, name: p => p.label }),
+        'map.peoplePictures': share(MARKED, { has: name => pictures.has(personId(name)), name: name => name }),
         'map.exits': share(pins.filter(p => p.category === 'ways'), { has: p => p.opensPlace !== undefined, name: p => p.label, from: 'The ways out in the rooms’ scripts' }),
         'ref.enemyWeaknesses': share(cards, { has: useful, ...named }),
         'ref.enemyStats': share(cards, { has: c => c.hp !== undefined, ...named, from: TATTLE_LOG }),
@@ -79,7 +90,7 @@ export function ofTheMaps(built: Built): Counts {
 
 export function ofTheMoments(moments: readonly TtydRaw[], built: Built): Counts {
     const ordinary = readCards(built).filter(isOrdinary).flatMap(c => c.name ?? []);
-    /* no foe is read live yet, so there are none to have a health */
-    const { 'map.enemyHealthBars': _none, ...counts } = ofMoments(moments.map(raw => ttydState(raw, 1)), built, { all: ordinary, from: TATTLE_LOG });
-    return counts;
+    const { 'map.enemyHealthBars': health, ...counts } = ofMoments(moments.map(raw => ttydState(raw, 1)), built, { all: ordinary, from: TATTLE_LOG });
+    /* with no ordinary foe in what was recorded there is none to have a health */
+    return health?.of ? { ...counts, 'map.enemyHealthBars': health } : counts;
 }

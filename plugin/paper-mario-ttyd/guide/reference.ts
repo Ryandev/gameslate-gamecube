@@ -2,6 +2,7 @@ import { guardNotNull, type Catalogue, type ReferenceEntry, type ReferenceSectio
 import { flagSet } from '../flags.js';
 import { BADGES, costOf } from '../items.js';
 import { FOES } from './foes.js';
+import { WHO_IS_WHO } from './people.js';
 import { past, STAR_TAKEN } from './story.js';
 
 /* The Ref page: the buttons, how the game works and what the badges do, in our own words. */
@@ -132,6 +133,7 @@ export const MANUAL: NonNullable<Catalogue['manual']> = {
     sections: [
         { id: 'play', kind: 'controls', title: 'How to play', ref: HOW_TO_PLAY.id },
         { id: 'badges', kind: 'items', title: 'Badges', ref: BADGE_BOOK.id },
+        { id: 'people', kind: 'people', title: 'People', ref: WHO_IS_WHO.id },
         { id: 'enemies', kind: 'bestiary', title: 'Enemies', ref: FOES.id },
     ],
 };

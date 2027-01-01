@@ -1,6 +1,7 @@
 import { guard, themeFromSeeds, type Catalogue, type CatalogueItem, type CollectibleSet, type GamePack, type GameState } from '@mabelguide/sdk';
 import { COOKED, FLAG_SET, flagSet, SHINE_SPRITE_FLAGS, STAR_PIECE_FLAGS } from './flags.js';
 import { FOES } from './guide/foes.js';
+import { WHO_IS_WHO } from './guide/people.js';
 import { BADGE_BOOK, HOW_TO_PLAY, ITEM_GUIDE, MANUAL } from './guide/reference.js';
 import { past, STORY } from './guide/story.js';
 import { TROUBLES_SECTION, troubleMissions } from './guide/troubles.js';
@@ -73,7 +74,7 @@ export const catalogue: Catalogue = {
     missions: troubleMissions,
     missionSections: [{ section: TROUBLES_SECTION, note: 'Take one at a time from the board in the Trouble Center, on Rogueport’s east side. Giving one up costs 30 coins.', revealWhen: past(23) }],
     collectibles,
-    reference: [HOW_TO_PLAY, BADGE_BOOK],
+    reference: [HOW_TO_PLAY, BADGE_BOOK, WHO_IS_WHO],
     manual: MANUAL,
     itemGuide: ITEM_GUIDE,
     actorNotes: { file: 'notes/foes.json', reference: FOES },

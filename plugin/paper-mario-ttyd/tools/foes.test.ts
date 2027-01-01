@@ -5,12 +5,13 @@ import { buildCharacter, type FakeFighter, type FakeRow } from '../fixtures/fake
 import { buildArea, buildMap, buildTextures, call, floor, ttydDisc, wall } from '../fixtures/fake-files.js';
 import { FLAG_BYTES, FLAG_SET, TATTLED } from '../flags.js';
 import { bossOf } from '../guide/foes.js';
+import { CAST, PEOPLE, personId, type Person } from '../guide/people.js';
 import { STORY } from '../guide/story.js';
 import { toMap } from '../units.js';
 import { ttydExtractor } from './assets.js';
 import { BODY, readBattles, readFights, TOUCH } from './foe-battle.js';
 import { foeCards, titled, type Foe, type Lore } from './foe-notes.js';
-import { drawCharacter } from './foe-pictures.js';
+import { buildPeoplePictures, drawCharacter } from './foe-pictures.js';
 import { readPaperModel } from './paper-model.js';
 import { readRel } from './rel.js';
 
@@ -124,6 +125,30 @@ describe('a foe’s picture', () => {
         expect(pictures).toEqual([['gate_man', 'actor'], ['lump', 'actor']]);
         expect(notes.map(([key, card]) => [key, card.picture])).toEqual([['gate_man', 'gate_man'], ['lump', 'lump']]);
         expect(notes[0]?.[1]).toMatchObject({ weakTo: ['fire'], absorbs: ['ice'], immuneTo: ['electricity'], hp: 20 });
+    });
+});
+
+describe('a person’s picture', () => {
+    const disc = openGcDisc(ttydDisc({ 'a/c_one': buildCharacter('skin_one', SHEET), 'a/skin_one-': buildTextures([0xf800]) }));
+    /* a table whose every row is the one character, in the one pose: the words of a row are its name, its model and its pose */
+    const asked: number[] = [];
+    const say = (): string => '';
+    const program = { u32: (at: number) => asked.push(at) && at, text: (at: number) => ((at - 0x803316d0) % 84 === 4 ? 'c_one' : 'S_1') };
+    const built = (people: readonly Person[]) => buildPeoplePictures(disc, { program, say }, people).map(o => (o.kind === 'image' ? [o.id, o.purpose] : []));
+
+    it('TTYD-35: is for the page and the Map, for the Map alone off the page, and for neither when nobody knows their row', () => {
+        const [cast, passer] = [PEOPLE.find(p => p.name === 'Goombella'), PEOPLE.find(p => p.rows.length > 0 && !CAST.includes(p))];
+        if (!cast || !passer) throw new Error('nobody to draw');
+        expect(built([cast])).toEqual([['who-goombella', 'icon'], ['goombella', 'actor']]);
+        expect(asked).toEqual([0x803316d0 + (cast.rows[0] ?? 0) * 84 + 4, 0x803316d0 + (cast.rows[0] ?? 0) * 84 + 8]);
+        expect(built([passer])).toEqual([[personId(passer.name), 'actor']]);
+        expect(built([{ ...passer, rows: [] }])).toEqual([]);
+    });
+
+    it('TTYD-35: leaves the Map’s to the foe of that name, who has one', () => {
+        const both = CAST.find(p => p.name === 'Bowser');
+        if (!both) throw new Error('nobody to draw');
+        expect(built([both])).toEqual([['who-bowser', 'icon']]);
     });
 });
 

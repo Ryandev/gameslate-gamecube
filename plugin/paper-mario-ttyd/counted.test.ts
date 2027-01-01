@@ -3,8 +3,9 @@ import { parseSupportFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { momentsIn, readBuilt, recorded } from '../gamecube/fixtures/counted.js';
-import { ofTheMaps, ofTheMoments, ofThePack } from './counted.fixtures.js';
+import { ofTheMaps, ofTheMoments, ofThePack, readCards } from './counted.fixtures.js';
 import { fakeTtydMemory } from './fixtures/fake-ttyd.js';
+import { FOE_TITLES } from './guide/foe-names.js';
 import { readTtydRaw, TTYD_GAME_ID } from './source.js';
 
 /*
@@ -26,6 +27,11 @@ describe('the counts of The Thousand-Year Door’s support record', () => {
     it.skipIf(!MAPS)('TTYD-29: are what the built maps have', { timeout: TIMEOUT_MS }, () => {
         const counts = ofTheMaps(readBuilt(MAPS ?? '', TTYD_GAME_ID));
         expect(recorded(features, counts)).toEqual(counts);
+    });
+
+    it.skipIf(!MAPS)('TTYD-36: each foe is called on the Map what its card is, so that the one finds the other', () => {
+        const cards = readCards(readBuilt(MAPS ?? '', TTYD_GAME_ID)).map(c => c.name);
+        expect(cards.sort()).toEqual([...FOE_TITLES.values()].sort());
     });
 
     it.skipIf(!MAPS || !MOMENTS)('TTYD-29: are what was recorded in the running game', { timeout: TIMEOUT_MS }, () => {

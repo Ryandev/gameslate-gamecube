@@ -6,6 +6,7 @@ import { TTYD_FIGHTERS, TTYD_OFFSETS as O, TTYD_PLANE, TTYD_SEQUENCE, TTYD_SIZES
 import { COOKED, countSet, FLAG_BYTES, FLAG_SET, SHINE_SPRITE_FLAGS, STAR_PIECE_FLAGS } from './flags.js';
 import { STORY } from './guide/story.js';
 import { BADGES, BOOTS, countId, CRYSTAL_STARS, HAMMERS, ITEMS, KEY_ITEMS, PARTNERS, rankId, TRICKS, wornId, type Named } from './items.js';
+import { foesIn, peopleIn, readBattle, readCharacters, type Battle, type Character } from './live.js';
 import { findRoom, TTYD_US_BUILD } from './rooms.js';
 import { facingOnMap, ONLY_ROOM, toMap, type Point3 } from './units.js';
 
@@ -13,6 +14,7 @@ export const TTYD_GAME_ID = 'paper-mario-ttyd';
 export const TTYD_MENUS_ID = 'menus';
 
 const JOINED = 1;
+const PLAYED: ReadonlySet<number> = new Set([TTYD_SEQUENCE.play, TTYD_SEQUENCE.battle]);
 const VEC_BYTES = 12;
 const WORD_BYTES = 4;
 
@@ -25,6 +27,9 @@ export interface TtydRaw {
     /** the saved flags, eight to a byte, the first in the lowest bit */
     readonly flags: readonly number[];
     readonly player: { readonly at: Point3; readonly direction: number } | null;
+    /** whoever is set up in the room, and while he fights, the fight */
+    readonly characters: readonly Character[];
+    readonly battle: Battle | null;
     readonly carried: {
         readonly hp: readonly [number, number];
         readonly fp: readonly [number, number];
@@ -132,6 +137,8 @@ export function readTtydRaw(memory: GameMemory): TtydRaw | null {
                     story: block.readInt32BE(O.s_story),
                     flags: flagBytesIn(block),
                     player: readPlayer(r),
+                    characters: PLAYED.has(sequence) ? readCharacters(r) : [],
+                    battle: sequence === TTYD_SEQUENCE.battle ? readBattle(r, save) : null,
                     carried: readCarried(r, sequence === TTYD_SEQUENCE.battle),
                 };
             },
@@ -166,7 +173,7 @@ const BEFORE_PLAY: ReadonlySet<number> = new Set([TTYD_SEQUENCE.logo, TTYD_SEQUE
 export function ttydState(raw: TtydRaw, asOf: number): GameState {
     const provenance = { source: 'ram' as const, asOf };
     const nowhere = { provenance, locationId: TTYD_MENUS_ID, position: null, objectives: {}, flags: {} };
-    const played: boolean = raw.sequence === TTYD_SEQUENCE.play || raw.sequence === TTYD_SEQUENCE.battle;
+    const played = PLAYED.has(raw.sequence);
     if (!played && raw.sequence !== TTYD_SEQUENCE.mapChange) return { phase: BEFORE_PLAY.has(raw.sequence) ? 'title' : 'menu', ...nowhere };
     const room = findRoom(raw.map);
     /* the scenes nobody plays in have no map */
@@ -175,7 +182,7 @@ export function ttydState(raw: TtydRaw, asOf: number): GameState {
     const { player, carried } = raw;
     if (!played || !player || !carried) return { phase: 'loading', ...here };
     const [x, y, z] = toMap(room.id, player.at);
-    return {
+    const state: GameState = {
         phase: 'in_stage',
         ...here,
         position: { x, y, z, headingDeg: facingOnMap(room.id, player.direction), roomId: ONLY_ROOM },
@@ -200,6 +207,7 @@ export function ttydState(raw: TtydRaw, asOf: number): GameState {
         },
         flagSets: { [FLAG_SET]: [...raw.flags] },
     };
+    return { ...state, npcs: raw.battle ? [] : peopleIn(room.id, raw.characters, raw.story), enemies: foesIn(room.id, raw, { state, player: player.at }) };
 }
 
 export const ttydSource: GamePlugin = {

@@ -15,6 +15,7 @@ import { expect, it } from 'vitest';
 import { toldFromTheStart } from './testing/told.js';
 import { fakePrimeMem1, fakePrimeMemory } from './metroid-prime/fixtures/fake-prime.js';
 import { fakePrime2Mem1, fakePrime2Memory } from './metroid-prime-2/fixtures/fake-prime2.js';
+import { SHOWN_BY_THEN as TTYD_NAMES } from './paper-mario-ttyd/guide/people.js';
 import { PRIME_WORLDS } from './metroid-prime/worlds.js';
 import { PRIME2_WORLDS } from './metroid-prime-2/worlds.js';
 import { fakePikminMem1, fakePikminMemory } from './pikmin/fixtures/fake-pikmin.js';
@@ -26,8 +27,11 @@ import { fakePikmin2Mem1, fakePikmin2Memory } from './pikmin-2/fixtures/fake-pik
 import { AREAS as PIKMIN2_AREAS } from './pikmin-2/stages.js';
 import { pinsOf as pinsOfPikmin2 } from './pikmin-2/tools/assets.js';
 import { openGcDisc, type GcDisc } from './gamecube/disc.js';
-import { SHOWN_BY_THEN } from './super-mario-sunshine/shown-by-then.js';
+import { SHOWN_BY_THEN as SUNSHINE_NAMES } from './super-mario-sunshine/shown-by-then.js';
 import { fakeTwwMem1, fakeTwwMemory } from './wind-waker/fixtures/fake-tww.js';
+
+/* names a text may say though a reveal gates them: each game's own test plays its story through */
+const shownByThen: ReadonlyMap<string, readonly string[]> = new Map([['super-mario-sunshine', SUNSHINE_NAMES], ['paper-mario-ttyd', TTYD_NAMES]]);
 
 /*
  * A clock that never moves: this test isn't about the sandbox's time budgets, and on the real
@@ -145,7 +149,7 @@ it(
         /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the core's
          * spoiler level would hold the gated thing back and the text would give it away */
         for (const pack of plugin.live.packs) {
-            const allowedNames = pack.id === 'super-mario-sunshine' ? SHOWN_BY_THEN : toldFromTheStart(pack.catalogue);
+            const allowedNames = shownByThen.get(pack.id) ?? toldFromTheStart(pack.catalogue);
             expect(spoilerProblems(pack.catalogue, { allowedNames })).toEqual([]);
         }
     },

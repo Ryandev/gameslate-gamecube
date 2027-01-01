@@ -60,3 +60,12 @@ README, under Verification.
   and ticked once it is beaten; until then nothing shows that a mark is missing. _(the lead, 2027-01-01)_
 - **TTYD-33** The foes' list can be narrowed to bosses or ordinary enemies, and to a place. A foe is listed under the place the log
   names and every other that has a fight with it; a place is named once the story has been there. _(the lead, 2027-01-01)_
+- **TTYD-34** The people of a room he can talk to are on the Map where they stand, by name and with their picture from the
+  disc. Who has no name in the game has no mark; of several who look alike each has their own; and whose name is a
+  secret of the story has none until it is out. _(the lead, 2027-01-01)_
+- **TTYD-35** Ref has a page of who is who, in the order Mario meets them, each in our own words and hidden until the
+  story is there. It says nothing of who somebody turns out to be. _(the lead, 2027-01-01)_
+- **TTYD-36** The foes walking about a room are on the Map as they move. One Goombella hasn't told of shows neither name nor
+  picture, only that it is there. _(the lead, 2027-01-01)_
+- **TTYD-37** In a battle the Map shows its foes, each with the health it has left of all it has, where the one Mario ran
+  into stood. _(the lead, 2027-01-01)_

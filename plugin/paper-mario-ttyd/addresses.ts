@@ -17,12 +17,18 @@ export const TTYD_SYMBOLS = {
     save: 0x80415fd0,
     /** a pointer to the battle's own block, 0 outside one */
     battle: 0x8041eb90,
+    /** the room's characters: how many, how many at most, and a pointer to them */
+    characters: 0x8041e8b4,
+    /** the table of what a character can be, people and foes */
+    characterKinds: 0x803316d0,
 } as const;
 
 export const TTYD_OFFSETS = {
     /* the save's block, up to the end of its flags */
     s_retraces: 0x1c,
     s_map: 0x12c,
+    /** a pointer to the fight he ran into */
+    s_fight: 0x168,
     s_story: 0x174,
     s_flags: 0x178,
     s_end: 0x578,
@@ -36,8 +42,12 @@ export const TTYD_OFFSETS = {
     /* the battle's block, then one of those who fight in it */
     b_units: 0x20,
     u_kind: 0x8,
+    u_side: 0xc,
+    u_position: 0x3c,
+    u_hpMax: 0x108,
     u_hp: 0x10c,
     u_fp: 0x112,
+    u_end: 0x114,
     /* what Mario carries */
     c_partners: 0x0,
     c_hp: 0x70,
@@ -61,8 +71,35 @@ export const TTYD_OFFSETS = {
 /** Folded into a plane: his own direction then stays what it was at the panel. */
 export const TTYD_PLANE = { motion: 0x18, flagRight: 1 } as const;
 
-/** Mario among those who fight: the places there are, and his kind. */
-export const TTYD_FIGHTERS = { places: 64, mario: 0xde } as const;
+/** Those who fight: the places there are, Mario's kind, and the side of his foes. */
+export const TTYD_FIGHTERS = { places: 64, mario: 0xde, foes: 1 } as const;
+
+/** One of a room's characters. */
+export const TTYD_CHARACTER = {
+    /* the list of them */
+    listMax: 0x4,
+    listEntries: 0xc,
+    listEnd: 0x10,
+    /** more than the game ever makes room for */
+    places: 64,
+    bytes: 0x340,
+    /* one of them, which starts with its flags */
+    inUse: 0x1,
+    enemy: 0x8,
+    /** not drawn, or hidden */
+    unseen: 0x880,
+    name: 0x8,
+    nameBytes: 0x20,
+    kind: 0x28,
+    position: 0x8c,
+    /** the script it runs when spoken to */
+    talk: 0x128,
+    /** the group of foes its fight is with */
+    fight: 0x248,
+    kindBytes: 84,
+    /** in the fight he ran into: whom */
+    metAs: 0x8,
+} as const;
 
 export const TTYD_SIZES = {
     mapName: 0x10,

@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | — | exits, items, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (3) |
+| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | Textured 2D · per-room | pan/zoom, 2D rotate | enemies (tokens), NPCs (tokens) | exits, items, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (4) |
 
-**2.5 stars: 51%**
+**2.5 stars: 53%**
 
-Map 14 of 31, Items 3 of 9, Missions 3 of 7, Manual 7 of 14, Chat 1 of 3
+Map 15 of 31, Items 3 of 9, Missions 3 of 7, Manual 8 of 14, Chat 1 of 3
 
 Not in this game: Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -70,6 +70,12 @@ disc's; only the rooms' names and numbers are here.
   give something to use, the log's own words otherwise. The list narrows to bosses and to a place.
 - **Bosses on the Map:** 26 marks, where each fight starts, from when the boss has been met. Smorg, a swarm with no model of
   its own, is drawn as the log draws it: 500 small ones hung on a body that isn't shown.
+- **People on the Map:** whoever stands in the room, can be spoken to and has a name, by that name and with the disc's picture of them.
+  The game's own list of the room's characters says which row of its table somebody is, where they stand and whether they have
+  something to say. Its table gives most of the named a row to themselves; for the rest the game's own name for them is read too.
+- **Who is who:** a page of the story's people, each waiting for the step that brings Mario to them.
+- **Foes on the Map:** those that walk about the room, as they move, and in a battle its foes with the health they have left. A foe
+  Goombella hasn't told of is a "?", as in the game's own log. A boss's tentacles have no mark of their own.
 
 ## Limitations
 

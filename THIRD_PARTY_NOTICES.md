@@ -1260,6 +1260,9 @@ for addresses, struct fields, and how the game reads its own files and scripts:
 - `plugin/paper-mario-ttyd/addresses.ts`: the retail US symbols (`config/G8ME01/symbols.txt`) and the
   fields' places (`mario.h`, `mario_pouch.h`, `mariost.h`).
 - `plugin/paper-mario-ttyd/source.ts`: what each field means.
+- `plugin/paper-mario-ttyd/live.ts`: the fields of a room's characters (`npcdrv.h`) and of those who fight (`battle.h`, `battle_unit.h`).
+- `plugin/paper-mario-ttyd/guide/people.ts`: who each row of the table of characters is (`npc_data.c`) and who has which name
+  in a room's scripts.
 - `plugin/paper-mario-ttyd/items.ts`: the partners' and badges' numbers (`party_member.h`, `mario_pouch.h`).
 - `plugin/paper-mario-ttyd/flags.ts`: how a script names a saved flag (`evt_cmd.h`) and where it is kept
   (`swSet`, `evtmgr.c`).

@@ -4,10 +4,11 @@ import type { RgbaImage } from '../../gamecube/bti.js';
 import { findBuildId, openGcDisc, type GcDisc } from '../../gamecube/disc.js';
 import { readTpl } from '../../resident-evil-4/tools/tpl.js';
 import { BOSSES } from '../guide/foes.js';
+import { PEOPLE } from '../guide/people.js';
 import { folderOf, ROOMS, TTYD_US_BUILD, type Room } from '../rooms.js';
 import { bossPins } from './boss-pins.js';
 import { buildFoeNotes, FOE_NOTES, readFoes } from './foe-notes.js';
-import { buildFoePictures } from './foe-pictures.js';
+import { buildFoePictures, buildPeoplePictures } from './foe-pictures.js';
 import { buildIcons } from './icons.js';
 import { buildLists, LISTS, listsFile } from './lists.js';
 import { readMapFile } from './map-file.js';
@@ -26,6 +27,7 @@ import { putAway, roomScripts } from './scripts.js';
 const MAP = 'map.';
 const ICONS = 'icons';
 const FOE_PICTURES = 'foe-pictures';
+const PEOPLE_PICTURES = 'people-pictures';
 const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
 const FOLDER = 'm/';
 
@@ -71,6 +73,7 @@ const PARTS: Readonly<Record<string, { label: string; build: (disc: GcDisc, imag
             return buildFoePictures(disc, text, readFoes(text));
         },
     },
+    [PEOPLE_PICTURES]: { label: 'Pictures of the people', build: (disc, image) => buildPeoplePictures(disc, readText(disc, image), PEOPLE) },
     [LISTS]: {
         label: 'Checklists',
         build(disc, image) {

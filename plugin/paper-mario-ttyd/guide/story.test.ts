@@ -5,6 +5,7 @@ import { FLAG_BYTES, FLAG_SET } from '../flags.js';
 import { HAMMERS } from '../items.js';
 import { catalogue } from '../pack.js';
 import { findRoom, ROOMS } from '../rooms.js';
+import { SHOWN_BY_THEN } from './people.js';
 import { REACHED_AT, reachedWhen } from './reached.js';
 import { STORY } from './story.js';
 import { STORY_PARTS } from './story-steps.js';
@@ -112,7 +113,7 @@ describe('TTYD-20: the story as steps', () => {
         const { seen, told } = playAsNext(catalogue);
         expect(seen).toEqual(steps.map(s => s.id));
         expect(told).toEqual([]);
-        expect(spoilerProblems(catalogue)).toEqual([]);
+        expect(spoilerProblems(catalogue, { allowedNames: SHOWN_BY_THEN })).toEqual([]);
     });
 });
 

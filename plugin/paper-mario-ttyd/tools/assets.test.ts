@@ -109,6 +109,7 @@ describe('the list of parts', () => {
                 { id: 'icons', label: 'Pictures of what you carry' },
                 { id: 'foes', label: 'Notes on the enemies' },
                 { id: 'foe-pictures', label: 'Pictures of the enemies' },
+                { id: 'people-pictures', label: 'Pictures of the people' },
                 { id: 'lists', label: 'Checklists' },
                 ...['jon_00', 'nok_00', 'nok_01'].map(id => ({ id: `map.${id}`, label: `Map: ${id}`, locations: [id] })),
             ],

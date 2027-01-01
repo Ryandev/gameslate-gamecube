@@ -2,6 +2,8 @@
 import { actorLabelToSlug, type AssetOutput } from '@mabelguide/sdk';
 import type { RgbaImage } from '../../gamecube/bti.js';
 import type { GcDisc } from '../../gamecube/disc.js';
+import { FOE_TITLES } from '../guide/foe-names.js';
+import { CAST, personIcon, personId, type Person } from '../guide/people.js';
 import type { Matrix } from './map-file.js';
 import type { DiscText } from './names.js';
 import { newCanvas, paintPart, type Clearness } from './painter.js';
@@ -124,3 +126,19 @@ export const buildFoePictures = (disc: GcDisc, text: DiscText, foes: readonly Pi
     const { width, height, pixels } = drawFoe(disc, text, foe);
     return { kind: 'image', id: actorLabelToSlug(foe.title), width, height, pixels, purpose: 'actor', encoding: { format: 'webp', lossless: true } };
 });
+
+/* the table of what a character can be: each row's name, its model and its pose */
+const KINDS = { at: 0x803316d0, bytes: 84, model: 4, pose: 8 } as const;
+
+/** Each named person's picture, for the page and for the Map. Who can be fought too has the Map's from the foes. */
+export function buildPeoplePictures(disc: GcDisc, text: DiscText, people: readonly Person[]): AssetOutput[] {
+    const { program } = text;
+    const foes = new Set([...FOE_TITLES.values()].map(actorLabelToSlug));
+    return people.flatMap(({ name, rows: [row] }): AssetOutput[] => {
+        if (row === undefined) return [];
+        const at = KINDS.at + row * KINDS.bytes;
+        const image = drawFoe(disc, text, { title: name, model: program.text(program.u32(at + KINDS.model)), pose: program.text(program.u32(at + KINDS.pose)) });
+        const picture = (id: string, purpose: 'icon' | 'actor'): AssetOutput => ({ kind: 'image', id, width: image.width, height: image.height, pixels: image.pixels, purpose, encoding: { format: 'webp', lossless: true } });
+        return [...(CAST.some(p => p.name === name) ? [picture(personIcon(name), 'icon')] : []), ...(foes.has(personId(name)) ? [] : [picture(personId(name), 'actor')])];
+    });
+}

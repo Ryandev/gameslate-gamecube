@@ -14,8 +14,8 @@
         "geometry": "textured_2d",
         "layers": "per_room",
         "actors": {
-            "enemies": "none",
-            "npcs": "none",
+            "enemies": "tokens",
+            "npcs": "tokens",
             "rivalsOrPlayers": "none"
         }
     },
@@ -39,6 +39,7 @@
     "reference": [
         "how_to_play",
         "badge-book",
+        "people",
         "foes"
     ],
     "links": [],
@@ -492,10 +493,42 @@
             }
         },
         "map.people": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Right in three streets of the town, in memory recorded from the running game.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 119,
+                "of": 124,
+                "from": "Who has a name in the rooms’ scripts",
+                "missing": [
+                    "Thriff T.",
+                    "Plenn T.",
+                    "Freddy",
+                    "Ronnie",
+                    "The Iron Adonis Twins"
+                ]
+            }
         },
         "map.peoplePictures": {
-            "state": "no"
+            "state": "yes",
+            "seen": "The disc’s own, all looked at on one sheet.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.17.0"
+                }
+            },
+            "count": {
+                "have": 119,
+                "of": 119
+            }
         },
         "map.rivals": {
             "state": "na"
@@ -1731,27 +1764,49 @@
             "state": "no"
         },
         "ref.people": {
-            "state": "no"
-        },
-        "ref.peoplePictures": {
-            "state": "no"
-        },
-        "ref.waysOn": {
-            "state": "no"
-        },
-        "ref.fillsInAsYouPlay": {
-            "state": "partial",
-            "note": "Each enemy waits for the game’s own log. No page of people or of the story yet",
+            "state": "yes",
+            "seen": "Each waits for the step of the story that brings him to them.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/paper-mario-ttyd/counted.test.ts",
                 "name": "TTYD-29: are what the pack has, with what is missing by name"
             },
             "count": {
-                "have": 1,
+                "have": 71,
+                "of": 73,
+                "from": "The story’s own people",
+                "missing": [
+                    "The Shadow Queen",
+                    "The Traveling Sisters 3"
+                ]
+            }
+        },
+        "ref.peoplePictures": {
+            "state": "yes",
+            "seen": "The disc’s own, all looked at on one sheet.",
+            "count": {
+                "have": 70,
+                "of": 71,
+                "missing": [
+                    "TEC"
+                ]
+            }
+        },
+        "ref.waysOn": {
+            "state": "no"
+        },
+        "ref.fillsInAsYouPlay": {
+            "state": "partial",
+            "note": "Each enemy waits for the game’s own log. The people wait for the story. No page of the story so far",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/paper-mario-ttyd/counted.test.ts",
+                "name": "TTYD-29: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 2,
                 "of": 3,
                 "missing": [
-                    "People",
                     "The story so far"
                 ]
             }
