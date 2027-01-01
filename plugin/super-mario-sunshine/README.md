@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|---|
 | [Super Mario Sunshine](README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), rivals/players | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (7), chips, hints, wayfind UI |
 
-**4 stars: 84%**
+**4 stars: 82%**
 
 Map 19 of 32, Items 6 of 8, Missions 5 of 6, Manual 14 of 14, Chat 3 of 3
 
@@ -74,8 +74,9 @@ only the places' names and numbers are here.
   episodes that have them ("Bianco Hills, episodes 3 to 8"); below the Everything level a coin left to find is a "?" there.
 - **Hints and questions:** three hints for each step of the story, for the chat, and five questions of the game's own.
 - **People:** Peach, Toadsworth and the raccoons who take blue coins have a pin; the islanders don't.
-- **Enemies and bosses:** marked on the Map where the game has them now, known by the class the game makes each of: 44 kinds,
-  13 of them bosses. Seven bosses, Shadow Mario and the slime that rises have a bar, from the count the game keeps; the rest go
+- **Enemies and bosses:** marked on the Map where the game has them now, known by the class the game makes each of: 43 kinds,
+  12 of them bosses; the Great Electro-Koopa, which the game keeps as a part of the Ferris wheel, has its card alone. Seven
+  bosses, Shadow Mario and the slime that rises have a bar, from the count the game keeps; the rest go
   in one blow or by a trick, and their cards say so.
 - **Manual:** the pad, the moves, the nozzles and the screen; the story so far, what came before and who is who; and the 45
   kinds of enemy and boss by place, each with how it is beaten and, but for one, a picture drawn from the disc's own

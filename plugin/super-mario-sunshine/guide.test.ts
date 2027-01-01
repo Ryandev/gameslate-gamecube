@@ -120,6 +120,12 @@ describe('what a new player reads', () => {
         expect(shownIn(stateWith([visitedFlag(AREA.corona), ...steps.flatMap(s => flagsOf(s.done))])).some(t => t.includes(name))).toBe(true);
     });
 
+    it('SUNSHINE-19: on the airstrip nothing tells of the one who looks like him, nor of the trial', () => {
+        const told = /judge|court|police|looks just like him|moustache/;
+        expect(shownIn(stateWith([])).filter(t => told.test(t))).toEqual([]);
+        expect(shownIn(stateWith([visitedFlag(AREA.plaza)])).filter(t => told.test(t)).length).toBeGreaterThan(1);
+    });
+
     it('SUNSHINE-30: no hint names what comes later', () => {
         const early = FIRST_NAMED.flatMap(([name, step]) => steps.slice(0, reached(step)).flatMap(({ id }) => [STEP_EXTRAS[id]?.nudge, STEP_EXTRAS[id]?.more].filter(t => t?.includes(name)).map(t => `${id}: ${t}`)));
         expect(early).toEqual([]);

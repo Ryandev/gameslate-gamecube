@@ -114,28 +114,25 @@
       "seen": "Drawn from the disc’s own models: 44 of the 45 kinds."
     },
     "map.enemyHealthBars": {
-      "state": "partial",
-      "note": "Only the bosses and the slime that rises have any health in this game; no bar is seen in play."
+      "state": "no"
     },
     "map.enemyTips": {
       "state": "yes",
       "seen": "Each kind the Map marks opens a card that says how it is beaten."
     },
     "map.bosses": {
-      "state": "partial",
-      "note": "All 13 by the class the game makes each of; none is seen in play."
+      "state": "no"
     },
     "map.bossTips": {
       "state": "yes",
-      "seen": "Each of the 13 has a card that says how it is beaten."
+      "seen": "Each of the 13 has a page that says how it is beaten; the Map opens it for 12."
     },
     "map.people": {
       "state": "partial",
       "note": "Peach, Toadsworth and the raccoons who take blue coins; nobody else has a mark."
     },
     "map.rivals": {
-      "state": "partial",
-      "note": "The one who races Mario is marked where he runs. He is not seen in play yet."
+      "state": "no"
     },
     "map.items": {
       "state": "partial",
@@ -224,7 +221,7 @@
     },
     "missions.showOnMap": {
       "state": "yes",
-      "seen": "61 of 66 steps and 45 of 46 quests open their place."
+      "seen": "61 of 66 steps and 51 of 54 quests open their place."
     },
     "missions.timeline": {
       "state": "na"

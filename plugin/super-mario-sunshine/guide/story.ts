@@ -19,7 +19,7 @@ export const BACKSTORY: ReferenceSection = {
     title: 'Before the holiday',
     entries: [
         told('island', 'An island in the sun', 'Isle Delfino has the shape of a dolphin, and it lives by its light: the Shine Sprites, gathered at the great gate over the plaza. People come from far away to lie on its beaches.'),
-        told('paint', 'Somebody with a brush', 'Shortly before Mario’s plane lands, somebody who looks just like him goes round the island and smears it with slime and scribbles. The Shine Sprites flee, and the sun goes dim. All that anybody saw was a cap and a moustache.'),
+        told('paint', 'Somebody with a brush', 'Shortly before Mario’s plane lands, somebody who looks just like him goes round the island and smears it with slime and scribbles. The Shine Sprites flee, and the sun goes dim. All that anybody saw was a cap and a moustache.', sinceIn(AREA.plaza)),
     ],
 };
 
@@ -48,7 +48,7 @@ export const PEOPLE: ReferenceSection = {
     entries: [
         who('mario', 'Mario', 'Came for a holiday and got a mop. Nobody on the island trusts him at first; they warm to him as the place gets clean.'),
         who('fludd', 'FLUDD', 'The talking pump on his back, made by Professor Gadd. It tells you what each nozzle is for, and what it makes of a place.'),
-        who('peach', 'Princess Peach', 'The one who saw the shadow in the island’s own film before anybody else did, and who spoke up for Mario in court.'),
+        who('peach', 'Princess Peach', 'The one who saw the shadow in the island’s own film before anybody else did. She needed a rest from the castle, and brought Mario along.'),
         who('toadsworth', 'Toadsworth', 'Has looked after the princess since she was small, and worries. He and his Toads stay in the plaza.'),
         who('piantas', 'The Piantas', 'The big, round people with a palm on their heads, at home in the village on the hill and everywhere in the plaza. Some will throw you a long way if you let them.'),
         who('nokis', 'The Nokis', 'The small people with a shell, from the bay. The dirty water there makes them ill. The old one on the cliffs knows its secrets.', sinceIn(AREA.noki)),

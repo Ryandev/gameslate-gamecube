@@ -8,7 +8,7 @@ import { foundIn } from './found.js';
 import { nextFlags } from './guide/next.js';
 import { EPISODE_COUNTER, FLAG_BYTES, FLAG_SET } from './flags.js';
 import { ICON, YOSHI_ITEM } from './icons.js';
-import { AREA, findPlace, SUNSHINE_US_BUILD } from './stages.js';
+import { findPlace, SUNSHINE_US_BUILD } from './stages.js';
 
 export const SUNSHINE_GAME_ID = 'super-mario-sunshine';
 export const SUNSHINE_MENUS_ID = 'menus';
@@ -129,6 +129,9 @@ function wornNow(mario: NonNullable<SunshineRaw['mario']>): { inventory: string[
 
 const BEFORE_PLAY: ReadonlySet<number> = new Set([APP_STATE.boot, APP_STATE.logo, APP_STATE.done]);
 
+/* his first fight is a place of its own, whose only scene is the first too */
+const PETEY_SLEEPS = 'bianco-hills';
+
 export function sunshineState(raw: SunshineRaw, asOf: number): GameState {
     const nowhere = { provenance: { source: 'ram' as const, asOf }, locationId: SUNSHINE_MENUS_ID, position: null, objectives: {}, flags: {} };
     if (raw.app !== APP_STATE.play) return { phase: BEFORE_PLAY.has(raw.app) ? 'title' : 'menu', ...nowhere };
@@ -160,7 +163,7 @@ export function sunshineState(raw: SunshineRaw, asOf: number): GameState {
         },
         inventory,
         flagSets: { [FLAG_SET]: [...saved.flags] },
-        ...(creatures ? { enemies: enemiesOf(creatures, { peteyWaits: place.area === AREA.bianco && episode === 0 }), npcs: rivalOf(creatures) } : {}),
+        ...(creatures ? { enemies: enemiesOf(creatures, { peteyWaits: place.id === PETEY_SLEEPS && episode === 0 }), npcs: rivalOf(creatures) } : {}),
     };
     return { ...state, flags: nextFlags(state, saved.flags) };
 }

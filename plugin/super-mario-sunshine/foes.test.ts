@@ -50,6 +50,12 @@ describe('the creatures of the stage', () => {
         expect(live({ table: 0x803a0000 }, { table: 0 })).toEqual([]);
     });
 
+    it('SUNSHINE-24: every class of every kind is told, in either list', () => {
+        const more = { hits: 1, full: 3, teeth: [9, 9, 9, 9, 9, 9, 9, 9], broken: 0, split: 0 };
+        for (const { name, tables } of CREATURES.filter(c => c.name !== SHADOW_MARIO))
+            for (const table of tables) expect([live({ table, ...more })?.[0]?.label, live({ table, ...more, full: null })?.[0]?.label], table.toString(16)).toEqual([name, name]);
+    });
+
     it('SUNSHINE-24: no two kinds share a class', () => {
         const tables = CREATURES.flatMap(c => c.tables);
         expect(new Set(tables).size).toBe(tables.length);
@@ -120,6 +126,13 @@ describe('what the Map keeps to itself', () => {
         const foes = [{ table: tableOf(PETEY), hits: 3, full: 3 }];
         expect(decode({ foes, running: [2, 0] }).enemies).toEqual([]);
         expect(decode({ foes, running: [2, 1] }).enemies).toHaveLength(1);
+        /* where he is first fought is a stage of its own, and its only scene is the first too */
+        expect(decode({ foes, running: [55, 0] })).toMatchObject({ locationId: 'bianco-arena', enemies: [{ label: PETEY, health: { left: 3, full: 3 }, boss: true }] });
+    });
+
+    it('SUNSHINE-27: who sleeps on the beach before he is fought', () => {
+        const SLEEPING_WIGGLER = 0x803ba830;
+        expect(decode({ foes: [{ table: SLEEPING_WIGGLER, hits: 1, full: 0 }], running: [4, 0] }).enemies).toEqual([]);
     });
 });
 
@@ -132,7 +145,7 @@ describe('the cards', () => {
         /* only what waits before the first course is told from the start */
         expect(Object.values(actors).filter(a => !a.seenWhen).map(a => a.name)).toEqual(['Piranha made of slime', 'Swoopin’ Stu']);
         expect(PAGES.map(p => p.name).filter(n => !NO_MARK.includes(n)).sort()).toEqual(CREATURES.map(c => c.name).sort());
-        expect(PAGES.filter(p => p.boss).map(p => p.name).sort()).toEqual(CREATURES.filter(c => c.boss).map(c => c.name).sort());
+        expect(PAGES.filter(p => p.boss && !NO_MARK.includes(p.name)).map(p => p.name).sort()).toEqual(CREATURES.filter(c => c.boss).map(c => c.name).sort());
         for (const c of CREATURES) expect(Object.keys(actors), c.name).toContain(one(c.name, { hits: 1, full: 3, teeth: [9, 9, 9, 9, 9, 9, 9, 9], broken: 0, split: 0 })?.notes ?? 'nothing');
     });
 

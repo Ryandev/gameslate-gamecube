@@ -52,12 +52,14 @@ What a player of Super Mario Sunshine gets. The game's README says what was seen
   under water for the way to Corona Mountain, the inside for what an episode has inside. An episode the game takes
   straight into another place names that one. _(the lead, 2026-12-30: with another place named, the Map marks nothing)_
 - **SUNSHINE-24** The Map marks each enemy and boss where the game has it now, known by its class and by nothing else; one that is
-  gone, not to be seen or still passing for a flower has no mark. _(the lead, 2027-01-01)_
+  gone, not to be seen or still passing for a flower has no mark. Two that the game keeps as scenery, the bees and the boss
+  of the Ferris wheel, have a page alone. _(the lead, 2027-01-01)_
 - **SUNSHINE-25** One has a bar only where the game counts what is left of it: seven of the bosses and the slime that rises. The
   rest go in one blow or by a trick, which the card tells. One that splits is marked while it is large. _(the lead, 2027-01-01)_
 - **SUNSHINE-26** Shadow Mario is marked while he is about, with the water he can still take; who races Mario is a person on
   the Map, not an enemy. _(the lead, 2027-01-01)_
-- **SUNSHINE-27** The boss asleep on the windmill in the first episode isn't named before he is fought. _(the lead, 2027-01-01)_
+- **SUNSHINE-27** The bosses asleep on the windmill and on the beach aren't named before they are fought; where the first is
+  fought, he is marked. _(the lead, 2027-01-01)_
 - **SUNSHINE-28** Each of them has a card in the Manual and on the Map that says how it is beaten, with a picture from the disc for
   every one but one, whose model is only bones. It is named once an episode that has it is open, by the episodes the disc
   places it in. The list is chosen by place, starting where he is, and by boss. _(the lead, 2027-01-01)_

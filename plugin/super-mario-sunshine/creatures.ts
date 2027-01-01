@@ -68,10 +68,10 @@ export const CREATURES: readonly Creature[] = [
     creature('Chain Chomplet', 0x803b3f88),
     boss(PETEY, 0x803b45d4, 'settings'),
     boss('Gooper Blooper', 0x803b2afc, 'settings'),
-    { name: 'Wiggler', tables: [0x803bad6c, 0x803ba830], boss: true, gauge: 'three' },
+    /* the one asleep an episode earlier is a class of its own: it has no count, and nobody is told of him yet */
+    boss('Wiggler', 0x803bad6c, 'three'),
     boss('Mecha Bowser', 0x803b5aa8, 'plates'),
     boss('Monty Mole', 0x803b8924, 'settings'),
-    boss('Great Electro-Koopa', 0x803d0304),
     boss('Phantamanta', 0x803bd19c, 'splits'),
     boss('King Boo', 0x803b7b1c, 'settings'),
     boss('Eely-Mouth', 0x803b8e1c, 'teeth'),

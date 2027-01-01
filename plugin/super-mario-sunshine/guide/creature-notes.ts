@@ -137,8 +137,8 @@ export const creatureFacts = (): Record<string, ActorFacts> =>
         }),
     );
 
-/** The creatures the Map names and the pages that tell of them are one list, but for the bees, which the Map has no mark for. */
-export const NO_MARK: readonly string[] = ['Bees'];
+/** The creatures the Map names and the pages that tell of them are one list, but for two that the game keeps as parts of the scenery, in none of the lists read. */
+export const NO_MARK: readonly string[] = ['Bees', 'Great Electro-Koopa'];
 export const creatureNames = (): string[] => CREATURES.map(c => c.name);
 
 export const buildCreatureNotes = (): AssetOutput => ({ kind: 'notes', id: CREATURE_NOTES, json: JSON.stringify(ActorNotesFileSchema.parse({ actors: creatureFacts() })) });
