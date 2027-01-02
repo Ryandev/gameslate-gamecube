@@ -142,7 +142,7 @@ export function ofMaps(pack: GamePack, { folder, places }: Built): Counts {
         'map.outline': share(drawings, { has: d => holds('maps', `${d.file}.svg`), name }),
         'map.hybrid': share(drawings, { has: hasPicture, name }),
         'map.tilt3d': share(drawings, { has: d => holds('meshes', `${d.file}.bin`), name }),
-        /* a straight line from him to a pin of the place: no way he can walk */
+        /* drawings of a place with a pin: the line there is straight, from him to the pin, and no way he can walk */
         'map.routes': share(drawings, { has: ({ place }) => hasRoutable(place, places), name }),
         'map.rotate': share(drawings, { has: d => !('camera' in d.layer), name }),
         'map.heightShading': share(drawings, { has: d => holds('maps', `${d.file}.heights.bin`), name }),

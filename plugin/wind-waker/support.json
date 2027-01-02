@@ -171,7 +171,7 @@
     "map.routes": {
       "state": "partial",
       "note": "The app’s own straight line to the pin, not a way he can walk",
-      "seen": "In the app on a recorded moment in Dragon Roost Cavern: a pin tapped and Mark route pressed, and the line goes from his mark to the pin."
+      "seen": "In the app on a recorded moment in Dragon Roost Cavern: a chest’s pin tapped and Mark route pressed, and the line goes from his mark to the pin. Looked at by the one who changed the mark."
     },
     "items.carried": {
       "state": "yes"

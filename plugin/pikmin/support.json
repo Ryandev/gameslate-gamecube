@@ -643,7 +643,7 @@
         "map.routes": {
             "state": "partial",
             "note": "The app’s own straight line to the pin, not a way he can walk",
-            "seen": "In the app, a pin tapped and Mark route pressed: the line goes from his mark to the pin.",
+            "seen": "In the app, a mark tapped (a Yellow Wollywog’s) and Mark route pressed: the line goes from his mark to it. The count is of drawings of a place with a pin.",
             "proof": {
                 "kind": "look",
                 "date": "2027-01-02",
@@ -651,7 +651,7 @@
                     "point": "The Distant Spring, on a recorded moment",
                     "device": "a picture at iPad size"
                 },
-                "by": "A reader who did not build it",
+                "by": "A second reader, 2027-01-02",
                 "pluginVersion": "0.19.0"
             },
             "count": {
