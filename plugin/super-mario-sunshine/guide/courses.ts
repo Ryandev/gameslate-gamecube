@@ -16,6 +16,8 @@ export interface Telling {
     readonly yoshi?: true;
     /** what he must have, or have done, first */
     readonly needs?: string;
+    /** the place where its eight red coins are, counted as they are taken */
+    readonly redsIn?: string;
 }
 
 export interface Extra extends Telling {
@@ -53,11 +55,11 @@ export const COURSES: readonly Course[] = [
             { title: 'the plant wakes up', how: 'Petey sleeps on the cliff behind the village. Let a Poink stick to FLUDD’s nozzle, fill it and fire it at him. In the air he is brought down the same way; on the ground, fill his mouth and pound his belly.', ...at('bianco-hills', 'shine_4_0') },
             { title: 'the hole behind the windmill', how: 'Behind the windmill, across the lake, dirty water runs out of an opening. Inside, stay on the rising side of every turning block.', ...at('bianco-hills', 'way_bianco_secret_1_0') },
             { title: 'chase Shadow Mario round the village', how: 'He runs circles round the village. Keep him in sight and keep spraying: once he has had enough he falls over. Touch him then.', ...at('bianco-hills', 'shine_6_0') },
-            { title: 'red coins over the lake', needs: 'The Rocket Nozzle, from the red box here.', how: 'Most hang from the web of ropes above the water. The red box, once it is solid, gives you the blast to reach them; the last two are low, by the platforms to the cave and near a lily pad.', ...at('bianco-hills', 'shine_7_0') },
+            { title: 'red coins over the lake', redsIn: 'bianco-hills', needs: 'The Rocket Nozzle, from the red box here.', how: 'Most hang from the web of ropes above the water. The red box, once it is solid, gives you the blast to reach them; the last two are low, by the platforms to the cave and near a lily pad.', ...at('bianco-hills', 'shine_7_0') },
         ],
         extras: [
-            { title: 'Red coins in the cliff cave', episode: 3, how: switchFirst('a minute'), ...at('bianco-hills', 'way_bianco_secret_2_0') },
-            { title: 'Red coins behind the windmill', episode: 6, how: switchFirst('a minute and a half'), ...at('bianco-hills', 'way_bianco_secret_1_0') },
+            { title: 'Red coins in the cliff cave', redsIn: 'bianco-secret-2', episode: 3, how: switchFirst('a minute'), ...at('bianco-hills', 'way_bianco_secret_2_0') },
+            { title: 'Red coins behind the windmill', redsIn: 'bianco-secret-1', episode: 6, how: switchFirst('a minute and a half'), ...at('bianco-hills', 'way_bianco_secret_1_0') },
         ],
         hundred: { title: '100 coins in Bianco Hills', how: 'Try episode 8. Water the rings of flowers, spray the small mills and the treetops, and drive the rolling Pokeys into walls.', ...at('bianco-hills', 'shine_100_0') },
     },
@@ -77,7 +79,7 @@ export const COURSES: readonly Course[] = [
             { title: 'Yoshi and the leaping fish', needs: 'Yoshi: his egg here wants a durian.', yoshi: true, how: 'Yoshi’s egg by the market wants a durian: ground pound the raised button on the fruit tanks until one drops. With purple juice, turn a leaping fish into a raft; eat a coconut on the way and pink juice makes the next ones rise. Spray the orange slime off the cage.', ...at('ricco-harbor', 'shine_17_0') },
         ],
         extras: [
-            { title: 'Red coins in the tower', episode: 4, how: switchFirst('a minute and a half'), ...at('ricco-harbor', 'way_ricco_secret_2_0') },
+            { title: 'Red coins in the tower', redsIn: 'ricco-secret-2', episode: 4, how: switchFirst('a minute and a half'), ...at('ricco-harbor', 'way_ricco_secret_2_0') },
             { title: 'The Blooper race again, faster', episode: 2, how: 'Choose episode 2 again and finish the same race in under 40 seconds. Keep off the edges, and hop the low walls near the end.', ...at('ricco-harbor', 'way_ricco_secret_1_0') },
         ],
         hundred: { title: '100 coins in Ricco Harbor', how: 'Try episode 3 or 8. The manholes and their tunnels hold dozens, more float over the water and along the girders, and Bloopers drop some when stomped.', ...at('ricco-harbor', 'shine_101_0') },
@@ -98,7 +100,7 @@ export const COURSES: readonly Course[] = [
             { title: 'bring the biggest watermelon', how: 'It lies on the hilltop. Clear the Cataquacks off the beach first, then push the melon down slowly, close to the cliff, and over the boards to the smoothie hut. A knock bursts it.', ...at('gelato-beach', 'shine_27_1') },
         ],
         extras: [
-            { title: 'Red coins in the castle of sand', episode: 1, how: switchFirst('a minute'), ...at('gelato-beach', 'way_gelato_secret_1_0') },
+            { title: 'Red coins in the castle of sand', redsIn: 'gelato-secret-1', episode: 1, how: switchFirst('a minute'), ...at('gelato-beach', 'way_gelato_secret_1_0') },
             { title: 'A picture under the sand', episode: 1, how: 'A bud grows in a dent of the cliff behind the tower. Water it for a flight of sand steps, then go on spraying the wall behind them until a picture shows.', ...at('gelato-beach', 'shine_29_0') },
         ],
         hundred: { title: '100 coins in Gelato Beach', how: 'Try episode 8. Push the melons into a wall: each gives three coins and grows back, ten times over. Stunned Cataquacks give more.', ...at('gelato-beach', 'shine_102_0') },
@@ -119,8 +121,8 @@ export const COURSES: readonly Course[] = [
             { title: 'balloons from the coaster', how: 'Burst twenty balloons from the car: you get three laps. Aim ahead of them when the car is fast, and save bunches for the slow climbs.', ...at('pinna-park', 'shine_37_0') },
         ],
         extras: [
-            { title: 'Red coins in the beach cannon', episode: 2, how: switchFirst('a minute'), ...at('pinna-beach', 'way_pinna_secret_1_0') },
-            { title: 'Red coins under the carousel', needs: 'An orange Yoshi, and the Shine Sprite of episode 6 first.', episode: 6, how: 'Take an orange Yoshi to the carousel again. This time you keep FLUDD: a ground pound on the red switch brings out eight red coins, for two minutes.', ...at('pinna-park', 'egg_0') },
+            { title: 'Red coins in the beach cannon', redsIn: 'pinna-secret-1', episode: 2, how: switchFirst('a minute'), ...at('pinna-beach', 'way_pinna_secret_1_0') },
+            { title: 'Red coins under the carousel', redsIn: 'pinna-secret-2', needs: 'An orange Yoshi, and the Shine Sprite of episode 6 first.', episode: 6, how: 'Take an orange Yoshi to the carousel again. This time you keep FLUDD: a ground pound on the red switch brings out eight red coins, for two minutes.', ...at('pinna-park', 'egg_0') },
         ],
         hundred: { title: '100 coins in Pinna Park', how: 'Try episode 2. The mole’s cannon on the beach goes on firing bullets, and each one you spray gives a coin.', ...at('pinna-beach', 'shine_103_0') },
     },
@@ -137,11 +139,11 @@ export const COURSES: readonly Course[] = [
             { title: 'the king under the roulette wheel', how: 'Ground pound the purple space on the wheel to go down. Spray King Boo to spin his reels. When fruit comes, throw a hot pepper at him first and any other fruit while his mouth burns. Three times.', ...at('casino-delfino', 'way_sirena_arena_0') },
             { title: 'wash the whole beach', how: 'You have three minutes. Run with the water on, throw the barrels at the thickest slime and refill in the sea. The clock stops when it is clean enough; the manager has your Shine Sprite.', ...at('sirena-beach', 'shine_45_0') },
             { title: 'chase Shadow Mario in the hotel', how: 'Some of the Shadow Marios here are Boos. The real one has the paintbrush, and his music plays when he is near.', ...at('hotel-delfino', 'shine_46_0') },
-            { title: 'red coins in the hotel', how: 'Ground pound the switch in the lobby: you have five minutes. They are on every floor, both washrooms and the pool included; the last two are in rooms you drop into from the attic.', ...at('hotel-delfino', 'shine_47_0') },
+            { title: 'red coins in the hotel', redsIn: 'hotel-delfino', how: 'Ground pound the switch in the lobby: you have five minutes. They are on every floor, both washrooms and the pool included; the last two are in rooms you drop into from the attic.', ...at('hotel-delfino', 'shine_47_0') },
         ],
         extras: [
-            { title: 'Red coins past the statue', episode: 2, how: switchFirst('a minute and a half'), ...at('hotel-delfino', 'way_sirena_secret_1_0') },
-            { title: 'Red coins behind the casino board', episode: 4, how: switchFirst('a minute'), ...at('casino-delfino', 'way_sirena_secret_2_0') },
+            { title: 'Red coins past the statue', redsIn: 'sirena-secret-1', episode: 2, how: switchFirst('a minute and a half'), ...at('hotel-delfino', 'way_sirena_secret_1_0') },
+            { title: 'Red coins behind the casino board', redsIn: 'sirena-secret-2', episode: 4, how: switchFirst('a minute'), ...at('casino-delfino', 'way_sirena_secret_2_0') },
         ],
         hundred: { title: '100 coins in Sirena Beach', how: 'Try episode 3. Put out the torches outside, then look in lamps and furniture on each floor. Once Yoshi is with you, let him eat the Boos.', ...at('sirena-beach', 'shine_104_0') },
     },
@@ -158,10 +160,10 @@ export const COURSES: readonly Course[] = [
             { title: 'race Il Piantissimo along the shore', how: 'He waits at the top of the rope. The flag stands on the shore, all the way left. He swims: beat him by hopping across the floating platforms.', ...at('noki-bay', 'shine_54_0') },
             { title: 'into the high shell', how: 'Follow the ropes from one shell stair to the next, bouncing on each to reach the one above, up to the big shell. The course inside is all wall kicks: run at the wall on a slant.', ...at('noki-bay', 'way_noki_secret_1_0') },
             { title: 'chase Shadow Mario down the waterfall', how: 'He climbs the cliff by the waterfall, then dives back to the bottom. Get your hits in near the top, and wait for him below.', ...at('noki-bay', 'shine_56_0') },
-            { title: 'the fish made of coins', how: 'Dive where the eel was. The coins swim as one fish that comes apart and forms again. Go through it for the red ones and leave the gold, or there is too little fish left to see.', ...at('noki-bay', 'way_noki_depths_0') },
+            { title: 'the fish made of coins', redsIn: 'noki-depths', how: 'Dive where the eel was. The coins swim as one fish that comes apart and forms again. Go through it for the red ones and leave the gold, or there is too little fish left to see.', ...at('noki-bay', 'way_noki_depths_0') },
         ],
         extras: [
-            { title: 'Red coins in the high shell', episode: 6, how: switchFirst('a minute and a half'), ...at('noki-bay', 'way_noki_secret_1_0') },
+            { title: 'Red coins in the high shell', redsIn: 'noki-secret-1', episode: 6, how: switchFirst('a minute and a half'), ...at('noki-bay', 'way_noki_secret_1_0') },
             { title: 'The golden bird on the cliff', episode: 4, how: 'All the way left on the shore, behind the sandy strip, is a narrow crack. Wall kick up to a doorway in it, follow the tunnel to a big hole and let it shoot you up. Spray the golden bird there.', ...at('noki-bay', 'shine_59_0') },
         ],
         hundred: { title: '100 coins in Noki Bay', how: 'Try episode 6. About fifty lie on the water behind the start, and the tunnels in the left cliff are full of them.', ...at('noki-bay', 'shine_105_0') },
@@ -179,10 +181,10 @@ export const COURSES: readonly Course[] = [
             { title: 'the way in under the village', how: 'Hatch the Yoshi by the bridge with fruit from the tree at the back. Jump down to the mushrooms under the bridge and spray the orange slime off the flat one. In the course, face where you want to go before a Pianta throws you.', ...at('pianta-village', 'way_pianta_secret_1_0') },
             { title: 'ten Piantas under the slime', how: 'You have three minutes. All ten are at ground level: look for the slime that stirs, and wash each one until he shines. Then talk to the mayor.', ...at('pianta-village', 'shine_63_0') },
             { title: 'chase Shadow Mario past his burning trail', how: 'His trail burns this time. Keep to one side of it and spray from there.', ...at('pianta-village', 'shine_66_0') },
-            { title: 'red coins at the festival', how: 'The coins are in the grass, the trees, the hot spring, the boxes and under the village; the last waits high in the great tree. Ride a drifting tuft of fluff to the cloud with the Shine Sprite.', ...at('pianta-village', 'shine_67_0') },
+            { title: 'red coins at the festival', redsIn: 'pianta-village', how: 'The coins are in the grass, the trees, the hot spring, the boxes and under the village; the last waits high in the great tree. Ride a drifting tuft of fluff to the cloud with the Shine Sprite.', ...at('pianta-village', 'shine_67_0') },
         ],
         extras: [
-            { title: 'Red coins under the village', episode: 5, how: switchFirst('a minute and a half'), ...at('pianta-village', 'way_pianta_secret_1_0') },
+            { title: 'Red coins under the village', redsIn: 'pianta-secret-1', episode: 5, how: switchFirst('a minute and a half'), ...at('pianta-village', 'way_pianta_secret_1_0') },
             { title: 'Water the sun', episode: 8, fromTheStart: true, how: 'From the giant palm at the back, cross its leaf to the tower with a sun on it. Look up and spray the sun in the sky.', ...at('pianta-village', 'shine_69_0') },
         ],
         hundred: { title: '100 coins in Pianta Village', how: 'Try episode 5. Knock down the beehives and let Yoshi eat the bees, pound the nose of the statue in the hot spring, and follow the mushrooms under the village.', ...at('pianta-village', 'shine_106_0') },

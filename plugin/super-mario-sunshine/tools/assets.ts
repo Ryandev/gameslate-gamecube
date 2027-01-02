@@ -9,6 +9,7 @@ import { buildCreaturePictures, yoshiPicture } from './creature-pictures.js';
 import { readDol } from './dol.js';
 import { buildIcons } from './icons.js';
 import { buildPlace } from './maps.js';
+import { buildPeoplePictures } from './people-pictures.js';
 import { objectFiles, partModels } from './object-models.js';
 import { stageScenes } from './scene.js';
 import { placedThings, type ModelTables, type PlacedThing } from './scenery.js';
@@ -21,6 +22,7 @@ import { placedThings, type ModelTables, type PlacedThing } from './scenery.js';
 const MAP = 'map.';
 const ICONS = 'icons';
 const CREATURE_PICTURES = 'enemy-pictures';
+const PEOPLE_PICTURES = 'people-pictures';
 const DISC_EXTENSIONS = /\.(iso|gcm)$/i;
 /* where a disc says its program starts; every other file on it lies past the program */
 const PROGRAM_AT = 0x420;
@@ -66,13 +68,14 @@ export const sunshineExtractor = (): AssetExtractor => ({
         if (!image) return { assets: [], notes: ['No Super Mario Sunshine disc image here: a plain .iso or .gcm of the US version (GMSE01).'] };
         const scenes = scenesOf(openGcDisc(image));
         /* the list is seen before a place has been, so a hidden one gives its number, not its name */
-        return { assets: [{ id: ICONS, label: 'Pictures: coins, Shine Sprites, nozzles and Yoshi' }, { id: CREATURE_NOTES, label: 'How to beat each enemy' }, { id: CREATURE_PICTURES, label: 'Pictures of the enemies' }, { id: BLUE_COIN_LISTS, label: 'The blue coins by place' }, ...PLACES.filter(p => scenes[p.stage]?.[p.drawn] !== undefined).map(p => ({ id: `${MAP}${p.id}`, label: p.secret ? `Map: stage ${p.stage}` : `Map: ${p.name}`, locations: [p.id] }))], notes: [] };
+        return { assets: [{ id: ICONS, label: 'Pictures: coins, Shine Sprites, nozzles and Yoshi' }, { id: CREATURE_NOTES, label: 'How to beat each enemy' }, { id: CREATURE_PICTURES, label: 'Pictures of the enemies' }, { id: PEOPLE_PICTURES, label: 'Pictures of the people' }, { id: BLUE_COIN_LISTS, label: 'The blue coins by place' }, ...PLACES.filter(p => scenes[p.stage]?.[p.drawn] !== undefined).map(p => ({ id: `${MAP}${p.id}`, label: p.secret ? `Map: stage ${p.stage}` : `Map: ${p.name}`, locations: [p.id] }))], notes: [] };
     },
     buildAsset(id, inputs) {
         const image = findImage(inputs);
         guardNotNull(image, 'the Super Mario Sunshine disc image is gone');
         if (id === CREATURE_NOTES) return [buildCreatureNotes()];
         if (id === CREATURE_PICTURES) return buildCreaturePictures(openGcDisc(image));
+        if (id === PEOPLE_PICTURES) return buildPeoplePictures(openGcDisc(image));
         if (id === BLUE_COIN_LISTS) {
             const disc = openGcDisc(image);
             const scenes = scenesOf(disc);

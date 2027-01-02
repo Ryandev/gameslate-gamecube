@@ -419,6 +419,8 @@ offsets, ids and file layouts:
 - `plugin/pikmin-2/tools/pictures.ts`: which archives hold the small pictures (`EnemyTexMgr`, `ResultTexMgr`), and what the fixed larva and groink are drawn from (`FixKabutoMgr`, `MiniHoudaiMgr`).
 - `plugin/pikmin-2/tools/places.ts`: the lists of what an area places (`GeneratorMgr::read` and each item's own).
 - `plugin/pikmin-2/tools/pins.ts`: when an Onion stands where, and what each gate, bridge and weight is.
+- `plugin/gamecube/blo.ts`: the layout of a screen's file (`J2DScreen::makeHierarchyPanes`) and its materials (`J2DMaterialBlock`).
+- `plugin/gamecube/pane-draw.ts`: how a pane turns and grows round where it is held, and its children with it (`J2DPane::makeMatrix`).
 
 ```
 Creative Commons Legal Code
@@ -1131,6 +1133,15 @@ Followed for RAM addresses, fields, file layouts, and stage and flag numbers:
   some (`namekuri.cpp`, `wireTrap.cpp`, `hamukuri.cpp`, `elecNokonoko.cpp`).
 - `plugin/super-mario-sunshine/fixtures/where.ts`: which scene of the plaza and of an inside the game opens
   (`MarDirectorDirect.cpp`).
+- `plugin/super-mario-sunshine/results.ts`: what each record in the save is, what stands there before there is one (`TFlagManager::correctFlag`) and how the
+  game writes a time (`TTalk2D2`).
+- `plugin/super-mario-sunshine/tools/people-pictures.ts`: which model each person is made of (the NPC managers' `createModelData`, `TMario::initModel`)
+  and which joint holds each part (`TNpcModelData`, `TMarioCap`).
+- `plugin/super-mario-sunshine/tools/screen.ts`: the layout the game's own screen is drawn from and which of its panes show (`TGCConsole2`).
+- `plugin/super-mario-sunshine/tools/things.ts`: the class and the name each kind of thing is placed under (`MarNameRefGen_MapObj.cpp`, `MapObjInit.cpp`).
+- `plugin/super-mario-sunshine/tools/ways.ts`: what takes Mario to another stage where the scene says no number of it.
+- `plugin/gamecube/blo1.ts`: the layout of a screen's file of the first kind (`J2DPane`, `J2DPicture`), how a pane is held and
+  its stages of colour.
 
 ```
 Creative Commons Legal Code

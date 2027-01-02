@@ -59,3 +59,8 @@ const ROCKET_FIRST_ASKED = 3;
 export const nozzleMet = (nozzle: keyof typeof NOZZLE): Condition => ({
     any: [...Object.values(AREA).filter(a => a !== AREA.airstrip).map(a => flagSet(nozzleFlag(a, NOZZLE[nozzle]))), ...(nozzle === 'rocket' ? [episodeOpen(COURSE_AREAS.indexOf(AREA.ricco), AREA.ricco, ROCKET_FIRST_ASKED)] : [])],
 });
+
+/* the courses he races in, by the game's own count of them, and the episode of each */
+const [GELATO, NOKI, PIANTA] = [2, 5, 6];
+/** He who races Mario has shown himself. */
+export const RACED: Condition = { any: [episodeOpen(GELATO, AREA.gelato, 5), episodeOpen(NOKI, AREA.noki, 5), episodeOpen(PIANTA, AREA.pianta, 2)] };

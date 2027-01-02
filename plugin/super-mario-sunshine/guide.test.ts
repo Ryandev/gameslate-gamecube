@@ -68,11 +68,11 @@ describe('the Manual', () => {
     const page = (id: string) => catalogue.reference.find(s => s.id === id)?.entries ?? [];
 
     it('SUNSHINE-22: has the pad, the nozzles and the enemies, each with how it is beaten', () => {
-        expect(catalogue.manual?.sections.map(s => s.id)).toEqual(['story', 'people', 'controls', 'moves', 'on_screen', 'nozzles', 'enemies']);
+        expect(catalogue.manual?.sections.map(s => s.id)).toEqual(['story', 'people', 'controls', 'moves', 'on_screen', 'screen_sometimes', 'nozzles', 'ways_on', 'enemies']);
         const pressed = new Set(page('how_to_play').flatMap(e => e.rows ?? []).flatMap(r => r.buttons ?? []));
         for (const b of ['A', 'B', 'X', 'Y', 'Z', 'L', 'R', 'stick', 'cstick', 'start']) expect([...pressed]).toContain(b);
         expect(page('nozzles').map(e => e.id)).toEqual(['squirt', 'hover', 'rocket', 'turbo', 'yoshi']);
-        for (const id of ['story', 'before', 'people', 'on_screen']) expect(page(id).filter(e => !e.summary).map(e => e.id), id).toEqual([]);
+        for (const id of ['story', 'before', 'people', 'screen_sometimes', 'ways_on']) expect(page(id).filter(e => !e.summary).map(e => e.id), id).toEqual([]);
     });
 
     it('SUNSHINE-46: the enemies can be picked by place, where he is first, and the bosses by themselves', () => {

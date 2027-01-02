@@ -61,6 +61,29 @@ describe('what is marked', () => {
         expect(person('NPCMonteMA')).toEqual([]);
     });
 
+    it('SUNSHINE-37: who races Mario, once he has shown himself, and not the other of his class', () => {
+        const he = (name: string) => pinsOf(bianco, [actor('EMario', [100, 20, -30], ['EMario'], { name })]);
+        const [racer, ...more] = he('\x83\x82\x83\x93\x83e\x83}\x83\x93');
+        expect(more).toEqual([]);
+        expect(racer).toMatchObject({ label: 'Il Piantissimo', kind: 'npc', category: PIN_CATEGORIES.people });
+        expect(met(racer?.revealWhen, stateAt('gelato-beach', 0))).toBe(false);
+        expect(he('\x83}\x83\x8a\x83I')).toEqual([]);
+    });
+
+    it('SUNSHINE-56: what shuts the way says what opens it, once he has met that', () => {
+        const [doors] = one('TurboNozzleDoor', ['nozzleDoor'], plaza);
+        expect(doors).toMatchObject({ label: 'Double doors', category: PIN_CATEGORIES.ways });
+        expect(doors?.context).toContain('Turbo Nozzle');
+        expect([[], [nozzleFlag(AREA.bianco, NOZZLE.turbo)]].map(f => met(doors?.revealWhen, stateAt('delfino-plaza', 1, f)))).toEqual([false, true]);
+        for (const type of ['OrangeSeal', 'CoverFruit']) {
+            const [shut] = one(type, ['seal'], plaza);
+            expect(shut?.context).toContain('Yoshi');
+            expect([[], [YOSHI]].map(f => met(shut?.revealWhen, stateAt('delfino-plaza', 1, f)))).toEqual([false, true]);
+        }
+        /* the same doors, inside the hut that is kept far over the airstrip */
+        expect(pinsOf(plaza, [actor('TurboNozzleDoor', [0, 10_500, 0], ['nozzleDoor'])])).toEqual([]);
+    });
+
     it('SUNSHINE-06: a way in, named by where it leads, and hidden with that place', () => {
         expect(one('MapObjChangeStage', ['ChangeStage', 3], plaza)[0]).toMatchObject({ kind: 'exit', label: 'Ricco Harbor', category: PIN_CATEGORIES.ways, opensPlace: 'ricco-harbor', area: 'ricco-harbor' });
         /* back to where one is, or to a stage without a map */

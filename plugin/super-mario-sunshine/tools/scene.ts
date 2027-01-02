@@ -105,6 +105,18 @@ export function sceneNodes(data: Uint8Array): SceneNode[] {
     return out;
 }
 
+/** The spots a stage's tables name: a count, then a node each, whose data starts with where it is. */
+export function stagePositions(tables: Uint8Array): { node: SceneNode; at: readonly [number, number, number] }[] {
+    return sceneNodes(tables).filter(n => n.type === 'PositionHolder').flatMap(({ data }) => {
+        const r = new SceneReader(data);
+        return Array.from({ length: r.u32() }, () => {
+            const node = r.node();
+            const spot = new SceneReader(node.data);
+            return { node, at: [spot.f32(), spot.f32(), spot.f32()] as const };
+        });
+    });
+}
+
 /* what the disc's list says where a stage has no such episode */
 const NO_SCENE = 'none';
 

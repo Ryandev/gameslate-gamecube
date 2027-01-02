@@ -4,7 +4,9 @@ import type { GcDisc } from '../../gamecube/disc.js';
 import { readArchive } from '../../gamecube/rarc.js';
 import { sampleBetween } from '../../gamecube/sample.js';
 import { fitIcon, getByName, ICON_PX } from '../../wind-waker/tools/icons.js';
+import { SCREEN } from '../guide/screen.js';
 import { ICON_ARCHIVE, ICON_TEXTURES, LOGO, LOGO_ARCHIVE, LOGO_TEXTURE, PLATED, plateOf } from '../icons.js';
+import { drawScreen, SCREEN_ARCHIVE } from './screen.js';
 
 /* The game's own pictures of what is found and worn, from the player's disc, for the pages and the pins. */
 
@@ -51,6 +53,7 @@ export function buildIcons(disc: GcDisc): AssetOutput[] {
     return [
         ...Object.entries(ICON_TEXTURES).map(([id, name]) => iconOutput(id, fitIcon(decodeBti(getByName(files, name))))),
         ...PLATED.map(id => iconOutput(plateOf(id), onPlate(texture(id)))),
+        iconOutput(SCREEN, drawScreen(readArchive(disc.read(SCREEN_ARCHIVE)))),
         iconOutput(LOGO, decodeBti(getByName(readArchive(disc.read(LOGO_ARCHIVE)), LOGO_TEXTURE))),
     ];
 }

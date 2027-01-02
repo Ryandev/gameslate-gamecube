@@ -1,4 +1,4 @@
-/*! Derived from doldecomp/sms (CC0-1.0): the retail US symbols (config/GMSE01/symbols.txt) and the classes' fields (include/System/Application.hpp, MarDirector.hpp, FlagManager.hpp, include/Player/Mario.hpp, WaterGun.hpp, NozzleBase.hpp) */
+/*! Derived from doldecomp/sms (CC0-1.0): the retail US symbols (config/GMSE01/symbols.txt) and the classes' fields (include/System/Application.hpp, MarDirector.hpp, FlagManager.hpp, include/Player/Mario.hpp, WaterGun.hpp, Yoshi.hpp, NozzleBase.hpp) */
 
 /*
  * Where the US version's program keeps what the pack reads. The decompilation builds this disc's own
@@ -34,6 +34,8 @@ export const SUNSHINE_OFFSETS = {
     d_ready: 0x260,
     /* the flags */
     f_saved: 0x0,
+    /* the save's numbers, one after the other: the lives are among them, and the best results */
+    f_numbers: 0x78,
     f_lives: 0x7c,
     f_shines: 0xd0,
     f_blueCoins: 0xd4,
@@ -46,12 +48,16 @@ export const SUNSHINE_OFFSETS = {
     m_state: 0x118,
     m_health: 0x120,
     m_tank: 0x3e4,
+    m_yoshi: 0x3f0,
     /* the tank on his back */
     t_nozzles: 0x1c68,
     t_water: 0x1c80,
     t_nozzle: 0x1c84,
     /* the one the X button swaps to */
     t_second: 0x1c85,
+    /* Yoshi: the juice a fruit gives, and what is left of it */
+    y_juiceMax: 0x8,
+    y_juice: 0xc,
     /* a nozzle */
     n_waterMax: 0xcc,
     /* what keeps the creatures: the managers of those to fight, and the creatures that have none */

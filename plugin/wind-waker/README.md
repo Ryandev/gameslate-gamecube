@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|---|
 | [The Legend of Zelda: The Wind Waker](README.md) | `GZLE01.00` (shared saves) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints |
 
-**4 stars: 79%**
+**3.5 stars: 79%**
 
 Map 19 of 31, Items 7 of 8, Missions 3 of 6, Manual 12 of 14, Chat 2 of 3
 

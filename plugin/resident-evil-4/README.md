@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|---|
 | [Resident Evil 4](README.md) | `G4BE08.00` (unit), `G4BE08.00.d2` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | enemies (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints |
 
-**3.5 stars: 69%**
+**3 stars: 69%**
 
 Map 17 of 30, Items 4 of 8, Missions 3 of 7, Manual 12 of 14, Chat 3 of 3
 

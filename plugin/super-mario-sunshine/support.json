@@ -34,8 +34,9 @@
     "reference": [
         "how_to_play",
         "moves",
-        "on_screen",
+        "screen_sometimes",
         "nozzles",
+        "ways_on",
         "story",
         "before",
         "people",
@@ -516,22 +517,17 @@
         },
         "map.people": {
             "state": "partial",
-            "note": "Peach, Toadsworth and the raccoons who take blue coins; nobody else has a mark",
+            "note": "Peach, Toadsworth, the raccoons who take blue coins and the racer; nobody else has a mark",
             "count": {
-                "have": 3
+                "have": 4
             }
         },
         "map.peoplePictures": {
-            "state": "no",
-            "note": "They have a plain sign",
+            "state": "yes",
+            "seen": "Drawn from the disc’s own models: the four with a mark.",
             "count": {
-                "have": 0,
-                "of": 3,
-                "missing": [
-                    "Toadsworth",
-                    "Peach",
-                    "Raccoon"
-                ]
+                "have": 4,
+                "of": 4
             }
         },
         "map.rivals": {
@@ -574,32 +570,24 @@
             "note": "A blue coin says what it is hidden in; crates and barrels have no mark"
         },
         "map.exits": {
-            "state": "partial",
-            "note": "30 of the 39 places have a mark at their way in",
-            "seen": "Seen in the running game on a shared save.",
+            "state": "yes",
+            "seen": "37 of the 39 places have a mark at their way in, each where the disc puts it. Seven of them are new and wait to be seen in the running game.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/super-mario-sunshine/counted.test.ts",
                 "name": "SUNSHINE-45: are what the built maps have",
                 "ranWithPlayersDisc": {
                     "date": "2027-01-01",
-                    "pluginVersion": "0.17.0"
+                    "pluginVersion": "0.19.0"
                 }
             },
             "count": {
-                "have": 30,
+                "have": 37,
                 "of": 39,
                 "from": "The ways in the disc’s scenes; every place but the first has one",
                 "missing": [
                     "Delfino Plaza, under water",
-                    "Hotel Delfino",
-                    "Casino Delfino",
-                    "Noki Bay",
-                    "Delfino Airstrip: secret course 1",
-                    "Pinna Park: secret course 2",
-                    "Noki Bay: secret course 2",
-                    "Ricco Harbor: the arena",
-                    "Corona Mountain: the arena"
+                    "Ricco Harbor: the arena"
                 ]
             }
         },
@@ -607,33 +595,62 @@
             "state": "yes",
             "seen": "Each way opens the map of its place.",
             "count": {
-                "have": 38,
-                "of": 38
+                "have": 132,
+                "of": 132
             }
         },
         "map.stairLinks": {
-            "state": "no",
-            "note": "No stairs or lifts are marked"
+            "state": "yes",
+            "seen": "Manholes, and the holes, stairs and trapdoors between floors, each where the disc has it. Nothing leads to Pianta Village’s treetops: he climbs.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/super-mario-sunshine/counted.test.ts",
+                "name": "SUNSHINE-45: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 6,
+                "of": 7,
+                "missing": [
+                    "Pianta Village: Treetops and Pianta Village"
+                ]
+            }
         },
         "map.lockedDoors": {
-            "state": "no",
-            "note": "No such mark"
+            "state": "yes",
+            "seen": "Each says what opens it, once he may know. Tested; not yet seen beside the running game.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/super-mario-sunshine/counted.test.ts",
+                "name": "SUNSHINE-45: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 3,
+                "of": 3,
+                "from": "What the disc’s scenes shut a way with"
+            }
         },
         "map.pointsOfInterest": {
-            "state": "partial",
-            "note": "Nozzle boxes, Yoshi eggs and the blue coin trader; no cannons or manholes",
+            "state": "yes",
+            "seen": "Nozzle boxes, Yoshi eggs, the blue coin trader, manholes and the cannons, as the way each fires him.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/super-mario-sunshine/counted.test.ts",
                 "name": "SUNSHINE-45: are what the pack has, with what is missing by name"
             },
             "count": {
-                "have": 3,
-                "of": 5,
+                "have": 5,
+                "of": 6,
                 "from": "The kinds of thing that stand still in the disc’s scenes and that he uses",
                 "missing": [
-                    "Cannons",
-                    "Manholes"
+                    "Springs"
                 ]
             }
         },
@@ -641,8 +658,8 @@
             "state": "yes",
             "seen": "Shine Sprites, blue and red coins, ways, nozzle boxes, eggs, people: each with a switch.",
             "count": {
-                "have": 649,
-                "of": 649
+                "have": 670,
+                "of": 670
             }
         },
         "map.clearsFound": {
@@ -676,19 +693,18 @@
         },
         "map.nextMarked": {
             "state": "yes",
-            "seen": "61 of the 66 steps have a pin, each on the disc in the scene the game is in by then.",
+            "seen": "62 of the 66 steps have a pin, each on the disc in the scene the game is in by then.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/super-mario-sunshine/counted.test.ts",
                 "name": "SUNSHINE-45: are what the pack has, with what is missing by name"
             },
             "count": {
-                "have": 61,
+                "have": 62,
                 "of": 66,
                 "missing": [
                     "Slime in the square",
                     "After the shadow",
-                    "Look up at the sun",
                     "He has a new nozzle",
                     "And one more"
                 ]
@@ -747,20 +763,17 @@
             }
         },
         "items.vitals": {
-            "state": "partial",
-            "note": "Health and water. Yoshi’s juice isn’t shown",
+            "state": "yes",
+            "seen": "Health and water match the game’s screen. Yoshi’s juice was read in the running game’s memory, never seen in play.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/super-mario-sunshine/counted.test.ts",
                 "name": "SUNSHINE-45: are what the pack has, with what is missing by name"
             },
             "count": {
-                "have": 2,
+                "have": 3,
                 "of": 3,
-                "from": "The gauges of his own on the game’s screen",
-                "missing": [
-                    "Yoshi’s juice"
-                ]
+                "from": "The gauges of his own on the game’s screen"
             }
         },
         "items.level": {
@@ -904,94 +917,30 @@
             }
         },
         "missions.progress": {
-            "state": "no",
-            "note": "Only the blue coin trades say how far along they are",
+            "state": "yes",
+            "seen": "Counted while he is where its coins are: the game starts again at each visit. Tested, not yet seen in play.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/super-mario-sunshine/counted.test.ts",
+                "name": "SUNSHINE-45: are what the pack has, with what is missing by name"
+            },
             "count": {
-                "have": 1,
-                "of": 25,
-                "from": "The quests with a count: 24 trades, 100 coins in eight places, eight red coins in the rest",
-                "missing": [
-                    "100 coins in Delfino Plaza",
-                    "The pinball board",
-                    "A ride down the poison river",
-                    "Red coins in the tall grass",
-                    "Episode 8: red coins over the lake",
-                    "Red coins in the cliff cave",
-                    "Red coins behind the windmill",
-                    "100 coins in Bianco Hills",
-                    "Red coins in the tower",
-                    "100 coins in Ricco Harbor",
-                    "Red coins in the castle of sand",
-                    "100 coins in Gelato Beach",
-                    "Red coins in the beach cannon",
-                    "Red coins under the carousel",
-                    "100 coins in Pinna Park",
-                    "Episode 8: red coins in the hotel",
-                    "Red coins past the statue",
-                    "Red coins behind the casino board",
-                    "100 coins in Sirena Beach",
-                    "Red coins in the high shell",
-                    "100 coins in Noki Bay",
-                    "Episode 8: red coins at the festival",
-                    "Red coins under the village",
-                    "100 coins in Pianta Village"
-                ]
+                "have": 27,
+                "of": 27,
+                "from": "The quests with a count: blue coins to trade, 100 coins in a place, eight red coins"
             }
         },
         "missions.rewards": {
-            "state": "no",
-            "note": "Each one gives a Shine Sprite; no row says so",
+            "state": "yes",
+            "seen": "Each side quest gives a Shine Sprite, and its row says so.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/super-mario-sunshine/quests.test.ts",
+                "name": "SUNSHINE-50: every quest says what it gives"
+            },
             "count": {
-                "have": 0,
-                "of": 46,
-                "missing": [
-                    "Something glitters on the beach",
-                    "The long slide",
-                    "The dirty bell in the west",
-                    "100 coins in Delfino Plaza",
-                    "Break the crates",
-                    "Taller stacks in the hut",
-                    "A throw from the roof",
-                    "The pinball board",
-                    "The golden bird on the island",
-                    "A ride down the poison river",
-                    "Through the doors",
-                    "The race track behind the police",
-                    "The dirty bell in the east",
-                    "The mark on the lighthouse",
-                    "Polish the Shine Gate",
-                    "Red coins in the tall grass",
-                    "Back to the airstrip",
-                    "Trade blue coins",
-                    "Episode 8: red coins over the lake",
-                    "Red coins in the cliff cave",
-                    "Red coins behind the windmill",
-                    "100 coins in Bianco Hills",
-                    "Episode 8: Yoshi and the leaping fish",
-                    "Red coins in the tower",
-                    "The Blooper race again, faster",
-                    "100 coins in Ricco Harbor",
-                    "Episode 8: bring the biggest watermelon",
-                    "Red coins in the castle of sand",
-                    "A picture under the sand",
-                    "100 coins in Gelato Beach",
-                    "Episode 8: balloons from the coaster",
-                    "Red coins in the beach cannon",
-                    "Red coins under the carousel",
-                    "100 coins in Pinna Park",
-                    "Episode 8: red coins in the hotel",
-                    "Red coins past the statue",
-                    "Red coins behind the casino board",
-                    "100 coins in Sirena Beach",
-                    "Episode 8: the fish made of coins",
-                    "Red coins in the high shell",
-                    "The golden bird on the cliff",
-                    "100 coins in Noki Bay",
-                    "Episode 8: red coins at the festival",
-                    "Red coins under the village",
-                    "Water the sun",
-                    "100 coins in Pianta Village"
-                ]
+                "have": 46,
+                "of": 46
             }
         },
         "missions.collectibles": {
@@ -1010,12 +959,11 @@
         },
         "missions.collectiblesOnMap": {
             "state": "yes",
-            "seen": "All but the 24 that blue coins buy and one on the airstrip open their place.",
+            "seen": "All but the 24 that blue coins buy open their place.",
             "count": {
-                "have": 335,
+                "have": 336,
                 "of": 360,
                 "missing": [
-                    "Shine Sprites: Delfino Plaza: Back to the airstrip",
                     "Shine Sprites: Delfino Plaza: For ten blue coins",
                     "Shine Sprites: Delfino Plaza: For ten blue coins (2)",
                     "Shine Sprites: Delfino Plaza: For ten blue coins (3)",
@@ -1045,24 +993,22 @@
         },
         "missions.showOnMap": {
             "state": "yes",
-            "seen": "61 of 66 steps and 51 of 54 quests open their place.",
+            "seen": "62 of 66 steps and 52 of 54 quests open their place.",
             "proof": {
                 "kind": "test",
                 "file": "plugin/super-mario-sunshine/counted.test.ts",
                 "name": "SUNSHINE-45: are what the pack has, with what is missing by name"
             },
             "count": {
-                "have": 112,
+                "have": 114,
                 "of": 120,
                 "missing": [
                     "Slime in the square",
                     "After the shadow",
-                    "Look up at the sun",
                     "He has a new nozzle",
                     "And one more",
                     "The seven episodes of Noki Bay",
-                    "The top of Corona Mountain",
-                    "Back to the airstrip"
+                    "The top of Corona Mountain"
                 ]
             }
         },
@@ -1078,8 +1024,18 @@
             "state": "na"
         },
         "missions.results": {
-            "state": "no",
-            "note": "None are shown"
+            "state": "yes",
+            "seen": "Read from real saves: the races and the coins. No save looked at had the crates’ record.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/super-mario-sunshine/counted.test.ts",
+                "name": "SUNSHINE-45: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 3,
+                "of": 3,
+                "from": "The results the save keeps"
+            }
         },
         "look.logo": {
             "state": "yes",
@@ -1139,8 +1095,22 @@
             }
         },
         "ref.onScreen": {
-            "state": "no",
-            "note": "Eleven parts are told in words; there is no picture of the screen with each numbered"
+            "state": "yes",
+            "seen": "Seven parts numbered on the game’s own screen, put together from the disc’s pictures and looked at; the rest in words.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/super-mario-sunshine/counted.test.ts",
+                "name": "SUNSHINE-45: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 13,
+                "of": 15,
+                "from": "What the game’s own code draws over a place",
+                "missing": [
+                    "Balloons still to burst",
+                    "A bubble with somebody’s words"
+                ]
+            }
         },
         "ref.howToPlay": {
             "state": "yes",
@@ -1294,28 +1264,31 @@
             }
         },
         "ref.peoplePictures": {
-            "state": "no",
+            "state": "yes",
+            "seen": "Drawn from the disc’s own models, and each looked at beside its name.",
             "count": {
-                "have": 0,
-                "of": 11,
-                "missing": [
-                    "Mario",
-                    "FLUDD",
-                    "Princess Peach",
-                    "Toadsworth",
-                    "The Piantas",
-                    "The Nokis",
-                    "The raccoons",
-                    "Shadow Mario",
-                    "Il Piantissimo",
-                    "Bowser Jr.",
-                    "Bowser"
-                ]
+                "have": 11,
+                "of": 11
             }
         },
         "ref.waysOn": {
-            "state": "no",
-            "note": "Slime, doors and gates are told of in the steps alone"
+            "state": "yes",
+            "seen": "Each kind with what gets him past, from the disc’s scenes.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/super-mario-sunshine/counted.test.ts",
+                "name": "SUNSHINE-45: are what the pack has, with what is missing by name"
+            },
+            "count": {
+                "have": 13,
+                "of": 16,
+                "from": "What the disc’s scenes put in his way",
+                "missing": [
+                    "Bricks that break",
+                    "Stones that push out of a cliff",
+                    "Panels in the hotel’s walls that turn or break"
+                ]
+            }
         },
         "ref.fillsInAsYouPlay": {
             "state": "partial",
@@ -1352,7 +1325,32 @@
             }
         },
         "chat.roomThings": {
-            "state": "no"
+            "state": "yes",
+            "seen": "Read from each episode’s own scene. The chat itself was not asked.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/super-mario-sunshine/counted.test.ts",
+                "name": "SUNSHINE-45: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-01",
+                    "pluginVersion": "0.19.0"
+                }
+            },
+            "count": {
+                "have": 32,
+                "of": 40,
+                "from": "The floors of the places where the disc’s scenes put something to use",
+                "missing": [
+                    "Delfino Plaza: Underground",
+                    "Gelato Beach: secret course 2",
+                    "Hotel Delfino: Attic",
+                    "Pianta Village: Treetops",
+                    "Pinna Park: the arena",
+                    "Delfino Plaza: secret course 3",
+                    "Delfino Plaza: secret course 5",
+                    "Ricco Harbor: Underground"
+                ]
+            }
         },
         "chat.suggestions": {
             "state": "yes",

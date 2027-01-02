@@ -40,6 +40,8 @@ export interface J3dModel {
     readonly materials: readonly ModelMaterial[];
     /** each joint's name */
     readonly joints: readonly string[];
+    /** where each joint holds what hangs from it: three rows of four */
+    readonly jointPlaces: readonly (readonly number[])[];
     readonly textureCount: number;
     /** a texture decoded on first use */
     texture(index: number): TimgTexture;
@@ -60,13 +62,15 @@ interface Blocks {
     at: Map<string, number>;
 }
 
-function blocksOf(data: Uint8Array): Blocks {
+function blocksOf(data: Uint8Array, isTable = false): Blocks {
     const bytes = new Bytes(data);
     if (data.length < BLOCKS_AT || bytes.toString('latin1', 0, 4) !== MAGIC) throw new Error('not a J3D model');
     const count = bytes.readUInt32BE(0xc);
     const at = new Map<string, number>();
     let p = BLOCKS_AT;
     for (let i = 0; i < count; i++) {
+        /* a table of materials counts a block it hasn't got, where it has only pictures */
+        if (isTable && p === data.length) break;
         if (p + 8 > data.length) throw new Error(`J3D block ${i} runs off the end`);
         const size = bytes.readUInt32BE(p + 4);
         if (size < 8 || p + size > data.length) throw new Error(`J3D block ${i} has size ${size}`);
@@ -295,17 +299,31 @@ function textureReader(b: Blocks): { count: number; texture: (i: number) => Timg
 const SHAPE_BYTES = 0x28;
 const SHAPE_MTX_MULTI = 3;
 
-/** A J3D model's triangles in world space, with its materials and textures; `shown` picks the texture its corners' places are read for. */
-export function readJ3d(data: Uint8Array, shown?: ShownMap): J3dModel {
+function looksIn(b: Blocks, shown: ShownMap | undefined): { mats: ModelMaterial[]; names: string[]; tex: ReturnType<typeof textureReader> } {
+    const tex = textureReader(b);
+    const at = b.at.get('MAT3');
+    if (at === undefined) return { mats: [], names: [], tex };
+    const names = namesAt(b, at + b.bytes.readUInt32BE(at + 0x14));
+    return { mats: readMaterials(b.bytes, at, { names, textureCount: tex.count, shown }), names, tex };
+}
+
+/** A model's looks, in a table's where it wears one: the materials of the same name, and every picture (J3DModelData::setMaterialTable). */
+function looksOf(b: Blocks, shown: ShownMap | undefined, wears: Uint8Array | undefined): Pick<ReturnType<typeof looksIn>, 'mats' | 'tex'> {
+    const own = looksIn(b, shown);
+    if (!wears) return own;
+    const worn = looksIn(blocksOf(wears, true), shown);
+    return { mats: own.mats.map((mat, i) => worn.mats[worn.names.indexOf(own.names[i] ?? '')] ?? mat), tex: worn.tex.count > 0 ? worn.tex : own.tex };
+}
+
+/** A J3D model's triangles in world space, with its materials and textures; `shown` picks the texture its corners' places are read for, and `wears` is the table of materials (.bmt) the game dresses it in. */
+export function readJ3d(data: Uint8Array, shown?: ShownMap, wears?: Uint8Array): J3dModel {
     const b = blocksOf(data);
     const locals = jointLocals(b);
     const { joints, shapeMaterial, shapeJoint } = sceneGraph(b, locals);
     const draw = drawMatrices(b, joints);
     const formats = vertexFormats(b);
-    const tex = textureReader(b);
-    const matAt = b.at.get('MAT3');
-    if (matAt === undefined) throw new Error(b.at.has('MAT2') ? 'the model has materials in an older layout (MAT2)' : 'the model has no MAT3 block');
-    const mats = readMaterials(b.bytes, matAt, { names: namesAt(b, matAt + b.bytes.readUInt32BE(matAt + 0x14)), textureCount: tex.count, shown });
+    if (!b.at.has('MAT3')) throw new Error(b.at.has('MAT2') ? 'the model has materials in an older layout (MAT2)' : 'the model has no MAT3 block');
+    const { mats, tex } = looksOf(b, shown, wears);
     const at = blockAt(b, 'SHP1');
     const table = (offset: number) => at + b.bytes.readUInt32BE(at + offset);
     const count = b.bytes.readUInt16BE(at + 8);
@@ -369,6 +387,7 @@ export function readJ3d(data: Uint8Array, shown?: ShownMap): J3dModel {
         triangles,
         materials: mats,
         joints: jointNames(b),
+        jointPlaces: joints,
         textureCount: tex.count,
         texture: tex.texture,
         farTexture: tex.far,

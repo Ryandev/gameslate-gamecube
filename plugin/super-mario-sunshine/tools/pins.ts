@@ -1,11 +1,13 @@
 /*! Derived from doldecomp/sms (CC0-1.0): what each kind of thing's data says it holds (TShine::loadBeforeInit, THideObjBase::load, TSmallEnemy::load, TBaseNPC::setIndividualDifference_, TNozzleBox::load, TShellCup::loadAfter, TBeeHive::loadCoin) and what an event number stands for (TMapObjBaseManager::newAndRegisterObjByEventID) */
 import type { Condition, MapLandmark } from '@mabelguide/sdk';
+import { nozzleMet, RACED, sinceYoshi } from '../guide/conditions.js';
 import { blueCoinFlag, BLUE_COINS_AN_AREA, EPISODE_COUNTER, flagSet, NOZZLE, nozzleFlag, SHINES, YOSHI, YOSHI_ELSEWHERE } from '../flags.js';
 import { PIN_CATEGORIES } from '../pin-categories.js';
 import { shineWords } from '../shines.js';
 import { AREA, episodesOf, placeOfWay, type Place } from '../stages.js';
 import { episodeWords } from '../words.js';
 import type { PlacedThing } from './scenery.js';
+import { leadOf, wayPin } from './ways.js';
 
 /*
  * A place's pins, from what each of its episodes puts there. A thing that stands in one spot in
@@ -97,7 +99,19 @@ const PEOPLE: Readonly<Record<string, { label: string; context?: string }>> = {
 };
 const TRADER = 'Gives a Shine Sprite for ten blue coins.';
 
-const OWN_KINDS = /^(NPCPeach|NPCKinojii|NPCRaccoonDog|Shine|CoinRed|NozzleBox|EggYoshi|MapObjChangeStage|MapObjChangeStageHipDrop|JellyGate|Map|Coin$)/;
+/* what shuts the way until he has what opens it: named once he has met that */
+const LOCKS: Readonly<Record<string, Pin>> = {
+    TurboNozzleDoor: { label: 'Double doors', category: PIN_CATEGORIES.ways, context: 'Shut: a dash with the Turbo Nozzle flies them open.', revealWhen: nozzleMet('turbo') },
+    OrangeSeal: { label: 'Orange slime', category: PIN_CATEGORIES.ways, context: 'It shuts the way: only Yoshi’s juice washes it off.', revealWhen: sinceYoshi },
+    CoverFruit: { label: 'Great fruit in a pipe', category: PIN_CATEGORIES.ways, context: 'It shuts the pipe: only Yoshi can eat it away.', revealWhen: sinceYoshi },
+};
+/* the inside of the airstrip's hut is kept far over it, with the same doors */
+const INSIDE_THE_HUT = 9000;
+
+/* who races Mario, by his own name in a scene; Shadow Mario is of the same class */
+const RACER = '\x83\x82\x83\x93\x83e\x83}\x83\x93';
+
+const OWN_KINDS = /^(TurboNozzleDoor|OrangeSeal|CoverFruit|EMario|NPCPeach|NPCKinojii|NPCRaccoonDog|Shine|CoinRed|NozzleBox|EggYoshi|MapObjChangeStage|MapObjChangeStageHipDrop|JellyGate|Map|Coin$)/;
 
 const NOZZLES: Readonly<Record<string, { label: string; needs?: number }>> = {
     normal_nozzle_item: { label: 'Hover Nozzle' },
@@ -107,12 +121,6 @@ const NOZZLES: Readonly<Record<string, { label: string; needs?: number }>> = {
 
 /* the painted gates in the plaza, by their own names */
 const GATES: Readonly<Record<string, number>> = { Gate: 2, GateToRicco: 3, GateToMamma: 4 };
-
-function wayTo(to: number, from: Place): Found['pin'] | undefined {
-    const place = placeOfWay(to);
-    if (!place || place.id === from.id) return undefined;
-    return { label: place.name, kind: 'exit', category: PIN_CATEGORIES.ways, opensPlace: place.id, area: place.id };
-}
 
 function ownPin(thing: PlacedThing, place: Place): { key: string; pin: Pin } | undefined {
     const { node, at: { rest } } = thing;
@@ -129,6 +137,14 @@ function ownPin(thing: PlacedThing, place: Place): { key: string; pin: Pin } | u
             const person = PEOPLE[node.type];
             return person && { key: `person_${person.label}`, pin: { ...person, kind: 'npc', category: PIN_CATEGORIES.people, ...(node.type === 'NPCRaccoonDog' && place.area === AREA.plaza ? { context: TRADER } : {}) } };
         }
+        case 'EMario':
+            return node.name === RACER ? { key: 'person_racer', pin: { label: 'Il Piantissimo', kind: 'npc', category: PIN_CATEGORIES.people, context: 'Talk to him to race him to the flag.', revealWhen: RACED } } : undefined;
+        case 'TurboNozzleDoor':
+        case 'OrangeSeal':
+        case 'CoverFruit': {
+            const lock = LOCKS[node.type];
+            return lock && thing.at.at[1] < INSIDE_THE_HUT ? { key: `lock_${node.type}`, pin: lock } : undefined;
+        }
         case 'CoinRed':
             return { key: 'red', pin: { label: 'Red Coin', category: PIN_CATEGORIES.red, tint: 'red' } };
         case 'NozzleBox': {
@@ -141,11 +157,12 @@ function ownPin(thing: PlacedThing, place: Place): { key: string; pin: Pin } | u
             return { key: 'egg', pin: { label: 'Yoshi Egg', category: PIN_CATEGORIES.eggs, revealWhen: flagSet(place.area === AREA.plaza ? YOSHI : YOSHI_ELSEWHERE) } };
         case 'MapObjChangeStage':
         case 'MapObjChangeStageHipDrop': {
-            const pin = wayTo(rest.u32(), place);
+            const pin = wayPin(placeOfWay(rest.u32()), place);
             return pin && { key: `way_${pin.opensPlace}`, pin };
         }
         case 'JellyGate': {
-            const pin = wayTo(GATES[node.name] ?? -1, place);
+            const gate = GATES[node.name];
+            const pin = gate === undefined ? undefined : wayPin(placeOfWay(gate), place);
             return pin && { key: `way_${pin.opensPlace}`, pin };
         }
         default:
@@ -153,13 +170,15 @@ function ownPin(thing: PlacedThing, place: Place): { key: string; pin: Pin } | u
     }
 }
 
-function foundIn(things: readonly PlacedThing[], place: Place): Found[] {
+function foundIn(things: readonly PlacedThing[], place: Place, scene: number): Found[] {
     return things.flatMap(placedThing => {
         /* read apart: several episodes share one scene */
         const thing = { ...placedThing, at: { ...placedThing.at, rest: placedThing.at.rest.copy() } };
         const { at } = thing.at;
         /* what a scene brings out later is kept at the middle of the world until then */
         if (at.every(n => n === 0)) return [];
+        const lead = leadOf(thing, place, scene);
+        if (lead) return [{ key: `way_${lead.opensPlace}`, at, pin: lead }];
         if (OWN_KINDS.test(thing.node.type)) {
             const own = ownPin(thing, place);
             return own ? [{ ...own, at }] : [];
@@ -176,9 +195,12 @@ function foundIn(things: readonly PlacedThing[], place: Place): Found[] {
 
 const near = (a: Found['at'], b: Found['at']): boolean => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= SAME_SPOT;
 
+/** In one of a stage's episodes, by the number memory has. */
+export const inEpisode = (episodes: readonly number[]): Condition => ({ any: episodes.map(e => ({ counter: EPISODE_COUNTER, gte: e, lte: e })) });
+
 /** Away while the player is in this place in an episode that hasn't got it. */
 function awayUnless(place: Place, episodes: readonly number[]): Condition {
-    return { all: [{ at: place.id }, { not: { any: episodes.map(e => ({ counter: EPISODE_COUNTER, gte: e, lte: e })) } }] };
+    return { all: [{ at: place.id }, { not: inEpisode(episodes) }] };
 }
 
 /** The course's own episodes a thing is there in, of the scenes that have it. */
@@ -199,7 +221,7 @@ interface Spot {
 export function placeSpots(place: Place, episodes: ReadonlyMap<number, readonly PlacedThing[]>): Spot[] {
     const spots: { found: Found; episodes: number[] }[] = [];
     for (const [episode, things] of episodes) {
-        for (const found of foundIn(things, place)) {
+        for (const found of foundIn(things, place, episode)) {
             const known = spots.find(s => s.found.key === found.key && near(s.found.at, found.at));
             if (!known) spots.push({ found, episodes: [episode] });
             else if (!known.episodes.includes(episode)) known.episodes.push(episode);

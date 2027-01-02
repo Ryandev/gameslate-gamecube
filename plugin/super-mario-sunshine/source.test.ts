@@ -50,7 +50,7 @@ describe('the player', () => {
 
     it('SUNSHINE-12: his health, water, lives and what he has found, each its own', () => {
         expect(decode({ health: 5, water: [640, 1200], nozzle: 1, lives: 11, shines: 23, blueCoins: 45, coins: 67, redCoins: 3, running: [2, 4] }).counters).toEqual({
-            health: 5, healthMax: 8, water: 640, waterMax: 1200, lives: 11, shines: 23, blueCoins: 45, coins: 67, redCoins: 3, episode: 4, shinesTraded: 0, blueCoinsToTrade: 0,
+            health: 5, healthMax: 8, water: 640, waterMax: 1200, lives: 11, shines: 23, blueCoins: 45, coins: 67, redCoins: 3, episode: 4, shinesTraded: 0, blueCoinsToTrade: 0, 'gold-2': 67,
         });
     });
 
@@ -63,10 +63,20 @@ describe('the player', () => {
         expect(decode(f).inventory).toEqual(worn);
     });
 
-    it('SUNSHINE-20: on Yoshi, Yoshi alone, and no water: the tank’s number stands for juice', () => {
-        const state = decode({ nozzle: 3, second: 3 });
+    it('SUNSHINE-20, SUNSHINE-47: on Yoshi, Yoshi alone, and no water but his juice', () => {
+        const state = decode({ nozzle: 3, second: 3, water: [640, 1200], juice: [800, 2100] });
         expect(state.inventory).toEqual(['yoshi']);
         expect(state.counters).not.toHaveProperty('water');
+        expect(state.counters).toMatchObject({ juice: 800, juiceMax: 2100 });
+    });
+
+    it('SUNSHINE-47: says nothing of juice while no Yoshi is ridden', () => {
+        for (const f of [{}, { water: null }]) {
+            const { counters } = decode(f);
+            expect(counters).toMatchObject({ health: 8 });
+            expect(counters).not.toHaveProperty('juice');
+            expect(counters).not.toHaveProperty('juiceMax');
+        }
     });
 
     it('SUNSHINE-21: what is found is counted by place, once he has been there', () => {

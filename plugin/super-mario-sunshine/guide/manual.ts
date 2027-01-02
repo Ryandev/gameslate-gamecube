@@ -2,8 +2,9 @@ import type { Catalogue, ReferenceEntry, ReferenceSection } from '@mabelguide/sd
 import { ICON, YOSHI_ITEM } from '../icons.js';
 import { nozzleMet, sinceYoshi } from './conditions.js';
 import { CREATURE_LIST } from './creature-notes.js';
-import { ON_SCREEN } from './screen.js';
+import { ON_SCREEN, SOMETIMES } from './screen.js';
 import { BACKSTORY, PEOPLE, STORY } from './story.js';
+import { WAYS_ON } from './ways-on.js';
 
 /*
  * The Manual, in our own words: the pad, the moves and the nozzles; the story, the screen and the
@@ -89,7 +90,7 @@ const NOZZLES: ReferenceSection = {
     ],
 };
 
-export const reference: ReferenceSection[] = [HOW_TO_PLAY, MOVES, ON_SCREEN, NOZZLES, STORY, BACKSTORY, PEOPLE];
+export const reference: ReferenceSection[] = [HOW_TO_PLAY, MOVES, SOMETIMES, NOZZLES, WAYS_ON, STORY, BACKSTORY, PEOPLE];
 
 export const manual: NonNullable<Catalogue['manual']> = {
     sections: [
@@ -97,8 +98,10 @@ export const manual: NonNullable<Catalogue['manual']> = {
         { id: 'people', title: 'People', kind: 'people', ref: PEOPLE.id },
         { id: 'controls', title: 'Controls', kind: 'controls', ref: HOW_TO_PLAY.id },
         { id: 'moves', title: 'Moves', kind: 'moves', ref: MOVES.id },
-        { id: 'on_screen', title: 'On the screen', kind: 'items', ref: ON_SCREEN.id },
+        ON_SCREEN,
+        { id: SOMETIMES.id, title: SOMETIMES.title, kind: 'items', ref: SOMETIMES.id },
         { id: 'nozzles', title: 'Nozzles', kind: 'items', ref: NOZZLES.id },
+        { id: WAYS_ON.id, title: WAYS_ON.title, kind: 'obstacles', ref: WAYS_ON.id },
         { id: 'enemies', title: 'Enemies', kind: 'bestiary', ref: CREATURE_LIST.id },
     ],
 };

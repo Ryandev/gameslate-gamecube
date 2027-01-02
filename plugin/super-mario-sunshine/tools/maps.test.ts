@@ -2,7 +2,7 @@ import { decodeHeights, guardNotNull, isValidAssetOutput, type AssetOutput, type
 import { describe, expect, it } from 'vitest';
 import { buildDisc, inputFile, writer } from '../../gamecube/fixtures/fake-disc.js';
 import { buildJ3d } from '../../gamecube/fixtures/fake-j3d.js';
-import { actor, fakeCol, fakeDol, fakeSceneList, flatModel, square, squareTris, stageArchive, stageFiles } from '../fixtures/fake-stage.js';
+import { actor, fakeCol, fakeDol, fakeSceneList, flatModel, greyModel, square, squareTris, stageArchive, stageFiles } from '../fixtures/fake-stage.js';
 import { flagSet, visitedFlag } from '../flags.js';
 import { AREA, findPlace, SUNSHINE_US_BUILD, type Place } from '../stages.js';
 import { sunshineExtractor } from './assets.js';
@@ -132,6 +132,69 @@ describe('the scenery', () => {
         expect(placedCollision(placedThings(files), files, NO_TABLES)).toEqual([]);
     });
 
+    it('SUNSHINE-57: lays a sculpture of sand flat, for it stands only once its bud is watered', () => {
+        const highest = (type: string): number[] => {
+            const stage = stageFiles({ things: [actor(type, [500, 7, 0], ['crate'])], col: new Uint8Array(), model: flatModel(0, 0, 100, 100, 0, [...RED]), more: Object.fromEntries(['mapobj/crate.bmd', 'mapobj/crate.col'].map(f => [f, files.get(f) ?? expect.fail(f)])) });
+            const drawn = stageScenery('s', stage, tables).triangles.flatMap(t => t.v);
+            return [Math.max(...drawn.map(v => v.y)), Math.max(...placedCollision(placedThings(stage), stage, tables).map(t => t.a.y))].map(Math.round);
+        };
+        expect(highest('MapObjBase')).toEqual([37, 37]);
+        for (const type of ['SandBombBase', 'SandLeafBase', 'SandCastle']) expect(highest(type), type).toEqual([7, 7]);
+    });
+
+    it('SUNSHINE-58: dresses a crate in the looks the stage keeps for it, not in its own stand-in', () => {
+        const crate = (more: Readonly<Record<string, Uint8Array>>): number | undefined => {
+            const stage = stageFiles({ things: [actor('WoodBox', [500, 0, 0], ['box'])], col: new Uint8Array(), model: flatModel(0, 0, 100, 100, 0, [...RED]), more: { 'mapobj/kibako.bmd': buildJ3d(greyModel(255)), ...more } });
+            const { triangles, textures } = stageScenery('s', stage, { objects: new Map([['box', { model: 'kibako.bmd', collision: undefined }]]), parts: new Map() });
+            const key = triangles.find(t => t.texture?.includes('kibako'))?.texture ?? expect.fail('no crate');
+            return textures.get(key)?.().image.pixels[0];
+        };
+        expect(crate({})).toBe(255);
+        expect(crate({ 'mapobj/kibako.bmt': buildJ3d(greyModel(90)) })).toBe(90);
+    });
+
+    it('SUNSHINE-59: draws a sign in the colour the stage gives it, a star faintly and an M in full', () => {
+        /* the register's colour on the picture's shape, as the signs' own models have it */
+        const sign = buildJ3d({ ...greyModel(255), materials: [{ name: 'sign', cull: 0, maps: [0], texGens: [4], stages: [{ texMap: 0, texCoord: 0, colorIn: [15, 2, 10, 15], alphaIn: [7, 4, 1, 7] }] }] });
+        const inks = (type: string, name: string): number[][] => {
+            const placedSign = (x: number, colour: readonly number[]) => actor(type, [x, 0, 0], [name, 4, 0x42c80000, 0xbf800000, 120, ...colour]);
+            const stage = stageFiles({ things: [placedSign(500, [198, 148, 118]), placedSign(900, [0, 0, 255])], col: new Uint8Array(), model: flatModel(0, 0, 100, 100, 0, [...RED]), more: { 'mapobj/sign.bmd': sign } });
+            const { textures } = stageScenery('s', stage, { objects: new Map([[name, { model: 'sign.bmd', collision: undefined }]]), parts: new Map() });
+            return [...textures].filter(([key]) => key.includes('sign.bmd')).map(([, texture]) => [...texture().image.pixels.slice(0, 4)]);
+        };
+        expect(inks('WaterHitPictureHideObj', 'star_sign')).toEqual([[198, 148, 118, 30], [0, 0, 255, 30]]);
+        expect(inks('WaterHitPictureHideObj', 'KoopaJrSignM')).toEqual([[198, 148, 118, 255], [0, 0, 255, 255]]);
+        expect(inks('HideObjPictureTwin', 'SignCross')).toEqual([[198, 148, 118, 255], [0, 0, 255, 255]]);
+        /* any other object keeps its model's own */
+        expect(inks('MapObjBase', 'star_sign')).toEqual([[0, 0, 0, 0]]);
+    });
+
+    it('SUNSHINE-60: draws a thing without its highlight, which taken for full light turns it white', () => {
+        const shiny = (channel: number) => {
+            const own = greyModel(90);
+            const [grey] = own.materials;
+            guardNotNull(grey, 'the grey model has a material');
+            return buildJ3d({ ...own, materials: [{ ...grey, second: 'lit', stages: [...grey.stages, { channel, colorIn: [0, 15, 15, 10], alphaIn: [7, 7, 7, 0] }] }] });
+        };
+        const melon = (channel: number): number | undefined => {
+            const stage = stageFiles({ things: [actor('ResetFruit', [500, 0, 0], ['melon'])], col: new Uint8Array(), model: flatModel(0, 0, 100, 100, 0, [...RED]), more: { 'mapobj/watermelon.bmd': shiny(channel) } });
+            const { textures } = stageScenery('s', stage, { objects: new Map([['melon', { model: 'watermelon.bmd', collision: undefined }]]), parts: new Map() });
+            return [...textures].find(([key]) => key.includes('melon'))?.[1]().image.pixels[0];
+        };
+        expect([melon(5), melon(4)]).toEqual([90, 255]);
+    });
+
+    it('SUNSHINE-61: gives the bird of sand the colour of the blocks it is covered in', () => {
+        const stage = stageFiles({
+            things: [actor('SandBird', [500, 0, 0], ['bird'])],
+            col: new Uint8Array(),
+            model: flatModel(0, 0, 100, 100, 0, [...RED]),
+            more: { 'mapobj/sandbird.bmd': buildJ3d(flatModel(0, 0, 10, 10, 50, [255, 255, 255, 255])), 'mapobj/sandbirdblock.bmd': buildJ3d(greyModel(90)) },
+        });
+        const { triangles } = stageScenery('s', stage, { objects: new Map([['bird', { model: 'sandbird.bmd', collision: undefined }]]), parts: new Map() });
+        expect(triangles.filter(t => t.v[0].y === 50).flatMap(t => t.v.map(v => [v.r, v.g, v.b]))).toEqual(Array.from({ length: 6 }, () => [90, 90, 90]));
+    });
+
     it('SUNSHINE-02: leaves out the passages and the huts’ insides, unless a floor asks', () => {
         expect(['underpass', 'maniya', 'building'].map(outside)).toEqual([false, false, true]);
         expect(stageScenery('s', files, NO_TABLES, () => false).triangles).toEqual([]);
@@ -207,7 +270,7 @@ describe('a place, built', () => {
         new DataView(whole.buffer).setUint32(0x420, at);
         const inputs = [inputFile('game.iso', whole)];
         const extractor = sunshineExtractor();
-        expect(extractor.listAssets(inputs, 'folder').assets.map(a => a.label)).toEqual(['Pictures: coins, Shine Sprites, nozzles and Yoshi', 'How to beat each enemy', 'Pictures of the enemies', 'The blue coins by place', 'Map: Delfino Airstrip', 'Map: Bianco Hills', 'Map: stage 52']);
+        expect(extractor.listAssets(inputs, 'folder').assets.map(a => a.label)).toEqual(['Pictures: coins, Shine Sprites, nozzles and Yoshi', 'How to beat each enemy', 'Pictures of the enemies', 'Pictures of the people', 'The blue coins by place', 'Map: Delfino Airstrip', 'Map: Bianco Hills', 'Map: stage 52']);
         expect(mapsOf(extractor.buildAsset('map.bianco-hills', inputs))).toHaveLength(1);
         expect(() => extractor.buildAsset('map.nowhere', inputs)).toThrow(/no part map.nowhere/);
         expect(extractor.listAssets([inputFile('other.iso', buildDisc('GMSP01.00', disc))], 'folder')).toMatchObject({ assets: [], notes: [expect.stringContaining('US version')] });

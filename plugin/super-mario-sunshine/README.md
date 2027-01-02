@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Mario Sunshine](README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), rivals/players | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints |
+| [Super Mario Sunshine](README.md) | `GMSE01.00` (unit) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), rivals/players | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (9), chips, hints |
 
-**4 stars: 78%**
+**4 stars: 83%**
 
-Map 16 of 32, Items 7 of 8, Missions 6 of 6, Manual 11 of 14, Chat 3 of 3
+Map 19 of 32, Items 8 of 8, Missions 6 of 6, Manual 12 of 14, Chat 3 of 3
 
 Not in this game: Level and experience (The game has no levels to gain); Optional bosses (Every boss is part of the story); Timeline or best results (The game has no timetable)
 
@@ -68,19 +68,29 @@ only the places' names and numbers are here.
   one order; the game lets you take the courses in another. The other 69 are rows by place: episode 8, the two hidden ones and
   100 coins of each course, the plaza's own, and the 24 for blue coins as one that counts. The texts are ours, checked
   against three public guides, and pass `mabel-plugin overlap` with nothing shared.
+- **What counts:** a quest for eight red coins or 100 coins counts them while Mario is where they are. The game starts again at
+  each visit, so elsewhere the row has no count.
+- **Best results:** the save's own, under Missions: the three races, the crates and the most coins of a visit to each place.
 - **An episode's title** is our own words with the game's number, not the game's name for it.
-- **Inventory:** the nozzles on now, Yoshi, water, lives and coins; Shine Sprites and blue coins by place, once been there;
+- **Inventory:** the nozzles on now, Yoshi, water or Yoshi's juice, lives and coins; Shine Sprites and blue coins by place, once been there;
   blue coins left to trade.
 - **Lists:** each count by place opens what is left of it. The blue coins' are made from the disc as the maps are, under the
   episodes that have them ("Bianco Hills, episodes 3 to 8"); below the Everything level a coin left to find is a "?" there.
 - **Hints and questions:** three hints for each step of the story, for the chat, and four questions of the game's own, one of
   them while there are ten blue coins to trade.
-- **People:** Peach, Toadsworth and the raccoons who take blue coins have a pin; the islanders don't.
+- **Ways:** 37 of the 39 places past the first have a mark at their way in. Some a scene doesn't mark as one, and the disc's own
+  event scripts or the program say where they lead: who lets Mario into the hotel, the casino and the boat, the light under the sun,
+  the carousel, the bottle, the last climb. The story alone brings on the plaza under water and the fight in Ricco Harbor.
+- **Between floors:** the 18 manholes, the hotel's two flights of stairs, the holes in its floors and the trapdoors of Pianta Village are marked on both floors, and a tap opens the other. Nothing leads to the village's treetops.
+- **What shuts a way:** double doors, orange slime and the fruit in a pipe are marked with what opens them, once he has met that.
+- **People:** Peach, Toadsworth and the raccoons who take blue coins and Il Piantissimo have a pin with their picture; the islanders have none.
 - **Enemies and bosses:** marked on the Map where the game has them now, known by the class the game makes each of: 43 kinds,
   12 of them bosses; the Great Electro-Koopa, which the game keeps as a part of the Ferris wheel, has its card alone. Seven
   bosses, Shadow Mario and the slime that rises have a bar, from the count the game keeps; the rest go
   in one blow or by a trick, and their cards say so.
-- **Manual:** the pad, the moves, the nozzles and the screen; the story so far, what came before and who is who; and the 45
+- **Chat:** it is told what there is to use in the place he is in, by kind: switches, grates, bells, fruit for Yoshi and the like.
+- **Manual:** the pad, the moves, the nozzles, what is in the way, and the game's own screen with its parts numbered, put together
+  from the disc's pictures; the story so far, what came before and who is who; and the 45
   kinds of enemy and boss by place, each with how it is beaten and, but for one, a picture drawn from the disc's own
   model. The same picture is its mark on the Map, where Mabel adds a thin pale rim round the three darkest
   (`../gamecube/rim.ts`); Phantamanta, which has none, keeps the plain mark. Each waits
@@ -93,8 +103,10 @@ screen, and not every value changed there. [Limitations](#limitations) has the r
 
 - **Pins ticking (untested):** a blue coin, a Shine Sprite or a nozzle box as it is had. The flags agree with 13 shared
   saves, and the counts with the screen on three; none was seen to change in a running game.
-- **Coins (untested):** coins and red coins going up. Only none of either was seen.
-- **Turbo and Yoshi (untested):** Inventory's Turbo Nozzle, and Yoshi with his juice.
+- **Coins (untested):** coins and red coins going up, and with them the count of a quest. Only none of either was seen.
+- **Best results (untested):** read from shared saves, not laid beside the game's own screen; no save had a record of the crates.
+- **Turbo and Yoshi (untested):** Inventory's Turbo Nozzle, and Yoshi with his juice. The juice was read beside the game in six
+  memory dumps with nobody riding him: the full amount, and less of it left in each.
 - **Bosses (untested):** none of the 12 the Map marks has been on a screen, nor has a bar been seen to go down. Ordinary
   enemies were right in three places, the piranha made of slime at the plaza's dock among them.
 - **Places (untested):** every place but Delfino Plaza, Bianco Hills, Ricco Harbor and Gelato Beach, and the episode inside the

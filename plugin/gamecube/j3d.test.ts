@@ -82,6 +82,24 @@ describe('readJ3d', () => {
         expect(() => model.texture(1)).toThrow(/no texture 1/);
     });
 
+    it('wears a table of materials: those of its own names, and all its pictures', () => {
+        const grey = (name: string, value: number, cull: number) => buildJ3d({ ...triangle, materials: [{ ...textured, name, cull }], textures: [{ format: GX_TF.I8, width: 8, height: 4, data: Array.from({ length: 32 }, () => value) }] });
+        const worn = (table: Uint8Array) => { const m = readJ3d(grey('floor', 255, 0), undefined, table); return [m.materials[0]?.cull, m.texture(0).image.pixels[0]]; };
+        expect(worn(grey('floor', 90, 2))).toEqual([2, 90]);
+        expect(worn(grey('wall', 90, 2))).toEqual([0, 90]);
+    });
+
+    it('wears a table that holds pictures alone, and counts a block more than it has', () => {
+        const whole = buildJ3d({ ...triangle, textures: [{ format: GX_TF.I8, width: 8, height: 4, data: Array.from({ length: 32 }, () => 90) }] });
+        const at = new TextDecoder('latin1').decode(whole).indexOf('TEX1');
+        const size = new DataView(whole.buffer).getUint32(at + 4);
+        const table = new Uint8Array([...whole.subarray(0, 32), ...whole.subarray(at, at + size)]);
+        new DataView(table.buffer).setUint32(0xc, 2);
+        expect(readJ3d(buildJ3d(triangle), undefined, table).texture(0).image.pixels[0]).toBe(90);
+        /* a model that counts one more is still refused */
+        expect(() => readJ3d(table)).toThrow(/runs off the end/);
+    });
+
     it('refuses a file that is not a J3D model', () => {
         expect(() => readJ3d(new Uint8Array(64))).toThrow(/not a J3D model/);
     });
@@ -166,6 +184,14 @@ describe('materials', () => {
         const regColour = readJ3d(buildJ3d({ ...triangle, materials: [{ ...textured, alphaChannel: 'vertex', matColour: [10, 20, 30, 40] }] }));
         expect(regColour.materials[0]?.colour).toEqual([10, 20, 30, 40]);
         expect(regColour.materials[0]?.alpha).toBe('vertex');
+    });
+
+    it('tells a stage that takes the highlight: the second channel, where lights fall on it', () => {
+        const stage = { colorIn: [ZERO, ZERO, ZERO, RASC], alphaIn: [A_ZERO, A_ZERO, A_ZERO, A_ZERO] } as const;
+        const told = (m: Partial<FakeMaterial>) => read({ stages: [stage, { ...stage, channel: 5 }], ...m })?.tev.stages.map(s => s.isHighlight);
+        expect(told({ second: 'lit' })).toEqual([undefined, true]);
+        expect(told({ second: 'unlit' })).toEqual([undefined, undefined]);
+        expect(told({})).toEqual([undefined, undefined]);
     });
 
     it('reads the TEV registers and constants the material loads', () => {

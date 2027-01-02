@@ -6,8 +6,10 @@ import { APP_STATE, FILE_STAGE, HEALTH_MAX, NOZZLES, NOZZLE_COUNT, SUNSHINE_OFFS
 import { enemiesOf, readCreatures, rivalOf, type Creatures } from './foes.js';
 import { foundIn } from './found.js';
 import { nextFlags } from './guide/next.js';
+import { askedCounts } from './guide/missions.js';
 import { EPISODE_COUNTER, FLAG_BYTES, FLAG_SET } from './flags.js';
 import { ICON, YOSHI_ITEM } from './icons.js';
+import { recordsOf, SAVED_NUMBERS } from './results.js';
 import { findPlace, SUNSHINE_US_BUILD, SUNSHINE_MENUS_ID } from './stages.js';
 
 export const SUNSHINE_GAME_ID = 'super-mario-sunshine';
@@ -24,7 +26,7 @@ export interface SunshineRaw {
     /** the same two of the stage that is running; null until all of it is made */
     readonly running: readonly [number, number] | null;
     /** the save's flags, eight to a byte, the first in the lowest bit; null before a file is open */
-    readonly saved: { readonly flags: readonly number[]; readonly lives: number; readonly shines: number; readonly blueCoins: number; readonly coins: number; readonly redCoins: number } | null;
+    readonly saved: { readonly flags: readonly number[]; readonly lives: number; readonly shines: number; readonly blueCoins: number; readonly coins: number; readonly redCoins: number; readonly numbers: readonly number[] } | null;
     readonly mario: {
         readonly at: readonly [number, number, number];
         /** a turn is 65,536; 0 looks along +z, and it grows towards +x */
@@ -34,6 +36,8 @@ export interface SunshineRaw {
         readonly water: readonly [number, number] | null;
         /** the nozzle in use and the one it swaps with; null without the tank */
         readonly nozzles: readonly [number, number] | null;
+        /** Yoshi's juice, left and full; null while he isn't ridden */
+        readonly juice: readonly [number, number] | null;
     } | null;
     /** the stage's creatures; undefined until it has made them */
     readonly creatures: Creatures | undefined;
@@ -57,20 +61,27 @@ function readSaved(r: Mem1Reader): SunshineRaw['saved'] {
         blueCoins: block.readInt32BE(O.f_blueCoins),
         coins: block.readInt32BE(O.f_coins),
         redCoins: block.readInt32BE(O.f_redCoins),
+        numbers: Array.from({ length: SAVED_NUMBERS }, (_, i) => block.readInt32BE(O.f_numbers + i * WORD_BYTES)),
     };
 }
 
-type Tank = Pick<NonNullable<SunshineRaw['mario']>, 'water' | 'nozzles'>;
+type Tank = Pick<NonNullable<SunshineRaw['mario']>, 'water' | 'nozzles' | 'juice'>;
+
+/* the game's own gauge shows these two while he is ridden, not the tank's water */
+function readJuice(r: Mem1Reader, mario: number): readonly [number, number] {
+    const held = r.bytes(r.u32(mario + O.m_yoshi) + O.y_juiceMax, 2 * WORD_BYTES);
+    return [held.readInt32BE(O.y_juice - O.y_juiceMax), held.readInt32BE(0)];
+}
 
 function readTank(r: Mem1Reader, mario: number): Tank {
-    if ((r.u32(mario + O.m_state) & WEARS_TANK) === 0) return { water: null, nozzles: null };
+    if ((r.u32(mario + O.m_state) & WEARS_TANK) === 0) return { water: null, nozzles: null, juice: null };
     const tank = r.u32(mario + O.m_tank);
     const held = r.bytes(tank + O.t_water, O.t_second - O.t_water + 1);
     const nozzle = held.readUInt8(O.t_nozzle - O.t_water);
     const second = held.readUInt8(O.t_second - O.t_water);
     for (const n of [nozzle, second]) if (n >= NOZZLE_COUNT) throw new Unread(`super-mario-sunshine: there is no nozzle ${n}`);
     const most = r.bytes(r.u32(tank + O.t_nozzles + nozzle * WORD_BYTES) + O.n_waterMax, WORD_BYTES).readInt32BE(0);
-    return { water: [held.readInt32BE(0), most], nozzles: [nozzle, second] };
+    return { water: [held.readInt32BE(0), most], nozzles: [nozzle, second], juice: nozzle === NOZZLES.yoshi ? readJuice(r, mario) : null };
 }
 
 function readMario(r: Mem1Reader): SunshineRaw['mario'] {
@@ -117,7 +128,7 @@ export function readSunshineRaw(memory: GameMemory): SunshineRaw | null {
 
 const SWAPPED: ReadonlyMap<number, string> = new Map([[NOZZLES.hover, ICON.hover], [NOZZLES.rocket, ICON.rocket], [NOZZLES.turbo, ICON.turbo]]);
 
-/** What he has on now. On Yoshi the tank's nozzles are out of use, and its water stands for juice. */
+/** What he has on now. On Yoshi the tank's nozzles and its water are out of use, and he has his juice. */
 function wornNow(mario: NonNullable<SunshineRaw['mario']>): { inventory: string[]; water: readonly [number, number] | null } {
     const { nozzles, water } = mario;
     if (!nozzles) return { inventory: [], water };
@@ -152,6 +163,7 @@ export function sunshineState(raw: SunshineRaw, asOf: number): GameState {
             health: mario.health,
             healthMax: HEALTH_MAX,
             ...(water ? { water: water[0], waterMax: water[1] } : {}),
+            ...(mario.juice ? { juice: mario.juice[0], juiceMax: mario.juice[1] } : {}),
             lives: saved.lives,
             shines: saved.shines,
             blueCoins: saved.blueCoins,
@@ -159,6 +171,8 @@ export function sunshineState(raw: SunshineRaw, asOf: number): GameState {
             redCoins: saved.redCoins,
             [EPISODE_COUNTER]: episode,
             ...foundIn(saved.flags),
+            ...askedCounts(place, episode, saved),
+            ...recordsOf(saved.numbers),
         },
         inventory,
         flagSets: { [FLAG_SET]: [...saved.flags] },

@@ -22,6 +22,9 @@ export const ICON_TEXTURES: Readonly<Record<IconId, string>> = {
 /** Yoshi, while Mario rides him, and his picture, which is drawn from his model (tools/creature-pictures.ts). */
 export const YOSHI_ITEM = 'yoshi';
 
+/** The picture on a person's page (tools/people-pictures.ts). */
+export const personIcon = (id: string): string => `who-${id}`;
+
 export const LOGO = 'game-logo';
 export const LOGO_ARCHIVE = 'data/option.szs';
 export const LOGO_TEXTURE = 'title_logo.bti';

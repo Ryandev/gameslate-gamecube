@@ -135,7 +135,19 @@ function checkStage(s: number, colorIn: number[], alphaIn: number[], [cOp, cBias
     for (const a of alphaIn) if (a > 7) bad('alpha input', a);
 }
 
-function tevOf({ bytes, table }: Tables, m: number): TevSetup {
+/* GXChannelID's COLOR1A1, and the material's entry for its colour */
+const GX_COLOR1A1 = 5;
+const COLOR1_SLOT = 2;
+
+/** Whether a stage's lit colour is the second channel's, and lights fall on that. */
+function takesHighlight({ bytes, table }: Tables, m: number, order: number): boolean {
+    if (bytes.readUInt8(order + 2) !== GX_COLOR1A1) return false;
+    const chan = bytes.readUInt16BE(m + 0xc + COLOR1_SLOT * 2);
+    return chan !== NONE16 && bytes.readUInt8(table(0x28) + chan * 8) === 1;
+}
+
+function tevOf(t: Tables, m: number): TevSetup {
+    const { bytes, table } = t;
     const count = bytes.readUInt8(table(0x58) + bytes.readUInt8(m + 4));
     const stages = Array.from({ length: count }, (_, s): TevStage => {
         const orderIdx = bytes.readUInt16BE(m + 0xbc + s * 2);
@@ -160,6 +172,7 @@ function tevOf({ bytes, table }: Tables, m: number): TevSetup {
             alphaReg: u8(18),
             kColorSel: bytes.readUInt8(m + 0x9c + s),
             kAlphaSel: bytes.readUInt8(m + 0xac + s),
+            ...(order !== undefined && takesHighlight(t, m, order) ? { isHighlight: true as const } : {}),
         };
     });
     const colour = (i: number): Rgba => {

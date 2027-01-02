@@ -48,7 +48,7 @@ export const blueCoinsIn = (id: string): string => `blueCoins${id}`;
 /** Blue coins found and not yet given for a Shine Sprite. */
 export const TO_TRADE = 'blueCoinsToTrade';
 
-const isSet = (flags: readonly number[], no: number): boolean => ((flags[no >> 3] ?? 0) & (1 << (no & 7))) !== 0;
+export const isSet = (flags: readonly number[], no: number): boolean => ((flags[no >> 3] ?? 0) & (1 << (no & 7))) !== 0;
 
 export function foundIn(flags: readonly number[]): Record<string, number> {
     const count = (nos: readonly number[]): number => nos.filter(no => isSet(flags, no)).length;

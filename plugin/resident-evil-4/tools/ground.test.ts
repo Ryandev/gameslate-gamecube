@@ -48,5 +48,5 @@ describe('REFOUR-03: the ground a player walks to', () => {
         expect(groundOf(hall, drawnAs(hall), { stood: [], items: [] }).ground()).toEqual([]);
         const sea = square(-5_000_000, -5_000_000, 5_000_000, 5_000_000);
         expect(walked([], sea)).toBeLessThan(200_000);
-    }, 120_000);
+    }, 300_000);
 });

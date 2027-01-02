@@ -48,7 +48,7 @@ const WAY_IN: Readonly<Record<string, readonly PlazaStep[]>> = {
     'sirena-beach': [
         plaza('enter-sirena', 'A pineapple in a pipe', 'Bring the egg the fruit it asks for. Then ride Yoshi up to the roof where a giant pineapple blocks a pipe, eat it and jump in.', sinceIn(AREA.sirena), 'way_sirena_beach_0'),
     ],
-    'noki-bay': [plaza('enter-noki', 'Look up at the sun', 'With twenty Shine Sprites, light falls on the ground near the Shine Gate. Stand in it, hold Y and look straight up at the sun.', sinceIn(AREA.noki))],
+    'noki-bay': [plaza('enter-noki', 'Look up at the sun', 'With twenty Shine Sprites, light falls on the ground near the Shine Gate. Stand in it, hold Y and look straight up at the sun.', sinceIn(AREA.noki), 'way_noki_bay_0')],
     'pianta-village': [
         plaza('turbo-nozzle', 'He has a new nozzle', 'Shadow Mario is out by the boathouse, once you have 25 Shine Sprites and have met Yoshi. What he drops this time is the Turbo Nozzle.', plazaTurbo),
         plaza('rocket-nozzle', 'And one more', 'With 30, he is on the roofs near the lighthouse. Chase him again for the Rocket Nozzle.', plazaRocket),

@@ -42,7 +42,7 @@ What a player of Super Mario Sunshine gets. The game's README says what was seen
 - **SUNSHINE-19** At a new player's level no course, fight, nozzle, enemy or Shine Sprite is named before it can be met or
   had, and no other page gives it away. _(the lead, 2026-12-30)_
 - **SUNSHINE-20** Inventory shows the nozzles he has on now, or Yoshi alone while he rides him, when the tank's number is
-  juice and no water is shown. _(the lead, 2026-12-30)_
+  juice (SUNSHINE-47) and no water is shown. _(the lead, 2026-12-30)_
 - **SUNSHINE-21** Shine Sprites and blue coins are counted by place once he has been there, with those traded and the
   blue coins left to trade. Inventory shows each number once: lives, coins and red coins in the strip, what is found
   below. _(the lead, 2026-12-30)_
@@ -100,3 +100,32 @@ What a player of Super Mario Sunshine gets. The game's README says what was seen
   name what is missing. _(the lead, 2027-01-01)_
 - **SUNSHINE-46** The enemies of the Manual can be picked by place, starting where he is, and the bosses by themselves; a course is a
   choice once he has been there. What came before the game is told from the start. _(the lead, 2027-01-01)_
+- **SUNSHINE-47** While he rides Yoshi, Inventory shows the juice Yoshi has left, as the game's own gauge does, in place of the tank's
+  water. It isn't named before Yoshi is met. _(the lead, 2027-01-01)_
+- **SUNSHINE-48** A way into another place that the scene doesn't mark as one is on the Map too, and its card says how to take it: who lets
+  Mario into the hotel, the casino and back to the airstrip, the light under the sun, the carousel, the bottle and the last climb.
+  One that the story opens waits for that. _(the lead, 2027-01-01)_
+- **SUNSHINE-49** Each manhole of the plaza and the harbor, each flight of the hotel's stairs, each hole in the hotel's floors and each
+  trapdoor in the holes of Pianta Village is marked on both of its floors, and a tap opens the other floor. _(the lead, 2027-01-01)_
+- **SUNSHINE-50** A side quest says what it gives. One for eight red coins or 100 coins counts them while Mario is where they are; in a
+  course, red coins count for it in the eighth episode alone. _(the lead, 2027-01-01)_
+- **SUNSHINE-51** Missions lists the best results the save keeps: the three races won, the crates and the most coins of a visit to each
+  place. A time the game put there itself isn't one. _(the lead, 2027-01-01)_
+- **SUNSHINE-52** The Manual says by kind what keeps Mario from a place and what gets him past it, ticked once he has that; one the
+  story gives later isn't told of before. _(the lead, 2027-01-01)_
+- **SUNSHINE-53** The chat knows what there is to use in the place he is in, by kind, from the disc's scenes and by the episode; what the
+  story gives later waits for it. _(the lead, 2027-01-01)_
+- **SUNSHINE-54** The Manual has the game's own screen as a picture, put together from the disc, each part with its number. What comes up
+  later in the story isn't in it, and is told in words once he can meet it. _(the lead, 2027-01-01)_
+- **SUNSHINE-55** Each person of the Manual has a picture, drawn from the game's own model with the cap, hair or shell it wears there, and
+  a person marked on the Map has the same one. _(the lead, 2027-01-01)_
+- **SUNSHINE-56** Double doors, orange slime and the great fruit in a pipe are marked on the Map, and the card says what opens them. Each
+  waits until he has met that. _(the lead, 2027-01-01)_
+- **SUNSHINE-57** A sculpture of sand lies flat on the Map: one rises when Mario waters its bud, and falls again. _(the lead, 2027-01-01)_
+- **SUNSHINE-58** What a stage dresses in looks of its own is drawn in them: crates, barrels, arrow boards, windmills, boats, mirrors,
+  flowers, nozzle boxes and blocks. Until then each was white with a black cross. _(the lead, 2027-01-01)_
+- **SUNSHINE-59** A sign for water to bring out or wash off (an M, a cross, a ring, a triangle, a star) is drawn in the colour the stage
+  gives it, as strongly as it shows before any water: a star is faint. _(the lead, 2027-01-01)_
+- **SUNSHINE-60** A thing is drawn without its highlight, so a melon, a bell or the merry-go-round has its own colours and isn't white.
+  _(the lead, 2027-01-01)_
+- **SUNSHINE-61** The great bird of sand has the colour of the blocks it is made of, not its bare model's white. _(the lead, 2027-01-02)_

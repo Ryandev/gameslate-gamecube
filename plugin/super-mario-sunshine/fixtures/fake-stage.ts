@@ -1,3 +1,4 @@
+import { GX_TF } from '../../gamecube/bti.js';
 import { buildRarc, writer } from '../../gamecube/fixtures/fake-disc.js';
 import type { Rgba } from '../../gamecube/tev.js';
 import { buildJ3d, type FakeModel } from '../../gamecube/fixtures/fake-j3d.js';
@@ -82,6 +83,14 @@ export const flatModel = (x0: number, z0: number, x1: number, z1: number, y: num
     shapes: [{ material: 0, corners: [0, 2, 1, 0, 3, 2] }],
     /* the corner's colour alone (RASC, RASA), drawn from both sides */
     materials: [{ name: 'flat', cull: 0, stages: [{ colorIn: [15, 15, 15, 10], alphaIn: [7, 7, 7, 5] }] }],
+});
+/** A sheet with one picture on it, all of one grey. */
+export const greyModel = (grey: number): FakeModel => ({
+    positions: square(0, 0, 10, 10, 0),
+    uvs: [[0, 0], [1, 0], [1, 1], [0, 1]],
+    shapes: [{ material: 0, corners: [0, 2, 1, 0, 3, 2] }],
+    materials: [{ name: 'grey', cull: 0, maps: [0], texGens: [4], stages: [{ texMap: 0, texCoord: 0, colorIn: [15, 15, 15, 8], alphaIn: [7, 7, 7, 4] }] }],
+    textures: [{ format: GX_TF.I8, width: 8, height: 4, data: Array.from({ length: 32 }, () => grey) }],
 });
 
 export interface FakeObject {

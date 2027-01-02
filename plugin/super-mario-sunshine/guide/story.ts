@@ -1,6 +1,7 @@
 import type { Condition, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
+import { personIcon } from '../icons.js';
 import { AREA } from '../stages.js';
-import { episodeOpen, LAST_SHINE, shine, sinceBoathouse, sinceChase, sinceEverySeventh, sinceIn, sinceSquare, sinceYoshi } from './conditions.js';
+import { episodeOpen, LAST_SHINE, RACED, shine, sinceBoathouse, sinceChase, sinceEverySeventh, sinceIn, sinceSquare, sinceYoshi } from './conditions.js';
 
 /*
  * The story and who is in it, in our own words, each part once it has been played. Who hides behind
@@ -9,10 +10,9 @@ import { episodeOpen, LAST_SHINE, shine, sinceBoathouse, sinceChase, sinceEveryS
 
 const told = (id: string, title: string, summary: string, revealWhen?: Condition): ReferenceEntry => ({ id: `story-${id}`, title, summary, ...(revealWhen ? { revealWhen } : {}) });
 
-/* the courses by the game's own count of them */
-const [GELATO, PINNA, NOKI, PIANTA] = [2, 3, 5, 6];
+/* the course by the game's own count of them */
+const PINNA = 3;
 const UNMASKED = episodeOpen(PINNA, AREA.pinna, 2);
-const RACED: Condition = { any: [episodeOpen(GELATO, AREA.gelato, 5), episodeOpen(NOKI, AREA.noki, 5), episodeOpen(PIANTA, AREA.pianta, 2)] };
 
 export const BACKSTORY: ReferenceSection = {
     id: 'before',
@@ -40,7 +40,7 @@ export const STORY: ReferenceSection = {
     ],
 };
 
-const who = (id: string, title: string, summary: string, revealWhen?: Condition): ReferenceEntry => ({ id: `who-${id}`, title, summary, ...(revealWhen ? { revealWhen } : {}) });
+const who = (id: string, title: string, summary: string, revealWhen?: Condition): ReferenceEntry => ({ id: `who-${id}`, title, summary, icon: personIcon(id), ...(revealWhen ? { revealWhen } : {}) });
 
 export const PEOPLE: ReferenceSection = {
     id: 'people',

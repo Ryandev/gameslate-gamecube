@@ -1,4 +1,4 @@
-import type { Condition, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
+import type { Condition, ManualSection, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
 import { sinceIn, sinceSquare, sinceYoshi } from './conditions.js';
 import { AREA } from '../stages.js';
 
@@ -6,16 +6,32 @@ import { AREA } from '../stages.js';
 
 const part = (id: string, title: string, summary: string, revealWhen?: Condition): ReferenceEntry => ({ id: `screen-${id}`, title, summary, ...(revealWhen ? { revealWhen } : {}) });
 
-export const ON_SCREEN: ReferenceSection = {
+/** The picture Build makes of it. */
+export const SCREEN = 'game-screen';
+
+/** What its picture shows, each part with its number. */
+export const ON_SCREEN: ManualSection = {
     id: 'on_screen',
+    kind: 'onScreen',
     title: 'On the screen',
-    intro: 'What each part of the game’s own screen tells you.',
+    picture: SCREEN,
+    callouts: [
+        { label: 'Coins', text: 'The coins of this visit. At fifty you get a life, at a hundred a Shine Sprite comes out. Leave, and it starts again at nothing.', at: [0.245, 0.335] },
+        { label: 'Shine Sprites', text: 'All you have. It joins the coins when you pause with START.', at: [0.33, 0.125] },
+        { label: 'Blue coins', text: 'Those you have not traded yet. Under START too.', at: [0.285, 0.21] },
+        { label: 'Lives', text: 'Beside Mario’s face, under START too. With none left, the game is over.', at: [0.68, 0.11] },
+        { label: 'A sun with the word LIFE', text: 'Mario’s health, in eight rays. It shows when he is hurt, and goes when he is whole again. Under water the same sun is his air.', at: [0.79, 0.2] },
+        { label: 'The water in the tank', text: 'It sinks as you spray. When it is low, jump into water and press R Button.', at: [0.79, 0.86] },
+        { label: 'The nozzle in use', text: 'It sits on top of the tank. The bubble with an X tells you that X Button changes to the Squirt Nozzle and back.', at: [0.8, 0.72] },
+    ],
+};
+
+/** What comes and goes, each told of once he can meet it. */
+export const SOMETIMES: ReferenceSection = {
+    id: 'screen_sometimes',
+    title: 'Now and then',
+    intro: 'What comes up for a while, and what it tells you.',
     entries: [
-        part('coins', 'The coin at the top left', 'The coins of this visit. At fifty you get a life, at a hundred a Shine Sprite comes out. Leave, and it starts again at nothing.'),
-        part('more', 'What joins it when you pause', 'Under START: your Shine Sprites, your blue coins and, beside them, Mario’s face with his lives.'),
-        part('tank', 'The blue box at the bottom right', 'The water in the tank. It sinks as you spray. When it is low, jump into water and press R Button.'),
-        part('nozzles', 'The nozzles on top of the box', 'The one in front is in use. The grey one beside it is the one X Button changes to.'),
-        part('health', 'A sun with the word LIFE', 'Mario’s health, in eight rays. It shows when he is hurt, and goes when he is whole again. Under water the same sun is his air.'),
         part('red', 'A red coin with a number', 'The red coins you have of the eight. It comes with the first one you take.', sinceIn(AREA.bianco)),
         part('clock', 'A clock', 'What is left of the time for the red coins of a secret course, or for a race. At nothing, you start over.', sinceIn(AREA.bianco)),
         part('shadow', 'A small blue bar over the runner', 'What Shadow Mario can still take. Each splash shortens it. When it is gone, he drops: touch him before he is up again.', sinceSquare),

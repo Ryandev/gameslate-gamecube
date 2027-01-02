@@ -14,6 +14,7 @@ const FLAGS = 0x80600000;
 const MARIO = 0x80700000;
 const TANK = 0x80800000;
 const NOZZLE = 0x80900000;
+const YOSHI_AT = 0x80980000;
 
 const CONDUCTOR = 0x80a00000;
 const MANAGERS = 0x80a10000;
@@ -59,6 +60,8 @@ export interface FakeSunshine {
     blueCoins?: number;
     coins?: number;
     redCoins?: number;
+    /** the save's own list of numbers, by their place in it */
+    numbers?: Readonly<Record<number, number>>;
     /** null: no Mario yet */
     at?: readonly [number, number, number] | null;
     facing?: number;
@@ -68,6 +71,8 @@ export interface FakeSunshine {
     nozzle?: number;
     /** the nozzle the X button swaps to */
     second?: number;
+    /** Yoshi's juice, left and full: the stage has a Yoshi whether he is ridden or not */
+    juice?: readonly [number, number];
 }
 
 /** The lists as the game keeps them: a ring of nodes, and room in a manager for one it hasn't made. */
@@ -145,6 +150,7 @@ export function fakeSunshineMem1(f: FakeSunshine = {}): Uint8Array {
         u32(SUNSHINE_SYMBOLS.flags, FLAGS);
         for (const flag of f.flags ?? []) mem[FLAGS - MEM1_START + (flag >> 3)] = (mem[FLAGS - MEM1_START + (flag >> 3)] ?? 0) | (1 << (flag & 7));
         if (f.flagBytes) mem.set(f.flagBytes.subarray(0, FLAG_BYTES), FLAGS - MEM1_START);
+        for (const [no, n] of Object.entries(f.numbers ?? {})) u32(FLAGS + O.f_numbers + Number(no) * 4, n);
         u32(FLAGS + O.f_lives, f.lives ?? 3);
         u32(FLAGS + O.f_shines, f.shines ?? 1);
         u32(FLAGS + O.f_blueCoins, f.blueCoins ?? 2);
@@ -160,6 +166,10 @@ export function fakeSunshineMem1(f: FakeSunshine = {}): Uint8Array {
     /* he keeps the tank's object when it is off his back */
     u32(MARIO + O.m_tank, TANK);
     u32(MARIO + O.m_state, f.water === null ? 2 : WEARS_TANK | 2);
+    u32(MARIO + O.m_yoshi, YOSHI_AT);
+    const [juice, fullOfJuice] = f.juice ?? [1500, 2000];
+    u32(YOSHI_AT + O.y_juice, juice);
+    u32(YOSHI_AT + O.y_juiceMax, fullOfJuice);
     const [water, most] = f.water ?? [900, 1000];
     const nozzle = f.nozzle ?? 4;
     u32(TANK + O.t_water, water);

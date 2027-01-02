@@ -28,6 +28,8 @@ export interface TevStage {
     readonly alphaReg: number;
     readonly kColorSel: number;
     readonly kAlphaSel: number;
+    /** set where the lit colour it takes is the highlight's (a lit second channel), not the surface's */
+    readonly isHighlight?: true;
 }
 
 export interface TevSetup {

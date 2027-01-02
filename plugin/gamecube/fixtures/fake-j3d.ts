@@ -28,6 +28,8 @@ export interface FakeStage {
     readonly bias?: number;
     readonly scale?: number;
     readonly kColorSel?: number;
+    /** the lit channel it takes, by GXChannelID: 4, the first, unless given */
+    readonly channel?: number;
 }
 
 export interface FakeMaterial {
@@ -54,6 +56,8 @@ export interface FakeMaterial {
     readonly matColour?: Rgba;
     /** alpha channel 0's own entry, where it differs from colour channel 0's: the vertex's alpha or the register's */
     readonly alphaChannel?: 'vertex' | 'register';
+    /** has a second colour channel, and whether lights fall on it */
+    readonly second?: 'lit' | 'unlit';
     /** leaves the material colour and every channel entry unset */
     readonly unsetChannels?: boolean;
 }
@@ -239,7 +243,7 @@ function mat3(m: FakeModel): Uint8Array {
         const u16s = (count: number, f: (k: number) => number) => { for (let k = 0; k < count; k++) w.u16(f(k)); };
         w.u8(mat.translucent === true || mat.translucent === 'mode' ? 4 : 1).u8(i).u8(0).u8(0).u8(i).u8(0).u8(0).u8(0);
         u16s(2, k => (k === 0 && !mat.unsetChannels ? i : NONE16));
-        u16s(4, k => (k === 0 && !mat.unsetChannels ? i : k === 1 && !mat.unsetChannels ? mats.length + i : NONE16));
+        u16s(4, k => (mat.unsetChannels || k === 3 || (k === 2 && !mat.second) ? NONE16 : mats.length * k + i));
         w.pad(start + 0x28);
         u16s(8, k => (k < (mat.texGens?.length ?? 0) ? (genAt[i] ?? 0) + k : NONE16));
         w.pad(start + 0x84);
@@ -264,10 +268,11 @@ function mat3(m: FakeModel): Uint8Array {
             [0x28, t => {
                 mats.forEach(x => t.u8(1).u8(x.matColour ? 0 : 1).u8(0).u8(0).u8(0).u8(0).u16(0));
                 mats.forEach(x => t.u8(1).u8((x.alphaChannel ?? (x.matColour ? 'register' : 'vertex')) === 'register' ? 0 : 1).u8(0).u8(0).u8(0).u8(0).u16(0));
+                mats.forEach(x => t.u8(x.second === 'lit' ? 1 : 0).u8(0).u8(0).u8(0).u8(0).u8(0).u16(0));
             }],
             [0x38, t => flat(x => x.texGens ?? []).forEach(src => t.u8(src >= GX_TG_COLOR0 ? GX_TG_SRTG : GX_TG_MTX2X4).u8(src).u8(60).u8(0))],
             [0x48, t => flat(x => x.maps ?? []).forEach(n => t.u16(n))],
-            [0x4c, t => flat(x => x.stages).forEach(s => t.u8(s.texCoord ?? 0xff).u8(s.texMap ?? 0xff).u8(4).u8(0))],
+            [0x4c, t => flat(x => x.stages).forEach(s => t.u8(s.texCoord ?? 0xff).u8(s.texMap ?? 0xff).u8(s.channel ?? 4).u8(0))],
             [0x50, t => mats.forEach(x => { for (let k = 0; k < 4; k++) for (const v of x.tevColours?.[k] ?? [0, 0, 0, 0]) t.u16(v & 0xffff); })],
             [0x54, t => mats.forEach(x => { for (let k = 0; k < 4; k++) for (const v of x.konst?.[k] ?? [255, 255, 255, 255]) t.u8(v); })],
             [0x58, t => mats.forEach(x => t.u8(x.stages.length))],

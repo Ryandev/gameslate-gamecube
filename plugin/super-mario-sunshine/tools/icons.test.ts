@@ -2,8 +2,10 @@ import { isValidAssetOutput } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { GX_TF } from '../../gamecube/bti.js';
 import { openGcDisc } from '../../gamecube/disc.js';
+import { buildFirstScreen } from '../../gamecube/fixtures/fake-blo1.js';
 import { buildDisc, buildRarc, inputFile, writer } from '../../gamecube/fixtures/fake-disc.js';
 import { ICON_ARCHIVE, ICON_TEXTURES, LOGO, LOGO_ARCHIVE, LOGO_TEXTURE, PLATED, plateOf, YOSHI_ITEM } from '../icons.js';
+import { SCREEN } from '../guide/screen.js';
 import { catalogue } from '../pack.js';
 import { SUNSHINE_US_BUILD } from '../stages.js';
 import { buildIcons, onPlate } from './icons.js';
@@ -17,7 +19,7 @@ function solid(colour: number): Uint8Array {
 }
 const discOf = (textures: readonly string[]): Uint8Array =>
     buildDisc(SUNSHINE_US_BUILD, new Map([
-        [ICON_ARCHIVE, buildRarc('game', new Map(textures.map((t, i) => [`timg/${t}`, solid(0x8000 | (i + 1))])))],
+        [ICON_ARCHIVE, buildRarc('game', new Map([...textures.map((t, i): [string, Uint8Array] => [`timg/${t}`, solid(0x8000 | (i + 1))]), ['scrn/standard_1.blo', buildFirstScreen([])]]))],
         [LOGO_ARCHIVE, buildRarc('option', new Map([[`timg/${LOGO_TEXTURE}`, solid(0xffff)]]))],
     ]));
 /* Yoshi's is drawn from a model, which no made-up disc has (creatures.test.ts) */
@@ -32,8 +34,8 @@ describe('the game’s own pictures', () => {
     it('SUNSHINE-14: builds each the pack draws, every one its own, and the title', () => {
         const all = built(names);
         for (const o of all) expect(isValidAssetOutput(o)).toBe(true);
-        expect(all.map(o => o.id).sort()).toEqual([...Object.keys(ICON_TEXTURES), ...PLATED.map(plateOf), LOGO].sort());
-        expect(new Set(all.map(o => pixel(o, o.width / 2, o.height / 2).join())).size).toBe(names.length + 1);
+        expect(all.map(o => o.id).sort()).toEqual([...Object.keys(ICON_TEXTURES), ...PLATED.map(plateOf), LOGO, SCREEN].sort());
+        expect(new Set(all.filter(o => o.id !== SCREEN).map(o => pixel(o, o.width / 2, o.height / 2).join())).size).toBe(names.length + 1);
         const drawn = [...(catalogue.pinRules ?? []), ...catalogue.items, ...catalogue.counters].flatMap(d => d.icon ?? []);
         expect(drawn.filter(id => !all.some(o => o.id === id))).toEqual([YOSHI_ITEM]);
     });

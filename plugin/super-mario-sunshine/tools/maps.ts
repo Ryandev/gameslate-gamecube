@@ -14,6 +14,8 @@ import { isWayIn, type Place } from '../stages.js';
 import { parseCol, type ColTriangle } from './col.js';
 import { floorsOf, type Floor } from './floors.js';
 import { placePins } from './pins.js';
+import { thingsIn } from './things.js';
+import { floorWays } from './ways.js';
 import { outside, placedCollision, placedThings, SEA_MODEL, stageScenery, type ModelTables, type PlacedThing } from './scenery.js';
 
 /*
@@ -260,12 +262,14 @@ export interface PlaceFiles {
 export function buildPlace({ place, drawn, episodes, tables }: PlaceFiles): AssetOutput[] {
     const col = drawn.get(COLLISION);
     guardNotNull(col, () => `${place.id} has no collision`);
-    const shape = [...parseCol(col), ...placedCollision(placedThings(drawn), drawn, tables)];
+    const things = placedThings(drawn);
+    const shape = [...parseCol(col), ...placedCollision(things, drawn, tables)];
     const hasSea = drawn.has(SEA_MODEL);
-    const pins = placePins(place, episodes);
+    const floors = floorsOf(place);
+    const pins = [...placePins(place, episodes), ...floorWays(place, floors, things, shape)];
+    const used = thingsIn(episodes);
     const canvas = canvasOf(holdingPins(frameOf(place, [...episodes.values()].flat(), surfacesOf(shape, hasSea)), pins));
     const { affine, viewBox } = canvas;
-    const floors = floorsOf(place);
     const layers: MapLayer[] = [];
     /* floors that show the same parts share one scenery: its textures are most of the work */
     const seen = new Map<(part: string) => boolean, { scenery: Scenery; texture: (key: string) => TimgTexture }>();
@@ -299,6 +303,7 @@ export function buildPlace({ place, drawn, episodes, tables }: PlaceFiles): Asse
             affine: affineMatrix(affine),
             headingOffsetDeg: HEADING_OFFSET_DEG,
             headingSign: HEADING_SIGN,
+            things: used.filter(t => inFloor(floor, t.world[1])),
             landmarks: [...calibration(canvas, on.ground[0]?.[0].y ?? 0), ...mine.map(p => (p.area === undefined ? { ...p, area: place.id } : p))],
         });
     });

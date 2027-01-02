@@ -79,7 +79,7 @@ function plainColour(model: J3dModel, mat: ModelMaterial, tev: TevSetup, light: 
     });
 }
 
-function creatureModel(model: J3dModel, look: Omit<CreatureModel, 'scene'>): ActorModel {
+export function drawnModel(model: J3dModel, look: Omit<CreatureModel, 'scene' | 'model'>): ActorModel {
     const level = look.light ?? LIGHT;
     const light: Rgba = [level, level, level, 255];
     const looks = model.materials.map(mat => {
@@ -117,7 +117,7 @@ export function drawCreature(files: RarcFiles, look: Omit<CreatureModel, 'scene'
     const { skin } = look;
     const image = skin && decodeBti(getArchiveFile(files, skin.file));
     const worn: J3dModel = skin && image ? { ...model, texture: i => ({ ...model.texture(i), ...(skin.textures.includes(i) ? { image } : {}) }) } : model;
-    const still = renderStill(creatureModel(worn, look), { ...VIEW, ...look.view });
+    const still = renderStill(drawnModel(worn, look), { ...VIEW, ...look.view });
     guardNotNull(still, () => `${look.model} draws nothing`);
     return still;
 }
