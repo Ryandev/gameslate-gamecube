@@ -8,7 +8,7 @@
 
 **4 stars: 83%**
 
-Map 19 of 32, Items 8 of 8, Missions 6 of 6, Manual 12 of 14, Chat 3 of 3
+Map 18 of 32, Items 8 of 8, Missions 6 of 6, Manual 12 of 14, Chat 3 of 3
 
 Not in this game: Level and experience (The game has no levels to gain); Optional bosses (Every boss is part of the story); Timeline or best results (The game has no timetable)
 

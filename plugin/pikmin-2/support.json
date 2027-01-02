@@ -167,7 +167,11 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/pikmin-2/counted.test.ts",
-                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
             },
             "count": {
                 "have": 4,
@@ -201,7 +205,11 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/pikmin-2/counted.test.ts",
-                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
             },
             "count": {
                 "have": 4,
@@ -496,7 +504,11 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/pikmin-2/counted.test.ts",
-                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
             },
             "count": {
                 "have": 2,
@@ -511,6 +523,15 @@
         "map.itemPictures": {
             "state": "partial",
             "note": "A treasure has its own picture once he has found it; until then a plain sign, which says nothing of it",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the sdk’s own count finds in the built maps",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
+            },
             "count": {
                 "have": 26,
                 "of": 52,
@@ -582,7 +603,11 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/pikmin-2/counted.test.ts",
-                "name": "PIKTWO-78: are what the pack has, with what is missing by name"
+                "name": "PIKTWO-78: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
             },
             "count": {
                 "have": 8,
@@ -838,6 +863,15 @@
         "missions.stepPictures": {
             "state": "partial",
             "note": "A step about a treasure above ground, a creature or a piece of the kit shows it",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the sdk’s own count finds in the built maps",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
+            },
             "count": {
                 "have": 79,
                 "of": 212,
@@ -1021,6 +1055,16 @@
         },
         "missions.rewards": {
             "state": "yes",
+            "seen": "What a treasure is worth in Pokos, and what a cave holds in all.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the sdk’s own count finds in the built maps",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
+            },
             "count": {
                 "have": 65,
                 "of": 68,
@@ -1029,8 +1073,7 @@
                     "Something big in Awakening Wood",
                     "Something big in Perplexing Pool on some days"
                 ]
-            },
-            "seen": "What a treasure is worth in Pokos, and what a cave holds in all."
+            }
         },
         "missions.collectibles": {
             "state": "yes",
@@ -1525,7 +1568,16 @@
         },
         "look.logo": {
             "state": "yes",
-            "seen": "The game’s own, from the disc."
+            "seen": "The game’s own, from the disc.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/pikmin-2/counted.test.ts",
+                "name": "PIKTWO-78: are what the sdk’s own count finds in the built maps",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
+            }
         },
         "look.tabIcons": {
             "state": "no",

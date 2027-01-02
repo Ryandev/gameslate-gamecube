@@ -1,10 +1,12 @@
 import fs from 'node:fs';
-import { parseSupportFile } from '@mabelguide/sdk';
+import { countFullList, parseSupportFile } from '@mabelguide/sdk';
+import { findBuiltGame } from '@mabelguide/sdk/host';
 import { describe, expect, it } from 'vitest';
 import { findLocalEnv } from '../../tools/local-env.mjs';
 import { momentsIn, readBuilt, recorded } from '../gamecube/fixtures/counted.js';
 import { ofTheMaps, ofTheMoments, ofThePack } from './counted.fixtures.js';
 import { fakePikmin2Memory } from './fixtures/fake-pikmin-2.js';
+import { pikmin2Pack } from './pack.js';
 import { PIKMIN2_GAME_ID, readPikmin2Raw } from './read.js';
 
 /*
@@ -26,6 +28,16 @@ describe('the counts of Pikmin 2’s support record', () => {
     it.skipIf(!MAPS)('PIKTWO-78: are what the built maps have', { timeout: TIMEOUT_MS }, () => {
         const counts = ofTheMaps(readBuilt(MAPS ?? '', PIKMIN2_GAME_ID));
         expect(recorded(features, counts)).toEqual(counts);
+    });
+
+    it.skipIf(!MAPS)('PIKTWO-78: are what the sdk’s own count finds in the built maps', { timeout: TIMEOUT_MS }, () => {
+        const { catalogue, theme } = pikmin2Pack;
+        const found = countFullList({ catalogue, theme, built: findBuiltGame(MAPS ?? '', { gameId: PIKMIN2_GAME_ID, catalogue }) });
+        expect(found['look.logo']).toMatchObject({ have: 1, missing: [] });
+        for (const id of ['map.itemPictures', 'missions.stepPictures', 'missions.rewards'] as const) {
+            expect({ id, have: features[id]?.count?.have }).toEqual({ id, have: found[id]?.have });
+            expect(features[id]?.count?.missing ?? []).toEqual(found[id]?.missing ?? []);
+        }
     });
 
     it.skipIf(!MAPS || !MOMENTS)('PIKTWO-78: are what was recorded in the running game', { timeout: TIMEOUT_MS }, () => {

@@ -48,6 +48,19 @@ describe('a quest that counts coins', () => {
         expect(Object.keys(state.counters ?? {}).filter(k => k.startsWith('gold-'))).toEqual([]);
     });
 
+    const areaOf = (id: string) => PLACES.find(p => p.id === id)?.area;
+
+    it('SUNSHINE-50: red coins count in the very place the quest’s own mark leads to', () => {
+        const reds = counting.flatMap(m => (m.progress?.counter.startsWith('reds-') ? [{ title: m.title, place: m.progress.counter.slice('reds-'.length), pins: m.pins ?? [] }] : []));
+        expect(reds.length).toBeGreaterThan(15);
+        for (const { title, place, pins } of reds) {
+            const ways = pins.flatMap(p => /^way_(.*)_\d$/.exec(p.pinId)?.[1]?.replaceAll('_', '-') ?? []);
+            /* a mark that is no way in (an egg, a Shine Sprite) is at least in the same course */
+            if (ways.length > 0) expect({ title, leadsTo: ways }).toEqual({ title, leadsTo: [place] });
+            else expect({ title, area: pins.map(p => areaOf(p.locationId)) }).toEqual({ title, area: [areaOf(place)] });
+        }
+    });
+
     it('SUNSHINE-50: every quest says what it gives', () => {
         expect(sideMissions.filter(m => !m.reward).map(m => m.title)).toEqual([]);
     });

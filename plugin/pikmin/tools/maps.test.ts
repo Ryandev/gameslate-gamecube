@@ -277,6 +277,12 @@ describe('Build', () => {
         expect(pins?.[2]?.context).toBe('It takes 5 Pikmin to carry it; there is room for 10.');
     });
 
+    it('PIKMIN-25: a floor holds what it always has: the things to use, which Pikmin 2 gives this same map, are none of this game’s', () => {
+        const floors = AREAS.flatMap(a => pikminExtractor().buildAsset(`map.${a.id}`, [disc])).flatMap(o => (o.kind === 'location' ? (o.location.map?.layers ?? []) : []));
+        expect(floors).toHaveLength(AREAS.length);
+        for (const floor of floors) expect(Object.keys(floor).sort()).toEqual(['affine', 'headingOffsetDeg', 'headingSign', 'id', 'landmarks', 'name', 'priority', 'rooms', 'svg']);
+    });
+
     it('PIKMIN-25: a disc without its levels fails loud', () => {
         const broken = inputFile('mine.iso', pikminDisc(['dataDir/courses/practice/practice.mod']));
         expect(() => pikminExtractor().buildAsset('map.impact-site', [broken])).toThrow();

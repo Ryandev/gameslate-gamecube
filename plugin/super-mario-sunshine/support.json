@@ -217,7 +217,11 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/super-mario-sunshine/counted.test.ts",
-                "name": "SUNSHINE-45: are what the pack has, with what is missing by name"
+                "name": "SUNSHINE-45: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
             },
             "count": {
                 "have": 40,
@@ -235,7 +239,11 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/super-mario-sunshine/counted.test.ts",
-                "name": "SUNSHINE-45: are what the pack has, with what is missing by name"
+                "name": "SUNSHINE-45: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
             },
             "count": {
                 "have": 40,
@@ -525,6 +533,15 @@
         "map.peoplePictures": {
             "state": "yes",
             "seen": "Drawn from the disc’s own models: the four with a mark.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/super-mario-sunshine/counted.test.ts",
+                "name": "SUNSHINE-45: are what the sdk’s own count finds in the built maps",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
+            },
             "count": {
                 "have": 4,
                 "of": 4
@@ -543,7 +560,11 @@
             "proof": {
                 "kind": "test",
                 "file": "plugin/super-mario-sunshine/counted.test.ts",
-                "name": "SUNSHINE-45: are what the pack has, with what is missing by name"
+                "name": "SUNSHINE-45: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
             },
             "count": {
                 "have": 3,
@@ -638,18 +659,23 @@
             }
         },
         "map.pointsOfInterest": {
-            "state": "yes",
-            "seen": "Nozzle boxes, Yoshi eggs, the blue coin trader, manholes and the cannons, as the way each fires him.",
+            "state": "partial",
+            "note": "Nozzle boxes, Yoshi eggs, the blue coin trader and manholes. No mark says a cannon or a spring is there",
             "proof": {
                 "kind": "test",
                 "file": "plugin/super-mario-sunshine/counted.test.ts",
-                "name": "SUNSHINE-45: are what the pack has, with what is missing by name"
+                "name": "SUNSHINE-45: are what the built maps have",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
             },
             "count": {
-                "have": 5,
+                "have": 4,
                 "of": 6,
                 "from": "The kinds of thing that stand still in the disc’s scenes and that he uses",
                 "missing": [
+                    "Cannons that fire him",
                     "Springs"
                 ]
             }
@@ -1266,6 +1292,15 @@
         "ref.peoplePictures": {
             "state": "yes",
             "seen": "Drawn from the disc’s own models, and each looked at beside its name.",
+            "proof": {
+                "kind": "test",
+                "file": "plugin/super-mario-sunshine/counted.test.ts",
+                "name": "SUNSHINE-45: are what the sdk’s own count finds in the built maps",
+                "ranWithPlayersDisc": {
+                    "date": "2027-01-02",
+                    "pluginVersion": "0.19.0"
+                }
+            },
             "count": {
                 "have": 11,
                 "of": 11
@@ -1325,8 +1360,8 @@
             }
         },
         "chat.roomThings": {
-            "state": "yes",
-            "seen": "Read from each episode’s own scene. The chat itself was not asked.",
+            "state": "partial",
+            "note": "From each episode’s own scene. Ten floors with something to use say nothing: the tub of the last fight among them",
             "proof": {
                 "kind": "test",
                 "file": "plugin/super-mario-sunshine/counted.test.ts",
@@ -1338,14 +1373,16 @@
             },
             "count": {
                 "have": 32,
-                "of": 40,
+                "of": 42,
                 "from": "The floors of the places where the disc’s scenes put something to use",
                 "missing": [
+                    "Corona Mountain: the arena",
                     "Delfino Plaza: Underground",
                     "Gelato Beach: secret course 2",
                     "Hotel Delfino: Attic",
                     "Pianta Village: Treetops",
                     "Pinna Park: the arena",
+                    "Delfino Plaza: secret course 2",
                     "Delfino Plaza: secret course 3",
                     "Delfino Plaza: secret course 5",
                     "Ricco Harbor: Underground"

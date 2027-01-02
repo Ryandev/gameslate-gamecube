@@ -56,7 +56,7 @@ export const pikmin2Extractor = () => ({
     listAssets(inputs: readonly InputFile[]): AssetList {
         const image = findImage(inputs);
         if (!image) return { assets: [], notes: ['No Pikmin 2 disc image here: a plain .iso or .gcm of the US version (GPVE01).'] };
-        return { assets: [...AREAS.map(a => ({ id: `${MAP}${a.id}`, label: `Map: ${a.name}`, locations: [a.id] })), { id: CREATURE_NOTES, label: 'How to beat each creature' }, { id: PICTURES, label: 'Pictures: creatures, treasures, captains and the screen' }], notes: [] };
+        return { assets: [...AREAS.map(a => ({ id: `${MAP}${a.id}`, label: `Map: ${a.name}`, locations: [a.id, ...a.caves.map(c => c.id)] })), { id: CREATURE_NOTES, label: 'How to beat each creature' }, { id: PICTURES, label: 'Pictures: creatures, treasures, captains and the screen' }], notes: [] };
     },
     buildAsset(id: string, inputs: readonly InputFile[]) {
         const image = findImage(inputs);

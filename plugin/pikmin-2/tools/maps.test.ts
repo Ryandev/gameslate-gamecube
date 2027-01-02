@@ -213,9 +213,18 @@ describe('Build', () => {
 
     it('PIKTWO-26: a map for each area from the player’s disc, and a word where there is none', () => {
         const x = pikmin2Extractor();
-        expect(x.listAssets([disc]).assets.map(a => a.locations)).toEqual([...AREAS.map(a => [a.id]), undefined, undefined]);
+        expect(x.listAssets([disc]).assets.map(a => a.locations)).toEqual([...AREAS.map(a => [a.id, ...a.caves.map(c => c.id)]), undefined, undefined]);
         expect(x.listAssets([])).toMatchObject({ assets: [], notes: [expect.stringContaining('No Pikmin 2 disc')] });
         expect(() => x.buildAsset('map.moon', [disc])).toThrow('no part');
+    });
+
+    it('PIKTWO-26: every part names all the places it makes, so the one a player is in comes first, down a cave too', () => {
+        const x = pikmin2Extractor();
+        /* the pictures and the creatures' pages name none, and make none (pictures.test.ts) */
+        const made = (id: string) => (id.startsWith('map.') ? x.buildAsset(id, [disc]) : []);
+        const parts = x.listAssets([disc]).assets.map(({ id, locations = [] }) => ({ id, names: [...locations].sort(), makes: made(id).flatMap(o => (o.kind === 'location' ? [o.id] : [])).sort() }));
+        expect(parts.flatMap(p => p.makes)).toHaveLength(AREAS.length + AREAS.flatMap(a => a.caves).length);
+        for (const { id, names, makes } of parts) expect({ id, names }).toEqual({ id, names: makes });
     });
 
     it('PIKTWO-26: each map is a picture, a mesh and an outline in one frame, with the pins', () => {
