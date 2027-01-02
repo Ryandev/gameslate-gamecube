@@ -1,9 +1,9 @@
 /*! Derived from projectPiki/pikmin2 (CC0-1.0): when an Onion stands where (ItemOnyon::Mgr::generatorBirth) and what each gate, bridge and weight is (GateColor, BRIDGETYPE, DFTYPE) */
 import { guard, guardNotNull, type MapLandmark } from '@mabelguide/sdk';
 import { BIG_ONES } from '../creatures.js';
-import { caveCounter, caveFlag, COLOUR_NAMES, hasBeen, hasOnion, readable, seenFlag, workFlag } from '../flags.js';
+import { caveCounter, caveFlag, COLOUR_NAMES, hasBeen, hasOnion, readable, seenFlag, sprayFlag, SPRAYS, workFlag } from '../flags.js';
 import { bigTitle, bossPin } from '../guide/big-ones.js';
-import { PIN_CATEGORIES } from '../pin-categories.js';
+import { BERRY_PLANT, PIN_CATEGORIES } from '../pin-categories.js';
 import { COLOURS, type Area } from '../stages.js';
 import { GROUND_TREASURES, hasTreasure, treasureId, unknownPin, UNKNOWN_TREASURE, type TreasureList } from '../treasures.js';
 import type { Load, Placed, Thing } from './places.js';
@@ -94,6 +94,17 @@ function weight(pikmin: number, seesaw: boolean): Pick<Pin, 'label' | 'context'>
     return seesaw ? { label: 'Seesaw block', context: 'Pikmin thrown on it push it down, and its other end up.' } : { label: 'Paper bag', context: `The weight of ${pikmin} Pikmin on top flattens it.${pikmin > MOST_OUT ? STRONGER : ''}` };
 }
 
+/* which spray they make is told once the ship makes it, as the game does */
+const MAKES = { spicy: 'Its berries are red: ten make an ultra-spicy spray.', bitter: 'Its berries are purple: ten make an ultra-bitter spray.', either: 'Its berries are red or purple: ten of a colour make a spray.' } as const;
+const berries = (which: keyof typeof MAKES, spot: string): Pin => ({
+    id: `plant_${spot}`,
+    label: BERRY_PLANT,
+    category: PIN_CATEGORIES.berries,
+    tint: 'red',
+    context: MAKES[which],
+    contextRevealWhen: which === 'either' ? { all: SPRAYS.map(s => ({ flag: sprayFlag(s) })) } : { flag: sprayFlag(which) },
+});
+
 /* closer than a captain is wide */
 const ONE_SPOT = 20;
 const isOnOneSpot = (a: Placed, b: Placed): boolean => Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) < ONE_SPOT;
@@ -122,6 +133,12 @@ function pinsOf(placed: Placed, area: Area, loads: Loads, all: readonly Placed[]
             return [{ id: `bridge_${spot}`, label: BRIDGES[thing.shape] ?? 'Bridge', ...work, context: 'Any Pikmin can build it.' }];
         case 'weight':
             return [{ id: `weight_${spot}`, ...work, ...weight(thing.pikmin, thing.seesaw) }];
+        case 'plant':
+            return [berries(thing.berries, spot)];
+        /* the chat is told of them (things.ts); a mark for each would bury the rest */
+        case 'mould':
+        case 'patch':
+            return [];
         case 'clog':
             if (here.some(p => leadsDown(p, area))) return [];
             return [{ id: `clog_${spot}`, label: 'Clog', ...work, context: 'Knocked out, it lets the water run off.' }];

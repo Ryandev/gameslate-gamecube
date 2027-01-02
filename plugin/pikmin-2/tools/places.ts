@@ -1,5 +1,6 @@
 /*! Derived from projectPiki/pikmin2 (CC0-1.0): how a list of things to place is kept (GeneratorMgr::read, Generator::read, GenItem, GenPellet, GenObjectEnemy and each item's generatorRead), and what a creature carries (OtakaraItemCode) */
 import { guard, guardNotNull } from '@mabelguide/sdk';
+import type { Body } from '../guide/creature-notes.js';
 import { KEEPS, keptSpot } from '../kept.js';
 import type { TreasureList } from '../treasures.js';
 
@@ -22,7 +23,12 @@ export type Thing =
     | { readonly kind: 'bridge'; readonly shape: number }
     /** a thing the weight of Pikmin moves: a paper bag, or one end of a seesaw */
     | { readonly kind: 'weight'; readonly pikmin: number; readonly seesaw: boolean }
-    | { readonly kind: 'clog' };
+    | { readonly kind: 'clog' }
+    | { readonly kind: 'plant'; readonly berries: 'spicy' | 'bitter' | 'either' }
+    /** what makes the plants near it wither */
+    | { readonly kind: 'mould' }
+    /** a patch to clear away, which may hide nectar */
+    | { readonly kind: 'patch'; readonly of: 'grass' | 'pebbles' };
 
 export interface Placed {
     readonly thing: Thing;
@@ -82,6 +88,13 @@ const CARRIES_AT: Readonly<Record<string, number>> = { '{0003}': 6, '{0004}': 6,
 const FOE_AT = 2;
 const PELLET_LISTS: Readonly<Record<number, TreasureList>> = { 3: 'treasure', 4: 'kit' };
 const DOWN_SEESAW = 1;
+const BERRIES = ['spicy', 'bitter', 'either'] as const;
+const PATCHES = ['pebbles', 'grass'] as const;
+function oneOf<T>(all: readonly T[], at: Node | undefined): T {
+    const one = all[num(at)];
+    guard(one !== undefined, () => `${word(at)} is none of ${all.length} kinds`);
+    return one;
+}
 
 function itemOf(item: readonly Node[]): Thing | undefined {
     const own = (i: number): Node | undefined => item[ITEM_AT + i];
@@ -100,8 +113,14 @@ function itemOf(item: readonly Node[]): Thing | undefined {
             return { kind: 'weight', pikmin: num(own(0)), seesaw: num(own(2)) === DOWN_SEESAW };
         case '{barl}':
             return { kind: 'clog' };
+        case '{plnt}':
+            return { kind: 'plant', berries: oneOf(BERRIES, own(0)) };
+        case '{rock}':
+            return { kind: 'mould' };
+        case '{weed}':
+            return { kind: 'patch', of: oneOf(PATCHES, own(1)) };
         default:
-            /* grass, plants, rocks and mitites: nothing to go for */
+            /* mitites: nothing to go for */
             return undefined;
     }
 }
@@ -152,6 +171,8 @@ export function readWays(text: string): Vec[] {
 export interface Load {
     readonly least: number;
     readonly most: number;
+    /** what it is worth to the ship */
+    readonly pokos: number;
     /** `whole`: nothing of it shows, so only white Pikmin find it */
     readonly buried: 'no' | 'partly' | 'whole';
 }
@@ -167,10 +188,17 @@ const entriesOf = (text: string): (readonly Node[])[] => nodesOf(text).filter(n 
 /** What the disc's own files go by for each thing of one of the game's lists, in its order. */
 export const readNames = (text: string): string[] => entriesOf(text).map(entry => word(entry[entry.indexOf('name') + 1]));
 
+/** What a beaten creature's body comes to, by the disc's name of its kind. */
+export const readBodies = (text: string): ReadonlyMap<string, Body> =>
+    new Map(entriesOf(text).map(entry => {
+        const fact = (name: string): number => num(entry[entry.indexOf(name) + 1]);
+        return [word(entry[entry.indexOf('name') + 1]), { least: fact('min'), seeds: fact('pikicountmax'), pokos: fact('money') }];
+    }));
+
 export function readLoads(text: string): Load[] {
     return entriesOf(text).map(entry => {
         const fact = (name: string): number => num(entry[entry.indexOf(name) + 1]);
         const deep = fact('depth');
-        return { least: strength(fact('min')), most: fact('max'), buried: deep <= 0 ? 'no' : deep < fact('depth_max') ? 'partly' : 'whole' };
+        return { least: strength(fact('min')), most: fact('max'), pokos: fact('money'), buried: deep <= 0 ? 'no' : deep < fact('depth_max') ? 'partly' : 'whole' };
     });
 }

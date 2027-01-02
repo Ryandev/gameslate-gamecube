@@ -20,7 +20,7 @@ import { readPlaces, type Load, type Vec } from './places.js';
 
 const [area] = AREAS;
 if (!area) throw new Error('no areas');
-const LOAD: Load = { least: 5, most: 10, buried: 'no' };
+const LOAD: Load = { least: 5, most: 10, pokos: 50, buried: 'no' };
 const loads = (more: Partial<Load> = {}): Loads => ({ treasure: Array.from({ length: TREASURE_LISTS.treasure }, () => ({ ...LOAD, ...more })), kit: Array.from({ length: TREASURE_LISTS.kit }, () => LOAD) });
 const pinsFor = (things: readonly FakePlaced[], own = loads()): MapLandmark[] => {
     const pins = areaPins(area, readPlaces(placesText(things)), own);

@@ -87,7 +87,7 @@ describe('the creatures of the area', () => {
     });
 
     it('PIKTWO-51: each creature the Map can draw has a card that says how to beat it', () => {
-        const made = buildCreatureNotes();
+        const made = buildCreatureNotes({ health: new Map(), bodies: new Map() });
         if (made.kind !== 'notes') throw new Error('no notes');
         const { actors } = ActorNotesFileSchema.parse(JSON.parse(made.json));
         const kinds = [...FOE_NAMES.keys(), ...SURPRISES.map(s => s.kind)];

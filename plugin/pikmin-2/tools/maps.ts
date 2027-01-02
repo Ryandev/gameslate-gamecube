@@ -1,4 +1,4 @@
-import type { AssetOutput, MapLandmark } from '@mabelguide/sdk';
+import type { AssetOutput, MapLandmark, MapLayer } from '@mabelguide/sdk';
 import { drawModel, type Drawn } from '../../wind-waker/tools/model-scenery.js';
 import type { TimgTexture } from '../../gamecube/j3d-texture.js';
 import { canvasOf, fromAbove, mapOf, pageOf, type Ground } from '../../pikmin/tools/maps.js';
@@ -44,9 +44,10 @@ export interface AreaFiles {
     /** the ways Pikmin carry along */
     readonly ways: readonly Vec[];
     readonly pins: readonly MapLandmark[];
+    readonly things: NonNullable<MapLayer['things']>;
 }
 
-export function buildArea({ area: { id, name, caves }, model, collision, waters, ways, pins }: AreaFiles): AssetOutput[] {
+export function buildArea({ area: { id, name, caves }, model, collision, waters, ways, pins, things }: AreaFiles): AssetOutput[] {
     const spots = [...ways, ...pins.map((p): Vec => [p.world[0], p.world[1], p.world[2]])];
     const canvas = canvasOf(pageOf(spots.map(([x, , z]) => [x, z])));
     const ground = groundOf({ collision, waters, spots });
@@ -55,5 +56,5 @@ export function buildArea({ area: { id, name, caves }, model, collision, waters,
     drawModel({ triangles, textures }, id, model);
     /* a cave is a place with no map: once he has been down it, its name is no secret */
     const mouths = caves.map((c): AssetOutput => ({ kind: 'location', id: c.id, location: { name: c.name, reachedWhen: { flag: caveFlag(c.id) } } }));
-    return [...mapOf({ id, name, reachedWhen: hasBeen(id), canvas, ground, scenery: fromAbove({ triangles, textures }, ground), pins }), ...mouths];
+    return [...mapOf({ id, name, reachedWhen: hasBeen(id), canvas, ground, scenery: fromAbove({ triangles, textures }, ground), pins, things }), ...mouths];
 }

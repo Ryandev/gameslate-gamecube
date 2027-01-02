@@ -1,8 +1,9 @@
 import type { Catalogue, ReferenceSection } from '@mabelguide/sdk';
 import { levelIs } from '../challenge.js';
 import { hasMet, sprayFlag } from '../flags.js';
+import { pikminIcon } from '../icons.js';
 import { CREATURES } from './creature-notes.js';
-import { MOVES, ON_SCREEN } from './screen.js';
+import { MOVES, ON_SCREEN, SOMETIMES } from './screen.js';
 import { BACKSTORY, PEOPLE, STORY } from './story.js';
 import { WAY_ON } from './way-on.js';
 
@@ -87,17 +88,17 @@ const COLOURS: ReferenceSection = {
     title: 'Pikmin and sprays',
     intro: 'What each can do that the others can’t.',
     entries: [
-        { id: 'red', title: 'Red Pikmin', summary: 'Fire does nothing to them, and they hit hard: the ones to fight with.' },
-        { id: 'yellow', title: 'Yellow Pikmin', summary: 'Electricity does nothing to them, and thrown they fly higher than the others.', notes: ['Electric gates are theirs alone.'] },
-        { id: 'blue', title: 'Blue Pikmin', summary: 'Water is nothing to them: the others drown.', notes: ['What stands in the water, a clog above all, is theirs to do.'] },
-        { id: 'purple', title: 'Purple Pikmin', summary: 'Each is as strong and as heavy as ten, but slow.', notes: ['Thrown on a creature, they can stun it.', 'They live in the ship, and only flowers in caves make more.'], revealWhen: hasMet('purple') },
-        { id: 'white', title: 'White Pikmin', summary: 'Poison gas does nothing to them, and they are the fastest.', notes: ['Only they find what is wholly in the ground.', 'A creature that eats one is poisoned by it.', 'They live in the ship, and only flowers in caves make more.'], revealWhen: hasMet('white') },
+        { id: 'red', icon: pikminIcon('red'), title: 'Red Pikmin', summary: 'Fire does nothing to them, and they hit hard: the ones to fight with.' },
+        { id: 'yellow', icon: pikminIcon('yellow'), title: 'Yellow Pikmin', summary: 'Electricity does nothing to them, and thrown they fly higher than the others.', notes: ['Electric gates are theirs alone.'] },
+        { id: 'blue', icon: pikminIcon('blue'), title: 'Blue Pikmin', summary: 'Water is nothing to them: the others drown.', notes: ['What stands in the water, a clog above all, is theirs to do.'] },
+        { id: 'purple', icon: pikminIcon('purple'), title: 'Purple Pikmin', summary: 'Each is as strong and as heavy as ten, but slow.', notes: ['Thrown on a creature, they can stun it.', 'They live in the ship, and only flowers in caves make more.'], revealWhen: hasMet('purple') },
+        { id: 'white', icon: pikminIcon('white'), title: 'White Pikmin', summary: 'Poison gas does nothing to them, and they are the fastest.', notes: ['Only they find what is wholly in the ground.', 'A creature that eats one is poisoned by it.', 'They live in the ship, and only flowers in caves make more.'], revealWhen: hasMet('white') },
         { id: 'spicy', title: 'Ultra-spicy spray', summary: 'Press Down on the Control Pad: your group runs and fights far better for a while.', notes: ['The ship makes one from ten red berries.'], revealWhen: { flag: sprayFlag('spicy') } },
         { id: 'bitter', title: 'Ultra-bitter spray', summary: 'Press Up on the Control Pad, close to a creature: it turns to stone for a while.', notes: ['The ship makes one from ten purple berries.', 'One that breaks as stone leaves nothing to carry but what it held.'], revealWhen: { flag: sprayFlag('bitter') } },
     ],
 };
 
-export const reference: ReferenceSection[] = [HOW_TO_PLAY, MOVES, ON_SCREEN, COLOURS, WAY_ON, STORY, BACKSTORY, PEOPLE];
+export const reference: ReferenceSection[] = [HOW_TO_PLAY, MOVES, SOMETIMES, COLOURS, WAY_ON, STORY, BACKSTORY, PEOPLE];
 
 export const manual: NonNullable<Catalogue['manual']> = {
     sections: [
@@ -105,7 +106,8 @@ export const manual: NonNullable<Catalogue['manual']> = {
         { id: 'people', title: 'People', kind: 'people', ref: PEOPLE.id },
         { id: 'controls', title: 'Controls', kind: 'controls', ref: HOW_TO_PLAY.id },
         { id: 'moves', title: 'Moves', kind: 'moves', ref: MOVES.id },
-        { id: 'on_screen', title: 'On the screen', kind: 'items', ref: ON_SCREEN.id },
+        ON_SCREEN,
+        { id: SOMETIMES.id, title: SOMETIMES.title, kind: 'items', ref: SOMETIMES.id },
         { id: 'colours', title: 'Pikmin and sprays', kind: 'items', ref: COLOURS.id },
         { id: WAY_ON.id, title: WAY_ON.title, kind: 'obstacles', ref: WAY_ON.id },
         { id: 'creatures', title: 'Creatures', kind: 'bestiary', ref: CREATURES.id },

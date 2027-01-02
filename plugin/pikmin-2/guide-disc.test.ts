@@ -11,6 +11,10 @@ import { KIND_NAMES } from './kind-names.js';
 import { SOME_DAYS } from './guide/big-ones.js';
 import { BIG_WAITS } from './guide/big-waits.js';
 import { CAVE_NOTES, type Danger } from './guide/cave-notes.js';
+import { ON_SCREEN } from './guide/screen.js';
+import { BIG_HAVE, CAVE_WORTH, treasureWorth } from './guide/worth.js';
+import { readable } from './flags.js';
+import { drawScreen, SCREEN_ARCHIVE } from './tools/screen.js';
 import { FLOWER_CAVES } from './guide/next-needs.js';
 import { FOES } from './guide/creature-notes.js';
 import { TREASURE_NOTES } from './guide/treasure-notes.js';
@@ -20,7 +24,7 @@ import { isUnder, wayUp } from './fixtures/rise.js';
 import { filesOf, pinsOf, placedIn } from './tools/assets.js';
 import { readWater } from './tools/collision.js';
 import { ITEM_LIST, TREASURE_LIST } from './tools/lists.js';
-import { readNames } from './tools/places.js';
+import { readLoads, readNames } from './tools/places.js';
 import { GROUND_TREASURES, TREASURE_LISTS, treasureId, type TreasureList } from './treasures.js';
 
 /* What Missions and Ref say in numbers and places, beside the player's own disc (PIKMIN2_DISC). */
@@ -255,6 +259,37 @@ describe.skipIf(!discPath)('the guide, beside the disc', () => {
         }
         expect(Object.fromEntries(CAVE_TREASURES.map(({ id, cave, sublevels, held }) => [id, { cave, sublevels, held }]))).toEqual(Object.fromEntries(found));
         expect(found.size).toBe(AREAS.flatMap(a => a.caves).reduce((sum, c) => sum + c.treasures, 0));
+    });
+
+    it('PIKTWO-82: what a treasure, a cave and a big one are worth, and which treasures a big one has, are the disc’s own', { timeout: TIMEOUT_MS }, () => {
+        const disc = open();
+        const loads = { treasure: readLoads(text(disc, TREASURE_LIST)), kit: readLoads(text(disc, ITEM_LIST)) };
+        const worthOf = ({ list, index }: { readonly list: TreasureList; readonly index: number }): number => loads[list][index]?.pokos ?? expect.fail(`${list} ${index}`);
+        const all = new Map([...GROUND_TREASURES, ...CAVE_TREASURES].map(t => [t.id, worthOf(t)]));
+        for (const t of GROUND_TREASURES) expect(treasureWorth(t.id), t.name).toBe(`${readable(worthOf(t))} Pokos for the ship.`);
+        for (const c of AREAS.flatMap(a => a.caves)) expect(CAVE_WORTH[c.id], c.name).toBe(CAVE_TREASURES.filter(t => t.cave === c.id).reduce((sum, t) => sum + worthOf(t), 0));
+        const idOf = new Map<string, string>([...readNames(text(disc, TREASURE_LIST)).map((n, i) => [n, treasureId('treasure', i)] as const), ...readNames(text(disc, ITEM_LIST)).map((n, i) => [n, treasureId('kit', i)] as const)]);
+        const words = AREAS.flatMap(a => a.caves.flatMap((_, i) => text(disc, `user/Mukki/mapunits/caveinfo/${a.folder}_${i + 1}.txt`).split(/\s+/)));
+        for (const { id, kind } of BIG_ONES) {
+            const name = KIND_NAMES[kind] ?? '';
+            const down = words.flatMap(w => (kindIn(w) === name ? (idOf.get(w.replace(/^\$\d?/, '').slice(name.length + 1)) ?? []) : []));
+            const above = AREAS.flatMap(a => placedIn(disc, a)).flatMap(({ thing }) => (thing.kind === 'creature' && thing.foe === kind && thing.holds ? [treasureId(thing.holds.list, thing.holds.index)] : []));
+            /* the last one's five are in its program */
+            const has = id === 'titan-dweevil' ? ['elec', 'fire', 'gas', 'water', 'loozy'].map(n => idOf.get(n) ?? expect.fail(n)) : [...new Set([...down, ...above])];
+            expect(BIG_HAVE[id], id).toEqual(Object.fromEntries(has.map(t => [t, all.get(t)])));
+        }
+    });
+
+    it('PIKTWO-85: the picture of the screen has each part beside its number', { timeout: TIMEOUT_MS }, () => {
+        const { width, pixels } = drawScreen(readArchive(open().read(SCREEN_ARCHIVE)));
+        const bare = [...pixels.subarray((240 * width + 320) * 4, (240 * width + 320) * 4 + 3)].join();
+        /* the number stands beside its part, so as not to hide it on a phone */
+        const BESIDE = 60;
+        const isDrawn = ([x, y]: readonly [number, number]): boolean => Array.from({ length: (2 * BESIDE) ** 2 }, (_, i) => ({ dx: (i % (2 * BESIDE)) - BESIDE, dy: Math.floor(i / (2 * BESIDE)) - BESIDE }))
+            .map(({ dx, dy }) => ({ px: Math.round(x * width) + dx, py: Math.round(y * 480) + dy }))
+            .some(({ px, py }) => px >= 0 && px < width && py >= 0 && py < 480 && [...pixels.subarray((py * width + px) * 4, (py * width + px) * 4 + 3)].join() !== bare);
+        const { callouts } = ON_SCREEN.kind === 'onScreen' ? ON_SCREEN : expect.fail();
+        expect(callouts.filter(c => !c.at || !isDrawn(c.at)).map(c => c.label)).toEqual([]);
     });
 
     it('PIKTWO-74: every treasure goes by the game’s own name', { timeout: TIMEOUT_MS }, () => {

@@ -1,8 +1,11 @@
 import type { CatalogueMission, Condition } from '@mabelguide/sdk';
+import { CAVE_TREASURES } from '../cave-treasures.js';
 import { BIG_ONES } from '../creatures.js';
 import { beatenFlag, caveFlag, DAY_COUNTER, hasBeen, seenFlag } from '../flags.js';
 import { AREAS, type Area } from '../stages.js';
 import { BIG_WAITS, type BigOne } from './big-waits.js';
+import { TREASURE_NOTES } from './treasure-notes.js';
+import { BIG_HAVE, bigWorth } from './worth.js';
 import { SURPRISE_NOTES } from './creature-notes.js';
 
 /*
@@ -26,10 +29,16 @@ const marksOf = (id: BigOne) => AREAS.filter(a => a.folder in BIG_WAITS[id] && S
 export const isMarkedIn = (area: Area, kind: number): boolean => BIG_ONES.some(b => b.kind === kind && marksOf(b.id).includes(area));
 const marked = (id: BigOne) => marksOf(id).map(a => ({ locationId: a.id, pinId: bossPin(id) }));
 
+/** The treasures one of the big ones has in a place, on those sublevels of a cave. */
+export const treasuresAt = (id: BigOne, place: string, levels: readonly number[]): string[] =>
+    Object.keys(BIG_HAVE[id]).filter(t => CAVE_TREASURES.some(c => c.id === t && c.cave === place && c.sublevels.some(l => levels.includes(l))) || TREASURE_NOTES.some(n => n.id === t && n.area === place));
+/* one that has nothing has no line: beating it only clears the way */
+const rewardOf = (ids: readonly string[]): Pick<CatalogueMission, 'reward'> => (ids.length > 0 ? { reward: bigWorth(ids) } : {});
+
 const known = ({ id }: { readonly id: BigOne }): CatalogueMission => {
     const { title, how } = SURPRISE_NOTES[id];
     const pins = marked(id);
-    return { id: `big-${id}`, title, group: 'side', section: BIG_SECTION, done: beaten(id), when: isMet(id), revealWhen: isMet(id), detail: how, ...(pins.length > 0 ? { pins } : {}) };
+    return { id: `big-${id}`, title, group: 'side', section: BIG_SECTION, done: beaten(id), when: isMet(id), revealWhen: isMet(id), detail: how, ...rewardOf(Object.keys(BIG_HAVE[id])), ...(pins.length > 0 ? { pins } : {}) };
 };
 
 const list = (all: readonly number[]): string => (all.length > 1 ? `sublevels ${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : `sublevel ${all[0]}`);
@@ -70,6 +79,7 @@ const unmet: readonly CatalogueMission[] = AREAS.flatMap(area => [{ code: area.f
             when,
             revealWhen: place.been,
             detail: place.mouth ? DOWN_THERE : from === undefined ? (ABOVE[place.code] ?? DOWN_THERE) : COMES_AND_GOES,
+            ...rewardOf(those.flatMap(({ id: big }) => treasuresAt(big, place.id, levels))),
             ...(pins.length > 0 ? { pins } : {}),
         };
     });

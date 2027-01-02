@@ -1,4 +1,4 @@
-import { actorLabelToSlug, type ActorFacts, type ActorNotesFile, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
+import { actorLabelToSlug, extent, type ActorFacts, type ActorNotesFile, type ActorNotesReference, type AssetOutput, type Condition } from '@mabelguide/sdk';
 import { BOSSES_ONLY, creaturePage, HOW_TO_BEAT } from '../../pikmin/guide/both-games.js';
 import { FOE_NAMES, SURPRISES, type Surprise } from '../creatures.js';
 import { caveFlag, hasBeen, seenFlag } from '../flags.js';
@@ -83,6 +83,41 @@ export const CREATURE_LABELS: ReadonlyMap<number, string> = new Map<number, stri
 
 const namesOf = (kinds: readonly number[]): string[] => kinds.flatMap(kind => CREATURE_LABELS.get(kind) ?? []);
 
+/** A beaten one's body: who carries it, and what it gives at an Onion or the pod. */
+export interface Body {
+    readonly least: number;
+    readonly seeds: number;
+    readonly pokos: number;
+}
+/** What the player's disc says in numbers, by the kind; the committed notes have none of it. */
+export interface CreatureData {
+    /** two where one cave has it weaker or stronger */
+    readonly health: ReadonlyMap<number, readonly number[]>;
+    readonly bodies: ReadonlyMap<number, Body>;
+}
+const NO_DATA: CreatureData = { health: new Map(), bodies: new Map() };
+
+/* one that has several kinds on its page says from where to where: which has which would name one he may not have met */
+const range = (all: readonly number[]): string => {
+    const { min: least, max: most } = extent(all, 'a creature’s numbers');
+    return least === most ? `${least}` : `${least} to ${most}`;
+};
+/* what a body gives, in a line; none where nothing is left to carry */
+function bodyLine(left: readonly Body[]): string | undefined {
+    if (left.length === 0) return undefined;
+    const [by, seeds, pokos] = [range(left.map(b => b.least)), range(left.map(b => b.seeds)), range(left.map(b => b.pokos))];
+    return `Its body: ${by === '1' ? 'one Pikmin carries' : `${by} Pikmin carry`} it, for ${seeds === '1' ? 'one new one' : `${seeds} new ones`} or ${pokos === '1' ? 'one Poko' : `${pokos} Pokos`}`;
+}
+function numbersOf(kinds: readonly number[], { health, bodies }: CreatureData): Pick<ActorFacts, 'hp' | 'stats' | 'drops'> {
+    const all = [...new Set(kinds.flatMap(k => health.get(k) ?? []))];
+    const [only] = all;
+    const body = bodyLine(kinds.flatMap(k => bodies.get(k) ?? []));
+    return {
+        ...(all.length === 1 && only !== undefined ? { hp: only } : all.length > 1 ? { stats: [{ label: 'Health', value: range(all) }] } : {}),
+        ...(body ? { drops: [{ item: body }] } : {}),
+    };
+}
+
 /* a flower is no enemy, and has no card */
 const PLACES = AREAS.flatMap(({ id, folder, caves }) => [{ code: folder, area: id, been: hasBeen(id) }, ...caves.map(c => ({ code: c.code, area: id, been: { flag: caveFlag(c.id) } }))]);
 
@@ -110,18 +145,21 @@ function whereText(codes: readonly string[]): string {
 }
 const page = (title: string, own: string | undefined, how: string, codes: readonly string[], seenWhen: Condition, isBoss: boolean) => creaturePage({ title, picture: own === undefined ? undefined : actorLabelToSlug(own), how, areas: areasOf(codes), where: whereText(codes), seenWhen, isBoss });
 
+const withNumbers = ([slug, facts]: readonly [string, ActorFacts], kinds: readonly number[], data: CreatureData): [string, ActorFacts] => [slug, { ...facts, ...numbersOf(kinds, data) }];
+
 /* Mamuta is no boss of the game's, so it has no row in Missions to say where it waits */
 const MAMUTA_LIVES = ['t_03', 'l_01', 'l_02'];
 const surpriseLives = (id: Surprise): readonly string[] => (isBig(id) ? Object.keys(BIG_WAITS[id]) : MAMUTA_LIVES);
 
-export const creatureFacts = (): Record<string, ActorFacts> =>
+/** With the player's disc, each has its health and what its body gives as well. */
+export const creatureFacts = (data: CreatureData = NO_DATA): Record<string, ActorFacts> =>
     Object.fromEntries([
         /* on the Map each kind has its own picture over its page's words. With no name it is no page of Ref's */
-        ...FOES.flatMap(({ kinds, how }) => namesOf(kinds).map((name): [string, ActorFacts] => [actorLabelToSlug(name), { tip: how, picture: actorLabelToSlug(name) }])),
+        ...FOES.flatMap(({ kinds, how }) => kinds.flatMap((kind): [string, ActorFacts][] => namesOf([kind]).map(name => [actorLabelToSlug(name), { tip: how, picture: actorLabelToSlug(name), ...numbersOf([kind], data) }]))),
         ...FOES.map(({ title, kinds, lives, how }) => {
             const codes = lives.split(' ');
-            return page(title, namesOf(kinds)[0], how, codes, { any: PLACES.filter(p => codes.includes(p.code)).map(p => p.been) }, false);
+            return withNumbers(page(title, namesOf(kinds)[0], how, codes, { any: PLACES.filter(p => codes.includes(p.code)).map(p => p.been) }, false), kinds, data);
         }),
-        ...SURPRISES.map(({ id }) => page(SURPRISE_NOTES[id].title, SURPRISE_NOTES[id].title, SURPRISE_NOTES[id].how, surpriseLives(id), { flag: seenFlag(id) }, isBig(id))),
+        ...SURPRISES.map(({ id, kind }) => withNumbers(page(SURPRISE_NOTES[id].title, SURPRISE_NOTES[id].title, SURPRISE_NOTES[id].how, surpriseLives(id), { flag: seenFlag(id) }, isBig(id)), [kind], data)),
     ]);
-export const buildCreatureNotes = (): AssetOutput => ({ kind: 'notes', id: CREATURE_NOTES, json: JSON.stringify({ actors: creatureFacts() } satisfies ActorNotesFile) });
+export const buildCreatureNotes = (data: CreatureData): AssetOutput => ({ kind: 'notes', id: CREATURE_NOTES, json: JSON.stringify({ actors: creatureFacts(data) } satisfies ActorNotesFile) });

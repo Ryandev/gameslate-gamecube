@@ -4,20 +4,22 @@ import { BEST_SET, bestResults } from './best.js';
 import { berryCounter, caveCounter, caveFlag, COLOUR_NAMES, DAY_COUNTER, DEBT_COUNTER, fieldCounter, GROWTH, grownCounter, groundCounter, hasBeen, hasMet, insideCounter, LEVEL_COUNTER, PARTNER_COUNTER, PINK_COUNTER, POD_COUNTER, POKOS_COUNTER, SHOWN_ORDER, sprayCounter, sprayFlag, SPRAYS, TREASURES_COUNTER, type Spray } from './flags.js';
 import { CAVE_SET } from './cave-treasures.js';
 import { LEVEL_SET, levelIs, LEVELS } from './challenge.js';
-import { kitGuide, kitItems, kitLayout } from './kit.js';
+import { BERRY_ICON, LOGO, onionIcon, SHIP_ICON } from './icons.js';
+import { kitGuide, kitItems, kitLayout, treasureIcon } from './kit.js';
 import { CHALLENGE_SECTION, pinkFlowers } from './guide/challenge-rows.js';
 import { CREATURE_NOTES, CREATURES } from './guide/creature-notes.js';
 import { manual, reference } from './guide/manual.js';
 import { missions, missionSections } from './guide/missions.js';
 import { caveTreasuresLeft } from './guide/cave-treasures-left.js';
+import { THINGS } from './guide/things.js';
 import { treasuresLeft } from './guide/treasures-left.js';
 import { walkthrough } from './guide/walkthrough.js';
 import { NOT_MET } from './foes.js';
-import { PIN_CATEGORIES } from './pin-categories.js';
+import { BERRY_PLANT, PIN_CATEGORIES } from './pin-categories.js';
 import { PIKMIN2_GAME_ID } from './read.js';
 import { DEBT, PIKMIN2_MENUS_ID } from './source.js';
 import { AREAS, ONION_COLOURS, type Colour } from './stages.js';
-import { TREASURE_COUNT } from './treasures.js';
+import { GROUND_TREASURES, TREASURE_COUNT } from './treasures.js';
 
 type Counter = Catalogue['counters'][number];
 
@@ -101,13 +103,21 @@ export const catalogue: Catalogue = {
     reference,
     manual,
     chips: CHIPS,
-    pinRules: [],
+    roomThings: [...THINGS],
+    /* a treasure the ship has shows itself; until then it is one he hasn't seen, and has the plain sign */
+    pinRules: [
+        ...GROUND_TREASURES.map(t => ({ id: `${t.id}-pin`, match: { ids: [t.id] }, icon: treasureIcon(t) })),
+        ...ONION_COLOURS.map(c => ({ id: `${c}-onion-pin`, match: { ids: [`${c}-onion`, `${c}-onion-waiting`] }, icon: onionIcon(c) })),
+        { id: 'ship-pin', match: { ids: ['ship'] }, icon: SHIP_ICON },
+        { id: 'berries-pin', match: { label: BERRY_PLANT }, icon: BERRY_ICON },
+    ],
     pinCategories: [
         { id: PIN_CATEGORIES.treasures, label: 'Treasures', shownByDefault: true, icon: 'item', doneWord: 'Collected' },
         { id: PIN_CATEGORIES.caves, label: 'Caves', shownByDefault: true, icon: 'exit' },
         { id: PIN_CATEGORIES.onions, label: 'Ship and Onions', shownByDefault: true, icon: 'start' },
         { id: PIN_CATEGORIES.works, label: 'Gates, bridges and weights', shownByDefault: true, icon: 'door' },
         { id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' },
+        { id: PIN_CATEGORIES.berries, label: 'Plants with berries', shownByDefault: true, icon: 'bonus' },
     ],
 };
 
@@ -139,7 +149,7 @@ export const pikmin2Pack: GamePack = {
     title: 'Pikmin 2',
     /* the captains are as tall as in the first game, so its measure holds: 14 units a metre of theirs */
     world: { unitsPerMeter: 14 },
-    theme: themeFromSeeds({ base: '#16283a', accent: '#f0a03c', page: ['#dcecf5', '#7fae6a'] }),
+    theme: { ...themeFromSeeds({ base: '#16283a', accent: '#f0a03c', page: ['#dcecf5', '#7fae6a'] }), logo: LOGO },
     catalogue,
     describeState,
     ui: {

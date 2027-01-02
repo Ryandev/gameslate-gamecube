@@ -2,7 +2,7 @@
 import type { CatalogueItem, CatalogueLayout, Condition, ReferenceEntry } from '@mabelguide/sdk';
 import { caveFlag, hasBeen } from './flags.js';
 import { AREAS } from './stages.js';
-import { treasureId, unknownPin } from './treasures.js';
+import { treasureId, unknownPin, type Treasure } from './treasures.js';
 
 /*
  * What the ship makes of some treasures, as the game's own Items screen lists them: each works for
@@ -100,3 +100,6 @@ export const kitLayout: CatalogueLayout = { kind: 'slotGrid', id: 'kit', title: 
 
 /** The pieces he has: the ship makes one the moment it has the treasure. */
 export const kitHeld = (treasures: ReadonlySet<string>): string[] => KIT.filter(p => treasures.has(treasureId('kit', p.index))).map(p => p.id);
+
+/** The picture of a treasure above ground: the piece the ship makes of it, or the treasure itself. */
+export const treasureIcon = ({ id, list, index }: Treasure): string => (list === 'kit' ? KIT.find(p => p.index === index)?.id : undefined) ?? id;

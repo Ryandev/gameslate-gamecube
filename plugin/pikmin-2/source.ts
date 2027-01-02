@@ -14,14 +14,13 @@ import { readKept, type KeptWork } from './kept.js';
 import { NEXT_FLAGS, pickNext, type Pikmin } from './next.js';
 import { PIKMIN2_GAME_ID, readPikmin2Raw, type Captain, type Pikmin2Raw, type Place, type Story } from './read.js';
 import type { AreaLeft } from './works.js';
-import { areaOfCourse, AREAS, BULBMIN, COLOURS, PIKMIN2_US_BUILD } from './stages.js';
+import { areaOfCourse, AREAS, BULBMIN, COLOURS, ONLY_ROOM, PIKMIN2_US_BUILD } from './stages.js';
 import { gotFlag, GROUND_TREASURES } from './treasures.js';
 
 export const PIKMIN2_MENUS_ID = 'menus';
 /** What the company owes when the story begins, in Pokos. */
 export const DEBT = 10_000;
 
-const ONLY_ROOM = 0;
 const FULL_TURN = 360;
 const SECOND_MS = 1000;
 

@@ -241,7 +241,8 @@ describe('Ref', () => {
     });
 
     it('PIKTWO-60: the game’s own screen and a captain’s moves are told, a spray’s and a purple one’s once he has them', () => {
-        expect(refTitles(stateOf({}), 'on_screen').length).toBeGreaterThan(6);
+        expect(refTitles(stateOf({}), 'screen_sometimes')).toEqual(['The ring and the arrow on the ground', 'Two numbers over something carried', 'A circle over a creature']);
+        expect(refTitles(stateOf({ treasures: [['kit', 8]] }), 'screen_sometimes')).toContain('The dial with a needle');
         const moves = (f: FakePikmin2) => (reference.find(r => r.id === 'moves')?.entries ?? []).filter(r => holds(r.revealWhen, stateOf(f)));
         const early = moves({ met: BASIC });
         expect(early.map(r => `${r.title} ${r.summary} ${(r.sequence ?? []).join(' ')}`).join(' ')).not.toMatch(/purple|spray|Control Pad/i);

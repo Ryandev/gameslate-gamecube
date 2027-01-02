@@ -43,11 +43,14 @@ describe.skipIf(!discPath)('the disc itself', () => {
         expect([...new Set(found.flatMap(f => f.pins.filter(p => p.id.endsWith('-onion-waiting')).map(p => p.id)))].sort()).toEqual(['blue-onion-waiting', 'red-onion-waiting', 'yellow-onion-waiting']);
     });
 
-    it('PIKTWO-67: has a picture for every creature with a name and every piece of the kit, no two the same', { timeout: TIMEOUT_MS }, () => {
+    it('PIKTWO-67: has a picture for every creature with a name and every piece of the kit, and the rest beside them, no two the same', { timeout: TIMEOUT_MS }, () => {
         const made = buildPictures(disc()).flatMap(o => (o.kind === 'image' ? [o] : []));
         const names = [...new Set([...CREATURE_LABELS.values()].map(actorLabelToSlug)), ...KIT.map(p => p.id)];
-        expect(made.map(o => o.id)).toEqual(names);
-        expect(new Set(made.map(o => Buffer.from(o.pixels).toString('base64'))).size).toBe(names.length);
+        expect(made.slice(0, names.length).map(o => o.id)).toEqual(names);
+        /* but for a captain's face, which serves on the Map and on his page */
+        const faces = made.filter(o => o.id.startsWith('face-'));
+        expect(faces).toHaveLength(3);
+        expect(new Set(made.map(o => Buffer.from(o.pixels).toString('base64'))).size).toBe(made.length - faces.length);
         /* each shows something, on nothing */
         expect(made.filter(o => { const alpha = o.pixels.filter((_, i) => i % 4 === 3); return !alpha.includes(0) || !alpha.includes(255); }).map(o => o.id)).toEqual([]);
     });

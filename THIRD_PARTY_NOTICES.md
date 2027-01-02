@@ -419,6 +419,8 @@ offsets, ids and file layouts:
 - `plugin/pikmin-2/tools/pictures.ts`: which archives hold the small pictures (`EnemyTexMgr`, `ResultTexMgr`), and what the fixed larva and groink are drawn from (`FixKabutoMgr`, `MiniHoudaiMgr`).
 - `plugin/pikmin-2/tools/places.ts`: the lists of what an area places (`GeneratorMgr::read` and each item's own).
 - `plugin/pikmin-2/tools/pins.ts`: when an Onion stands where, and what each gate, bridge and weight is.
+- `plugin/pikmin-2/tools/creature-data.ts`: which file holds a kind's own numbers (`EnemyParmsBase`) and what its body is worth to carry.
+- `plugin/pikmin-2/tools/screen.ts`: which layouts make the screen above ground and in what order (`ObjGround::doCreate`), and how a number's digits lie.
 - `plugin/gamecube/blo.ts`: the layout of a screen's file (`J2DScreen::makeHierarchyPanes`) and its materials (`J2DMaterialBlock`).
 - `plugin/gamecube/pane-draw.ts`: how a pane turns and grows round where it is held, and its children with it (`J2DPane::makeMatrix`).
 

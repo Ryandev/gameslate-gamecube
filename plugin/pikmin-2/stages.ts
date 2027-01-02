@@ -70,3 +70,6 @@ export type Colour = (typeof COLOURS)[number];
 export const BULBMIN = 5;
 export const ONION_COLOURS: readonly Colour[] = ['blue', 'red', 'yellow'];
 export type ShipColour = 'purple' | 'white';
+
+/** An area is all one room. */
+export const ONLY_ROOM = 0;

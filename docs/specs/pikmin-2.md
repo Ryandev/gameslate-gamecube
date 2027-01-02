@@ -179,3 +179,23 @@ and the four areas above ground; the caves, Missions and Ref come after.
   name what is missing. _(the lead, 2027-01-01)_
 - **PIKTWO-79** Each creature's page says in how many areas and caves it lives, and names none: he may not have been there.
   _(the lead, 2027-01-01)_
+- **PIKTWO-80** A treasure above ground has the game's own picture on the Map, and in the steps and rows that name it, once the
+  ship has it. Until then it has the plain sign and no name, as in the game. _(the lead, 2027-01-01)_
+- **PIKTWO-81** A step that names a treasure, an Onion, a kind of Pikmin or the ship shows the game's own picture of it. One that is
+  about something he hasn't found shows none. _(the lead, 2027-01-01)_
+- **PIKTWO-82** A treasure's row says what it is worth in Pokos, a cave's how many treasures it has and their worth, a big one's what
+  it gives up, and a level of Challenge Mode what clearing it brings. None names a treasure. One of the big ones that has
+  nothing has no such line. _(the lead, 2027-01-01)_
+- **PIKTWO-83** What the game counts shows how far it is: the debt in Pokos, and each cave in treasures. _(the lead, 2027-01-01)_
+- **PIKTWO-84** A creature's page says its health, and what its body gives: how many carry it, how many new Pikmin it makes and its
+  Pokos. The numbers are read from the player's disc as the pages are built, and a page of several kinds says from how many to
+  how many. One that is never beaten has no health, and one weaker in one cave has both numbers. _(the lead, 2027-01-01)_
+- **PIKTWO-85** Ref has a picture of the game's own screen above ground, put together from the disc's layouts, with a number by
+  each part and what it tells. The two sprays and the treasure gauge aren't on it, for the story gives them later; the gauge has
+  its words once the ship has made it. _(the lead, 2027-01-01)_
+- **PIKTWO-86** Who is who has the game's own pictures, and the captain nobody plays has his face on the Map. _(the lead, 2027-01-01)_
+- **PIKTWO-87** The game's own logo stands at the top, from the disc. _(the lead, 2027-01-01)_
+- **PIKTWO-88** With a question go the gates, bridges, bags, blocks, clogs, plants, mould, grass and pebbles of the area, nearest
+  first, with what works each and, where the game keeps it, whether it is done. _(the lead, 2027-01-01)_
+- **PIKTWO-89** Each plant with berries has its mark. Which spray its berries make is told once the ship makes it. Pellet flowers
+  have none: which are there hangs on the days he has landed. _(the lead, 2027-01-01)_

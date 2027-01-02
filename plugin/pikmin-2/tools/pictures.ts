@@ -4,13 +4,16 @@ import { decodeBti, type RgbaImage } from '../../gamecube/bti.js';
 import type { GcDisc } from '../../gamecube/disc.js';
 import { getArchiveFile, readArchive, type RarcFiles } from '../../gamecube/rarc.js';
 import { CREATURE_LABELS } from '../guide/creature-notes.js';
+import { faceIcon, onionIcon, pikminIcon, SHIP_ICON, WRITES_ICON } from '../icons.js';
 import { KIND_NAMES } from '../kind-names.js';
 import { KIT } from '../kit.js';
-import { ITEM_LIST, textOf } from './lists.js';
+import { GROUND_TREASURES } from '../treasures.js';
+import { ITEM_LIST, textOf, TREASURE_LIST } from './lists.js';
 import { readNames } from './places.js';
+import { SCREEN_ARCHIVE } from './screen.js';
 
 /*
- * The game's small pictures of its creatures and of the kit, from the player's own disc. Nothing here
+ * The game's small pictures of its creatures, treasures, captains and Pikmin, from the player's own disc. Nothing here
  * is committed. Each is drawn at a whole multiple of its size, so its pixels stay as they are.
  */
 
@@ -38,16 +41,57 @@ export function enlarge({ width, height, pixels }: RgbaImage, wide: number): Rgb
 }
 
 const pictureIn = (files: RarcFiles, folder: string): RgbaImage => decodeBti(getArchiveFile(files, `${folder.toLowerCase()}/texture.bti`));
-const output = (id: string, purpose: 'actor' | 'icon', { width, height, pixels }: RgbaImage): AssetOutput => ({ kind: 'image', id, width, height, pixels, purpose, encoding: { format: 'webp', lossless: true } });
+export const output = (id: string, purpose: 'actor' | 'icon', { width, height, pixels }: RgbaImage): AssetOutput => ({ kind: 'image', id, width, height, pixels, purpose, encoding: { format: 'webp', lossless: true } });
+
+/* each by the archive that has it and its name there; the faces and the bubbles are on the screen's own */
+const MENU = 'new_screen/eng/res_s_menu_map.szs';
+const LETTER = 'user/Koono/mail_icon.szs';
+const SMALL: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+    [SCREEN_ARCHIVE]: {
+        [faceIcon('olimar')]: 'timg/orima_pk2.bti',
+        [faceIcon('louie')]: 'timg/loozy_pk2.bti',
+        [faceIcon('president')]: 'timg/president.bti',
+        [pikminIcon('red')]: 'timg/rp_l64.bti',
+        [pikminIcon('yellow')]: 'timg/yp_l64.bti',
+        [pikminIcon('blue')]: 'timg/bp_l64.bti',
+        [pikminIcon('purple')]: 'timg/blp_l64.bti',
+        [pikminIcon('white')]: 'timg/wp_l64.bti',
+    },
+    [MENU]: {
+        [SHIP_ICON]: 'timg/s3_rocket_kitagawa.bti',
+        [onionIcon('red')]: 'timg/s3_r_onion.bti',
+        [onionIcon('yellow')]: 'timg/s3_i_onion.bti',
+        [onionIcon('blue')]: 'timg/s3_b_onion.bti',
+    },
+    [LETTER]: { [WRITES_ICON]: 'syatyou_normal/syatyou_normal000.bti' },
+};
+/* the captain nobody plays has his face on the Map as well */
+const ON_THE_MAP: Readonly<Record<string, string>> = { [faceIcon('olimar')]: 'Olimar', [faceIcon('louie')]: 'Louie', [faceIcon('president')]: 'The president' };
+const SMALL_TIMES = 4;
+
+function smallPictures(disc: GcDisc): AssetOutput[] {
+    return Object.entries(SMALL).flatMap(([archive, pictures]) => {
+        const files = readArchive(disc.read(archive));
+        return Object.entries(pictures).flatMap(([id, file]) => {
+            const small = decodeBti(getArchiveFile(files, file));
+            const image = enlarge(small, Math.max(small.width, small.height) * SMALL_TIMES);
+            const label = ON_THE_MAP[id];
+            return [output(id, 'icon', image), ...(label === undefined ? [] : [output(actorLabelToSlug(label), 'actor', image)])];
+        });
+    });
+}
 
 export function buildPictures(disc: GcDisc): AssetOutput[] {
     const creatures = readArchive(disc.read(CREATURES));
     const treasures = readArchive(disc.read(TREASURES));
-    const names = readNames(textOf(disc.read(ITEM_LIST)));
+    const names = { kit: readNames(textOf(disc.read(ITEM_LIST))), treasure: readNames(textOf(disc.read(TREASURE_LIST))) };
     /* two kinds of one name share a picture */
     const kinds = new Map([...CREATURE_LABELS].map(([kind, label]) => [actorLabelToSlug(label), DRAWN_AS[kind] ?? kind]));
     return [
         ...[...kinds].map(([id, kind]) => output(id, 'actor', enlarge(pictureIn(creatures, KIND_NAMES[kind] ?? ''), CREATURE_PX))),
-        ...KIT.map(p => output(p.id, 'icon', enlarge(pictureIn(treasures, names[p.index] ?? ''), KIT_PX))),
+        ...KIT.map(p => output(p.id, 'icon', enlarge(pictureIn(treasures, names.kit[p.index] ?? ''), KIT_PX))),
+        /* one that is a piece of the kit has the kit's */
+        ...GROUND_TREASURES.filter(t => t.list === 'treasure').map(t => output(t.id, 'icon', enlarge(pictureIn(treasures, names.treasure[t.index] ?? ''), KIT_PX))),
+        ...smallPictures(disc),
     ];
 }

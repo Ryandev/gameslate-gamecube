@@ -32,8 +32,8 @@ export function placesText(things: readonly FakePlaced[], left: readonly FakePla
     return `{v0.1} # version\n0 0 0 # start\n0\n${things.length} # how many\n${[...things, ...left].map(entry).join('')}`;
 }
 
-export const loadsText = (loads: readonly { readonly min: number; readonly max: number; readonly depth?: number; readonly whole?: number }[]): string =>
-    `${loads.length}\n${loads.map(l => `{\n name some\n min ${l.min}\n max ${l.max}\n depth ${l.depth ?? 0}\n depth_max ${l.whole ?? 40}\n end\n}\n`).join('')}`;
+export const loadsText = (loads: readonly { readonly min: number; readonly max: number; readonly depth?: number; readonly whole?: number; readonly pokos?: number }[]): string =>
+    `${loads.length}\n${loads.map(l => `{\n name some\n min ${l.min}\n max ${l.max}\n depth ${l.depth ?? 0}\n depth_max ${l.whole ?? 40}\n money ${l.pokos ?? 50}\n end\n}\n`).join('')}`;
 
 export const waysText = (points: readonly (readonly [x: number, z: number, ...links: number[]])[]): string => `${points.length}\n${points.map(([x, z, ...links], i) => `{\n ${i} # index\n ${links.length}\n ${links.join('\n ')}\n ${x} 0 ${z} 50\n}\n`).join('')}`;
 

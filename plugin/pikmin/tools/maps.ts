@@ -1,5 +1,5 @@
 /*! Derived from projectPiki/pikmin (CC0-1.0): what a surface is made of (MapCode) */
-import { encodeHeights, type AssetOutput, type Condition, type FloorplanDrawingOutput, type FloorplanLayer, type MapLandmark } from '@mabelguide/sdk';
+import { encodeHeights, type AssetOutput, type Condition, type FloorplanDrawingOutput, type FloorplanLayer, type MapLandmark, type MapLayer } from '@mabelguide/sdk';
 import { affineMatrix, filledShapes, linesPath, type Affine, type Extent } from '../../wind-waker/tools/drawing.js';
 import type { Vec3 } from '../../wind-waker/tools/dzb.js';
 import { groundEdges, groundLines, GROUND_OUTLINE, type GroundEdge } from '../../wind-waker/tools/heights.js';
@@ -183,9 +183,11 @@ export interface AreaMap {
     readonly ground: Ground;
     readonly scenery: Scenery;
     readonly pins: readonly MapLandmark[];
+    /** what there is to use, for the chat */
+    readonly things?: MapLayer['things'];
 }
 
-export function mapOf({ id, name, reachedWhen, canvas, ground, scenery, pins }: AreaMap): AssetOutput[] {
+export function mapOf({ id, name, reachedWhen, canvas, ground, scenery, pins, things }: AreaMap): AssetOutput[] {
     const { affine, viewBox } = canvas;
     const texture = textureCache(scenery);
     const frame = { affine: affineMatrix(affine), viewBox };
@@ -201,7 +203,7 @@ export function mapOf({ id, name, reachedWhen, canvas, ground, scenery, pins }: 
                 map: {
                     viewBox: [viewBox[0], viewBox[1]],
                     hysteresisMs: HYSTERESIS_MS,
-                    layers: [{ id, name, priority: 1, rooms: [0], svg: `maps/${id}.svg`, affine: affineMatrix(affine), headingOffsetDeg: HEADING_OFFSET_DEG, headingSign: HEADING_SIGN, landmarks: [...calibration(canvas), ...pins] }],
+                    layers: [{ id, name, priority: 1, rooms: [0], svg: `maps/${id}.svg`, affine: affineMatrix(affine), headingOffsetDeg: HEADING_OFFSET_DEG, headingSign: HEADING_SIGN, landmarks: [...calibration(canvas), ...pins], ...(things ? { things } : {}) }],
                 },
             },
         },

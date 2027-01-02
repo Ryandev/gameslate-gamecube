@@ -7,6 +7,7 @@ import { GROUND_TREASURES, hasTreasure, unknownPin } from '../treasures.js';
 import { bigRows } from './big-ones.js';
 import { CHALLENGE_SECTION, challengeRows } from './challenge-rows.js';
 import { CAVE_NOTES, DANGERS, type CaveNotes, type Danger } from './cave-notes.js';
+import { caveWorth, treasureWorth } from './worth.js';
 import { TREASURE_NOTES, type TreasureNotes } from './treasure-notes.js';
 
 /*
@@ -34,7 +35,7 @@ function treasureRows(notes: TreasureNotes, section: string): CatalogueMission[]
     const known = GROUND_TREASURES.find(t => t.id === id);
     guardNotNull(known, () => `no treasure ${id}`);
     const [been, has] = [hasBeen(area), hasTreasure(id)];
-    const shared = { group: 'main' as const, section, done: has };
+    const shared = { group: 'main' as const, section, done: has, reward: treasureWorth(id) };
     const pins = [{ locationId: area, pinId: unknownPin(id) }];
     const still = (...more: Condition[]): Condition => ({ all: [been, { not: has }, ...more] });
     const title = `A treasure ${lower(where)}`;
@@ -75,7 +76,7 @@ function caveRows(cave: Cave, area: string, section: string): CatalogueMission[]
     guardNotNull(notes, () => `no notes on ${cave.name}`);
     const [been, down] = [hasBeen(area), { flag: caveFlag(cave.id) }];
     const bring = caveBring(notes);
-    const shared = { group: 'main' as const, section, done: { counter: caveCounter(cave.id), gte: cave.treasures }, progress: { counter: caveCounter(cave.id), target: cave.treasures }, detail: `${notes.way} ${caveDetail(notes)}`, ...(bring ? { needsText: bring } : {}) };
+    const shared = { group: 'main' as const, section, done: { counter: caveCounter(cave.id), gte: cave.treasures }, progress: { counter: caveCounter(cave.id), target: cave.treasures }, reward: caveWorth(cave.id), detail: `${notes.way} ${caveDetail(notes)}`, ...(bring ? { needsText: bring } : {}) };
     return [
         { id: `${cave.id}_unknown`, title: `A cave ${notes.where}`, ...shared, revealWhen: been, when: { all: [been, { not: down }] }, pins: [{ locationId: area, pinId: `${cave.id}-unknown` }] },
         { id: cave.id, title: cave.name, ...shared, revealWhen: down, where: notes.where.replace(/^./, c => c.toUpperCase()), when: down, pins: [{ locationId: area, pinId: cave.id }] },

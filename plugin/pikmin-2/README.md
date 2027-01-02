@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Pikmin 2](README.md) | `GPVE01.00` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (9), chips, hints |
 
-**3.5 stars: 77%**
+**3.5 stars: 78%**
 
-Map 15 of 31, Items 8 of 8, Missions 6 of 7, Manual 12 of 14, Chat 3 of 3
+Map 15 of 31, Items 8 of 8, Missions 6 of 7, Manual 13 of 14, Chat 3 of 3
 
 Not in this game: Secret areas hidden until found (The game has no hidden rooms); Level and experience (The game has no levels to gain); Timeline or best results (The game has no timetable)
 
@@ -74,7 +74,9 @@ own disc's; only names are here.
   runs on over the cliffs is cut 600 units from the last way, treasure or cave.
 - **Pins:** the ship, the Onions, the 26 treasures, every cave's mouth, gates, bridges, paper bags, seesaws and clogs; the one clog on a cave's mouth is
   told on the cave's card. All but the seesaws tick once done. A
-  treasure a creature has is marked where the creature lives.
+  treasure a creature has is marked where the creature lives. One he has found shows its own picture, from the disc.
+- **Berries:** the plants he picks berries from, once he can make a spray of them.
+- **The captains:** the one nobody plays shows his own face where he walks.
 - **Big ones:** the two the disc always places above ground have a mark, "?" until he has met its kind.
 - **Creatures:** those of the area he is in are where the game has them now, with their health and how to beat them. One nobody expects is
   "?" until he has met it. Each has the game's own small picture, as Ref and the kit do. What hides is left out until it shows itself, and a Creeping Chrysanthemum until it is hurt.
@@ -88,6 +90,10 @@ own disc's; only names are here.
 | How many Pikmin of each colour are out, and how many at home | Inventory, by colour, and by leaf, bud and flower |
 | Which treasures an area still has | the Map; Inventory counts them above ground and cave by cave |
 | How many Pikmin a treasure takes | its pin, and its row in Missions |
+| What a treasure, a cave or a big one is worth in Pokos, and how far along a cave and the debt are | its row in Missions |
+| How much health a creature has, and what its body is worth | its page in the Manual, and its card on the Map |
+| What each part of the game's screen means | Manual, "On the screen": the screen itself, each part with its number |
+| What there is to use where he is: gates, bridges, bags, clogs | the chat knows, with what is done already |
 | How to get at a treasure or into a cave, and whom to bring | Missions, by area: by its place until he has it or has been down, then by its name |
 | What waits on which sublevel of a cave, and where a geyser goes up | the cave's row in Missions |
 | What to do next | Next, on the Map and in Missions: one thing at a time, which his Pikmin can do now |
@@ -109,7 +115,7 @@ Later: the caves' floors, if a map laid out while the game runs can be drawn.
 - **Not shown:** the caves' floors. The game puts each together anew from pieces as he goes down.
 - **Not shown:** creatures and big ones down a cave, for there is no map to put them on: 12 of the 13 big ones wait there. Missions says on which sublevel.
 - **Not shown:** an unhurt Creeping Chrysanthemum. It waits in the ground looking like a flower, and no run has met one to see how the memory tells the two apart.
-- **Not shown:** mitites, harmless flies, and the flowers and pellets that give new Pikmin.
+- **Not shown:** mitites, harmless flies, and the flowers and pellets that give new Pikmin: which of them stand there hangs on the day he lands.
 - **Not shown:** water in Render: the game draws it apart. The outline has it blue.
 - **Not shown:** the name of a big one, and how to beat it, before the game's log has it: he has beaten one, or lost Pikmin to it.
 - **Can be wrong:** one treasure has been seen to tick in a running game, above ground. No gate or bridge has, and no treasure was seen to go to the pod: one shared card was saved with three in it.

@@ -14,6 +14,7 @@ export const challengeRows: readonly CatalogueMission[] = LEVELS.map((title, i) 
     done: levelIs(i, 'cleared'),
     when: levelIs(i, 'open'),
     revealWhen: levelIs(i, 'open'),
+    reward: 'The next closed level opens. A pink flower too, if no Pikmin is lost.',
 }));
 
 export const pinkFlowers: CollectibleSet = {

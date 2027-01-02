@@ -3,6 +3,9 @@ import { COLOUR_NAMES, hasBeen, hasMet, hasOnion } from '../flags.js';
 import { NEXT_GROW, NEXT_GROW_CHOOSING, nextArea, nextCave, nextDown, nextFlag, nextFlower, nextGrow, nextLanding, nextOnion } from '../next-flags.js';
 import { ONION_WAITS } from '../next.js';
 import { AREAS, ONION_COLOURS, type Area, type Colour, type ShipColour } from '../stages.js';
+import { onionIcon, pikminIcon, SHIP_ICON } from '../icons.js';
+import { treasureIcon } from '../kit.js';
+import { GROUND_TREASURES } from '../treasures.js';
 import { missions } from './missions.js';
 import { FLOWER_CAVES, FLOWERS_STOP } from './next-needs.js';
 
@@ -16,6 +19,8 @@ import { FLOWER_CAVES, FLOWERS_STOP } from './next-needs.js';
 /** A row of Missions as a step: the same words, its place and its pin. */
 function stepOf({ id, title, needsText, detail, done, revealWhen, when, pins }: CatalogueMission, prefix: string, shown: readonly Condition[]): WalkthroughStep {
     const [pin] = pins ?? [];
+    /* only the row of one the ship has goes by its own id, and shows what it is */
+    const known = GROUND_TREASURES.find(t => t.id === id);
     return {
         id: `${prefix}${id}`,
         title,
@@ -23,6 +28,7 @@ function stepOf({ id, title, needsText, detail, done, revealWhen, when, pins }: 
         done,
         ...(revealWhen ? { revealWhen } : {}),
         when: { all: [...shown, ...(when ? [when] : [])] },
+        ...(known ? { shows: [{ icon: treasureIcon(known) }] } : {}),
         ...(pin ? { locationId: pin.locationId, pinId: pin.pinId } : {}),
     };
 }
@@ -37,17 +43,17 @@ const lower = (colour: Colour): string => COLOUR_NAMES[colour].toLowerCase();
 function onionStep(colour: Colour, id: string, when: Condition, done: Condition): WalkthroughStep {
     const wait = ONION_WAITS.find(o => o.colour === colour);
     const needs = wait?.needs ? ` An electric gate stands in the way, and ${lower(wait.needs)} Pikmin knock it down.` : '';
-    return { id, title: `Find the ${COLOUR_NAMES[colour]} Onion`, text: `An Onion you haven’t found stands in this area: the Map shows where.${needs} Call the Pikmin you find by it, and it comes along from then on.`, done, when, ...(wait ? { locationId: wait.area, pinId: `${colour}-onion-waiting` } : {}) };
+    return { id, title: `Find the ${COLOUR_NAMES[colour]} Onion`, text: `An Onion you haven’t found stands in this area: the Map shows where.${needs} Call the Pikmin you find by it, and it comes along from then on.`, shows: [{ icon: onionIcon(colour) }], done, when, ...(wait ? { locationId: wait.area, pinId: `${colour}-onion-waiting` } : {}) };
 }
 
-const goes = (flag: string, title: string, text: string): WalkthroughStep => ({ id: flag, title, text, done: { not: { flag } }, when: { flag } });
+const goes = (flag: string, title: string, text: string, icon?: string): WalkthroughStep => ({ id: flag, title, text, done: { not: { flag } }, when: { flag }, ...(icon ? { shows: [{ icon }] } : {}) });
 
 /** A way to an area: by its name once he has been there, for the game gives it only as he chooses it. */
 function goesTo(id: string, flag: string, [known, unknown]: readonly [title: string, title: string], text: string): WalkthroughStep[] {
     const been = hasBeen(id);
     return [
-        { ...goes(flag, known, text), revealWhen: been, when: { all: [{ flag }, been] } },
-        { ...goes(flag, unknown, text), id: `${flag}_new`, when: { all: [{ flag }, { not: been }] } },
+        { ...goes(flag, known, text, SHIP_ICON), revealWhen: been, when: { all: [{ flag }, been] } },
+        { ...goes(flag, unknown, text, SHIP_ICON), id: `${flag}_new`, when: { all: [{ flag }, { not: been }] } },
     ];
 }
 
@@ -67,7 +73,7 @@ function flowerSteps(colour: ShipColour): WalkthroughStep[] {
     const name = `${lower(colour)} Pikmin`;
     return [
         { ...goes(flag, 'Get more of a kind that has no Onion', `What is left takes Pikmin that no Onion grows. ${FLOWERS[colour]}`), id: `${flag}_new`, ...pin, when: { all: [{ flag }, { not: hasMet(colour) }] } },
-        { ...goes(flag, `Get more ${name}`, `What is left takes more ${name} than you have, and no Onion grows them. ${FLOWERS[colour]}`), ...pin, revealWhen: hasMet(colour), when: { all: [{ flag }, hasMet(colour)] } },
+        { ...goes(flag, `Get more ${name}`, `What is left takes more ${name} than you have, and no Onion grows them. ${FLOWERS[colour]}`, pikminIcon(colour)), ...pin, revealWhen: hasMet(colour), when: { all: [{ flag }, hasMet(colour)] } },
     ];
 }
 
@@ -99,7 +105,7 @@ export const walkthrough: Walkthrough = {
                     ...goesTo(id, nextArea(id), [`${name} next`, 'On to the new area'], 'Nothing more can be fetched here with the Pikmin you have, but there is something to do over there. Before you end the day, call every Pikmin to you or send it home.'),
                     ...goesTo(id, nextLanding(id), [`Land in ${name}`, 'Land in the area you haven’t been to'], 'Of the areas open to you, this is where the Pikmin you have can do the most.'),
                 ]),
-                ...ONION_COLOURS.map(c => ({ ...goes(nextGrow(c), `Grow more ${lower(c)} Pikmin`, FEWER), pinId: `${c}-onion` })),
+                ...ONION_COLOURS.map(c => ({ ...goes(nextGrow(c), `Grow more ${lower(c)} Pikmin`, FEWER, pikminIcon(c)), pinId: `${c}-onion` })),
                 ...flowerSteps('purple'),
                 ...flowerSteps('white'),
                 goes(NEXT_GROW, 'Grow more Pikmin', FEWER),

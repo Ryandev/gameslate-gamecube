@@ -1,5 +1,6 @@
 import { guardNotNull, type Condition, type ReferenceEntry, type ReferenceSection } from '@mabelguide/sdk';
 import { hasBeen, hasMet, hasOnion, POKOS_COUNTER, readable, TREASURES_COUNTER } from '../flags.js';
+import { faceIcon, SHIP_ICON, WRITES_ICON } from '../icons.js';
 import { DEBT } from '../source.js';
 import { AREAS } from '../stages.js';
 import { TREASURE_COUNT } from '../treasures.js';
@@ -45,16 +46,16 @@ export const STORY: ReferenceSection = {
     ],
 };
 
-const who = (id: string, title: string, summary: string, revealWhen?: Condition): ReferenceEntry => ({ id: `who-${id}`, title, summary, ...(revealWhen ? { revealWhen } : {}) });
+const who = (id: string, icon: string, [title, summary]: readonly [title: string, summary: string], revealWhen?: Condition): ReferenceEntry => ({ id: `who-${id}`, title, summary, icon, ...(revealWhen ? { revealWhen } : {}) });
 
 export const PEOPLE: ReferenceSection = {
     id: 'people',
     title: 'Who is who',
     entries: [
-        who('olimar', 'Captain Olimar', 'Hauls freight for Hocotate, and is the only one who has been here before. He writes down what he thinks of every creature and treasure.'),
-        who('louie', 'Louie', 'New at the company, says little and is always hungry. He is the other captain: Y Button changes to him.'),
-        who('ship', 'The ship', 'Old, proud, and worth more than it looks. It talks: it names the treasures, puts a price on each, and lets you know what it thinks of you.'),
-        who('president', 'The president', 'Owns the company and owes the money. He writes to the two of them now and then, when a day is over.'),
-        who('president-here', 'The president, in a space suit', 'He comes along himself now and takes the other captain’s place. He is as strong as either of them.', AFTER_DEBT),
+        who('olimar', faceIcon('olimar'), ['Captain Olimar', 'Hauls freight for Hocotate, and is the only one who has been here before. He writes down what he thinks of every creature and treasure.']),
+        who('louie', faceIcon('louie'), ['Louie', 'New at the company, says little and is always hungry. He is the other captain: Y Button changes to him.']),
+        who('ship', SHIP_ICON, ['The ship', 'Old, proud, and worth more than it looks. It talks: it names the treasures, puts a price on each, and lets you know what it thinks of you.']),
+        who('president', WRITES_ICON, ['The president', 'Owns the company and owes the money. He writes to the two of them now and then, when a day is over.']),
+        who('president-here', faceIcon('president'), ['The president, in a space suit', 'He comes along himself now and takes the other captain’s place. He is as strong as either of them.'], AFTER_DEBT),
     ],
 };
