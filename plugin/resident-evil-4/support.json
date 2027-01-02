@@ -713,8 +713,13 @@
                 "pluginVersion": "0.19.0"
             },
             "count": {
-                "have": 172,
-                "of": 172
+                "have": 169,
+                "of": 172,
+                "missing": [
+                    "Throne room",
+                    "Castle railway, second platform: South part",
+                    "Castle railway, second platform: North part"
+                ]
             }
         },
         "map.notes": {

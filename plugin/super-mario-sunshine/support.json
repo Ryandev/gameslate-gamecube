@@ -751,8 +751,11 @@
                 "pluginVersion": "0.19.0"
             },
             "count": {
-                "have": 47,
-                "of": 47
+                "have": 46,
+                "of": 47,
+                "missing": [
+                    "Corona Mountain: the arena"
+                ]
             }
         },
         "map.notes": {

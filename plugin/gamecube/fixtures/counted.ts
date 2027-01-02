@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { LocalManifestSchema, type ActorFacts, type Condition, type GamePack, type GameState, type HintGraph, type LocationMeta, type MapLayer, type RecordedCount, type ReferenceEntry } from '@mabelguide/sdk';
+import { effectiveLandmarkKind, LocalManifestSchema, type ActorFacts, type Condition, type GamePack, type GameState, type HintGraph, type LocationMeta, type MapLayer, type RecordedCount, type ReferenceEntry } from '@mabelguide/sdk';
 
 /*
  * How many of how many, for the support record of a GameCube game: what is the same in every one of
@@ -110,6 +110,15 @@ export function readBuilt(maps: string, gameId: string): Built {
 const isNumberedFloor = (name: string): boolean => /\b(\d+F?|[1-9]\w*)$/.test(name);
 const sameFloor = (one: MapLayer, other: MapLayer): boolean => JSON.stringify([one.rooms, one.yRange]) === JSON.stringify([other.rooms, other.yRange]);
 
+type Place = Built['places'][number];
+/* A way out to a place with a map opens that map at a tap and offers no route; calibration points are never drawn. */
+const hasRoutable = ({ map }: Place, places: readonly Place[]): boolean =>
+    (map?.layers ?? []).some(layer => layer.landmarks.some(pin => {
+        const kind = effectiveLandmarkKind(pin);
+        const to = pin.opensPlace ?? pin.area;
+        return kind !== 'calibration' && !(kind === 'exit' && places.some(p => p.id === to && p.map));
+    }));
+
 export function ofMaps(pack: GamePack, { folder, places }: Built): Counts {
     const drawings = places.flatMap(place => (place.map?.layers ?? []).map(layer => ({ place, layer, file: path.basename(layer.svg, '.svg') })));
     const name = ({ place, layer }: (typeof drawings)[number]): string => (layer.name.startsWith(place.name) ? layer.name : `${place.name}: ${layer.name}`);
@@ -133,8 +142,8 @@ export function ofMaps(pack: GamePack, { folder, places }: Built): Counts {
         'map.outline': share(drawings, { has: d => holds('maps', `${d.file}.svg`), name }),
         'map.hybrid': share(drawings, { has: hasPicture, name }),
         'map.tilt3d': share(drawings, { has: d => holds('meshes', `${d.file}.bin`), name }),
-        /* a straight line from him to a pin of the place, on each: no way he can walk */
-        'map.routes': share(drawings, { has: ({ place }) => (place.map?.layers ?? []).some(l => l.landmarks.length > 0), name }),
+        /* a straight line from him to a pin of the place: no way he can walk */
+        'map.routes': share(drawings, { has: ({ place }) => hasRoutable(place, places), name }),
         'map.rotate': share(drawings, { has: d => !('camera' in d.layer), name }),
         'map.heightShading': share(drawings, { has: d => holds('maps', `${d.file}.heights.bin`), name }),
         'map.closeUp': share(drawings.filter(hasPicture), { has: d => d.layer.closeUp !== undefined, name }),
