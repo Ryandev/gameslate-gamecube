@@ -9,7 +9,7 @@ import { LocalManifestSchema, type ActorFacts, type Condition, type GamePack, ty
  *
  * - `ofPack`: map.nextMarked, items.details and whereToFind, missions.walkthrough and showOnMap,
  *   ref.controllerPicture, moveButtons, storySoFar, fillsInAsYouPlay and enemyWeaknesses, chat.hints
- * - `ofMaps`, from the maps a player's Mabel built: map.render, outline, hybrid, tilt3d, rotate,
+ * - `ofMaps`, from the maps a player's Mabel built: map.render, outline, hybrid, tilt3d, routes, rotate,
  *   heightShading and closeUp, and with a second floor map.floors and floorNames; items.gamePictures
  * - `ofMoments`, from memory recorded in running games: map.playerPosition, playerHeading, enemies and
  *   enemyHealthBars
@@ -133,6 +133,8 @@ export function ofMaps(pack: GamePack, { folder, places }: Built): Counts {
         'map.outline': share(drawings, { has: d => holds('maps', `${d.file}.svg`), name }),
         'map.hybrid': share(drawings, { has: hasPicture, name }),
         'map.tilt3d': share(drawings, { has: d => holds('meshes', `${d.file}.bin`), name }),
+        /* a straight line from him to a pin of the place, on each: no way he can walk */
+        'map.routes': share(drawings, { has: ({ place }) => (place.map?.layers ?? []).some(l => l.landmarks.length > 0), name }),
         'map.rotate': share(drawings, { has: d => !('camera' in d.layer), name }),
         'map.heightShading': share(drawings, { has: d => holds('maps', `${d.file}.heights.bin`), name }),
         'map.closeUp': share(drawings.filter(hasPicture), { has: d => d.layer.closeUp !== undefined, name }),

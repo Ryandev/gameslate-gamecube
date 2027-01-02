@@ -169,7 +169,9 @@
       "note": "Every step of the story has a spot on the Map, still to be checked in play."
     },
     "map.routes": {
-      "state": "no"
+      "state": "partial",
+      "note": "The app’s own straight line to the pin, not a way he can walk",
+      "seen": "In the app on a recorded moment in Dragon Roost Cavern: a pin tapped and Mark route pressed, and the line goes from his mark to the pin."
     },
     "items.carried": {
       "state": "yes"

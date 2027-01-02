@@ -4,7 +4,7 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | 3D mesh + 2D · per-room | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints |
+| [Paper Mario: The Thousand-Year Door](README.md) | `G8ME01.00` (shared saves) | 3D mesh + 2D · per-room | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints, wayfind UI |
 
 **4 stars: 81%**
 

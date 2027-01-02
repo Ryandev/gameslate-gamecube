@@ -688,8 +688,23 @@
             }
         },
         "map.routes": {
-            "state": "no",
-            "note": "A straight line to any mark; no way to walk is drawn"
+            "state": "partial",
+            "note": "The app’s own straight line to the pin, not a way he can walk",
+            "seen": "In the app, a pin tapped and Mark route pressed: the line goes from his mark to the pin.",
+            "proof": {
+                "kind": "look",
+                "date": "2027-01-02",
+                "on": {
+                    "point": "The Perplexing Pool, on a recorded moment",
+                    "device": "a picture at iPad size"
+                },
+                "by": "A reader who did not build it",
+                "pluginVersion": "0.19.0"
+            },
+            "count": {
+                "have": 4,
+                "of": 4
+            }
         },
         "map.notes": {
             "state": "yes"

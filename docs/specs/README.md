@@ -37,3 +37,4 @@ particular to these games is here.
 | `pikmin.md` | `PIKMIN-01` … `PIKMIN-55` |
 | `pikmin-2.md` | `PIKTWO-01` … `PIKTWO-74` |
 | `lists.md` | `LISTS-01`: a player can open every list of things to find |
+| `honesty.md` | `HONEST-06`: a game with the straight line to a pin says so |

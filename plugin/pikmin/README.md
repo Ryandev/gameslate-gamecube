@@ -4,9 +4,9 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | items, objectives, POIs, auto-hide, notes | counters; missions (main+side+collectibles) | ref (9), chips, hints |
+| [Pikmin](README.md) | `GPIE01.01` (shared saves) | 3D mesh + 2D · single | pan/zoom, 2D rotate, 3D tilt | player (heading), enemies (dots) | items, objectives, POIs, auto-hide, wayfind, notes | counters; missions (main+side+collectibles) | ref (9), chips, hints, wayfind UI |
 
-**4 stars: 82%**
+**4 stars: 83%**
 
 Map 17 of 24, Items 1 of 2, Missions 4 of 7, Manual 12 of 14, Chat 2 of 3
 
